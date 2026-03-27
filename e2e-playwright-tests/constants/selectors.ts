@@ -102,6 +102,12 @@ const selectors = {
     manageAccountTreeDotsButton: 'account', // on accounts page, has multiple sam IDs,
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
+    addressBook: {
+      addContactButton: 'add-contact-form-modal',
+      contactNameField: 'contact-name-field',
+      addressField: 'address-ens-field',
+      addressAlreadyInListErrorMessage: '//span[contains(text(),"This address")]'
+    },
     customTokens: {
       addCustomTokenButton: 'add-custom-token-button',
       addTokenModalTitle: 'add-token-modal-title-text',

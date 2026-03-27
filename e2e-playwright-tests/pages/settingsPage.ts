@@ -28,6 +28,14 @@ export class SettingsPage extends BasePage {
     await this.checkUrl('/settings/accounts')
   }
 
+  async openAnySettingsPage(pageName: string, pageUrl: string) {
+    await this.openSettingsGeneral()
+
+    // go to page and assert url
+    await this.page.locator(`//div[contains(text(),"${pageName}")]`).first().click()
+    await this.checkUrl(`/settings/${pageUrl}`)
+  }
+
   async openCustomTokensPage() {
     await this.openSettingsGeneral()
 
