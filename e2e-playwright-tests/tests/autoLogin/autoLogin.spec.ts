@@ -131,6 +131,16 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await signButton.click()
       expect(siweWindowOpened).toBe(false)
     })
+
+    await test.step('check signed message in Settings Signed messages page', async () => {
+      await pages.dashboard.navigateToDashboard()
+      await pages.settings.openAnySettingsPage('Signed message', '/signed-messages')
+
+      // assert visible sign from sigtool
+      await expect(
+        pages.basePage.page.locator(selectors.settings.signedMessages.sigtoolForEVMText)
+      ).toBeVisible()
+    })
   })
 
   test('Changing the network requires a new signature', async ({ pages, context }) => {
@@ -200,10 +210,27 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
     })
 
     await test.step('sing action opens SIWE page', async () => {
+      await pages.basePage.page.waitForTimeout(1000)
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
       await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible({
         timeout: 5000
       })
+
+      // reject sign and assert error message
+      await signMessageWindow.locator(selectors.sigtool.rejectButton).click()
+      await expect(pages.basePage.page.locator(selectors.sigtool.error)).toHaveText(
+        'Sign error: User rejected the request.'
+      )
+    })
+
+    await test.step('check signed message in Settings Signed messages page', async () => {
+      await pages.dashboard.navigateToDashboard()
+      await pages.settings.openAnySettingsPage('Signed message', '/signed-messages')
+
+      // assert visible sign from sigtool
+      await expect(
+        pages.basePage.page.locator(selectors.settings.signedMessages.sigtoolForEVMText)
+      ).toBeVisible()
     })
   })
 
@@ -212,6 +239,9 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
     // selectors
     const textBox = page.getByRole('textbox', { name: 'Message (Hello world)' })
     const signButton = page.locator(selectors.sigtool.signButton)
+    const connectWallet = page.locator(selectors.sigtool.connectWalletButton)
+    const metamask = page.locator(selectors.sigtool.metamaskOption)
+    const error = page.locator(selectors.sigtool.error)
 
     await test.step('navigate to sigtool and connect wallet', async () => {
       const connectWallet = page.locator(selectors.sigtool.connectWalletButton)
@@ -235,9 +265,6 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
     })
 
     await test.step('connect wallet to metamask', async () => {
-      const connectWallet = page.locator(selectors.sigtool.connectWalletButton)
-      const metamask = page.locator(selectors.sigtool.metamaskOption)
-
       await connectWallet.click()
       await metamask.click()
     })
@@ -247,8 +274,8 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
     })
 
     await test.step('sing action should trigger error since account is removed', async () => {
-      await page.locator(selectors.sigtool.signButton).click()
-      await expect(page.locator(selectors.sigtool.error)).toHaveText(
+      await signButton.click()
+      await expect(error).toHaveText(
         'Sign error: SIWE message address does not match the requested signing address'
       )
     })
@@ -298,6 +325,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
 
     await test.step('sing action should result with error on SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
+
       await expect(signMessageWindow.locator(selectors.sigtool.deceptiveAppError)).toHaveText(
         'Deceptive app request'
       )

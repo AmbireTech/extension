@@ -195,6 +195,7 @@ const selectors = {
     humanMessageTextbox: '.messageInputHeader',
     signButton: '.actionContainer > button > span',
     messageSignatureTitle: '.signatureResult-title',
+    rejectButton: '//div[contains(text(),"Reject")]',
     autoLoginSwitch: 'label > input[type="checkbox"] ~ div',
     signRequestForEVMText: '//div[contains(text(), "SigTool for EVM")]',
     deceptiveAppError: '//span[contains(text(),"Deceptive")]',
