@@ -47,7 +47,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
     await context.close()
   })
 
-  test.only('Disabling auto-login works', async ({ pages }) => {
+  test('Disabling auto-login works', async ({ pages }) => {
     const page = pages.basePage.page
     // selectors
     const textBox = page.getByRole('textbox', { name: 'Message (Hello world)' })
