@@ -33,7 +33,7 @@ export class SettingsPage extends BasePage {
 
     // go to page and assert url
     await this.page.locator(`//div[contains(text(),"${pageName}")]`).first().click()
-    await this.checkUrl(`/settings/${pageUrl}`)
+    await this.checkUrl(`${pageUrl}`)
   }
 
   async openCustomTokensPage() {

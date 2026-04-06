@@ -15,12 +15,12 @@ test.describe('Address Book', { tag: '@addressBook' }, () => {
     await context.close()
   })
 
-  test.only('add new contact', async ({ pages }) => {
+  test('add new contact', async ({ pages }) => {
     const testContact = 'Test Contact'
     const testContactAddress = '0x1111111111111111111111111111111111111111'
 
     await test.step('open Address book page from settings', async () => {
-      await pages.settings.openAnySettingsPage('Address Book', 'address-book')
+      await pages.settings.openAnySettingsPage('Address Book', '/settings/address-book')
     })
 
     await test.step('open add contact form', async () => {

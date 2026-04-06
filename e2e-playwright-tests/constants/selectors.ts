@@ -102,6 +102,10 @@ const selectors = {
     manageAccountTreeDotsButton: 'account', // on accounts page, has multiple sam IDs,
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
+    transactionHistory: {
+      transactionSendText: '(//div[contains(text(),"Send")])', // TODO: change once we have id on FE
+      confirmedTransactionPill: '//div[contains(text(),"Confirmed")]' // TODO: chage once we have id on FE
+    },
     addressBook: {
       addContactButton: 'add-contact-form-modal',
       contactNameField: 'contact-name-field',

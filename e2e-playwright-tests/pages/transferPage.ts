@@ -207,5 +207,8 @@ export class TransferPage extends BasePage {
     await expect(
       newPage.getByTestId(selectors.transaction.explorer.txnConfirmedStep)
     ).toContainText('confirmed')
+
+    // close tab
+    await newPage.close()
   }
 }

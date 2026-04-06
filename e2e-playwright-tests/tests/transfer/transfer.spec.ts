@@ -2,6 +2,7 @@ import { baParams, SA_ADDRESS } from 'constants/env'
 import selectors from 'constants/selectors'
 import tokens from 'constants/tokens'
 import { test } from 'fixtures/pageObjects'
+import { audit } from 'rxjs'
 
 import { expect } from '@playwright/test'
 
@@ -19,14 +20,16 @@ test.describe('transfer', { tag: '@transfer' }, () => {
   })
 
   test('should send a transaction and pay with the current account gas tank', async ({ pages }) => {
-    await runSimpleTransferFlow({
-      pages,
-      sendToken: tokens.usdc.optimism,
-      recipientAddress: SA_ADDRESS,
-      feeToken: tokens.usdc.ethereum,
-      payWithGasTank: true,
-      message: 'Transfer done!',
-      assertNoInitialTx: true
+    await test.step('transfer', async () => {
+      await runSimpleTransferFlow({
+        pages,
+        sendToken: tokens.usdc.optimism,
+        recipientAddress: SA_ADDRESS,
+        feeToken: tokens.usdc.ethereum,
+        payWithGasTank: true,
+        message: 'Transfer done!',
+        assertNoInitialTx: true
+      })
     })
   })
 
