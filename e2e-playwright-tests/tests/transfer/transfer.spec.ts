@@ -72,9 +72,12 @@ test.describe('transfer', { tag: '@transfer' }, () => {
 
     await test.step('add new contact', async () => {
       await pages.transfer.click(selectors.addContactFormButton)
-      await pages.transfer.entertext(selectors.contactNameField, newContactName)
+      await pages.transfer.entertext(
+        selectors.settings.addressBook.contactNameField,
+        newContactName
+      )
       await pages.transfer.entertext(selectors.getStarted.addressEnsField, newContactAddress)
-      await pages.transfer.click(selectors.addToAddressBookButton)
+      await pages.transfer.click(selectors.settings.addressBook.addToAddressBookButton)
     })
 
     await test.step('newly added address should be visible in Address book section', async () => {

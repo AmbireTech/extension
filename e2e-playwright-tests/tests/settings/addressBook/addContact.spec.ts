@@ -16,8 +16,10 @@ test.describe('Address Book', { tag: '@addressBook' }, () => {
   })
 
   test.only('add new contact', async ({ pages }) => {
+    const testContact = 'Test Contact'
+    const testContactAddress = '0x1111111111111111111111111111111111111111'
+
     await test.step('open Address book page from settings', async () => {
-      await pages.auth.pause()
       await pages.settings.openAnySettingsPage('Address Book', 'address-book')
     })
 
@@ -32,12 +34,25 @@ test.describe('Address Book', { tag: '@addressBook' }, () => {
       ).toContainText('This address is already in your account list')
     })
 
-    await test.step('adding existing address returns error', async () => {
+    await test.step('add new test contact', async () => {
       await pages.basePage.entertext(
         selectors.settings.addressBook.contactNameField,
         'Test Contact'
       )
-      await pages.basePage.entertext(selectors.settings.addressBook.addressField, BA_ADDRESS)
+      await pages.basePage.entertext(
+        selectors.settings.addressBook.addressField,
+        testContactAddress
+      )
+      await expect(
+        pages.basePage.page.locator(selectors.settings.addressBook.validAddressMessage)
+      ).toBeVisible()
+
+      // confirm
+      await pages.basePage.click(selectors.settings.addressBook.addToAddressBookButton)
+    })
+
+    await test.step('Assert added contact', async () => {
+      await pages.transfer.assertAddedContact(testContact, testContactAddress)
     })
   })
 })
