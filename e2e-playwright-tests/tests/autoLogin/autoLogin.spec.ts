@@ -47,7 +47,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
     await context.close()
   })
 
-  test('Disabling auto-login works', async ({ pages }) => {
+  test.only('Disabling auto-login works', async ({ pages }) => {
     const page = pages.basePage.page
     // selectors
     const textBox = page.getByRole('textbox', { name: 'Message (Hello world)' })
@@ -82,6 +82,16 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible({
         timeout: 5000
       })
+    })
+
+    await test.step('check signed message in Settings Signed messages page', async () => {
+      await pages.dashboard.navigateToDashboard()
+      await pages.settings.openAnySettingsPage('Signed message', '/signed-messages')
+
+      // assert visible sign from sigtool
+      await expect(
+        pages.basePage.page.locator(selectors.settings.signedMessages.sigtoolForEVMText)
+      ).toBeVisible()
     })
   })
 

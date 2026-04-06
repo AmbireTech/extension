@@ -115,6 +115,9 @@ const selectors = {
       addToAddressBookButton: 'add-to-address-book-button',
       contactNameText: 'contact-name-text' // TODO: selector could be more precise
     },
+    signedMessages: {
+      sigtoolForEVMText: '//div[contains(text(), "SigTool for EVM")]'
+    },
     customTokens: {
       addCustomTokenButton: 'add-custom-token-button',
       addTokenModalTitle: 'add-token-modal-title-text',
