@@ -23,7 +23,7 @@ const TokenListHeader = () => {
       <View
         style={{ flex: 0.4, ...flexbox.directionRow, ...flexbox.alignCenter, ...spacings.prSm }}
       >
-        <Text appearance="secondaryText" fontSize={14}>
+        <Text testID="token-list-manage-button" appearance="secondaryText" fontSize={14}>
           {t('Manage')}
         </Text>
       </View>

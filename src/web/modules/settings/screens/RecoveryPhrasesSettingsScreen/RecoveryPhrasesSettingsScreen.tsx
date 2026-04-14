@@ -76,6 +76,7 @@ const RecoveryPhraseSettingsScreen = () => {
             {item.label}
           </Text>
           <Button
+            testID="recovery-phrase-manage-button"
             size="small"
             type="ghost"
             childrenPosition="left"
