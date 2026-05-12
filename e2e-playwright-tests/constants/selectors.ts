@@ -122,7 +122,9 @@ const selectors = {
       sigtoolForEVMText: '//div[contains(text(), "SigTool for EVM")]'
     },
     recoveryPhrase: {
-      manageButton: 'recovery-phrase-manage-button'
+      manageButton: 'recovery-phrase-manage-button',
+      recoveryPhrase1: '//div[contains(text(),"Recovery Phrase 1")]',
+      accountAddress: 'address'
     },
     customTokens: {
       addCustomTokenButton: 'add-custom-token-button',

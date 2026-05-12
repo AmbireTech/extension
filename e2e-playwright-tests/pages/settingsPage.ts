@@ -305,4 +305,14 @@ export class SettingsPage extends BasePage {
       "You don't have any custom tokens"
     )
   }
+
+  async checkRecoveryPhrase() {
+    const accountRecoveryPhrase = this.page.locator(
+      selectors.settings.recoveryPhrase.recoveryPhrase1
+    )
+    const accountAddress = this.page.getByTestId(selectors.settings.recoveryPhrase.accountAddress)
+
+    await accountRecoveryPhrase.isVisible()
+    await accountAddress.isVisible()
+  }
 }
