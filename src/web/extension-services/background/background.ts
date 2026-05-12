@@ -42,6 +42,7 @@ import {
   BUNGEE_API_KEY,
   LI_FI_API_KEY,
   RELAYER_URL,
+  SQUID_INTEGRATOR_ID,
   VELCRO_URL
 } from '@env'
 import * as Sentry from '@sentry/browser'
@@ -68,10 +69,13 @@ import {
 } from '@web/extension-services/messengers'
 import LatticeController from '@web/modules/hardware-wallet/controllers/LatticeController'
 import LedgerController from '@web/modules/hardware-wallet/controllers/LedgerController'
+import QrHardwareController from '@web/modules/hardware-wallet/controllers/QrHardwareController/QrHardwareController'
 import TrezorController from '@web/modules/hardware-wallet/controllers/TrezorController'
 import LatticeSigner from '@web/modules/hardware-wallet/libs/LatticeSigner'
 import LedgerSigner from '@web/modules/hardware-wallet/libs/LedgerSigner'
 import TrezorSigner from '@web/modules/hardware-wallet/libs/TrezorSigner'
+import UrQrProtocolAdapter from '@web/modules/hardware-wallet/qr/protocol/UrQrProtocolAdapter'
+import QrHardwareSigner from '@web/modules/hardware-wallet/signers/QrHardwareSigner'
 import { getExtensionInstanceId } from '@web/utils/analytics'
 
 import {
@@ -366,7 +370,13 @@ const init = async () => {
     }
 
     // As of v4.26.0, custom extension-specific headers. TBD for the other apps.
-    const initWithCustomHeaders = init || { headers: { 'x-app-source': '', 'x-app-version': '' } }
+    const initWithCustomHeaders = init || {
+      headers: {
+        'x-app-source': '',
+        'x-app-version': '',
+        'x-app-env': isAmbireNext ? 'next' : isDev ? 'dev' : 'prod'
+      }
+    }
     initWithCustomHeaders.headers = initWithCustomHeaders.headers || {}
 
     // if the fetch method is called while the keystore is constructing the keyStoreUid won't be defined yet
@@ -483,6 +493,8 @@ const init = async () => {
     })
   })
 
+  const qrCtrl = new QrHardwareController(new UrQrProtocolAdapter(), eventEmitterRegistry)
+
   mainCtrl = new MainController({
     eventEmitterRegistry,
     appVersion: APP_VERSION,
@@ -493,18 +505,21 @@ const init = async () => {
     velcroUrl: VELCRO_URL,
     liFiApiKey: LI_FI_API_KEY,
     bungeeApiKey: BUNGEE_API_KEY,
+    squidIntegratorId: SQUID_INTEGRATOR_ID,
     featureFlags: {},
     keystoreSigners: {
       internal: KeystoreSigner,
       // TODO: there is a mismatch in hw signer types, it's not a big deal
       ledger: LedgerSigner,
       trezor: TrezorSigner,
-      lattice: LatticeSigner
+      lattice: LatticeSigner,
+      qr: QrHardwareSigner
     } as any,
     externalSignerControllers: {
       ledger: ledgerCtrl,
       trezor: trezorCtrl,
-      lattice: latticeCtrl
+      lattice: latticeCtrl,
+      qr: qrCtrl
     } as any,
     uiManager: {
       window: {
@@ -716,6 +731,7 @@ const init = async () => {
             // eslint-disable-next-line @typescript-eslint/no-floating-promises
             ledgerCtrl.cleanUp()
             trezorCtrl.cleanUp()
+            qrCtrl.signingCleanup()
           }
         })
       })

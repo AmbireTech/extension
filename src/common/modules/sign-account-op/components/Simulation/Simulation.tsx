@@ -5,11 +5,8 @@ import { View } from 'react-native'
 import { SigningStatus } from '@ambire-common/controllers/signAccountOp/signAccountOp'
 import { Network } from '@ambire-common/interfaces/network'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
-import { isPermit2Interaction } from '@ambire-common/libs/simulation/detectPermit2Interaction'
 import SuccessIcon from '@common/assets/svg/SuccessIcon'
-import WarningFilledIcon from '@common/assets/svg/WarningFilledIcon'
 import Alert from '@common/components/Alert'
-import AlertVertical from '@common/components/AlertVertical'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
 import Nft from '@common/components/TokenOrNft/components/Nft'
@@ -43,9 +40,6 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
   const [initialSimulationLoaded, setInitialSimulationLoaded] = useState(false)
   const [shouldRespectIsLoading, setShouldRespectIsLoading] = useState(true)
   const { networks } = useController('NetworksController').state
-  const {
-    state: { dapps }
-  } = useController('DappsController')
 
   const pendingTokens = useMemo(() => {
     if (signAccountOpState?.accountOp && network) {
@@ -169,26 +163,6 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
       signAccountOpState?.isInitialized
     ]
   )
-
-  const containsPermit2 = useMemo(() => {
-    if (!signAccountOpState?.accountOp?.calls || !network) return false
-
-    return signAccountOpState.accountOp.calls.some((call) => {
-      if (!call.to || !call.data) return false
-      return isPermit2Interaction({ to: call.to, data: call.data })
-    })
-  }, [signAccountOpState?.accountOp.calls, network])
-
-  const containsDappsNotInCatalog = useMemo(() => {
-    if (!signAccountOpState?.accountOp?.calls || !network) return false
-
-    const dappUrlsSet = new Set(dapps.map((d) => d.url.toLowerCase()))
-
-    return signAccountOpState.accountOp.calls.some((call) => {
-      if (!call.dapp || !call.dapp.url) return false
-      return !dappUrlsSet.has(call.dapp.url.toLowerCase())
-    })
-  }, [signAccountOpState?.accountOp.calls, network, dapps])
 
   const simulationView:
     | 'no-changes'
@@ -377,20 +351,6 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
               Settings. If you wish to proceed regardless, please carefully review the transaction
               preview below.
             </Trans>
-          }
-        />
-      )}
-      {containsDappsNotInCatalog && containsPermit2 && (
-        <AlertVertical
-          type="warning"
-          style={spacings.mt}
-          customIcon={() => <WarningFilledIcon width={48} height={44} />}
-          text={
-            <Text appearance="warningText" weight="semiBold">
-              {t(
-                'App is not on the default Ambire App Catalog.\nMake sure you trust it before signing requests.'
-              )}
-            </Text>
           }
         />
       )}

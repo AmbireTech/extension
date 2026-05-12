@@ -28,6 +28,11 @@ interface Props extends InputProps {
   withDetails?: boolean
   resolvedAddress: AddressState['resolvedAddress']
   resolvedAddressType: AddressState['resolvedAddressType']
+  addressHighlight?: {
+    prefix: number
+    suffix: number
+    color: 'errorText'
+  }
   isRecipientDomainResolving: boolean
   validation: Validation
   label?: string
@@ -40,6 +45,7 @@ const AddressInput: React.FC<Props> = ({
   onChangeText,
   resolvedAddress,
   resolvedAddressType,
+  addressHighlight,
   isRecipientDomainResolving,
   label,
   validation,
@@ -104,7 +110,7 @@ const AddressInput: React.FC<Props> = ({
         validLabelAppearance={severity ? `${severity}Text` : undefined}
         error={isError ? message : ''}
         isValid={!isError && !isValidationInDomainResolvingState}
-        placeholder={placeholder || t('Address / ENS')}
+        placeholder={placeholder || t('Address / ENS / Namoshi')}
         bottomLabelStyle={styles.bottomLabel}
         info={
           !isError && severity === 'info'
@@ -142,11 +148,12 @@ const AddressInput: React.FC<Props> = ({
                 </AnimatedPressable>
               ) : null}
               <View style={[styles.domainIcons, rest.button ? spacings.pr0 : spacings.prSm]}>
-                {childrenBeforeButtons}
-                <View style={[spacings.plTy, flexbox.directionRow, flexbox.alignCenter]}>
-                  <EnsIcon isActive={resolvedAddressType === 'ens'} />
-                  <NamoshiIcon isActive={resolvedAddressType === 'namoshi'} style={spacings.mlTy} />
-                </View>
+                {!!resolvedAddressType && (
+                  <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+                    {resolvedAddressType === 'ens' && <EnsIcon isActive />}
+                    {resolvedAddressType === 'namoshi' && <NamoshiIcon isActive />}
+                  </View>
+                )}
               </View>
             </>
           ))
@@ -163,6 +170,7 @@ const AddressInput: React.FC<Props> = ({
                   ...spacings.pv0
                 }}
                 address={address}
+                addressHighlight={addressHighlight}
                 name={contacts.find((c) => c.address.toLowerCase() === address.toLowerCase())?.name}
                 withCopy={isWeb}
               />
