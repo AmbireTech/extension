@@ -2,7 +2,6 @@ import { baParams, SA_ADDRESS } from 'constants/env'
 import selectors from 'constants/selectors'
 import tokens from 'constants/tokens'
 import { test } from 'fixtures/pageObjects'
-import { audit } from 'rxjs'
 
 import { expect } from '@playwright/test'
 
