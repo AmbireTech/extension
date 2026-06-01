@@ -8,7 +8,7 @@ import useDisableNavigatingBack from '@common/hooks/useDisableNavigatingBack'
 import useNavigation from '@common/hooks/useNavigation'
 import { DEFAULT_KEYSTORE_PASSWORD_DEV } from '@env'
 
-const useKeyStoreUnlock = () => {
+const useKeyStoreUnlock = ({ onUnlocked }: { onUnlocked?: () => void } = {}) => {
   const { t } = useTranslation()
 
   const { navigate } = useNavigation()
@@ -39,8 +39,15 @@ const useKeyStoreUnlock = () => {
   }, [errorMessage, setError])
 
   useEffect(() => {
-    if (isUnlocked) navigate('/')
-  }, [navigate, isUnlocked])
+    if (!isUnlocked) return
+
+    if (onUnlocked) {
+      onUnlocked()
+      return
+    }
+
+    // navigate('/')
+  }, [navigate, isUnlocked, onUnlocked])
 
   const disableSubmit = useMemo(
     () => statuses.unlockWithSecret !== 'INITIAL' || !!errorMessage,

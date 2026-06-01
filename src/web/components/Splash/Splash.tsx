@@ -1,19 +1,40 @@
-import React from 'react'
-import { StyleSheet, View } from 'react-native'
+import React, { useEffect, useRef } from 'react'
+import { Animated, StyleSheet, View } from 'react-native'
 
-import AmbireLogoHorizontal from '@common/components/AmbireLogoHorizontal'
-import Spinner from '@common/components/Spinner'
+import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
 import flexbox from '@common/styles/utils/flexbox'
 
 const Splash = () => {
+  const opacity = useRef(new Animated.Value(0.5)).current
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 900,
+          useNativeDriver: true
+        }),
+        Animated.timing(opacity, {
+          toValue: 0.5,
+          duration: 900,
+          useNativeDriver: true
+        })
+      ])
+    )
+
+    animation.start()
+
+    return () => {
+      animation.stop()
+    }
+  }, [opacity])
+
   return (
     <View style={[StyleSheet.absoluteFill, flexbox.center]}>
-      <View style={[flexbox.alignCenter, flexbox.justifyCenter]}>
-        <AmbireLogoHorizontal width={300} height={96} />
-        <View style={[{ position: 'absolute', bottom: -56 }]}>
-          <Spinner style={{ width: 26, height: 26 }} />
-        </View>
-      </View>
+      <Animated.View style={[flexbox.alignCenter, flexbox.justifyCenter, { opacity }]}>
+        <AmbireLogoWithBackgroundAndLogotype />
+      </Animated.View>
     </View>
   )
 }

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
-import { Image, TouchableOpacity, View } from 'react-native'
+import { Animated, Easing, TouchableOpacity, View } from 'react-native'
 
 import { isValidPassword } from '@ambire-common/services/validations'
 import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
@@ -22,6 +22,7 @@ import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useBiometrics from '@common/hooks/useBiometrics'
 import useController from '@common/hooks/useController'
+import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import useKeyStoreUnlock from '@common/modules/keystore/hooks/useKeyStoreUnlock'
@@ -40,10 +41,55 @@ import { SKIP_AUTO_BIOMETRICS_PROMPT_ONCE } from '@web/modules/keystore/constant
 import getStyles from './styles'
 
 const FOOTER_BUTTON_HIT_SLOP = { top: 10, bottom: 15 }
+const UNLOCK_TRANSITION_DURATION = 180
+const LOGO_CENTER_TRANSITION_DURATION = 240
+const LOGO_CENTER_OFFSET_Y = 100
+const LOGO_OPACITY_PULSE_DURATION = 900
 
 const KeyStoreUnlockScreen = () => {
+  const { navigate } = useNavigation()
+  const [isUnlockAnimationRunning, setIsUnlockAnimationRunning] = useState(false)
+  const nonLogoOpacity = React.useRef(new Animated.Value(1)).current
+  const logoTranslateY = React.useRef(new Animated.Value(0)).current
+  const logoOpacity = React.useRef(new Animated.Value(1)).current
+
+  const handleUnlocked = useCallback(() => {
+    if (isUnlockAnimationRunning) return
+
+    setIsUnlockAnimationRunning(true)
+    Animated.parallel([
+      Animated.timing(nonLogoOpacity, {
+        toValue: 0,
+        duration: UNLOCK_TRANSITION_DURATION,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        useNativeDriver: true
+      }),
+      Animated.timing(logoTranslateY, {
+        toValue: LOGO_CENTER_OFFSET_Y,
+        duration: LOGO_CENTER_TRANSITION_DURATION,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        useNativeDriver: true
+      })
+    ]).start(() => {
+      Animated.sequence([
+        Animated.timing(logoOpacity, {
+          toValue: 0.75,
+          duration: LOGO_OPACITY_PULSE_DURATION,
+          useNativeDriver: true
+        }),
+        Animated.timing(logoOpacity, {
+          toValue: 1,
+          duration: LOGO_OPACITY_PULSE_DURATION,
+          useNativeDriver: true
+        })
+      ]).start(() => {
+        navigate('/')
+      })
+    })
+  }, [isUnlockAnimationRunning, logoOpacity, logoTranslateY, navigate, nonLogoOpacity])
+
   const { control, handleSubmit, errors, passwordFieldError, disableSubmit, handleUnlock } =
-    useKeyStoreUnlock()
+    useKeyStoreUnlock({ onUnlocked: handleUnlocked })
   const { t } = useTranslation()
   const { addToast } = useToast()
   const { styles } = useTheme(getStyles)
@@ -183,9 +229,10 @@ const KeyStoreUnlockScreen = () => {
             ...flexbox.center
           }}
         >
-          <Image
+          <Animated.Image
             source={{ uri: backgroundImage }}
             style={{
+              opacity: nonLogoOpacity,
               width: '100%',
               height: '100%',
               position: 'absolute',
@@ -195,59 +242,70 @@ const KeyStoreUnlockScreen = () => {
               zIndex: -1
             }}
           />
-          <View
-            style={[
-              { width: '100%' },
-              flexbox.directionRow,
-              flexbox.justifySpaceBetween,
-              flexbox.alignCenter,
-              spacings.phSm,
-              spacings.mb3Xl
-            ]}
-          >
+          <Animated.View style={{ opacity: nonLogoOpacity }}>
             <View
-              dataSet={createGlobalTooltipDataSet({
-                id: `privacy-mode`,
-                content: t(`Balances: ${isPrivacyModeEnabled ? 'Hidden' : 'Visible'}`)
-              })}
+              style={[
+                { width: '100%' },
+                flexbox.directionRow,
+                flexbox.justifySpaceBetween,
+                flexbox.alignCenter,
+                spacings.phSm,
+                spacings.mb3Xl
+              ]}
             >
-              <FatToggle
-                isOn={!isPrivacyModeEnabled}
-                onToggle={() =>
-                  walletStateDispatch({
-                    type: 'method',
-                    params: {
-                      method: 'togglePrivacyMode',
-                      args: []
-                    }
-                  })
-                }
-                width={44}
-                height={24}
-                style={spacings.mr0}
+              <View
+                dataSet={createGlobalTooltipDataSet({
+                  id: `privacy-mode`,
+                  content: t(`Balances: ${isPrivacyModeEnabled ? 'Hidden' : 'Visible'}`)
+                })}
               >
-                {!isPrivacyModeEnabled ? (
-                  <VisibilityIcon width={18} height={18} />
-                ) : (
-                  <InvisibilityIcon width={18} height={18} />
-                )}
-              </FatToggle>
+                <FatToggle
+                  isOn={!isPrivacyModeEnabled}
+                  onToggle={() =>
+                    walletStateDispatch({
+                      type: 'method',
+                      params: {
+                        method: 'togglePrivacyMode',
+                        args: []
+                      }
+                    })
+                  }
+                  width={44}
+                  height={24}
+                  style={spacings.mr0}
+                >
+                  {!isPrivacyModeEnabled ? (
+                    <VisibilityIcon width={18} height={18} />
+                  ) : (
+                    <InvisibilityIcon width={18} height={18} />
+                  )}
+                </FatToggle>
+              </View>
+              <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+                <Text fontSize={20} weight="semiBold" color="#fff" appearance="primaryText">
+                  {t('Welcome Back')}
+                </Text>
+                <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
+              </View>
+              <View style={{ width: 44, height: 24 }} />
             </View>
-            <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-              <Text fontSize={20} weight="semiBold" color="#fff" appearance="primaryText">
-                {t('Welcome Back')}
-              </Text>
-              <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
-            </View>
-            <View style={{ width: 44, height: 24 }} />
-          </View>
-          <AmbireLogoWithBackgroundAndLogotype color="#fff" style={spacings.mbXl} />
-          <Text weight="medium" color="#B9BFC9" style={text.center}>
-            {t('Easy and secure self-custody for the\nEthereum ecosystem')}
-          </Text>
+          </Animated.View>
+          <Animated.View
+            style={{ transform: [{ translateY: logoTranslateY }], opacity: logoOpacity }}
+          >
+            <AmbireLogoWithBackgroundAndLogotype
+              color={isUnlockAnimationRunning ? theme.primaryText : '#fff'}
+              style={spacings.mbXl}
+            />
+          </Animated.View>
+          <Animated.View style={{ opacity: nonLogoOpacity }}>
+            <Text weight="medium" color="#B9BFC9" style={text.center}>
+              {t('Easy and secure self-custody for the\nEthereum ecosystem')}
+            </Text>
+          </Animated.View>
         </View>
       </View>
-      <View style={styles.container}>
+      <Animated.View style={[styles.container, { opacity: nonLogoOpacity }]}>
         {unlockMethod === 'biometrics' && canUseBiometrics && (
           <View style={styles.biometricsContainer}>
             <TouchableOpacity
@@ -362,7 +420,7 @@ const KeyStoreUnlockScreen = () => {
             )}
           </>
         )}
-      </View>
+      </Animated.View>
     </LayoutWrapper>
   )
 }
