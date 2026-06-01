@@ -46,7 +46,7 @@ const useKeyStoreUnlock = ({ onUnlocked }: { onUnlocked?: () => void } = {}) => 
       return
     }
 
-    // navigate('/')
+    navigate('/')
   }, [navigate, isUnlocked, onUnlocked])
 
   const disableSubmit = useMemo(
