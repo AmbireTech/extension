@@ -43,20 +43,33 @@ import getStyles from './styles'
 const FOOTER_BUTTON_HIT_SLOP = { top: 10, bottom: 15 }
 const UNLOCK_TRANSITION_DURATION = 180
 const LOGO_CENTER_TRANSITION_DURATION = 240
-const LOGO_CENTER_OFFSET_Y = 100
-const LOGO_OPACITY_PULSE_DURATION = 900
+const LOGO_CENTER_OFFSET_Y = 40
+const OVERLAY_LOGO_PULSE_DURATION = 850
 
 const KeyStoreUnlockScreen = () => {
   const { navigate } = useNavigation()
   const [isUnlockAnimationRunning, setIsUnlockAnimationRunning] = useState(false)
+  const [showUnlockOverlay, setShowUnlockOverlay] = useState(false)
   const nonLogoOpacity = React.useRef(new Animated.Value(1)).current
   const logoTranslateY = React.useRef(new Animated.Value(0)).current
-  const logoOpacity = React.useRef(new Animated.Value(1)).current
+  const overlayLogoOpacity = React.useRef(new Animated.Value(1)).current
+  const isUnlockAnimationRunningRef = React.useRef(false)
 
-  const handleUnlocked = useCallback(() => {
-    if (isUnlockAnimationRunning) return
+  const resetUnlockAnimation = useCallback(() => {
+    setShowUnlockOverlay(false)
+    setIsUnlockAnimationRunning(false)
+    isUnlockAnimationRunningRef.current = false
+    nonLogoOpacity.setValue(1)
+    logoTranslateY.setValue(0)
+  }, [logoTranslateY, nonLogoOpacity])
 
+  const startUnlockAnimation = useCallback(() => {
+    if (isUnlockAnimationRunningRef.current) return
+
+    setShowUnlockOverlay(true)
     setIsUnlockAnimationRunning(true)
+    isUnlockAnimationRunningRef.current = true
+
     Animated.parallel([
       Animated.timing(nonLogoOpacity, {
         toValue: 0,
@@ -70,23 +83,12 @@ const KeyStoreUnlockScreen = () => {
         easing: Easing.bezier(0.22, 1, 0.36, 1),
         useNativeDriver: true
       })
-    ]).start(() => {
-      Animated.sequence([
-        Animated.timing(logoOpacity, {
-          toValue: 0.75,
-          duration: LOGO_OPACITY_PULSE_DURATION,
-          useNativeDriver: true
-        }),
-        Animated.timing(logoOpacity, {
-          toValue: 1,
-          duration: LOGO_OPACITY_PULSE_DURATION,
-          useNativeDriver: true
-        })
-      ]).start(() => {
-        navigate('/')
-      })
-    })
-  }, [isUnlockAnimationRunning, logoOpacity, logoTranslateY, navigate, nonLogoOpacity])
+    ]).start()
+  }, [logoTranslateY, nonLogoOpacity])
+
+  const handleUnlocked = useCallback(() => {
+    navigate('/')
+  }, [navigate])
 
   const { control, handleSubmit, errors, passwordFieldError, disableSubmit, handleUnlock } =
     useKeyStoreUnlock({ onUnlocked: handleUnlocked })
@@ -104,7 +106,7 @@ const KeyStoreUnlockScreen = () => {
   } = useController('KeystoreController')
   const { requestWindow } = useController('RequestsController').state
   const { theme } = useTheme()
-  const { hasBiometricsHardware, getBiometricsSecret, deviceSupportedAuthTypes } = useBiometrics()
+  const { hasBiometricsHardware, getBiometricsSecret } = useBiometrics()
   const { isPopup, isTab } = getUiType()
   const [unlockMethod, setUnlockMethod] = useState<'biometrics' | 'password' | null>(null)
   const [hasAutoPromptedBiometrics, setHasAutoPromptedBiometrics] = useState(false)
@@ -115,6 +117,19 @@ const KeyStoreUnlockScreen = () => {
     if (shouldSkip) syncSessionStorage.remove(SKIP_AUTO_BIOMETRICS_PROMPT_ONCE)
     return shouldSkip
   })
+
+  const onUnlockPress = useCallback(() => {
+    startUnlockAnimation()
+
+    void handleSubmit(
+      (data) => {
+        handleUnlock(data)
+      },
+      () => {
+        resetUnlockAnimation()
+      }
+    )()
+  }, [handleSubmit, handleUnlock, resetUnlockAnimation, startUnlockAnimation])
 
   const canUseBiometrics = !!hasBiometricsSecret && !!hasBiometricsHardware
 
@@ -203,12 +218,45 @@ const KeyStoreUnlockScreen = () => {
 
   useEffect(() => {
     if (isUnlocked) return
-    if (statuses.unlockWithSecret === 'LOADING') return
+
+    if (statuses.unlockWithSecret === 'LOADING') {
+      startUnlockAnimation()
+      return
+    }
 
     if (statuses.unlockWithSecret === 'ERROR') {
       setIsBiometricsUnlockInProgress(false)
+      resetUnlockAnimation()
     }
-  }, [isUnlocked, statuses.unlockWithSecret])
+  }, [isUnlocked, resetUnlockAnimation, startUnlockAnimation, statuses.unlockWithSecret])
+
+  useEffect(() => {
+    if (!showUnlockOverlay) {
+      overlayLogoOpacity.setValue(1)
+      return
+    }
+
+    const overlayLogoPulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(overlayLogoOpacity, {
+          toValue: 0.65,
+          duration: OVERLAY_LOGO_PULSE_DURATION,
+          useNativeDriver: true
+        }),
+        Animated.timing(overlayLogoOpacity, {
+          toValue: 1,
+          duration: OVERLAY_LOGO_PULSE_DURATION,
+          useNativeDriver: true
+        })
+      ])
+    )
+    overlayLogoPulse.start()
+
+    return () => {
+      overlayLogoPulse.stop()
+      overlayLogoOpacity.setValue(1)
+    }
+  }, [overlayLogoOpacity, showUnlockOverlay])
 
   return (
     <LayoutWrapper style={styles.panel}>
@@ -290,14 +338,10 @@ const KeyStoreUnlockScreen = () => {
               <View style={{ width: 44, height: 24 }} />
             </View>
           </Animated.View>
-          <Animated.View
-            style={{ transform: [{ translateY: logoTranslateY }], opacity: logoOpacity }}
-          >
-            <AmbireLogoWithBackgroundAndLogotype
-              color={isUnlockAnimationRunning ? theme.primaryText : '#fff'}
-              style={spacings.mbXl}
-            />
-          </Animated.View>
+          <AmbireLogoWithBackgroundAndLogotype
+            color={isUnlockAnimationRunning ? theme.primaryText : '#fff'}
+            style={spacings.mbXl}
+          />
           <Animated.View style={{ opacity: nonLogoOpacity }}>
             <Text weight="medium" color="#B9BFC9" style={text.center}>
               {t('Easy and secure self-custody for the\nEthereum ecosystem')}
@@ -363,7 +407,7 @@ const KeyStoreUnlockScreen = () => {
                   }}
                   isValid={!errors.password && isValidPassword(value)}
                   value={value}
-                  onSubmitEditing={handleSubmit((data) => handleUnlock(data))}
+                  onSubmitEditing={onUnlockPress}
                   error={passwordFieldError}
                   containerStyle={{ ...spacings.mb, width: '100%' }}
                 />
@@ -374,8 +418,8 @@ const KeyStoreUnlockScreen = () => {
               testID="button-unlock"
               disabled={disableSubmit}
               style={{ width: '100%', marginBottom: 0 }}
-              text={statuses.unlockWithSecret === 'LOADING' ? t('Unlocking...') : t('Unlock')}
-              onPress={handleSubmit((data) => handleUnlock(data))}
+              text={t('Unlock')}
+              onPress={onUnlockPress}
             />
 
             {canUseBiometrics && (
@@ -421,6 +465,32 @@ const KeyStoreUnlockScreen = () => {
           </>
         )}
       </Animated.View>
+
+      {showUnlockOverlay && (
+        <View
+          style={[
+            {
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              zIndex: 100,
+              backgroundColor: theme.primaryBackground
+            },
+            flexbox.center
+          ]}
+        >
+          <Animated.View
+            style={{ opacity: overlayLogoOpacity, transform: [{ translateY: logoTranslateY }] }}
+          >
+            <AmbireLogoWithBackgroundAndLogotype
+              color={isUnlockAnimationRunning ? theme.primaryText : '#fff'}
+              style={spacings.mbXl}
+            />
+          </Animated.View>
+        </View>
+      )}
     </LayoutWrapper>
   )
 }
