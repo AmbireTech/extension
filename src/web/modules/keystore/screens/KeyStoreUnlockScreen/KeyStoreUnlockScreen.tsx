@@ -43,7 +43,7 @@ import getStyles from './styles'
 const FOOTER_BUTTON_HIT_SLOP = { top: 10, bottom: 15 }
 const UNLOCK_TRANSITION_DURATION = 180
 const LOGO_CENTER_TRANSITION_DURATION = 240
-const LOGO_CENTER_OFFSET_Y = 40
+const LOGO_CENTER_OFFSET_Y = 45
 const OVERLAY_LOGO_PULSE_DURATION = 850
 
 const KeyStoreUnlockScreen = () => {
