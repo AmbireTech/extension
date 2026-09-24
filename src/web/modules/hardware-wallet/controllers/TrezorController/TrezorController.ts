@@ -7,13 +7,10 @@ import {
 } from '@ambire-common/libs/trezor/trezor'
 import { getHdPathFromTemplate } from '@ambire-common/utils/hdPath'
 import { TREZOR_CONNECT_MANIFEST } from '@common/modules/hardware-wallet/constants/trezor'
-import trezorConnect, { TrezorConnect } from '@trezor/connect-webextension'
+import trezorConnect from '@trezor/connect-webextension'
 
-export type {
-  EthereumTransaction,
-  EthereumTransactionEIP1559,
-  TrezorConnect
-} from '@trezor/connect-webextension'
+// Since Connect v10 the Trezor popup is served by the Trezor Suite web app
+const TREZOR_CONNECT_POPUP_URL = 'https://suite.trezor.io/web/connect-popup'
 
 class TrezorController implements ExternalSignerController {
   type = 'trezor'
@@ -22,11 +19,13 @@ class TrezorController implements ExternalSignerController {
 
   unlockedPathKeyAddr: string = ''
 
+  // Stays 'unknown': since Connect v10 the device events (that were the source
+  // for the device model and id) are no longer part of the public API
   deviceModel = 'unknown'
 
   deviceId = ''
 
-  walletSDK: TrezorConnect = trezorConnect
+  walletSDK: typeof trezorConnect = trezorConnect
 
   // Trezor SDK gets initiated once (upon extension start) and never unloaded
   isInitiated = false
@@ -39,22 +38,12 @@ class TrezorController implements ExternalSignerController {
   constructor(windowManager: UiManager['window']) {
     this.#windowManager = windowManager
 
-    this.walletSDK.on('DEVICE_EVENT', (event: any) => {
-      if (event?.payload?.name) {
-        this.deviceModel = event.payload.name.replace(/^Trezor\s*/, '').trim()
-      }
-
-      if (event?.payload?.id) {
-        this.deviceId = event.payload.id
-      }
-    })
-
     this.initialLoadPromise = this.#init()
   }
 
   async #init() {
     try {
-      await this.walletSDK.init({ manifest: TREZOR_CONNECT_MANIFEST, lazyLoad: true, popup: true })
+      await this.walletSDK.init({ manifest: TREZOR_CONNECT_MANIFEST })
       this.isInitiated = true
     } catch (error) {
       console.error('TrezorController: failed to init the Trezor SDK', error)
@@ -69,7 +58,7 @@ class TrezorController implements ExternalSignerController {
   async signingCleanup() {
     try {
       this.walletSDK.cancel()
-      await this.#windowManager.closePopupWithUrl('https://connect.trezor.io/9/popup.html')
+      await this.#windowManager.closePopupWithUrl(TREZOR_CONNECT_POPUP_URL)
     } catch (e) {
       console.error('Error while removing Trezor window', e)
     }
@@ -106,8 +95,8 @@ class TrezorController implements ExternalSignerController {
     if (!response.success) {
       throw new ExternalSignerError(
         getMessageFromTrezorErrorCode(
-          response.payload.code,
-          getTrezorErrorMessageFromPayload(response.payload)
+          response.error.code,
+          getTrezorErrorMessageFromPayload(response.error)
         )
       )
     }

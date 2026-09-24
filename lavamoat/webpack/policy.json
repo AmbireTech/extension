@@ -610,7 +610,7 @@
       },
       "packages": {
         "@ngraveio/bc-ur": true,
-        "@keystonehq/bc-ur-registry-eth>@keystonehq/bc-ur-registry>bs58check": true,
+        "@keystonehq/bc-ur-registry-eth>hdkey>bs58check": true,
         "buffer": true,
         "tslib": true
       }
@@ -745,7 +745,7 @@
       "packages": {
         "@metamask/eth-sig-util>@metamask/utils>@metamask/superstruct": true,
         "@noble/hashes": true,
-        "@walletconnect/utils>@scure/base": true,
+        "@metamask/eth-sig-util>@metamask/utils>@scure/base": true,
         "buffer": true,
         "eslint>debug": true,
         "@metamask/eth-sig-util>@metamask/utils>pony-cause": true,
@@ -771,6 +771,11 @@
         "@ngraveio/bc-ur>sha.js": true
       }
     },
+    "@safe-global/api-kit>@safe-global/protocol-kit>@noble/curves": {
+      "packages": {
+        "@noble/hashes": true
+      }
+    },
     "@metamask/eth-sig-util>ethereum-cryptography>@noble/curves": {
       "globals": {
         "TextEncoder": true
@@ -790,11 +795,6 @@
     "ox>@noble/curves": {
       "packages": {
         "@noble/hashes": true
-      }
-    },
-    "gridplus-sdk>ox>@noble/curves": {
-      "globals": {
-        "TextEncoder": true
       }
     },
     "viem>@noble/curves": {
@@ -876,7 +876,7 @@
         ]
       },
       "packages": {
-        "ox>@noble/curves": true,
+        "@safe-global/api-kit>@safe-global/protocol-kit>@noble/curves": true,
         "@safe-global/api-kit>@safe-global/protocol-kit>@peculiar/asn1-schema": true,
         "@safe-global/api-kit>@safe-global/protocol-kit>@safe-global/safe-deployments": true,
         "@safe-global/api-kit>@safe-global/protocol-kit>@safe-global/safe-modules-deployments": true,
@@ -903,7 +903,7 @@
         "TextEncoder": true
       }
     },
-    "@walletconnect/utils>@scure/base": {
+    "@metamask/eth-sig-util>@metamask/utils>@scure/base": {
       "globals": {
         "TextDecoder": true,
         "TextEncoder": true
@@ -1026,39 +1026,90 @@
         "@signinwithethereum/siwe>@signinwithethereum/siwe-parser>apg-js": true
       }
     },
-    "@trezor/connect-plugin-ethereum": {
+    "@trezor/connect-common": {
+      "globals": {
+        "CARDANO": true,
+        "ERRORS": true,
+        "FIRMWARE": true,
+        "NETWORK": true,
+        "PAGING": true,
+        "URL": true,
+        "chrome.runtime.getURL": true,
+        "chrome.runtime.id": true,
+        "chrome.runtime.lastError": true,
+        "chrome.runtime.onConnect.addListener": true,
+        "chrome.runtime.onConnect.removeListener": true,
+        "chrome.runtime.onMessageExternal.addListener": true,
+        "chrome.runtime.onMessageExternal.removeListener": true,
+        "chrome.tabs.get": true,
+        "chrome.tabs.update": true,
+        "console.warn": true,
+        "crypto.randomUUID": true,
+        "origin": true,
+        "setTimeout": true
+      },
       "packages": {
-        "@metamask/eth-sig-util": true
+        "@trezor/connect-common>@trezor/protocol": true,
+        "@trezor/connect-common>@trezor/type-utils": true,
+        "@trezor/connect-common>@trezor/utils": true,
+        "node-polyfill-webpack-plugin>console-browserify": true
       }
     },
-    "@trezor/connect-webextension": {
+    "@trezor/connect-webextension>@trezor/connect-web": {
       "globals": {
-        "AbortController": true,
-        "UI_EVENT": true,
+        "URL": true,
         "URLSearchParams": true,
-        "WebSocket": true,
-        "__TREZOR_CONNECT_SRC": true,
-        "addEventListener": true,
+        "__SUITE_WEB_URL__": true,
         "chrome": true,
         "clearInterval": true,
         "clearTimeout": true,
-        "console": true,
-        "define": true,
-        "document.body": true,
+        "document.body.appendChild": true,
         "document.createElement": true,
         "document.getElementById": true,
+        "location.href": true,
         "location.origin": true,
-        "location.search": true,
         "navigator": true,
         "open": true,
-        "origin": true,
-        "postMessage": true,
         "setInterval": true,
-        "setTimeout": true,
-        "urlToOnion": true
+        "setTimeout": true
       },
       "packages": {
-        "node-polyfill-webpack-plugin>console-browserify": true
+        "@trezor/connect-common": true,
+        "@trezor/connect-common>@trezor/utils": true,
+        "@trezor/connect-webextension>@trezor/connect-web>@trezor/websocket-client": true,
+        "events": true
+      }
+    },
+    "@trezor/connect-webextension": {
+      "packages": {
+        "@trezor/connect-common": true,
+        "@trezor/connect-webextension>@trezor/connect-web": true
+      }
+    },
+    "@trezor/connect-common>@trezor/utils": {
+      "globals": {
+        "AbortController": true,
+        "clearTimeout": true,
+        "console.error": true,
+        "console.info": true,
+        "console.log": true,
+        "console.warn": true,
+        "setTimeout": true
+      },
+      "packages": {
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "events": true
+      }
+    },
+    "@trezor/connect-webextension>@trezor/connect-web>@trezor/websocket-client": {
+      "globals": {
+        "WebSocket": true,
+        "clearTimeout": true,
+        "setTimeout": true
+      },
+      "packages": {
+        "@trezor/connect-common>@trezor/utils": true,
+        "events": true
       }
     },
     "@keystonehq/animated-qr>@zxing/browser": {
@@ -1145,11 +1196,6 @@
     "eslint-plugin-react>array-includes>es-abstract>available-typed-arrays": {
       "packages": {
         "eslint-plugin-react>array-includes>es-abstract>typed-array-length>possible-typed-array-names": true
-      }
-    },
-    "@keystonehq/bc-ur-registry-eth>@keystonehq/bc-ur-registry>bs58check>bs58>base-x": {
-      "packages": {
-        "react-native-quick-crypto>safe-buffer": true
       }
     },
     "@keystonehq/bc-ur-registry-eth>hdkey>bs58check>bs58>base-x": {
@@ -1286,21 +1332,9 @@
         "@ledgerhq/context-module>bs58>base-x": true
       }
     },
-    "@keystonehq/bc-ur-registry-eth>@keystonehq/bc-ur-registry>bs58check>bs58": {
-      "packages": {
-        "@keystonehq/bc-ur-registry-eth>@keystonehq/bc-ur-registry>bs58check>bs58>base-x": true
-      }
-    },
     "@keystonehq/bc-ur-registry-eth>hdkey>bs58check>bs58": {
       "packages": {
         "@keystonehq/bc-ur-registry-eth>hdkey>bs58check>bs58>base-x": true
-      }
-    },
-    "@keystonehq/bc-ur-registry-eth>@keystonehq/bc-ur-registry>bs58check": {
-      "packages": {
-        "@keystonehq/bc-ur-registry-eth>@keystonehq/bc-ur-registry>bs58check>bs58": true,
-        "crypto-browserify>create-hash": true,
-        "react-native-quick-crypto>safe-buffer": true
       }
     },
     "gridplus-sdk>bs58check": {
@@ -1923,7 +1957,7 @@
         "patch-package>json-stable-stringify>call-bind>es-define-property": true
       }
     },
-    "eslint-plugin-react>array-includes>is-string>has-tostringtag": {
+    "@types/node-fetch>form-data>es-set-tostringtag>has-tostringtag": {
       "packages": {
         "eslint-plugin-react>es-iterator-helpers>has-symbols": true
       }
@@ -2019,7 +2053,7 @@
     "react-native-quick-crypto>util>is-arguments": {
       "packages": {
         "patch-package>json-stable-stringify>call-bound": true,
-        "eslint-plugin-react>array-includes>is-string>has-tostringtag": true
+        "@types/node-fetch>form-data>es-set-tostringtag>has-tostringtag": true
       }
     },
     "eslint-plugin-react>array-includes>es-abstract>is-callable": {
@@ -2031,7 +2065,7 @@
       "packages": {
         "patch-package>json-stable-stringify>call-bound": true,
         "eslint-plugin-react>array-includes>es-abstract>get-proto": true,
-        "eslint-plugin-react>array-includes>is-string>has-tostringtag": true,
+        "@types/node-fetch>form-data>es-set-tostringtag>has-tostringtag": true,
         "eslint-plugin-react>array-includes>es-abstract>safe-regex-test": true
       }
     },
@@ -2045,7 +2079,7 @@
       "packages": {
         "patch-package>json-stable-stringify>call-bound": true,
         "eslint-plugin-react>es-iterator-helpers>gopd": true,
-        "eslint-plugin-react>array-includes>is-string>has-tostringtag": true,
+        "@types/node-fetch>form-data>es-set-tostringtag>has-tostringtag": true,
         "eslint-plugin-react>hasown": true
       }
     },
@@ -2217,7 +2251,7 @@
         "crypto.getRandomValues": true
       },
       "packages": {
-        "gridplus-sdk>ox>@noble/curves": true,
+        "viem>@noble/curves": true,
         "@noble/hashes": true
       }
     },
@@ -2613,7 +2647,7 @@
         "@babel/runtime": true,
         "node-polyfill-webpack-plugin>console-browserify": true,
         "react": true,
-        "react-native-reanimated>react-native-is-edge-to-edge": true,
+        "expo-status-bar>react-native-is-edge-to-edge": true,
         "react-native-web": true,
         "react-native-worklets": true
       }
@@ -3259,7 +3293,7 @@
         "@ambire/signature-validator>tape>for-each": true,
         "eslint-plugin-react>array-includes>es-abstract>get-proto": true,
         "eslint-plugin-react>es-iterator-helpers>gopd": true,
-        "eslint-plugin-react>array-includes>is-string>has-tostringtag": true
+        "@types/node-fetch>form-data>es-set-tostringtag>has-tostringtag": true
       }
     },
     "@ledgerhq/device-management-kit>xstate": {

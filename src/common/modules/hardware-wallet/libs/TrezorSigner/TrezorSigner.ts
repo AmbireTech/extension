@@ -22,8 +22,7 @@ import shortenAddress from '@ambire-common/utils/shortenAddress'
 import { stripHexPrefix } from '@ambire-common/utils/stripHexPrefix'
 import wait from '@ambire-common/utils/wait'
 import { TrezorControllerInterface } from '@common/modules/hardware-wallet/interfaces/trezorController'
-import transformTypedData from '@trezor/connect-plugin-ethereum'
-import type { EthereumTransaction, EthereumTransactionEIP1559 } from '@trezor/connect/lib/types'
+import type { EthereumTransaction, EthereumTransactionEIP1559 } from '@trezor/connect-common'
 
 const DELAY_BETWEEN_POPUPS = 1000
 const HYPER_EVM_CHAIN_ID = 999n
@@ -198,8 +197,8 @@ class TrezorSigner implements KeystoreSignerInterface {
       throw new ExternalSignerError(
         // @TODO: Implement a mechanism that reports the error if it's not humanized
         getMessageFromTrezorErrorCode(
-          res.payload?.code,
-          getTrezorErrorMessageFromPayload(res.payload),
+          res.error?.code,
+          getTrezorErrorMessageFromPayload(res.error),
           {
             isLedgerLiveSmartAccountForbiddenPath: this.#isLedgerLiveSmartAccountSigningPath(),
             isHyperEvmForbiddenPath: this.#isHyperEvmChain(txnRequest.chainId)
@@ -264,20 +263,14 @@ class TrezorSigner implements KeystoreSignerInterface {
     // Cast to being key of the normalized types, TS doesn't catch this automatically
     const primaryType = _primaryType as keyof typeof types
 
-    const dataWithHashes = transformTypedData(
-      { domain, types, message, primaryType },
-      true // Only v4 of typed data signing is supported by `transformTypedData`
-    )
-
-    const { domain_separator_hash, message_hash } = dataWithHashes
     const res = await this.#withNormalizedError(() =>
       this.controller!.walletSDK.ethereumSignTypedData({
         path,
         data: { types, message, domain, primaryType },
-        metamask_v4_compat: true,
-        // Trezor 1 only supports blindly signing hashes
-        domain_separator_hash: domain_separator_hash ?? undefined,
-        message_hash: message_hash ?? undefined
+        // Since Connect v10, the domain separator and message hashes (that
+        // Trezor 1 needs, because it only supports blindly signing hashes)
+        // are computed internally by Trezor Connect
+        metamask_v4_compat: true
       })
     )
 
@@ -285,8 +278,8 @@ class TrezorSigner implements KeystoreSignerInterface {
       throw new ExternalSignerError(
         // @TODO: Implement a mechanism that reports the error if it's not humanized
         getMessageFromTrezorErrorCode(
-          res.payload?.code,
-          getTrezorErrorMessageFromPayload(res.payload),
+          res.error?.code,
+          getTrezorErrorMessageFromPayload(res.error),
           {
             isLedgerLiveSmartAccountForbiddenPath: this.#isLedgerLiveSmartAccountSigningPath(),
             isHyperEvmForbiddenPath: this.#isHyperEvmChain(_domain.chainId)
@@ -314,8 +307,8 @@ class TrezorSigner implements KeystoreSignerInterface {
     if (!res.success)
       throw new ExternalSignerError(
         getMessageFromTrezorErrorCode(
-          res.payload?.code,
-          getTrezorErrorMessageFromPayload(res.payload),
+          res.error?.code,
+          getTrezorErrorMessageFromPayload(res.error),
           {
             isLedgerLiveSmartAccountForbiddenPath: this.#isLedgerLiveSmartAccountSigningPath()
           }

@@ -1,0 +1,64 @@
+diff --git a/node_modules/@trezor/connect-web/lib/popup/webextension.js b/node_modules/@trezor/connect-web/lib/popup/webextension.js
+index 063cad9..48578ea 100644
+--- a/node_modules/@trezor/connect-web/lib/popup/webextension.js
++++ b/node_modules/@trezor/connect-web/lib/popup/webextension.js
+@@ -57,20 +57,45 @@ export class WebExtensionPopup extends Popup {
+     return Promise.resolve();
+   }
+   openPopupInNewWindow(url) {
+-    chrome.windows.create({
+-      url
+-    }, newWindow => {
+-      if (!newWindow) {
+-        this.popupWindowPromise?.reject(new Error('Failed to create popup window'));
+-        this.handleOpenFailure('Failed to create popup window');
+-        return;
+-      }
+-      chrome.tabs.query({
+-        windowId: newWindow.id,
+-        active: true
+-      }, tabs => {
+-        const tab = tabs[0];
+-        this.onPopupTabResolved(tab);
++    // More consistent approach for opening the popup window in the correct position.
++    // For webkit browsers, this aligns it better with the main browser window
++    // in terms of top-left corner. For gecko browsers, solves the problem
++    // where 2nd time onwards the popup window is NOT being opened with the
++    // correct sizing (compared to the main browser window), but relative
++    // to the Ambire request window, that could be too tiny.
++    // Opening it as `type: 'popup'` is also required for Ambire to be able to
++    // find and close it (`closePopupWithUrl` looks only at windows of type 'popup').
++    chrome.windows.getAll({ windowTypes: ['normal'] }, (wins) => {
++      const largestParentWindow = wins.length
++        ? wins.sort((a, b) => ((b.width || 0) * (b.height || 0)) - ((a.width || 0) * (a.height || 0)))[0]
++        : { left: 0, top: 0, width: 800, height: 600, incognito: false };
++      const shrink = 40; // px on each side
++      const width = Math.max(200, (largestParentWindow.width || 800) - shrink * 2);
++      const height = Math.max(200, (largestParentWindow.height || 600) - shrink * 2);
++      const left = (largestParentWindow.left || 0) + Math.floor(((largestParentWindow.width || width) - width) / 2);
++      const top = (largestParentWindow.top || 0) + Math.floor(((largestParentWindow.height || height) - height) / 2);
++      chrome.windows.create({
++        url,
++        type: 'popup',
++        state: 'normal',
++        left,
++        top,
++        width,
++        height,
++        incognito: largestParentWindow.incognito
++      }, newWindow => {
++        if (!newWindow) {
++          this.popupWindowPromise?.reject(new Error('Failed to create popup window'));
++          this.handleOpenFailure('Failed to create popup window');
++          return;
++        }
++        chrome.tabs.query({
++          windowId: newWindow.id,
++          active: true
++        }, tabs => {
++          const tab = tabs[0];
++          this.onPopupTabResolved(tab);
++        });
+       });
+     });
+   }
