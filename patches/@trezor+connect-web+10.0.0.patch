@@ -1,8 +1,20 @@
 diff --git a/node_modules/@trezor/connect-web/lib/popup/webextension.js b/node_modules/@trezor/connect-web/lib/popup/webextension.js
-index 063cad9..48578ea 100644
+index 063cad9..e2e3a03 100644
 --- a/node_modules/@trezor/connect-web/lib/popup/webextension.js
 +++ b/node_modules/@trezor/connect-web/lib/popup/webextension.js
-@@ -57,20 +57,45 @@ export class WebExtensionPopup extends Popup {
+@@ -29,7 +29,10 @@ export class WebExtensionPopup extends Popup {
+     return new ServiceWorkerWindowExtConnectableChannel({
+       channel: {
+         here: '@trezor/connect-webextension-externally-connectable',
+-        peer: '@suite/web-app'
++        // The published package expects '@suite/web-app', but production Suite
++        // Web identifies itself as '@trezor/suite-web', so every message from
++        // it was dropped and the handshake always failed. Remove once fixed upstream.
++        peer: '@trezor/suite-web'
+       },
+       currentId: () => this.popupWindowPromise?.promise.then(tab => tab.id),
+       logger: this.logger,
+@@ -57,20 +60,45 @@ export class WebExtensionPopup extends Popup {
      return Promise.resolve();
    }
    openPopupInNewWindow(url) {
