@@ -22,6 +22,8 @@ import CopyText from '@common/components/CopyText'
 import HumanizedVisualization from '@common/components/HumanizedVisualization'
 import HumanizerAddress from '@common/components/HumanizerAddress'
 import Text from '@common/components/Text'
+import { isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import AnimatedDownArrow from '@common/modules/account-picker/components/AccountsOnPageList/AnimatedDownArrow'
@@ -29,7 +31,6 @@ import isErc7730Visualization from '@common/modules/sign-message/utils/isErc7730
 import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getMessageAsText, simplifyTypedMessage } from '@common/utils/messageToString'
-import useCompactActionRequestLayout from '@common/modules/action-requests/hooks/useCompactActionRequestLayout'
 
 import {
   getEip712IntegerFieldNames,
@@ -42,6 +43,11 @@ const isCloseToBottom = ({ layoutMeasurement, contentOffset, contentSize }: Nati
   const paddingToBottom = 40
   return layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom
 }
+
+// Rough allowance for whatever sits below the card (footer buttons, warnings) when it isn't
+// measurable from here - keeps the card from reaching all the way to the window edge.
+const FILL_AVAILABLE_HEIGHT_BOTTOM_RESERVE = 140
+const FILL_AVAILABLE_HEIGHT_MIN = 200
 
 type MessageItem = {
   value: string
@@ -141,6 +147,12 @@ const FallbackVisualization: FC<{
   hideTabs?: boolean
   containerStyle?: StyleProp<ViewStyle>
   separatorColor?: ColorValue
+  /**
+   * Caps the card's height to whatever room is actually left below it in the viewport,
+   * measured at runtime (varies by screen/window size), so its ScrollView has something
+   * real to overflow against instead of growing to fit the message.
+   */
+  fillAvailableHeight?: boolean
 }> = ({
   messageToSign,
   humanizedMessage,
@@ -158,16 +170,24 @@ const FallbackVisualization: FC<{
   disableScroll = false,
   hideTabs = false,
   containerStyle,
-  separatorColor
+  separatorColor,
+  fillAvailableHeight = false
 }) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
-  const { maxWidthSize } = useWindowSize()
-  const { isNarrowWebLayout } = useCompactActionRequestLayout()
+  const { isNarrowWebLayout } = useCompactLayout()
+  const { maxWidthSize, height: windowHeight } = useWindowSize()
+  const outerViewRef = useRef<View>(null)
   const scrollViewRef = useRef<ScrollView>(null)
   const scrollOffsetRef = useRef(0)
   const [containerHeight, setContainerHeight] = useState(0)
   const [contentHeight, setContentHeight] = useState(0)
+  // Seeded (not null) so the very first paint is already bounded - going from "unbounded" to
+  // "bounded" on a later render doesn't reliably re-trigger the ScrollView's own layout
+  // measurement, which left it permanently stuck reporting its unbounded, content-sized height.
+  const [availableHeight, setAvailableHeight] = useState<number | null>(
+    fillAvailableHeight ? FILL_AVAILABLE_HEIGHT_MIN : null
+  )
   const [activeTab, setActiveTab] = useState<ActiveTab>('parsed')
   const content = messageToSign?.content
   const chainId = messageToSign?.chainId || 1n
@@ -242,10 +262,39 @@ const FallbackVisualization: FC<{
     scrollViewRef.current?.scrollTo({ y: nextOffset, animated: true })
   }, [containerHeight])
 
+  const measureAvailableHeight = useCallback(() => {
+    if (!fillAvailableHeight || !outerViewRef.current) return
+
+    outerViewRef.current.measureInWindow((_x, topY) => {
+      const nextAvailableHeight = Math.max(
+        windowHeight - topY - FILL_AVAILABLE_HEIGHT_BOTTOM_RESERVE,
+        FILL_AVAILABLE_HEIGHT_MIN
+      )
+      setAvailableHeight((prev) => (prev === nextAvailableHeight ? prev : nextAvailableHeight))
+    })
+  }, [fillAvailableHeight, windowHeight])
+
+  // Re-measure whenever the viewport resizes (windowHeight changes) - the card's own layout
+  // (e.g. warnings appearing above it) triggers this too, via the onLayout below.
+  useEffect(() => {
+    measureAvailableHeight()
+  }, [measureAvailableHeight])
+
   if (!messageToSign || !content) return null
 
   return (
-    <View style={[styles.container, containerStyle]}>
+    <View
+      ref={outerViewRef}
+      onLayout={measureAvailableHeight}
+      style={[
+        styles.container,
+        fillAvailableHeight ? { maxHeight: availableHeight ?? FILL_AVAILABLE_HEIGHT_MIN } : null,
+        // On web the card hugs a short message (up to the cap) instead of growing into a tall empty
+        // box. Native keeps flex: Yoga collapses the flexed ScrollView in an auto-height parent
+        fillAvailableHeight && isWeb ? { flexGrow: 0, flexBasis: 'auto', minHeight: 0 } : null,
+        containerStyle
+      ]}
+    >
       {isTypedMessage && !rawOnly && !hideTabs && (
         <View style={[styles.tabHeader, !!separatorColor && { borderBottomColor: separatorColor }]}>
           {tabs.map(([tab, label]) => {
@@ -275,6 +324,11 @@ const FallbackVisualization: FC<{
         </View>
       )}
       <ContentWrapper
+        style={[
+          styles.contentWrapper,
+          // A 0 flex-basis would collapse the rows once the container stops stretching
+          fillAvailableHeight && isWeb && { flexGrow: 0, flexBasis: 'auto' }
+        ]}
         {...(!disableScroll
           ? {
               ref: scrollViewRef,

@@ -3,8 +3,8 @@ import { FlatListProps, ScrollView, SectionListProps } from 'react-native'
 import { useModalize } from 'react-native-modalize'
 
 import BottomSheet from '@common/components/BottomSheet'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
-import useCompactActionRequestLayout from '@common/modules/action-requests/hooks/useCompactActionRequestLayout'
 import { getUiType } from '@common/utils/uiType'
 
 import { RenderSelectedOptionParams } from '../types'
@@ -26,6 +26,7 @@ type Props = Pick<RenderSelectedOptionParams, 'isMenuOpen'> & {
   flatListProps?: FlatListProps<any> & { ref?: React.Ref<any> }
   HeaderComponent?: React.ReactNode
   onBottomSheetClosed?: () => void
+  isFullHeight?: boolean
 }
 
 const BottomSheetContainer: FC<Props> = ({
@@ -37,10 +38,11 @@ const BottomSheetContainer: FC<Props> = ({
   sectionListProps,
   flatListProps,
   HeaderComponent,
-  onBottomSheetClosed
+  onBottomSheetClosed,
+  isFullHeight
 }) => {
   const { theme } = useTheme()
-  const { isCompactLayout } = useCompactActionRequestLayout()
+  const { isCompactLayout } = useCompactLayout()
   const bottomSheetWidth = isPopup || isCompactLayout ? ('100%' as const) : 450
   const { ref: sheetRef, open: openSheet, close: closeSheet } = useModalize()
 
@@ -77,6 +79,7 @@ const BottomSheetContainer: FC<Props> = ({
       HeaderComponent={HeaderComponent}
       closeBottomSheet={closeMenu}
       onClosed={closeMenu}
+      adjustToContentHeight={!isFullHeight}
       containerInnerWrapperStyles={CONTAINER_INNER_WRAPPER_STYLES}
       style={bottomSheetStyle}
       isScrollEnabled={false}
