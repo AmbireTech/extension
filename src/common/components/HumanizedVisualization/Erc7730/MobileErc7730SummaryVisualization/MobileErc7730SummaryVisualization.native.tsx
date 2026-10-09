@@ -2,10 +2,15 @@ import React, { memo, useCallback, useMemo } from 'react'
 import { Image, View } from 'react-native'
 import { SvgUri } from 'react-native-svg'
 
+import { HumanizerVisualization } from '@ambire-common/libs/humanizer/interfaces'
+import { getErc7730RowLabel, getErc7730RowValues } from '@ambire-common/libs/humanizer/utils'
+import {
+  getErc7730RowInlineValues,
+  MOBILE_ERC7730_TEXT_SIZE,
+  shouldShowErc7730SummaryRowLabel
+} from '@common/components/HumanizedVisualization/Erc7730/helpers'
 import Text from '@common/components/Text'
-import { shouldShowErc7730SummaryRowLabel } from '@common/components/HumanizedVisualization/Erc7730/helpers'
-import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_MI } from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -15,15 +20,13 @@ const MobileErc7730SummaryVisualization = ({
   item,
   summaryRows,
   spenderRow,
-  sizeMultiplierSize,
   textSize,
   renderValue,
-  hideTitle
+  hideTitle,
+  dappIconSize
 }: Props) => {
-  const { theme } = useTheme()
   const subtitleTextSize = Math.max(textSize - 3, 11)
   const dappIconUri = item.dapp?.icon
-  const dappIconSize = 24 * sizeMultiplierSize
   const dappIconStyle = useMemo(
     () => ({
       width: dappIconSize,
@@ -39,7 +42,7 @@ const MobileErc7730SummaryVisualization = ({
     return icon?.endsWith('.svg') || icon?.includes('.svg?')
   }, [dappIconUri])
   const renderValues = useCallback(
-    (values: Props['summaryRows'][number]['value'], overrideTextSize?: number) => (
+    (values: HumanizerVisualization[], overrideTextSize?: number) => (
       <View
         style={[
           flexbox.directionRow,
@@ -50,13 +53,35 @@ const MobileErc7730SummaryVisualization = ({
         ]}
       >
         {values.map((value, index) => (
-          <View key={value.id} style={index > 0 && spacings.mlTy}>
+          <View key={value.id} style={[{ minWidth: 0, flexShrink: 1 }, index > 0 && spacings.mlTy]}>
             {renderValue(value, overrideTextSize)}
           </View>
         ))}
       </View>
     ),
     [renderValue]
+  )
+  // Same reasoning as the desktop Erc7730StructuredVisualization: render
+  // `item.intent` via the shared `renderValue`, so a `type: 'token'`
+  // part gets a live decimals/symbol lookup - covers both the plain `[action]`
+  // form and the richer interpolated breakdown through the same path.
+  const renderTitleParts = useCallback(
+    (overrideTextSize?: number) =>
+      item.intent.length ? (
+        <View
+          style={[
+            flexbox.directionRow,
+            flexbox.alignCenter,
+            flexbox.wrap,
+            // The parts carry no surrounding whitespace of their own, so the
+            // spacing between them is the layout's job
+            { minWidth: 0, flexShrink: 1, gap: SPACING_MI }
+          ]}
+        >
+          {item.intent.map((part) => renderValue(part, overrideTextSize))}
+        </View>
+      ) : null,
+    [item.intent, renderValue]
   )
 
   return (
@@ -72,13 +97,7 @@ const MobileErc7730SummaryVisualization = ({
               )}
             </View>
           )}
-          <View style={{ flex: 1, minWidth: 0 }}>
-            {!!item.title && (
-              <Text fontSize={textSize + 2} weight="semiBold" color={theme.secondaryAccent400}>
-                {item.title}
-              </Text>
-            )}
-          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>{renderTitleParts(MOBILE_ERC7730_TEXT_SIZE)}</View>
         </View>
       )}
       {spenderRow && (
@@ -91,22 +110,22 @@ const MobileErc7730SummaryVisualization = ({
             { width: '100%', minWidth: 0 }
           ]}
         >
-          <View style={[flexbox.directionRow, flexbox.alignCenter, { minWidth: 0, flexShrink: 1 }]}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, { flexShrink: 0 }]}>
             <Text
               fontSize={subtitleTextSize}
-              weight="semiBold"
               appearance="secondaryText"
-              style={spacings.mrTy}
+              numberOfLines={1}
+              style={[spacings.mrTy, { flexShrink: 0 }]}
             >
-              {spenderRow.label}
+              {getErc7730RowLabel(spenderRow)}
             </Text>
           </View>
-          {renderValues(spenderRow.value, subtitleTextSize)}
+          {renderValues(getErc7730RowInlineValues(spenderRow), MOBILE_ERC7730_TEXT_SIZE)}
         </View>
       )}
       {summaryRows.map((row) => (
         <View
-          key={`${item.id}-mobile-summary-${row.label}-${row.value
+          key={`${item.id}-mobile-summary-${getErc7730RowLabel(row)}-${getErc7730RowValues(row)
             .map((value) => value.id)
             .join('-')}`}
           style={[
@@ -120,14 +139,14 @@ const MobileErc7730SummaryVisualization = ({
           {shouldShowErc7730SummaryRowLabel(item, row) && (
             <Text
               fontSize={Math.max(textSize - 4, 10)}
-              weight="semiBold"
               appearance="secondaryText"
-              style={spacings.mrTy}
+              numberOfLines={1}
+              style={[spacings.mrTy, { flexShrink: 0 }]}
             >
-              {row.label}
+              {getErc7730RowLabel(row)}
             </Text>
           )}
-          {renderValues(row.value)}
+          {renderValues(getErc7730RowInlineValues(row), MOBILE_ERC7730_TEXT_SIZE)}
         </View>
       ))}
     </View>

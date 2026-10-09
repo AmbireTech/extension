@@ -1,56 +1,25 @@
-import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
+import { StyleSheet, ViewStyle } from 'react-native'
 
-import spacings, { SPACING_MD } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
-import flexbox from '@common/styles/utils/flexbox'
+import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 
 interface Style {
-  container: ViewStyle
-  noKeysToSignAlert: ViewStyle
-  kindOfMessage: ViewStyle
-  warningContainer: ViewStyle
-  erc7730TypedMessageTitle: TextStyle
-  erc7730TypedMessageDivider: ViewStyle
+  compactFooterContainer: ViewStyle
 }
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
-    container: {
-      ...flexbox.flex1
-    },
-    noKeysToSignAlert: {
-      ...common.shadowSecondary,
-      position: 'absolute',
-      bottom: SPACING_MD,
-      zIndex: 10,
-      borderRadius: BORDER_RADIUS_PRIMARY
-    },
-    kindOfMessage: {
-      backgroundColor: theme.infoBackground,
-      borderColor: theme.infoDecorative,
-      borderWidth: 1,
-      borderRadius: 24,
-      width: 'auto',
-      height: 24,
-      ...flexbox.justifyCenter,
-      ...flexbox.directionRow,
-      ...flexbox.alignCenter,
-      ...spacings.ph
-    },
-    warningContainer: {
-      borderWidth: 1,
-      backgroundColor: theme.warningBackground,
-      borderColor: theme.warningDecorative
-    },
-    erc7730TypedMessageTitle: {
-      ...spacings.mrSm,
-      ...spacings.pbMi
-    },
-    erc7730TypedMessageDivider: {
-      height: 1,
-      width: '100%',
-      backgroundColor: theme.secondaryBorder
+    // Mirrors the mobile SignMessageScreen footer (the iOS variant - a top-only accent line), but on
+    // secondaryBackground so the secondary Reject button (primaryBackground) stays visible.
+    // No padding here: ActionFooter already adds it
+    compactFooterContainer: {
+      borderTopStartRadius: BORDER_RADIUS_PRIMARY,
+      borderTopEndRadius: BORDER_RADIUS_PRIMARY,
+      shadowOffset: { width: 0, height: -2 },
+      shadowColor: theme.primaryAccent400,
+      shadowOpacity: 1,
+      shadowRadius: 0,
+      backgroundColor: theme.secondaryBackground
     }
   })
 

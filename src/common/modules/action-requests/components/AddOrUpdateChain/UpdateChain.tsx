@@ -1,25 +1,22 @@
 import React from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import { AddNetworkRequestParams, Network, NetworkFeature } from '@ambire-common/interfaces/network'
 import { UserRequest } from '@ambire-common/interfaces/userRequest'
 import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import ManifestFallbackIcon from '@common/assets/svg/ManifestFallbackIcon'
 import Alert from '@common/components/Alert'
 import Banner from '@common/components/Banner'
+import NetworkAvailableFeatures from '@common/components/NetworkAvailableFeatures'
+import RequestingDappInfo from '@common/components/RequestingDappInfo'
 import Text from '@common/components/Text'
-import { isMobile, isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useDappInfo from '@common/hooks/useDappInfo'
 import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import useTheme from '@common/hooks/useTheme'
-import getStyles from '@common/modules/action-requests/styles/styles'
 import spacings, { SPACING, SPACING_MD, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
-import text from '@common/styles/utils/text'
-import ManifestImage from '@web/components/ManifestImage'
-import NetworkAvailableFeatures from '@web/components/NetworkAvailableFeatures'
 
 import RpcCard from './RpcCard'
 
@@ -30,7 +27,7 @@ type UpdateChainProps = {
   networkDetails?: AddNetworkRequestParams
   networkAlreadyAdded: Network
   userRequest: UserRequest | undefined
-  actionButtonPressedRef: React.MutableRefObject<boolean>
+  isActionButtonPressed: boolean
   rpcUrls: string[]
   rpcUrlIndex: number
 }
@@ -42,14 +39,15 @@ const UpdateChain = ({
   networkDetails,
   networkAlreadyAdded,
   userRequest,
-  actionButtonPressedRef,
+  isActionButtonPressed,
   rpcUrls,
   rpcUrlIndex
 }: UpdateChainProps) => {
-  const { styles, theme } = useTheme(getStyles)
+  const { theme } = useTheme()
   const { t } = useTranslation()
   const { name, icon } = useDappInfo(userRequest)
   const { responsiveSizeMultiplier } = useResponsiveActionWindow({ maxBreakpoints: 2 })
+  const { isCompactLayout, isTwoColumnLayout } = useCompactLayout()
 
   return (
     <>
@@ -57,70 +55,34 @@ const UpdateChain = ({
         <Text
           weight="medium"
           fontSize={20 * responsiveSizeMultiplier}
-          style={{
-            marginBottom: isMobile ? SPACING : SPACING_MD * responsiveSizeMultiplier,
-            textAlign: isMobile ? 'center' : 'left'
-          }}
+          style={{ marginBottom: SPACING_MD * responsiveSizeMultiplier }}
         >
           {t('Update network')}
         </Text>
-
-        <View
-          style={[
-            styles.dappInfoContainer,
-            {
-              marginBottom: isMobile ? SPACING : SPACING_MD * responsiveSizeMultiplier
-            }
-          ]}
-        >
-          <ManifestImage
-            uri={icon}
-            size={50 * responsiveSizeMultiplier}
-            fallback={() => <ManifestFallbackIcon />}
-            containerStyle={
-              isMobile
-                ? spacings.mbSm
-                : {
-                    marginRight: SPACING_MD * responsiveSizeMultiplier
-                  }
-            }
-          />
-
-          <Trans values={{ name: name || 'The App' }}>
-            <Text style={isMobile ? text.center : {}}>
-              <Text fontSize={20 * responsiveSizeMultiplier} appearance="secondaryText">
-                {t('Allow ')}
-              </Text>
-              <Text fontSize={20 * responsiveSizeMultiplier} weight="semiBold">
-                {'{{name}} '}
-              </Text>
-              <Text fontSize={20 * responsiveSizeMultiplier} appearance="secondaryText">
-                {t(`to update ${networkAlreadyAdded.name}`)}
-              </Text>
-            </Text>
-          </Trans>
-        </View>
+        <RequestingDappInfo
+          name={name}
+          icon={icon}
+          intentText={t('wants to update {{network}}', { network: networkAlreadyAdded.name })}
+        />
         <Text
           fontSize={16 * responsiveSizeMultiplier}
           weight="medium"
           appearance="secondaryText"
           style={{
-            marginBottom: SPACING * responsiveSizeMultiplier,
-            textAlign: isMobile ? 'center' : 'left'
+            marginTop: SPACING_MD * responsiveSizeMultiplier,
+            marginBottom: SPACING * responsiveSizeMultiplier
           }}
         >
           {t('This site is requesting to update your default RPC')}
         </Text>
       </View>
 
-      {(areParamsValid || areParamsValid === null || actionButtonPressedRef.current) &&
-      networkDetails ? (
+      {(areParamsValid || areParamsValid === null || isActionButtonPressed) && networkDetails ? (
         <>
           <View
             style={[
-              isWeb && flexbox.directionRow,
-              flexbox.flex1,
-              flexbox.justifySpaceBetween,
+              isTwoColumnLayout ? flexbox.directionRow : flexbox.flex1,
+              isTwoColumnLayout && flexbox.justifySpaceBetween,
               {
                 marginBottom: SPACING_SM * responsiveSizeMultiplier,
                 paddingBottom: SPACING_TY * responsiveSizeMultiplier
@@ -128,7 +90,7 @@ const UpdateChain = ({
             ]}
           >
             <RpcCard title="Old RPC URL" url={networkAlreadyAdded.selectedRpcUrl}>
-              {isWeb && (
+              {isTwoColumnLayout && (
                 <NetworkAvailableFeatures
                   hideBackgroundAndBorders
                   titleSize={16 * responsiveSizeMultiplier}
@@ -141,7 +103,7 @@ const UpdateChain = ({
                 />
               )}
             </RpcCard>
-            {isMobile ? (
+            {isCompactLayout ? (
               <View
                 style={{
                   width: 32,

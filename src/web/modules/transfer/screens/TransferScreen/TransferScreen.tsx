@@ -1,18 +1,18 @@
 import { parseUnits } from 'ethers'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, useCallback, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 import { useModalize } from 'react-native-modalize'
 
 import { FEE_COLLECTOR } from '@ambire-common/consts/addresses'
-import { SigningStatus } from '@ambire-common/controllers/signAccountOp/signAccountOp'
 import { AddressStateOptional } from '@ambire-common/interfaces/domains'
 import { Key } from '@ambire-common/interfaces/keystore'
+import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { CallsUserRequest, RequestExecutionType } from '@ambire-common/interfaces/userRequest'
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
 import { getSanitizedAmount } from '@ambire-common/libs/transfer/amount'
 import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
-import { getAddressFromAddressState } from '@ambire-common/utils/domains'
+import { getAddressFromAddressState, getResolvedDomainName } from '@ambire-common/utils/domains'
 import { getCallsCount } from '@ambire-common/utils/userRequest'
 import Alert from '@common/components/Alert'
 import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
@@ -26,11 +26,14 @@ import Failed from '@common/components/TrackProgress/ByStatus/Failed'
 import InProgress from '@common/components/TrackProgress/ByStatus/InProgress'
 import useAddressInput from '@common/hooks/useAddressInput'
 import useController from '@common/hooks/useController'
+import useControllerSession from '@common/hooks/useControllerSession'
 import useHasGasTank from '@common/hooks/useHasGasTank'
 import useNavigation from '@common/hooks/useNavigation'
+import useShouldRenderRequestInPanel from '@common/hooks/useShouldRenderRequestInPanel'
 import useSyncedState from '@common/hooks/useSyncedState'
 import useToast from '@common/hooks/useToast'
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
+import { getRouteForUserRequest } from '@common/modules/router/helpers'
 import BatchAdded from '@common/modules/sign-account-op/components/OneClick/BatchModal/BatchAdded'
 import Buttons from '@common/modules/sign-account-op/components/OneClick/Buttons'
 import Estimation from '@common/modules/sign-account-op/components/OneClick/Estimation'
@@ -44,12 +47,22 @@ import { getUiType } from '@common/utils/uiType'
 import { Content, Wrapper } from '@web/components/TransactionsScreen'
 import Modals from '@web/modules/sign-account-op/components/Modals'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 const { isRequestWindow, isPopup } = getUiType()
+
+const selectVisibleUserRequests = (state: AllControllersMappingType['RequestsController']) =>
+  state.visibleUserRequests
+const selectUserRequests = (state: AllControllersMappingType['RequestsController']) =>
+  state.userRequests
+const selectAccountsOps = (state: AllControllersMappingType['ActivityController']) =>
+  state.accountsOps
 
 const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
   const { addToast } = useToast()
   const { state: transferState, dispatch: transferDispatch } = useController('TransferController')
   const { dispatch: requestsDispatch } = useController('RequestsController')
+  const { verifiedDomainsStatus, domains } = useController('DomainsController').state
   const {
     isTopUp,
     validationFormMsgs,
@@ -80,19 +93,23 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
   }, [amountInFiat])
 
   const { navigate } = useNavigation()
+  const shouldRenderRequestInPanel = useShouldRenderRequestInPanel()
   const { t } = useTranslation()
-  const { visibleUserRequests } = useController('RequestsController').state
+  const { state: visibleUserRequests } = useController(
+    'RequestsController',
+    selectVisibleUserRequests
+  )
   const {
     state: { account, portfolio }
   } = useController('SelectedAccountController')
-  const { userRequests } = useController('RequestsController').state
+  const { state: userRequests } = useController('RequestsController', selectUserRequests)
 
   const {
     ref: gasTankSheetRef,
     open: openGasTankInfoBottomSheet,
     close: closeGasTankInfoBottomSheet
   } = useModalize()
-  const { accountsOps } = useController('ActivityController').state
+  const { state: accountsOps } = useController('ActivityController', selectAccountsOps)
   const { canUseGasTank } = useHasGasTank({ account })
   const recipientMenuClosedAutomatically = useRef(false)
 
@@ -194,16 +211,12 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     return `https://explorer.ambire.com/${getBenzinUrlParams({ chainId, txnId, identifiedBy })}`
   }, [submittedAccountOp])
 
-  useEffect(() => {
+  useControllerSession({
     // Optimization: Don't apply filtration if we don't have a recent broadcasted account op
-    if (!latestBroadcastedAccountOp?.accountAddr || !latestBroadcastedAccountOp?.chainId) return
-
-    sessionHandler.initSession()
-
-    return () => {
-      sessionHandler.killSession()
-    }
-  }, [latestBroadcastedAccountOp?.accountAddr, latestBroadcastedAccountOp?.chainId, sessionHandler])
+    isEnabled: !!latestBroadcastedAccountOp?.accountAddr && !!latestBroadcastedAccountOp?.chainId,
+    open: sessionHandler.initSession,
+    close: sessionHandler.killSession
+  })
 
   const displayedView: 'transfer' | 'batch' | 'track' | 'loading' = useMemo(() => {
     // If the screen type doesn't match the controller state, we show a loading state
@@ -270,7 +283,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     [transferDispatch]
   )
 
-  // Used to resolve ENS, not to update the field value
+  // Used to resolve ENS and keep the controller in sync with the resolved field value
   const setAddressState = useCallback(
     (newPartialAddressState: AddressStateOptional) => {
       transferDispatch({
@@ -301,7 +314,8 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     },
     overwriteValidationFieldValue: addressState.fieldValue,
     setAddressState,
-    overwriteValidation: validationFormMsgs.recipientAddress
+    overwriteValidation: validationFormMsgs.recipientAddress,
+    isDomainVerifiedByColibri: verifiedDomainsStatus[addressStateFieldValue.trim()] === 'VERIFIED'
   })
 
   /**
@@ -357,6 +371,15 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
             args: [request.id]
           }
         })
+        // Side-panel routing only auto-navigates on request id changes. Re-opening the
+        // same queued batch from Send must navigate explicitly.
+        if (shouldRenderRequestInPanel) {
+          const targetRoute = getRouteForUserRequest({
+            currentUserRequest: request,
+            transferState
+          })
+          if (targetRoute) navigate(targetRoute)
+        }
         return
       }
 
@@ -379,7 +402,8 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
                       recipientAddress: isTopUp
                         ? FEE_COLLECTOR
                         : getAddressFromAddressState(addressState),
-                      executionType
+                      executionType,
+                      recipientDomain: getResolvedDomainName(domains, addressState)
                     }
                   }
                 ]
@@ -407,7 +431,8 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
                   recipientAddress: isTopUp
                     ? FEE_COLLECTOR
                     : getAddressFromAddressState(addressState),
-                  executionType
+                  executionType,
+                  recipientDomain: getResolvedDomainName(domains, addressState)
                 }
               }
             ]
@@ -423,8 +448,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     [
       isSendingBatch,
       isFormValid,
-      transferState.selectedToken,
-      transferState.amount,
+      transferState,
       amountInFiatBigInt,
       visibleUserRequests,
       requestsDispatch,
@@ -435,7 +459,10 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
       resetTransferForm,
       networkUserRequests.length,
       openEstimationModalAndDispatch,
-      account?.safeCreation
+      account?.safeCreation,
+      navigate,
+      shouldRenderRequestInPanel,
+      domains
     ]
   )
 
@@ -459,7 +486,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
         }
         proceedBtnText={submitButtonText}
         isBatchDisabled={isSendingBatch || isSignAccountOpInProgress}
-        isNotReadyToProceed={!isTransferFormValid}
+        isNotReadyToProceed={!isSendingBatch && !isTransferFormValid}
         signAccountOpErrors={[]}
         networkUserRequests={networkUserRequests}
         isLocalStateOutOfSync={isLocalStateOutOfSync}
@@ -621,10 +648,13 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
               style={flexbox.flex1}
               contentContainerStyle={[
                 flexbox.flex1,
+                // The outer Content scroll already pads both sides, so the inner scrollbar
+                // gutter would only narrow the form on the right
+                spacings.pr0,
                 isTopUp ? { maxWidth: '100%', width: '100%' } : {}
               ]}
             >
-              <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mb]}>
+              <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbSm]}>
                 <PanelBackButton onPress={handleGoBackPress} style={spacings.mrSm} />
                 <PanelTitle title={isTopUp ? t('Top up Gas Tank') : t('Send')} />
                 <View style={{ width: 40 }} />
@@ -632,16 +662,9 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
               <SendForm
                 addressInputState={addressInputState}
                 canUseGasTank={canUseGasTank}
-                amountErrorMessage={
-                  validationFormMsgs.amount.message ||
-                  transferState.amountAdjustmentWarning?.message ||
-                  ''
-                }
-                amountErrorSeverity={
-                  validationFormMsgs.amount.message
-                    ? validationFormMsgs.amount.severity
-                    : transferState.amountAdjustmentWarning?.severity
-                }
+                amountErrorMessage={validationFormMsgs.amount.message || ''}
+                amountErrorSeverity={validationFormMsgs.amount.severity}
+                amountAdjustmentInfo={transferState.amountAdjustmentInfo}
                 isRecipientAddressUnknown={isRecipientAddressUnknown}
                 isRecipientHumanizerKnownTokenOrSmartContract={
                   isRecipientHumanizerKnownTokenOrSmartContract
@@ -710,16 +733,18 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
         portfolio={portfolio}
         account={account}
       />
-      <Estimation
-        updateType="Transfer&TopUp"
-        estimationModalRef={estimationModalRef}
-        closeEstimationModal={closeEstimationModalAndDispatch}
-        updateController={updateController}
-        handleUpdateStatus={handleUpdateStatus}
-        hasProceeded={hasProceeded}
-        signAccountOpController={signAccountOpController}
-        Modals={Modals}
-      />
+      <Suspense fallback={null}>
+        <Estimation
+          updateType="Transfer&TopUp"
+          estimationModalRef={estimationModalRef}
+          closeEstimationModal={closeEstimationModalAndDispatch}
+          updateController={updateController}
+          handleUpdateStatus={handleUpdateStatus}
+          hasProceeded={hasProceeded}
+          signAccountOpController={signAccountOpController}
+          Modals={Modals}
+        />
+      </Suspense>
     </Wrapper>
   )
 }

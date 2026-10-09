@@ -5,7 +5,8 @@ import { useModalize } from 'react-native-modalize'
 
 import { Account as AccountType } from '@ambire-common/interfaces/account'
 import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
-import SettingsWheelIcon from '@common/assets/svg/SettingsWheelIcon'
+import SettingsIcon from '@common/assets/svg/SettingsIcon'
+import SyncIcon from '@common/assets/svg/SyncIcon'
 import Button from '@common/components/Button'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
@@ -18,14 +19,18 @@ import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
 import Account from '@common/modules/account-select/components/Account'
 import AddAccount from '@common/modules/account-select/components/AddAccount'
+import SyncBottomSheet from '@common/modules/accounts-sync/components/SyncBottomSheet'
 import DashboardSkeleton from '@common/modules/dashboard/components/Skeleton'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
+import ExportAccountsToExtensionSheet from '@mobile/modules/accounts-sync/components/ExportAccountsToExtensionSheet'
 
 import getStyles from './styles'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const extractTriggerAddAccountSheetParam = (search: string | undefined): boolean | null => {
   if (!search) return null
@@ -49,18 +54,34 @@ const extractTriggerAddAccountSheetParam = (search: string | undefined): boolean
   return null
 }
 
+const ACCOUNT_OPTIONS = { markSelected: true }
+
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
+
 const AccountSelectScreen = () => {
-  const { styles } = useTheme(getStyles)
+  const { styles, theme } = useTheme(getStyles)
   const flatlistRef = useRef(null)
-  const { accounts, control, keyExtractor, getItemLayout, shouldDisplayAccounts } = useAccountsList(
-    { flatlistRef }
-  )
+  const {
+    accounts,
+    control,
+    keyExtractor,
+    getItemLayout,
+    onListContentSizeChange,
+    initialScrollIndex,
+    shouldDisplayAccounts,
+    isReadyToRender
+  } = useAccountsList({ flatlistRef })
   const { search: routeParams } = useRoute()
   const { navigate } = useNavigation()
-  const {
-    state: { account }
-  } = useController('SelectedAccountController')
+  const { state: account } = useController('SelectedAccountController', selectAccount)
   const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const {
+    ref: syncSheetRef,
+    open: openSyncBottomSheet,
+    close: closeSyncBottomSheet
+  } = useModalize()
+  const { ref: exportSheetRef, open: openExportSheet, close: closeExportSheet } = useModalize()
   const { t } = useTranslation()
   const accountsContainerRef = useRef(null)
   const [pendingToBeSetSelectedAccount, setPendingToBeSetSelectedAccount] = useState('')
@@ -84,18 +105,22 @@ const AccountSelectScreen = () => {
     []
   )
 
-  const renderItem = ({ item: acc }: { item: AccountType }) => {
-    return (
-      <Account
-        onSelect={onAccountSelect}
-        account={acc}
-        withSettings={false}
-        options={{ markSelected: true }}
-        withReceive
-        maxAccountAddrLength={32}
-      />
-    )
-  }
+  const renderItem = useCallback(
+    ({ item: acc }: { item: AccountType }) => {
+      return (
+        <Account
+          onSelect={onAccountSelect}
+          account={acc}
+          withSettings={false}
+          options={ACCOUNT_OPTIONS}
+          withReceive
+          withCopy={false}
+          maxAccountAddrLength={32}
+        />
+      )
+    },
+    [onAccountSelect]
+  )
 
   useEffect(() => {
     // Navigate to the dashboard after the account is selected to avoid showing the dashboard
@@ -110,17 +135,30 @@ const AccountSelectScreen = () => {
   return !pendingToBeSetSelectedAccount ? (
     <MobileLayoutContainer
       footer={
-        <Button
-          testID="button-add-account"
-          text={t('Add account')}
-          size="regular"
-          onPress={openBottomSheet as any}
-          hasBottomSpacing={false}
-          childrenPosition="left"
-          style={{ ...flexbox.alignSelfCenter, width: '100%' }}
-        >
-          <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrTy} />
-        </Button>
+        <>
+          <Button
+            testID="button-add-account"
+            text={t('Add account')}
+            size="regular"
+            onPress={openBottomSheet as any}
+            childrenPosition="left"
+            style={{ ...flexbox.alignSelfCenter, width: '100%' }}
+          >
+            <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrTy} />
+          </Button>
+          <Button
+            testID="button-sync-with-extension"
+            type="secondary"
+            text={t('Sync with extension')}
+            size="regular"
+            onPress={openSyncBottomSheet as any}
+            hasBottomSpacing={false}
+            childrenPosition="left"
+            style={{ ...flexbox.alignSelfCenter, width: '100%' }}
+          >
+            <SyncIcon width={24} height={24} color={theme.primaryText} style={spacings.mrTy} />
+          </Button>
+        </>
       }
     >
       <HeaderWithTitle>
@@ -129,7 +167,7 @@ const AccountSelectScreen = () => {
             navigate(WEB_ROUTES.accountsSettings)
           }}
         >
-          <SettingsWheelIcon width={28} height={28} />
+          <SettingsIcon width={28} height={28} />
         </Pressable>
       </HeaderWithTitle>
       <View style={[spacings.phSm, flexbox.flex1]} ref={accountsContainerRef}>
@@ -139,27 +177,44 @@ const AccountSelectScreen = () => {
           style={styles.searchBar}
           containerStyle={spacings.mbTy}
         />
-        <ScrollableWrapper
-          type={WRAPPER_TYPES.FLAT_LIST}
-          style={[
-            styles.container,
-            {
-              opacity: shouldDisplayAccounts ? 1 : 0
-            }
-          ]}
-          wrapperRef={flatlistRef}
-          data={accounts}
-          renderItem={renderItem}
-          getItemLayout={getItemLayout}
-          keyExtractor={keyExtractor}
-          ListEmptyComponent={
-            <View style={[flexbox.flex1, flexbox.center]}>
-              <Text>{t('No accounts found')}</Text>
-            </View>
-          }
-        />
+        <View style={flexbox.flex1}>
+          {isReadyToRender && (
+            <ScrollableWrapper
+              type={WRAPPER_TYPES.FLAT_LIST}
+              style={[styles.container, { opacity: shouldDisplayAccounts ? 1 : 0 }]}
+              wrapperRef={flatlistRef}
+              data={accounts}
+              renderItem={renderItem}
+              getItemLayout={getItemLayout}
+              keyExtractor={keyExtractor}
+              onContentSizeChange={onListContentSizeChange}
+              initialScrollIndex={initialScrollIndex}
+              ListEmptyComponent={
+                <View style={[flexbox.flex1, flexbox.center]}>
+                  <Text>{t('No accounts found')}</Text>
+                </View>
+              }
+            />
+          )}
+        </View>
       </View>
       <AddAccount sheetRef={sheetRef} closeBottomSheet={closeBottomSheet} />
+      <SyncBottomSheet
+        sheetRef={syncSheetRef}
+        closeBottomSheet={closeSyncBottomSheet}
+        onExportPress={() => {
+          closeSyncBottomSheet()
+          openExportSheet()
+        }}
+        onImportPress={() => {
+          closeSyncBottomSheet()
+          navigate(ROUTES.importAccountsFromExtension)
+        }}
+      />
+      <ExportAccountsToExtensionSheet
+        sheetRef={exportSheetRef}
+        closeBottomSheet={closeExportSheet}
+      />
     </MobileLayoutContainer>
   ) : (
     <DashboardSkeleton />

@@ -7,7 +7,9 @@ import SystemThemeIcon from '@common/assets/svg/SystemThemeIcon'
 import ControlOption from '@common/components/ControlOption'
 import FatToggle from '@common/components/FatToggle'
 import useBiometrics from '@common/hooks/useBiometrics'
+import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useController from '@common/hooks/useController'
+import useExtraEntropy from '@common/hooks/useExtraEntropy'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
@@ -15,14 +17,16 @@ import { THEME_TYPES } from '@common/styles/themeConfig'
 const BiometricsOption = () => {
   const { t } = useTranslation()
   const { selectedThemeType } = useTheme()
-  const { isEnrolled, saveBiometricsSecret, removeBiometricsSecret } = useBiometrics()
+  const { saveBiometricsSecret, removeBiometricsSecret } = useBiometrics()
+  const { canEnableBiometrics } = useBiometricsAvailability()
+  const { getExtraEntropy } = useExtraEntropy()
 
   const {
     state: { hasBiometricsSecret, statuses },
     dispatch: keystoreDispatch
   } = useController('KeystoreController')
 
-  if (!isEnrolled) return null
+  if (!canEnableBiometrics) return null
 
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
@@ -46,7 +50,7 @@ const BiometricsOption = () => {
         type: 'method',
         params: {
           method: 'addSecret',
-          args: ['biometrics', secret, '', true]
+          args: ['biometrics', secret, getExtraEntropy(), true]
         }
       })
     }

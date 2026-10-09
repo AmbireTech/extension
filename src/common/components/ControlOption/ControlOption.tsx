@@ -14,7 +14,9 @@ import { openInTab } from '@common/utils/links'
 
 interface Props {
   title: string
+  titleAccessory?: React.ReactNode
   description: string
+  forceDescriptionOnMobile?: boolean
   readMoreLink?: string
   renderIcon: React.ReactNode
   children?: React.ReactNode
@@ -24,7 +26,9 @@ interface Props {
 
 const ControlOption: FC<Props> = ({
   title,
+  titleAccessory,
   description,
+  forceDescriptionOnMobile,
   readMoreLink,
   children,
   renderIcon,
@@ -52,7 +56,8 @@ const ControlOption: FC<Props> = ({
     <ParentElement
       style={[
         isWeb && spacings.pv,
-        isMobile && { height: 66 },
+        isMobile && !!forceDescriptionOnMobile && spacings.pvSm,
+        isMobile && !forceDescriptionOnMobile && { height: 66 },
         spacings.ph,
         common.borderRadiusPrimary,
         flexbox.directionRow,
@@ -70,16 +75,23 @@ const ControlOption: FC<Props> = ({
       <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.pr]}>
         {isWeb && <View style={{ width: 24, ...flexbox.center }}>{renderIcon}</View>}
         <View style={[isWeb && spacings.ml, flexbox.flex1]}>
-          <Text fontSize={16} weight="medium">
-            {title}
-          </Text>
-          {isWeb && (
-            <Text appearance="secondaryText" fontSize={14}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
+            <Text fontSize={16} weight="medium">
+              {title}
+            </Text>
+            {titleAccessory}
+          </View>
+          {(isWeb || !!forceDescriptionOnMobile) && (
+            <Text
+              appearance="secondaryText"
+              fontSize={isMobile ? 12 : 14}
+              style={isMobile && spacings.ptMi}
+            >
               {description}
               {!!readMoreLink && ' '}
               {!!readMoreLink && (
                 <Text
-                  fontSize={14}
+                  fontSize={isMobile ? 12 : 14}
                   color={theme.linkText}
                   style={{ textDecorationLine: 'underline' }}
                   onPress={openReadMoreLink}

@@ -15,6 +15,8 @@ import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 interface Props {
   style?: ViewStyle
   isTransaction?: boolean
@@ -22,10 +24,11 @@ interface Props {
   chainId?: bigint
 }
 
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
+
 const NoKeysToSignAlert: FC<Props> = ({ style, isTransaction = true, type = 'long', chainId }) => {
-  const {
-    state: { account }
-  } = useController('SelectedAccountController')
+  const { state: account } = useController('SelectedAccountController', selectAccount)
   const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
   const { ref: addAccountsRef, open: openAddAccounts, close: closeAddAccounts } = useModalize()
   const { t } = useTranslation()
@@ -52,7 +55,11 @@ const NoKeysToSignAlert: FC<Props> = ({ style, isTransaction = true, type = 'lon
           ]}
         >
           <NoKeysIcon />
-          <Text fontSize={14} appearance="primaryText" style={spacings.mhSm}>
+          <Text
+            fontSize={14}
+            appearance="primaryText"
+            style={[spacings.mhSm, flexbox.flex1, { minWidth: 0 }]}
+          >
             {!!account.safeCreation
               ? t(`No owners imported to sign this ${isTransaction ? 'transaction' : 'message'}`)
               : t(`No keys available to sign this ${isTransaction ? 'transaction' : 'message'}`)}
@@ -64,6 +71,7 @@ const NoKeysToSignAlert: FC<Props> = ({ style, isTransaction = true, type = 'lon
             textStyle={{ fontSize: 12 }}
             onPress={() => openBottomSheet()}
             text={t('Check')}
+            style={{ flexShrink: 0 }}
           />
         </View>
       ) : (

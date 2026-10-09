@@ -5,12 +5,12 @@ import { View } from 'react-native'
 import { SignAccountOpError } from '@ambire-common/interfaces/signAccountOp'
 import { UserRequest } from '@ambire-common/interfaces/userRequest'
 import { getCallsCount } from '@ambire-common/utils/userRequest'
-import BatchIcon from '@common/assets/svg/BatchIcon'
-import Button from '@common/components/Button'
 import ButtonWithLoader from '@common/components/ButtonWithLoader/ButtonWithLoader'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import HoldToProceedButton from '@common/components/HoldToProceedButton'
-import { isMobile, isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
+import BatchButton from '@common/modules/sign-account-op/components/Footer/BatchButton'
+import CompactFooterButtons from '@common/modules/sign-account-op/components/Footer/CompactFooterButtons'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
@@ -29,7 +29,7 @@ type Props = {
   onRecipientAddressUnknownAgree?: () => void
 }
 
-const { isRequestWindow } = getUiType()
+const { isRequestWindow, isSidePanel } = getUiType()
 
 const Buttons: FC<Props> = ({
   signAccountOpErrors,
@@ -49,6 +49,8 @@ const Buttons: FC<Props> = ({
   isLocalStateOutOfSync
 }) => {
   const { t } = useTranslation()
+  const { isCompactLayout } = useCompactLayout()
+  const buttonSize = isCompactLayout ? 'regular' : 'smaller'
   const callsCount = getCallsCount(networkUserRequests)
 
   const oneClickDisabledReason = useMemo(() => {
@@ -94,84 +96,87 @@ const Buttons: FC<Props> = ({
       : proceedBtnText
   }, [proceedBtnText, callsCount, t])
 
-  return (
+  const proceedButton = shouldHoldToProceed ? (
+    <HoldToProceedButton
+      text={t('Hold to proceed')}
+      disabled={isNotReadyToProceed || isLoading || !!oneClickDisabledReason}
+      onHoldComplete={() => {
+        if (isLocalStateOutOfSync) return
+        onRecipientAddressUnknownAgree?.()
+
+        handleSubmitForm(true)
+      }}
+      testID="proceed-btn"
+      size={buttonSize}
+      style={isCompactLayout ? { width: '100%', minWidth: 0 } : undefined}
+    />
+  ) : (
+    <ButtonWithLoader
+      text={primaryButtonText}
+      disabled={isNotReadyToProceed || isLoading || !!oneClickDisabledReason}
+      isLoading={isLoading}
+      onPress={() => {
+        if (isLocalStateOutOfSync) return
+
+        handleSubmitForm(true)
+      }}
+      size={buttonSize}
+      testID="proceed-btn"
+      style={isCompactLayout ? { width: '100%', minWidth: 0 } : undefined}
+    />
+  )
+
+  const proceedButtonWithTooltip = (
     <View
-      style={[
-        isWeb ? flexbox.directionRow : { flexDirection: 'column-reverse' },
-        isWeb && flexbox.alignCenter,
-        flexbox.justifyEnd
-      ]}
+      dataSet={createGlobalTooltipDataSet({
+        id: 'proceed-btn-tooltip',
+        content: oneClickDisabledReason
+      })}
     >
-      {!isRequestWindow && (
-        <View
-          dataSet={createGlobalTooltipDataSet({
-            id: 'batch-btn-tooltip',
-            content: batchDisabledReason
-          })}
-          style={isWeb && spacings.mrLg}
-        >
-          <Button
-            hasBottomSpacing={false}
-            text={
-              callsCount > 0 && !batchDisabledReason
-                ? t('Add to batch ({{count}})', {
-                    count: callsCount
-                  })
-                : t('Start a batch')
-            }
-            size={isWeb ? 'smaller' : 'regular'}
-            disabled={startBatchingDisabled}
-            type="secondary"
-            tooltipDataSet={createGlobalTooltipDataSet({
-              id: 'start-batch-info-tooltip',
-              content: startBatchingInfo
-            })}
-            childrenPosition="left"
-            style={isWeb ? { minWidth: 160, ...spacings.phMd } : {}}
-            onPress={() => {
-              if (isLocalStateOutOfSync) return
-              handleSubmitForm(false)
-            }}
-            testID="batch-btn"
-          >
-            <BatchIcon style={spacings.mrMi} />
-          </Button>
-        </View>
-      )}
-      <View
-        dataSet={createGlobalTooltipDataSet({
-          id: 'proceed-btn-tooltip',
-          content: oneClickDisabledReason
-        })}
-        style={isMobile && spacings.mbSm}
-      >
-        {shouldHoldToProceed ? (
-          <HoldToProceedButton
-            text={t('Hold to proceed')}
-            disabled={isNotReadyToProceed || isLoading || !!oneClickDisabledReason}
-            onHoldComplete={() => {
-              if (isLocalStateOutOfSync) return
-              onRecipientAddressUnknownAgree?.()
+      {proceedButton}
+    </View>
+  )
 
-              handleSubmitForm(true)
-            }}
-            testID="proceed-btn"
-          />
-        ) : (
-          <ButtonWithLoader
-            text={primaryButtonText}
-            disabled={isNotReadyToProceed || isLoading || !!oneClickDisabledReason}
-            isLoading={isLoading}
-            onPress={() => {
-              if (isLocalStateOutOfSync) return
+  if (isRequestWindow) return proceedButtonWithTooltip
 
-              handleSubmitForm(true)
-            }}
-            size={isWeb ? 'smaller' : 'regular'}
-            testID="proceed-btn"
-          />
-        )}
-      </View>
+  const batchButton = (
+    <View
+      dataSet={createGlobalTooltipDataSet({
+        id: 'batch-btn-tooltip',
+        content: batchDisabledReason
+      })}
+      style={isCompactLayout ? flexbox.flex1 : spacings.mrLg}
+    >
+      <BatchButton
+        testID="batch-btn"
+        badgeCount={!batchDisabledReason ? callsCount : 0}
+        infoTooltip={startBatchingInfo}
+        size={buttonSize}
+        disabled={startBatchingDisabled}
+        type={isSidePanel ? 'tertiary' : 'secondary'}
+        style={isCompactLayout ? { width: '100%' } : { minWidth: 160, ...spacings.phMd }}
+        onPress={() => {
+          if (isLocalStateOutOfSync) return
+          handleSubmitForm(false)
+        }}
+      />
+    </View>
+  )
+
+  if (isCompactLayout) {
+    return (
+      <CompactFooterButtons
+        isEvenSplit
+        secondaryActions={batchButton}
+        primaryAction={proceedButtonWithTooltip}
+      />
+    )
+  }
+
+  return (
+    <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifyEnd]}>
+      {batchButton}
+      {proceedButtonWithTooltip}
     </View>
   )
 }

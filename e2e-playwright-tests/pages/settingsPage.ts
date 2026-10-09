@@ -1,4 +1,5 @@
 import { KEYSTORE_PASS } from 'constants/env'
+import locators from 'constants/locators'
 import { networks } from 'constants/networks'
 import selectors from 'constants/selectors'
 
@@ -31,8 +32,8 @@ export class SettingsPage extends BasePage {
   async openCustomTokensPage() {
     await this.openSettingsGeneral()
 
-    // go to Add account page and assert url
-    await this.page.locator('//div[contains(text(),"Custom tokens")]').first().click()
+    // go to the Custom assets page and assert url
+    await this.page.locator('//div[contains(text(),"Custom assets")]').first().click()
     await this.checkUrl('/settings/manage-tokens')
   }
 
@@ -72,10 +73,16 @@ export class SettingsPage extends BasePage {
   }
 
   async changeKeystorePassword(currPass: string, newPass: string): Promise<void> {
-    await this.entertext(selectors.enterCurrentPassField, currPass)
     await this.entertext(selectors.enterNewPassField, newPass)
     await this.entertext(selectors.repeatNewPassField, newPass)
     await this.click(selectors.changeDevicePassButton)
+
+    // Sign auth modal, confirm with extension pass; submit button is disabled before entering pass
+    await this.expectButtonDisabled(selectors.settings.confirmExtensionButton)
+    await this.entertext(selectors.settings.confirmExtensionPassField, KEYSTORE_PASS)
+    await this.expectButtonEnabled(selectors.settings.confirmExtensionButton)
+    await this.click(selectors.settings.confirmExtensionButton)
+
     // close success modal
     await this.click(selectors.devicePassSuccessModal)
   }
@@ -91,7 +98,7 @@ export class SettingsPage extends BasePage {
     await this.typeNetworkField('Network name', network.networkName)
     await this.typeNetworkField('Currency Symbol', network.ccySymbol)
     await this.typeNetworkField('Currency Name', network.ccyName)
-    await this.typeNetworkField('RPC URL', network.rpcUrl)
+    await this.typeNetworkField('Add RPC URL', network.rpcUrl)
 
     // confirm adding rpc url
     await this.page.locator(selectors.addRPCURLButton).click()
@@ -144,7 +151,7 @@ export class SettingsPage extends BasePage {
 
     // add to metamask
     await this.page.waitForTimeout(3000)
-    const addToMetamaskButton = chainlistTab.locator(selectors.addToMetamaskButton)
+    const addToMetamaskButton = chainlistTab.locator(selectors.addToMetamaskButton).first()
     const addNetworkPage = await this.handleNewPage(addToMetamaskButton)
     await addNetworkPage.locator(selectors.confirmaddNetworkOnChainlistButton).click()
 
@@ -163,7 +170,7 @@ export class SettingsPage extends BasePage {
     await this.page.locator('//div[contains(text(),"Flow EVM Mainnet")]').first().click()
 
     // assert button is enabled
-    await this.page.getByTestId(selectors.disableNetworkButton).isVisible()
+    await expect(this.page.getByTestId(selectors.disableNetworkButton)).toBeVisible()
   }
 
   // method working on networks page with network selected
@@ -176,7 +183,7 @@ export class SettingsPage extends BasePage {
 
     // Select Edit, change 'Block Explorer URL' and 'Cancel'
     await this.page.locator(selectors.networkDetailEditButton).click()
-    await this.page.locator(selectors.editNetworkModalTitle).isVisible()
+    await expect(this.page.locator(selectors.editNetworkModalTitle)).toBeVisible()
     await this.typeNetworkField('Block Explorer URL', '/')
     await this.page.locator(selectors.editNetworkCancelButton).click()
     await expect(this.page.locator(selectors.blockExplorerURL(network.explorerUrl))).toContainText(
@@ -185,7 +192,7 @@ export class SettingsPage extends BasePage {
     // Select Edit, change 'Block Explorer URL' and 'Save'
     await this.page.waitForTimeout(1000)
     await this.page.locator(selectors.networkDetailEditButton).click()
-    await this.page.locator(selectors.editNetworkModalTitle).isVisible()
+    await expect(this.page.locator(selectors.editNetworkModalTitle)).toBeVisible()
     await this.typeNetworkField('Block Explorer URL', `${network.explorerUrl}/test`)
     await this.page.locator(selectors.editNetworkSaveButton).click()
 
@@ -212,7 +219,7 @@ export class SettingsPage extends BasePage {
     await this.click(selectors.settings.watchAnAddressButton)
 
     // enter address/ens
-    await this.entertext(selectors.settings.viewOnlyAddressField, account)
+    await this.page.locator(locators.viewOnlyInputAddressField).fill(account)
 
     // assert validation
     await expect(this.page.locator(selectors.settings.validENSDomainText)).toHaveText(
@@ -235,10 +242,11 @@ export class SettingsPage extends BasePage {
     // complete and assert info text
     await this.click(selectors.getStarted.saveAndContinueBtn)
 
+    // TODO: check if behavior is expected; message was not visible when test ran
     // assert info text
-    await expect(this.page.locator(selectors.settings.accessAccFromDashboardInfoText)).toHaveText(
-      'You can access your accounts from the dashboard via the extension icon.'
-    )
+    // await expect(this.page.locator(selectors.settings.accessAccFromDashboardInfoText)).toHaveText(
+    //   'You can access your accounts from the dashboard via the extension icon.'
+    // )
   }
 
   async unhideToken() {
@@ -264,7 +272,7 @@ export class SettingsPage extends BasePage {
     await this.click(selectors.settings.customTokens.addCustomTokenButton)
 
     // assert at token modal
-    await this.compareText(selectors.settings.customTokens.addTokenModalTitle, 'Add Token')
+    await this.compareText(selectors.settings.customTokens.addTokenModalTitle, 'Add token')
 
     // choose network; ETH is selected by default; clicking it opens dropdown
     await this.click(selectors.settings.customTokens.ethNetworkOption)

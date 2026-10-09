@@ -5,14 +5,10 @@ import { Network } from '@ambire-common/interfaces/network'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
+import { sizeMultiplier } from '@common/modules/sign-account-op/components/TransactionSummary/sizeMultiplier'
 import spacings from '@common/styles/spacings'
-import { sizeMultiplier } from '@common/modules/sign-account-op/components/TransactionSummary'
 
-import {
-  getFormattedSubmittedDate,
-  getPresentationalStatus,
-  getTruncatedNetworkName
-} from './helpers'
+import { getFormattedSubmittedDate, getPresentationalStatus } from './helpers'
 import StatusBadge from './StatusBadge'
 import getStyles from './styles'
 import { SubmittedAccountOpLike } from './types'
@@ -34,18 +30,20 @@ const SummaryHeader = ({
 
   return (
     <View style={[styles.header, spacings.phSm]}>
-      <StatusBadge
-        status={getPresentationalStatus(submittedAccountOp)}
-        textSize={14 * sizeMultiplier[size]}
-      />
+      <StatusBadge status={getPresentationalStatus(submittedAccountOp)} textSize={12} />
       <View style={styles.headerMeta}>
-        <Text fontSize={14 * sizeMultiplier[size]} appearance="secondaryText">
-          {submittedDate} on {getTruncatedNetworkName(network.name)}
+        <Text
+          fontSize={12}
+          appearance="secondaryText"
+          numberOfLines={1}
+          style={styles.headerMetaText}
+        >
+          {submittedDate} on {network.name}
         </Text>
         <NetworkIcon
           id={submittedAccountOp.chainId.toString()}
           size={20 * sizeMultiplier[size]}
-          style={spacings.mlMi}
+          style={{ ...spacings.mlMi, ...styles.networkIcon }}
         />
       </View>
     </View>

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { useModalize } from 'react-native-modalize'
 
@@ -19,7 +19,7 @@ import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { getUiType } from '@common/utils/uiType'
-import PasswordConfirmation from '@web/modules/settings/components/PasswordConfirmation'
+import PasswordConfirmation from '@common/modules/settings/components/PasswordConfirmation'
 
 import { PanelBackButton, PanelTitle } from '../Panel/Panel'
 
@@ -83,6 +83,18 @@ const ExportKey = ({
   }, [isExportingV2SA])
 
   const { getExtraEntropy } = useExtraEntropy()
+
+  const onBiometricsConfirmed = useCallback(() => {
+    keystoreDispatch({
+      type: 'method',
+      params: {
+        method: 'sendPrivateKeyToUi',
+        args: [keyAddr]
+      }
+    })
+    closeConfirmPassword()
+  }, [closeConfirmPassword, keyAddr, keystoreDispatch])
+
   const onPasswordConfirmed = (password: string) => {
     if (isExportingV2SA) {
       keystoreDispatch({
@@ -101,8 +113,6 @@ const ExportKey = ({
         }
       })
     }
-
-    if (blurred) setBlurred(false)
 
     closeConfirmPassword()
   }
@@ -165,6 +175,10 @@ const ExportKey = ({
                 )
           }
           onPasswordConfirmed={onPasswordConfirmed}
+          // The JSON export encrypts the key with the password itself, so there is nothing a
+          // fingerprint could hand it. Revealing the key needs no more than proof of identity.
+          onBiometricsConfirmed={isExportingV2SA ? undefined : onBiometricsConfirmed}
+          withFullHeightLayout
           onBackButtonPress={closeConfirmPassword}
         />
       </BottomSheet>

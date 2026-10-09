@@ -1,11 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react'
+import { memo, Suspense, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import { EstimationStatus } from '@ambire-common/controllers/estimation/types'
-import { SigningStatus } from '@ambire-common/controllers/signAccountOp/signAccountOp'
-import { SwapAndBridgeFormStatus } from '@ambire-common/controllers/swapAndBridge/swapAndBridge'
-import { Key } from '@ambire-common/interfaces/keystore'
+import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
+import { SwapAndBridgeFormStatus } from '@ambire-common/libs/swapAndBridge/constants'
 import Alert from '@common/components/Alert'
 import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
 import useController from '@common/hooks/useController'
@@ -15,9 +14,13 @@ import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import BatchAdded from '@common/modules/sign-account-op/components/OneClick/BatchModal/BatchAdded'
 import Buttons from '@common/modules/sign-account-op/components/OneClick/Buttons'
 import Estimation from '@common/modules/sign-account-op/components/OneClick/Estimation'
+import CowSwapAnnouncement from '@common/modules/swap-and-bridge/components/CowSwapAnnouncement'
 import TrackProgress from '@common/modules/swap-and-bridge/components/Estimation/TrackProgress'
 import FromToken from '@common/modules/swap-and-bridge/components/FromToken'
 import PriceImpactWarningModal from '@common/modules/swap-and-bridge/components/PriceImpactWarningModal'
+import ProviderSettingsBottomSheet, {
+  ProviderSettingsButton
+} from '@common/modules/swap-and-bridge/components/ProviderSettingsBottomSheet'
 import RouteInfo from '@common/modules/swap-and-bridge/components/RouteInfo'
 import RoutesModal from '@common/modules/swap-and-bridge/components/RoutesModal'
 import ToToken from '@common/modules/swap-and-bridge/components/ToToken'
@@ -29,6 +32,7 @@ import { Content, Wrapper } from '@web/components/TransactionsScreen'
 import useSimulationError from '@web/modules/portfolio/hooks/SimulationError/useSimulationError'
 import Modals from '@web/modules/sign-account-op/components/Modals'
 
+import type { Key } from '@ambire-common/interfaces/keystore'
 const { isRequestWindow } = getUiType()
 
 const SwapAndBridgeScreen = () => {
@@ -42,6 +46,7 @@ const SwapAndBridgeScreen = () => {
     fromTokenValue,
     fromTokenAmountSelectDisabled,
     handleSubmitForm,
+    frozenPriceImpactWarning,
     highPriceImpactOrSlippageWarning,
     priceImpactModalRef,
     closePriceImpactModal,
@@ -60,7 +65,11 @@ const SwapAndBridgeScreen = () => {
     batchNetworkUserRequestsCount,
     networkUserRequests,
     isLocalStateOutOfSync,
-    shouldDisableAddToBatch
+    shouldDisableAddToBatch,
+    providerSettingsModalRef,
+    openProviderSettingsModal,
+    closeProviderSettingsModal,
+    areAllProvidersDisabled
   } = useSwapAndBridgeForm()
   const {
     state: {
@@ -121,8 +130,10 @@ const SwapAndBridgeScreen = () => {
   ])
 
   const isNotReadyToProceed = useMemo(() => {
-    return formStatus !== SwapAndBridgeFormStatus.ReadyToSubmit || isLoading
-  }, [formStatus, isLoading])
+    return (
+      areAllProvidersDisabled || formStatus !== SwapAndBridgeFormStatus.ReadyToSubmit || isLoading
+    )
+  }, [areAllProvidersDisabled, formStatus, isLoading])
 
   const onBatchAddedPrimaryButtonPress = useCallback(() => {
     swapAndBridgeDispatch({
@@ -245,51 +256,72 @@ const SwapAndBridgeScreen = () => {
           />
         )}
         <View>
-          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mb]}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbSm]}>
             <PanelBackButton onPress={onBackButtonPress} style={spacings.mrSm} />
             <PanelTitle title={t('Swap & Bridge')} />
-            <View style={{ width: 40 }} />
+            <ProviderSettingsButton onPress={openProviderSettingsModal} />
           </View>
-          <View style={spacings.mbTy}>
+          <View>
+            <CowSwapAnnouncement openProviderSettingsModal={openProviderSettingsModal} />
             <FromToken
               fromTokenOptions={fromTokenOptions}
               fromTokenValue={fromTokenValue}
               fromAmountValue={fromAmountValue}
-              fromTokenAmountSelectDisabled={fromTokenAmountSelectDisabled}
+              fromTokenAmountSelectDisabled={
+                areAllProvidersDisabled || fromTokenAmountSelectDisabled
+              }
               onFromAmountChange={onFromAmountChange}
               simulationFailed={!!fromChainSimulationError}
               isLoading={!sessionIds.includes(sessionId) || !portfolio.isReadyToVisualize}
             />
+            <ToToken
+              simulationFailed={!!toChainSimulationError}
+              disabled={areAllProvidersDisabled}
+              openProviderSettingsModal={openProviderSettingsModal}
+            />
           </View>
-          <ToToken simulationFailed={!!toChainSimulationError} />
         </View>
         <RouteInfo
           isEstimatingRoute={isEstimatingRoute}
           openRoutesModal={openRoutesModal}
+          openProviderSettingsModal={openProviderSettingsModal}
           shouldEnableRoutesSelection={shouldEnableRoutesSelection}
+          areAllProvidersDisabled={areAllProvidersDisabled}
         />
       </Content>
-      <RoutesModal sheetRef={routesModalRef} closeBottomSheet={closeRoutesModal} />
-      <Estimation
-        updateType="Swap&Bridge"
-        estimationModalRef={estimationModalRef}
-        closeEstimationModal={closeEstimationModalWrapped}
-        updateController={updateController}
-        handleUpdateStatus={handleUpdateStatus}
-        hasProceeded={hasProceeded}
-        signAccountOpController={signAccountOpController}
-        serviceFee={quote?.selectedRoute?.serviceFee}
-        shouldShowTxnDetails
-        Modals={Modals}
+      <RoutesModal
+        sheetRef={routesModalRef}
+        closeBottomSheet={closeRoutesModal}
+        openProviderSettingsBottomSheet={openProviderSettingsModal}
       />
+      <ProviderSettingsBottomSheet
+        sheetRef={providerSettingsModalRef}
+        closeBottomSheet={closeProviderSettingsModal}
+      />
+      <Suspense fallback={null}>
+        <Estimation
+          updateType="Swap&Bridge"
+          estimationModalRef={estimationModalRef}
+          closeEstimationModal={closeEstimationModalWrapped}
+          updateController={updateController}
+          handleUpdateStatus={handleUpdateStatus}
+          hasProceeded={hasProceeded}
+          signAccountOpController={signAccountOpController}
+          serviceFee={quote?.selectedRoute?.serviceFee}
+          shouldShowTxnDetails
+          Modals={Modals}
+        />
+      </Suspense>
       <PriceImpactWarningModal
         sheetRef={priceImpactModalRef}
         closeBottomSheet={closePriceImpactModal}
         acknowledgeHighPriceImpact={acknowledgeHighPriceImpact}
-        highPriceImpactOrSlippageWarning={highPriceImpactOrSlippageWarning}
+        highPriceImpactOrSlippageWarning={
+          frozenPriceImpactWarning ?? highPriceImpactOrSlippageWarning
+        }
       />
     </Wrapper>
   )
 }
 
-export default React.memo(SwapAndBridgeScreen)
+export default memo(SwapAndBridgeScreen)

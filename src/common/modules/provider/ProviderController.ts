@@ -4,8 +4,11 @@ import { getAddress, isAddress } from 'ethers'
 import cloneDeep from 'lodash/cloneDeep'
 import { nanoid } from 'nanoid'
 
+import { Session } from '@ambire-common/classes/session'
 import { MainController } from '@ambire-common/controllers/main/main'
-import { DappProviderRequest } from '@ambire-common/interfaces/dapp'
+import { Account } from '@ambire-common/interfaces/account'
+import { ConnectionSource, DappProviderRequest } from '@ambire-common/interfaces/dapp'
+import { Network } from '@ambire-common/interfaces/network'
 import { UiManager } from '@ambire-common/interfaces/ui'
 import {
   getFailureStatus,
@@ -21,7 +24,6 @@ import {
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
 import { getAccountsForDapp } from '@ambire-common/libs/dapps/helpers'
 import { networkChainIdToHex } from '@ambire-common/libs/networks/networks'
-import { TokenResult } from '@ambire-common/libs/portfolio'
 import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import { APP_VERSION } from '@common/config/env'
@@ -30,7 +32,16 @@ import { metadata } from '@common/modules/provider/metadata'
 import { RequestRes, Web3WalletPermission } from '@common/modules/provider/types'
 import { openInTab } from '@common/utils/links'
 
+import type { TokenResult } from '@ambire-common/libs/portfolio'
 type ProviderRequest = DappProviderRequest & { requestRes: RequestRes }
+
+// Derive the connection source from the session, mirroring rpcFlow.ts: WC sessions carry a
+// wcTopic, injected (in-app browser / extension content script) ones don't. Each source has its
+// own permission entry, so connection checks must be scoped to the channel the request came from -
+// otherwise a dapp connected only via WalletConnect would auto-connect in the in-app browser
+// (eth_accounts/getProviderState would return the account list and the dapp would skip the connect prompt).
+const getRequestSource = (session: Session): ConnectionSource =>
+  session.wcTopic ? 'wc' : 'injected'
 
 const handleSignMessage = (requestRes: RequestRes) => {
   if (requestRes) {
@@ -95,7 +106,7 @@ export class ProviderController {
   }
 
   getDappNetwork = (id: string) => {
-    const defaultNetwork = this.mainCtrl.networks.networks.find((n) => n.chainId === 1n)
+    const defaultNetwork = this.mainCtrl.networks.networks.find((n: Network) => n.chainId === 1n)
     if (!defaultNetwork)
       throw new Error(
         'Missing default network data, which should never happen. Please contact support.'
@@ -105,22 +116,22 @@ export class ProviderController {
     if (!dappChainId) return defaultNetwork
 
     return (
-      this.mainCtrl.networks.networks.find((n) => n.chainId === BigInt(dappChainId)) ||
+      this.mainCtrl.networks.networks.find((n: Network) => n.chainId === BigInt(dappChainId)) ||
       defaultNetwork
     )
   }
 
   ethRpc = async (request: DappProviderRequest) => {
-    const {
-      method,
-      params,
-      session: { id }
-    } = request
+    const { method, params, session } = request
+    const { id } = session
 
     const chainId = this.getDappNetwork(id).chainId
     const provider = this.mainCtrl.providers.providers[chainId.toString()]
 
-    if (!this.mainCtrl.dapps.hasPermission(id) && !SAFE_RPC_METHODS.includes(method)) {
+    if (
+      !this.mainCtrl.dapps.hasPermission(id, getRequestSource(session)) &&
+      !SAFE_RPC_METHODS.includes(method)
+    ) {
       throw ethErrors.provider.unauthorized()
     }
     if (!provider) throw ethErrors.rpc.invalidParams('provider not found')
@@ -128,27 +139,30 @@ export class ProviderController {
     return provider.send(method, params)
   }
 
-  ethRequestAccounts = async ({ session: { id } }: DappProviderRequest) => {
-    if (!this.mainCtrl.dapps.hasPermission(id) || !this.isUnlocked) {
+  ethRequestAccounts = async ({ session }: DappProviderRequest) => {
+    const { id, origin } = session
+    if (!this.mainCtrl.dapps.hasPermission(id, getRequestSource(session)) || !this.isUnlocked) {
       throw ethErrors.provider.unauthorized()
     }
 
     const accounts = this._internalGetAccounts(id)
 
-    await this.mainCtrl.dapps.broadcastDappSessionEvent('accountsChanged', accounts)
+    await this.mainCtrl.dapps.broadcastDappSessionEvent('accountsChanged', accounts, id)
+
+    this.mainCtrl.ui.dispatchDappTabFocus?.([{ tabId: session.tabId, windowId: session.windowId }])
 
     return accounts
   }
 
-  /**
-   * Internal method used by rewards to get the balance of the selected account. Can be filtered by chainIds.
-   */
-  getPortfolioBalance = async ({ params: [chainParams], session: { id } }: DappProviderRequest) => {
-    if (!this.mainCtrl.dapps.hasPermission(id) || !this.isUnlocked) {
+  getPortfolioBalance = async ({ params: [chainParams], session }: DappProviderRequest) => {
+    if (
+      !this.mainCtrl.dapps.hasPermission(session.id, getRequestSource(session)) ||
+      !this.isUnlocked
+    ) {
       throw ethErrors.provider.unauthorized()
     }
 
-    const selectedAccount = this._getSelectedAccount(id)
+    const selectedAccount = this._getSelectedAccount(session.id)
 
     if (!selectedAccount) {
       throw new Error('wallet account not selected')
@@ -169,7 +183,7 @@ export class ProviderController {
     if (chainParams && chainParams.chainIds?.length) {
       chainParams.chainIds.forEach((chainId: string) => {
         const network = this.mainCtrl.networks.networks.find(
-          (n) => Number(n.chainId) === Number(chainId)
+          (n: Network) => Number(n.chainId) === Number(chainId)
         )
         if (!network) return
 
@@ -194,11 +208,14 @@ export class ProviderController {
   // we may return stale data.
   walletCustomGetAssets = async ({
     params: { account, assetFilter: _assetFilter },
-    session: { id }
+    session
   }: DappProviderRequest) => {
     const assetFilter = _assetFilter as { [a: string]: string[] }
 
-    if (!this.mainCtrl.dapps.hasPermission(id) || !this.isUnlocked) {
+    if (
+      !this.mainCtrl.dapps.hasPermission(session.id, getRequestSource(session)) ||
+      !this.isUnlocked
+    ) {
       throw ethErrors.provider.unauthorized()
     }
 
@@ -210,7 +227,7 @@ export class ProviderController {
 
     const res: { [chainId: string]: any[] } = {}
 
-    const accounts = this._internalGetAccounts(id)
+    const accounts = this._internalGetAccounts(session.id)
 
     if (!accounts.some((acc) => acc.toLowerCase() === account.toLowerCase())) {
       throw ethErrors.provider.unauthorized()
@@ -224,7 +241,7 @@ export class ProviderController {
     Object.entries(assetFilter).forEach(([chainId, tokens]: [string, string[]]) => {
       if (!res[chainId]) res[chainId] = []
       const network = this.mainCtrl.networks.networks.find(
-        (n) => Number(n.chainId) === Number(chainId)
+        (n: Network) => Number(n.chainId) === Number(chainId)
       )
       if (!network) return
 
@@ -260,26 +277,30 @@ export class ProviderController {
   }
 
   @metadata('SAFE', true)
-  ethAccounts = async ({ session: { id } }: DappProviderRequest) => {
-    if (!this.mainCtrl.dapps.hasPermission(id) || !this.isUnlocked) {
+  ethAccounts = async ({ session }: DappProviderRequest) => {
+    const { id } = session
+    if (!this.mainCtrl.dapps.hasPermission(id, getRequestSource(session)) || !this.isUnlocked) {
       return []
     }
 
     return this._internalGetAccounts(id)
   }
 
-  ethCoinbase = async ({ session: { id } }: DappProviderRequest) => {
-    if (!this.mainCtrl.dapps.hasPermission(id) || !this.isUnlocked) {
+  ethCoinbase = async ({ session }: DappProviderRequest) => {
+    if (
+      !this.mainCtrl.dapps.hasPermission(session.id, getRequestSource(session)) ||
+      !this.isUnlocked
+    ) {
       return null
     }
 
-    return this._getSelectedAccount(id) || null
+    return this._getSelectedAccount(session.id) || null
   }
 
   @metadata('SAFE', true)
-  ethChainId = async ({ session: { id } }: DappProviderRequest) => {
-    if (this.mainCtrl.dapps.hasPermission(id)) {
-      return networkChainIdToHex(this.mainCtrl.dapps.getDapp(id)?.chainId || 1)
+  ethChainId = async ({ session }: DappProviderRequest) => {
+    if (this.mainCtrl.dapps.hasPermission(session.id, getRequestSource(session))) {
+      return networkChainIdToHex(this.mainCtrl.dapps.getDapp(session.id)?.chainId || 1)
     }
     return networkChainIdToHex(1)
   }
@@ -391,7 +412,9 @@ export class ProviderController {
   ])
   walletAddEthereumChain = async ({ params: [chainParams], session: { id } }: ProviderRequest) => {
     const chainId = Number(chainParams.chainId)
-    const network = this.mainCtrl.networks.networks.find((n) => Number(n.chainId) === chainId)
+    const network = this.mainCtrl.networks.networks.find(
+      (n: Network) => Number(n.chainId) === chainId
+    )
 
     // should never happen
     if (!network)
@@ -414,7 +437,10 @@ export class ProviderController {
 
   // explain to the dapp what features the wallet has for the selected account
   walletGetCapabilities = async (data: any) => {
-    if (!this.mainCtrl.dapps.hasPermission(data.session.id) || !this.isUnlocked) {
+    if (
+      !this.mainCtrl.dapps.hasPermission(data.session.id, getRequestSource(data.session)) ||
+      !this.isUnlocked
+    ) {
       throw ethErrors.provider.unauthorized()
     }
 
@@ -423,6 +449,15 @@ export class ProviderController {
     }
 
     const accountAddr = data.params[0]
+
+    if (
+      !this._internalGetAccounts(data.session.id).some(
+        (acc: string) => acc.toLowerCase() === accountAddr.toLowerCase()
+      )
+    ) {
+      throw ethErrors.provider.unauthorized()
+    }
+
     const state = this.mainCtrl.accounts.accountStates[accountAddr]
     if (!state) {
       throw ethErrors.rpc.invalidParams(`account with address ${accountAddr} does not exist`)
@@ -430,7 +465,8 @@ export class ProviderController {
 
     const states = await this.mainCtrl.accounts.getOrFetchAccountStates(accountAddr)
     const capabilities: any = {}
-    this.mainCtrl.networks.networks.forEach((network) => {
+    const isErc4337Enabled = this.mainCtrl.featureFlags.isFeatureEnabled('erc4337')
+    this.mainCtrl.networks.networks.forEach((network: Network) => {
       const accountState = states[network.chainId.toString()]
 
       // if there's no account state for some reason (RPC not working atm),
@@ -453,8 +489,16 @@ export class ProviderController {
         return
       }
 
-      const accout = this.mainCtrl.accounts.accounts.find((acc) => acc.addr === accountAddr)!
-      const baseAccount = getBaseAccount(accout, accountState, network)
+      const accout = this.mainCtrl.accounts.accounts.find(
+        (acc: Account) => acc.addr === accountAddr
+      )!
+      const baseAccount = getBaseAccount(
+        accout,
+        accountState,
+        network,
+        this.mainCtrl.featureFlags.isFeatureEnabled('erc4337'),
+        this.mainCtrl.featureFlags.isFeatureEnabled('eip7702')
+      )
       const isSmart = baseAccount.getAtomicStatus() !== 'unsupported'
 
       capabilities[networkChainIdToHex(network.chainId)] = {
@@ -472,6 +516,7 @@ export class ProviderController {
             // hasBundlerSupport means it might not be 4337 but we support it
             // our default may be the relayer but we will broadcast an userOp
             // in case of sponsorships
+            isErc4337Enabled &&
             network.erc4337.hasBundlerSupport
         },
         atomic: {
@@ -521,7 +566,7 @@ export class ProviderController {
 
     const dappNetwork = this.getDappNetwork(data.session.id)
     const network = this.mainCtrl.networks.networks.filter(
-      (n) => n.chainId === dappNetwork.chainId
+      (n: Network) => n.chainId === dappNetwork.chainId
     )[0]
     if (!network) throw ethErrors.rpc.invalidParams('invalid chain')
 
@@ -662,7 +707,7 @@ export class ProviderController {
 
     const dappNetwork = this.getDappNetwork(data.session.id)
     const network = this.mainCtrl.networks.networks.filter(
-      (n) => n.chainId === dappNetwork.chainId
+      (n: Network) => n.chainId === dappNetwork.chainId
     )[0]
     if (!network) throw ethErrors.rpc.invalidParams('invalid chain')
     const chainId = Number(network.chainId)
@@ -700,7 +745,9 @@ export class ProviderController {
       const dapp = mainCtrl.dapps.getDapp(request.session.id)
       if (!dapp?.isConnected) return false
 
-      const network = mainCtrl.networks.networks.find((n) => Number(n.chainId) === Number(chainId))
+      const network = mainCtrl.networks.networks.find(
+        (n: Network) => Number(n.chainId) === Number(chainId)
+      )
       if (!network) {
         throw ethErrors.provider.custom({
           code: 4902,
@@ -717,7 +764,9 @@ export class ProviderController {
     session: { id, origin, name }
   }: ProviderRequest) => {
     const chainId = Number(chainParams.chainId)
-    const network = this.mainCtrl.networks.networks.find((n) => Number(n.chainId) === chainId)
+    const network = this.mainCtrl.networks.networks.find(
+      (n: Network) => Number(n.chainId) === chainId
+    )
 
     // should never happen, because this gets validated beforehand
     if (!network)
@@ -917,7 +966,16 @@ export class ProviderController {
    * {@link https://github.com/MetaMask/metamask-improvement-proposals/blob/main/MIPs/mip-2.md}
    */
   @metadata('SAFE', true)
-  walletRevokePermissions = async ({ session: { id } }: DappProviderRequest) => {
+  walletRevokePermissions = async ({
+    params: permissions,
+    session: { id }
+  }: DappProviderRequest) => {
+    // Per MIP-2, `params[0]` names the specific permission(s) being revoked - a call that
+    // doesn't name `eth_accounts` isn't asking to disconnect the dapp. Some dapps call this
+    // method defensively for unrelated permissions; without this check, any such call would
+    // unconditionally disconnect the dapp instead of being a no-op, unlike MetaMask/Rabby.
+    if (!permissions || !('eth_accounts' in permissions[0])) return null
+
     // The request can only originate from the injected channel (WC dapps don't use
     // MIP-2 revocation), so scope the disconnect to that source. If WC is also
     // connected for this dapp, it stays connected — the user has to explicitly
@@ -931,13 +989,16 @@ export class ProviderController {
   }
 
   @metadata('SAFE', true)
-  walletGetPermissions = ({ session: { id, origin } }: DappProviderRequest) => {
+  walletGetPermissions = ({ session }: DappProviderRequest) => {
+    const { id, origin } = session
     const result: Web3WalletPermission[] = []
     const { grantedPermissionId, grantedPermissionAt } = this.mainCtrl.dapps.getDapp(id) || {}
 
     // Do not check if extension is unlocked, always return the permissions if one are granted
     const hasGrantedPermission =
-      !!grantedPermissionId && !!grantedPermissionAt && this.mainCtrl.dapps.hasPermission(id)
+      !!grantedPermissionId &&
+      !!grantedPermissionAt &&
+      this.mainCtrl.dapps.hasPermission(id, getRequestSource(session))
     if (hasGrantedPermission) {
       const account = this._internalGetAccounts(id)
 

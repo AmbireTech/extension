@@ -1,47 +1,67 @@
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Dapp } from '@ambire-common/interfaces/dapp'
+import { Dapp, TrendingToken } from '@ambire-common/interfaces/dapp'
 import ConnectedIcon from '@common/assets/svg/ConnectedIcon'
 import ExploreIcon from '@common/assets/svg/ExploreIcon'
 import RecentIcon from '@common/assets/svg/RecentIcon'
 import StarIcon from '@common/assets/svg/StarIcon'
+import TrendingIcon from '@common/assets/svg/TrendingIcon'
 import useController from '@common/hooks/useController'
 
-export type ExploreSectionType = 'recent' | 'connected' | 'favorites' | 'apps'
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-export type ExploreSection = {
-  type: ExploreSectionType
+export type ExploreSectionType = 'trending' | 'recent' | 'connected' | 'favorites' | 'apps'
+
+type ExploreSectionBase = {
   title: string
   icon: React.ReactNode
-  data: Dapp[]
   showTrash: boolean
 }
+
+/**
+ * Discriminated union: dapp sections carry `data: Dapp[]`, while the trending section carries
+ * `trendingTokens: TrendingToken[]` (a different shape), so consumers must narrow on `type`.
+ */
+export type ExploreSection =
+  | (ExploreSectionBase & {
+      type: 'recent' | 'connected' | 'favorites' | 'apps'
+      data: Dapp[]
+    })
+  | (ExploreSectionBase & {
+      type: 'trending'
+      trendingTokens: TrendingToken[]
+    })
 
 const ICON_SIZE = 20
 
 /**
  * Builds the sections shown on the main Explore screen.
- * Recent/Connected/Favorites sections are hidden when empty; "Explore apps" is always present.
+ * Trending/Recent/Connected/Favorites sections are hidden when empty; "Explore apps" is always present.
  * "apps" surfaces only featured dapps on the main screen — the sub-screen shows the full catalog.
  */
+const selectDapps = (state: AllControllersMappingType['DappsController']) => state.dapps
+const selectRecentDapps = (state: AllControllersMappingType['DappsController']) => state.recentDapps
+const selectTrendingTokens = (state: AllControllersMappingType['DappsController']) =>
+  state.trendingTokens
+
 const useExploreSections = (): ExploreSection[] => {
   const { t } = useTranslation()
-  const { state } = useController('DappsController')
+  const { state: dapps } = useController('DappsController', selectDapps)
+  const { state: recentDapps } = useController('DappsController', selectRecentDapps)
+  const { state: dappsTrendingTokens } = useController('DappsController', selectTrendingTokens)
 
-  const recent: Dapp[] = useMemo(() => state.recentDapps || [], [state.recentDapps])
+  const trendingTokens: TrendingToken[] = useMemo(
+    () => dappsTrendingTokens || [],
+    [dappsTrendingTokens]
+  )
+  const recent: Dapp[] = useMemo(() => recentDapps || [], [recentDapps])
   const connected: Dapp[] = useMemo(
-    () => (state.dapps || []).filter((d: Dapp) => !!d.isConnected),
-    [state.dapps]
+    () => (dapps || []).filter((d: Dapp) => !!d.isConnected),
+    [dapps]
   )
-  const favorites: Dapp[] = useMemo(
-    () => (state.dapps || []).filter((d: Dapp) => !!d.favorite),
-    [state.dapps]
-  )
-  const featured: Dapp[] = useMemo(
-    () => (state.dapps || []).filter((d: Dapp) => !!d.isFeatured),
-    [state.dapps]
-  )
+  const favorites: Dapp[] = useMemo(() => (dapps || []).filter((d: Dapp) => !!d.favorite), [dapps])
+  const featured: Dapp[] = useMemo(() => (dapps || []).filter((d: Dapp) => !!d.isFeatured), [dapps])
 
   return useMemo(() => {
     const all: ExploreSection[] = [
@@ -69,13 +89,24 @@ const useExploreSections = (): ExploreSection[] => {
       {
         type: 'apps',
         title: t('Explore apps'),
-        icon: <ExploreIcon width={ICON_SIZE + 2} height={ICON_SIZE + 2} />,
+        icon: <ExploreIcon width={ICON_SIZE} height={ICON_SIZE} strokeWidth="1.3" />,
         data: featured,
+        showTrash: false
+      },
+      {
+        type: 'trending',
+        title: t('Trending'),
+        icon: <TrendingIcon width={ICON_SIZE} height={ICON_SIZE} />,
+        trendingTokens,
         showTrash: false
       }
     ]
-    return all.filter((s) => s.type === 'apps' || s.data.length > 0)
-  }, [t, recent, connected, favorites, featured])
+    return all.filter((s) => {
+      if (s.type === 'apps') return true
+      if (s.type === 'trending') return s.trendingTokens.length > 0
+      return s.data.length > 0
+    })
+  }, [t, trendingTokens, recent, connected, favorites, featured])
 }
 
 export default useExploreSections

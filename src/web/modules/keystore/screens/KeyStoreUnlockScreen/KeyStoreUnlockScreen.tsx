@@ -21,6 +21,9 @@ import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useBiometrics from '@common/hooks/useBiometrics'
+import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
+import useCompactLayout from '@common/hooks/useCompactLayout'
+import { SHOULD_USE_TAB_FOR_BIOMETRICS } from '@common/hooks/useSecretConfirmation'
 import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
@@ -29,16 +32,18 @@ import useKeyStoreUnlock from '@common/modules/keystore/hooks/useKeyStoreUnlock'
 import backgroundImage from '@common/modules/keystore/images/background.png'
 import { ROUTES } from '@common/modules/router/constants/common'
 import { syncSessionStorage } from '@common/services/storage'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { openInternalPageInTab } from '@common/utils/links/links'
 import { getUiType } from '@common/utils/uiType'
-import { IS_FIREFOX } from '@web/constants/common'
 import { SKIP_AUTO_BIOMETRICS_PROMPT_ONCE } from '@web/modules/keystore/constants'
 
 import getStyles from './styles'
+import UpdateAvailableBanner, { selectIsExtensionUpdateAvailable } from './UpdateAvailableBanner'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const FOOTER_BUTTON_HIT_SLOP = { top: 10, bottom: 15 }
 const LOGO_CENTER_SLIDE_DELAY = 40
@@ -48,6 +53,9 @@ const LOGO_CENTER_OFFSET_Y = 60
 const OVERLAY_LOGO_PULSE_DURATION = 850
 const OVERLAY_LOGO_FADE_IN_DURATION = 180
 const MIN_UNLOCK_ANIMATION_DURATION = 1600
+
+const selectRequestWindow = (state: AllControllersMappingType['RequestsController']) =>
+  state.requestWindow
 
 const KeyStoreUnlockScreen = () => {
   const { navigate } = useNavigation()
@@ -120,7 +128,7 @@ const KeyStoreUnlockScreen = () => {
 
     unlockNavigationTimeoutRef.current = setTimeout(() => {
       unlockNavigationTimeoutRef.current = null
-      navigate('/')
+      navigate('/', { replace: true })
     }, remaining)
   }, [navigate])
 
@@ -128,6 +136,7 @@ const KeyStoreUnlockScreen = () => {
     useKeyStoreUnlock({ onUnlocked: handleUnlocked })
   const { t } = useTranslation()
   const { addToast } = useToast()
+  const { isNarrowWebLayout } = useCompactLayout()
   const { styles } = useTheme(getStyles)
   const {
     state: { isPrivacyModeEnabled },
@@ -135,16 +144,21 @@ const KeyStoreUnlockScreen = () => {
   } = useController('WalletStateController')
   const { hasKeystoreRecovery } = useController('EmailVaultController').state
   const {
-    state: { statuses, errorMessage, hasBiometricsSecret, isUnlocked },
+    state: { statuses, errorMessage, isUnlocked, isPasswordUnlockRequired },
     dispatch: keystoreDispatch
   } = useController('KeystoreController')
-  const { requestWindow } = useController('RequestsController').state
+  const { state: requestWindow } = useController('RequestsController', selectRequestWindow)
+  const { state: isExtensionUpdateAvailable } = useController(
+    'ExtensionUpdateController',
+    selectIsExtensionUpdateAvailable
+  )
   const { theme } = useTheme()
-  const { hasBiometricsHardware, getBiometricsSecret } = useBiometrics()
-  const { isPopup, isTab } = getUiType()
+  const { getBiometricsSecret } = useBiometrics()
+  const { canUnlockWithBiometrics: canUseBiometrics } = useBiometricsAvailability()
+  const { isTab, isSidePanel } = getUiType()
   const [unlockMethod, setUnlockMethod] = useState<'biometrics' | 'password' | null>(null)
-  const [hasAutoPromptedBiometrics, setHasAutoPromptedBiometrics] = useState(false)
-  const [isBiometricsPromptPending, setIsBiometricsPromptPending] = useState(false)
+  const hasAutoPromptedBiometricsRef = useRef(false)
+  const biometricsAttemptIdRef = useRef(0)
   const [isBiometricsUnlockInProgress, setIsBiometricsUnlockInProgress] = useState(false)
   const [shouldSkipAutoPrompt] = useState(() => {
     const shouldSkip = syncSessionStorage.get(SKIP_AUTO_BIOMETRICS_PROMPT_ONCE) === 'true'
@@ -165,31 +179,29 @@ const KeyStoreUnlockScreen = () => {
     )()
   }, [handleSubmit, handleUnlock, resetUnlockAnimation, startUnlockAnimation])
 
-  const canUseBiometrics = !!hasBiometricsSecret && !!hasBiometricsHardware
-
-  const shouldUseTabForBiometrics = IS_FIREFOX && isPopup
-  const isBiometricsUnlockLoading =
-    isBiometricsPromptPending || (unlockMethod === 'biometrics' && isBiometricsUnlockInProgress)
-
   const openBiometricsInTab = useCallback(async () => {
     await openInternalPageInTab({
       route: ROUTES.keyStoreUnlock,
-      shouldCloseCurrentWindow: !isTab,
+      // never close the side panel when redirecting biometrics to a tab
+      shouldCloseCurrentWindow: !isTab && !isSidePanel,
       windowId: requestWindow?.windowProps?.createdFromWindowId
     })
-  }, [isTab, requestWindow?.windowProps?.createdFromWindowId])
+  }, [isSidePanel, isTab, requestWindow?.windowProps?.createdFromWindowId])
 
-  const handleBiometricsPrompt = useCallback(async () => {
-    if (shouldUseTabForBiometrics) {
-      await openBiometricsInTab()
-      return false
-    }
+  const runBiometricsUnlock = useCallback(async () => {
+    if (statuses.unlockWithSecret === 'LOADING') return false
 
-    if (isBiometricsPromptPending || statuses.unlockWithSecret === 'LOADING') return false
+    // A dismissed prompt is not always reported back (the side panel leaves it pending forever), so
+    // an attempt never blocks a later one - it takes over and the stale one aborts on its own.
+    const attemptId = biometricsAttemptIdRef.current + 1
+    biometricsAttemptIdRef.current = attemptId
 
-    setIsBiometricsPromptPending(true)
+    // Start WebAuthn on the click itself so the user-gesture is preserved.
+    // getBiometricsSecret() only awaits storage when the credential cache is cold.
+    window.focus()
     const biometricsSecret = await getBiometricsSecret()
-    setIsBiometricsPromptPending(false)
+
+    if (biometricsAttemptIdRef.current !== attemptId) return false
 
     if (!biometricsSecret) {
       setIsBiometricsUnlockInProgress(false)
@@ -206,14 +218,16 @@ const KeyStoreUnlockScreen = () => {
     })
 
     return true
-  }, [
-    getBiometricsSecret,
-    isBiometricsPromptPending,
-    keystoreDispatch,
-    openBiometricsInTab,
-    shouldUseTabForBiometrics,
-    statuses.unlockWithSecret
-  ])
+  }, [getBiometricsSecret, keystoreDispatch, statuses.unlockWithSecret])
+
+  const handleBiometricsPrompt = useCallback(async () => {
+    if (SHOULD_USE_TAB_FOR_BIOMETRICS) {
+      await openBiometricsInTab()
+      return false
+    }
+
+    return runBiometricsUnlock()
+  }, [openBiometricsInTab, runBiometricsUnlock])
 
   // Refresh tooltip content when privacy mode changes while tooltip is active
   useEffect(() => {
@@ -226,29 +240,26 @@ const KeyStoreUnlockScreen = () => {
   useEffect(() => {
     if (unlockMethod) return
 
-    setUnlockMethod(canUseBiometrics ? 'biometrics' : 'password')
+    // Where the ceremony has to run in a tab, the screen opens on the password so unlocking does
+    // not throw the user into a tab they did not ask for. Biometrics stays one tap away.
+    setUnlockMethod(canUseBiometrics && !SHOULD_USE_TAB_FOR_BIOMETRICS ? 'biometrics' : 'password')
   }, [canUseBiometrics, unlockMethod])
 
   useEffect(() => {
     if (
       !canUseBiometrics ||
       unlockMethod !== 'biometrics' ||
-      hasAutoPromptedBiometrics ||
-      shouldSkipAutoPrompt
+      hasAutoPromptedBiometricsRef.current ||
+      shouldSkipAutoPrompt ||
+      SHOULD_USE_TAB_FOR_BIOMETRICS
     )
       return
 
-    setHasAutoPromptedBiometrics(true)
+    hasAutoPromptedBiometricsRef.current = true
     handleBiometricsPrompt().catch((e) => {
       console.log('failed to open biometrics prompt', e)
     })
-  }, [
-    canUseBiometrics,
-    handleBiometricsPrompt,
-    hasAutoPromptedBiometrics,
-    shouldSkipAutoPrompt,
-    unlockMethod
-  ])
+  }, [canUseBiometrics, handleBiometricsPrompt, shouldSkipAutoPrompt, unlockMethod])
 
   useEffect(() => {
     if (isUnlocked) return
@@ -311,14 +322,24 @@ const KeyStoreUnlockScreen = () => {
   }, [overlayLogoPulseOpacity, showUnlockOverlay])
 
   return (
-    <LayoutWrapper style={styles.panel}>
+    <LayoutWrapper style={styles.panel} backgroundStyle={styles.background}>
       <View
-        style={{
-          height: 324,
-          width: '100%',
-          ...spacings.phSm,
-          marginBottom: canUseBiometrics ? 42 : 56
-        }}
+        style={[
+          styles.hero,
+          {
+            // The update banner takes over the gap below the card, so the rest of the screen stays in place
+            marginBottom:
+              isExtensionUpdateAvailable && !isPasswordUnlockRequired
+                ? SPACING_TY
+                : isNarrowWebLayout
+                  ? SPACING_SM
+                  : canUseBiometrics
+                    ? 42
+                    : isPasswordUnlockRequired
+                      ? 24
+                      : 56
+          }
+        ]}
       >
         <View
           style={{
@@ -401,33 +422,48 @@ const KeyStoreUnlockScreen = () => {
           </Animated.View>
         </View>
       </View>
-      <Animated.View style={[styles.container, { opacity: nonLogoOpacity }]}>
+      {isExtensionUpdateAvailable && !isPasswordUnlockRequired && (
+        <View style={[spacings.phSm, spacings.mbTy, { width: '100%' }]}>
+          <UpdateAvailableBanner />
+        </View>
+      )}
+      {/* A narrow layout fills the width and spreads the form vertically like on mobile */}
+      <Animated.View
+        style={[
+          isNarrowWebLayout ? styles.narrowContainer : styles.container,
+          { opacity: nonLogoOpacity }
+        ]}
+      >
         {unlockMethod === 'biometrics' && canUseBiometrics && (
-          <View style={styles.biometricsContainer}>
-            <TouchableOpacity
-              testID="button-unlock-biometrics-icon"
-              activeOpacity={0.85}
-              style={styles.biometricsIconButton}
-              disabled={isBiometricsUnlockLoading}
-              onPress={() => {
-                handleBiometricsPrompt().catch((e) => {
-                  addToast(`failed to open biometrics prompt`)
-                  console.log('failed to open biometrics prompt', e)
-                })
-              }}
-            >
-              {isBiometricsUnlockLoading ? (
-                <Spinner variant="black" style={{ width: 64, height: 64 }} />
-              ) : (
-                <FingerprintIcon width={64} height={64} color={theme.iconPrimary} />
-              )}
-            </TouchableOpacity>
+          <View style={[styles.biometricsContainer, isNarrowWebLayout && flexbox.flex1]}>
+            {isNarrowWebLayout && <View style={flexbox.flex1} />}
+            <View style={isNarrowWebLayout && [flexbox.flex1, flexbox.center]}>
+              <TouchableOpacity
+                testID="button-unlock-biometrics-icon"
+                activeOpacity={0.85}
+                style={[styles.biometricsIconButton, isNarrowWebLayout && spacings.mb0]}
+                disabled={isBiometricsUnlockInProgress}
+                onPress={() => {
+                  handleBiometricsPrompt().catch((e) => {
+                    addToast(`failed to open biometrics prompt`)
+                    console.log('failed to open biometrics prompt', e)
+                  })
+                }}
+              >
+                {isBiometricsUnlockInProgress ? (
+                  <Spinner variant="black" style={{ width: 64, height: 64 }} />
+                ) : (
+                  <FingerprintIcon width={64} height={64} color={theme.iconPrimary} />
+                )}
+              </TouchableOpacity>
+            </View>
+            {isNarrowWebLayout && <View style={flexbox.flex1} />}
             <Button
               type="secondary"
               style={styles.switchButton}
               hasBottomSpacing={false}
               text={t('Unlock with password')}
-              disabled={isBiometricsUnlockLoading}
+              disabled={isBiometricsUnlockInProgress}
               onPress={() => setUnlockMethod('password')}
             />
           </View>
@@ -435,6 +471,19 @@ const KeyStoreUnlockScreen = () => {
 
         {unlockMethod === 'password' && (
           <>
+            {isNarrowWebLayout && <View style={flexbox.flex1} />}
+            {!!isPasswordUnlockRequired && (
+              <Text
+                fontSize={12}
+                weight="medium"
+                appearance="secondaryText"
+                style={[text.center, spacings.mbSm]}
+              >
+                {t(
+                  'Enter your password to finish a security update. Biometric unlock will be available right after.'
+                )}
+              </Text>
+            )}
             <Controller
               control={control}
               render={({ field: { onChange, onBlur, value } }) => (
@@ -473,14 +522,18 @@ const KeyStoreUnlockScreen = () => {
               text={t('Unlock')}
               onPress={onUnlockPress}
             />
+            {isNarrowWebLayout && <View style={flexbox.flex1} />}
 
             {canUseBiometrics && (
               <Button
-                type="secondary"
+                type={isSidePanel ? 'tertiary' : 'secondary'}
                 hasBottomSpacing={false}
                 style={[styles.switchButton, spacings.mt]}
                 text={t('Unlock with biometrics')}
                 onPress={() => {
+                  // The tab flow deliberately keeps this window on the password, so only the
+                  // in-place ceremony switches the screen before the prompt shows up.
+                  if (!SHOULD_USE_TAB_FOR_BIOMETRICS) setUnlockMethod('biometrics')
                   handleBiometricsPrompt().catch((e) => {
                     addToast(`failed to open biometrics prompt`)
                     console.log('failed to open biometrics prompt', e)
@@ -506,7 +559,13 @@ const KeyStoreUnlockScreen = () => {
                     windowId: requestWindow?.windowProps?.createdFromWindowId
                   })
                 }
-                style={spacings.mtXl}
+                style={
+                  isNarrowWebLayout
+                    ? spacings.mtSm
+                    : isPasswordUnlockRequired
+                      ? spacings.mtLg
+                      : spacings.mtXl
+                }
                 hitSlop={FOOTER_BUTTON_HIT_SLOP}
               >
                 <Text weight="medium" appearance="secondaryText" fontSize={14} underline>

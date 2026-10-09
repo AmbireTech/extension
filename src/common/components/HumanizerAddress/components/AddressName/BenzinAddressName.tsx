@@ -10,26 +10,35 @@ import flexbox from '@common/styles/utils/flexbox'
 import BaseAddress from '../BaseAddress'
 import InlineAddressAvatar from './InlineAddressAvatar'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 interface Props extends TextProps {
   address: string
   chainId: bigint
+  hideActions?: boolean
   actionsMode?: 'tooltip' | 'inline'
   fallbackLabel?: string
+  isToken?: boolean
 }
+
+const selectContractNames = (state: AllControllersMappingType['ContractNamesController']) =>
+  state.contractNames
 
 const BenzinAddressName: FC<Props> = ({
   address,
   chainId,
+  hideActions = false,
   actionsMode = 'tooltip',
   fallbackLabel,
+  isToken,
   ...rest
 }) => {
   const { isLoading: isLoadingEns, name } = useReverseLookup({ address })
 
-  const {
-    state: { contractNames },
-    dispatch
-  } = useController('ContractNamesController')
+  const { state: contractNames, dispatch } = useController(
+    'ContractNamesController',
+    selectContractNames
+  )
 
   useEffect(() => {
     if (!contractNames[address]) {
@@ -65,7 +74,9 @@ const BenzinAddressName: FC<Props> = ({
         address={address}
         isDisplayingPlainAddress={!name && !fallbackLabel && !foundContractName}
         chainId={chainId}
+        hideActions={hideActions}
         actionsMode={actionsMode}
+        isToken={isToken}
         {...rest}
       >
         {name || fallbackLabel || foundContractName || address}

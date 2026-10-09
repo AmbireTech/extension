@@ -1,9 +1,9 @@
 import { nanoid } from 'nanoid'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BackHandler } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import usePrevious from '@common/hooks/usePrevious'
 import { HEADER_HEIGHT } from '@common/modules/header/components/Header/Header'
 import { SPACING_SM } from '@common/styles/spacings'
@@ -18,10 +18,24 @@ const ANIMATION_DURATION: number = 250
 const { isPopup, isMobileApp } = getUiType()
 
 const useBottomSheetInternal = (props: BottomSheetProps) => {
-  const { id: _id, type: _type, sheetRef, autoOpen = false, customZIndex } = props
+  const {
+    id: _id,
+    type: _type,
+    sheetRef,
+    autoOpen = false,
+    customZIndex,
+    modalTopOffset: customModalTopOffset
+  } = props
   const { closeBottomSheet: _closeBottomSheet = () => {} } = props
   const closeBottomSheet = useCallback(_closeBottomSheet, [_closeBottomSheet])
-  const type = _type || (isPopup || isMobileApp ? 'bottom-sheet' : 'modal')
+  const { isNarrowWebLayout } = useCompactLayout()
+  const defaultType = isPopup || isMobileApp || isNarrowWebLayout ? 'bottom-sheet' : 'modal'
+  const resolvedType = _type || defaultType
+  const type = (() => {
+    if (isNarrowWebLayout && resolvedType === 'modal') return 'bottom-sheet'
+
+    return resolvedType
+  })()
   const isModal = type === 'modal'
   const [isOpen, setIsOpen] = useState(false)
   const prevIsOpen = usePrevious(isOpen)
@@ -93,11 +107,15 @@ const useBottomSheetInternal = (props: BottomSheetProps) => {
   }, [closeBottomSheet, isOpen])
 
   const modalTopOffset = useMemo(() => {
+    if (customModalTopOffset !== undefined) return customModalTopOffset
     if (isPopup && isModal) return 0
+    if (isNarrowWebLayout) return 0
     if (isWeb) return HEADER_HEIGHT - 20
 
-    return top + SPACING_SM
-  }, [isModal, top])
+    const topOffset = top - SPACING_SM
+
+    return topOffset
+  }, [customModalTopOffset, isModal, isNarrowWebLayout, top])
 
   // Compute dynamic zIndex based on nesting level when the sheet opened
   // Each nested sheet gets a higher zIndex so its backdrop renders on top of parent sheets

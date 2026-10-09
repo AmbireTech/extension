@@ -6,6 +6,7 @@ import { isMobile, isWeb } from '@common/config/env'
 import { AnimatedPressable, useCustomHover, useMultiHover } from '@common/hooks/useHover'
 import { AnimatedText } from '@common/hooks/useHover/useHover'
 import { AnimationValues } from '@common/hooks/useHover/useMultiHover'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
@@ -15,6 +16,12 @@ import useOnEnterKeyPress from '@web/hooks/useOnEnterKeyPress'
 
 import { createGlobalTooltipDataSet } from '../GlobalTooltip'
 import getStyles from './styles'
+
+/**
+ * The narrow layouts (mobile and the narrow side panel) are dense, so the tallest buttons
+ * (`large` and `regular`, 56 by default) are slightly shorter there
+ */
+export const COMPACT_LAYOUT_BUTTON_HEIGHT = 50
 
 type ButtonTypes =
   | 'primary'
@@ -48,10 +55,13 @@ export interface Props extends PressableProps {
   children?: React.ReactNode
   childrenPosition?: 'left' | 'right'
   childrenContainerStyle?: ViewStyle
+  shouldScaleChildrenOnHover?: boolean
   innerContainerStyle?: (hovered: boolean) => ViewStyle
   testID?: string
   submitOnEnter?: boolean
   tooltipDataSet?: ReturnType<typeof createGlobalTooltipDataSet>
+  /** Overrides the style of the info icon that `tooltipDataSet` adds, e.g. to center it */
+  tooltipIconStyle?: ViewStyle
 }
 
 const OPACITY_ANIMATION = {
@@ -161,13 +171,16 @@ const Button = ({
   forceHoveredStyle = false,
   childrenPosition = 'right',
   childrenContainerStyle,
+  shouldScaleChildrenOnHover = true,
   testID,
   submitOnEnter: _submitOnEnter,
   tooltipDataSet,
+  tooltipIconStyle,
   onPress,
   ...rest
 }: Props) => {
   const { styles, theme } = useTheme(getStyles)
+  const { isCompactLayout } = useCompactLayout()
   const { clearToasts } = useToast()
   const submitOnEnter = _submitOnEnter ?? type === 'primary'
 
@@ -441,12 +454,14 @@ const Button = ({
       style={
         [
           containerStylesSizes[size],
+          isCompactLayout &&
+            (size === 'large' || size === 'regular') && { height: COMPACT_LAYOUT_BUTTON_HEIGHT },
           styles.buttonContainer,
           containerStyles[type],
-          style,
           !!accentColor && { borderColor: accentColor },
           !hasBottomSpacing && spacings.mb0,
           buttonContainerAnimatedStyle,
+          style,
           disabled && disabledStyle ? disabledStyle : {},
           disabled && !disabledStyle ? styles.disabled : {}
         ] as ViewStyle[]
@@ -529,7 +544,13 @@ const Button = ({
           <Animated.View
             style={[
               childrenContainerStyle || {
-                transform: [{ scale: childrenScaleAnimationStyle.scaleX as number }]
+                transform: [
+                  {
+                    scale: shouldScaleChildrenOnHover
+                      ? (childrenScaleAnimationStyle.scaleX as number)
+                      : 1
+                  }
+                ]
               }
             ]}
           >
@@ -558,7 +579,8 @@ const Button = ({
             height={16}
             style={{
               ...flexbox.alignSelfStart,
-              ...spacings.mlMi
+              ...spacings.mlMi,
+              ...tooltipIconStyle
             }}
             dataSet={tooltipDataSet}
           />
@@ -568,7 +590,13 @@ const Button = ({
           <Animated.View
             style={[
               childrenContainerStyle || {
-                transform: [{ scale: childrenScaleAnimationStyle.scaleX as number }]
+                transform: [
+                  {
+                    scale: shouldScaleChildrenOnHover
+                      ? (childrenScaleAnimationStyle.scaleX as number)
+                      : 1
+                  }
+                ]
               }
             ]}
           >

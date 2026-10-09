@@ -3,6 +3,8 @@ import { StyleSheet, View } from 'react-native'
 
 import NoKeysToSignAlert from '@common/components/NoKeysToSignAlert'
 import Spinner from '@common/components/Spinner'
+import SigningAuthBottomSheet from '@common/components/SigningAuthBottomSheet'
+import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import Main from '@common/modules/sign-message/components/Contents/main'
@@ -14,8 +16,11 @@ import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
 
+import getStyles from './styles'
+
 const SignMessageScreen = () => {
   const {
+    t,
     signMessageState,
     signStatus,
     humanizedMessage,
@@ -47,8 +52,12 @@ const SignMessageScreen = () => {
     view,
     threshold,
     isSafeNotDeployed,
-    isLoading
+    isLoading,
+    signingAuthSheetRef,
+    cancelSigningAuth,
+    signingAuthProps
   } = useSignMessage()
+  const { styles } = useTheme(getStyles)
 
   if (isLoading || !account || !userRequest) {
     return (
@@ -64,7 +73,7 @@ const SignMessageScreen = () => {
       header={<ActionHeader />}
       footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
       footer={
-        <>
+        <View style={styles.footerContainer}>
           {!!account.safeCreation ? (
             <SafeFooter
               account={account}
@@ -92,24 +101,29 @@ const SignMessageScreen = () => {
               }
               resolveButtonTestID="button-sign"
               rejectButtonText="Reject"
-              {...(isViewOnly
-                ? {
-                    resolveNode: (
-                      <View style={[{ flex: 3 }, flexbox.directionRow, flexbox.justifyEnd]}>
-                        <NoKeysToSignAlert
-                          type="short"
-                          isTransaction={false}
-                          chainId={signMessageState.network?.chainId}
-                        />
-                      </View>
-                    )
-                  }
-                : {})}
-            />
+              withRejectOptions
+              rejectOptionsTitle={t('Reject request')}
+              rejectOptionText={t('Reject this request')}
+            >
+              {isViewOnly && (
+                <View style={[spacings.mbSm]}>
+                  <NoKeysToSignAlert
+                    type="short"
+                    isTransaction={false}
+                    chainId={signMessageState.network?.chainId}
+                  />
+                </View>
+              )}
+            </ActionFooter>
           )}
-        </>
+        </View>
       }
     >
+      <SigningAuthBottomSheet
+        sheetRef={signingAuthSheetRef}
+        onCancel={cancelSigningAuth}
+        {...signingAuthProps}
+      />
       <KeySelect
         isSigning={signStatus === 'LOADING'}
         handleChooseKey={setSigner}

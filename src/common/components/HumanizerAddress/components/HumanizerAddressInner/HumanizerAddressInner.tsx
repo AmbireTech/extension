@@ -11,36 +11,43 @@ import { isExtension } from '@web/constants/browserapi'
 import { AddressName, BenzinAddressName } from '../AddressName'
 import BaseAddress from '../BaseAddress'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 interface Props extends TextProps {
   address: string
   // example of highestPriorityAlias: a name coming from the humanizer's metadata
   highestPriorityAlias?: string
   humanizerInfo?: HumanizerMetaAddress
+  hideActions?: boolean
   actionsMode?: 'tooltip' | 'inline'
   chainId: bigint
   verification?: BlacklistedStatus
+  isToken?: boolean
 }
+
+const selectPortfolio = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.portfolio
+const selectAccounts = (state: AllControllersMappingType['AccountsController']) => state.accounts
 
 const HumanizerAddressInner: FC<Props> = ({
   humanizerInfo,
   address,
   highestPriorityAlias,
+  hideActions = false,
   actionsMode = 'tooltip',
   chainId,
+  isToken,
   ...rest
 }) => {
-  const {
-    state: { portfolio }
-  } = useController('SelectedAccountController')
-  const accountsState = useController('AccountsController').state
+  const { state: portfolio } = useController('SelectedAccountController', selectPortfolio)
+  const { state: accounts } = useController('AccountsController', selectAccounts)
   const { contacts = [] } = useController('AddressBookController').state
   const checksummedAddress = getAddressCaught(address)
 
   const localAddressLabel = useMemo(() => {
     const zeroAddressLabel = address === ZeroAddress && 'Zero Address'
     const contact = contacts.find((c) => c.address.toLowerCase() === address.toLowerCase())
-    const account =
-      accountsState?.accounts && accountsState.accounts.find((a) => a.addr === checksummedAddress)
+    const account = accounts?.find((a) => a.addr === checksummedAddress)
     const hardcodedName = humanizerInfo?.name
     const tokenSymbol =
       portfolio?.tokens?.find((token) => token.address.toLowerCase() === address.toLowerCase())
@@ -61,7 +68,7 @@ const HumanizerAddressInner: FC<Props> = ({
     portfolio?.tokens,
     address,
     checksummedAddress,
-    accountsState?.accounts
+    accounts
   ])
 
   if (actionsMode === 'inline') {
@@ -70,8 +77,10 @@ const HumanizerAddressInner: FC<Props> = ({
         <BenzinAddressName
           address={checksummedAddress}
           chainId={chainId}
+          hideActions={hideActions}
           actionsMode={actionsMode}
           fallbackLabel={localAddressLabel || undefined}
+          isToken={isToken}
           {...rest}
         />
       )
@@ -80,8 +89,10 @@ const HumanizerAddressInner: FC<Props> = ({
       <AddressName
         address={checksummedAddress}
         chainId={chainId}
+        hideActions={hideActions}
         actionsMode={actionsMode}
         fallbackLabel={localAddressLabel || undefined}
+        isToken={isToken}
         {...rest}
       />
     )
@@ -92,8 +103,10 @@ const HumanizerAddressInner: FC<Props> = ({
     return (
       <BaseAddress
         address={checksummedAddress}
+        hideActions={hideActions}
         actionsMode={actionsMode}
         chainId={chainId}
+        isToken={isToken}
         {...rest}
       >
         {localAddressLabel}
@@ -105,7 +118,9 @@ const HumanizerAddressInner: FC<Props> = ({
       <BenzinAddressName
         address={checksummedAddress}
         chainId={chainId}
+        hideActions={hideActions}
         actionsMode={actionsMode}
+        isToken={isToken}
         {...rest}
       />
     )
@@ -114,7 +129,9 @@ const HumanizerAddressInner: FC<Props> = ({
     <AddressName
       address={checksummedAddress}
       chainId={chainId}
+      hideActions={hideActions}
       actionsMode={actionsMode}
+      isToken={isToken}
       {...rest}
     />
   )

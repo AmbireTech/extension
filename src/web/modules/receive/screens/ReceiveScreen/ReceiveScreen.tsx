@@ -12,6 +12,7 @@ import LayoutWrapper from '@common/components/LayoutWrapper'
 import NetworkIcon from '@common/components/NetworkIcon'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
@@ -22,12 +23,13 @@ import flexbox from '@common/styles/utils/flexbox'
 import getStyles from './styles'
 
 const ReceiveScreen: FC = () => {
+  const { isNarrowWebLayout } = useCompactLayout()
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
 
   const {
     account,
-    isViewOnly,
+    warningMessage,
     label,
     pfp,
     isEOA,
@@ -51,7 +53,7 @@ const ReceiveScreen: FC = () => {
       <HeaderWithTitle />
 
       <ScrollableWrapper showsVerticalScrollIndicator={false}>
-        <View style={[isEOA ? spacings.pt3Xl : spacings.ptLg, spacings.mb, flexbox.alignCenter]}>
+        <View style={[isEOA ? spacings.pt3Xl : spacings.ptTy, spacings.mb, flexbox.alignCenter]}>
           <Avatar
             size={40}
             pfp={pfp}
@@ -83,12 +85,20 @@ const ReceiveScreen: FC = () => {
           )}
         </View>
         <View style={spacings.phSm}>
-          <View style={[styles.accountAddressWrapper]}>
+          <View
+            style={[
+              styles.accountAddressWrapper,
+              isNarrowWebLayout
+                ? styles.accountAddressWrapperNarrow
+                : styles.accountAddressWrapperWide
+            ]}
+          >
             <View
               style={[
                 flexbox.directionRow,
-                flexbox.center,
-                { flexShrink: 1, minWidth: 0, maxWidth: '100%' }
+                isNarrowWebLayout
+                  ? [flexbox.alignCenter, { width: '100%' }]
+                  : [flexbox.center, { flexShrink: 1, minWidth: 0, maxWidth: '100%' }]
               ]}
             >
               <AccountAddress
@@ -101,7 +111,7 @@ const ReceiveScreen: FC = () => {
               />
             </View>
           </View>
-          {isViewOnly ? (
+          {warningMessage ? (
             <View
               style={[
                 spacings.mbSm,
@@ -111,7 +121,7 @@ const ReceiveScreen: FC = () => {
                 }
               ]}
             >
-              <Alert size="sm" type="warning" title={t('The account is view-only.')} />
+              <Alert size="sm" type="warning" title={warningMessage} />
             </View>
           ) : (
             <View style={spacings.mb2Xl} />

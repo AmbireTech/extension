@@ -6,18 +6,24 @@ import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
 import Avatar from '@common/components/Avatar'
+import SkeletonLoader from '@common/components/SkeletonLoader'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
+import useControllerStore from '@common/hooks/useControllerStore'
 import useHover, { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import useWindowSize from '@common/hooks/useWindowSize'
 import spacings from '@common/styles/spacings'
+import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { getUiType } from '@common/utils/uiType'
 
 import getStyles from './styles'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 type Props = {
   onPress?: () => void
@@ -29,13 +35,19 @@ type Props = {
   withArrowRightIcon?: boolean
 }
 
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
+
 const AccountData: FC<Props> = ({ onPress, withArrowRightIcon }) => {
   const { t } = useTranslation()
   const { addToast } = useToast()
   const { styles } = useTheme(getStyles)
   const { maxWidthSize } = useWindowSize()
   const { isPopup } = getUiType()
-  const { account } = useController('SelectedAccountController').state
+  const { isNarrowWebLayout } = useCompactLayout()
+  const { isStoreReady } = useControllerStore()
+
+  const { state: account } = useController('SelectedAccountController', selectAccount)
   const [bindAddressAnim, addressAnimStyle] = useHover({
     preset: 'opacityInverted',
     duration: 50
@@ -47,9 +59,9 @@ const AccountData: FC<Props> = ({ onPress, withArrowRightIcon }) => {
     duration: 50
   })
 
-  if (!account) return null
-
   const handleCopyText = async () => {
+    if (!account) return
+
     try {
       await setStringAsync(account.addr)
       addToast(t('Copied address to clipboard!') as string, { timeout: 2500 })
@@ -67,6 +79,18 @@ const AccountData: FC<Props> = ({ onPress, withArrowRightIcon }) => {
     return undefined
   }, [account])
 
+  const formattedAddress = useMemo(() => {
+    if (!account) return ''
+
+    if (isNarrowWebLayout) return account.addr
+
+    if (isMobile) return shortenAddress(account.addr, 18, 4)
+
+    return shortenAddress(account.addr, 13)
+  }, [account, isNarrowWebLayout])
+
+  if (!account) return null
+
   return (
     <View
       style={{
@@ -83,7 +107,7 @@ const AccountData: FC<Props> = ({ onPress, withArrowRightIcon }) => {
           {
             backgroundColor: '#000000A3',
             flexShrink: 1,
-            // @ts-ignore
+            ...(isNarrowWebLayout ? { minWidth: 0 } : {}),
             ...(isWeb && !onPress ? { cursor: 'auto' } : {})
           },
           isMobile && {
@@ -95,41 +119,101 @@ const AccountData: FC<Props> = ({ onPress, withArrowRightIcon }) => {
         {...(onPress ? bindAccountBtnAnim : {})}
       >
         <>
-          <Avatar
-            pfp={account.preferences.pfp}
-            address={account.addr}
-            size={32}
-            smartAccountType={smartAccountType}
-          />
-          <Text
-            numberOfLines={1}
-            weight={isMobile ? 'medium' : 'semiBold'}
-            style={[spacings.mrMi, { maxWidth: isPopup ? 112 : 160, flexShrink: 1 }]}
-            color="#FFFFFF"
-            fontSize={14}
-          >
-            {account.preferences.label}
-          </Text>
-
-          <>
-            <Text
-              color="#B9BFC9"
-              style={[isWeb ? spacings.mrTy : undefined]}
-              weight="mono_regular"
-              fontSize={12}
-            >
-              ({shortenAddress(account.addr, 13)})
-            </Text>
-            {isWeb && (
-              <AnimatedPressable
-                style={addressAnimStyle}
-                onPress={handleCopyText}
-                {...bindAddressAnim}
+          {isStoreReady ? (
+            <Avatar
+              pfp={account.preferences.pfp}
+              address={account.addr}
+              size={32}
+              smartAccountType={smartAccountType}
+            />
+          ) : (
+            <SkeletonLoader width={32} height={32} borderRadius={16} style={spacings.mrTy} />
+          )}
+          {isNarrowWebLayout ? (
+            <>
+              <Text
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                weight={isMobile ? 'medium' : 'semiBold'}
+                style={[
+                  spacings.mrMi,
+                  // While the address is next to the name, the name keeps its width and the
+                  // address shrinks. On a narrow panel the address is hidden, so the name is
+                  // the only thing that can give way to a long label.
+                  maxWidthSize('s')
+                    ? { flexShrink: 0, minWidth: 0, maxWidth: '55%' }
+                    : { flexShrink: 1, minWidth: 0 }
+                ]}
+                color="#FFFFFF"
+                fontSize={14}
               >
-                <CopyIcon width={24} height={24} color="#E3E6EB" />
-              </AnimatedPressable>
-            )}
-          </>
+                {account.preferences.label}
+              </Text>
+              {maxWidthSize('s') && (
+                <View
+                  style={[
+                    flexbox.directionRow,
+                    flexbox.alignCenter,
+                    { flexShrink: 1, minWidth: 0 }
+                  ]}
+                >
+                  <Text
+                    color="#B9BFC9"
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                    style={[{ flexShrink: 1, minWidth: 0 }, isWeb ? spacings.mrTy : undefined]}
+                    weight="mono_regular"
+                    fontSize={12}
+                  >
+                    ({formattedAddress})
+                  </Text>
+                  {isWeb && (
+                    <AnimatedPressable
+                      style={addressAnimStyle}
+                      onPress={handleCopyText}
+                      {...bindAddressAnim}
+                    >
+                      <CopyIcon width={24} height={24} color="#E3E6EB" />
+                    </AnimatedPressable>
+                  )}
+                </View>
+              )}
+            </>
+          ) : (
+            <>
+              <Text
+                numberOfLines={1}
+                weight={isMobile ? 'medium' : 'semiBold'}
+                style={[
+                  spacings.mrMi,
+                  { maxWidth: isPopup ? 112 : 160, flexShrink: 1, minWidth: 0 }
+                ]}
+                color="#FFFFFF"
+                fontSize={14}
+              >
+                {account.preferences.label}
+              </Text>
+              <>
+                <Text
+                  color="#B9BFC9"
+                  style={[isWeb ? spacings.mrTy : undefined]}
+                  weight="mono_regular"
+                  fontSize={12}
+                >
+                  ({formattedAddress})
+                </Text>
+                {isWeb && (
+                  <AnimatedPressable
+                    style={addressAnimStyle}
+                    onPress={handleCopyText}
+                    {...bindAddressAnim}
+                  >
+                    <CopyIcon width={24} height={24} color="#E3E6EB" />
+                  </AnimatedPressable>
+                )}
+              </>
+            </>
+          )}
 
           {!!withArrowRightIcon && (
             <Animated.View style={accountBtnAnimStyle}>

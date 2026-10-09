@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react'
+import { memo, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
@@ -11,13 +11,24 @@ import useBenzin from '@benzin/screens/BenzinScreen/hooks/useBenzin'
 import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useWindowSize from '@common/hooks/useWindowSize'
-import spacings from '@common/styles/spacings'
+import PendingRequests from '@common/modules/action-requests/components/PendingRequests'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+import { isExtension } from '@web/constants/browserapi'
+
+const pendingRequestsTopContent = isExtension ? (
+  <PendingRequests
+    style={[common.borderRadiusPrimary, spacings.mtTy, spacings.mbSm, { borderTopWidth: 1 }]}
+  />
+) : undefined
 
 const BenzinScreen = () => {
   const { t } = useTranslation()
+  const { isNarrowWebLayout } = useCompactLayout()
   const { maxWidthSize } = useWindowSize()
 
   const {
@@ -48,39 +59,88 @@ const BenzinScreen = () => {
   const pendingRequests = useMemo(() => {
     if (!visibleUserRequests.length) return []
 
-    return visibleUserRequests.filter((r) => r.kind !== 'benzin')
+    return visibleUserRequests.filter(
+      (r) =>
+        r.kind !== 'benzin' &&
+        (r.kind !== 'calls' || (r.signAccountOp.accountOp.signed || []).length === 0)
+    )
   }, [visibleUserRequests])
 
-  return (
-    <Benzin state={state}>
-      <FooterGlassView>
-        {!!state?.handleOpenExplorer && (
-          <OpenExplorerButton
-            handleOpenExplorer={state.handleOpenExplorer}
-            disableOpenExplorerBtn={state.disableOpenExplorerBtn}
-          />
-        )}
-        <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-          {!!state?.showCopyBtn && !!state?.handleCopyText && (
-            <CopyButton handleCopyText={state.handleCopyText} />
-          )}
-          <Button
-            onPress={resolveAction}
-            style={{ minWidth: maxWidthSize('s') ? 180 : 120, ...spacings.mlSm }}
-            hasBottomSpacing={false}
-            size="large"
-            text={pendingRequests.length ? t('Proceed to Next Request') : t('Close')}
-          >
-            {!!pendingRequests.length && (
-              <View style={spacings.pl}>
-                <RightArrowIcon color="#fff" />
-              </View>
-            )}
-          </Button>
+  const primaryButton = (
+    <Button
+      onPress={resolveAction}
+      style={
+        isNarrowWebLayout
+          ? { width: '100%' }
+          : { minWidth: maxWidthSize('s') ? 180 : 120, ...spacings.mlSm }
+      }
+      hasBottomSpacing={false}
+      size={isNarrowWebLayout ? 'regular' : 'large'}
+      text={pendingRequests.length ? t('Proceed to Next Request') : t('Close')}
+    >
+      {!!pendingRequests.length && (
+        <View style={spacings.pl}>
+          <RightArrowIcon color="#fff" />
         </View>
+      )}
+    </Button>
+  )
+
+  return (
+    <Benzin state={state} topContent={pendingRequestsTopContent}>
+      <FooterGlassView
+        // In a narrow view the footer is a flex sibling under the scroll view, so it stays pinned
+        // to the bottom of the screen without an absolute spacer that would force a scrollbar
+        absolute={!isNarrowWebLayout}
+        fullWidth={isNarrowWebLayout}
+        size={isNarrowWebLayout ? 'sm' : 'md'}
+        style={isNarrowWebLayout ? spacings.pbSm : undefined}
+        innerContainerStyle={
+          isNarrowWebLayout
+            ? { width: '100%', flexDirection: 'column', alignItems: 'stretch', gap: SPACING_TY }
+            : undefined
+        }
+      >
+        {isNarrowWebLayout ? (
+          <>
+            {primaryButton}
+            <View
+              style={[
+                flexbox.directionRow,
+                flexbox.alignCenter,
+                { width: '100%', minWidth: 0, gap: SPACING_TY }
+              ]}
+            >
+              {!!state?.handleOpenExplorer && (
+                <OpenExplorerButton
+                  handleOpenExplorer={state.handleOpenExplorer}
+                  disableOpenExplorerBtn={state.disableOpenExplorerBtn}
+                />
+              )}
+              {!!state?.showCopyBtn && !!state?.handleCopyText && (
+                <CopyButton handleCopyText={state.handleCopyText} />
+              )}
+            </View>
+          </>
+        ) : (
+          <>
+            {!!state?.handleOpenExplorer && (
+              <OpenExplorerButton
+                handleOpenExplorer={state.handleOpenExplorer}
+                disableOpenExplorerBtn={state.disableOpenExplorerBtn}
+              />
+            )}
+            <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+              {!!state?.showCopyBtn && !!state?.handleCopyText && (
+                <CopyButton handleCopyText={state.handleCopyText} />
+              )}
+              {primaryButton}
+            </View>
+          </>
+        )}
       </FooterGlassView>
     </Benzin>
   )
 }
 
-export default React.memo(BenzinScreen)
+export default memo(BenzinScreen)

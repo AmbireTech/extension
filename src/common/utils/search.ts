@@ -1,7 +1,7 @@
 import Fuse from 'fuse.js'
 
 import { Network } from '@ambire-common/interfaces/network'
-import { TokenResult } from '@ambire-common/libs/portfolio'
+import { PortfolioAsset } from '@ambire-common/libs/portfolio/interfaces'
 
 const searchWithNetworkName = <T extends object>({
   networks,
@@ -16,6 +16,14 @@ const searchWithNetworkName = <T extends object>({
 }) => {
   if (!search) {
     return items
+  }
+
+  // Without networks there is no network name to match on, so index the items
+  // as they are instead of cloning every one of them just to add an empty field.
+  if (!networks.length) {
+    const fuse = new Fuse(items, { keys, threshold: 0.3 })
+
+    return fuse.search(search).map(({ item }) => item)
   }
 
   // Use this map to avoid searching the network name for every token using find
@@ -54,14 +62,14 @@ const searchWithNetworkName = <T extends object>({
   return result.map(({ item }) => item) as T[]
 }
 
-const tokenOrCollectionSearch = ({
+const tokenOrCollectionSearch = <T extends PortfolioAsset>({
   networks,
   assets,
   search,
   searchType = 'token'
 }: {
   networks: Network[]
-  assets: TokenResult[]
+  assets: T[]
   search: string
   searchType?: 'token' | 'collection'
 }) => {

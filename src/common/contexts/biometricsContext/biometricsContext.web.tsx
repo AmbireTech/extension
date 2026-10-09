@@ -6,24 +6,18 @@ import {
   biometricsContextDefaults,
   BiometricsContextReturnType
 } from '@common/contexts/biometricsContext/types'
-import useController from '@common/hooks/useController'
+import useExtraEntropy from '@common/hooks/useExtraEntropy'
 import useToast from '@common/hooks/useToast'
 import { webauthnBiometrics } from '@web/services/webauthnBiometrics'
-import { getExtensionInstanceId } from '@web/utils/analytics'
 
-import { DEVICE_SECURITY_LEVEL, DEVICE_SUPPORTED_AUTH_TYPES } from './constants'
+import { DEVICE_SECURITY_LEVEL } from './constants'
 
 const BiometricsContext = createContext<BiometricsContextReturnType>(biometricsContextDefaults)
 
 const BiometricsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t } = useTranslation()
   const { addToast } = useToast()
-  const {
-    state: { keyStoreUid }
-  } = useController('KeystoreController')
-  const {
-    state: { verifiedCode }
-  } = useController('InviteController')
+  const { getExtraEntropy } = useExtraEntropy()
 
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [hasBiometricsHardware, setHasBiometricsHardware] = useState<null | boolean>(
@@ -36,6 +30,10 @@ const BiometricsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     ;(async () => {
       const isSupported = await webauthnBiometrics.isSupported()
+      if (isSupported) {
+        await webauthnBiometrics.warmCredentialCache()
+      }
+
       const hasStoredCredential = isSupported
         ? await webauthnBiometrics.hasStoredCredential()
         : false
@@ -69,16 +67,14 @@ const BiometricsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const saveBiometricsSecret = useCallback(async () => {
     try {
-      const secret = await webauthnBiometrics.createSecret(
-        Buffer.from(getExtensionInstanceId(keyStoreUid, verifiedCode))
-      )
+      const secret = await webauthnBiometrics.createSecret(getExtraEntropy())
       setIsEnrolled(!!secret)
       return secret
     } catch (e) {
       console.log('Failed to save biometrics secret', e)
       return null
     }
-  }, [keyStoreUid, verifiedCode])
+  }, [getExtraEntropy])
 
   const getBiometricsSecret = useCallback(async () => {
     try {
@@ -100,12 +96,10 @@ const BiometricsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           isLoading,
           hasBiometricsHardware,
           isEnrolled,
-          deviceSecurityLevel: hasBiometricsHardware
-            ? DEVICE_SECURITY_LEVEL.BIOMETRIC_STRONG
-            : DEVICE_SECURITY_LEVEL.NONE,
-          deviceSupportedAuthTypes: hasBiometricsHardware
-            ? [DEVICE_SUPPORTED_AUTH_TYPES.FINGERPRINT]
-            : [],
+          // WebAuthn only answers whether a platform authenticator exists - not its strength or modality
+          // - so these stay empty; `useBiometricsAvailability` answers that per platform.
+          deviceSecurityLevel: DEVICE_SECURITY_LEVEL.NONE,
+          deviceSupportedAuthTypes: [],
           deviceSupportedAuthTypesLabel: hasBiometricsHardware ? t('biometrics') : '',
           authenticate,
           saveBiometricsSecret,

@@ -4,12 +4,16 @@ import { View } from 'react-native'
 import HoldToProceedButton from '@common/components/HoldToProceedButton'
 import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
+import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import DAppConnectBody from '@common/modules/action-requests/components/DAppConnect/DAppConnectBody'
 import DAppConnectHeader from '@common/modules/action-requests/components/DAppConnect/DAppConnectHeader'
 import getStyles from '@common/modules/action-requests/components/DAppConnect/styles'
 import useDappConnect from '@common/modules/action-requests/hooks/useDappConnect'
 import spacings from '@common/styles/spacings'
-import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
+import {
+  MobileLayoutContainer,
+  MobileLayoutWrapperMainContent
+} from '@mobile/components/MobileLayoutWrapper'
 
 // Screen for dApps authorization to connect to extension - will be triggered on dApp connect request
 const DappConnectScreen = () => {
@@ -20,16 +24,26 @@ const DappConnectScreen = () => {
     handleDenyButtonPress,
     handleAuthorizeButtonPress,
     shouldHoldToProceed,
-    resolveButtonText
+    resolveButtonText,
+    isTrustedByUser,
+    canBeTrustedByUser,
+    isScamCheckerEnabled,
+    handleEnableScamChecker,
+    toggleTrust
   } = useDappConnect()
   const { styles } = useTheme(getStyles)
 
   return (
     <MobileLayoutContainer
+      withHorizontalPadding
+      header={<ActionHeader />}
       footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
       footer={
         <ActionFooter
           onReject={handleDenyButtonPress}
+          withRejectOptions
+          rejectOptionsTitle={t('Cancel connection')}
+          rejectOptionText={t('Cancel this connection')}
           onResolve={!shouldHoldToProceed ? handleAuthorizeButtonPress : () => {}}
           resolveNode={
             shouldHoldToProceed ? (
@@ -39,11 +53,11 @@ const DappConnectScreen = () => {
                 holdDuration={1600}
                 style={{ height: 56 }}
                 text={resolveButtonText}
-                buttonType={((): 'dangerFilled' | 'warning' => {
-                  if (!!dappToConnect && dappToConnect.blacklisted === 'BLACKLISTED')
-                    return 'dangerFilled'
-                  return 'warning'
-                })()}
+                buttonType={
+                  !!dappToConnect && dappToConnect.blacklisted === 'BLACKLISTED'
+                    ? 'dangerFilled'
+                    : 'warning'
+                }
               />
             ) : undefined
           }
@@ -60,15 +74,28 @@ const DappConnectScreen = () => {
       }
     >
       {!!dappToConnect && (
-        <View style={styles.content}>
-          <DAppConnectHeader
-            name={dappToConnect.name}
-            id={dappToConnect.id}
-            icon={dappToConnect.icon!}
-            securityCheck={dappToConnect.blacklisted}
-          />
-          <DAppConnectBody securityCheck={dappToConnect.blacklisted} />
-        </View>
+        // Scrolls on short screens, so the whole body can be seen
+        <MobileLayoutWrapperMainContent withScroll withHorizontalPadding={false}>
+          <View style={styles.content}>
+            <DAppConnectHeader
+              name={dappToConnect.name}
+              id={dappToConnect.id}
+              icon={dappToConnect.icon!}
+              securityCheck={dappToConnect.blacklisted}
+              isTrustedByUser={isTrustedByUser}
+              isScamCheckerEnabled={isScamCheckerEnabled}
+              isInAppCatalog={!dappToConnect.isCustom}
+            />
+            <DAppConnectBody
+              securityCheck={dappToConnect.blacklisted}
+              isTrustedByUser={isTrustedByUser}
+              canBeTrustedByUser={canBeTrustedByUser}
+              onToggleTrust={toggleTrust}
+              onEnableScamChecker={handleEnableScamChecker}
+              isScamCheckerEnabled={isScamCheckerEnabled}
+            />
+          </View>
+        </MobileLayoutWrapperMainContent>
       )}
     </MobileLayoutContainer>
   )

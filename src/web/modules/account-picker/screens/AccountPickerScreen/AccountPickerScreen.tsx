@@ -8,6 +8,7 @@ import Panel from '@common/components/Panel'
 import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import AmbireSmartAccountsDisabledModal from '@common/modules/account-picker/components/AmbireSmartAccountsDisabledModal'
 import AccountsOnPageList from '@common/modules/account-picker/components/AccountsOnPageList'
 import ChangeHdPath from '@common/modules/account-picker/components/ChangeHdPath'
 import useAccountPicker from '@common/modules/account-picker/hooks/useAccountPicker/useAccountPicker'
@@ -52,13 +53,7 @@ const AccountPickerScreen = () => {
               title={setTitle(accountPickerState.type, accountPickerState.subType)}
               style={{ textAlign: 'left', flex: 1 }}
             />
-            {!!shouldDisplayChangeHdPath && (
-              <ChangeHdPath
-                disabled={accountPickerState.accountsLoading || !!isLoading}
-                setPage={setPage}
-                type={accountPickerState.type}
-              />
-            )}
+            {!!shouldDisplayChangeHdPath && <ChangeHdPath type={accountPickerState.type} />}
           </View>
 
           <AccountsOnPageList
@@ -91,6 +86,7 @@ const AccountPickerScreen = () => {
           </AccountsOnPageList>
         </Panel>
       </TabLayoutWrapperMainContent>
+      <AmbireSmartAccountsDisabledModal />
     </TabLayoutContainer>
   )
 }

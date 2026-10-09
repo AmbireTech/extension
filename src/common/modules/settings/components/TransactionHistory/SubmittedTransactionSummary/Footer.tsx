@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-floating-promises */
 import React, { FC, useCallback } from 'react'
 import { View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Network } from '@ambire-common/interfaces/network'
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
@@ -12,17 +13,21 @@ import RefreshIcon from '@common/assets/svg/RefreshIcon'
 import SpeedUpIcon from '@common/assets/svg/SpeedUpIcon'
 import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
+import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { setStringAsync } from '@common/utils/clipboard'
 import { openInTab } from '@common/utils/links'
 
-import getStyles from './styles'
 import { EXPLORER_LINKS_DISABLED_TOOLTIP } from './constants'
+import getStyles from './styles'
 import { SubmittedAccountOpLike } from './types'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 type Props = {
   network: Network
@@ -50,6 +55,9 @@ const canBuildSpeedUpAccountOp = (
   submittedAccountOp.gasLimit !== undefined &&
   submittedAccountOp.signature !== undefined
 
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
+
 const Footer: FC<Props> = ({
   network,
   txnId,
@@ -61,10 +69,10 @@ const Footer: FC<Props> = ({
   status
 }) => {
   const { styles } = useTheme(getStyles)
+  const { bottom } = useSafeAreaInsets()
   const { addToast } = useToast()
-  const {
-    state: { account: selectedAccount }
-  } = useController('SelectedAccountController')
+  const { isNarrowWebLayout, isCompactLayout } = useCompactLayout()
+  const { state: selectedAccount } = useController('SelectedAccountController', selectAccount)
   const { dispatch: requestsDispatch } = useController('RequestsController')
   const { t } = useTranslation()
 
@@ -218,79 +226,138 @@ const Footer: FC<Props> = ({
 
   if (!canRepeatTransaction && !isMinedTransaction) return null
 
+  const buttonSize = isMobile ? 'regular' : 'smaller'
+
+  const openExplorerButton = (
+    <View
+      style={isCompactLayout ? styles.footerButtonWrapper : undefined}
+      dataSet={createGlobalTooltipDataSet({
+        id: `open-explorer-disabled-${submittedAccountOp.id}`,
+        content: t(EXPLORER_LINKS_DISABLED_TOOLTIP),
+        hidden: !areExplorerButtonsDisabled
+      })}
+    >
+      <Button
+        text={t('Open explorer')}
+        type="outline"
+        onPress={handleOpenExplorer}
+        size={buttonSize}
+        disabled={areExplorerButtonsDisabled}
+        hasBottomSpacing={false}
+        style={[
+          styles.footerButton,
+          isMobile && { height: 46 },
+          isNarrowWebLayout && {
+            width: '100%',
+            ...spacings.plTy,
+            ...spacings.prTy,
+            flexShrink: 1
+          }
+        ]}
+        childrenPosition="left"
+        testID="view-transaction-link"
+      >
+        <OpenIcon style={spacings.mrMi} width={20} height={20} />
+      </Button>
+    </View>
+  )
+
+  const repeatButton = (
+    <View
+      style={isCompactLayout ? styles.footerButtonWrapper : undefined}
+      dataSet={createGlobalTooltipDataSet({
+        id: `repeat-disabled-${submittedAccountOp.id}`,
+        content: isExternal
+          ? t('Incoming transactions cannot be repeated')
+          : t('Switch to this account to proceed'),
+        hidden: canRepeatTransaction
+      })}
+    >
+      <Button
+        type="tertiary"
+        text={t(shouldShowSpeedUp ? 'Speed up' : 'Repeat')}
+        onPress={shouldShowSpeedUp ? handleSpeedUpTransaction : handleRepeatTransaction}
+        size={buttonSize}
+        hasBottomSpacing={false}
+        disabled={!canRepeatTransaction}
+        style={[
+          styles.footerButton,
+          isMobile && { height: 46 },
+          !isMobile && !isNarrowWebLayout && spacings.mrTy,
+          isNarrowWebLayout && {
+            width: '100%',
+            ...spacings.plTy,
+            ...spacings.prTy,
+            flexShrink: 1
+          }
+        ]}
+        childrenPosition="left"
+      >
+        {shouldShowSpeedUp ? (
+          <SpeedUpIcon style={spacings.mrMi} width={20} height={20} />
+        ) : (
+          <RefreshIcon style={spacings.mrMi} width={20} height={20} strokeWidth="2" />
+        )}
+      </Button>
+    </View>
+  )
+
+  const copyLinkButton = (
+    <View
+      dataSet={createGlobalTooltipDataSet({
+        id: `copy-explorer-link-disabled-${submittedAccountOp.id}`,
+        content: t(EXPLORER_LINKS_DISABLED_TOOLTIP),
+        hidden: !areExplorerButtonsDisabled
+      })}
+    >
+      <Button
+        text={t('Copy link')}
+        onPress={handleCopyTransaction}
+        type="primary"
+        size={isCompactLayout ? 'regular' : 'smaller'}
+        disabled={areExplorerButtonsDisabled}
+        hasBottomSpacing={false}
+        style={[
+          styles.footerButton,
+          isNarrowWebLayout && {
+            width: '100%',
+            ...spacings.plTy,
+            ...spacings.prTy,
+            flexShrink: 1
+          }
+        ]}
+        childrenPosition="left"
+      >
+        <CopyIcon style={spacings.mrMi} width={20} height={20} />
+      </Button>
+    </View>
+  )
+
+  if (isCompactLayout)
+    return (
+      <View
+        style={[styles.footer, isMobile ? { paddingBottom: bottom || SPACING_SM } : spacings.phSm]}
+      >
+        <View
+          style={[
+            styles.footerButtonsRow,
+            isNarrowWebLayout && { columnGap: SPACING_TY, ...spacings.mbTy }
+          ]}
+        >
+          {openExplorerButton}
+          {repeatButton}
+        </View>
+        {copyLinkButton}
+      </View>
+    )
+
   return (
     <View style={styles.footer}>
       <View style={styles.footerButtonsRow}>
-        <View
-          dataSet={createGlobalTooltipDataSet({
-            id: `open-explorer-disabled-${submittedAccountOp.id}`,
-            content: t(EXPLORER_LINKS_DISABLED_TOOLTIP),
-            hidden: !areExplorerButtonsDisabled
-          })}
-        >
-          <Button
-            text={t('Open explorer')}
-            type="outline"
-            onPress={handleOpenExplorer}
-            size="smaller"
-            disabled={areExplorerButtonsDisabled}
-            hasBottomSpacing={false}
-            style={[styles.footerButton]}
-            childrenPosition="left"
-            testID="view-transaction-link"
-          >
-            <OpenIcon style={spacings.mrMi} width={16} height={16} />
-          </Button>
-        </View>
-
+        {openExplorerButton}
         <View style={styles.footerRightButtonsGroup}>
-          <View
-            dataSet={createGlobalTooltipDataSet({
-              id: `repeat-disabled-${submittedAccountOp.id}`,
-              content: isExternal
-                ? t('Incoming transactions cannot be repeated')
-                : t('Switch to this account to proceed'),
-              hidden: canRepeatTransaction
-            })}
-          >
-            <Button
-              type="tertiary"
-              text={t(shouldShowSpeedUp ? 'Speed up' : 'Repeat')}
-              onPress={shouldShowSpeedUp ? handleSpeedUpTransaction : handleRepeatTransaction}
-              size="smaller"
-              hasBottomSpacing={false}
-              disabled={!canRepeatTransaction}
-              style={[styles.footerButton, spacings.mrTy]}
-              childrenPosition="left"
-            >
-              {shouldShowSpeedUp ? (
-                <SpeedUpIcon style={spacings.mrMi} width={16} height={16} />
-              ) : (
-                <RefreshIcon style={spacings.mrMi} width={16} height={16} />
-              )}
-            </Button>
-          </View>
-
-          <View
-            dataSet={createGlobalTooltipDataSet({
-              id: `copy-explorer-link-disabled-${submittedAccountOp.id}`,
-              content: t(EXPLORER_LINKS_DISABLED_TOOLTIP),
-              hidden: !areExplorerButtonsDisabled
-            })}
-          >
-            <Button
-              text={t('Copy link')}
-              onPress={handleCopyTransaction}
-              type="primary"
-              size="smaller"
-              disabled={areExplorerButtonsDisabled}
-              hasBottomSpacing={false}
-              style={styles.footerButton}
-              childrenPosition="left"
-            >
-              <CopyIcon style={spacings.mrMi} width={16} height={16} />
-            </Button>
-          </View>
+          {repeatButton}
+          {copyLinkButton}
         </View>
       </View>
     </View>

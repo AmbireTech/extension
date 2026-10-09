@@ -17,9 +17,10 @@ import getStyles from './styles'
 interface Props {
   activeStep: ActiveStepType
   network: Network
+  topContent?: React.ReactNode
 }
 
-const Header: FC<Props> = ({ activeStep, network }) => {
+const Header: FC<Props> = ({ activeStep, network, topContent }) => {
   const { styles } = useTheme(getStyles)
 
   return (
@@ -47,6 +48,7 @@ const Header: FC<Props> = ({ activeStep, network }) => {
           Transaction Progress
         </Text>
       </View>
+      {topContent}
 
       <View style={styles.network}>
         {activeStep === 'in-progress' ? (

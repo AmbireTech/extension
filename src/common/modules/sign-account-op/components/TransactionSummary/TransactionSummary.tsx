@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { memo, ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GestureResponderEvent, Pressable, View, ViewStyle } from 'react-native'
 import {
@@ -11,12 +11,7 @@ import {
   zeroAddress
 } from 'viem'
 
-import {
-  noStateUpdateStatuses,
-  SigningStatus
-} from '@ambire-common/controllers/signAccountOp/signAccountOp'
-import { DecodedCall } from '@ambire-common/interfaces/decodeCall'
-import { HumanizerErc7730Visualization, IrCall } from '@ambire-common/libs/humanizer/interfaces'
+import { noStateUpdateStatuses, SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import {
   getAction,
   getAddressVisualization,
@@ -26,14 +21,18 @@ import {
 import DeleteIcon from '@common/assets/svg/DeleteIcon'
 import ExpandableCard from '@common/components/ExpandableCard'
 import HumanizedVisualization, {
-  getErc7730DescriptionRows,
+  getErc7730IntentText,
+  getVisibleErc7730RowsExcludingIntentFields,
+  MOBILE_ERC7730_TEXT_SIZE,
   shouldUseErc7730DetailedLayout
 } from '@common/components/HumanizedVisualization'
+import HumanizerAddress from '@common/components/HumanizerAddress'
 import Label from '@common/components/Label'
+import ManifestImage from '@common/components/ManifestImage'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
-import useDecodeTransactionData from '@common/hooks/useDecodeTransactionData'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
@@ -41,9 +40,17 @@ import ExpandedContent from '@common/modules/sign-account-op/components/Transact
 import FallbackVisualization from '@common/modules/sign-account-op/components/TransactionSummary/FallbackVisualization'
 import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
-import ManifestImage from '@web/components/ManifestImage'
 
+import { sizeMultiplier } from './sizeMultiplier'
 import getStyles from './styles'
+
+import type { DecodedCall } from '@ambire-common/interfaces/decodeCall'
+import type {
+  HumanizerErc7730Visualization,
+  IrCall
+} from '@ambire-common/libs/humanizer/interfaces'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 interface Props {
   style: ViewStyle
@@ -53,20 +60,15 @@ interface Props {
   type?: 'history' | 'benzin' | 'default'
   index?: number
   enableExpand?: boolean
-  rightIcon?: React.ReactNode
+  rightIcon?: ReactNode
   onRightIconPress?: () => void
   hideDeleteIcon?: boolean
   hasCallFailed?: boolean
-  disableSelectorFetching?: boolean
 }
 
-export const sizeMultiplier = {
-  sm: 0.75,
-  md: 0.85,
-  lg: 1
-}
+export { sizeMultiplier }
 
-type Tab = 'description' | 'raw' | 'parsed'
+type Tab = 'raw' | 'parsed'
 
 const approveAbi = parseAbi(['function approve(address spender, uint256 amount) returns (bool)'])
 const permitAbi = parseAbi([
@@ -78,6 +80,9 @@ const increaseAllowanceAbi = parseAbi([
 const decreaseAllowanceAbi = parseAbi([
   'function decreaseAllowance(address spender, uint256 amount)'
 ])
+// legacy naming used by some tokens (e.g. OMG) instead of increaseAllowance/decreaseAllowance
+const increaseApprovalAbi = parseAbi(['function increaseApproval(address spender, uint256 amount)'])
+const decreaseApprovalAbi = parseAbi(['function decreaseApproval(address spender, uint256 amount)'])
 
 const DataArgs = ({
   decodedArgs,
@@ -141,6 +146,9 @@ const DataArgs = ({
   })
 }
 
+const selectPortfolio = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.portfolio
+
 const TransactionSummary = ({
   style,
   call,
@@ -152,24 +160,19 @@ const TransactionSummary = ({
   rightIcon,
   onRightIconPress,
   hideDeleteIcon,
-  hasCallFailed,
-  disableSelectorFetching
+  hasCallFailed
 }: Props) => {
   const textSize = 16 * sizeMultiplier[size]
   const imageSize = 32 * sizeMultiplier[size]
   const { dispatch: requestsDispatch } = useController('RequestsController')
   const { state: signAccountOpState, dispatch: signAccountOpDispatch } =
     useController('SignAccountOpController')
-  const {
-    state: { portfolio }
-  } = useController('SelectedAccountController')
+  const { state: portfolio } = useController('SelectedAccountController', selectPortfolio)
   const { styles, theme } = useTheme(getStyles)
   const { addToast } = useToast()
+  const { isCompactLayout: withMobileLayout } = useCompactLayout()
   const { t } = useTranslation()
-  const { decodedFunction, isLoading: isDecodedFunctionLoading } = useDecodeTransactionData(
-    call,
-    !!disableSelectorFetching
-  )
+  const { decodedCall } = call
 
   /**
    * It takes some time to remove the call from the controller state, so we optimistically
@@ -185,31 +188,27 @@ const TransactionSummary = ({
     [call.fullVisualization]
   )
 
-  const erc7730DescriptionVisualization = useMemo(() => {
-    if (!erc7730Visualization) return null
-
-    const descriptionRows = getErc7730DescriptionRows(erc7730Visualization)
-    if (!descriptionRows.length) return null
-
-    return {
-      ...erc7730Visualization,
-      rows: descriptionRows
-    }
-  }, [erc7730Visualization])
-
-  const [currentTxDataTab, setCurrentTxDataTab] = useState<Tab>(
-    !!erc7730DescriptionVisualization ? 'description' : 'raw'
-  )
+  const [currentTxDataTab, setCurrentTxDataTab] = useState<Tab>('raw')
 
   const shouldUseDetailedErc7730Layout = useMemo(
     () => !!erc7730Visualization && shouldUseErc7730DetailedLayout(erc7730Visualization),
     [erc7730Visualization]
   )
+  const shouldUseErc7730TransactionSummaryLayout =
+    !!erc7730Visualization && !shouldUseDetailedErc7730Layout
+  const hasErc7730TransactionSummaryRows = useMemo(
+    () =>
+      !!erc7730Visualization &&
+      getVisibleErc7730RowsExcludingIntentFields(erc7730Visualization).length > 0,
+    [erc7730Visualization]
+  )
+  const shouldPadMobileErc7730TitleBottom =
+    shouldUseErc7730TransactionSummaryLayout && !hasErc7730TransactionSummaryRows && !hasCallFailed
 
   const erc7730DetailedTitle = useMemo(() => {
     if (!erc7730Visualization) return ''
 
-    return erc7730Visualization.title || call.dapp?.name || t('Transaction details')
+    return getErc7730IntentText(erc7730Visualization) || call.dapp?.name || t('Transaction details')
   }, [call.dapp?.name, erc7730Visualization, t])
   const erc7730DetailedIcon = erc7730Visualization?.dapp?.icon || call.dapp?.icon
   const erc7730VisualizationKey = useMemo(
@@ -265,9 +264,29 @@ const TransactionSummary = ({
   const humanizerWarningLabels = useMemo(() => {
     if (type !== 'default') return null
     return call.warnings?.map((warning) => {
-      return <Label size={size} key={warning.content} text={warning.content} type="warning" />
+      return (
+        <Label
+          size={size}
+          key={`${warning.content}-${warning.address || ''}`}
+          text={warning.content}
+          type="warning"
+        >
+          {!!warning.address && (
+            <View style={spacings.mlMi}>
+              <HumanizerAddress
+                address={warning.address}
+                chainId={chainId}
+                fontSize={textSize}
+                actionsMode="inline"
+                shouldWrapInlineActions={false}
+                hideLogo
+              />
+            </View>
+          )}
+        </Label>
+      )
     })
-  }, [type, call.warnings, size])
+  }, [type, call.warnings, size, chainId, textSize])
 
   const innerEditApproval = useCallback(
     (newAmount: string, token: string, tokenChainId: bigint, closeEditApprovals: () => void) => {
@@ -359,6 +378,32 @@ const TransactionSummary = ({
             calldata = encodeFunctionData({
               abi: decreaseAllowanceAbi,
               functionName: 'decreaseAllowance',
+              args: [spender, parseUnits(newAmount || '0', portfolioToken.decimals)]
+            })
+            break
+          }
+          case toFunctionSelector(increaseApprovalAbi[0]): {
+            const { args } = decodeFunctionData({
+              abi: increaseApprovalAbi,
+              data: replacedCall.data
+            })
+            const [spender] = args
+            calldata = encodeFunctionData({
+              abi: increaseApprovalAbi,
+              functionName: 'increaseApproval',
+              args: [spender, parseUnits(newAmount || '0', portfolioToken.decimals)]
+            })
+            break
+          }
+          case toFunctionSelector(decreaseApprovalAbi[0]): {
+            const { args } = decodeFunctionData({
+              abi: decreaseApprovalAbi,
+              data: replacedCall.data
+            })
+            const [spender] = args
+            calldata = encodeFunctionData({
+              abi: decreaseApprovalAbi,
+              functionName: 'decreaseApproval',
               args: [spender, parseUnits(newAmount || '0', portfolioToken.decimals)]
             })
             break
@@ -464,6 +509,26 @@ const TransactionSummary = ({
           token = call.to
           break
         }
+        case toFunctionSelector(increaseApprovalAbi[0]): {
+          const { args } = decodeFunctionData({
+            abi: increaseApprovalAbi,
+            data: call.data
+          })
+          const [, currentIncrease] = args
+          amount = currentIncrease
+          token = call.to
+          break
+        }
+        case toFunctionSelector(decreaseApprovalAbi[0]): {
+          const { args } = decodeFunctionData({
+            abi: decreaseApprovalAbi,
+            data: call.data
+          })
+          const [, currentDecrease] = args
+          amount = currentDecrease
+          token = call.to
+          break
+        }
         default:
           return
       }
@@ -487,9 +552,9 @@ const TransactionSummary = ({
     if (!call.isFallback) return call.fullVisualization
     if (!call.to) return call.fullVisualization
     if (!call.data || call.data === '0x' || call.data.length < 10) return call.fullVisualization
-    if (isDecodedFunctionLoading) return [getLabel('Loading...')]
-    if (!decodedFunction) return call.fullVisualization
-    const functionName = decodedFunction.signature.split('(')[0]
+    if (call.isDecodingCall) return [getLabel('Loading...')]
+    if (!decodedCall) return call.fullVisualization
+    const functionName = decodedCall.signature.split('(')[0]
     if (!functionName || !functionName[0]) return call.fullVisualization
 
     const capitalizedFunction = functionName[0].toUpperCase() + functionName.slice(1)
@@ -508,14 +573,16 @@ const TransactionSummary = ({
   }, [
     call.data,
     call.fullVisualization,
+    call.isDecodingCall,
     call.isFallback,
     call.to,
     call.value,
-    decodedFunction,
-    isDecodedFunctionLoading
+    decodedCall
   ])
   const shouldShowDeleteControl = !!call.id && type === 'default' && !rightIcon && !hideDeleteIcon
   const shouldShowRightControl = !!rightIcon && !!onRightIconPress && !hasCallFailed
+  const shouldOverlayErc7730TransactionSummaryControls =
+    !withMobileLayout && shouldUseErc7730TransactionSummaryLayout
   const rightControl = useMemo(() => {
     if (!shouldShowDeleteControl && !shouldShowRightControl) return null
 
@@ -523,18 +590,29 @@ const TransactionSummary = ({
       <>
         {shouldShowDeleteControl && (
           <AnimatedPressable
-            style={[deleteIconAnimStyle, flexbox.alignSelfStart]}
+            style={[
+              deleteIconAnimStyle,
+              shouldUseErc7730TransactionSummaryLayout
+                ? flexbox.alignSelfStart
+                : flexbox.alignSelfCenter
+            ]}
             onPress={handleRemoveCall}
             disabled={isCallRemovedOptimistic}
             {...bindDeleteIconAnim}
             testID={`delete-txn-call-${index}`}
           >
-            <DeleteIcon width={isMobile ? 26 : 28} height={isMobile ? 26 : 28} />
+            <DeleteIcon width={withMobileLayout ? 24 : 26} height={withMobileLayout ? 24 : 26} />
           </AnimatedPressable>
         )}
         {shouldShowRightControl && (
           <AnimatedPressable
-            style={[{ ...deleteIconAnimStyle }, spacings.mlTy]}
+            style={[
+              deleteIconAnimStyle,
+              shouldUseErc7730TransactionSummaryLayout
+                ? flexbox.alignSelfStart
+                : flexbox.alignSelfCenter,
+              spacings.mlTy
+            ]}
             onPress={onRightIconPress}
             {...bindDeleteIconAnim}
             testID={`right-icon-${index}`}
@@ -547,63 +625,89 @@ const TransactionSummary = ({
   }, [
     bindDeleteIconAnim,
     deleteIconAnimStyle,
+    withMobileLayout,
     handleRemoveCall,
     index,
     isCallRemovedOptimistic,
     onRightIconPress,
     rightIcon,
     shouldShowDeleteControl,
-    shouldShowRightControl
+    shouldShowRightControl,
+    shouldUseErc7730TransactionSummaryLayout
   ])
+  const shouldRenderRightControlInDetailedErc7730Header =
+    !withMobileLayout && shouldUseDetailedErc7730Layout && !!rightControl
   const mobileErc7730Title = useMemo(() => {
     if (!erc7730Visualization) return null
 
-    const icon = shouldUseDetailedErc7730Layout
-      ? erc7730DetailedIcon
-      : erc7730Visualization.dapp?.icon
-    const title = shouldUseDetailedErc7730Layout ? erc7730DetailedTitle : erc7730Visualization.title
+    if (shouldUseDetailedErc7730Layout) {
+      if (!erc7730DetailedIcon && !erc7730DetailedTitle) return null
 
-    if (!icon && !title) return null
+      return (
+        <View style={[flexbox.directionRow, flexbox.alignCenter, { minWidth: 0 }]}>
+          {!!erc7730DetailedIcon && (
+            <ManifestImage
+              uri={erc7730DetailedIcon}
+              containerStyle={spacings.mrTy}
+              size={24 * sizeMultiplier[size]}
+              skeletonAppearance="secondaryBackground"
+              imageStyle={{
+                borderRadius: 12 * sizeMultiplier[size],
+                backgroundColor: 'transparent'
+              }}
+              hideOnError
+            />
+          )}
+          {!!erc7730DetailedTitle && (
+            <Text
+              fontSize={MOBILE_ERC7730_TEXT_SIZE}
+              weight="semiBold"
+              color={theme.secondaryAccent400}
+              numberOfLines={1}
+              style={{ flexShrink: 1 }}
+            >
+              {erc7730DetailedTitle}
+            </Text>
+          )}
+        </View>
+      )
+    }
+
+    // Non-detailed ("transaction summary") intents can be an interpolated sentence
+    // (erc7730Visualization.intent, e.g. "Swap {amount} for at least {amount}" with
+    // real token icons/amounts) rather than a static string. Reading a plain string directly
+    // like the detailed branch above would silently drop that interpolated detail, so this
+    // goes through the same HumanizedVisualization/Erc7730StructuredVisualization renderer the
+    // desktop title (content row, erc7730TransactionSummarySection="title") already uses.
+    if (!erc7730Visualization.dapp?.icon && !erc7730Visualization.intent.length) return null
 
     return (
-      <View style={[flexbox.directionRow, flexbox.alignCenter, { minWidth: 0 }]}>
-        {!!icon && (
-          <ManifestImage
-            uri={icon}
-            containerStyle={spacings.mrTy}
-            size={24 * sizeMultiplier[size]}
-            skeletonAppearance="secondaryBackground"
-            imageStyle={{
-              borderRadius: 12 * sizeMultiplier[size],
-              backgroundColor: 'transparent'
-            }}
-            hideOnError
-          />
-        )}
-        {!!title && (
-          <Text
-            fontSize={textSize + 2}
-            weight="semiBold"
-            color={theme.secondaryAccent400}
-            numberOfLines={1}
-            style={{ flexShrink: 1 }}
-          >
-            {title}
-          </Text>
-        )}
-      </View>
+      <HumanizedVisualization
+        data={[erc7730Visualization]}
+        sizeMultiplierSize={sizeMultiplier[size]}
+        textSize={MOBILE_ERC7730_TEXT_SIZE}
+        imageSize={24 * sizeMultiplier[size]}
+        chainId={chainId}
+        type={type}
+        hasPadding={false}
+        disableFlex
+        isErc7730TransactionSummaryLayout
+        erc7730TransactionSummarySection="title"
+        style={{ minWidth: 0 }}
+      />
     )
   }, [
+    chainId,
     erc7730DetailedIcon,
     erc7730DetailedTitle,
     erc7730Visualization,
     shouldUseDetailedErc7730Layout,
     size,
-    textSize,
-    theme
+    theme,
+    type
   ])
   const mobileFlatVisualization = useMemo(() => {
-    if (!isMobile || !callVisualization || erc7730Visualization) return null
+    if (!withMobileLayout || !callVisualization || erc7730Visualization) return null
 
     const firstContentIndex = callVisualization.findIndex((item) => item && item.type !== 'break')
     const visualizationData =
@@ -613,14 +717,14 @@ const TransactionSummary = ({
       <HumanizedVisualization
         data={visualizationData}
         sizeMultiplierSize={sizeMultiplier[size]}
-        textSize={textSize}
+        textSize={isMobile ? 14 : textSize}
         imageSize={imageSize}
         chainId={chainId}
         type={type}
-        testID={`recipient-address-${index}`}
         hasPadding={false}
         style={{ width: '100%', alignContent: 'flex-start' }}
         disableFlex
+        inlineDappIcon
         editApprovalCallInfo={editApprovalCallInfo}
         dapp={call.dapp}
       />
@@ -629,10 +733,10 @@ const TransactionSummary = ({
     call.dapp,
     callVisualization,
     chainId,
+    withMobileLayout,
     editApprovalCallInfo,
     erc7730Visualization,
     imageSize,
-    index,
     size,
     textSize,
     type
@@ -640,14 +744,14 @@ const TransactionSummary = ({
 
   const tabOptions = useMemo(() => {
     let tabs: ([Tab, string] | null)[] = [
-      !!erc7730DescriptionVisualization ? ['description', t('Additional description')] : null,
       ['raw', t('Raw data')],
-      decodedFunction ? ['parsed', t('Parsed data')] : null
+      decodedCall ? ['parsed', t('Parsed data')] : null
     ]
 
     return tabs.filter((x) => !!x)
-  }, [erc7730DescriptionVisualization, decodedFunction, t])
+  }, [decodedCall, t])
   const shouldAlignContentStart = useMemo(() => {
+    if (shouldUseErc7730TransactionSummaryLayout) return true
     if (type !== 'default') return false
     if (!callVisualization || hasCallFailed) return true
     if (shouldUseDetailedErc7730Layout && erc7730Visualization) return true
@@ -658,6 +762,7 @@ const TransactionSummary = ({
     erc7730Visualization,
     hasCallFailed,
     shouldUseDetailedErc7730Layout,
+    shouldUseErc7730TransactionSummaryLayout,
     type
   ])
 
@@ -665,18 +770,30 @@ const TransactionSummary = ({
 
   return (
     <ExpandableCard
+      // Set on the whole card rather than on the humanized visualization alone, because
+      // the ERC-7730 summary layout splits the intent and its rows into separate slots
+      testID={`recipient-address-${index}`}
       enableToggleExpand={enableExpand}
       hasArrow={enableExpand}
-      mobileHeaderContent={isMobile ? rightControl : undefined}
-      mobileHeaderTitle={isMobile ? mobileErc7730Title || mobileFlatVisualization : undefined}
-      mobileHeaderStyle={
-        isMobile && mobileFlatVisualization
-          ? spacings.pvTy
-          : isMobile && shouldUseDetailedErc7730Layout
-            ? spacings.pt
-            : undefined
+      mobileHeaderContent={withMobileLayout ? rightControl : undefined}
+      mobileHeaderTitle={
+        withMobileLayout ? mobileErc7730Title || mobileFlatVisualization : undefined
       }
-      hideMobileContent={!!mobileFlatVisualization}
+      mobileHeaderStyle={
+        withMobileLayout && mobileFlatVisualization
+          ? spacings.pvTy
+          : withMobileLayout && shouldUseDetailedErc7730Layout
+            ? spacings.pt
+            : withMobileLayout && shouldPadMobileErc7730TitleBottom
+              ? spacings.pbTy
+              : undefined
+      }
+      hideMobileContent={
+        !!mobileFlatVisualization ||
+        // On mobile the title is already in the header and the rows moved below,
+        // so the content row would only add empty space
+        (shouldUseErc7730TransactionSummaryLayout && !!mobileErc7730Title && !hasCallFailed)
+      }
       overlayMobileHeaderControls={!!mobileFlatVisualization}
       style={{
         ...(call.warnings?.length && type === 'default'
@@ -684,7 +801,7 @@ const TransactionSummary = ({
           : { ...style })
       }}
       contentStyle={
-        isWeb
+        isWeb && !withMobileLayout
           ? {
               paddingHorizontal: SPACING_SM,
               paddingVertical: type !== 'history' ? SPACING_SM * sizeMultiplier[size] : 0,
@@ -698,14 +815,18 @@ const TransactionSummary = ({
         <>
           {callVisualization ? (
             shouldUseDetailedErc7730Layout && erc7730Visualization ? (
-              <View style={[{ flex: 1, minWidth: 0 }, spacings.phSm]}>
-                {!isMobile && (
+              <View style={{ flex: 1, minWidth: 0 }}>
+                {!withMobileLayout && (
                   <>
                     <View
                       style={[
                         flexbox.directionRow,
                         flexbox.alignCenter,
-                        { marginBottom: SPACING_TY * sizeMultiplier[size], minWidth: 0 }
+                        {
+                          marginBottom: SPACING_TY * sizeMultiplier[size],
+                          minWidth: 0,
+                          width: '100%'
+                        }
                       ]}
                     >
                       {!!erc7730DetailedIcon && (
@@ -730,6 +851,9 @@ const TransactionSummary = ({
                       >
                         {erc7730DetailedTitle}
                       </Text>
+                      {shouldRenderRightControlInDetailedErc7730Header && (
+                        <View style={{ marginLeft: 'auto' }}>{rightControl}</View>
+                      )}
                     </View>
                     <View
                       style={{
@@ -748,7 +872,6 @@ const TransactionSummary = ({
                   imageSize={imageSize}
                   chainId={chainId}
                   type={type}
-                  testID={`recipient-address-${index}`}
                   hasPadding={false}
                   erc7730Mode="description"
                   editApprovalCallInfo={editApprovalCallInfo}
@@ -762,10 +885,24 @@ const TransactionSummary = ({
                 imageSize={imageSize}
                 chainId={chainId}
                 type={type}
-                testID={`recipient-address-${index}`}
-                hasPadding={enableExpand}
+                hasPadding={enableExpand && !shouldUseErc7730TransactionSummaryLayout}
                 editApprovalCallInfo={editApprovalCallInfo}
                 hideMobileErc7730Title={!!mobileErc7730Title}
+                isErc7730TransactionSummaryLayout={shouldUseErc7730TransactionSummaryLayout}
+                // The rows are rendered below the always visible row instead, so the
+                // dropdown arrow stays centered against the title alone
+                erc7730TransactionSummarySection={
+                  shouldUseErc7730TransactionSummaryLayout ? 'title' : 'all'
+                }
+                hasErc7730TransactionSummaryHeaderRightControl={
+                  shouldOverlayErc7730TransactionSummaryControls &&
+                  (shouldShowDeleteControl || shouldShowRightControl)
+                }
+                style={
+                  shouldUseErc7730TransactionSummaryLayout
+                    ? { width: '100%', minWidth: 0 }
+                    : undefined
+                }
                 dapp={call.dapp}
               />
             )
@@ -782,7 +919,13 @@ const TransactionSummary = ({
               {t('Failed')}
             </Text>
           )}
-          {!isMobile && rightControl}
+          {!withMobileLayout &&
+            !shouldRenderRightControlInDetailedErc7730Header &&
+            (shouldOverlayErc7730TransactionSummaryControls && rightControl ? (
+              <View style={{ position: 'absolute', top: 0, right: 0 }}>{rightControl}</View>
+            ) : (
+              rightControl
+            ))}
         </>
       }
       expandedContent={
@@ -829,43 +972,61 @@ const TransactionSummary = ({
               })}
             </View>
           )}
-          {!!erc7730DescriptionVisualization && currentTxDataTab === 'description' ? (
-            <HumanizedVisualization
-              data={[erc7730DescriptionVisualization]}
-              sizeMultiplierSize={sizeMultiplier[size]}
-              textSize={Math.max(textSize - 1, 12)}
-              imageSize={imageSize}
-              chainId={chainId}
-              type={type}
-              hasPadding={false}
-              erc7730Mode="description"
-              editApprovalCallInfo={editApprovalCallInfo}
-            />
-          ) : currentTxDataTab === 'raw' ? (
+          {currentTxDataTab === 'raw' ? (
             <ExpandedContent
               call={call}
               size={size}
               sizeMultiplier={sizeMultiplier}
               styles={styles}
             />
-          ) : decodedFunction ? (
+          ) : decodedCall ? (
             <View style={styles.bodyText}>
               <Text selectable style={{ color: theme.secondaryText }} fontSize={12}>
                 {t('Function to call: ')}
-                {decodedFunction.signature}
+                {decodedCall.signature}
               </Text>
               <Text style={{ color: theme.secondaryText }} fontSize={12}>
                 {t('Decoded function arguments:')}
               </Text>
-              <DataArgs decodedArgs={decodedFunction.args} key="" />
+              <DataArgs decodedArgs={decodedCall.args} key="" />
             </View>
           ) : null}
         </View>
       }
     >
+      {shouldUseErc7730TransactionSummaryLayout &&
+        hasErc7730TransactionSummaryRows &&
+        !!erc7730Visualization && (
+          <View
+            style={{
+              // Full width of the card rather than indented under the title, so the row
+              // labels and their values sit symmetrically against both edges
+              paddingLeft: SPACING_SM,
+              paddingRight: SPACING_SM,
+              paddingBottom: SPACING_SM * sizeMultiplier[size]
+            }}
+          >
+            <HumanizedVisualization
+              data={[erc7730Visualization]}
+              sizeMultiplierSize={sizeMultiplier[size]}
+              textSize={textSize}
+              imageSize={imageSize}
+              chainId={chainId}
+              type={type}
+              hasPadding={false}
+              editApprovalCallInfo={editApprovalCallInfo}
+              isErc7730TransactionSummaryLayout
+              erc7730TransactionSummarySection="rows"
+              style={{ width: '100%', minWidth: 0 }}
+            />
+          </View>
+        )}
       <View
         style={{
-          paddingHorizontal: 42 * sizeMultiplier[size] // magic number
+          paddingHorizontal:
+            shouldUseErc7730TransactionSummaryLayout || shouldUseDetailedErc7730Layout
+              ? SPACING_SM
+              : 42 * sizeMultiplier[size] // magic number
         }}
       >
         {!call.validationError ? (
@@ -878,4 +1039,4 @@ const TransactionSummary = ({
   )
 }
 
-export default React.memo(TransactionSummary)
+export default memo(TransactionSummary)

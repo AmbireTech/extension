@@ -21,9 +21,14 @@
     "stability": "npx playwright test -g @stability",
     "swap:and:bridge": "npx playwright test -g @swapAndBridge",
     "transfer": "npx playwright test -g @transfer",
-    "ambire:rewards": "npx playwright test -g @rewards",
     "auto:login": "npx playwright test -g @autoLogin",
+    "security": "npx playwright test -g @security",
     "relayer": "npx playwright test -g @relayer",
+    "keystore:migration": "npx playwright test -g @keystoreMigration",
+    "performance": "npx playwright test -g @performance",
+    "crash:analytics": "npx playwright test -g @crashAnalytics",
+    "switch:account": "npx playwright test -g @switchAccount",
+    "dapp:account:permissions": "npx playwright test -g @dappAccountPermissions",
     "postinstall": "patch-package"
   },
   "author": "Filip",
@@ -50,7 +55,10 @@
     "@trezor/connect-plugin-ethereum": "9.1.5",
     "@trezor/connect-webextension": "9.7.1",
     "@trezor/trezor-user-env-link": "1.0.0",
+    "aes-js": "3.1.2",
     "dotenv": "^16.4.5",
-    "qs": "^6.12.0"
+    "node-fetch": "2.7.0",
+    "qs": "^6.12.0",
+    "viem": "2.45.2"
   }
 }

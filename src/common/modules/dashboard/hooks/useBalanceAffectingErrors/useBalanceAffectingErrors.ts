@@ -4,14 +4,52 @@ import { useModalize } from 'react-native-modalize'
 
 import { SelectedAccountBalanceError } from '@ambire-common/libs/selectedAccount/errors'
 import useController from '@common/hooks/useController'
+import {
+  getBalanceAffectedNetworkNames,
+  getColibriWarningNetworkNames
+} from '@common/modules/dashboard/helpers/balanceWarnings'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+const selectPortfolioVerification = (
+  state: AllControllersMappingType['SelectedAccountController']
+) => state.portfolio?.verification
+const selectPortfolioIsAllReady = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.portfolio?.isAllReady
+const selectPortfolioShouldShowPartialResult = (
+  state: AllControllersMappingType['SelectedAccountController']
+) => state.portfolio?.shouldShowPartialResult
+
+const selectBalanceAffectingErrors = (
+  state: AllControllersMappingType['SelectedAccountController']
+) => state.balanceAffectingErrors
+const selectIsOffline = (state: AllControllersMappingType['MainController']) => state.isOffline
 
 const useBalanceAffectingErrors = () => {
   const { t } = useTranslation()
-  const {
-    state: { balanceAffectingErrors, portfolio }
-  } = useController('SelectedAccountController')
-  const isLoadingTakingTooLong = portfolio.shouldShowPartialResult
-  const { isOffline } = useController('MainController').state
+  const { state: balanceAffectingErrors } = useController(
+    'SelectedAccountController',
+    selectBalanceAffectingErrors
+  )
+  const { state: portfolioVerification } = useController(
+    'SelectedAccountController',
+    selectPortfolioVerification
+  )
+  const { state: isPortfolioAllReady } = useController(
+    'SelectedAccountController',
+    selectPortfolioIsAllReady
+  )
+  const { state: shouldShowPartialResult } = useController(
+    'SelectedAccountController',
+    selectPortfolioShouldShowPartialResult
+  )
+  const { allNetworks, areNetworksFetchingFromRelayer } = useController('NetworksController').state
+  // While the networks config is being refreshed from the relayer, the balance is
+  // held in a loading (skeleton) state and any updated RPC will trigger a portfolio
+  // reload. Suppress balance-affecting warnings during this window so the user
+  // never sees errors from a old/stale RPC that is about to be replaced.
+  const isLoadingTakingTooLong = areNetworksFetchingFromRelayer ? false : shouldShowPartialResult
+  const { state: isOffline } = useController('MainController', selectIsOffline)
   const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
   /** Because errors change frequently due to background updates we have to store a snapshot
    * of the errors when the user clicks on the warning icon to display the errors in the bottom sheet.
@@ -21,15 +59,25 @@ const useBalanceAffectingErrors = () => {
     SelectedAccountBalanceError[]
   >([])
 
-  const networksWithErrors = useMemo(() => {
-    const allNetworkNames = balanceAffectingErrors.flatMap((banner) => banner.networkNames)
+  const colibriWarningNetworkNames = useMemo(
+    () => getColibriWarningNetworkNames(portfolioVerification, allNetworks),
+    [allNetworks, portfolioVerification]
+  )
 
-    const uniqueNetworkNames = [...new Set(allNetworkNames)]
-
-    return uniqueNetworkNames
-  }, [balanceAffectingErrors])
+  const networksWithErrors = useMemo(
+    () =>
+      getBalanceAffectedNetworkNames({
+        balanceAffectingErrors,
+        verification: portfolioVerification,
+        allNetworks,
+        areNetworksFetchingFromRelayer
+      }),
+    [allNetworks, areNetworksFetchingFromRelayer, balanceAffectingErrors, portfolioVerification]
+  )
 
   const warningMessage = useMemo(() => {
+    if (areNetworksFetchingFromRelayer) return undefined
+
     if (isLoadingTakingTooLong) {
       const allNetworkNames = balanceAffectingErrors.find(
         ({ id }) => id === 'loading-too-long'
@@ -44,7 +92,13 @@ const useBalanceAffectingErrors = () => {
       })
     }
 
-    if (isOffline && portfolio.isAllReady) return t('Please check your internet connection.')
+    if (isOffline && isPortfolioAllReady) return t('Please check your internet connection.')
+
+    if (portfolioVerification?.provider === 'colibri' && portfolioVerification.status === 'stale') {
+      return t("Stale RPC, {{blockDiff}} blocks behind Colibri's latest block", {
+        blockDiff: portfolioVerification.blockDiff
+      })
+    }
 
     if (balanceAffectingErrors.length) {
       if (balanceAffectingErrors.length === 1 && balanceAffectingErrors[0]) {
@@ -59,18 +113,27 @@ const useBalanceAffectingErrors = () => {
       )
     }
 
+    if (colibriWarningNetworkNames.length) {
+      return t("Colibri couldn't verify the balances on {{chains}}", {
+        chains: colibriWarningNetworkNames.join(', ')
+      })
+    }
+
     return undefined
   }, [
+    areNetworksFetchingFromRelayer,
     balanceAffectingErrors,
+    colibriWarningNetworkNames,
     isLoadingTakingTooLong,
     isOffline,
     networksWithErrors,
-    portfolio.isAllReady,
+    isPortfolioAllReady,
+    portfolioVerification,
     t
   ])
 
   const onIconPress = useCallback(() => {
-    if (isLoadingTakingTooLong || isOffline) {
+    if (isLoadingTakingTooLong || isOffline || !balanceAffectingErrors.length) {
       return
     }
 

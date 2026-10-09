@@ -1,11 +1,10 @@
 import React, { FC } from 'react'
-import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import { Hex } from '@ambire-common/interfaces/hex'
 import { Network } from '@ambire-common/interfaces/network'
 import { ISignAccountOpController } from '@ambire-common/interfaces/signAccountOp'
-import { isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import PendingTransactionsSkeleton from '@common/modules/sign-account-op/components/PendingTransactions/PendingTransactionsSkeleton'
 import SafetyChecksBanner from '@common/modules/sign-account-op/components/SafetyChecksBanner'
@@ -30,19 +29,22 @@ const PendingTransactions: FC<Props> = ({
   signAccountOpState,
   size = 'lg'
 }) => {
-  const { t } = useTranslation()
   const controllerSignAccountOpState = useController('SignAccountOpController').state
+  const { isCompactLayout } = useCompactLayout()
   const { humanization, banners } = signAccountOpState || controllerSignAccountOpState || {}
 
   return (
-    <View style={isWeb ? spacings.mbLg : spacings.mb}>
+    <View style={isCompactLayout ? spacings.mbSm : spacings.mbMd}>
       {!!banners && !!banners.length && (
         <View style={spacings.mbTy}>
           {banners.map((banner) => (
             <SafetyChecksBanner
               key={banner.id}
               type={banner.type}
+              title={banner.title}
               text={banner.text}
+              secondaryText={banner.secondaryText}
+              trustableDappUrls={banner.trustableDappUrls}
               style={spacings.mbTy}
             />
           ))}

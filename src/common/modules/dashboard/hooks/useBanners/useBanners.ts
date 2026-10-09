@@ -1,9 +1,15 @@
 import { useMemo } from 'react'
 
-import { getCurrentAccountBanners } from '@ambire-common/libs/banners/banners'
+import {
+  defiPositionsOnDisabledNetworksBannerId,
+  getCurrentAccountBanners
+} from '@ambire-common/libs/banners/banners'
 import useController from '@common/hooks/useController'
+import useOtaUpdateBanner from '@common/modules/dashboard/hooks/useOtaUpdateBanner'
 
-import type { Banner as BannerInterface, IBannerController } from '@ambire-common/interfaces/banner'
+import type { Banner as BannerInterface } from '@ambire-common/interfaces/banner'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 const OFFLINE_BANNER: BannerInterface = {
   id: 'offline-banner',
   type: 'error',
@@ -17,18 +23,65 @@ const OFFLINE_BANNER: BannerInterface = {
   ]
 }
 
-export default function useBanners(): [BannerInterface[], BannerInterface[]] {
-  const { isOffline } = useController('MainController').state
-  const { bannersData: marketingBannersData } = useController('BannerController').state
-  const {
-    state: { account, portfolio, deprecatedSmartAccountBanner }
-  } = useController('SelectedAccountController')
+const selectPortfolioIsAllReady = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.portfolio?.isAllReady
 
-  const { banners: emailVaultBanners = [] } = useController('EmailVaultController').state
-  const { banners: requestBanners = [] } = useController('RequestsController').state
-  const { banners: swapAndBridgeBanners = [] } = useController('SwapAndBridgeController').state
-  const { extensionUpdateBanner } = useController('ExtensionUpdateController').state
-  const { hasFundedHotAccount } = useController('PortfolioController').state
+const selectIsOffline = (state: AllControllersMappingType['MainController']) => state.isOffline
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
+const selectDeprecatedSmartAccountBanner = (
+  state: AllControllersMappingType['SelectedAccountController']
+) => state.deprecatedSmartAccountBanner
+const selectSelectedAccountBanners = (
+  state: AllControllersMappingType['SelectedAccountController']
+) => state.banners
+const selectEmailVaultBanners = (state: AllControllersMappingType['EmailVaultController']) =>
+  state.banners
+const selectRequestsBanners = (state: AllControllersMappingType['RequestsController']) =>
+  state.banners
+const selectSwapAndBridgeBanners = (state: AllControllersMappingType['SwapAndBridgeController']) =>
+  state.banners
+const selectExtensionUpdateBanner = (
+  state: AllControllersMappingType['ExtensionUpdateController']
+) => state.extensionUpdateBanner
+const selectHasFundedHotAccount = (state: AllControllersMappingType['PortfolioController']) =>
+  state.hasFundedHotAccount
+
+export default function useBanners(): [BannerInterface[], BannerInterface[]] {
+  const { state: isOffline } = useController('MainController', selectIsOffline)
+  const { bannersData: marketingBannersData } = useController('BannerController').state
+  const { state: account } = useController('SelectedAccountController', selectAccount)
+  const { state: isPortfolioAllReady } = useController(
+    'SelectedAccountController',
+    selectPortfolioIsAllReady
+  )
+  const { state: deprecatedSmartAccountBanner } = useController(
+    'SelectedAccountController',
+    selectDeprecatedSmartAccountBanner
+  )
+  const { state: selectedAccountBanners = [] } = useController(
+    'SelectedAccountController',
+    selectSelectedAccountBanners
+  )
+
+  const { state: emailVaultBanners = [] } = useController(
+    'EmailVaultController',
+    selectEmailVaultBanners
+  )
+  const { state: requestBanners = [] } = useController('RequestsController', selectRequestsBanners)
+  const { state: swapAndBridgeBanners = [] } = useController(
+    'SwapAndBridgeController',
+    selectSwapAndBridgeBanners
+  )
+  const { state: extensionUpdateBanner } = useController(
+    'ExtensionUpdateController',
+    selectExtensionUpdateBanner
+  )
+  const { state: hasFundedHotAccount } = useController(
+    'PortfolioController',
+    selectHasFundedHotAccount
+  )
+  const otaUpdateBanner = useOtaUpdateBanner()
 
   const marketingBanners = useMemo(() => {
     return marketingBannersData.banners.filter(
@@ -41,27 +94,36 @@ export default function useBanners(): [BannerInterface[], BannerInterface[]] {
   }, [account?.addr, marketingBannersData.account, marketingBannersData.banners])
 
   const controllerBanners = useMemo(() => {
-    return [
-      ...(deprecatedSmartAccountBanner || []),
-      ...(requestBanners || []),
-      ...(isOffline && portfolio.isAllReady ? [OFFLINE_BANNER] : []),
-      ...(isOffline ? [] : [...(swapAndBridgeBanners || [])]),
-      ...getCurrentAccountBanners(
-        hasFundedHotAccount ? emailVaultBanners || [] : [],
-        account?.addr
-      ),
-      ...(extensionUpdateBanner || [])
-    ]
+    // Banners without meta.accountAddr are shown regardless of the selected account,
+    // so it's safe to route every source through getCurrentAccountBanners uniformly.
+    return getCurrentAccountBanners(
+      [
+        ...(deprecatedSmartAccountBanner || []),
+        ...(requestBanners || []),
+        ...(isOffline && isPortfolioAllReady ? [OFFLINE_BANNER] : []),
+        ...(isOffline ? [] : swapAndBridgeBanners || []),
+        ...(hasFundedHotAccount ? emailVaultBanners || [] : []),
+        // The defi-positions banner renders inside the DeFi tab, not the general dashboard.
+        ...(selectedAccountBanners || []).filter(
+          (b) => b.id !== defiPositionsOnDisabledNetworksBannerId
+        ),
+        ...(extensionUpdateBanner || []),
+        ...otaUpdateBanner
+      ],
+      account?.addr
+    )
   }, [
     deprecatedSmartAccountBanner,
     requestBanners,
     isOffline,
-    portfolio.isAllReady,
+    isPortfolioAllReady,
     swapAndBridgeBanners,
     hasFundedHotAccount,
     emailVaultBanners,
+    selectedAccountBanners,
     account?.addr,
-    extensionUpdateBanner
+    extensionUpdateBanner,
+    otaUpdateBanner
   ])
 
   return [controllerBanners, marketingBanners]

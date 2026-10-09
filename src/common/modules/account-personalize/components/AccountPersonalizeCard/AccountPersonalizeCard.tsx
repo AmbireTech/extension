@@ -5,11 +5,14 @@ import { View } from 'react-native'
 import { Account } from '@ambire-common/interfaces/account'
 import AccountAddress from '@common/components/AccountAddress'
 import AccountBadges from '@common/components/AccountBadges'
+import AccountKeyIcons from '@common/components/AccountKeyIcons'
 import Avatar from '@common/components/Avatar'
 import Editable from '@common/components/Editable'
+import { isMobile, isWeb } from '@common/config/env'
+import useAccountKeys from '@common/hooks/useAccountKeys'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
@@ -34,7 +37,8 @@ const AccountPersonalizeCard = ({
   onSave
 }: Props) => {
   const { addr: address, preferences } = account
-  const { name, type, isLoading } = useReverseLookup({ address })
+  const reverseLookup = useReverseLookup({ address })
+  const accountKeys = useAccountKeys(account)
   const { styles } = useTheme(getStyles)
 
   return (
@@ -67,18 +71,39 @@ const AccountPersonalizeCard = ({
                   />
                 )}
               />
-              <AccountBadges accountData={account} />
+              {/* On mobile the key icons and badges move to the row below the address */}
+              {isWeb && <AccountBadges accountData={account} accountKeys={accountKeys} />}
             </View>
             <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
               <AccountAddress
-                name={name}
-                type={type}
-                isLoading={isLoading}
+                {...reverseLookup}
                 address={address}
                 plainAddressMaxLength={18}
                 withCopy={false}
               />
             </View>
+            {isMobile && (
+              <View
+                style={[
+                  flexbox.directionRow,
+                  flexbox.alignCenter,
+                  spacings.mtMi,
+                  { columnGap: SPACING_TY }
+                ]}
+              >
+                <AccountKeyIcons
+                  isExtended
+                  account={account}
+                  accountKeys={accountKeys}
+                  withContainerSpacing={false}
+                />
+                <AccountBadges
+                  accountData={account}
+                  accountKeys={accountKeys}
+                  withSpacing={false}
+                />
+              </View>
+            )}
           </View>
         </View>
       </View>

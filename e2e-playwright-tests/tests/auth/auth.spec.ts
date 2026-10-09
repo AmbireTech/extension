@@ -87,6 +87,7 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
     await setup(controller, emulatorOptions)
     await initTrezorConnect(controller)
     await pages.initWithoutStorage()
+    await pages.basePage.closeDuplicateExtensionTabs()
   })
 
   test.afterEach(async ({ context }) => {
@@ -147,7 +148,12 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
     })
 
     await test.step('import first 2 accounts', async () => {
-      await page.getByTestId(`add-account-${mainConstants.addresses.trezorAccount1}`).click()
+      await page.waitForTimeout(2000)
+      const firstTrezorAccount = page.getByTestId(
+        `add-account-${mainConstants.addresses.trezorAccount1}`
+      )
+      await expect(firstTrezorAccount).toBeVisible({ timeout: 10000 })
+      await firstTrezorAccount.click()
       await page.getByTestId(`add-account-${mainConstants.addresses.trezorAccount2}`).click()
       await page.getByTestId(selectors.getStarted.importAccountButton).click()
       await page.getByTestId(selectors.getStarted.saveAndContinueBtn).click()
@@ -159,7 +165,7 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
       // For some reason, the account select button is not visible in some of the runs,
       // so we add a small wait to give the button a chance to be visible,
       // and log a diagnostic error if the button is not clickable in order to debug the issue.
-      await page.waitForTimeout(3000)
+      await page.waitForTimeout(5000)
       const accountSelectBtn = page.getByTestId(selectors.accountSelectBtn)
 
       const debugInfo = {

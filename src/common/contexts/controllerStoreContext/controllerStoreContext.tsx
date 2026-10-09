@@ -1,9 +1,7 @@
 import React, { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import EventEmitter from '@ambire-common/controllers/eventEmitter/eventEmitter'
 import { ErrorRef } from '@ambire-common/interfaces/eventEmitter'
 import { ToastOptions } from '@common/contexts/toastContext'
-import useNavigation from '@common/hooks/useNavigation'
 import useToast from '@common/hooks/useToast'
 import eventBus from '@common/services/event/eventBus'
 
@@ -12,6 +10,7 @@ import { ControllerStore } from './controllerStore'
 import { SubscriptionManager } from './subscriptionManager'
 import { controllerStoreContextDefaults, ControllerStoreContextReturnType } from './types'
 
+import type EventEmitter from '@ambire-common/controllers/eventEmitter/eventEmitter'
 export const ControllerStoreContext = createContext<ControllerStoreContextReturnType>(
   controllerStoreContextDefaults
 )
@@ -21,20 +20,26 @@ export const ControllerStoreProvider: React.FC<{
   withErrorToasts?: boolean
 }> = ({ children, withErrorToasts = false }) => {
   const { addToast } = useToast()
-  const { navigate } = useNavigation()
   const ctrlOnUpdateIsDirtyFlags = useRef<Record<string, boolean>>({})
   const [isStoreReady, setIsStoreReady] = useState(false)
+  const [isReadyToLoadRoutes, setIsReadyToLoadRoutes] = useState(false)
 
   const [controllerStore] = useState(
     () =>
       new ControllerStore({
         onReady: () => {
           setIsStoreReady(true)
+        },
+        onReadyToLoadRoutes: () => {
+          setIsReadyToLoadRoutes(true)
         }
       })
   )
 
   const [stateSubscriptionManager] = useState(() => new SubscriptionManager())
+  // The helpers are merged shallowly into a fresh object on every update and are read
+  // without selectors, so every reference differs and the deep comparison is the only
+  // thing keeping an update that carried no change from re-rendering.
   const [helpersSubscriptionManager] = useState(() => new SubscriptionManager())
 
   const [controllerHelpersStore] = useState(() => new ControllerHelpersStore())
@@ -68,27 +73,10 @@ export const ControllerStoreProvider: React.FC<{
     [controllerStore]
   )
 
-  useEffect(() => {
-    const onCtrlUpdate = ({
-      ctrlName,
-      ctrlState,
-      forceEmit
-    }: {
-      ctrlName: string
-      ctrlState: any
-      forceEmit?: boolean
-    }) => {
-      try {
-        controllerStore.update(ctrlName as any, ctrlState, forceEmit)
-      } catch (e) {
-        console.error(`controllerStore.update failed for controller "${ctrlName}":`, e)
-      }
-    }
-
-    eventBus.addEventListener('ctrlUpdate', onCtrlUpdate)
-
-    return () => eventBus.removeEventListener('ctrlUpdate', onCtrlUpdate)
-  }, [controllerStore])
+  // The store listens for controller states from its own constructor, so a state
+  // emitted while the controllers are still being built is not dropped. Only the
+  // teardown belongs in an effect.
+  useEffect(() => () => controllerStore.destroy(), [controllerStore])
 
   useEffect(() => {
     const onError = (newState: { errors: ErrorRef[]; controller: string }) => {
@@ -119,15 +107,6 @@ export const ControllerStoreProvider: React.FC<{
     return () => eventBus.removeEventListener('addToast', onAddToast)
   }, [addToast])
 
-  useEffect(() => {
-    const onNavigate = ({ route, params }: { route: string; params?: any }) =>
-      navigate(route, params)
-
-    eventBus.addEventListener('navigate', onNavigate)
-
-    return () => eventBus.removeEventListener('navigate', onNavigate)
-  }, [navigate])
-
   return (
     <ControllerStoreContext.Provider
       value={useMemo(
@@ -137,6 +116,7 @@ export const ControllerStoreProvider: React.FC<{
           stateSubscriptionManager,
           helpersSubscriptionManager,
           isStoreReady,
+          isReadyToLoadRoutes,
           debounceControllerUpdates
         }),
         [
@@ -145,6 +125,7 @@ export const ControllerStoreProvider: React.FC<{
           stateSubscriptionManager,
           helpersSubscriptionManager,
           isStoreReady,
+          isReadyToLoadRoutes,
           debounceControllerUpdates
         ]
       )}

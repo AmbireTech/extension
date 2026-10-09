@@ -1,14 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NativeScrollEvent, ScrollView, View } from 'react-native'
+import { ScrollView, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { SigningStatus } from '@ambire-common/controllers/signAccountOp/signAccountOp'
 import { Key } from '@ambire-common/interfaces/keystore'
 import { CallsUserRequest } from '@ambire-common/interfaces/userRequest'
+import { isSafeRejectionCall } from '@ambire-common/libs/accountOp/accountOp'
 import Alert from '@common/components/Alert'
 import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
 import NetworkBadge from '@common/components/NetworkBadge'
 import NoKeysToSignAlert from '@common/components/NoKeysToSignAlert'
+import SigningAuthBottomSheet from '@common/components/SigningAuthBottomSheet'
 import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
 import useSign from '@common/hooks/useSign'
@@ -18,19 +21,26 @@ import { ROUTES } from '@common/modules/router/constants/common'
 import ErrorInformation from '@common/modules/sign-account-op/components/ErrorInformation'
 import Estimation from '@common/modules/sign-account-op/components/Estimation'
 import Footer from '@common/modules/sign-account-op/components/Footer'
+import { COMPACT_FEE_TO_BUTTONS_SPACING } from '@common/modules/sign-account-op/components/Footer/CompactFooterButtons'
 import PendingTransactions from '@common/modules/sign-account-op/components/PendingTransactions'
+import SafeAccountTabs from '@common/modules/sign-account-op/components/SafeAccountTabs'
 import SafeEip712Data from '@common/modules/sign-account-op/components/SafeEip712Data'
+import SafeNonce from '@common/modules/sign-account-op/components/SafeNonce'
 import SafeOwners from '@common/modules/sign-account-op/components/SafeOwners'
 import SafetyChecksOverlay from '@common/modules/sign-account-op/components/SafetyChecksOverlay'
 import SectionHeading from '@common/modules/sign-account-op/components/SectionHeading'
 import Simulation from '@common/modules/sign-account-op/components/Simulation'
 import KeySelect from '@common/modules/sign-message/components/KeySelect'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
 import Modals from '@mobile/modules/sign-account-op/components/Modals/Modals'
 
 import getStyles from './styles'
+
+import type { SafeAccountTab } from '@common/modules/sign-account-op/components/SafeAccountTabs'
+import type { ActiveTab as SafeEip712ActiveTab } from '@common/modules/sign-account-op/components/SafeEip712Data'
+import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native'
 
 const isCloseToBottom = ({ layoutMeasurement, contentOffset, contentSize }: NativeScrollEvent) => {
   const paddingToBottom = 40
@@ -47,11 +57,29 @@ const SignAccountOpScreen = () => {
     useController('SignAccountOpController')
   const { t } = useTranslation()
   const { styles } = useTheme(getStyles)
+  const { bottom: bottomInset } = useSafeAreaInsets()
+  // The footer pads itself horizontally and keeps a bit more room above the home indicator, if any
+  const footerStyle = useMemo(
+    () => ({
+      ...spacings.ph0,
+      ...spacings.pt0,
+      paddingBottom: bottomInset ? bottomInset + SPACING_TY : SPACING_SM
+    }),
+    [bottomInset]
+  )
   const [containerHeight, setContainerHeight] = useState(0)
   const [contentHeight, setContentHeight] = useState(0)
   const [hasReachedBottom, setHasReachedBottom] = useState<boolean | null>(null)
   const { navigate } = useNavigation()
   const isInsideBottomSheet = useIsInsideBottomSheet()
+  const handleAddToCart = useCallback(() => {
+    if (isInsideBottomSheet && closeRequestModal) {
+      closeRequestModal()
+    } else {
+      navigate(ROUTES.dashboard)
+    }
+  }, [isInsideBottomSheet, closeRequestModal, navigate])
+
   const handleUpdateStatus = useCallback(
     (status: SigningStatus) => {
       signAccountOpDispatch({
@@ -86,6 +114,7 @@ const SignAccountOpScreen = () => {
     setIsChooseSignerShown,
     onSignButtonClick,
     handleChangeSigningKey,
+    handleChangeSigningKeyAndClose,
     warningToPromptBeforeSign,
     handleDismissLedgerConnectModal,
     slowPaymasterRequest,
@@ -93,6 +122,9 @@ const SignAccountOpScreen = () => {
     isSignLoading,
     hasEstimation,
     warningModalRef,
+    gasFeeUpdatedModalRef,
+    handleAcceptGasFeeUpdate,
+    handleDismissGasFeeUpdate,
     handleChangeFeePayerKeyType,
     isChooseFeePayerKeyShown,
     setIsChooseFeePayerKeyShown,
@@ -103,22 +135,28 @@ const SignAccountOpScreen = () => {
     isSignDisabled,
     bundlerNonceDiscrepancy,
     primaryButtonText,
+    signButtonText,
+    extremeGasFeeSignButtonType,
     shouldHoldToProceed,
     disabledReason,
     showSafeSigners,
     shouldDisplayQrSigningModal,
-    handleQrSingingFlowOnContinuePressed,
+    handleQrSigningFlowOnContinuePressed,
     handleQrSigningFlowSubmitSignatureResponse,
     handleQrSigningFlowOnClosePressed,
     handleQrSigningFlowOnRejectPressed,
     handleQrSigningFlowOnBackPressed,
     currentRequest,
-    signingStep
+    signingStep,
+    signingAuthSheetRef,
+    cancelSigningAuth,
+    signingAuthProps
   } = useSign({
     handleUpdateStatus,
     signAccountOpState,
     handleUpdate: updateController,
-    hasReachedBottom
+    hasReachedBottom,
+    onSafeSignComplete: handleAddToCart
   })
 
   const accountOpRequest = useMemo(() => {
@@ -126,8 +164,59 @@ const SignAccountOpScreen = () => {
     return currentUserRequest as CallsUserRequest
   }, [currentUserRequest])
 
+  const [safeAccountTabState, setSafeAccountTabState] = useState({
+    requestId: accountOpRequest?.id,
+    activeTab: 'overview' as SafeAccountTab
+  })
+  const activeSafeAccountTab =
+    safeAccountTabState.requestId === accountOpRequest?.id
+      ? safeAccountTabState.activeTab
+      : 'overview'
+  const shouldUseSafeAccountTabs = !!signAccountOpState?.account.safeCreation
+  const isOverviewTabActive = !shouldUseSafeAccountTabs || activeSafeAccountTab === 'overview'
+
+  const handleSafeAccountTabChange = useCallback(
+    (activeTab: SafeAccountTab) => {
+      setSafeAccountTabState({ requestId: accountOpRequest?.id, activeTab })
+    },
+    [accountOpRequest?.id]
+  )
+
+  const shouldRejectOnchain = useMemo(() => {
+    if (!signAccountOpState?.account.safeCreation) return false
+    const { signature, signed } = signAccountOpState.accountOp
+    const signedCount = signed?.length || 0
+
+    return !!signature && signature !== '0x' && signedCount > 0
+  }, [signAccountOpState])
+
+  const isCancelDisabled = useMemo(() => {
+    if (!shouldRejectOnchain || !signAccountOpState) return false
+
+    const { calls, accountAddr } = signAccountOpState.accountOp
+    return isSafeRejectionCall(calls, accountAddr)
+  }, [shouldRejectOnchain, signAccountOpState])
+
   const handleRejectAccountOp = useCallback(() => {
     if (!accountOpRequest) return
+
+    if (shouldRejectOnchain) {
+      if (isCancelDisabled) return
+
+      requestsDispatch({
+        type: 'method',
+        params: {
+          method: 'build',
+          args: [
+            {
+              type: 'onchainSafeRejection',
+              params: { requestId: accountOpRequest.id }
+            }
+          ]
+        }
+      })
+      return
+    }
 
     requestsDispatch({
       type: 'method',
@@ -140,29 +229,50 @@ const SignAccountOpScreen = () => {
         ]
       }
     })
-  }, [requestsDispatch, accountOpRequest, visibleUserRequests.length])
-
-  const handleAddToCart = useCallback(() => {
-    if (isInsideBottomSheet && closeRequestModal) {
-      closeRequestModal()
-    } else {
-      navigate(ROUTES.dashboard)
-    }
-  }, [isInsideBottomSheet, closeRequestModal, navigate])
+  }, [
+    requestsDispatch,
+    accountOpRequest,
+    shouldRejectOnchain,
+    isCancelDisabled,
+    visibleUserRequests.length
+  ])
 
   useEffect(() => {
-    if (isSignDisabled || !containerHeight || !contentHeight) return
+    if (!isOverviewTabActive || isSignDisabled || !containerHeight || !contentHeight) return
     const isScrollNotVisible = contentHeight <= containerHeight
 
-    if (setHasReachedBottom && !hasReachedBottom) setHasReachedBottom(isScrollNotVisible)
+    const updateHasReachedBottomTimeout = setTimeout(() => {
+      if (!hasReachedBottom) setHasReachedBottom(isScrollNotVisible)
+    }, 0)
+
+    return () => clearTimeout(updateHasReachedBottomTimeout)
   }, [
     contentHeight,
     containerHeight,
-    setHasReachedBottom,
     hasReachedBottom,
     hasEstimation,
-    isSignDisabled
+    isSignDisabled,
+    isOverviewTabActive
   ])
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (!isOverviewTabActive || hasReachedBottom) return
+      if (isCloseToBottom(event.nativeEvent)) setHasReachedBottom(true)
+    },
+    [hasReachedBottom, isOverviewTabActive]
+  )
+
+  const handleLayout = useCallback((event: LayoutChangeEvent) => {
+    setContainerHeight(event.nativeEvent.layout.height)
+  }, [])
+
+  const handleContentSizeChange = useCallback(
+    (_: number, height: number) => {
+      if (isOverviewTabActive) setContentHeight(height)
+    },
+    [isOverviewTabActive]
+  )
 
   const isAddToCartDisabled = useMemo(() => {
     if (signAccountOpState?.account.safeCreation) return false
@@ -185,10 +295,18 @@ const SignAccountOpScreen = () => {
           !signAccountOpState?.isInitialized || !!signAccountOpState.safetyChecksLoading
         }
       />
+      <SigningAuthBottomSheet
+        sheetRef={signingAuthSheetRef}
+        onCancel={cancelSigningAuth}
+        {...signingAuthProps}
+      />
       <Modals
         renderedButNotNecessarilyVisibleModal={renderedButNotNecessarilyVisibleModal}
         signAccountOpState={signAccountOpState}
         warningModalRef={warningModalRef}
+        gasFeeUpdatedModalRef={gasFeeUpdatedModalRef}
+        handleAcceptGasFeeUpdate={handleAcceptGasFeeUpdate}
+        handleDismissGasFeeUpdate={handleDismissGasFeeUpdate}
         feePayerKeyType={feePayerKeyType}
         signingKeyType={signingKeyType}
         slowPaymasterRequest={slowPaymasterRequest}
@@ -200,22 +318,27 @@ const SignAccountOpScreen = () => {
         currentRequest={currentRequest}
         signingStep={signingStep}
         shouldDisplayQrSigningModal={shouldDisplayQrSigningModal}
-        handleQrSingingFlowOnContinuePressed={handleQrSingingFlowOnContinuePressed}
+        handleQrSigningFlowOnContinuePressed={handleQrSigningFlowOnContinuePressed}
         handleQrSigningFlowSubmitSignatureResponse={handleQrSigningFlowSubmitSignatureResponse}
         handleQrSigningFlowOnClosePressed={handleQrSigningFlowOnClosePressed}
         handleQrSigningFlowOnRejectPressed={handleQrSigningFlowOnRejectPressed}
         handleQrSigningFlowOnBackPressed={handleQrSigningFlowOnBackPressed}
+        autoOpen={
+          renderedButNotNecessarilyVisibleModal === 'gas-fee-updated'
+            ? 'gas-fee-updated'
+            : undefined
+        }
       />
       <MobileLayoutContainer
         withHorizontalPadding
         header={<ActionHeader />}
-        footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+        footerStyle={footerStyle}
         footer={
           <View style={styles.footerContainer}>
-            <View style={spacings.mbSm}>
-              {!estimationFailed &&
-              signAccountOpState?.canBroadcast &&
-              signAccountOpState?.status?.type !== SigningStatus.Queued ? (
+            {!estimationFailed &&
+            signAccountOpState?.canBroadcast &&
+            signAccountOpState?.status?.type !== SigningStatus.Queued ? (
+              <View style={{ marginBottom: COMPACT_FEE_TO_BUTTONS_SPACING }}>
                 <Estimation
                   signAccountOpState={signAccountOpState}
                   disabled={isSignLoading}
@@ -227,29 +350,32 @@ const SignAccountOpScreen = () => {
                   updateType="Requests"
                   bundlerNonceDiscrepancy={bundlerNonceDiscrepancy}
                 />
-              ) : null}
+              </View>
+            ) : null}
 
-              {!isViewOnly &&
-                signAccountOpState &&
-                signAccountOpState?.errors.length === 0 &&
-                !signAccountOpState.canBroadcast &&
-                !!signAccountOpState.account.safeCreation &&
-                showSafeSigners && (
-                  <ScrollView style={[{ maxHeight: 140 }, flexbox.flex1, spacings.mb]}>
-                    <SafeOwners
-                      account={signAccountOpState.account}
-                      onSign={handleChangeSigningKey}
-                      isSignLoading={isSignLoading}
-                      signingKeyAddr={signAccountOpState.accountOp.signingKeyAddr}
-                      chainId={signAccountOpState.accountOp.chainId.toString()}
-                      signed={signAccountOpState.accountOp.signed || []}
-                      importedKeys={signAccountOpState.accountKeyStoreKeys}
-                      threshold={signAccountOpState.threshold}
-                    />
-                  </ScrollView>
-                )}
-            </View>
+            {!isViewOnly &&
+              signAccountOpState &&
+              signAccountOpState?.errors.length === 0 &&
+              !signAccountOpState.canBroadcast &&
+              !!signAccountOpState.account.safeCreation &&
+              showSafeSigners && (
+                <View style={spacings.mbXl}>
+                  <SafeOwners
+                    account={signAccountOpState.account}
+                    onSign={handleChangeSigningKey}
+                    onSignAndClose={handleChangeSigningKeyAndClose}
+                    isSignLoading={isSignLoading}
+                    signingKeyAddr={signAccountOpState.accountOp.signingKeyAddr}
+                    chainId={signAccountOpState.accountOp.chainId.toString()}
+                    signed={signAccountOpState.accountOp.signed || []}
+                    importedKeys={signAccountOpState.accountKeyStoreKeys}
+                    threshold={signAccountOpState.threshold}
+                  />
+                </View>
+              )}
+
             <Footer
+              key={accountOpRequest?.id}
               onReject={handleRejectAccountOp}
               onAddToCart={handleAddToCart}
               isAddToCartDisplayed={
@@ -265,8 +391,11 @@ const SignAccountOpScreen = () => {
               isAddToCartDisabled={isAddToCartDisabled}
               onSign={onSignButtonClick}
               inProgressButtonText={primaryButtonText}
-              buttonText={primaryButtonText}
+              buttonText={signButtonText}
               shouldHoldToProceed={shouldHoldToProceed}
+              shouldRejectOnchain={shouldRejectOnchain}
+              isRejectDisabled={isCancelDisabled}
+              signButtonType={extremeGasFeeSignButtonType}
             />
           </View>
         }
@@ -295,61 +424,84 @@ const SignAccountOpScreen = () => {
         {/* MobileLayoutWrapperMainContent supports scroll but the logic that determines the height
           of the content doesn't work with it, so we use a ScrollView here */}
         <ScrollView
-          onScroll={(e) => {
-            if (isCloseToBottom(e.nativeEvent) && setHasReachedBottom) setHasReachedBottom(true)
-          }}
-          onLayout={(e) => {
-            setContainerHeight(e.nativeEvent.layout.height)
-          }}
-          onContentSizeChange={(_, height) => {
-            setContentHeight(height)
-          }}
+          onScroll={handleScroll}
+          onLayout={handleLayout}
+          onContentSizeChange={handleContentSizeChange}
           scrollEventThrottle={16}
           contentContainerStyle={spacings.pbSm}
           showsVerticalScrollIndicator={false}
+          // Without this, a tap on a child (e.g. the SafeNonce conflict bubble) while the
+          // keyboard is open gets swallowed to dismiss the keyboard instead of reaching the
+          // child's own press handler.
+          keyboardShouldPersistTaps="handled"
         >
-          <View
-            style={[
-              flexbox.directionRow,
-              flexbox.alignCenter,
-              flexbox.justifySpaceBetween,
-              spacings.mbSm
-            ]}
-          >
-            <SectionHeading withMb={false}>{t('Overview')}</SectionHeading>
-            <NetworkBadge chainId={network?.chainId} withOnPrefix />
-          </View>
-          <PendingTransactions
-            network={network}
-            setDelegation={signAccountOpState?.accountOp.meta?.setDelegation}
-            delegatedContract={signAccountOpState?.delegatedContract}
-            hideDeleteIcon={!!signAccountOpState?.accountOp.signed?.length}
-          />
-          <SafeEip712Data
-            accountAddr={signAccountOpState?.accountOp.accountAddr}
-            chainId={signAccountOpState?.accountOp.chainId}
-            safeEip712Data={signAccountOpState?.safeEip712Data}
-          />
-          {/* Display errors only if the user is not in view-only mode */}
-          {signAccountOpState?.errors?.length && !isViewOnly ? (
-            <ErrorInformation />
+          {shouldUseSafeAccountTabs ? (
+            <>
+              <SafeNonce />
+              <SafeAccountTabs
+                activeTab={activeSafeAccountTab}
+                onTabChange={handleSafeAccountTabChange}
+                variant="segmented"
+              />
+            </>
           ) : (
-            <Simulation
-              network={network}
-              isViewOnly={isViewOnly}
-              isEstimationComplete={!!signAccountOpState?.isInitialized && !!network}
+            <View
+              style={[
+                flexbox.directionRow,
+                flexbox.alignCenter,
+                flexbox.justifySpaceBetween,
+                spacings.mbSm
+              ]}
+            >
+              <SectionHeading withMb={false}>{t('Overview')}</SectionHeading>
+              <NetworkBadge chainId={network?.chainId} withOnPrefix />
+            </View>
+          )}
+          {isOverviewTabActive ? (
+            <>
+              <PendingTransactions
+                network={network}
+                setDelegation={signAccountOpState?.accountOp.meta?.setDelegation}
+                delegatedContract={signAccountOpState?.delegatedContract}
+                hideDeleteIcon={!!signAccountOpState?.accountOp.signed?.length}
+              />
+              {/* Display errors only if the user is not in view-only mode */}
+              {signAccountOpState?.errors?.length && !isViewOnly ? (
+                <ErrorInformation />
+              ) : (
+                <Simulation
+                  network={network}
+                  isViewOnly={isViewOnly}
+                  isEstimationComplete={!!signAccountOpState?.isInitialized && !!network}
+                />
+              )}
+              {signAccountOpState?.hasSafeApiFailed && (
+                <Alert
+                  size="sm"
+                  type="warning"
+                  title={t('Safe API failure')}
+                  text={t('Transaction was not sent to Safe Global due to a Safe API failure')}
+                  style={spacings.mt}
+                />
+              )}
+              {isViewOnly && (
+                <NoKeysToSignAlert
+                  style={spacings.mt}
+                  chainId={signAccountOpState?.accountOp?.chainId}
+                />
+              )}
+            </>
+          ) : (
+            <SafeEip712Data
+              accountAddr={signAccountOpState?.accountOp.accountAddr}
+              chainId={signAccountOpState?.accountOp.chainId}
+              safeEip712Data={signAccountOpState?.safeEip712Data}
+              withTitle={false}
+              hideTabs
+              activeTab={activeSafeAccountTab as SafeEip712ActiveTab}
+              onTabChange={handleSafeAccountTabChange}
             />
           )}
-          {signAccountOpState?.hasSafeApiFailed && (
-            <Alert
-              size="sm"
-              type="warning"
-              title={t('Safe API failure')}
-              text={t('Transaction was not sent to Safe Global due to a Safe API failure')}
-              style={spacings.mt}
-            />
-          )}
-          {isViewOnly && <NoKeysToSignAlert chainId={signAccountOpState?.accountOp?.chainId} />}
         </ScrollView>
       </MobileLayoutContainer>
     </View>

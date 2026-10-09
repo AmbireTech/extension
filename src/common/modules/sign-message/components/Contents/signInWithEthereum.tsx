@@ -2,9 +2,10 @@ import React, { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import { AUTO_LOGIN_DURATION_OPTIONS } from '@ambire-common/controllers/autoLogin/autoLogin'
+import { AUTO_LOGIN_DURATION_OPTIONS } from '@ambire-common/consts/autoLogin'
 import { QrRequest } from '@ambire-common/interfaces/keystore'
 import { SiweMessageUserRequest } from '@ambire-common/interfaces/userRequest'
+import shortenAddress from '@ambire-common/utils/shortenAddress'
 import Alert from '@common/components/Alert'
 import FatToggle from '@common/components/FatToggle'
 import NetworkBadge from '@common/components/NetworkBadge'
@@ -13,20 +14,29 @@ import Select from '@common/components/Select'
 import Text from '@common/components/Text'
 import Tooltip from '@common/components/Tooltip'
 import { isMobile, isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import useTheme from '@common/hooks/useTheme'
 import HardwareWalletSigningModal from '@common/modules/hardware-wallets/components/HardwareWalletSigningModal'
+import LedgerConnectModal from '@common/modules/hardware-wallets/components/LedgerConnectModal'
+import { QrSigningStep } from '@common/modules/hardware-wallets/qr/types'
+import QrSigningFlowScreen from '@common/modules/hardware-wallets/screens/QrSigningFlowScreen'
 import Info from '@common/modules/sign-message/components/Info'
-import spacings, { SPACING, SPACING_LG, SPACING_MD, SPACING_SM } from '@common/styles/spacings'
+import spacings, {
+  SPACING,
+  SPACING_LG,
+  SPACING_MD,
+  SPACING_SM,
+  SPACING_TY
+} from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
-import { MobileLayoutWrapperMainContent } from '@mobile/components/MobileLayoutWrapper'
-import { TabLayoutWrapperMainContent } from '@web/components/TabLayoutWrapper'
-import LedgerConnectModal from '@web/modules/hardware-wallet/components/LedgerConnectModal'
-import { QrSigningStep } from '@web/modules/hardware-wallet/qr/types'
-import QrSigningFlowScreen from '@web/modules/hardware-wallet/screens/QrSigningFlowScreen'
-import getStyles from '@web/modules/sign-message/screens/SignMessageScreen/styles'
+
+import MessageContentLayout from './MessageContentLayout'
+import getStyles from './styles'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 interface Props {
   shouldDisplayLedgerConnectModal: boolean
@@ -49,7 +59,14 @@ const Label = ({
   responsiveSizeMultiplier: number
 }) => {
   return (
-    <Text weight="medium" fontSize={14 * responsiveSizeMultiplier} appearance="primaryText">
+    <Text
+      weight="medium"
+      fontSize={14 * responsiveSizeMultiplier}
+      appearance="primaryText"
+      // Only the web layout puts the label and the value on one row, where the value is the one
+      // that has to give way
+      style={isWeb ? { flexShrink: 0 } : undefined}
+    >
       {children}
     </Text>
   )
@@ -58,18 +75,36 @@ const Label = ({
 const Value = ({
   children,
   tooltipId = '',
-  responsiveSizeMultiplier
+  responsiveSizeMultiplier,
+  withWrap = false,
+  breakWords = true
 }: {
   children: React.ReactNode
   tooltipId?: string
   responsiveSizeMultiplier: number
+  withWrap?: boolean
+  // Forces breaks mid-word (e.g. a hex address), unwanted for plain text that already
+  // has spaces to wrap on
+  breakWords?: boolean
 }) => {
+  const fontSize = isMobile ? 12 : 14 * responsiveSizeMultiplier
+
   return (
     <Text
       appearance="secondaryText"
-      fontSize={isMobile ? 12 : 14 * responsiveSizeMultiplier}
+      fontSize={fontSize}
       dataSet={{ tooltipId }}
-      numberOfLines={1}
+      numberOfLines={withWrap ? undefined : 1}
+      style={[
+        isWeb && { flexShrink: 1, minWidth: 0 },
+        withWrap && {
+          // Custom fontSize clears Text's default lineHeight; without an explicit value the
+          // wrapped lines overlap
+          lineHeight: Math.ceil(fontSize * 1.5),
+          // web-only style, needed because a hex address has no word boundaries
+          ...(breakWords && { wordBreak: 'break-all' as const })
+        }
+      ]}
     >
       {children}
     </Text>
@@ -89,6 +124,9 @@ const Row = ({
         isWeb && flexbox.directionRow,
         isWeb && flexbox.justifySpaceBetween,
         isWeb && flexbox.alignCenter,
+        // Without a gap the label and the value touch each other once the value grows wide
+        // enough to fill the row, which happens on a narrow view
+        isWeb && { columnGap: SPACING_TY * responsiveSizeMultiplier },
         {
           marginBottom: SPACING_SM * responsiveSizeMultiplier
         }
@@ -99,15 +137,11 @@ const Row = ({
   )
 }
 
-const Container = ({ children }: { children: React.ReactNode }) => {
-  if (isMobile)
-    return (
-      <MobileLayoutWrapperMainContent contentContainerStyle={spacings.ph0}>
-        {children}
-      </MobileLayoutWrapperMainContent>
-    )
-  return <TabLayoutWrapperMainContent style={spacings.mbLg}>{children}</TabLayoutWrapperMainContent>
-}
+const Container = ({ children }: { children: React.ReactNode }) => (
+  <MessageContentLayout webStyle={spacings.mbLg}>{children}</MessageContentLayout>
+)
+
+const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
 const SignInWithEthereum = ({
   shouldDisplayLedgerConnectModal,
@@ -121,13 +155,14 @@ const SignInWithEthereum = ({
   handleQrSigningFlowOnRejectPressed,
   handleQrSigningFlowOnBackPressed
 }: Props) => {
+  const { isNarrowWebLayout } = useCompactLayout()
   const { t } = useTranslation()
   const { state: signMessageState, dispatch: signMessageDispatch } =
     useController('SignMessageController')
   const signStatus = signMessageState.statuses.sign
   const { styles } = useTheme(getStyles)
   const { theme } = useTheme()
-  const { networks } = useController('NetworksController').state
+  const { state: networks } = useController('NetworksController', selectNetworks)
   const { responsiveSizeMultiplier } = useResponsiveActionWindow()
 
   const siweMessageToSign = useMemo(() => {
@@ -236,7 +271,8 @@ const SignInWithEthereum = ({
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <Text
             weight="medium"
-            fontSize={isMobile ? 20 : 24 * responsiveSizeMultiplier}
+            // In a narrow view the same size as the titles of the other request screens
+            fontSize={isMobile ? 20 : (isNarrowWebLayout ? 20 : 24) * responsiveSizeMultiplier}
             style={spacings.mrSm}
           >
             {t('Sign-in request')}
@@ -263,7 +299,7 @@ const SignInWithEthereum = ({
               backgroundColor: theme.secondaryBackground,
               paddingHorizontal: SPACING_SM * responsiveSizeMultiplier,
               paddingVertical: SPACING * responsiveSizeMultiplier,
-              marginBottom: SPACING * responsiveSizeMultiplier,
+              marginBottom: isMobile ? SPACING_SM : SPACING * responsiveSizeMultiplier,
               borderRadius: BORDER_RADIUS_PRIMARY,
               minHeight: 200
             }}
@@ -274,7 +310,13 @@ const SignInWithEthereum = ({
               }}
             >
               <Label responsiveSizeMultiplier={responsiveSizeMultiplier}>{t('Message')}</Label>
-              <Value responsiveSizeMultiplier={responsiveSizeMultiplier}>
+              <Value
+                responsiveSizeMultiplier={responsiveSizeMultiplier}
+                // The full statement must stay readable, so it wraps onto multiple lines
+                // instead of being cut off at the end
+                withWrap
+                breakWords={false}
+              >
                 {siweMessageToSign.parsedMessage.statement}
               </Value>
             </View>
@@ -307,7 +349,16 @@ const SignInWithEthereum = ({
                     />
                   </>
                 )}
-                {row.label !== 'Resources' && row.label !== 'Nonce' && (
+                {row.label === 'Account' && typeof row.value === 'string' && (
+                  <>
+                    {/* Truncated in the middle so both ends stay visible; the full address is in the tooltip */}
+                    <Value responsiveSizeMultiplier={responsiveSizeMultiplier} tooltipId="account">
+                      {shortenAddress(row.value, 18)}
+                    </Value>
+                    <Tooltip content={row.value} id="account" />
+                  </>
+                )}
+                {row.label !== 'Resources' && row.label !== 'Nonce' && row.label !== 'Account' && (
                   <Value responsiveSizeMultiplier={responsiveSizeMultiplier}>{row.value}</Value>
                 )}
               </Row>
@@ -329,6 +380,9 @@ const SignInWithEthereum = ({
                   flexbox.directionRow,
                   flexbox.alignCenter,
                   isWeb && flexbox.justifyEnd,
+                  // In the narrow side panel the label must wrap instead of pushing
+                  // the toggle out of the viewport
+                  isWeb && { flexShrink: 1 },
                   isMobile && spacings.mbSm
                 ]}
               >
@@ -342,7 +396,7 @@ const SignInWithEthereum = ({
                 <Text
                   fontSize={14 * responsiveSizeMultiplier}
                   appearance="secondaryText"
-                  style={spacings.mrSm}
+                  style={[spacings.mrSm, isWeb && { flexShrink: 1 }]}
                 >
                   {t('Auto-login on this network for the next')}
                 </Text>
@@ -352,9 +406,9 @@ const SignInWithEthereum = ({
                 setValue={({ value }) => {
                   updateAutoLoginExpirationTime(Number(value))
                 }}
-                containerStyle={
-                  isMobile ? { width: '100%', marginBottom: 0 } : { width: 120, marginBottom: 0 }
-                }
+                // On mobile the select is the last element above the footer, so it keeps
+                // its default bottom spacing
+                containerStyle={isMobile ? { width: '100%' } : { width: 120, marginBottom: 0 }}
                 size={isMobile ? 'md' : 'sm'}
                 value={AUTO_LOGIN_DURATION_OPTIONS.find(
                   (option) =>
@@ -385,7 +439,9 @@ const SignInWithEthereum = ({
         )}
         {signMessageState.signer &&
           signMessageState.signer.key.type !== 'internal' &&
-          signMessageState.signer.key.type !== 'qr' && (
+          signMessageState.signer.key.type !== 'qr' &&
+          // NFC cards drive their own tap/PIN modal, mounted globally
+          signMessageState.signer.key.type !== 'nfc' && (
             <HardwareWalletSigningModal
               keyType={signMessageState.signer.key.type}
               isVisible={signStatus === 'LOADING'}

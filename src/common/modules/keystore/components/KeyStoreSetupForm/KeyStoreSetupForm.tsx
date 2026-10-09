@@ -9,6 +9,7 @@ import InputPassword from '@common/components/InputPassword'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
+import { NEW_PASSWORD_AUTOFILL_PROPS } from '@common/constants/textInput'
 import useTheme from '@common/hooks/useTheme'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import { TERMS_VERSION } from '@common/modules/terms/components/TermsComponent'
@@ -43,12 +44,18 @@ const KeyStoreSetupForm = ({
   } = useKeyStoreSetup()
   const { goToNextRoute } = useOnboardingNavigation()
   const confirmPasswordRef = useRef<TextInput>(null)
+  // The keystore is set up once, so this may only move the flow on once.
+  // `goToNextRoute` is rebuilt whenever the route changes, which re-runs this
+  // effect right after its own navigation - and `goToNextRoute` with no argument
+  // advances from wherever the flow is now, so a second run would skip a step.
+  const hasLeftOnSuccess = useRef(false)
   useEffect(() => {
     const handleSuccess = async () => {
-      if (isKeystoreReady) {
-        if (onConfirmSuccess) await onConfirmSuccess(password)
-        goToNextRoute()
-      }
+      if (!isKeystoreReady || hasLeftOnSuccess.current) return
+
+      hasLeftOnSuccess.current = true
+      if (onConfirmSuccess) await onConfirmSuccess(password)
+      goToNextRoute()
     }
     handleSuccess().catch(() => {})
   }, [isKeystoreReady, goToNextRoute, onConfirmSuccess, password])
@@ -76,6 +83,7 @@ const KeyStoreSetupForm = ({
           rules={{ validate: isValidPassword }}
           render={({ field: { onChange, onBlur, value } }) => (
             <InputPassword
+              {...NEW_PASSWORD_AUTOFILL_PROPS}
               backgroundColor={theme.secondaryBackground}
               label={t('Password')}
               testID="enter-pass-field"
@@ -90,6 +98,7 @@ const KeyStoreSetupForm = ({
                 (t('Your password must be unique and at least 8 characters long.') as string)
               }
               containerStyle={spacings.mbXl}
+              preventJumpOnValidationChange
               onSubmitEditing={() => {
                 if (password && confirmPassword) {
                   handleCreateButtonPress()
@@ -108,6 +117,7 @@ const KeyStoreSetupForm = ({
           }}
           render={({ field: { onChange, onBlur, value } }) => (
             <Input
+              {...NEW_PASSWORD_AUTOFILL_PROPS}
               setInputRef={(r) => {
                 confirmPasswordRef.current = r
               }}
@@ -123,6 +133,7 @@ const KeyStoreSetupForm = ({
               secureTextEntry
               error={formState.errors.confirmPassword && (t("Passwords don't match.") as string)}
               autoCorrect={false}
+              preventJumpOnValidationChange
               onSubmitEditing={onConfirmAction}
             />
           )}

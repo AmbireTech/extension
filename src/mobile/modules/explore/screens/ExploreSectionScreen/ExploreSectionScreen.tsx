@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native'
 
 import { Dapp } from '@ambire-common/interfaces/dapp'
 import { Network } from '@ambire-common/interfaces/network'
+import ConnectedIcon from '@common/assets/svg/ConnectedIcon'
 import DeleteIcon from '@common/assets/svg/DeleteIcon'
 import NetworksIcon from '@common/assets/svg/NetworksIcon'
 import NetworkIcon from '@common/components/NetworkIcon'
@@ -22,23 +23,36 @@ import ClearRecentsBottomSheet, {
   ClearRecentsBottomSheetHandle
 } from '@common/modules/explore/components/ClearRecentsBottomSheet'
 import DappItem from '@common/modules/explore/components/DappItem'
+import DisconnectAllBottomSheet, {
+  DisconnectAllBottomSheetHandle
+} from '@common/modules/explore/components/DisconnectAllBottomSheet'
+import WalletStakingCard from '@common/modules/wallet-staking/components/WalletStakingCard'
+import { shouldShowWalletStaking } from '@common/modules/wallet-staking/helpers/shouldShowWalletStaking'
 import useExploreFilteredDapps from '@common/modules/explore/hooks/useExploreFilteredDapps'
 import { ExploreSectionType } from '@common/modules/explore/hooks/useExploreSections'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
+import { sortNetworksByBalance } from '@common/utils/sorting'
 import {
   MobileLayoutContainer,
   MobileLayoutWrapperMainContent
 } from '@mobile/components/MobileLayoutWrapper'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 const TYPE_TITLES: Record<ExploreSectionType, string> = {
+  // 'trending' is listed for type completeness; trending has its own dedicated screen (it never
+  // routes to this dapp-only section screen).
+  trending: 'Trending',
   recent: 'Recent',
   connected: 'Connected',
   favorites: 'Favorites',
   apps: 'Explore apps'
 }
+
+const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
 const ExploreSectionScreen = () => {
   const { t } = useTranslation()
@@ -46,12 +60,17 @@ const ExploreSectionScreen = () => {
   const { navigate } = useNavigation()
   const { theme } = useTheme()
   const { state } = useController('DappsController')
-  const { networks: allNetworks } = useController('NetworksController').state
+  const { state: allNetworks } = useController('NetworksController', selectNetworks)
+  const { state: balancePerNetwork } = useController(
+    'SelectedAccountController',
+    (state) => state.portfolio.balancePerNetwork
+  )
   const { control, watch, setValue } = useForm({ defaultValues: { search: '' } })
   const [network, setNetwork] = useState<Network | null>(null)
   const [category, setCategory] = useState<string | null>(null)
 
   const clearRecentsRef = useRef<ClearRecentsBottomSheetHandle>(null)
+  const disconnectAllRef = useRef<DisconnectAllBottomSheetHandle>(null)
 
   const sectionType: ExploreSectionType = (params?.type as ExploreSectionType) || 'apps'
   const title = (params?.title as string) || t(TYPE_TITLES[sectionType])
@@ -66,6 +85,15 @@ const ExploreSectionScreen = () => {
     network,
     category
   })
+  const isWalletStakingVisible = shouldShowWalletStaking(network?.chainId ?? null, category)
+
+  // Drive header-button visibility from the section's underlying items (not the search/filter
+  // result) so the button hides only when the section is truly empty (e.g. after deletion).
+  const hasSectionItems = useMemo(() => {
+    if (sectionType === 'recent') return (state.recentDapps || []).length > 0
+    if (sectionType === 'connected') return (state.dapps || []).some((d: Dapp) => !!d.isConnected)
+    return false
+  }, [sectionType, state.recentDapps, state.dapps])
 
   const ALL_NETWORKS_OPTION = useMemo(
     () => ({
@@ -95,7 +123,7 @@ const ExploreSectionScreen = () => {
   const networksOptions: SelectValue[] = useMemo(
     () => [
       ALL_NETWORKS_OPTION,
-      ...allNetworks.map((n: Network) => ({
+      ...sortNetworksByBalance(allNetworks, balancePerNetwork).map((n: Network) => ({
         value: n.name,
         label: (
           <Text weight="medium" fontSize={12} numberOfLines={1}>
@@ -105,7 +133,7 @@ const ExploreSectionScreen = () => {
         icon: <NetworkIcon size={24} key={n.chainId.toString()} id={n.chainId.toString()} />
       }))
     ],
-    [allNetworks, ALL_NETWORKS_OPTION]
+    [allNetworks, balancePerNetwork, ALL_NETWORKS_OPTION]
   )
 
   const ALL_CATEGORIES_OPTION = useMemo(
@@ -153,6 +181,10 @@ const ExploreSectionScreen = () => {
     clearRecentsRef.current?.open()
   }, [])
 
+  const handleDisconnectAllPress = useCallback(() => {
+    disconnectAllRef.current?.open()
+  }, [])
+
   const renderItem = useCallback(({ item }: { item: Dapp }) => <DappItem {...item} />, [])
 
   return (
@@ -163,9 +195,13 @@ const ExploreSectionScreen = () => {
         onBackButtonPress={() => navigate(ROUTES.explore)}
         withScroll={false}
         rightIcon={
-          sectionType === 'recent' ? (
+          !hasSectionItems ? undefined : sectionType === 'recent' ? (
             <Pressable onPress={handleClearRecentPress} hitSlop={8}>
               <DeleteIcon width={24} height={24} strokeWidth="1.75" />
+            </Pressable>
+          ) : sectionType === 'connected' ? (
+            <Pressable onPress={handleDisconnectAllPress} hitSlop={8}>
+              <ConnectedIcon width={20} height={20} color={theme.errorDecorative} />
             </Pressable>
           ) : undefined
         }
@@ -242,17 +278,23 @@ const ExploreSectionScreen = () => {
             data={dapps}
             renderItem={renderItem}
             keyExtractor={(item: Dapp) => item.id}
+            ListHeaderComponent={
+              sectionType === 'apps' && isWalletStakingVisible ? WalletStakingCard : undefined
+            }
             ListEmptyComponent={
-              <View style={[flexbox.center, spacings.pv]}>
-                <Text appearance="secondaryText" style={text.center}>
-                  {t('No apps found')}
-                </Text>
-              </View>
+              sectionType === 'apps' ? null : (
+                <View style={[flexbox.center, spacings.pv]}>
+                  <Text appearance="secondaryText" style={text.center}>
+                    {t('No apps found')}
+                  </Text>
+                </View>
+              )
             }
           />
         </View>
       </MobileLayoutWrapperMainContent>
       <ClearRecentsBottomSheet ref={clearRecentsRef} />
+      <DisconnectAllBottomSheet ref={disconnectAllRef} />
     </MobileLayoutContainer>
   )
 }

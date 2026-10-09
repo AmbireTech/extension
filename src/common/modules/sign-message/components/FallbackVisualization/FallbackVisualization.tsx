@@ -1,17 +1,29 @@
 import { isHexString } from 'ethers'
-import { FC, memo, useCallback, useEffect, useMemo, useState } from 'react'
+import { FC, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { GestureResponderEvent, NativeScrollEvent, Pressable, ScrollView, View } from 'react-native'
+import {
+  ColorValue,
+  GestureResponderEvent,
+  NativeScrollEvent,
+  Pressable,
+  ScrollView,
+  StyleProp,
+  View,
+  ViewStyle
+} from 'react-native'
 
 import { Hex } from '@ambire-common/interfaces/hex'
 import { ISignMessageController } from '@ambire-common/interfaces/signMessage'
 import { IrMessage } from '@ambire-common/libs/humanizer/interfaces'
+import { stringify } from '@ambire-common/libs/richJson/richJson'
 import { isValidAddress } from '@ambire-common/services/address'
 import WarningFilledIcon from '@common/assets/svg/WarningFilledIcon'
 import CopyText from '@common/components/CopyText'
 import HumanizedVisualization from '@common/components/HumanizedVisualization'
 import HumanizerAddress from '@common/components/HumanizerAddress'
 import Text from '@common/components/Text'
+import { isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import AnimatedDownArrow from '@common/modules/account-picker/components/AccountsOnPageList/AnimatedDownArrow'
@@ -20,14 +32,22 @@ import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getMessageAsText, simplifyTypedMessage } from '@common/utils/messageToString'
 
-import { getEip712IntegerFieldNames, getParsedMessageValue } from './helpers'
+import {
+  getEip712IntegerFieldNames,
+  getParsedMessageValue,
+  isParsedMessageValueShortened
+} from './helpers'
 import getStyles from './styles'
-import { stringify } from '@ambire-common/libs/richJson/richJson'
 
 const isCloseToBottom = ({ layoutMeasurement, contentOffset, contentSize }: NativeScrollEvent) => {
   const paddingToBottom = 40
   return layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom
 }
+
+// Rough allowance for whatever sits below the card (footer buttons, warnings) when it isn't
+// measurable from here - keeps the card from reaching all the way to the window edge.
+const FILL_AVAILABLE_HEIGHT_BOTTOM_RESERVE = 140
+const FILL_AVAILABLE_HEIGHT_MIN = 200
 
 type MessageItem = {
   value: string
@@ -52,7 +72,8 @@ const useParsedMessageRows = (
   message: unknown,
   chainId: bigint,
   responsiveSizeMultiplier: number,
-  t: (key: string) => string
+  t: (key: string) => string,
+  withRegularParsedText: boolean
 ): ParsedMessageRow[] => {
   return useMemo(() => {
     if (!message) return []
@@ -74,6 +95,7 @@ const useParsedMessageRows = (
               chainId={BigInt(chainId)}
               address={valueAsString}
               fontSize={14 * responsiveSizeMultiplier}
+              weight={withRegularParsedText ? 'regular' : undefined}
               actionsMode="inline"
             />
           )
@@ -84,7 +106,7 @@ const useParsedMessageRows = (
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
               <Text
                 fontSize={16 * responsiveSizeMultiplier}
-                weight="semiBold"
+                weight={withRegularParsedText ? 'regular' : 'semiBold'}
                 style={[spacings.mrTy]}
               >
                 {t('Infinite amount')}
@@ -102,7 +124,7 @@ const useParsedMessageRows = (
           componentToReturn
         }
       })
-  }, [message, chainId, responsiveSizeMultiplier, t])
+  }, [message, chainId, responsiveSizeMultiplier, t, withRegularParsedText])
 }
 
 type ActiveTab = 'parsed' | 'raw'
@@ -117,8 +139,20 @@ const FallbackVisualization: FC<{
   rawOnly?: boolean
   scrollEnabled?: boolean
   withCompactDataRow?: boolean
+  withTwoColumnDataRow?: boolean
   withDecimalIntegerRows?: boolean
+  withRegularParsedText?: boolean
+  parsedValueMaxLength?: number
   disableScroll?: boolean
+  hideTabs?: boolean
+  containerStyle?: StyleProp<ViewStyle>
+  separatorColor?: ColorValue
+  /**
+   * Caps the card's height to whatever room is actually left below it in the viewport,
+   * measured at runtime (varies by screen/window size), so its ScrollView has something
+   * real to overflow against instead of growing to fit the message.
+   */
+  fillAvailableHeight?: boolean
 }> = ({
   messageToSign,
   humanizedMessage,
@@ -129,18 +163,41 @@ const FallbackVisualization: FC<{
   rawOnly = false,
   scrollEnabled = true,
   withCompactDataRow = false,
+  withTwoColumnDataRow = false,
   withDecimalIntegerRows = false,
-  disableScroll = false
+  withRegularParsedText = false,
+  parsedValueMaxLength,
+  disableScroll = false,
+  hideTabs = false,
+  containerStyle,
+  separatorColor,
+  fillAvailableHeight = false
 }) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
-  const { maxWidthSize } = useWindowSize()
+  const { isNarrowWebLayout } = useCompactLayout()
+  const { maxWidthSize, height: windowHeight } = useWindowSize()
+  const outerViewRef = useRef<View>(null)
+  const scrollViewRef = useRef<ScrollView>(null)
+  const scrollOffsetRef = useRef(0)
   const [containerHeight, setContainerHeight] = useState(0)
   const [contentHeight, setContentHeight] = useState(0)
+  // Seeded (not null) so the very first paint is already bounded - going from "unbounded" to
+  // "bounded" on a later render doesn't reliably re-trigger the ScrollView's own layout
+  // measurement, which left it permanently stuck reporting its unbounded, content-sized height.
+  const [availableHeight, setAvailableHeight] = useState<number | null>(
+    fillAvailableHeight ? FILL_AVAILABLE_HEIGHT_MIN : null
+  )
   const [activeTab, setActiveTab] = useState<ActiveTab>('parsed')
   const content = messageToSign?.content
   const chainId = messageToSign?.chainId || 1n
   const isTypedMessage = content?.kind === 'typedMessage'
+  // Stack label above value so long hashes don't collide with labels in narrow UIs
+  // (narrow view / Safe EIP-712 compact embedding / mobile).
+  // In some web fullscreen layouts the container ends up narrow too; stack in
+  // that case as well to avoid overlapping text.
+  const withStackedParsedRows =
+    !withTwoColumnDataRow && (withCompactDataRow || isNarrowWebLayout || maxWidthSize('m'))
   const erc7730Visualizations = useMemo(
     () => humanizedMessage?.fullVisualization?.filter(isErc7730Visualization) || [],
     [humanizedMessage?.fullVisualization]
@@ -149,7 +206,8 @@ const FallbackVisualization: FC<{
     content?.kind === 'typedMessage' ? content.message : null,
     chainId,
     responsiveSizeMultiplier,
-    t
+    t,
+    withRegularParsedText
   )
   const integerFieldNames = useMemo(
     () =>
@@ -196,12 +254,49 @@ const FallbackVisualization: FC<{
     rawOnly,
     hasReachedBottom
   ])
+
+  const handleScrollDown = useCallback(() => {
+    if (!containerHeight) return
+    // Scroll down close to a full page on each press, keeping a small overlap for context
+    const nextOffset = scrollOffsetRef.current + containerHeight * 0.9
+    scrollViewRef.current?.scrollTo({ y: nextOffset, animated: true })
+  }, [containerHeight])
+
+  const measureAvailableHeight = useCallback(() => {
+    if (!fillAvailableHeight || !outerViewRef.current) return
+
+    outerViewRef.current.measureInWindow((_x, topY) => {
+      const nextAvailableHeight = Math.max(
+        windowHeight - topY - FILL_AVAILABLE_HEIGHT_BOTTOM_RESERVE,
+        FILL_AVAILABLE_HEIGHT_MIN
+      )
+      setAvailableHeight((prev) => (prev === nextAvailableHeight ? prev : nextAvailableHeight))
+    })
+  }, [fillAvailableHeight, windowHeight])
+
+  // Re-measure whenever the viewport resizes (windowHeight changes) - the card's own layout
+  // (e.g. warnings appearing above it) triggers this too, via the onLayout below.
+  useEffect(() => {
+    measureAvailableHeight()
+  }, [measureAvailableHeight])
+
   if (!messageToSign || !content) return null
 
   return (
-    <View style={[styles.container]}>
-      {isTypedMessage && !rawOnly && (
-        <View style={styles.tabHeader}>
+    <View
+      ref={outerViewRef}
+      onLayout={measureAvailableHeight}
+      style={[
+        styles.container,
+        fillAvailableHeight ? { maxHeight: availableHeight ?? FILL_AVAILABLE_HEIGHT_MIN } : null,
+        // On web the card hugs a short message (up to the cap) instead of growing into a tall empty
+        // box. Native keeps flex: Yoga collapses the flexed ScrollView in an auto-height parent
+        fillAvailableHeight && isWeb ? { flexGrow: 0, flexBasis: 'auto', minHeight: 0 } : null,
+        containerStyle
+      ]}
+    >
+      {isTypedMessage && !rawOnly && !hideTabs && (
+        <View style={[styles.tabHeader, !!separatorColor && { borderBottomColor: separatorColor }]}>
           {tabs.map(([tab, label]) => {
             const isActive = activeTab === tab
 
@@ -229,10 +324,17 @@ const FallbackVisualization: FC<{
         </View>
       )}
       <ContentWrapper
+        style={[
+          styles.contentWrapper,
+          // A 0 flex-basis would collapse the rows once the container stops stretching
+          fillAvailableHeight && isWeb && { flexGrow: 0, flexBasis: 'auto' }
+        ]}
         {...(!disableScroll
           ? {
+              ref: scrollViewRef,
               scrollEnabled,
               onScroll: (e: { nativeEvent: NativeScrollEvent }) => {
+                scrollOffsetRef.current = e.nativeEvent.contentOffset.y
                 if (isCloseToBottom(e.nativeEvent) && setHasReachedBottom) setHasReachedBottom(true)
               },
               onLayout: (e: { nativeEvent: { layout: { height: number } } }) => {
@@ -270,63 +372,110 @@ const FallbackVisualization: FC<{
             />
           ) : (
             <View>
-              {parsedRows.map((i) => (
-                <View
-                  key={`${i.path}-${i.value}`}
-                  style={[
-                    styles.parsedRow,
-                    {
-                      marginBottom:
-                        i.isArrayItem && isHexString(String(i.value))
-                          ? SPACING_TY * responsiveSizeMultiplier
-                          : 0
-                    }
-                  ]}
-                >
-                  <Text
-                    selectable
-                    weight="semiBold"
-                    fontSize={14 * responsiveSizeMultiplier}
-                    appearance="secondaryText"
+              {parsedRows.map((i) => {
+                const plainValue =
+                  typeof i.componentToReturn === 'string' || typeof i.componentToReturn === 'number'
+                    ? i.componentToReturn
+                    : null
+                const hasPlainValue = plainValue !== null
+                const displayedValue = hasPlainValue
+                  ? getParsedMessageValue(
+                      i.label,
+                      plainValue,
+                      integerFieldNames,
+                      parsedValueMaxLength
+                    )
+                  : i.componentToReturn
+                const copyValue =
+                  typeof plainValue === 'string' &&
+                  isParsedMessageValueShortened(
+                    i.label,
+                    plainValue,
+                    integerFieldNames,
+                    parsedValueMaxLength
+                  )
+                    ? plainValue
+                    : null
+
+                return (
+                  <View
+                    key={`${i.path}-${i.value}`}
                     style={[
-                      styles.parsedLabel,
-                      { marginLeft: Math.max(i.n - 1, 0) * SPACING_SM * responsiveSizeMultiplier }
+                      styles.parsedRow,
+                      withTwoColumnDataRow && { flexWrap: 'nowrap' },
+                      withStackedParsedRows && {
+                        flexDirection: 'column',
+                        alignItems: 'stretch',
+                        justifyContent: 'flex-start',
+                        flexWrap: 'nowrap'
+                      },
+                      {
+                        marginBottom:
+                          i.isArrayItem && isHexString(String(i.value))
+                            ? SPACING_TY * responsiveSizeMultiplier
+                            : 0
+                      }
                     ]}
                   >
-                    {i.label}
-                  </Text>
-                  <View style={styles.parsedValue}>
-                    {typeof i.componentToReturn === 'string' ||
-                    typeof i.componentToReturn === 'number' ? (
-                      <>
-                        <Text
-                          selectable
-                          weight="medium"
-                          fontSize={14 * responsiveSizeMultiplier}
-                          appearance="primaryText"
-                          style={styles.parsedValueText}
-                        >
-                          {withCompactDataRow || withDecimalIntegerRows
-                            ? getParsedMessageValue(i.label, i.componentToReturn, integerFieldNames)
-                            : i.componentToReturn}
-                        </Text>
-                        {withCompactDataRow &&
-                          i.label === 'data' &&
-                          typeof i.componentToReturn === 'string' && (
+                    <Text
+                      selectable
+                      weight={withRegularParsedText ? 'regular' : 'semiBold'}
+                      fontSize={14 * responsiveSizeMultiplier}
+                      appearance="secondaryText"
+                      style={[
+                        styles.parsedLabel,
+                        withTwoColumnDataRow && { minWidth: 0 },
+                        withStackedParsedRows && { flex: 0, minWidth: 0, width: '100%' },
+                        {
+                          marginLeft: Math.max(i.n - 1, 0) * SPACING_SM * responsiveSizeMultiplier
+                        }
+                      ]}
+                    >
+                      {i.label}
+                    </Text>
+                    <View
+                      style={[
+                        styles.parsedValue,
+                        withTwoColumnDataRow && { minWidth: 0 },
+                        withStackedParsedRows && {
+                          flex: 0,
+                          minWidth: 0,
+                          width: '100%',
+                          justifyContent: 'flex-start',
+                          marginTop: SPACING_TY / 2
+                        }
+                      ]}
+                    >
+                      {hasPlainValue ? (
+                        <>
+                          <Text
+                            selectable
+                            weight={withRegularParsedText ? 'regular' : 'medium'}
+                            fontSize={14 * responsiveSizeMultiplier}
+                            appearance="primaryText"
+                            style={[
+                              styles.parsedValueText,
+                              withStackedParsedRows && { textAlign: 'left', flexShrink: 1 }
+                            ]}
+                          >
+                            {displayedValue}
+                          </Text>
+                          {!!copyValue && (
                             <CopyText
-                              text={i.componentToReturn}
+                              text={copyValue}
                               iconColor={theme.secondaryText}
                               iconSize={16 * responsiveSizeMultiplier}
                               style={spacings.mlMi}
                             />
                           )}
-                      </>
-                    ) : (
-                      i.componentToReturn
-                    )}
+                        </>
+                      ) : (
+                        i.componentToReturn
+                      )}
+                    </View>
                   </View>
-                </View>
-              ))}
+                )
+              })}
             </View>
           ))}
         {content.kind === 'authorization-7702' && (
@@ -356,6 +505,7 @@ const FallbackVisualization: FC<{
         <AnimatedDownArrow
           isVisible={contentHeight > containerHeight && !hasReachedBottom}
           appearance="primary"
+          onPress={handleScrollDown}
         />
       )}
     </View>

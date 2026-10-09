@@ -1,6 +1,5 @@
 import { formatUnits } from 'ethers'
 import React, { useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import { FeePaymentOption } from '@ambire-common/libs/estimate/interfaces'
@@ -12,12 +11,20 @@ import Avatar from '@common/components/Avatar'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import TokenIcon from '@common/components/TokenIcon'
+import { isMobile } from '@common/config/env'
+import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_MI } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+const selectAccounts = (state: AllControllersMappingType['AccountsController']) => state.accounts
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
 
 const PayOption = ({
   feeOption,
@@ -25,7 +32,9 @@ const PayOption = ({
   disabledReason,
   disabledTextAppearance = 'errorText',
   amount,
-  paidByAccountLabel
+  paidByAccountLabel,
+  shouldHighlightExtremeGasFee = false
+  // showAccountBalanceBadge = false // Note: Under discussion
 }: {
   feeOption: FeePaymentOption
   amountUsd: string
@@ -33,14 +42,13 @@ const PayOption = ({
   paidByAccountLabel: string | undefined
   disabledReason?: string
   disabledTextAppearance?: 'errorText' | 'infoText'
+  shouldHighlightExtremeGasFee?: boolean
+  // showAccountBalanceBadge?: boolean // Note: Under discussion
 }) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
-  const { accounts } = useController('AccountsController').state
-  const {
-    state: { account }
-  } = useController('SelectedAccountController')
-  const { networks } = useController('NetworksController').state
+  const { state: accounts } = useController('AccountsController', selectAccounts)
+  const { state: account } = useController('SelectedAccountController', selectAccount)
   const signAccountOpState = useController('SignAccountOpController').state
 
   const paidByAccountData = useMemo(
@@ -52,14 +60,6 @@ const PayOption = ({
     return formatDecimals(Number(formatUnits(amount, feeOption.token.decimals)), 'amount')
   }, [amount, feeOption.token.decimals])
 
-  const feeTokenNetworkName = useMemo(() => {
-    if (feeOption.token.flags.onGasTank) {
-      return 'Gas Tank'
-    }
-
-    return networks.find((n) => n.chainId === feeOption.token.chainId)?.name || ''
-  }, [feeOption.token.flags.onGasTank, feeOption.token.chainId, networks])
-
   const warning = useMemo(() => {
     if (!signAccountOpState) return
 
@@ -69,6 +69,10 @@ const PayOption = ({
   }, [signAccountOpState])
 
   const isPaidByAnotherAccount = feeOption.paidBy !== account?.addr
+  const isGasTank = !!feeOption.token.flags.onGasTank
+  // Note: Under discussion
+  // const showWalletBalanceBadge =
+  //   showAccountBalanceBadge && !isGasTank && !isPaidByAnotherAccount
 
   if (!paidByAccountData) return null
 
@@ -82,82 +86,126 @@ const PayOption = ({
         }
       ]}
     >
-      <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter, spacings.mrTy]}>
-        {feeOption.token.flags.onGasTank ? (
-          <View style={styles.gasTankIconWrapper}>
-            <GasTankIcon
-              color={theme.primaryAccent300}
-              width={20}
-              height={20}
-              style={{ marginLeft: 2 }}
-            />
-          </View>
-        ) : (
-          <TokenIcon
-            containerStyle={{
-              width: 32,
-              height: 32
-            }}
-            withContainer
-            width={28}
-            height={28}
-            networkSize={14}
-            address={feeOption.token.address}
-            chainId={feeOption.token.chainId}
-            onGasTank={feeOption.token.flags.onGasTank}
-            skeletonAppearance="secondaryBackground"
-          />
-        )}
+      {isGasTank ? (
+        <View style={styles.gasTankIconContainer}>
+          <GasTankIcon width={24} height={24} color={theme.primaryAccent} />
+        </View>
+      ) : (
+        <TokenIcon
+          containerStyle={{
+            width: 32,
+            height: 32
+          }}
+          withContainer
+          width={28}
+          height={28}
+          networkSize={14}
+          address={feeOption.token.address}
+          chainId={feeOption.token.chainId}
+          skeletonAppearance="secondaryBackground"
+        />
+      )}
 
-        <View style={[flexbox.flex1, spacings.mlTy]}>
-          <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <Text weight="semiBold" fontSize={13} numberOfLines={1}>
-              {formattedAmount} {feeOption.token.symbol}{' '}
-            </Text>
-            {!!feeOption.token.flags.onGasTank && (
-              <View style={styles.gasTankBadge}>
-                <Text fontSize={10} color="white" weight="medium">
-                  {t('Gas Tank')}
-                </Text>
-              </View>
-            )}
-          </View>
-
-          {disabledReason ? (
-            <Text
-              weight="medium"
-              fontSize={12}
-              numberOfLines={1}
-              appearance={disabledTextAppearance}
-            >
-              {disabledReason}
-            </Text>
-          ) : (
-            <Text appearance="secondaryText" weight="medium" fontSize={12}>
+      <View style={[flexbox.flex1, spacings.mlTy, spacings.mrTy]}>
+        {disabledReason ? (
+          <View>
+            <Text weight="semiBold" fontSize={14} numberOfLines={1}>
               {formatDecimals(Number(amountUsd), 'value')}
             </Text>
-          )}
-        </View>
-      </View>
-      {isPaidByAnotherAccount && (
-        <View style={[flexbox.alignEnd]}>
-          <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <Avatar
-              size={16}
-              address={feeOption.paidBy}
-              pfp={feeOption.paidBy}
-              style={spacings.prTy}
-              displayTypeBadge={false}
-            />
-            <Text fontSize={12} weight="semiBold" numberOfLines={1}>
-              {paidByAccountLabel}
-            </Text>
+            <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+              <Text fontSize={12} numberOfLines={1} style={spacings.mrTy}>
+                {formattedAmount} {feeOption.token.symbol}
+              </Text>
+              <Text
+                fontSize={isMobile ? 10 : 12}
+                numberOfLines={1}
+                appearance={disabledTextAppearance}
+              >
+                {disabledReason}
+              </Text>
+            </View>
           </View>
-          <Text fontSize={10} weight="medium">
-            {shortenAddress(feeOption.paidBy, 13)}
-          </Text>
-        </View>
-      )}
+        ) : (
+          <View>
+            <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+              <Text
+                weight="semiBold"
+                fontSize={14}
+                numberOfLines={1}
+                appearance={shouldHighlightExtremeGasFee ? 'warningText' : 'primaryText'}
+              >
+                {formatDecimals(Number(amountUsd), 'value')}
+              </Text>
+              {isPaidByAnotherAccount && (
+                <Text
+                  appearance={shouldHighlightExtremeGasFee ? 'warningText' : 'secondaryText'}
+                  weight="medium"
+                  fontSize={12}
+                  numberOfLines={1}
+                  style={[spacings.mlTy, { flexShrink: 1 }]}
+                >
+                  {formattedAmount} {feeOption.token.symbol}
+                </Text>
+              )}
+              {/* Note: Under discussion */}
+              {/* {showWalletBalanceBadge && (
+                <View style={styles.walletBalanceBadge}>
+                  <Text fontSize={10} weight="medium" appearance="infoText">
+                    {t('in account')}
+                  </Text>
+                </View>
+              )} */}
+            </View>
+            {isPaidByAnotherAccount ? (
+              // Only a long account name is cut, "Paid by" and the address always stay whole
+              <View style={[flexbox.directionRow, flexbox.alignCenter, { gap: SPACING_MI }]}>
+                <Text
+                  fontSize={12}
+                  appearance="secondaryText"
+                  numberOfLines={1}
+                  style={{ flexShrink: 0 }}
+                >
+                  {t('Paid by')}
+                </Text>
+                <Avatar
+                  size={16}
+                  address={feeOption.paidBy}
+                  pfp={feeOption.paidBy}
+                  style={spacings.pr0}
+                  displayTypeBadge={false}
+                />
+                <Text
+                  fontSize={12}
+                  weight="semiBold"
+                  numberOfLines={1}
+                  style={{ flexShrink: 1, minWidth: 0 }}
+                >
+                  {paidByAccountLabel || shortenAddress(feeOption.paidBy, 13)}
+                </Text>
+                {!!paidByAccountLabel && (
+                  <Text
+                    fontSize={12}
+                    appearance="secondaryText"
+                    numberOfLines={1}
+                    style={{ flexShrink: 0 }}
+                  >
+                    ({shortenAddress(feeOption.paidBy, 13)})
+                  </Text>
+                )}
+              </View>
+            ) : (
+              <Text
+                appearance={shouldHighlightExtremeGasFee ? 'warningText' : 'secondaryText'}
+                weight="medium"
+                fontSize={12}
+                numberOfLines={1}
+              >
+                {formattedAmount} {feeOption.token.symbol}
+              </Text>
+            )}
+          </View>
+        )}
+      </View>
       {warning && (
         <WarningIcon
           width={20}

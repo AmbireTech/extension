@@ -1,40 +1,47 @@
 import React from 'react'
-import { Trans, useTranslation } from 'react-i18next'
-import { View, ViewStyle } from 'react-native'
+import { useTranslation } from 'react-i18next'
+import { View } from 'react-native'
 
-import { Statuses } from '@ambire-common/interfaces/eventEmitter'
 import { AddNetworkRequestParams, Network, NetworkFeature } from '@ambire-common/interfaces/network'
 import { UserRequest } from '@ambire-common/interfaces/userRequest'
-import ManifestFallbackIcon from '@common/assets/svg/ManifestFallbackIcon'
 import Alert from '@common/components/Alert'
+import NetworkAvailableFeatures from '@common/components/NetworkAvailableFeatures'
+import NetworkDetails from '@common/components/NetworkDetails'
 import NetworkIcon from '@common/components/NetworkIcon'
+import RequestingDappInfo from '@common/components/RequestingDappInfo'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useDappInfo from '@common/hooks/useDappInfo'
 import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import useTheme from '@common/hooks/useTheme'
 import getStyles from '@common/modules/action-requests/styles/styles'
 import spacings, { SPACING, SPACING_LG, SPACING_MD } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
-import ManifestImage from '@web/components/ManifestImage'
-import NetworkAvailableFeatures from '@web/components/NetworkAvailableFeatures'
-import NetworkDetails from '@web/components/NetworkDetails'
 
 type AddChainProps = {
   handleRetryWithDifferentRpcUrl: () => void
   areParamsValid: boolean | null
   features: NetworkFeature[]
   networkDetails?: AddNetworkRequestParams
-  actionButtonPressedRef: React.MutableRefObject<boolean>
+  isActionButtonPressed: boolean
   rpcUrls: string[]
   rpcUrlIndex: number
   existingNetwork: Network | null | undefined
   userRequest: UserRequest | undefined
 }
 
-const Container = ({ children, ...rest }: any) => {
-  if (isMobile) return <>{children}</>
+const Container = ({
+  children,
+  usePlainWrapper,
+  ...rest
+}: {
+  children: React.ReactNode
+  usePlainWrapper?: boolean
+  [key: string]: unknown
+}) => {
+  if (usePlainWrapper) return <>{children}</>
   return <ScrollableWrapper {...rest}>{children}</ScrollableWrapper>
 }
 
@@ -43,16 +50,17 @@ const AddChain = ({
   areParamsValid,
   features,
   networkDetails,
-  actionButtonPressedRef,
+  isActionButtonPressed,
   rpcUrls,
   rpcUrlIndex,
   existingNetwork,
   userRequest
 }: AddChainProps) => {
-  const { styles, theme, themeType } = useTheme(getStyles)
+  const { styles, theme } = useTheme(getStyles)
   const { t } = useTranslation()
   const { name, icon } = useDappInfo(userRequest)
   const { responsiveSizeMultiplier } = useResponsiveActionWindow({ maxBreakpoints: 2 })
+  const { isCompactLayout, isTwoColumnLayout, isNarrowWebLayout } = useCompactLayout()
 
   return (
     <>
@@ -74,31 +82,10 @@ const AddChain = ({
           }
         ]}
       >
-        {!existingNetwork && (
-          <ManifestImage
-            uri={icon}
-            size={50 * responsiveSizeMultiplier}
-            fallback={() => <ManifestFallbackIcon />}
-            containerStyle={{
-              marginRight: SPACING_MD * responsiveSizeMultiplier
-            }}
-          />
-        )}
-
         {!existingNetwork ? (
-          <Trans values={{ name: name || 'The App' }}>
-            <Text>
-              <Text fontSize={20 * responsiveSizeMultiplier} appearance="secondaryText">
-                {t('Allow ')}
-              </Text>
-              <Text fontSize={20 * responsiveSizeMultiplier} weight="semiBold">
-                {'{{name}} '}
-              </Text>
-              <Text fontSize={20 * responsiveSizeMultiplier} appearance="secondaryText">
-                {t('to add a network')}
-              </Text>
-            </Text>
-          </Trans>
+          <View style={flexbox.flex1}>
+            <RequestingDappInfo name={name} icon={icon} intentText={t('wants to add a network')} />
+          </View>
         ) : (
           <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
             <NetworkIcon
@@ -140,17 +127,21 @@ const AddChain = ({
       {!!areParamsValid && !!networkDetails && (
         <View
           style={[
-            isWeb && flexbox.directionRow,
-            flexbox.flex1,
+            isTwoColumnLayout && flexbox.directionRow,
+            // In the side panel the details and the features are taller than the panel. Filling
+            // the remaining space would squeeze them and hide the overflow, so instead they keep
+            // their full height and the screen scrolls as a whole.
+            !isNarrowWebLayout && flexbox.flex1,
             isWeb && {
               marginBottom: SPACING_LG * responsiveSizeMultiplier
             }
           ]}
         >
           <Container
+            usePlainWrapper={isCompactLayout}
             style={[
               styles.boxWrapper,
-              { width: '50%', maxHeight: '100%' },
+              isTwoColumnLayout ? { width: '50%', maxHeight: '100%' } : { width: '100%' },
               // @ts-ignore value missing in the props, but it's available on web
               { height: 'fit-content' }
             ]}
@@ -166,14 +157,18 @@ const AddChain = ({
               explorerUrl={networkDetails.explorerUrl || '-'}
               style={{
                 backgroundColor: theme.secondaryBackground,
-                ...(isMobile && spacings.mbSm)
+                ...(isCompactLayout && spacings.mbSm)
               }}
               responsiveSizeMultiplier={responsiveSizeMultiplier}
               type="vertical"
             />
           </Container>
-          {isWeb && <View style={styles.separator} />}
-          <Container style={flexbox.flex1} contentContainerStyle={{ flexGrow: 1 }}>
+          {isTwoColumnLayout && <View style={styles.separator} />}
+          <Container
+            usePlainWrapper={isCompactLayout}
+            style={[flexbox.flex1, !isTwoColumnLayout && spacings.mtMd]}
+            contentContainerStyle={{ flexGrow: 1 }}
+          >
             {!!networkDetails && (
               <NetworkAvailableFeatures
                 features={features}
@@ -186,7 +181,7 @@ const AddChain = ({
           </Container>
         </View>
       )}
-      {!areParamsValid && areParamsValid !== null && !actionButtonPressedRef.current && (
+      {!areParamsValid && areParamsValid !== null && !isActionButtonPressed && (
         <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
           <Alert
             title={t('Invalid Request Params')}

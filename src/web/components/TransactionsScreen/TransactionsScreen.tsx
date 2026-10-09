@@ -1,11 +1,13 @@
-import React, { FC } from 'react'
-import { View, ViewStyle } from 'react-native'
+import React, { FC, useState } from 'react'
+import { LayoutChangeEvent, View, ViewStyle } from 'react-native'
 
 import FooterGlassView from '@common/components/FooterGlassView'
+import ScrollableWrapper from '@common/components/ScrollableWrapper'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import Header from '@common/modules/header/components/Header'
-import spacings, { SPACING } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_SM } from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
@@ -66,11 +68,39 @@ const Wrapper: FC<WrapperProps> = ({ children }) => {
 }
 
 const Content: FC<ContentProps> = ({ children, buttons }) => {
+  const { isNarrowWebLayout } = useCompactLayout()
+  // Reserves exactly as much scroll space as the floating (wide view) footer occupies, so content
+  // only becomes scrollable once it would otherwise be covered by the footer, not before
+  const [footerHeight, setFooterHeight] = useState(0)
+  const handleFooterLayout = (event: LayoutChangeEvent) => {
+    setFooterHeight(event.nativeEvent.layout.height)
+  }
+
   return (
-    <View style={[flexbox.flex1, spacings.phSm, spacings.pvSm]}>
-      {children}
-      <FooterGlassView size="sm" style={isRequestWindow ? { bottom: SPACING } : {}}>
-        <View style={[flexbox.directionRow, flexbox.alignCenter]}>{buttons}</View>
+    // In a narrow view the header already spaces the content and the footer pads its own bottom edge
+    <View style={[flexbox.flex1, spacings.pvSm, isNarrowWebLayout && spacings.pv0]}>
+      <ScrollableWrapper
+        contentContainerStyle={[
+          flexbox.flex1,
+          spacings.phSm,
+          !isNarrowWebLayout && { paddingBottom: footerHeight ? footerHeight + SPACING_SM : 0 }
+        ]}
+      >
+        {children}
+      </ScrollableWrapper>
+      <FooterGlassView
+        size="sm"
+        // In a narrow view the footer sits under the content like on mobile, instead of floating over it
+        absolute={!isNarrowWebLayout}
+        fullWidth={isNarrowWebLayout}
+        style={isRequestWindow && !isNarrowWebLayout ? { bottom: SPACING } : {}}
+        onLayout={handleFooterLayout}
+      >
+        {isNarrowWebLayout ? (
+          buttons
+        ) : (
+          <View style={[flexbox.directionRow, flexbox.alignCenter]}>{buttons}</View>
+        )}
       </FooterGlassView>
     </View>
   )

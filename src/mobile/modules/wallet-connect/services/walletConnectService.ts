@@ -1,5 +1,6 @@
 import '@walletconnect/react-native-compat'
 
+import { getNormalizedHostnameFromUrl } from '@ambire-common/libs/dapps/helpers'
 import CONFIG from '@common/config/env'
 import { Action, MethodAction } from '@common/types/actions'
 import { getWcTabIdFromTopic } from '@mobile/modules/wallet-connect/utils'
@@ -33,8 +34,51 @@ const pendingAuthenticates = new Map<
   { authPayload: any; requesterUrl: string; iss?: string }
 >()
 
+// WalletKit drops the session before emitting `session_delete`, so keep what we need from it.
+const sessionInfoByTopic = new Map<string, { name: string; pairingTopic: string }>()
+
 export const getWalletKit = () => walletKit
 export const isWalletConnectInitialized = () => initialized
+
+/**
+ * Drops the pairing of a terminated session. Pairings stay active long after their session
+ * and WalletKit refuses to pair on an active topic, blocking reconnects with the same code.
+ */
+const forgetPairing = async (pairingTopic?: string) => {
+  if (!walletKit || !pairingTopic) return
+
+  try {
+    await walletKit.core.pairing.disconnect({ topic: pairingTopic })
+  } catch (e) {
+    console.warn('[WalletConnect] Failed to drop the pairing of a terminated session:', e)
+  }
+}
+
+let reconnectPromise: Promise<void> | null = null
+
+/**
+ * Reopens the relay socket when it is down. The SDK retries only once and its
+ * `restartTransport` is a no-op while a stuck attempt is in flight; closing rejects it.
+ */
+export const reconnectWalletConnectIfNeeded = async () => {
+  if (!walletKit) return
+  const { relayer } = walletKit.core
+  if (relayer.connected) return
+  if (reconnectPromise) return reconnectPromise
+
+  reconnectPromise = (async () => {
+    try {
+      await relayer.transportClose()
+      await relayer.transportOpen()
+    } catch (e) {
+      console.error('[WalletConnect] Failed to reopen the relay connection:', e)
+    } finally {
+      reconnectPromise = null
+    }
+  })()
+
+  return reconnectPromise
+}
 
 /**
  * Parses a WalletConnect eip155 namespace `chains` array (CAIP-2 ids like 'eip155:5115')
@@ -44,6 +88,17 @@ function parseEip155ChainIds(chains?: string[]): number[] {
   return (chains ?? [])
     .map((c) => parseInt(c.split(':')[1] ?? '', 10))
     .filter((chainId) => Number.isFinite(chainId))
+}
+
+/**
+ * The CAIP-2 chains a session approved. Sessions settled before we started setting
+ * `chains` only carry them in their CAIP-10 `accounts` (`eip155:<chainId>:<address>`).
+ */
+function getSessionChains(namespace: SessionTypes.Namespace): string[] {
+  if (namespace.chains?.length) return [...namespace.chains]
+
+  const chains = namespace.accounts.map((account) => account.split(':').slice(0, 2).join(':'))
+  return [...new Set(chains)]
 }
 
 function guessDappName(rawName: string, url: string) {
@@ -137,11 +192,7 @@ const getDappMetadata = async (url: string, name?: string, icon?: string) => {
   if (fetchedName) {
     finalName = fetchedName
   } else if (!finalName || finalName === 'Signature Validator') {
-    try {
-      finalName = new URL(url).hostname
-    } catch (e) {
-      // ignore
-    }
+    finalName = getNormalizedHostnameFromUrl(url) ?? finalName
   }
 
   if (finalIcon) {
@@ -195,7 +246,10 @@ export const initWalletConnect = async (
               native: 'ambire://wc',
               universal: 'https://ambire.com/wc'
             }
-          }
+          },
+          // The SDK otherwise holds every request until the previous one is answered,
+          // so a second dapp request can't reach the wallet while the first is pending
+          signConfig: { disableRequestQueue: true }
         }),
         new Promise<WalletKitType>((_, reject) =>
           setTimeout(() => reject(new Error('WalletKit initialization timed out (15s)')), 15000)
@@ -311,7 +365,8 @@ export const initWalletConnect = async (
                 providerId: 1,
                 topic,
                 tabId: getWcTabIdFromTopic(topic),
-                isWalletConnect: true
+                isWalletConnect: true,
+                chainId: parseEip155ChainIds([params.chainId])[0]
               }
             },
             undefined,
@@ -338,11 +393,21 @@ export const initWalletConnect = async (
         dispatch({
           type: 'method',
           params: {
-            method: 'deleteDappSessionByWcTopic',
+            method: 'disconnectWcSessionByTopic',
             ctrlName: 'DappsController',
             args: [event.topic]
           }
         })
+
+        const sessionInfo = sessionInfoByTopic.get(event.topic)
+        sessionInfoByTopic.delete(event.topic)
+        void forgetPairing(sessionInfo?.pairingTopic)
+        addToast(
+          sessionInfo?.name
+            ? `${sessionInfo.name} disconnected from your wallet.`
+            : 'An app disconnected from your wallet.',
+          { type: 'info' }
+        )
       })
 
       walletKit.on('session_authenticate', async (event: WalletKitTypes.SessionAuthenticate) => {
@@ -436,6 +501,11 @@ export const initWalletConnect = async (
               session.peer.metadata.name,
               session.peer.metadata.icons[0]
             )
+            sessionInfoByTopic.set(session.topic, {
+              name,
+              pairingTopic: session.pairingTopic
+            })
+
             return {
               topic: session.topic,
               url,
@@ -551,7 +621,8 @@ export const respondToWalletConnectRequest = async (topic: string, response: any
 export const approveWalletConnectSession = async (
   proposalId: number,
   accounts: string[],
-  dispatch: DispatchFn
+  dispatch: DispatchFn,
+  enabledChainIds?: number[]
 ) => {
   if (!walletKit) return
 
@@ -570,19 +641,37 @@ export const approveWalletConnectSession = async (
 
   const namespaces: any = {}
 
-  const allNamespaces = { ...requiredNamespaces, ...optionalNamespaces }
-  if (allNamespaces.eip155) {
+  const required = requiredNamespaces?.eip155
+  const optional = optionalNamespaces?.eip155
+  if (required || optional) {
+    const requiredChains = required?.chains ?? []
+    const optionalChains = (optional?.chains ?? []).filter((c) => !requiredChains.includes(c))
+    // Chains left out of the session make the dapp ask us to switch (and then add) them, like
+    // an injected wallet. Required ones must stay, or the session won't settle.
+    const enabledOptionalChains = enabledChainIds
+      ? optionalChains.filter((c) => enabledChainIds.includes(parseEip155ChainIds([c])[0]!))
+      : optionalChains
+    const approvedChains = [...requiredChains, ...enabledOptionalChains]
+    // A session needs at least one chain - it gets rejected per request if not enabled by then
+    const chains = approvedChains.length ? approvedChains : [optionalChains[0] ?? 'eip155:1']
+
+    const methods = [...(required?.methods ?? []), ...(optional?.methods ?? [])]
+    const events = [...(required?.events ?? []), ...(optional?.events ?? [])]
+
     namespaces.eip155 = {
-      accounts:
-        allNamespaces.eip155.chains?.map((c: string) => accounts.map((a) => `${c}:${a}`)).flat() ||
-        accounts.map((a: string) => `eip155:1:${a}`),
-      methods: allNamespaces.eip155.methods || [
-        'personal_sign',
-        'eth_sendTransaction',
-        'eth_signTypedData_v4',
-        'wallet_switchEthereumChain'
+      chains,
+      accounts: chains.flatMap((c) => accounts.map((a) => `${c}:${a}`)),
+      // The switch/add methods must be approved, or the dapp can't reach us for left-out chains
+      methods: [
+        ...new Set([
+          ...(methods.length
+            ? methods
+            : ['personal_sign', 'eth_sendTransaction', 'eth_signTypedData_v4']),
+          'wallet_switchEthereumChain',
+          'wallet_addEthereumChain'
+        ])
       ],
-      events: allNamespaces.eip155.events || ['accountsChanged', 'chainChanged']
+      events: [...new Set(events.length ? events : ['accountsChanged', 'chainChanged'])]
     }
   }
 
@@ -596,6 +685,8 @@ export const approveWalletConnectSession = async (
   )
 
   const candidateChainIds = parseEip155ChainIds(session.namespaces?.eip155?.chains)
+
+  sessionInfoByTopic.set(session.topic, { name, pairingTopic: session.pairingTopic })
 
   dispatch(
     {
@@ -627,11 +718,9 @@ export const rejectWalletConnectSession = async (proposalId: number) => {
 }
 
 /**
- * Handles broadcast events from the webview's wcBridgeMessenger.
- * When a dapp session in the webview broadcasts an event (e.g. disconnect,
- * chainChanged, accountsChanged), the wcBridgeMessenger sends it back to RN
- * via sendToReactEvent, and this function translates it into the appropriate
- * WalletConnect SDK call.
+ * Handles broadcast events coming from a dapp session in the dapp WebView (e.g.
+ * disconnect, chainChanged, accountsChanged) and translates them into the
+ * appropriate WalletConnect SDK call.
  */
 export const handleWcSessionBroadcast = async (payload: {
   wcSessionTopic: string
@@ -642,6 +731,10 @@ export const handleWcSessionBroadcast = async (payload: {
   if (!walletKit) return
 
   if (payload.event === 'disconnect') {
+    const sessionInfo = sessionInfoByTopic.get(payload.wcSessionTopic)
+    sessionInfoByTopic.delete(payload.wcSessionTopic)
+    // Drop the pairing too, so the dapp can be reconnected with the code it already shows.
+    void forgetPairing(sessionInfo?.pairingTopic)
     try {
       await walletKit.disconnectSession({
         topic: payload.wcSessionTopic,
@@ -667,7 +760,8 @@ export const handleWcSessionBroadcast = async (payload: {
           let newAccounts = namespaces.eip155.accounts
 
           if (payload.event === 'accountsChanged') {
-            const chains = namespaces.eip155.chains || [`eip155:${payload.chainId}`]
+            const sessionChains = getSessionChains(namespaces.eip155)
+            const chains = sessionChains.length ? sessionChains : [`eip155:${payload.chainId}`]
             newAccounts = chains
               .map((c: string) => payload.data.map((a: string) => `${c}:${a}`))
               .flat()
@@ -684,7 +778,7 @@ export const handleWcSessionBroadcast = async (payload: {
               .filter((addr: string | undefined): addr is string => !!addr)
             const uniqueAddresses = [...new Set(currentAddresses)]
 
-            const chains = namespaces.eip155.chains || []
+            const chains = getSessionChains(namespaces.eip155)
             if (!chains.includes(`eip155:${newChain}`)) {
               chains.push(`eip155:${newChain}`)
             }
@@ -726,6 +820,19 @@ export const handleWcSessionBroadcast = async (payload: {
     } else {
       throw e
     }
+  }
+}
+
+/**
+ * Tears down one WalletConnect session, keeping a relay failure local. Callers tear down
+ * several sessions and then revoke auto-login policies, and neither may be skipped because
+ * one socket was down - `handleWcSessionBroadcast` rethrows in that case.
+ */
+export const terminateWcSession = async (wcSessionTopic: string) => {
+  try {
+    await handleWcSessionBroadcast({ wcSessionTopic, chainId: 1, event: 'disconnect', data: {} })
+  } catch (error) {
+    console.error('[WalletConnect] Failed to disconnect session', wcSessionTopic, error)
   }
 }
 
@@ -838,6 +945,7 @@ export const approveWcAuthenticate = async (
       session.peer.metadata.icons[0]
     )
     const candidateChainIds = parseEip155ChainIds(session.namespaces?.eip155?.chains)
+    sessionInfoByTopic.set(session.topic, { name, pairingTopic: session.pairingTopic })
     dispatch(
       {
         type: 'SETUP_WC_SESSION_MESSENGER',

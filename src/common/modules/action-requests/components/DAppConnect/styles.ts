@@ -2,7 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
-import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
+import { ThemeProps } from '@common/styles/themeConfig'
 import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -14,7 +14,7 @@ interface Styles {
   securityChecksContainer: ViewStyle
 }
 
-const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
+const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Styles>({
     container: isMobile
       ? {
@@ -24,21 +24,21 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
           ...flexbox.alignCenter,
           marginHorizontal: 'auto',
           ...flexbox.flex1,
-          maxWidth: 480
+          maxWidth: 480,
+          width: '100%'
         },
     content: isMobile
       ? {
-          marginTop: -21,
           ...common.fullWidth,
+          borderRadius: BORDER_RADIUS_PRIMARY,
           overflow: 'hidden',
-          ...flexbox.flex1,
-          ...spacings.mbLg
+          // Grows instead of flex: 1, so on short screens it keeps its height and scrolls
+          flexGrow: 1
         }
       : {
           ...common.fullWidth,
           borderRadius: BORDER_RADIUS_PRIMARY,
-          overflow: 'hidden',
-          ...spacings.mbLg
+          overflow: 'hidden'
         },
     contentHeader: isMobile
       ? {}
@@ -48,7 +48,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
         },
     contentBody: {
       backgroundColor: theme.secondaryBackground,
-      ...(isMobile && flexbox.flex1)
+      ...(isMobile && { flexGrow: 1 })
     },
     securityChecksContainer: {
       backgroundColor: theme.primaryBackground,

@@ -1,6 +1,6 @@
-import React, { Dispatch, SetStateAction, useMemo } from 'react'
+import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native'
 
 import { QrRequest } from '@ambire-common/interfaces/keystore'
 import { IrMessage } from '@ambire-common/libs/humanizer/interfaces'
@@ -13,25 +13,28 @@ import NetworkBadge from '@common/components/NetworkBadge'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import useTheme from '@common/hooks/useTheme'
-import useWindowSize from '@common/hooks/useWindowSize'
 import HardwareWalletSigningModal from '@common/modules/hardware-wallets/components/HardwareWalletSigningModal'
+import LedgerConnectModal from '@common/modules/hardware-wallets/components/LedgerConnectModal'
+import { QrSigningStep } from '@common/modules/hardware-wallets/qr/types'
+import QrSigningFlowScreen from '@common/modules/hardware-wallets/screens/QrSigningFlowScreen'
 import SafeEip712Data from '@common/modules/sign-account-op/components/SafeEip712Data'
 import SafetyChecksBanner from '@common/modules/sign-account-op/components/SafetyChecksBanner'
 import Erc7730TypedMessageContent from '@common/modules/sign-message/components/Contents/Erc7730TypedMessageContent'
+import MessageContentLayout from '@common/modules/sign-message/components/Contents/MessageContentLayout'
 import FallbackVisualization from '@common/modules/sign-message/components/FallbackVisualization'
 import Info from '@common/modules/sign-message/components/Info'
 import isErc7730Visualization from '@common/modules/sign-message/utils/isErc7730Visualization'
 import spacings, { SPACING_LG, SPACING_MD, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
-import { MobileLayoutWrapperMainContent } from '@mobile/components/MobileLayoutWrapper'
-import { TabLayoutWrapperMainContent } from '@web/components/TabLayoutWrapper'
-import LedgerConnectModal from '@web/modules/hardware-wallet/components/LedgerConnectModal'
-import { QrSigningStep } from '@web/modules/hardware-wallet/qr/types'
-import QrSigningFlowScreen from '@web/modules/hardware-wallet/screens/QrSigningFlowScreen'
-import getStyles from '@web/modules/sign-message/screens/SignMessageScreen/styles'
+
+import type { MessageContentLayoutProps } from './MessageContentLayout'
+import getStyles from './styles'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 interface Props {
   shouldDisplayLedgerConnectModal: boolean
@@ -53,19 +56,32 @@ interface Props {
 
 const Container = ({
   children,
-  withScroll
+  withScroll,
+  nativeScrollViewProps
 }: {
   children: React.ReactNode
   withScroll?: boolean
-}) => {
-  if (isMobile)
-    return (
-      <MobileLayoutWrapperMainContent contentContainerStyle={spacings.ph0} withScroll={withScroll}>
-        {children}
-      </MobileLayoutWrapperMainContent>
-    )
-  return <TabLayoutWrapperMainContent style={spacings.mbLg}>{children}</TabLayoutWrapperMainContent>
+  nativeScrollViewProps?: MessageContentLayoutProps['nativeScrollViewProps']
+}) => (
+  <MessageContentLayout
+    webStyle={spacings.mbLg}
+    withScroll={withScroll}
+    nativeScrollViewProps={nativeScrollViewProps}
+  >
+    {children}
+  </MessageContentLayout>
+)
+
+const isCloseToBottom = ({ layoutMeasurement, contentOffset, contentSize }: NativeScrollEvent) => {
+  const paddingToBottom = 40
+  return layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom
 }
+
+// On mobile the message box doesn't scroll by itself (no nested scrolls), so the screen's
+// scroll view drives the "read to the bottom" gate instead
+const noopSetHasReachedBottom = () => {}
+
+const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
 const Main = ({
   shouldDisplayLedgerConnectModal,
@@ -84,14 +100,15 @@ const Main = ({
   humanizedMessage,
   isHumanizing
 }: Props) => {
+  const { isNarrowWebLayout } = useCompactLayout()
   const { t } = useTranslation()
   const { state: signMessageState, dispatch: signMessageDispatch } =
     useController('SignMessageController')
   const signStatus = signMessageState.statuses.sign
   const { styles, theme } = useTheme(getStyles)
   const { responsiveSizeMultiplier } = useResponsiveActionWindow()
-  const { minHeightSize } = useWindowSize()
-  const { networks } = useController('NetworksController').state
+
+  const { state: networks } = useController('NetworksController', selectNetworks)
   const network = useMemo(
     () =>
       networks.find((n) => {
@@ -125,45 +142,96 @@ const Main = ({
       : 'fallback'
   const messageVisualizationKey = `${signMessageState.messageToSign?.fromRequestId}-${messageVisualizationMode}`
 
-  return (
-    <Container withScroll={shouldUseErc7730TypedMessageCard}>
-      <View
-        style={[
-          flexbox.directionRow,
-          flexbox.alignCenter,
-          flexbox.justifySpaceBetween,
-          {
-            marginBottom: SPACING_MD * responsiveSizeMultiplier
+  const [scrollViewHeight, setScrollViewHeight] = useState(0)
+  const [scrollContentHeight, setScrollContentHeight] = useState(0)
+
+  useEffect(() => {
+    if (!isMobile || hasReachedBottom || !scrollViewHeight || !scrollContentHeight) return
+    setHasReachedBottom(scrollContentHeight <= scrollViewHeight)
+  }, [hasReachedBottom, scrollViewHeight, scrollContentHeight, setHasReachedBottom])
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (hasReachedBottom || !isCloseToBottom(event.nativeEvent)) return
+      setHasReachedBottom(true)
+    },
+    [hasReachedBottom, setHasReachedBottom]
+  )
+  const nativeScrollViewProps = useMemo(
+    () =>
+      isMobile
+        ? {
+            onScroll: handleScroll,
+            onLayout: (event: LayoutChangeEvent) =>
+              setScrollViewHeight(event.nativeEvent.layout.height),
+            onContentSizeChange: (_: number, height: number) => setScrollContentHeight(height)
           }
-        ]}
-      >
-        <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-          <Text
-            weight="medium"
-            fontSize={isMobile ? 20 : 24 * responsiveSizeMultiplier}
-            style={[spacings.mrSm]}
-          >
-            {t('Sign message')}
-          </Text>
-          {isWeb && (
-            <View style={styles.kindOfMessage}>
-              <Text fontSize={12} color={theme.infoText} numberOfLines={1}>
-                {signMessageState.messageToSign?.content.kind === 'typedMessage' && t('EIP-712')}
-                {signMessageState.messageToSign?.content.kind === 'message' && t('Standard')}
-                {signMessageState.messageToSign?.content.kind === 'authorization-7702' &&
-                  t('EIP-7702')}{' '}
-                {t('Type')}
-              </Text>
-            </View>
-          )}
+        : undefined,
+    [handleScroll]
+  )
+
+  const messageTypeBadge = isWeb ? (
+    <View style={styles.kindOfMessage}>
+      <Text fontSize={12} color={theme.infoText} numberOfLines={1}>
+        {signMessageState.messageToSign?.content.kind === 'typedMessage' && t('EIP-712')}
+        {signMessageState.messageToSign?.content.kind === 'message' && t('Standard')}
+        {signMessageState.messageToSign?.content.kind === 'authorization-7702' &&
+          t('EIP-7702')}{' '}
+        {t('Type')}
+      </Text>
+    </View>
+  ) : null
+
+  return (
+    <Container
+      withScroll={shouldUseErc7730TypedMessageCard || isMobile}
+      nativeScrollViewProps={nativeScrollViewProps}
+    >
+      {isNarrowWebLayout ? (
+        // Like on mobile - the network next to the title and the message type below them
+        <View style={{ marginBottom: SPACING_MD * responsiveSizeMultiplier }}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
+            {/* Same size as the titles of the other request screens */}
+            <Text weight="medium" fontSize={20 * responsiveSizeMultiplier} style={spacings.mrSm}>
+              {t('Sign message')}
+            </Text>
+            <NetworkBadge
+              chainId={signMessageState.messageToSign?.chainId}
+              responsiveSizeMultiplier={responsiveSizeMultiplier}
+              withOnPrefix
+            />
+          </View>
+          <View style={[flexbox.alignStart, spacings.mtTy]}>{messageTypeBadge}</View>
         </View>
-        <NetworkBadge
-          chainId={signMessageState.messageToSign?.chainId}
-          responsiveSizeMultiplier={responsiveSizeMultiplier}
-          withOnPrefix
-        />
-        {/* @TODO: Replace with Badge; add size prop to badge; add tooltip  */}
-      </View>
+      ) : (
+        <View
+          style={[
+            flexbox.directionRow,
+            flexbox.alignCenter,
+            flexbox.justifySpaceBetween,
+            {
+              marginBottom: SPACING_MD * responsiveSizeMultiplier
+            }
+          ]}
+        >
+          <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+            <Text
+              weight="medium"
+              fontSize={isMobile ? 20 : 24 * responsiveSizeMultiplier}
+              style={[spacings.mrSm]}
+            >
+              {t('Sign message')}
+            </Text>
+            {messageTypeBadge}
+          </View>
+          <NetworkBadge
+            chainId={signMessageState.messageToSign?.chainId}
+            responsiveSizeMultiplier={responsiveSizeMultiplier}
+            withOnPrefix
+          />
+          {/* @TODO: Replace with Badge; add size prop to badge; add tooltip  */}
+        </View>
+      )}
       {isMobile && (
         <View style={[flexbox.alignStart, { height: 24, marginBottom: -24 }]}>
           <View style={[styles.kindOfMessage, { transform: [{ translateY: -18 }] }]}>
@@ -183,7 +251,10 @@ const Main = ({
             <SafetyChecksBanner
               key={banner.id}
               type={banner.type}
+              title={banner.title}
               text={banner.text}
+              secondaryText={banner.secondaryText}
+              trustableDappUrls={banner.trustableDappUrls}
               style={spacings.mbTy}
             />
           ))}
@@ -216,15 +287,21 @@ const Main = ({
         <View style={flexbox.flex1}>
           <ExpandableCard
             key={messageVisualizationKey}
-            enableToggleExpand={visualizeHumanized}
-            hasArrow={!humanizedMessage?.canHideDropdownArrow && visualizeHumanized}
+            enableToggleExpand={visualizeHumanized && !shouldUseErc7730TypedMessageCard}
+            hasArrow={
+              shouldUseErc7730TypedMessageCard
+                ? false
+                : !humanizedMessage?.canHideDropdownArrow && visualizeHumanized
+            }
             isInitiallyExpanded={!visualizeHumanized && !isHumanizing}
             style={{
               marginBottom: SPACING_TY * responsiveSizeMultiplier,
               backgroundColor: theme.secondaryBackground,
+              // The compact layout would otherwise stretch the expanded card to the footer
+              flexGrow: 0,
               ...(humanizedMessage?.warnings?.length ? styles.warningContainer : {})
             }}
-            content={
+            content={() =>
               isHumanizing ? (
                 <View style={flexbox.flex1}>
                   <Spinner />
@@ -234,6 +311,7 @@ const Main = ({
                   data={typedMessageErc7730Visualizations}
                   chainId={network?.chainId || signMessageState.messageToSign?.chainId || 1n}
                   responsiveSizeMultiplier={responsiveSizeMultiplier}
+                  messageContent={signMessageState.messageToSign?.content}
                   warnings={humanizedMessage?.warnings}
                 />
               ) : visualizeHumanized &&
@@ -276,16 +354,22 @@ const Main = ({
               )
             }
             expandedContent={
-              <FallbackVisualization
-                setHasReachedBottom={setHasReachedBottom}
-                hasReachedBottom={!!hasReachedBottom}
-                messageToSign={signMessageState.messageToSign}
-                humanizedMessage={humanizedMessage}
-                responsiveSizeMultiplier={responsiveSizeMultiplier}
-                withScrollDownArrow
-                rawOnly={shouldUseErc7730TypedMessageCard}
-                disableScroll={isMobile && shouldUseErc7730TypedMessageCard}
-              />
+              shouldUseErc7730TypedMessageCard ? undefined : (
+                <FallbackVisualization
+                  setHasReachedBottom={isMobile ? noopSetHasReachedBottom : setHasReachedBottom}
+                  hasReachedBottom={!!hasReachedBottom}
+                  messageToSign={signMessageState.messageToSign}
+                  humanizedMessage={humanizedMessage}
+                  responsiveSizeMultiplier={responsiveSizeMultiplier}
+                  withScrollDownArrow={!isMobile}
+                  disableScroll={isMobile}
+                  // ExpandableCard's expanded slot has no height of its own, so without a cap the
+                  // ScrollView just grows to fit the message instead of scrolling internally.
+                  fillAvailableHeight={!isMobile}
+                  // The screen scrolls on mobile, so the box just fits the message
+                  containerStyle={isMobile ? { minHeight: 0 } : undefined}
+                />
+              )
             }
           >
             {!shouldUseErc7730TypedMessageCard &&
@@ -309,7 +393,9 @@ const Main = ({
         </View>
         {signMessageState.signer &&
           signMessageState.signer.key.type !== 'internal' &&
-          signMessageState.signer.key.type !== 'qr' && (
+          signMessageState.signer.key.type !== 'qr' &&
+          // NFC cards drive their own tap/PIN modal, mounted globally
+          signMessageState.signer.key.type !== 'nfc' && (
             <HardwareWalletSigningModal
               keyType={signMessageState.signer.key.type}
               isVisible={signStatus === 'LOADING'}

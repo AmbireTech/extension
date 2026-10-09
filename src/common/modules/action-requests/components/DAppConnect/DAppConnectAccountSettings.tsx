@@ -1,5 +1,6 @@
 import React, { FC, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { View } from 'react-native'
 import { useModalize } from 'react-native-modalize'
 
 import { Dapp } from '@ambire-common/interfaces/dapp'
@@ -7,6 +8,8 @@ import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
+import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import DAppAccountList from '@common/modules/dapp-catalog/components/DAppAccountList'
 import ToggleDAppScopedAccounts from '@common/modules/dapp-catalog/components/ToggleDAppScopedAccounts'
 import useDAppAccountPreferences from '@common/modules/dapp-catalog/hooks/useDAppAccountPreferences'
@@ -16,6 +19,7 @@ import flexbox from '@common/styles/utils/flexbox'
 type Props = Pick<Dapp, 'id' | 'accountPreferences'>
 
 const DAppConnectAccountSettings: FC<Props> = ({ id, accountPreferences }) => {
+  const { isNarrowWebLayout } = useCompactLayout()
   const { ref, open, close } = useModalize()
   const { t } = useTranslation()
   const {
@@ -29,6 +33,7 @@ const DAppConnectAccountSettings: FC<Props> = ({ id, accountPreferences }) => {
     updateLocalPreferences,
     save
   } = useDAppAccountPreferences(id, 'dappToConnect', accountPreferences)
+  const isContinueDisabled = !!localPreferences?.enabled && !localPreferences.accounts.length
 
   const handleOpenBottomSheet = useCallback(() => {
     open()
@@ -47,8 +52,11 @@ const DAppConnectAccountSettings: FC<Props> = ({ id, accountPreferences }) => {
     [accountPreferences, close, updateLocalPreferences]
   )
 
-  // No need to display this if there is only 1 account available, as there is no choice to be made.
-  if (accounts.length <= 1 || !selectedAccount) return null
+  if (!selectedAccount) return null
+
+  // There is no choice to be made with a single account, but the option is still
+  // displayed (disabled) so it doesn't look like the feature is missing or broken.
+  const hasNoAccountsToChooseFrom = accounts.length <= 1
 
   return (
     <>
@@ -57,41 +65,59 @@ const DAppConnectAccountSettings: FC<Props> = ({ id, accountPreferences }) => {
         selectedCount={accountPreferences?.accounts.length || 0}
         onToggle={toggleOnlyConnectWithSomeAccounts}
         onOpenAccountSelector={handleOpenBottomSheet}
+        disabled={hasNoAccountsToChooseFrom}
+        disabledTooltip={{
+          id: 'dapp-connect-scoped-accounts-toggle-tooltip',
+          content: t(
+            'You have only one account imported. Add another account to choose which ones to connect with the app.'
+          )
+        }}
       />
-      <BottomSheet
-        id="dapp-connect-account-selector"
-        sheetRef={ref}
-        style={{ maxWidth: 624, ...spacings.pb0 }}
-        containerInnerWrapperStyles={flexbox.flex1}
-        closeBottomSheet={() => handleCloseBottomSheet(false)}
-        isScrollEnabled={false}
-      >
-        <ModalHeader title={t('Select which accounts you want to connect with the app')} />
-        <DAppAccountList
-          accounts={orderedAccountList}
-          allowedAccounts={localPreferences?.accounts || []}
-          onToggleAccount={toggleSelectAccount}
-          enforce="selected"
-        />
-        <FooterGlassView>
-          <Button
-            type="secondary"
-            text={t('Cancel')}
-            onPress={() => handleCloseBottomSheet(false)}
-            hasBottomSpacing={false}
-            style={{ ...spacings.mrLg, width: 120 }}
+      {!hasNoAccountsToChooseFrom && (
+        <BottomSheet
+          id="dapp-connect-account-selector"
+          sheetRef={ref}
+          style={{ maxWidth: 624, ...spacings.pb0 }}
+          containerInnerWrapperStyles={flexbox.flex1}
+          closeBottomSheet={() => handleCloseBottomSheet(false)}
+          isScrollEnabled={false}
+        >
+          <ModalHeader title={t('Select accounts to connect')} />
+          <DAppAccountList
+            accounts={orderedAccountList}
+            allowedAccounts={localPreferences?.accounts || []}
+            onToggleAccount={toggleSelectAccount}
           />
-          <Button
-            onPress={() => {
-              save()
-              handleCloseBottomSheet(true)
-            }}
-            style={{ width: 160 }}
-            text={t('Continue')}
-            hasBottomSpacing={false}
-          />
-        </FooterGlassView>
-      </BottomSheet>
+          <FooterGlassView absolute={isNarrowWebLayout} preferGlassFooter={isNarrowWebLayout}>
+            <Button
+              type="secondary"
+              text={t('Cancel')}
+              onPress={() => handleCloseBottomSheet(false)}
+              hasBottomSpacing={false}
+              style={{ ...spacings.mrLg, width: 120 }}
+            />
+            <View
+              dataSet={createGlobalTooltipDataSet({
+                id: 'dapp-connect-account-selector-continue-button-tooltip',
+                hidden: !isContinueDisabled,
+                content: t('Please select an account to connect')
+              })}
+            >
+              <Button
+                onPress={() => {
+                  save()
+                  handleCloseBottomSheet(true)
+                }}
+                style={{ width: 160 }}
+                text={t('Continue')}
+                hasBottomSpacing={false}
+                disabled={isContinueDisabled}
+                testID="dapp-scoped-accounts-continue-button"
+              />
+            </View>
+          </FooterGlassView>
+        </BottomSheet>
+      )}
     </>
   )
 }

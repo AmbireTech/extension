@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native'
 import HoldToProceedButton from '@common/components/HoldToProceedButton'
 import NoKeysToSignAlert from '@common/components/NoKeysToSignAlert'
 import Spinner from '@common/components/Spinner'
+import useCompactLayout from '@common/hooks/useCompactLayout'
+import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import Main from '@common/modules/sign-message/components/Contents/main'
@@ -11,12 +13,18 @@ import SignInWithEthereum from '@common/modules/sign-message/components/Contents
 import KeySelect from '@common/modules/sign-message/components/KeySelect'
 import SafeFooter from '@common/modules/sign-message/components/SafeFooter'
 import useSignMessage from '@common/modules/sign-message/hooks/useSignMessage'
+import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import SmallNotificationWindowWrapper from '@web/components/SmallNotificationWindowWrapper'
 import { TabLayoutContainer } from '@web/components/TabLayoutWrapper/TabLayoutWrapper'
 
+import getStyles from './styles'
+
 const SignMessageScreen = () => {
+  const { isWideFooterLayout } = useCompactLayout()
+  const { styles } = useTheme(getStyles)
   const {
+    t,
     signMessageState,
     signStatus,
     humanizedMessage,
@@ -87,7 +95,7 @@ const SignMessageScreen = () => {
             )
           }
 
-          return (
+          const actionFooter = (
             <ActionFooter
               onReject={handleReject}
               onResolve={signWithDefaultSignerIfPossible}
@@ -95,16 +103,20 @@ const SignMessageScreen = () => {
               resolveDisabled={isResolveActionDisabled}
               resolveButtonTestID="button-sign"
               rejectButtonText="Reject"
+              withRejectOptions
+              rejectOptionsTitle={t('Reject request')}
+              rejectOptionText={t('Reject this request')}
               {...(hasSafetyBanners && !isViewOnly
                 ? {
                     resolveNode: (
-                      <View style={flexbox.flex1}>
+                      <View style={isWideFooterLayout ? flexbox.flex1 : undefined}>
                         <HoldToProceedButton
                           testID="button-sign"
-                          style={{
-                            ...flexbox.alignSelfEnd,
-                            minWidth: 128
-                          }}
+                          style={
+                            isWideFooterLayout
+                              ? flexbox.alignSelfEnd
+                              : { width: '100%', alignSelf: 'stretch' }
+                          }
                           textStyle={{
                             whiteSpace: 'nowrap'
                           }}
@@ -119,7 +131,7 @@ const SignMessageScreen = () => {
                     )
                   }
                 : {})}
-              {...(isViewOnly
+              {...(isViewOnly && isWideFooterLayout
                 ? {
                     resolveNode: (
                       <View style={[{ flex: 3 }, flexbox.directionRow, flexbox.justifyEnd]}>
@@ -132,8 +144,23 @@ const SignMessageScreen = () => {
                     )
                   }
                 : {})}
-            />
+            >
+              {isViewOnly && !isWideFooterLayout ? (
+                <View style={spacings.mbSm}>
+                  <NoKeysToSignAlert
+                    type="short"
+                    isTransaction={false}
+                    chainId={signMessageState.network?.chainId}
+                  />
+                </View>
+              ) : null}
+            </ActionFooter>
           )
+
+          if (isWideFooterLayout) return actionFooter
+
+          // Same as the mobile footer - a flat panel with an accent top border
+          return <View style={styles.compactFooterContainer}>{actionFooter}</View>
         }}
       >
         <KeySelect

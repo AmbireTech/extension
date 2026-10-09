@@ -4,13 +4,12 @@ description: >
   Generates public GitHub release changelogs from merge commits. Compares the release branch/tag
   against main by default, extracts merged PRs, links every entry to its GitHub PR, pulls PR details
   when merge metadata is unclear, marks marketing-worthy changes with 📣, and always appends a Full
-  Changelog compare link.
+  Changelog compare link. Use when the user asks to create, update, or review a changelog for a release.
 ---
 
 # Changelogger
 
 Generate a public GitHub Release changelog from git history.
-Use this skill when the user asks to create, update, or review a changelog for a release.
 
 Default assumption:
 
@@ -40,7 +39,7 @@ git log --merges --oneline main..release/v6.8.0
 or, when generating the final GitHub compare link:
 
 ```
-https://github.com/<owner>/<repo>/compare/<previous-tag>...<new-tag>
+[<previous-tag>...<new-tag>](https://github.com/<owner>/<repo>/compare/<previous-tag>...<new-tag>)
 ```
 
 Workflow
@@ -57,8 +56,9 @@ Workflow
 10. Apply the exclusion rules (see "Excluded product areas" below) to drop Rewards/Legends PRs. Every other PR is included.
 11. Convert each remaining PR into a changelog entry.
 12. Categorize each remaining PR as Added, Changed, or Fixed.
-13. Preserve the original merge-commit timeline within each category.
-14. Always append a Full Changelog GitHub compare link.
+13. Determine each entry's platform tag from its changed files, refined by any explicit platform note in the PR (see "Platform tags" below). Leave cross-platform entries untagged.
+14. Order entries within each category oldest-merge first (chronological). Note that `git log` lists newest merges first, so reverse that order.
+15. Always append a Full Changelog GitHub compare link.
 
 ## ambire-common submodule bump (root repo changelogs only)
 
@@ -165,7 +165,7 @@ Alternatively use a loop:
 
 ```bash
 for n in 1234 1235 1236; do
-  gh pr view $n --json number,title,body,labels,url &
+  gh pr view $n --json number,title,body,labels,url,files > "$TMPDIR/pr-$n.json" &
 done
 wait
 ```
@@ -174,10 +174,10 @@ Once all metadata is fetched, cross-check the set of PR numbers against the merg
 
 ## GitHub PR lookup
 
-Always link to the merge PR:
+Always link to the merge PR, using markdown link syntax with `#<pr-number>` as the link text, placed at the end of the entry title:
 
 ```
-https://github.com/<owner>/<repo>/pull/<pr-number>
+[#<pr-number>](https://github.com/<owner>/<repo>/pull/<pr-number>)
 ```
 
 If GitHub CLI is not available, use the GitHub web/API access available in the environment.
@@ -198,7 +198,7 @@ Changelog:
 * Changed: ...
 * Fixed: ...
 
-**Full Changelog**: https://github.com/<owner>/<repo>/compare/<previous-tag>...<new-tag>
+**Full Changelog**: [<previous-tag>...<new-tag>](https://github.com/<owner>/<repo>/compare/<previous-tag>...<new-tag>)
 ```
 ````
 
@@ -206,7 +206,7 @@ Start the changelog with exactly: "Changelog:"
 
 Keep all entries in one flat bullet list. Group entries in this order: Added, Changed, Fixed.
 
-Within each category group, preserve the original merge-commit order.
+Within each category group, order entries oldest-merge first (chronological). Since `git log` outputs newest merges first, reverse that order so the earliest-merged PR appears at the top of each group.
 
 Do not add category headings or visual separators between groups.
 
@@ -230,12 +230,32 @@ Examples of marketing-worthy changes:
 Example:
 
 ```markdown
-* 📣 Added: Address poisoning detection for the recipient on the Send screen https://github.com/AmbireTech/ambire-app/pull/7029
+* 📣 Added: Address poisoning detection for the recipient on the Send screen [#7029](https://github.com/AmbireTech/ambire-app/pull/7029)
   * Highlights suspicious recipient addresses when they closely resemble a previously used trusted address.
   * Requires Hold to Proceed when a possible poisoning attempt is detected.
 ```
 
 Do not add 📣 to small refactors, tests, CI-only changes, dependency bumps, copy tweaks, internal docs/config, or minor visual fixes.
+
+### Wording 📣 items for a general audience
+
+📣 items surface in release highlights, newsletters, and social posts, so they are read by people who do not know the internals. The **title** must state the user benefit in plain language. Keep implementation jargon (protocol internals, mechanisms like "reverse lookups", "resolvers", "batching") out of the title; if it matters, move it to a sub-bullet.
+
+Ask: would someone who has never seen the codebase understand what improved for them? If not, rewrite the title around the benefit, not the mechanism.
+
+Good:
+
+```markdown
+* 📣 Changed: Ambire now better protects your privacy when resolving ENS names [#7364](https://github.com/AmbireTech/ambire-app/pull/7364)
+  * The wallet no longer refreshes ENS profiles for all accounts by default, reducing address exposure to ENS resolvers.
+```
+
+Bad:
+
+```markdown
+* 📣 Changed: Reduce ENS reverse lookups for better privacy [#7364](https://github.com/AmbireTech/ambire-app/pull/7364)
+  * "Reduce ENS reverse lookups" describes the internal mechanism, not the benefit, so it means nothing to most readers. The privacy win is real and worth announcing, it is just worded in an alien language.
+```
 
 ## Product name normalization
 
@@ -245,15 +265,45 @@ Always use the current public product names in changelog entries, regardless of 
 |-------------------------------|----------------------------------|
 | Benzin                        | Ambire Explorer                  |
 | Legends                       | Ambire Rewards                   |
+| Sign Account Op screen        | Ambire Transaction Builder       |
 
 Apply this silently — do not mention the rename in the entry.
+
+## Platform tags (mobile vs extension)
+
+The extension (Chrome, Firefox) and the mobile app (iOS, Android) ship from the **same release cycle** off a shared codebase, so most changes affect every platform. Do NOT tag those - an untagged entry means "all platforms". Tag only the exceptions.
+
+When a change is platform-specific, add a short tag in parentheses at the **start of the entry title**:
+
+* `(Mobile)` - both iOS and Android, not the extension
+* `(iOS)` / `(Android)` - one mobile OS only
+* `(Extension)` - Chrome and Firefox, not mobile
+* `(Chrome)` / `(Firefox)` - one browser only
+
+The tag is orthogonal to 📣 and goes right after it:
+
+```markdown
+* 📣 Added: (iOS) Face ID unlock [#1234](https://github.com/AmbireTech/ambire-app/pull/1234)
+* Fixed: (Android) Keyboard covers the amount input on the Send screen [#1235](https://github.com/AmbireTech/ambire-app/pull/1235)
+* Changed: (Extension) Firefox background script reconnect logic [#1236](https://github.com/AmbireTech/ambire-app/pull/1236)
+```
+
+### Deciding the platform
+
+Use the PR's **changed files as the primary signal** (`gh pr view <n> --json files`), and let an explicit platform statement in the PR title/body refine it. **Files win when the two disagree.**
+
+* changed files only under `src/mobile/`, `*.native.tsx` / `*.ios.tsx` / `*.android.tsx`, or the native `ios/` / `android/` folders → **Mobile** (narrow to `(iOS)` / `(Android)` when the files or the PR scope it further)
+* changed files only under `src/web/` → **Extension** (narrow to `(Chrome)` / `(Firefox)` when scoped)
+* anything touching `src/common/`, `src/ambire-common`, or a mix of environments → **no tag** (all platforms)
+
+If the PR body claims a platform (e.g. "iOS only") but the files are clearly cross-platform, trust the files and omit the tag. The PR text is only allowed to **narrow** a tag the files already justify (e.g. `(Android)` instead of a broad `(Mobile)`), never to add one the files contradict.
 
 ## Entry writing rules
 
 Each top-level bullet must:
 
 * include a clear human-readable title
-* include the GitHub PR link
+* include the GitHub PR link as a markdown link at the end of the title: `[#1234](https://github.com/<owner>/<repo>/pull/1234)`
 * describe user impact when possible
 * avoid raw commit-message noise
 * avoid overly technical implementation details unless relevant to developers or release reviewers
@@ -264,11 +314,11 @@ For internal/technical entries (CI fixes, QA test updates, config, docs, TS erro
 Good:
 
 ```markdown
-* 📣 Added: dApp verification banners to signing screens https://github.com/AmbireTech/ambire-app/pull/7052
+* 📣 Added: dApp verification banners to signing screens [#7052](https://github.com/AmbireTech/ambire-app/pull/7052)
   * Shows verification status on SignMessage and SignAccountOp screens.
   * Requires Hold to Proceed when risk-related banners are present.
-* Changed: QA workflow — separate HTML reports per test group https://github.com/AmbireTech/ambire-app/pull/7119
-* Fixed: TypeScript errors from dApp interface changes https://github.com/AmbireTech/ambire-app/pull/7163
+* Changed: QA workflow: separate HTML reports per test group [#7119](https://github.com/AmbireTech/ambire-app/pull/7119)
+* Fixed: TypeScript errors from dApp interface changes [#7163](https://github.com/AmbireTech/ambire-app/pull/7163)
 ```
 
 Bad:
@@ -317,7 +367,7 @@ Never claim a security improvement unless the PR clearly supports it.
 Always end with:
 
 ```markdown
-**Full Changelog**: https://github.com/<owner>/<repo>/compare/<previous-tag>...<new-tag>
+**Full Changelog**: [<previous-tag>...<new-tag>](https://github.com/<owner>/<repo>/compare/<previous-tag>...<new-tag>)
 ```
 
 ## Skipped PRs
@@ -337,9 +387,10 @@ This makes the exclusion decisions transparent and reviewable.
 Before returning the changelog, verify:
 
 * only merge commits were used
-* every top-level entry links to a GitHub PR
+* every top-level entry links to a GitHub PR using markdown link syntax (`[#1234](...)`), never a bare URL
 * marketing-worthy entries have 📣
-* public wording is clear
+* platform-specific entries carry a platform tag ((Mobile)/(iOS)/(Android)/(Extension)/(Chrome)/(Firefox)); cross-platform entries are untagged
+* public wording is clear (📣 titles state the user benefit in plain language, not internal jargon)
 * no em dashes or en dashes in any entry
 * Rewards/Legends PRs are excluded; all other PRs are present (including CI, QA, config, docs, TS fixes)
 * skipped PRs and branch-sync commits are listed after the changelog block

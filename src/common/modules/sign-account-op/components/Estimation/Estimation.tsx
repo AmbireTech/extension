@@ -1,47 +1,56 @@
 import { formatUnits } from 'ethers'
-import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { useModalize } from 'react-native-modalize'
 
-import { EstimationStatus } from '@ambire-common/controllers/estimation/types'
+import {
+  EstimationFailureKind,
+  EstimationStatus
+} from '@ambire-common/controllers/estimation/types'
 import { getFeeSpeedIdentifier } from '@ambire-common/controllers/signAccountOp/helper'
-import { FeeSpeed, SpeedCalc } from '@ambire-common/controllers/signAccountOp/signAccountOp'
-import { Warning } from '@ambire-common/interfaces/signAccountOp'
+import { FeeSpeed, SpeedCalc, Warning } from '@ambire-common/interfaces/signAccountOp'
+import { isSmartAccount } from '@ambire-common/libs/account/account'
 import { FeePaymentOption } from '@ambire-common/libs/estimate/interfaces'
-import { GasSpeeds } from '@ambire-common/services/bundlers/types'
 import { ZERO_ADDRESS } from '@ambire-common/services/socket/constants'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import AssetIcon from '@common/assets/svg/AssetIcon'
+import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
 import FeeIcon from '@common/assets/svg/FeeIcon'
+import GaugeIcon from '@common/assets/svg/GaugeIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
+import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
 import Alert from '@common/components/Alert'
-import Button from '@common/components/Button'
-import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
+import HoverablePressable from '@common/components/HoverablePressable'
 import Select, { SectionedSelect } from '@common/components/Select'
-import { SelectValue } from '@common/components/Select/types'
+import { RenderSelectedOptionParams, SelectValue } from '@common/components/Select/types'
 import Text from '@common/components/Text'
 import TitleAndIcon from '@common/components/TitleAndIcon'
 import { isMobile, isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import BundlerWarning from '@common/modules/sign-account-op/components/Estimation/components/bundlerWarning'
 import CustomGasPrice from '@common/modules/sign-account-op/components/Estimation/components/CustomGasPrice'
+import DefaultFeeSelector from '@common/modules/sign-account-op/components/Estimation/components/DefaultFeeSelector'
 import EstimationSkeleton from '@common/modules/sign-account-op/components/Estimation/components/EstimationSkeleton'
+import ExtremeGasFeeWarning from '@common/modules/sign-account-op/components/Estimation/components/ExtremeGasFeeWarning'
 import PayOption from '@common/modules/sign-account-op/components/Estimation/components/PayOption'
 import ServiceFee from '@common/modules/sign-account-op/components/Estimation/components/ServiceFee'
 import Sponsored from '@common/modules/sign-account-op/components/Estimation/components/Sponsored'
-import PendingTransactions from '@common/modules/sign-account-op/components/PendingTransactions'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { NO_FEE_OPTIONS } from './consts'
-import { mapFeeOptions, sortFeeOptions } from './helpers'
+import { getFeeOptionValue, mapFeeOptions, sortFeeOptions } from './helpers'
 import getStyles from './styles'
-import { Props } from './types'
+import { DispatchUpdate, Props } from './types'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const FEE_SECTION_LIST_MENU_HEADER_HEIGHT = 34
-const ADVANCED_OPTIONS_TOOLTIP_ID = 'sign-account-op-advanced-options-tooltip'
+// The web menu opens under the speed select, but needs extra room for "Medium <$0.01"
+const FEE_SPEED_MENU_EXTRA_WIDTH = 100
 
 export const SPEED_TEST_IDS = {
   slow: 'option-slow',
@@ -50,18 +59,20 @@ export const SPEED_TEST_IDS = {
   ape: 'option-ape'
 }
 
+const getFeeSpeedLabelText = (speed: SpeedCalc) =>
+  speed.type.charAt(0).toUpperCase() + speed.type.slice(1)
+
 const FeeSpeedLabel = ({
   speed,
   feeTokenPriceUnavailableWarning,
-  payValue,
-  isValue
+  payValue
 }: {
   speed: SpeedCalc
   feeTokenPriceUnavailableWarning?: Warning
   payValue?: SelectValue
-  isValue?: boolean
 }) => {
   const { t } = useTranslation()
+  const { isCompactLayout } = useCompactLayout()
 
   return (
     <View
@@ -73,27 +84,26 @@ const FeeSpeedLabel = ({
       ]}
       testID={SPEED_TEST_IDS[speed.type]}
     >
-      <Text weight="medium" fontSize={isMobile ? 14 : 12} style={spacings.mrMi}>
-        {t(speed.type.charAt(0).toUpperCase() + speed.type.slice(1))}
+      {/* Matches the selected value's size where the select is boxed (mobile, narrow web) */}
+      <Text fontSize={isCompactLayout ? 14 : 12} style={spacings.mrMi}>
+        {t(getFeeSpeedLabelText(speed))}
       </Text>
-      {!isValue && (
-        <Text
-          fontSize={!feeTokenPriceUnavailableWarning ? 14 : 12}
-          style={spacings.mlMi}
-          numberOfLines={1}
-          weight={!feeTokenPriceUnavailableWarning ? 'regular' : 'medium'}
-          appearance="secondaryText"
-        >
-          {!feeTokenPriceUnavailableWarning
-            ? formatDecimals(Number(speed.amountUsd), 'value')
-            : `${formatDecimals(Number(speed.amountFormatted), 'precise')} ${
-                payValue?.token.symbol
-              }`}
-        </Text>
-      )}
+      <Text
+        fontSize={!feeTokenPriceUnavailableWarning ? 14 : 12}
+        style={spacings.mlMi}
+        numberOfLines={1}
+        weight={!feeTokenPriceUnavailableWarning ? 'regular' : 'medium'}
+        appearance="secondaryText"
+      >
+        {!feeTokenPriceUnavailableWarning
+          ? formatDecimals(Number(speed.amountUsd), 'value')
+          : `${formatDecimals(Number(speed.amountFormatted), 'precise')} ${payValue?.token.symbol}`}
+      </Text>
     </View>
   )
 }
+
+const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
 const Estimation = ({
   signAccountOpState,
@@ -106,21 +116,25 @@ const Estimation = ({
   bundlerNonceDiscrepancy,
   serviceFee,
   isOneClick,
-  isViewOnly,
-  shouldShowTxnDetails = false
+  isViewOnly
 }: Props) => {
   const { dispatch: signAccountOpDispatch } = useController('SignAccountOpController')
   const { dispatch: swapAndBridgeDispatch } = useController('SwapAndBridgeController')
   const { dispatch: transferDispatch } = useController('TransferController')
   const { state } = useController('AddressBookController')
-  const { networks } = useController('NetworksController').state
+  const { state: networks } = useController('NetworksController', selectNetworks)
   const { t } = useTranslation()
-  const { theme } = useTheme(getStyles)
+  const { theme, styles } = useTheme(getStyles)
   const {
     ref: customGasPriceSheetRef,
     open: openCustomGasPriceSheet,
     close: closeCustomGasPriceSheet
   } = useModalize()
+
+  // The estimation failed for a reason that may resolve on its own and there is
+  // no previous result to fall back on, so it keeps asking in the background
+  const isRetryingEstimation =
+    !hasEstimation && signAccountOpState?.estimation.failureKind === EstimationFailureKind.Retriable
 
   const feeTokenPriceUnavailableWarning = useMemo(() => {
     return signAccountOpState?.warnings.find((warning) => warning.id === 'feeTokenPriceUnavailable')
@@ -132,8 +146,10 @@ const Estimation = ({
     return signAccountOpState.estimation.availableFeeOptions
       .filter((feeOption) => feeOption.paidBy === signAccountOpState.accountOp.accountAddr)
       .sort((a: FeePaymentOption, b: FeePaymentOption) => sortFeeOptions(a, b, signAccountOpState))
-      .map((feeOption) => mapFeeOptions(feeOption, signAccountOpState, state.contacts))
-  }, [hasEstimation, signAccountOpState, state.contacts])
+      .map((feeOption) =>
+        mapFeeOptions(feeOption, signAccountOpState, state.contacts, !!isViewOnly)
+      )
+  }, [hasEstimation, signAccountOpState, state.contacts, isViewOnly])
 
   const payOptionsPaidByEOA = useMemo(() => {
     if (!signAccountOpState?.estimation.availableFeeOptions.length || !hasEstimation) return []
@@ -141,19 +157,31 @@ const Estimation = ({
     return signAccountOpState.estimation.availableFeeOptions
       .filter((feeOption) => feeOption.paidBy !== signAccountOpState.accountOp.accountAddr)
       .sort((a: FeePaymentOption, b: FeePaymentOption) => sortFeeOptions(a, b, signAccountOpState))
-      .map((feeOption) => mapFeeOptions(feeOption, signAccountOpState, state.contacts))
-  }, [hasEstimation, signAccountOpState, state.contacts])
+      .map((feeOption) =>
+        mapFeeOptions(feeOption, signAccountOpState, state.contacts, !!isViewOnly)
+      )
+  }, [hasEstimation, signAccountOpState, state.contacts, isViewOnly])
 
-  const [selectedFeeOption, setSelectedFeeOption] = useState<SelectValue['value'] | null>(null)
+  const controllerSelectedFeeOption = signAccountOpState?.selectedOption
+    ? getFeeOptionValue(signAccountOpState.selectedOption)
+    : null
+  const [selectedFeeOptionOverride, setSelectedFeeOptionOverride] = useState<{
+    value: SelectValue['value']
+    controllerSelectedFeeOption: SelectValue['value'] | null
+  } | null>(null)
+  const selectedFeeOption =
+    selectedFeeOptionOverride?.controllerSelectedFeeOption === controllerSelectedFeeOption
+      ? selectedFeeOptionOverride.value
+      : controllerSelectedFeeOption
+  const selectedFeeSpeed = signAccountOpState?.selectedFeeSpeed
+  const [isEnableErc4337PromptDismissed, setIsEnableErc4337PromptDismissed] = useState(false)
+  // What was selected right before the user's first change on this screen. Going
+  // back to it means no different default is being proposed anymore, and null
+  // means the user hasn't touched the field at all
+  const [baselineFeeOption, setBaselineFeeOption] = useState<SelectValue['value'] | null>(null)
 
-  const dispatchUpdate = useCallback(
-    (update: {
-      feeToken?: SelectValue['token']
-      paidBy?: string
-      speed?: FeeSpeed
-      customGasPrices?: GasSpeeds
-      customGasLimit?: bigint
-    }) => {
+  const dispatchUpdate = useCallback<DispatchUpdate>(
+    (update) => {
       if (updateType === 'Swap&Bridge') {
         swapAndBridgeDispatch({
           type: 'method',
@@ -183,22 +211,56 @@ const Estimation = ({
     [swapAndBridgeDispatch, transferDispatch, signAccountOpDispatch, updateType]
   )
 
-  const setFeeOption = useCallback(
-    (localPayValue: any, skipDispatch?: boolean) => {
-      if (!signAccountOpState?.selectedFeeSpeed) return
-      setSelectedFeeOption(localPayValue.value)
+  const enableErc4337AndReestimate = useCallback(() => {
+    if (updateType === 'Swap&Bridge') {
+      swapAndBridgeDispatch({
+        type: 'method',
+        params: {
+          method: 'callSignAccountOpMethod',
+          args: ['enableErc4337AndReestimate', []]
+        }
+      })
+    } else if (updateType === 'Transfer&TopUp') {
+      transferDispatch({
+        type: 'method',
+        params: {
+          method: 'callSignAccountOpMethod',
+          args: ['enableErc4337AndReestimate', []]
+        }
+      })
+    } else {
+      signAccountOpDispatch({
+        type: 'method',
+        params: {
+          method: 'enableErc4337AndReestimate',
+          args: []
+        }
+      })
+    }
+  }, [signAccountOpDispatch, swapAndBridgeDispatch, transferDispatch, updateType])
 
-      if (!skipDispatch) {
-        dispatchUpdate({
-          feeToken: localPayValue.token,
-          paidBy: localPayValue.paidBy,
-          speed: localPayValue.speedCoverage.includes(signAccountOpState.selectedFeeSpeed)
-            ? signAccountOpState.selectedFeeSpeed
-            : FeeSpeed.Fast
-        })
-      }
+  const dismissEnableErc4337Prompt = useCallback(() => {
+    setIsEnableErc4337PromptDismissed(true)
+  }, [])
+
+  const setFeeOption = useCallback(
+    (localPayValue: any) => {
+      if (!selectedFeeSpeed || localPayValue.value === selectedFeeOption) return
+      setBaselineFeeOption((prev) => prev ?? selectedFeeOption)
+      setSelectedFeeOptionOverride({
+        value: localPayValue.value,
+        controllerSelectedFeeOption
+      })
+
+      dispatchUpdate({
+        feeToken: localPayValue.token,
+        paidBy: localPayValue.paidBy,
+        speed: localPayValue.speedCoverage.includes(selectedFeeSpeed)
+          ? selectedFeeSpeed
+          : FeeSpeed.Fast
+      })
     },
-    [dispatchUpdate, signAccountOpState?.selectedFeeSpeed]
+    [controllerSelectedFeeOption, dispatchUpdate, selectedFeeOption, selectedFeeSpeed]
   )
 
   const payValue = useMemo(() => {
@@ -207,39 +269,36 @@ const Estimation = ({
       payOptionsPaidByEOA.find(({ value }) => value === selectedFeeOption)
 
     // If result becomes undefined because of a recalculation to availableFeeOptions,
-    // we reset it the first available option from whatever is available.
+    // use the first available option from whatever is available.
     if (result === undefined && selectedFeeOption) {
       const firstOption = payOptionsPaidByUsOrGasTank[0] || payOptionsPaidByEOA[0]
       if (!firstOption) return undefined
 
-      setFeeOption(
-        {
-          value: firstOption.value,
-          label: firstOption.label,
-          extraSearchProps: firstOption.extraSearchProps,
-          paidByAccountLabel: firstOption.paidByAccountLabel,
-          paidBy: firstOption.paidBy,
-          token: firstOption.token,
-          disabled: firstOption.disabled,
-          speedCoverage: firstOption.speedCoverage
-        },
-        false
-      )
+      return firstOption
     }
 
     return result
-  }, [payOptionsPaidByUsOrGasTank, payOptionsPaidByEOA, selectedFeeOption, setFeeOption])
+  }, [payOptionsPaidByUsOrGasTank, payOptionsPaidByEOA, selectedFeeOption])
 
+  const fallbackDispatchKeyRef = useRef<string | null>(null)
   useEffect(() => {
-    if (!hasEstimation || !signAccountOpState) return
-
-    if (!payValue && signAccountOpState.selectedOption) {
-      setFeeOption(
-        mapFeeOptions(signAccountOpState.selectedOption, signAccountOpState, state.contacts),
-        true
-      )
+    if (!payValue || !selectedFeeOption || payValue.value === selectedFeeOption) {
+      fallbackDispatchKeyRef.current = null
+      return
     }
-  }, [payValue, setFeeOption, hasEstimation, signAccountOpState, state.contacts])
+
+    const dispatchKey = `${selectedFeeOption}-${payValue.value}`
+    if (fallbackDispatchKeyRef.current === dispatchKey || !selectedFeeSpeed) return
+
+    fallbackDispatchKeyRef.current = dispatchKey
+
+    dispatchUpdate({
+      feeToken: payValue.token,
+      paidBy: payValue.paidBy,
+      speed: payValue.speedCoverage.includes(selectedFeeSpeed) ? selectedFeeSpeed : FeeSpeed.Fast
+    })
+  }, [dispatchUpdate, payValue, selectedFeeOption, selectedFeeSpeed])
+
   const feeSpeeds = useMemo(() => {
     if (!signAccountOpState?.selectedOption) return []
 
@@ -266,6 +325,45 @@ const Estimation = ({
     )
   }, [feeSpeeds, signAccountOpState?.errors.length, signAccountOpState?.estimation.error])
 
+  const shouldShowEnableErc4337Prompt = useMemo(() => {
+    if (isEnableErc4337PromptDismissed || !signAccountOpState?.canEnableErc4337 || !hasEstimation)
+      return false
+
+    const hasNoFeeOptions = !payOptionsPaidByUsOrGasTank.length && !payOptionsPaidByEOA.length
+    const selectedOptionCannotCoverFee =
+      !feeSpeeds.length || feeSpeeds.every((speed) => speed.disabled)
+
+    return hasNoFeeOptions || selectedOptionCannotCoverFee
+  }, [
+    feeSpeeds,
+    hasEstimation,
+    payOptionsPaidByEOA.length,
+    payOptionsPaidByUsOrGasTank.length,
+    isEnableErc4337PromptDismissed,
+    signAccountOpState?.canEnableErc4337
+  ])
+
+  const enableErc4337Prompt = useMemo(() => {
+    if (!shouldShowEnableErc4337Prompt) return null
+
+    return (
+      <Alert
+        type="info"
+        size="sm"
+        title={t('More fee payment options are available')}
+        text={t(
+          'Enable ERC-4337 to use smart account gas estimation, gas tank, sponsored gas, and token fee payments for this transaction.'
+        )}
+        style={spacings.mbSm}
+        buttonProps={{
+          text: t('Enable'),
+          onPress: enableErc4337AndReestimate
+        }}
+        onClose={dismissEnableErc4337Prompt}
+      />
+    )
+  }, [dismissEnableErc4337Prompt, enableErc4337AndReestimate, shouldShowEnableErc4337Prompt, t])
+
   const feeSpeedOptions = useMemo(() => {
     return feeSpeeds.map((speed) => ({
       label: (
@@ -281,30 +379,13 @@ const Estimation = ({
     }))
   }, [feeSpeeds, feeTokenPriceUnavailableWarning, payValue])
 
-  const selectedFee = useMemo(() => {
-    const selectedOption =
+  const selectedFee = useMemo(
+    () =>
       feeSpeedOptions.find(({ value }) => value === signAccountOpState?.selectedFeeSpeed) ||
-      feeSpeedOptions[0]
-
-    if (!selectedOption) return null
-
-    return {
-      ...selectedOption,
-      label: (
-        <FeeSpeedLabel
-          speed={selectedOption.speed}
-          feeTokenPriceUnavailableWarning={feeTokenPriceUnavailableWarning}
-          payValue={payValue}
-          isValue
-        />
-      )
-    }
-  }, [
-    feeSpeedOptions,
-    feeTokenPriceUnavailableWarning,
-    payValue,
-    signAccountOpState?.selectedFeeSpeed
-  ])
+      feeSpeedOptions[0] ||
+      null,
+    [feeSpeedOptions, signAccountOpState?.selectedFeeSpeed]
+  )
 
   const onFeeSelect = useCallback(
     ({ value }: { value: string }) => {
@@ -313,12 +394,14 @@ const Estimation = ({
         return
       }
 
-      dispatchUpdate({
-        speed: value as FeeSpeed
-      })
+      dispatchUpdate({ speed: value as FeeSpeed, shouldPersistSpeed: true })
     },
     [dispatchUpdate]
   )
+
+  const network = useMemo(() => {
+    return networks.find((n) => n.chainId === signAccountOpState?.accountOp.chainId)
+  }, [networks, signAccountOpState?.accountOp.chainId])
 
   const feeOptionSelectSections = useMemo(() => {
     if (!payOptionsPaidByUsOrGasTank.length && !payOptionsPaidByEOA.length)
@@ -333,7 +416,7 @@ const Estimation = ({
       {
         title: {
           icon: FeeIcon,
-          text: t('With fee tokens from current account')
+          text: t('Fee tokens in this account')
         },
         data: payOptionsPaidByUsOrGasTank,
         key: 'account-tokens'
@@ -341,7 +424,7 @@ const Estimation = ({
       {
         title: {
           icon: AssetIcon,
-          text: t('With native assets of my EOA accounts')
+          text: t('Native tokens from my EOAs')
         },
         data: payOptionsPaidByEOA,
         key: 'eoa-tokens'
@@ -361,7 +444,12 @@ const Estimation = ({
 
     if (!nativeFeeOption) return
 
-    const mappedFeeOption = mapFeeOptions(nativeFeeOption, signAccountOpState, state.contacts)
+    const mappedFeeOption = mapFeeOptions(
+      nativeFeeOption,
+      signAccountOpState,
+      state.contacts,
+      !!isViewOnly
+    )
     mappedFeeOption.label = (
       <PayOption
         amount={BigInt(serviceFee.amount)}
@@ -371,15 +459,11 @@ const Estimation = ({
       />
     )
     return mappedFeeOption
-  }, [serviceFee, signAccountOpState, hasEstimation, nativeFeeOption, state.contacts])
+  }, [serviceFee, signAccountOpState, hasEstimation, nativeFeeOption, state.contacts, isViewOnly])
 
   const v1warning = useMemo(() => {
     return signAccountOpState?.warnings.find((w) => w.id === 'v1Acc')
   }, [signAccountOpState?.warnings])
-
-  const network = useMemo(() => {
-    return networks.find((n) => n.chainId === signAccountOpState?.accountOp.chainId)
-  }, [networks, signAccountOpState?.accountOp.chainId])
 
   const currentGasPrice = useMemo(() => {
     const selectedFeeSpeed = signAccountOpState?.selectedFeeSpeed || FeeSpeed.Fast
@@ -410,24 +494,119 @@ const Estimation = ({
   const currentGas = signAccountOpState?.accountOp.gasFeePayment?.simulatedGasLimit.toString() || ''
   const canSetCustomGasPrices = !!signAccountOpState?.canSetCustomGasPrices
   const canSetCustomGas = !!signAccountOpState?.canSetCustomGas
+  // The fee token select needs the opposite fill of what it sits on to stay visible
+  const selectBackgroundColor =
+    isOneClick || isMobile ? theme.secondaryBackground : theme.primaryBackground
+  const isFeeTokenSelectDisabled =
+    disabled ||
+    (!payOptionsPaidByUsOrGasTank.length && !payOptionsPaidByEOA.length) ||
+    !signAccountOpState?.selectedOption
 
-  const advancedOptionsTooltip = useMemo(() => {
-    if (canSetCustomGasPrices) return undefined
+  const hasSelectedFeeOption = !!signAccountOpState?.selectedOption
+  // Shown in the advanced options instead of the fields, so it's clear why they can't be changed
+  const customGasPricesUnavailableReason = useMemo(() => {
+    if (canSetCustomGasPrices || !hasSelectedFeeOption) return undefined
 
-    return `Advanced options are only applicable for EOA accounts broadcasting in ${
-      network?.nativeAssetSymbol || signAccountOpState?.selectedOption?.token.symbol || ''
-    }`
+    const nativeSymbol = network?.nativeAssetSymbol || ''
+    // A smart account pays its own fee through a service that sets it, so only another account can.
+    // An upgraded basic account (7702) can set it when paying in the native token itself
+    if (isSmartAccount(signAccountOpState?.account)) {
+      return t(
+        'This account’s fee is handled for you. To set it yourself, pay the fee in {{nativeSymbol}} from one of your other accounts, listed under "Native tokens from my EOAs".',
+        { nativeSymbol }
+      )
+    }
+
+    return t(
+      'This account’s fee is handled for you. To set it yourself, pay the fee in {{nativeSymbol}}.',
+      { nativeSymbol }
+    )
   }, [
     canSetCustomGasPrices,
     network?.nativeAssetSymbol,
-    signAccountOpState?.selectedOption?.token.symbol
+    signAccountOpState?.account,
+    hasSelectedFeeOption,
+    t
   ])
 
   const openAdvancedOptions = useCallback(() => {
-    if (!canSetCustomGasPrices) return
-
     openCustomGasPriceSheet()
-  }, [canSetCustomGasPrices, openCustomGasPriceSheet])
+  }, [openCustomGasPriceSheet])
+
+  const estimationTitle = useMemo(() => {
+    if (!signAccountOpState?.canAccountBroadcastByItself) return t('Broadcast from')
+
+    return t('Network fee')
+  }, [signAccountOpState?.canAccountBroadcastByItself, t])
+
+  const renderFeeSpeedSelectedOption = useCallback(
+    ({ toggleMenu, isMenuOpen, selectRef }: RenderSelectedOptionParams) => {
+      if (!selectedFee) return null
+
+      return (
+        <HoverablePressable
+          onPress={toggleMenu}
+          disabled={disabled}
+          style={[flexbox.directionRow, flexbox.alignCenter, disabled && { opacity: 0.6 }]}
+          testID="fee-speed-select-trigger"
+        >
+          <View ref={selectRef} style={[flexbox.directionRow, flexbox.alignCenter]}>
+            <GaugeIcon width={15} height={18} style={spacings.mrTy} />
+            <Text
+              fontSize={14}
+              weight="medium"
+              numberOfLines={1}
+              testID={SPEED_TEST_IDS[selectedFee.speed.type]}
+            >
+              {t(getFeeSpeedLabelText(selectedFee.speed))}
+            </Text>
+            <View style={spacings.mlTy}>
+              {isMenuOpen ? (
+                <UpArrowIcon width={12} height={7} strokeWidth="1.8" />
+              ) : (
+                <DownArrowIcon width={12} height={7} strokeWidth="1.8" />
+              )}
+            </View>
+          </View>
+        </HoverablePressable>
+      )
+    },
+    [disabled, selectedFee, t]
+  )
+
+  const renderFeeSpeedSelect = useCallback(() => {
+    if (!selectedFee) return null
+
+    return (
+      <Select
+        value={selectedFee}
+        // @ts-expect-error TODO: types mismatch
+        setValue={onFeeSelect}
+        options={feeSpeedOptions}
+        renderSelectedOption={renderFeeSpeedSelectedOption}
+        menuOptionHeight={isWeb ? 40 : undefined}
+        // Grows the menu to the left, as the select sits at the right of the row.
+        // Wider still if the fee token price is unavailable as the token amount takes up more space
+        menuLeftHorizontalOffset={
+          FEE_SPEED_MENU_EXTRA_WIDTH + (feeTokenPriceUnavailableWarning ? 60 : 0)
+        }
+        menuPosition="top"
+        bottomSheetTitle={t('Transaction speed')}
+        withSearch={false}
+        containerStyle={{ ...spacings.mb0, width: 'auto' }}
+        disabled={disabled}
+        testID="fee-speed-select"
+      />
+    )
+  }, [
+    disabled,
+    feeSpeedOptions,
+    feeTokenPriceUnavailableWarning,
+    onFeeSelect,
+    renderFeeSpeedSelectedOption,
+    selectedFee,
+    t
+  ])
 
   const renderFeeOptionSectionHeader = useCallback(({ section }: any) => {
     if (section.data.length === 0 || !section.title) return null
@@ -435,27 +614,36 @@ const Estimation = ({
     return <TitleAndIcon icon={section.title.icon} title={section.title.text} />
   }, [])
 
-  if (!hasEstimation && !!slowRequest) {
+  // A failure the estimation is still retrying keeps the "longer than usual"
+  // warning below. Anything else is a dead end and is rendered elsewhere
+  if (
+    signAccountOpState &&
+    signAccountOpState.estimation.status === EstimationStatus.Error &&
+    !isRetryingEstimation
+  ) {
+    return null
+  }
+
+  if (!hasEstimation && (!!slowRequest || isRetryingEstimation)) {
+    const messagePrefix = slowRequest
+      ? 'Estimating this transaction is taking longer than usual.'
+      : 'Estimating this transaction failed.'
     return (
       <View style={spacings.ptTy}>
         <Alert
           type="warning"
           size="sm"
-          title="Estimating this transaction is taking an unexpectedly long time. We'll keep trying, but it is possible that there's an issue with this network or RPC - please change your RPC provider or contact Ambire support if this issue persists."
+          title={`${messagePrefix} We'll keep trying, but it is possible that there's an issue with this network or RPC - please change your RPC provider or contact Ambire support if this issue persists.`}
         />
       </View>
     )
   }
 
-  if (signAccountOpState && signAccountOpState.estimation.status === EstimationStatus.Error) {
-    return null
-  }
+  if (!signAccountOpState || !payValue) {
+    if (enableErc4337Prompt) {
+      return <View style={spacings.ptTy}>{enableErc4337Prompt}</View>
+    }
 
-  if (
-    !signAccountOpState ||
-    (!hasEstimation && signAccountOpState.estimation.estimationRetryError) ||
-    !payValue
-  ) {
     return (
       <EstimationSkeleton
         // Overwrite the appearance in Swap/Transfer as the background behind the skeleton is different
@@ -497,6 +685,7 @@ const Estimation = ({
         backgroundColor={theme.tertiaryBackground}
         closeBottomSheet={() => closeCustomGasPriceSheet()}
         canSetCustomGas={canSetCustomGas}
+        unavailableReason={customGasPricesUnavailableReason}
         currentGas={currentGas}
         currentMaxFeePerGas={currentGasPrice}
         currentMaxPriorityFeePerGas={currentMaxPriorityFeePerGas}
@@ -507,97 +696,48 @@ const Estimation = ({
         selectedOption={signAccountOpState.selectedOption}
         sheetRef={customGasPriceSheetRef}
       />
-      {!!isOneClick && shouldShowTxnDetails && (
-        <View style={spacings.mv}>
-          <PendingTransactions
-            network={network}
-            setDelegation={signAccountOpState?.accountOp.meta?.setDelegation}
-            delegatedContract={signAccountOpState?.delegatedContract}
-            hideDeleteIcon
-            signAccountOpState={signAccountOpState}
-            size="md"
-          />
-        </View>
-      )}
       <View>
+        {!isViewOnly && (
+          <ExtremeGasFeeWarning
+            signAccountOpState={signAccountOpState}
+            networkChainId={network?.chainId}
+          />
+        )}
         <BundlerWarning
           signAccountOpState={signAccountOpState}
           bundlerNonceDiscrepancy={bundlerNonceDiscrepancy}
         />
+        {enableErc4337Prompt}
       </View>
       <View
         style={[
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
-          spacings.mbSm,
-          isMobile && spacings.ptSm
+          spacings.mbSm
         ]}
       >
+        <Text fontSize={16} weight="medium" numberOfLines={1} style={flexbox.flex1}>
+          {estimationTitle}
+        </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-          <Text fontSize={20} weight="medium">
-            {t(signAccountOpState.canAccountBroadcastByItself ? 'Pay fee with' : 'Broadcast from')}
-          </Text>
-          <View
-            dataSet={
-              advancedOptionsTooltip
-                ? createGlobalTooltipDataSet({
-                    id: ADVANCED_OPTIONS_TOOLTIP_ID,
-                    content: advancedOptionsTooltip
-                  })
-                : undefined
-            }
-            style={spacings.mlTy}
-          >
-            {isMobile ? (
-              <Pressable
-                disabled={!canSetCustomGasPrices}
+          {renderFeeSpeedSelect()}
+          {signAccountOpState.canAccountBroadcastByItself && (
+            <>
+              {/* Only separates the speed select from the gear, so it goes away with the select */}
+              {!!selectedFee && <View style={[styles.feeHeaderDivider, spacings.mhSm]} />}
+              <HoverablePressable
                 onPress={openAdvancedOptions}
-                style={!canSetCustomGasPrices && { opacity: 0.3 }}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t('Advanced fee settings')}
+                testID="advanced-options-button"
               >
-                <SettingsIcon />
-              </Pressable>
-            ) : (
-              <Button
-                type="ghost"
-                size="tiny"
-                text={t('Advanced options')}
-                textUnderline
-                disabled={!canSetCustomGasPrices}
-                onPress={openAdvancedOptions}
-                hasBottomSpacing={false}
-                style={{
-                  alignSelf: 'flex-start',
-                  paddingHorizontal: 0,
-                  minHeight: 0
-                }}
-                textStyle={{ color: theme.secondaryText }}
-              />
-            )}
-          </View>
+                <SettingsIcon width={20} height={20} color={theme.secondaryText} />
+              </HoverablePressable>
+            </>
+          )}
         </View>
-        {selectedFee && (
-          <Select
-            value={selectedFee}
-            // @ts-ignore
-            setValue={onFeeSelect}
-            options={feeSpeedOptions}
-            selectStyle={{
-              height: 40,
-              backgroundColor:
-                isOneClick || isMobile ? theme.secondaryBackground : theme.primaryBackground
-            }}
-            menuOptionHeight={isWeb ? 40 : undefined}
-            // Display a wider menu if the fee token price is unavailable
-            // as the native amount takes up more space
-            menuLeftHorizontalOffset={feeTokenPriceUnavailableWarning ? 100 : 48}
-            menuStyle={{ minWidth: feeTokenPriceUnavailableWarning ? 200 : 148 }}
-            bottomSheetTitle={t('Gas fee')}
-            withSearch={false}
-            containerStyle={{ ...spacings.mb0, width: isWeb ? 116 : 126 }}
-            testID="fee-speed-select"
-          />
-        )}
       </View>
       <SectionedSelect
         setValue={setFeeOption}
@@ -607,20 +747,22 @@ const Estimation = ({
         renderSectionHeader={renderFeeOptionSectionHeader}
         containerStyle={spacings.mb0}
         value={payValue || NO_FEE_OPTIONS}
-        disabled={
-          disabled ||
-          (!payOptionsPaidByUsOrGasTank.length && !payOptionsPaidByEOA.length) ||
-          !signAccountOpState.selectedOption
-        }
-        selectStyle={{
-          backgroundColor:
-            isOneClick || isMobile ? theme.secondaryBackground : theme.primaryBackground,
-          ...spacings.phSm
-        }}
+        disabled={isFeeTokenSelectDisabled}
+        selectStyle={{ backgroundColor: selectBackgroundColor, ...spacings.phSm }}
         defaultValue={payValue ?? undefined}
         withSearch={!!payOptionsPaidByUsOrGasTank.length || !!payOptionsPaidByEOA.length}
         stickySectionHeadersEnabled
-        bottomSheetTitle={t('Gas token')}
+        menuPosition="top"
+        bottomSheetTitle={t('Network fee')}
+      />
+      <DefaultFeeSelector
+        networkName={network?.name}
+        payValue={payValue}
+        signAccountOpState={signAccountOpState}
+        dispatchUpdate={dispatchUpdate}
+        hasManyPayOptionsByUsOrGasTank={payOptionsPaidByUsOrGasTank.length > 1}
+        baselineFeeOption={baselineFeeOption}
+        style={[flexbox.alignCenter, spacings.mtSm, spacings.mb0]}
       />
       <ServiceFee
         serviceFee={serviceFee}

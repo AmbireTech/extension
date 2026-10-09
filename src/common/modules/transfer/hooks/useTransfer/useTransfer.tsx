@@ -1,19 +1,20 @@
 import { parseUnits } from 'ethers'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useModalize } from 'react-native-modalize'
 
 import { FEE_COLLECTOR } from '@ambire-common/consts/addresses'
-import { SigningStatus } from '@ambire-common/controllers/signAccountOp/signAccountOp'
 import { AddressStateOptional } from '@ambire-common/interfaces/domains'
 import { Key } from '@ambire-common/interfaces/keystore'
+import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { CallsUserRequest, RequestExecutionType } from '@ambire-common/interfaces/userRequest'
 import { getSanitizedAmount } from '@ambire-common/libs/transfer/amount'
 import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
-import { getAddressFromAddressState } from '@ambire-common/utils/domains'
+import { getAddressFromAddressState, getResolvedDomainName } from '@ambire-common/utils/domains'
 import { getCallsCount } from '@ambire-common/utils/userRequest'
 import useAddressInput from '@common/hooks/useAddressInput'
 import useController from '@common/hooks/useController'
+import useControllerSession from '@common/hooks/useControllerSession'
 import useHasGasTank from '@common/hooks/useHasGasTank'
 import useNavigation from '@common/hooks/useNavigation'
 import useSyncedState from '@common/hooks/useSyncedState'
@@ -23,12 +24,29 @@ import Buttons from '@common/modules/sign-account-op/components/OneClick/Buttons
 import useTrackAccountOp from '@common/modules/sign-account-op/hooks/OneClick/useTrackAccountOp'
 import { getUiType } from '@common/utils/uiType'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 const { isRequestWindow } = getUiType()
+
+const selectVerifiedDomainsStatus = (state: AllControllersMappingType['DomainsController']) =>
+  state.verifiedDomainsStatus
+const selectDomains = (state: AllControllersMappingType['DomainsController']) => state.domains
+const selectVisibleUserRequests = (state: AllControllersMappingType['RequestsController']) =>
+  state.visibleUserRequests
+const selectUserRequests = (state: AllControllersMappingType['RequestsController']) =>
+  state.userRequests
+const selectAccountsOps = (state: AllControllersMappingType['ActivityController']) =>
+  state.accountsOps
 
 const useTransfer = (isTopUpScreen: boolean) => {
   const { addToast } = useToast()
   const { state: transferState, dispatch: transferDispatch } = useController('TransferController')
   const { dispatch: requestsDispatch } = useController('RequestsController')
+  const { state: verifiedDomainsStatus } = useController(
+    'DomainsController',
+    selectVerifiedDomainsStatus
+  )
+  const { state: domains } = useController('DomainsController', selectDomains)
   const {
     isTopUp,
     validationFormMsgs,
@@ -47,7 +65,8 @@ const useTransfer = (isTopUpScreen: boolean) => {
     amount: controllerAmount,
     amountInFiat,
     isRecipientAddressViewOnly,
-    addressPoisoningMatch
+    addressPoisoningMatch,
+    recipientDomainAddressChange
   } = transferState
 
   const amountInFiatBigInt = useMemo(() => {
@@ -60,18 +79,21 @@ const useTransfer = (isTopUpScreen: boolean) => {
 
   const { navigate } = useNavigation()
   const { t } = useTranslation()
-  const { visibleUserRequests } = useController('RequestsController').state
+  const { state: visibleUserRequests } = useController(
+    'RequestsController',
+    selectVisibleUserRequests
+  )
   const {
     state: { account, portfolio }
   } = useController('SelectedAccountController')
-  const { userRequests } = useController('RequestsController').state
+  const { state: userRequests } = useController('RequestsController', selectUserRequests)
 
   const {
     ref: gasTankSheetRef,
     open: openGasTankInfoBottomSheet,
     close: closeGasTankInfoBottomSheet
   } = useModalize()
-  const { accountsOps } = useController('ActivityController').state
+  const { state: accountsOps } = useController('ActivityController', selectAccountsOps)
   const { canUseGasTank } = useHasGasTank({ account })
   const recipientMenuClosedAutomatically = useRef(false)
 
@@ -173,16 +195,12 @@ const useTransfer = (isTopUpScreen: boolean) => {
     return `https://explorer.ambire.com/${getBenzinUrlParams({ chainId, txnId, identifiedBy })}`
   }, [submittedAccountOp])
 
-  useEffect(() => {
+  useControllerSession({
     // Optimization: Don't apply filtration if we don't have a recent broadcasted account op
-    if (!latestBroadcastedAccountOp?.accountAddr || !latestBroadcastedAccountOp?.chainId) return
-
-    sessionHandler.initSession()
-
-    return () => {
-      sessionHandler.killSession()
-    }
-  }, [latestBroadcastedAccountOp?.accountAddr, latestBroadcastedAccountOp?.chainId, sessionHandler])
+    isEnabled: !!latestBroadcastedAccountOp?.accountAddr && !!latestBroadcastedAccountOp?.chainId,
+    open: sessionHandler.initSession,
+    close: sessionHandler.killSession
+  })
 
   const displayedView: 'transfer' | 'batch' | 'track' | 'loading' = useMemo(() => {
     // If the screen type doesn't match the controller state, we show a loading state
@@ -202,7 +220,8 @@ const useTransfer = (isTopUpScreen: boolean) => {
     close: closeEstimationModal
   } = useModalize()
 
-  const closeEstimationModalAndDispatch = useCallback(() => {
+  // Resets the proceeded state without closing the sheet, so the sheet can call it once it closed
+  const handleEstimationModalClosed = useCallback(() => {
     transferDispatch({
       type: 'method',
       params: {
@@ -210,8 +229,12 @@ const useTransfer = (isTopUpScreen: boolean) => {
         args: [false]
       }
     })
+  }, [transferDispatch])
+
+  const closeEstimationModalAndDispatch = useCallback(() => {
+    handleEstimationModalClosed()
     closeEstimationModal()
-  }, [closeEstimationModal, transferDispatch])
+  }, [closeEstimationModal, handleEstimationModalClosed])
 
   const openEstimationModalAndDispatch = useCallback(() => {
     transferDispatch({
@@ -249,7 +272,7 @@ const useTransfer = (isTopUpScreen: boolean) => {
     [transferDispatch]
   )
 
-  // Used to resolve ENS, not to update the field value
+  // Used to resolve ENS and keep the controller in sync with the resolved field value
   const setAddressState = useCallback(
     (newPartialAddressState: AddressStateOptional) => {
       transferDispatch({
@@ -280,7 +303,8 @@ const useTransfer = (isTopUpScreen: boolean) => {
     },
     overwriteValidationFieldValue: addressState.fieldValue,
     setAddressState,
-    overwriteValidation: validationFormMsgs.recipientAddress
+    overwriteValidation: validationFormMsgs.recipientAddress,
+    isDomainVerifiedByColibri: verifiedDomainsStatus[addressStateFieldValue.trim()] === 'VERIFIED'
   })
 
   /**
@@ -358,7 +382,8 @@ const useTransfer = (isTopUpScreen: boolean) => {
                       recipientAddress: isTopUp
                         ? FEE_COLLECTOR
                         : getAddressFromAddressState(addressState),
-                      executionType
+                      executionType,
+                      recipientDomain: getResolvedDomainName(domains, addressState)
                     }
                   }
                 ]
@@ -386,7 +411,8 @@ const useTransfer = (isTopUpScreen: boolean) => {
                   recipientAddress: isTopUp
                     ? FEE_COLLECTOR
                     : getAddressFromAddressState(addressState),
-                  executionType
+                  executionType,
+                  recipientDomain: getResolvedDomainName(domains, addressState)
                 }
               }
             ]
@@ -438,7 +464,7 @@ const useTransfer = (isTopUpScreen: boolean) => {
         }
         proceedBtnText={submitButtonText}
         isBatchDisabled={isSendingBatch || isSignAccountOpInProgress}
-        isNotReadyToProceed={!isTransferFormValid}
+        isNotReadyToProceed={!isSendingBatch && !isTransferFormValid}
         signAccountOpErrors={[]}
         networkUserRequests={networkUserRequests}
         isLocalStateOutOfSync={isLocalStateOutOfSync}
@@ -449,7 +475,9 @@ const useTransfer = (isTopUpScreen: boolean) => {
             isRecipientAddressFirstTimeSend) ||
           isRecipientAddressViewOnly ||
           // poisoning detected - require hold-to-proceed as an additional safety step
-          !!addressPoisoningMatch
+          !!addressPoisoningMatch ||
+          // domain now resolves to a different address than last time - possible expiry/snipe
+          !!recipientDomainAddressChange
         }
         onRecipientAddressUnknownAgree={onRecipientAddressUnknownAgree}
       />
@@ -467,6 +495,7 @@ const useTransfer = (isTopUpScreen: boolean) => {
     isRecipientAddressFirstTimeSend,
     isRecipientAddressViewOnly,
     addressPoisoningMatch,
+    recipientDomainAddressChange,
     onRecipientAddressUnknownAgree,
     addTransaction
   ])
@@ -549,6 +578,7 @@ const useTransfer = (isTopUpScreen: boolean) => {
     closeGasTankInfoBottomSheet,
     estimationModalRef,
     closeEstimationModalAndDispatch,
+    handleEstimationModalClosed,
     updateController,
     handleUpdateStatus,
     portfolio,

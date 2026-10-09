@@ -1,20 +1,23 @@
 import { setStringAsync } from 'expo-clipboard'
 import React, { useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, TextInput, View } from 'react-native'
+import { TextInput, View } from 'react-native'
 
 import { AddressState } from '@ambire-common/interfaces/domains'
 import { validateAddress, Validation } from '@ambire-common/services/validations'
-import { getAddressFromAddressState } from '@ambire-common/utils/domains'
+import { getAddressFromAddressState, getResolvedDomainName } from '@ambire-common/utils/domains'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import EnsIcon from '@common/assets/svg/EnsIcon'
+import GnsIcon from '@common/assets/svg/GnsIcon'
 import NamoshiIcon from '@common/assets/svg/NamoshiIcon'
 import AddressBookContact from '@common/components/AddressBookContact'
+import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
 import Input, { InputProps } from '@common/components/Input'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
+import { NO_AUTOFILL_PROPS } from '@common/constants/textInput'
 import useController from '@common/hooks/useController'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -23,6 +26,8 @@ import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 interface Props extends InputProps {
   withDetails?: boolean
@@ -38,7 +43,13 @@ interface Props extends InputProps {
   label?: string
   onClearButtonPress?: () => void
   renderConfirmAddress?: () => React.ReactNode
+  // When provided, a scan icon is shown that opens a camera QR scanner
+  // (mobile only) and passes the scanned address back. No-op on web.
+  onScanAddress?: (address: string) => void
 }
+
+const selectContacts = (state: AllControllersMappingType['AddressBookController']) => state.contacts
+const selectDomains = (state: AllControllersMappingType['DomainsController']) => state.domains
 
 const AddressInput: React.FC<Props> = ({
   withDetails,
@@ -55,12 +66,14 @@ const AddressInput: React.FC<Props> = ({
   onClearButtonPress,
   value,
   renderConfirmAddress,
+  onScanAddress,
   ...rest
 }) => {
   const { t } = useTranslation()
   const { addToast } = useToast()
   const { styles } = useTheme(getStyles)
-  const { contacts } = useController('AddressBookController').state
+  const { state: contacts } = useController('AddressBookController', selectContacts)
+  const { state: domains } = useController('DomainsController', selectDomains)
   const { message, severity } = validation
   const isError = severity === 'error'
 
@@ -87,7 +100,21 @@ const AddressInput: React.FC<Props> = ({
     fieldValue: value || ''
   })
 
+  const isClearButtonVisible = !rest.button && !!value && !!withDetails
+
+  const handleClear = useCallback(() => {
+    !!onChangeText && onChangeText('')
+    inputRef?.current?.focus()
+    !!onClearButtonPress && onClearButtonPress()
+  }, [onChangeText, onClearButtonPress])
+
   const isValidAddress = useMemo(() => validateAddress(address).severity === 'success', [address])
+
+  // Ensure the displayed name is the normalized one stored by the resolver, not the raw field value
+  const resolvedDomainName = useMemo(
+    () => getResolvedDomainName(domains, { resolvedAddress, resolvedAddressType }),
+    [domains, resolvedAddress, resolvedAddressType]
+  )
 
   return (
     <>
@@ -97,12 +124,13 @@ const AddressInput: React.FC<Props> = ({
         </Text>
       )}
       <Input
+        {...NO_AUTOFILL_PROPS}
         // Purposefully spread props here, so that we don't override AddressInput's props
         {...rest}
         value={value}
         setInputRef={setInputRef}
         onChangeText={onChangeText}
-        testID="address-ens-field"
+        testID={rest.testID || 'address-ens-field'}
         containerStyle={containerStyle}
         validLabel={
           !isError && severity !== 'info' && !isValidationInDomainResolvingState ? message : ''
@@ -110,7 +138,7 @@ const AddressInput: React.FC<Props> = ({
         validLabelAppearance={severity ? `${severity}Text` : undefined}
         error={isError ? message : ''}
         isValid={!isError && !isValidationInDomainResolvingState}
-        placeholder={placeholder || t('Address / ENS / Namoshi')}
+        placeholder={placeholder || t('Address / ENS / GNS / Namoshi')}
         bottomLabelStyle={styles.bottomLabel}
         info={
           !isError && severity === 'info'
@@ -122,41 +150,49 @@ const AddressInput: React.FC<Props> = ({
         renderConfirmAddress={renderConfirmAddress}
         preventJumpOnValidationChange
         childrenBeforeButtons={
-          childrenBeforeButtons ||
-          (!withDetails && (
-            <>
-              {resolvedAddress && !isRecipientDomainResolving ? (
-                <AnimatedPressable
-                  style={[flexbox.alignCenter, flexbox.directionRow, animStyle]}
-                  onPress={handleCopyResolvedAddress}
-                  {...bindAnim}
-                >
-                  <Text style={flexbox.flex1} numberOfLines={1}>
-                    <Text
-                      style={{
-                        flex: 1
-                      }}
-                      fontSize={12}
-                      appearance="secondaryText"
-                      numberOfLines={1}
-                      ellipsizeMode="head"
+          <>
+            {childrenBeforeButtons ||
+              (!withDetails && (
+                <>
+                  {resolvedAddress && !isRecipientDomainResolving ? (
+                    <AnimatedPressable
+                      style={[
+                        flexbox.alignCenter,
+                        flexbox.directionRow,
+                        { flexShrink: 1 },
+                        animStyle
+                      ]}
+                      onPress={handleCopyResolvedAddress}
+                      {...bindAnim}
                     >
-                      ({shortenAddress(resolvedAddress, 18)})
-                    </Text>
-                  </Text>
-                  <CopyIcon width={16} height={16} style={[spacings.mlMi, { minWidth: 16 }]} />
-                </AnimatedPressable>
-              ) : null}
-              <View style={[styles.domainIcons, rest.button ? spacings.pr0 : spacings.prSm]}>
-                {!!resolvedAddressType && (
-                  <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                    {resolvedAddressType === 'ens' && <EnsIcon isActive />}
-                    {resolvedAddressType === 'namoshi' && <NamoshiIcon isActive />}
+                      <Text style={{ flexShrink: 1 }} numberOfLines={1}>
+                        <Text
+                          style={{
+                            flex: 1
+                          }}
+                          fontSize={12}
+                          appearance="secondaryText"
+                          numberOfLines={1}
+                          ellipsizeMode="head"
+                        >
+                          ({shortenAddress(resolvedAddress, 18)})
+                        </Text>
+                      </Text>
+                      <CopyIcon width={16} height={16} style={[spacings.mlMi, { minWidth: 16 }]} />
+                    </AnimatedPressable>
+                  ) : null}
+                  <View style={[styles.domainIcons, rest.button ? spacings.pr0 : spacings.prSm]}>
+                    {!!resolvedAddressType && (
+                      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+                        {resolvedAddressType === 'ens' && <EnsIcon state="fresh" />}
+                        {resolvedAddressType === 'namoshi' && <NamoshiIcon isActive />}
+                        {resolvedAddressType === 'gns' && <GnsIcon isActive />}
+                      </View>
+                    )}
                   </View>
-                )}
-              </View>
-            </>
-          ))
+                </>
+              ))}
+          </>
         }
         customInputContent={
           !!withDetails && !!isValidAddress ? (
@@ -173,28 +209,28 @@ const AddressInput: React.FC<Props> = ({
                 address={address}
                 addressHighlight={addressHighlight}
                 name={
-                  contacts.find((c) => c.address.toLowerCase() === address.toLowerCase())?.name ||
-                  (resolvedAddressType ? value : undefined)
+                  (contacts.find((c) => c.address.toLowerCase() === address.toLowerCase())?.name ||
+                    resolvedDomainName) ??
+                  undefined
                 }
                 withCopy={isWeb}
+                isActive
               />
             </View>
           ) : null
         }
         button={
           rest.button ||
-          (value && withDetails ? (
-            <Pressable
-              style={{ width: 24, height: 24, ...flexbox.center }}
-              onPress={() => {
-                !!onChangeText && onChangeText('')
-                inputRef?.current?.focus()
-                !!onClearButtonPress && onClearButtonPress()
-              }}
-            >
-              <CloseIcon width={12} height={12} strokeWidth="1.75" style={spacings.mlMi} />
-            </Pressable>
+          (!value && onScanAddress ? (
+            <AddressScanButton onScanned={onScanAddress} />
+          ) : isClearButtonVisible ? (
+            <View style={{ width: 24, height: 24, ...flexbox.center }}>
+              <CloseIcon width={12} height={12} strokeWidth="1.75" />
+            </View>
           ) : null)
+        }
+        buttonProps={
+          isClearButtonVisible ? { ...rest.buttonProps, onPress: handleClear } : rest.buttonProps
         }
       />
     </>

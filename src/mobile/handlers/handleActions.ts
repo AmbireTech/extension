@@ -1,24 +1,65 @@
 import { getSessionId, Session } from '@ambire-common/classes/session'
 import { MainController } from '@ambire-common/controllers/main/main'
 import { IEventEmitterRegistryController } from '@ambire-common/interfaces/eventEmitter'
-import { getDappIdFromUrl } from '@ambire-common/libs/dapps/helpers'
+import { getDappIdFromUrl, getNormalizedHostnameFromUrl } from '@ambire-common/libs/dapps/helpers'
 import { KeyIterator } from '@ambire-common/libs/keyIterator/keyIterator'
+import LedgerKeyIterator from '@common/modules/hardware-wallet/libs/ledgerKeyIterator'
+import TrezorKeyIterator from '@common/modules/hardware-wallet/libs/trezorKeyIterator'
+import NfcKeyIterator from '@common/modules/hardware-wallets/libs/nfcKeyIterator'
+import QrKeyIterator from '@common/modules/hardware-wallets/libs/qrKeyIterator'
 import handleProviderRequests from '@common/modules/provider/handleProviderRequests'
 import { Action, MethodAction } from '@common/types/actions'
+import {
+  approveWalletConnectSession,
+  approveWcAuthenticate,
+  prepareWcAuthenticate,
+  rejectWalletConnectSession,
+  rejectWcAuthenticate,
+  respondToWalletConnectRequest,
+  terminateWcSession
+} from '@mobile/modules/wallet-connect/services/walletConnectService'
+import { createWcBridgeMessenger } from '@mobile/modules/wallet-connect/services/wcBridgeMessenger'
 import { getWcTabIdFromTopic } from '@mobile/modules/wallet-connect/utils'
-import { mobileMessenger } from '@mobile/modules/webview/services/mobileMessenger'
-import { createWcBridgeMessenger } from '@mobile/modules/webview/services/wcBridgeMessenger'
+import { mobileMessenger } from '@mobile/modules/webview/mobileMessenger'
+import {
+  buildStateForFE,
+  queueCtrlStateIfBootPhaseDeferred,
+  setBootPhase,
+  setSubscribedControllers,
+  setTransitionInFlight
+} from '@mobile/services/controllerHost/bootPhase'
+import { emitCtrlUpdate, emitToDappWebView } from '@mobile/services/controllerHost/uiEvents'
+import { ethErrors } from 'eth-rpc-errors'
+
+/**
+ * WC dapps switch between the session's approved chains locally and only stamp the target chain
+ * on each request, so align the dapp's chain with it - otherwise the request lands on the old one.
+ */
+const syncWcDappChainId = (mainCtrl: MainController, dappId: string, chainId: number) => {
+  const dapp = mainCtrl.dapps.getDapp(dappId)
+  if (!dapp || dapp.chainId === chainId) return
+
+  const isNetworkEnabled = mainCtrl.networks.networks.some((n) => Number(n.chainId) === chainId)
+  if (!isNetworkEnabled) {
+    throw ethErrors.provider.custom({
+      code: 4902,
+      message: 'This network is not enabled in Ambire. Enable it in the wallet and try again.'
+    })
+  }
+
+  mainCtrl.dapps.updateDapp(dappId, { chainId })
+}
 
 export const handleActions = async (
   action: MethodAction | Action,
   {
     eventEmitterRegistry,
     mainCtrl,
-    sendToReactEvent
+    dispatch
   }: {
     eventEmitterRegistry: IEventEmitterRegistryController
     mainCtrl: MainController
-    sendToReactEvent: (type: string, payload: any) => void
+    dispatch: (action: MethodAction | Action, windowId?: number, raw?: boolean) => void
   }
 ) => {
   // @ts-ignore
@@ -44,10 +85,7 @@ export const handleActions = async (
     case 'INIT_CONTROLLER_STATE': {
       const ctrl = eventEmitterRegistry.values().find((c) => c.name === params.controller)
 
-      sendToReactEvent('ctrl.update', {
-        ctrlName: params.controller,
-        state: ctrl?.toJSON() || null
-      })
+      emitCtrlUpdate(params.controller, ctrl ? buildStateForFE(params.controller, ctrl) : null)
 
       break
     }
@@ -56,7 +94,14 @@ export const handleActions = async (
       params.controllers.forEach((ctrlName: string) => {
         const ctrl = eventEmitterRegistry.values().find((c) => c.name === ctrlName)
 
-        sendToReactEvent('ctrl.update', { ctrlName, state: ctrl?.toJSON() || null })
+        if (!ctrl) {
+          emitCtrlUpdate(ctrlName, null)
+          return
+        }
+
+        if (queueCtrlStateIfBootPhaseDeferred(ctrlName, ctrl)) return
+
+        emitCtrlUpdate(ctrlName, buildStateForFE(ctrlName, ctrl))
       })
       break
     }
@@ -68,6 +113,48 @@ export const handleActions = async (
       })
       break
     }
+
+    case 'SET_VIEW_FOCUS': {
+      if (!params.id) return
+      mainCtrl.ui.emitViewFocus(params.id)
+      break
+    }
+
+    case 'SYNC_VIEW_ROUTE': {
+      if (!params.id) return
+
+      // The app is asking because it still has nothing on screen, which means the navigation sent
+      // when the view registered never arrived.
+      await mainCtrl.ui.syncViewRoute(params.id, { isInitialNavigation: true })
+      break
+    }
+
+    case 'SET_BOOT_PHASE': {
+      setBootPhase(params.phase)
+      break
+    }
+
+    case 'SET_TRANSITION_STATE': {
+      setTransitionInFlight(!!params.isInFlight)
+      break
+    }
+
+    case 'SET_SUBSCRIBED_CONTROLLERS': {
+      setSubscribedControllers(params.controllers)
+      break
+    }
+
+    case 'INIT_DEFERRED_CONTROLLERS': {
+      void mainCtrl.phishing.init()
+      setTimeout(() => {
+        void mainCtrl.dapps.init()
+      }, 0)
+      console.log(
+        'handleActions: INIT_DEFERRED_CONTROLLERS dispatched, dapp catalog and phishing lists initialized'
+      )
+      break
+    }
+
     case 'WINDOW_REMOVED': {
       mainCtrl.ui.window.event.emit('windowRemoved', params.id)
       break
@@ -104,12 +191,7 @@ export const handleActions = async (
       }
 
       for (const topic of wcTopicsToTerminate) {
-        sendToReactEvent('action.wcSessionBroadcast', {
-          wcSessionTopic: topic,
-          chainId: 1,
-          event: 'disconnect',
-          data: {}
-        })
+        await terminateWcSession(topic)
       }
 
       // Auto-login policies are domain-wide (not per-source), so only revoke when
@@ -117,6 +199,34 @@ export const handleActions = async (
       const stillConnected = mainCtrl.dapps.hasPermission(params.id)
       if (!stillConnected) {
         await mainCtrl.autoLogin.revokeAllPoliciesForDomain(params.id, params.url)
+      }
+
+      break
+    }
+
+    case 'DAPPS_CONTROLLER_DISCONNECT_ALL_DAPPS': {
+      // Capture the WC topics up front — broadcasting `disconnect` tears down the WC sessions,
+      // so they'd be gone by the time `disconnectAllDapps` returns.
+      const wcTopicsToTerminate =
+        params.source === 'injected'
+          ? []
+          : (Object.values(mainCtrl.dapps.dappSessions) as Session[])
+              .filter((s) => !!s.wcTopic)
+              .map((s) => s.wcTopic as string)
+
+      const disconnectedDapps = await mainCtrl.dapps.disconnectAllDapps(params.source)
+
+      for (const topic of wcTopicsToTerminate) {
+        await terminateWcSession(topic)
+      }
+
+      // Process sequentially: each disconnect may call `revokeAllPoliciesForDomain`, which
+      // is guarded by a status lock that throws if a previous call hasn't finished yet.
+      for (const dapp of disconnectedDapps) {
+        const stillConnected = mainCtrl.dapps.hasPermission(dapp.id)
+        if (!stillConnected) {
+          await mainCtrl.autoLogin.revokeAllPoliciesForDomain(dapp.id, dapp.url)
+        }
       }
 
       break
@@ -145,6 +255,22 @@ export const handleActions = async (
         hdPathTemplate: keystoreSavedSeed.hdPathTemplate
       })
       break
+    }
+
+    case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_LEDGER': {
+      return await mainCtrl.handleAccountPickerInitLedger(LedgerKeyIterator)
+    }
+
+    case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR': {
+      return await mainCtrl.handleAccountPickerInitTrezor(TrezorKeyIterator)
+    }
+
+    case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_QR_WALLET': {
+      return await mainCtrl.handleAccountPickerInitQr(QrKeyIterator, params.payload)
+    }
+
+    case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_NFC_WALLET': {
+      return await mainCtrl.handleAccountPickerInitNfc(NfcKeyIterator, params.payload)
     }
 
     case 'WEBVIEW_ORIGIN_CHANGED': {
@@ -193,6 +319,10 @@ export const handleActions = async (
           mainCtrl.dapps.setSessionMessenger(session.sessionId, mobileMessenger, false)
         }
 
+        if (isWalletConnect && params.chainId !== undefined) {
+          syncWcDappChainId(mainCtrl, session.id, params.chainId)
+        }
+
         const result = await handleProviderRequests({
           request: { ...params.request, session },
           mainCtrl,
@@ -208,38 +338,30 @@ export const handleActions = async (
             if (!!result) {
               if (isWcAuthenticate) {
                 // Account selected — format the SIWE message and dispatch personal_sign
-                sendToReactEvent('action.prepareWcAuthenticate', {
-                  id: params.requestId,
-                  accounts: result
-                })
+                await prepareWcAuthenticate(params.requestId, result[0], dispatch)
               } else {
-                sendToReactEvent('action.approveWalletConnectSession', {
-                  proposalId: params.requestId,
-                  accounts: result
-                })
+                await approveWalletConnectSession(
+                  params.requestId,
+                  result,
+                  dispatch,
+                  mainCtrl.networks.networks.map((n) => Number(n.chainId))
+                )
               }
             }
           } else if (isWcAuthenticate && request.method === 'personal_sign') {
             // Signing done — approve the authenticate request.
             // authId is embedded in the topic because requestId = authId + 1 to bypass the per-session deduplication guard.
             const authId = parseInt(topic.replace('temp_wc_auth_', ''), 10)
-            sendToReactEvent('action.approveWalletConnectAuthenticate', {
-              id: authId,
-              signature: result
-            })
+            await approveWcAuthenticate(authId, result, dispatch)
           } else if (isWcAuthenticate) {
             // Other methods in the auth flow (e.g. tabCheckin) only set up metadata —
             // they don't yield a response we forward to WalletKit.
           } else {
-            sendToReactEvent('action.respondToWalletConnectRequest', {
-              topic: params.topic,
-              response: { result },
-              id: params.requestId
-            })
+            await respondToWalletConnectRequest(params.topic, { result }, params.requestId)
           }
         } else {
-          // In-app webview requests - send to webview bridge (existing flow)
-          sendToReactEvent('action.sendToDappWebView', {
+          // In-app webview requests - send to the dapp WebView (existing flow)
+          emitToDappWebView({
             result,
             error: null,
             requestId: params.requestId,
@@ -248,39 +370,31 @@ export const handleActions = async (
           })
         }
       } catch (error: any) {
-        // Error handling - serialize error if possible, otherwise use raw error
         let errorRes
         try {
           errorRes = error.serialize()
         } catch (e) {
-          errorRes = error
+          errorRes = { code: error?.code, message: error?.message ?? String(error) }
         }
 
         if (isWalletConnect) {
           if (isTempSession) {
             if (isWcAuthenticate) {
-              sendToReactEvent('action.rejectWalletConnectAuthenticate', {
-                id: params.requestId
-              })
+              await rejectWcAuthenticate(params.requestId)
             } else {
-              sendToReactEvent('action.rejectWalletConnectSession', {
-                proposalId: params.requestId
-              })
+              await rejectWalletConnectSession(params.requestId)
             }
           } else if (isWcAuthenticate && request.method === 'personal_sign') {
             const authId = parseInt(topic.replace('temp_wc_auth_', ''), 10)
-            sendToReactEvent('action.rejectWalletConnectAuthenticate', { id: authId })
+            await rejectWcAuthenticate(authId)
           } else if (isWcAuthenticate) {
             // tabCheckin/etc errors during auth handshake — no auth response to send.
           } else {
-            sendToReactEvent('action.respondToWalletConnectRequest', {
-              topic: params.topic,
-              response: { error: errorRes }, // Raw error - will be formatted into JSON-RPC by walletConnectService
-              id: params.requestId
-            })
+            // Raw error - will be formatted into JSON-RPC by walletConnectService
+            await respondToWalletConnectRequest(params.topic, { error: errorRes }, params.requestId)
           }
         } else {
-          sendToReactEvent('action.sendToDappWebView', {
+          emitToDappWebView({
             result: null,
             error: errorRes,
             requestId: params.requestId,
@@ -293,6 +407,9 @@ export const handleActions = async (
     }
 
     case 'SETUP_WC_SESSION_MESSENGER': {
+      // Dapps is deferred on mobile, so a pairing can land before it has loaded - and
+      // `addDappFromIdentity` below no-ops until it is ready. Idempotent.
+      await mainCtrl.dapps.init()
       // Remove temp session if it exists (the one that was created during handshake)
       if (params.tempSessionTopic) {
         mainCtrl.dapps.deleteDappSessionByWcTopic(params.tempSessionTopic)
@@ -313,7 +430,7 @@ export const handleActions = async (
       await mainCtrl.dapps.addDappFromIdentity(
         {
           id: dappId,
-          name: params.name ?? new URL(params.url).hostname,
+          name: params.name ?? getNormalizedHostnameFromUrl(params.url) ?? params.url,
           url: params.url,
           icon: params.icon ?? null,
           chainId: params.chainId,
@@ -326,6 +443,9 @@ export const handleActions = async (
     }
 
     case 'RESTORE_WC_SESSIONS': {
+      // Dapps is deferred on mobile and the store reports ready without it, so a WC restore
+      // can land first - and `addDappFromIdentity` below no-ops until it is. Idempotent.
+      await mainCtrl.dapps.init()
       for (const wcSession of params.sessions) {
         const { topic, name, icon, url, chainId, candidateChainIds } = wcSession
         try {
@@ -345,7 +465,7 @@ export const handleActions = async (
           await mainCtrl.dapps.addDappFromIdentity(
             {
               id: dappId,
-              name: name ?? new URL(url).hostname,
+              name: name ?? getNormalizedHostnameFromUrl(url) ?? url,
               url,
               icon: icon ?? null,
               chainId,

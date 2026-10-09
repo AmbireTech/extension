@@ -1,21 +1,26 @@
 import React, { FC, useMemo } from 'react'
 
 import { Account } from '@ambire-common/interfaces/account'
+import { Key } from '@ambire-common/interfaces/keystore'
 import {
   isAmbireV1LinkedAccount as getIsAmbireV1LinkedAccount,
   isSmartAccount as getIsSmartAccount
 } from '@ambire-common/libs/account/account'
-import useController from '@common/hooks/useController'
+import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 
 import BadgeWithPreset from '../BadgeWithPreset'
 
 interface Props {
   accountData: Account
+  /** The account's own keystore keys, so a list of rows subscribes to them only once */
+  accountKeys: Key[]
+  // When false, badges drop their fixed left margin so a parent columnGap can space them
+  withSpacing?: boolean
 }
 
-const AccountBadges: FC<Props> = ({ accountData }) => {
-  const keystoreCtrl = useController('KeystoreController').state
+const AccountBadges: FC<Props> = ({ accountData, accountKeys, withSpacing = true }) => {
+  const { theme } = useTheme()
 
   const isSmartAccount = useMemo(
     () => getIsSmartAccount(accountData),
@@ -31,11 +36,19 @@ const AccountBadges: FC<Props> = ({ accountData }) => {
 
   return (
     <>
-      {keystoreCtrl.keys.every((k) => !accountData?.associatedKeys.includes(k.addr)) &&
-        !isSafeAccount && <BadgeWithPreset preset="view-only" style={spacings.mlTy} />}
+      {!accountKeys.length && !isSafeAccount && (
+        <BadgeWithPreset
+          preset="view-only"
+          style={{
+            ...(withSpacing ? spacings.mlTy : {}),
+            borderWidth: 1,
+            borderColor: theme.neutral600
+          }}
+        />
+      )}
 
       {isSmartAccount && isAmbireV1LinkedAccount && (
-        <BadgeWithPreset preset="ambire-v1" style={spacings.mlTy} />
+        <BadgeWithPreset preset="ambire-v1" style={withSpacing ? spacings.mlTy : undefined} />
       )}
     </>
   )

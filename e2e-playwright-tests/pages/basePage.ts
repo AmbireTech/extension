@@ -11,15 +11,33 @@ export class BasePage {
 
   context: BrowserContext
 
+  serviceWorker: any
+
   private _reqListener?: (r: PWRequest) => void
 
   private _monitorInstalled = false
 
   collectedRequests: string[] = []
 
-  constructor({ page, context }: BootstrapContext) {
+  private collectedRequestEntries: Array<{
+    url: string
+    postData: string | null
+    headers: Record<string, string>
+  }> = []
+
+  constructor({ page, context, serviceWorker }: BootstrapContext) {
     this.page = page
     this.context = context
+    this.serviceWorker = serviceWorker
+  }
+
+  /** The address of the selected account, as the wallet saved it, or undefined when none is. */
+  async getSelectedAccount(): Promise<string | undefined> {
+    const { selectedAccount } = await this.serviceWorker.evaluate(() =>
+      chrome.storage.local.get('selectedAccount')
+    )
+
+    return selectedAccount
   }
 
   async navigateToURL(url: string) {
@@ -34,16 +52,29 @@ export class BasePage {
   }
 
   async clickOnMenuToken(token: Token, menuSelector: string = selectors.tokensSelect) {
-    await this.click(menuSelector)
+    // The dropdown trigger can still be disabled right after a preceding step (e.g. switching
+    // networks reloads the token list), so a click that lands during that window is silently
+    // ignored by the app and the menu never opens. We retry the click, but only while the
+    // BottomSheet isn't attached yet: toggleMenu (useSelect.ts) flips isMenuOpen on every call,
+    // so clicking again once it's already open/opening would close it right back. The
+    // BottomSheet only carries testID="bottom-sheet" while isOpen is true (BottomSheet.web.tsx),
+    // so "attached" mirrors that state directly, safe to use as the click-guard even before any
+    // animation finishes.
+    const bottomSheet = this.page.getByTestId(selectors.bottomSheet)
+    const searchInput = this.page.getByTestId(selectors.searchInput).first()
+    await expect(async () => {
+      if ((await bottomSheet.count()) === 0) {
+        await this.click(menuSelector)
+      }
+      await expect(searchInput).toBeVisible({ timeout: 5000 })
+    }).toPass({ timeout: 30000 })
 
     // If the token is outside the viewport, we ensure it becomes visible by searching for its symbol
-    await this.entertext(selectors.searchInput, token.symbol)
+    await searchInput.fill(token.symbol)
 
     // Ensure we click the token inside the BottomSheet,
     // not the one rendered as the default in the Select menu.
-    const tokenLocator = this.page
-      .getByTestId(selectors.bottomSheet)
-      .getByTestId(`option-${token.address}.${token.chainId}`)
+    const tokenLocator = bottomSheet.getByTestId(`option-${token.address}.${token.chainId}`)
     await tokenLocator.click()
   }
 
@@ -90,15 +121,6 @@ export class BasePage {
   async handleNewPage(locator: Locator, page: Page = this.page): Promise<Page> {
     const context = page.context()
 
-    // const [actionWindowPagePromise] = await Promise.all([
-    //   context.waitForEvent('page', { timeout: 10000 }),
-    //   locator.first().click({ timeout: 5000 }) // trigger opening
-    // ])
-
-    // await actionWindowPagePromise.waitForLoadState('domcontentloaded')
-
-    // return actionWindowPagePromise
-
     // wait for locator before click
     await locator.waitFor({ state: 'visible', timeout: 100000 })
     await expect(locator).toBeEnabled()
@@ -117,6 +139,31 @@ export class BasePage {
     return actionWindowPage
   }
 
+  /**
+   * Closes the extension's own onboarding tab, which it opens from
+   * chrome.runtime.onInstalled couple of seconds after browser launch. Only touches
+   * tab.html pages, so action/sign windows are never affected.
+   *
+   * Note: call it in tests that break on the duplicate UI instance e.g. Trezor test
+   */
+  async closeDuplicateExtensionTabs(timeout = 5000): Promise<void> {
+    const context = this.page.context()
+    const deadline = Date.now() + timeout
+
+    while (Date.now() < deadline) {
+      const strays = context
+        .pages()
+        .filter((p) => p !== this.page && !p.isClosed() && p.url().includes('tab.html'))
+
+      if (strays.length) {
+        await Promise.all(strays.map((p) => p.close().catch(() => {})))
+        return
+      }
+
+      await new Promise((res) => setTimeout(res, 200))
+    }
+  }
+
   async pause() {
     await this.page.pause()
   }
@@ -132,7 +179,13 @@ export class BasePage {
   }
 
   async expectButtonEnabled(selector: string) {
-    await expect(this.page.getByTestId(selector)).toBeEnabled({ timeout: 10000 })
+    const locator = this.page.getByTestId(selector)
+    await expect(locator).not.toHaveAttribute('aria-disabled', 'true', { timeout: 10000 })
+  }
+
+  async expectButtonDisabled(selector: string) {
+    const locator = this.page.getByTestId(selector)
+    await expect(locator).toHaveAttribute('aria-disabled', 'true', { timeout: 10000 })
   }
 
   async compareText(
@@ -162,9 +215,35 @@ export class BasePage {
     this._reqListener = (request: PWRequest) => {
       const url = request.url()
       if (!url.startsWith('http')) return
-      if (request.resourceType() !== 'fetch' || request.method() === 'OPTIONS') return
+      // OPTIONS preflights never carry a payload and only duplicate the real
+      // request, so they are irrelevant to both surfaces below.
+      if (request.method() === 'OPTIONS') return
 
-      this.collectedRequests.push(url)
+      const resourceType = request.resourceType()
+
+      // Two intentionally different capture surfaces:
+      //
+      // 1. Content scan (collectedRequestEntries) — captures EVERY http(s)
+      //    request regardless of resourceType. A secret can leak through more
+      //    than just fetch/xhr: navigator.sendBeacon (resourceType "ping"), a
+      //    tracking pixel ("image"), or EventSource/SSE ("eventsource") would
+      //    otherwise bypass the content check entirely. The leak detector is an
+      //    exact-match search for the secret, so widening this surface adds zero
+      //    false positives — only more coverage, which is exactly what we want.
+      //    (WebSocket frames are NOT delivered through the "request" event and
+      //    would need a separate page.on("websocket") listener — out of scope here.)
+      //
+      // 2. Domain check (collectedRequests) — stays narrow to fetch/xhr on
+      //    purpose. categorizeRequests() flags requests to unknown domains, and
+      //    legitimate images/fonts/CDN assets routinely hit "unknown" domains;
+      //    feeding those in would make the uncategorized-domain assertion flaky.
+      const postData = request.postData()
+      const headers = request.headers()
+      this.collectedRequestEntries.push({ url, postData, headers })
+
+      if (resourceType === 'fetch' || resourceType === 'xhr') {
+        this.collectedRequests.push(url)
+      }
     }
     this.context.on('request', this._reqListener)
     this._monitorInstalled = true
@@ -177,6 +256,15 @@ export class BasePage {
     }
 
     this.collectedRequests = []
+    this.collectedRequestEntries = []
+  }
+
+  getRequestsWithBodies(): Array<{
+    url: string
+    postData: string | null
+    headers: Record<string, string>
+  }> {
+    return [...this.collectedRequestEntries]
   }
 
   getCategorizedRequests() {

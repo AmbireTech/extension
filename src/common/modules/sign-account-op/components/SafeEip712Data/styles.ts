@@ -1,48 +1,56 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-const EXPANDABLE_CARD_ARROW_WIDTH = 28
-
 interface Style {
   container: ViewStyle
-  content: ViewStyle
-  contentBody: ViewStyle
-  headerTile: ViewStyle
+  header: ViewStyle
+  tabHeader: ViewStyle
+  tabButton: ViewStyle
   rows: ViewStyle
   row: ViewStyle
   rowRight: ViewStyle
   label: TextStyle
   value: TextStyle
   copyIcon: ViewStyle
-  expandedContent: ViewStyle
+  fallbackVisualization: ViewStyle
+  rawContainer: ViewStyle
+  rawActions: ViewStyle
+  rawFallbackVisualization: ViewStyle
 }
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
       borderWidth: 1,
-      borderColor: theme.secondaryBorder
+      ...common.borderRadiusPrimary,
+      borderColor: theme.primaryBorder,
+      backgroundColor: theme.secondaryBackground,
+      overflow: 'hidden'
     },
-    content: {
-      ...flexbox.alignStart,
-      alignItems: 'baseline',
-      ...spacings.phSm
+    header: {
+      backgroundColor: 'transparent',
+      ...spacings.phSm,
+      ...spacings.pvTy
     },
-    contentBody: {
-      ...flexbox.flex1
+    tabHeader: {
+      ...flexbox.directionRow,
+      alignSelf: 'stretch',
+      borderBottomWidth: 1,
+      borderBottomColor: theme.primaryBorder,
+      ...spacings.mhSm
     },
-    headerTile: {
-      alignSelf: 'flex-start',
-      ...spacings.plMi
+    tabButton: {
+      ...spacings.pvTy,
+      ...spacings.mrTy,
+      borderBottomWidth: 2
     },
     rows: {
-      ...flexbox.flex1,
-      marginLeft: -EXPANDABLE_CARD_ARROW_WIDTH,
-      ...spacings.ptTy
+      ...spacings.phSm,
+      ...spacings.pvSm
     },
     row: {
       ...flexbox.directionRow,
@@ -72,11 +80,22 @@ const getStyles = (theme: ThemeProps) =>
       flexShrink: 0,
       ...spacings.mlMi
     },
-    expandedContent: {
-      borderTopWidth: 1,
-      borderTopColor: theme.secondaryBorder,
-      ...spacings.pSm,
-      ...common.borderRadiusPrimary
+    fallbackVisualization: {
+      backgroundColor: 'transparent',
+      ...spacings.phSm,
+      ...spacings.pv0
+    },
+    rawContainer: {
+      position: 'relative'
+    },
+    rawActions: {
+      position: 'absolute',
+      top: 0,
+      right: SPACING_SM,
+      zIndex: 1
+    },
+    rawFallbackVisualization: {
+      ...spacings.prXl
     }
   })
 

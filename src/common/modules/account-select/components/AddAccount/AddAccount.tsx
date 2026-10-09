@@ -5,11 +5,12 @@ import { useModalize } from 'react-native-modalize'
 
 import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
 import AddFromCurrentRecoveryPhraseIcon from '@common/assets/svg/AddFromCurrentRecoveryPhraseIcon'
+import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
 import HWIcon from '@common/assets/svg/HWIcon'
 import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
 import ImportJsonIcon from '@common/assets/svg/ImportJsonIcon'
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
+import NfcIcon from '@common/assets/svg/NfcIcon'
 import PrivateKeyIcon from '@common/assets/svg/PrivateKeyIcon'
 import ReceiveIcon from '@common/assets/svg/ReceiveIcon'
 import SafeBadgeIcon from '@common/assets/svg/SafeBadgeIcon'
@@ -23,11 +24,19 @@ import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import SavedSeedPhrasesBottomSheet from '@common/modules/account-select/components/SavedSeedPhrasesBottomSheet'
+import useCreateNewSeedAccount from '@common/modules/auth/hooks/useCreateNewSeedAccount'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
+import useNfcAccountImport from '@common/modules/hardware-wallets/nfc/hooks/useNfcAccountImport'
+import { NfcWalletConfigs } from '@common/modules/hardware-wallets/nfc/wallets'
+import { NfcWalletIcons } from '@common/modules/hardware-wallets/nfc/wallets/icons'
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
 
 import ExpandableOptionSection from './ExpandableOptionSection'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+const selectSeeds = (state: AllControllersMappingType['KeystoreController']) => state.seeds
 
 const AddAccount = ({
   sheetRef,
@@ -41,19 +50,52 @@ const AddAccount = ({
   const { t } = useTranslation()
   const { dispatch } = useControllersMiddleware()
   const { goToNextRoute, setTriggeredHwWalletFlow } = useOnboardingNavigation()
+  const { createNewSeedAccount, isCreating: isCreatingNewSeedAccount } = useCreateNewSeedAccount()
+  const { scanCard } = useNfcAccountImport()
   const [height, setHeight] = useState<number>(0)
   const scrollViewRef = useRef<any>(null)
-  const [expandedDropdown, setExpandedDropdown] = useState<'import-acc' | 'connect-hw' | null>(null)
+  const [expandedDropdown, setExpandedDropdown] = useState<
+    'import-acc' | 'connect-hw' | 'connect-nfc' | null
+  >(null)
 
   const {
     ref: seedPhraseSheetRef,
     open: openSeedPhraseBottomSheet,
     close: closeSeedPhraseBottomSheet
   } = useModalize()
-  const { seeds } = useController('KeystoreController').state
+  const { state: seeds } = useController('KeystoreController', selectSeeds)
 
   const optionsHW = useMemo(() => {
-    if (isMobile) return []
+    if (isMobile)
+      return [
+        {
+          key: 'ledger',
+          text: t('Ledger'),
+          icon: LedgerBadgeIcon,
+          onPress: () => {
+            goToNextRoute(ROUTES.ledgerConnect)
+          },
+          testID: 'ledger-option'
+        },
+        {
+          key: 'trezor',
+          text: t('Trezor'),
+          icon: TrezorBadgeIcon,
+          onPress: () => {
+            goToNextRoute(ROUTES.trezorConnect)
+          },
+          testID: 'trezor-option'
+        },
+        {
+          key: 'qr',
+          text: t('QR-based'),
+          icon: ReceiveIcon,
+          onPress: () => {
+            goToNextRoute(ROUTES.qrConnect)
+          },
+          testID: 'qr-option'
+        }
+      ]
 
     return [
       {
@@ -71,7 +113,7 @@ const AddAccount = ({
         text: t('Ledger'),
         icon: LedgerBadgeIcon,
         onPress: () => {
-          goToNextRoute(WEB_ROUTES.ledgerConnect)
+          goToNextRoute(ROUTES.ledgerConnect)
         },
         testID: 'ledger-option'
       },
@@ -97,6 +139,21 @@ const AddAccount = ({
     ]
   }, [dispatch, goToNextRoute, setTriggeredHwWalletFlow, t])
 
+  const optionsNfc = useMemo(() => {
+    if (!isMobile) return []
+
+    return NfcWalletConfigs.map(({ type, label }) => ({
+      key: type,
+      text: t(label),
+      icon: NfcWalletIcons[type],
+      onPress: () => {
+        closeBottomSheet()
+        scanCard(type)
+      },
+      testID: `${type}-option`
+    }))
+  }, [closeBottomSheet, scanCard, t])
+
   const optionsImportAccount = useMemo(() => {
     return [
       {
@@ -113,15 +170,15 @@ const AddAccount = ({
         onPress: () => goToNextRoute(ROUTES.importPrivateKey),
         testID: 'import-private-key'
       },
+      {
+        key: 'import-safe',
+        text: t('Safe account'),
+        icon: SafeBadgeIcon,
+        onPress: () => goToNextRoute(ROUTES.safeImport),
+        testID: 'import-safe'
+      },
       ...(!isMobile
         ? [
-            {
-              key: 'import-safe',
-              text: t('Safe account'),
-              icon: SafeBadgeIcon,
-              onPress: () => goToNextRoute(ROUTES.safeImport),
-              testID: 'import-safe'
-            },
             {
               key: 'json-backup-file',
               text: t('JSON backup file'),
@@ -171,9 +228,10 @@ const AddAccount = ({
           <Option
             text={t('Create new recovery phrase')}
             icon={AddCircularIcon}
-            onPress={() => goToNextRoute(ROUTES.createSeedPhrasePrepare)}
+            onPress={createNewSeedAccount}
             testID="create-new-recovery-phrase"
             status="none"
+            disabled={isCreatingNewSeedAccount}
           />
         )}
         <ExpandableOptionSection
@@ -194,6 +252,17 @@ const AddAccount = ({
             scrollViewRef={scrollViewRef}
             isExpanded={expandedDropdown === 'connect-hw'}
             setIsExpanded={(isExpanded) => setExpandedDropdown(isExpanded ? 'connect-hw' : null)}
+          />
+        )}
+        {!!optionsNfc.length && (
+          <ExpandableOptionSection
+            dropdownText={t('Connect an NFC card')}
+            dropdownIcon={NfcIcon}
+            dropdownTestID="connect-nfc-card"
+            options={optionsNfc}
+            scrollViewRef={scrollViewRef}
+            isExpanded={expandedDropdown === 'connect-nfc'}
+            setIsExpanded={(isExpanded) => setExpandedDropdown(isExpanded ? 'connect-nfc' : null)}
           />
         )}
         {!showImportOnly && (

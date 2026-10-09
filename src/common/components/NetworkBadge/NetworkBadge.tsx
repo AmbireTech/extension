@@ -4,10 +4,13 @@ import { View, ViewStyle } from 'react-native'
 
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text, { TextWeight } from '@common/components/Text'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
-import { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 interface Props {
   chainId?: bigint
@@ -22,6 +25,8 @@ interface Props {
   responsiveSizeMultiplier?: number
 }
 
+const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
+
 const NetworkBadge: FC<Props> = ({
   chainId,
   withOnPrefix,
@@ -34,11 +39,10 @@ const NetworkBadge: FC<Props> = ({
   responsiveSizeMultiplier = 1,
   iconStyle = {}
 }) => {
+  const { isNarrowWebLayout } = useCompactLayout()
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const {
-    state: { networks }
-  } = useController('NetworksController')
+  const { state: networks } = useController('NetworksController', selectNetworks)
 
   const network = useMemo(() => {
     return networks.find((n) => n.chainId === chainId)
@@ -47,8 +51,10 @@ const NetworkBadge: FC<Props> = ({
   const networkName = useMemo(() => network?.name || t('Unknown network'), [network?.name, t])
 
   const iconSizeScaled = useMemo(() => {
+    if (isNarrowWebLayout) return iconSize || 16
+
     return (iconSize || 24) * responsiveSizeMultiplier
-  }, [iconSize, responsiveSizeMultiplier])
+  }, [iconSize, responsiveSizeMultiplier, isNarrowWebLayout])
 
   if (!chainId) return null
 
@@ -57,20 +63,23 @@ const NetworkBadge: FC<Props> = ({
       style={{
         ...flexbox.directionRow,
         ...flexbox.alignCenter,
-        paddingLeft: SPACING_SM * responsiveSizeMultiplier,
-        paddingRight: SPACING_TY * responsiveSizeMultiplier,
+        paddingLeft: isNarrowWebLayout ? SPACING_TY : SPACING_SM * responsiveSizeMultiplier,
+        paddingRight: isNarrowWebLayout ? SPACING_TY : SPACING_TY * responsiveSizeMultiplier,
         paddingVertical: 2,
-        borderRadius: 50 * responsiveSizeMultiplier,
+        borderRadius: isNarrowWebLayout ? 20 : 50 * responsiveSizeMultiplier,
         borderWidth: 1,
-        height: 40,
+        height: isNarrowWebLayout ? 32 : 40,
         borderColor: theme.primaryBorder,
+        ...(isNarrowWebLayout ? { flexShrink: 1, minWidth: 0 } : {}),
         ...style
       }}
     >
       <Text
-        fontSize={fontSize || 16 * responsiveSizeMultiplier}
+        fontSize={isNarrowWebLayout ? 12 : fontSize || 16 * responsiveSizeMultiplier}
         weight={weight || 'medium'}
         appearance="secondaryText"
+        numberOfLines={isNarrowWebLayout ? 1 : undefined}
+        style={isNarrowWebLayout ? { flexShrink: 1, minWidth: 0 } : undefined}
       >
         {withOnPrefix ? t('on ') : null}
         {!renderNetworkName ? networkName : renderNetworkName(networkName)}
@@ -79,7 +88,8 @@ const NetworkBadge: FC<Props> = ({
         <NetworkIcon
           key={network?.chainId.toString() || networkName}
           style={{
-            marginLeft: SPACING_TY * responsiveSizeMultiplier,
+            marginLeft: isNarrowWebLayout ? SPACING_MI : SPACING_TY * responsiveSizeMultiplier,
+            flexShrink: 0,
             ...iconStyle
           }}
           id={network?.chainId.toString() || networkName}
