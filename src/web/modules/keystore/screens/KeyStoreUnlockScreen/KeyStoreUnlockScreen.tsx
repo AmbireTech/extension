@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Controller } from 'react-hook-form'
-import { Animated, Easing, TouchableOpacity, View } from 'react-native'
+import { Animated, TouchableOpacity, View } from 'react-native'
 
 import { isValidPassword } from '@ambire-common/services/validations'
 import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
@@ -25,10 +25,10 @@ import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import { SHOULD_USE_TAB_FOR_BIOMETRICS } from '@common/hooks/useSecretConfirmation'
 import useController from '@common/hooks/useController'
-import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import useKeyStoreUnlock from '@common/modules/keystore/hooks/useKeyStoreUnlock'
+import useUnlockAnimation from '@common/modules/keystore/hooks/useUnlockAnimation'
 import backgroundImage from '@common/modules/keystore/images/background.png'
 import { ROUTES } from '@common/modules/router/constants/common'
 import { syncSessionStorage } from '@common/services/storage'
@@ -46,91 +46,20 @@ import UpdateAvailableBanner, { selectIsExtensionUpdateAvailable } from './Updat
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const FOOTER_BUTTON_HIT_SLOP = { top: 10, bottom: 15 }
-const LOGO_CENTER_SLIDE_DELAY = 40
-const UNLOCK_TRANSITION_DURATION = 300
-const LOGO_CENTER_TRANSITION_DURATION = 500
-const LOGO_CENTER_OFFSET_Y = 60
-const OVERLAY_LOGO_PULSE_DURATION = 850
-const OVERLAY_LOGO_FADE_IN_DURATION = 180
-const MIN_UNLOCK_ANIMATION_DURATION = 1600
 
 const selectRequestWindow = (state: AllControllersMappingType['RequestsController']) =>
   state.requestWindow
 
 const KeyStoreUnlockScreen = () => {
-  const { navigate } = useNavigation()
-  const [isUnlockAnimationRunning, setIsUnlockAnimationRunning] = useState(false)
-  const [showUnlockOverlay, setShowUnlockOverlay] = useState(false)
-  const [nonLogoOpacity] = useState(() => new Animated.Value(1))
-  const [logoTranslateY] = useState(() => new Animated.Value(-LOGO_CENTER_OFFSET_Y))
-  const [overlayLogoOpacity] = useState(() => new Animated.Value(0))
-  const [overlayLogoPulseOpacity] = useState(() => new Animated.Value(1))
-  const isUnlockAnimationRunningRef = useRef(false)
-  const unlockAnimationStartedAtRef = useRef<number | null>(null)
-  const unlockNavigationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const resetUnlockAnimation = useCallback(() => {
-    if (unlockNavigationTimeoutRef.current) {
-      clearTimeout(unlockNavigationTimeoutRef.current)
-      unlockNavigationTimeoutRef.current = null
-    }
-    unlockAnimationStartedAtRef.current = null
-    setShowUnlockOverlay(false)
-    setIsUnlockAnimationRunning(false)
-    isUnlockAnimationRunningRef.current = false
-    nonLogoOpacity.setValue(1)
-    logoTranslateY.setValue(-LOGO_CENTER_OFFSET_Y)
-    overlayLogoOpacity.setValue(0)
-    overlayLogoPulseOpacity.setValue(1)
-  }, [logoTranslateY, nonLogoOpacity, overlayLogoOpacity, overlayLogoPulseOpacity])
-
-  const startUnlockAnimation = useCallback(() => {
-    if (isUnlockAnimationRunningRef.current) return
-    unlockAnimationStartedAtRef.current = Date.now()
-
-    overlayLogoOpacity.setValue(0)
-    overlayLogoPulseOpacity.setValue(1)
-    setShowUnlockOverlay(true)
-    setIsUnlockAnimationRunning(true)
-    isUnlockAnimationRunningRef.current = true
-
-    Animated.parallel([
-      Animated.timing(nonLogoOpacity, {
-        toValue: 0,
-        duration: UNLOCK_TRANSITION_DURATION,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
-        useNativeDriver: true
-      }),
-      Animated.timing(logoTranslateY, {
-        toValue: 0,
-        duration: LOGO_CENTER_TRANSITION_DURATION,
-        delay: LOGO_CENTER_SLIDE_DELAY,
-        easing: Easing.bezier(0.16, 1, 0.3, 1),
-        useNativeDriver: true
-      }),
-      Animated.timing(overlayLogoOpacity, {
-        toValue: 1,
-        duration: OVERLAY_LOGO_FADE_IN_DURATION,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
-        useNativeDriver: true
-      })
-    ]).start()
-  }, [logoTranslateY, nonLogoOpacity, overlayLogoOpacity, overlayLogoPulseOpacity])
-
-  const handleUnlocked = useCallback(() => {
-    if (unlockNavigationTimeoutRef.current) {
-      clearTimeout(unlockNavigationTimeoutRef.current)
-    }
-
-    const animationStartedAt = unlockAnimationStartedAtRef.current ?? Date.now()
-    const elapsed = Date.now() - animationStartedAt
-    const remaining = Math.max(0, MIN_UNLOCK_ANIMATION_DURATION - elapsed)
-
-    unlockNavigationTimeoutRef.current = setTimeout(() => {
-      unlockNavigationTimeoutRef.current = null
-      navigate('/', { replace: true })
-    }, remaining)
-  }, [navigate])
+  const {
+    isUnlockAnimationRunning,
+    showUnlockOverlay,
+    nonLogoOpacity,
+    overlayLogoStyle,
+    startUnlockAnimation,
+    resetUnlockAnimation,
+    handleUnlocked
+  } = useUnlockAnimation()
 
   const { control, handleSubmit, errors, passwordFieldError, disableSubmit, handleUnlock } =
     useKeyStoreUnlock({ onUnlocked: handleUnlocked })
@@ -262,64 +191,8 @@ const KeyStoreUnlockScreen = () => {
   }, [canUseBiometrics, handleBiometricsPrompt, shouldSkipAutoPrompt, unlockMethod])
 
   useEffect(() => {
-    if (isUnlocked) return
-
-    if (statuses.unlockWithSecret === 'LOADING') {
-      startUnlockAnimation()
-      return
-    }
-
-    if (statuses.unlockWithSecret === 'ERROR') {
-      setIsBiometricsUnlockInProgress(false)
-      resetUnlockAnimation()
-    }
-  }, [isUnlocked, resetUnlockAnimation, startUnlockAnimation, statuses.unlockWithSecret])
-
-  useEffect(() => {
-    return () => {
-      if (unlockNavigationTimeoutRef.current) {
-        clearTimeout(unlockNavigationTimeoutRef.current)
-      }
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!showUnlockOverlay) {
-      overlayLogoPulseOpacity.setValue(1)
-      return
-    }
-
-    const pulseDelay = LOGO_CENTER_TRANSITION_DURATION + LOGO_CENTER_SLIDE_DELAY
-    let pulseTimeout: ReturnType<typeof setTimeout> | null = null
-    let overlayLogoPulse: Animated.CompositeAnimation | null = null
-
-    pulseTimeout = setTimeout(() => {
-      overlayLogoPulse = Animated.loop(
-        Animated.sequence([
-          Animated.timing(overlayLogoPulseOpacity, {
-            toValue: 0.65,
-            duration: OVERLAY_LOGO_PULSE_DURATION,
-            useNativeDriver: true
-          }),
-          Animated.timing(overlayLogoPulseOpacity, {
-            toValue: 1,
-            duration: OVERLAY_LOGO_PULSE_DURATION,
-            useNativeDriver: true
-          })
-        ])
-      )
-      overlayLogoPulse.start()
-    }, pulseDelay)
-
-    return () => {
-      if (pulseTimeout) {
-        clearTimeout(pulseTimeout)
-        pulseTimeout = null
-      }
-      if (overlayLogoPulse) overlayLogoPulse.stop()
-      overlayLogoPulseOpacity.setValue(1)
-    }
-  }, [overlayLogoPulseOpacity, showUnlockOverlay])
+    if (!isUnlocked && statuses.unlockWithSecret === 'ERROR') setIsBiometricsUnlockInProgress(false)
+  }, [isUnlocked, statuses.unlockWithSecret])
 
   return (
     <LayoutWrapper style={styles.panel} backgroundStyle={styles.background}>
@@ -592,12 +465,7 @@ const KeyStoreUnlockScreen = () => {
             flexbox.center
           ]}
         >
-          <Animated.View
-            style={{
-              opacity: Animated.multiply(overlayLogoOpacity, overlayLogoPulseOpacity),
-              transform: [{ translateY: logoTranslateY }]
-            }}
-          >
+          <Animated.View style={overlayLogoStyle}>
             <AmbireLogoWithBackgroundAndLogotype
               color={isUnlockAnimationRunning ? theme.primaryText : '#fff'}
               style={spacings.mbXl}
