@@ -1,7 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
 import { Animated as RNAnimated, Pressable, View } from 'react-native'
-import { KeyboardController } from 'react-native-keyboard-controller'
 import Animated from 'react-native-reanimated'
 
 import { isValidPassword } from '@ambire-common/services/validations'
@@ -15,11 +14,10 @@ import { CURRENT_PASSWORD_AUTOFILL_PROPS } from '@common/constants/textInput'
 import useBiometrics from '@common/hooks/useBiometrics'
 import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useController from '@common/hooks/useController'
-import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
+import UnlockAnimationOverlay from '@common/modules/keystore/components/UnlockAnimationOverlay'
 import useKeyStoreUnlock from '@common/modules/keystore/hooks/useKeyStoreUnlock'
-import useUnlockAnimation from '@common/modules/keystore/hooks/useUnlockAnimation'
 import backgroundImage from '@common/modules/keystore/images/background.png'
 import alert from '@common/services/alert'
 import eventBus from '@common/services/event/eventBus'
@@ -32,52 +30,24 @@ import {
   MobileLayoutWrapperMainContent
 } from '@mobile/components/MobileLayoutWrapper'
 import { REVEAL_UNLOCK_SCREEN_EVENT } from '@mobile/constants/splashScreen'
-
-const OVERLAY_STYLE = {
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  zIndex: 100
-} as const
-
-const measureInWindow = (view: View | null) =>
-  new Promise<{ y: number; height: number } | null>((resolve) => {
-    if (!view) {
-      resolve(null)
-      return
-    }
-    view.measureInWindow((_x, y, _width, height) => resolve({ y, height }))
-  })
+import useMobileUnlockAnimation from '@mobile/modules/keystore/hooks/useMobileUnlockAnimation'
 
 const KeyStoreUnlockScreen = () => {
-  const { navigate } = useNavigation()
-  const screenRef = useRef<View>(null)
-  const cardLogoRef = useRef<View>(null)
-  // A biometric unlock on open runs behind the splash, where there is no animation to wait for
-  const isUnlockScreenRevealedRef = useRef(false)
+  const { screenRef, cardLogoRef, markUnlockScreenRevealed, unlockAnimationOptions } =
+    useMobileUnlockAnimation()
   const {
-    isUnlockAnimationRunning,
-    showUnlockOverlay,
-    nonLogoOpacity,
-    overlayLogoStyle,
-    startUnlockAnimation,
-    resetUnlockAnimation,
-    handleUnlocked
-  } = useUnlockAnimation()
-
-  const onUnlocked = useCallback(() => {
-    if (isUnlockScreenRevealedRef.current) {
-      handleUnlocked()
-      return
+    control,
+    errors,
+    passwordFieldError,
+    disableSubmit,
+    onUnlockPress,
+    unlockAnimation: {
+      isUnlockAnimationRunning,
+      showUnlockOverlay,
+      nonLogoOpacity,
+      overlayLogoStyle
     }
-
-    navigate('/', { replace: true })
-  }, [handleUnlocked, navigate])
-
-  const { control, handleSubmit, errors, passwordFieldError, disableSubmit, handleUnlock } =
-    useKeyStoreUnlock({ onUnlocked })
+  } = useKeyStoreUnlock(unlockAnimationOptions)
   const { t } = useTranslation()
 
   const { hasKeystoreRecovery } = useController('EmailVaultController').state
@@ -143,42 +113,9 @@ const KeyStoreUnlockScreen = () => {
   useEffect(() => {
     if (unlockMethod !== 'password' && !hasUnlockFailed) return
 
-    isUnlockScreenRevealedRef.current = true
+    markUnlockScreenRevealed()
     eventBus.emit(REVEAL_UNLOCK_SCREEN_EVENT)
-  }, [unlockMethod, hasUnlockFailed])
-
-  // The overlay logo starts where the card logo is, so it reads as the same logo moving to the center
-  const getCardLogoOffsetY = useCallback(async () => {
-    const [screen, cardLogo] = await Promise.all([
-      measureInWindow(screenRef.current),
-      measureInWindow(cardLogoRef.current)
-    ])
-    if (!screen || !cardLogo) return undefined
-
-    return cardLogo.y + cardLogo.height / 2 - (screen.y + screen.height / 2)
-  }, [])
-
-  const onUnlockPress = useCallback(async () => {
-    const cardLogoOffsetY = await getCardLogoOffsetY()
-    KeyboardController.dismiss().catch((e) => console.error('Failed to dismiss the keyboard', e))
-    startUnlockAnimation(cardLogoOffsetY)
-
-    await handleSubmit(
-      (data) => {
-        handleUnlock(data)
-      },
-      () => {
-        resetUnlockAnimation()
-      }
-    )()
-  }, [getCardLogoOffsetY, handleSubmit, handleUnlock, resetUnlockAnimation, startUnlockAnimation])
-
-  const handleUnlockPress = useCallback(() => {
-    onUnlockPress().catch((e) => {
-      console.error('Failed to unlock', e)
-      resetUnlockAnimation()
-    })
-  }, [onUnlockPress, resetUnlockAnimation])
+  }, [unlockMethod, hasUnlockFailed, markUnlockScreenRevealed])
 
   useEffect(() => {
     if (!isLoading && !initialCheckDone) {
@@ -286,7 +223,7 @@ const KeyStoreUnlockScreen = () => {
                       }}
                       isValid={!errors.password && isValidPassword(value)}
                       value={value}
-                      onSubmitEditing={handleUnlockPress}
+                      onSubmitEditing={onUnlockPress}
                       error={passwordFieldError}
                       containerStyle={{ ...spacings.mb, width: '100%' }}
                     />
@@ -298,7 +235,7 @@ const KeyStoreUnlockScreen = () => {
                   disabled={disableSubmit}
                   hasBottomSpacing={false}
                   text={t('Unlock')}
-                  onPress={handleUnlockPress}
+                  onPress={onUnlockPress}
                 />
                 <Animated.View style={flexbox.flex1} />
                 {!!hasKeystoreRecovery && (
@@ -364,13 +301,7 @@ const KeyStoreUnlockScreen = () => {
         </MobileLayoutWrapperMainContent>
       </MobileLayoutContainer>
 
-      {showUnlockOverlay && (
-        <View style={[OVERLAY_STYLE, flexbox.center, { backgroundColor: theme.primaryBackground }]}>
-          <RNAnimated.View style={overlayLogoStyle}>
-            <AmbireLogoWithBackgroundAndLogotype color={theme.primaryText} style={spacings.mbXl} />
-          </RNAnimated.View>
-        </View>
-      )}
+      <UnlockAnimationOverlay isVisible={showUnlockOverlay} logoStyle={overlayLogoStyle} />
     </View>
   )
 }

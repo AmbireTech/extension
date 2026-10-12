@@ -1,11 +1,21 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Animated, StyleSheet, View } from 'react-native'
 
 import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
 import flexbox from '@common/styles/utils/flexbox'
 
-const Splash = () => {
-  const opacity = useRef(new Animated.Value(0.5)).current
+const DIMMED_OPACITY = 0.5
+
+type Props = {
+  /**
+   * Starts the pulse from a dimmed logo. Meant for splash screens that stay up for a while,
+   * as on the fast ones a dimmed logo only flashes for a moment before the screen is gone.
+   */
+  shouldStartDimmed?: boolean
+}
+
+const Splash = ({ shouldStartDimmed = false }: Props) => {
+  const [opacity] = useState(() => new Animated.Value(shouldStartDimmed ? DIMMED_OPACITY : 1))
 
   useEffect(() => {
     const animation = Animated.loop(
@@ -16,7 +26,7 @@ const Splash = () => {
           useNativeDriver: true
         }),
         Animated.timing(opacity, {
-          toValue: 0.5,
+          toValue: DIMMED_OPACITY,
           duration: 900,
           useNativeDriver: true
         })

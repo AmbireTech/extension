@@ -6,9 +6,38 @@ import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useDisableNavigatingBack from '@common/hooks/useDisableNavigatingBack'
 import useNavigation from '@common/hooks/useNavigation'
+import useUnlockAnimation from '@common/modules/keystore/hooks/useUnlockAnimation'
 
-const useKeyStoreUnlock = ({ onUnlocked }: { onUnlocked?: () => void } = {}) => {
+export type UseKeyStoreUnlockOptions = {
+  /**
+   * Where the overlay logo starts relative to the screen center, for screens that measure
+   * their logo. Defaults to just above the center.
+   */
+  getLogoStartOffsetY?: () => Promise<number | undefined>
+  /** Runs right before the unlock animation starts on submit, e.g. to dismiss the keyboard */
+  onBeforeUnlockAnimation?: () => void
+  /**
+   * When it returns false, the unlock navigates away right away instead of waiting for the
+   * unlock animation, e.g. while the screen is still hidden behind a splash.
+   */
+  shouldWaitForUnlockAnimation?: () => boolean
+}
+
+const useKeyStoreUnlock = ({
+  getLogoStartOffsetY,
+  onBeforeUnlockAnimation,
+  shouldWaitForUnlockAnimation
+}: UseKeyStoreUnlockOptions = {}) => {
   const { t } = useTranslation()
+  const {
+    isUnlockAnimationRunning,
+    showUnlockOverlay,
+    nonLogoOpacity,
+    overlayLogoStyle,
+    startUnlockAnimation,
+    resetUnlockAnimation,
+    handleUnlocked
+  } = useUnlockAnimation()
 
   const { navigate } = useNavigation()
   const {
@@ -43,13 +72,13 @@ const useKeyStoreUnlock = ({ onUnlocked }: { onUnlocked?: () => void } = {}) => 
   useEffect(() => {
     if (!isUnlocked) return
 
-    if (onUnlocked) {
-      onUnlocked()
+    if (shouldWaitForUnlockAnimation && !shouldWaitForUnlockAnimation()) {
+      navigate('/', { replace: true })
       return
     }
 
-    navigate('/', { replace: true })
-  }, [navigate, isUnlocked, onUnlocked])
+    handleUnlocked()
+  }, [navigate, isUnlocked, handleUnlocked, shouldWaitForUnlockAnimation])
 
   const disableSubmit = useMemo(
     () => statuses.unlockWithSecret !== 'INITIAL' || !!errorMessage,
@@ -81,6 +110,41 @@ const useKeyStoreUnlock = ({ onUnlocked }: { onUnlocked?: () => void } = {}) => 
     [disableSubmit, keystoreDispatch]
   )
 
+  const submitWithUnlockAnimation = useCallback(async () => {
+    const logoStartOffsetY = getLogoStartOffsetY ? await getLogoStartOffsetY() : undefined
+    onBeforeUnlockAnimation?.()
+    startUnlockAnimation(logoStartOffsetY)
+
+    await handleSubmit(
+      (data) => {
+        handleUnlock(data)
+      },
+      () => {
+        resetUnlockAnimation()
+      }
+    )()
+  }, [
+    getLogoStartOffsetY,
+    handleSubmit,
+    handleUnlock,
+    onBeforeUnlockAnimation,
+    resetUnlockAnimation,
+    startUnlockAnimation
+  ])
+
+  /** Submits the password form while playing the unlock animation */
+  const onUnlockPress = useCallback(() => {
+    submitWithUnlockAnimation().catch((e) => {
+      console.error('Failed to unlock', e)
+      resetUnlockAnimation()
+    })
+  }, [resetUnlockAnimation, submitWithUnlockAnimation])
+
+  const unlockAnimation = useMemo(
+    () => ({ isUnlockAnimationRunning, showUnlockOverlay, nonLogoOpacity, overlayLogoStyle }),
+    [isUnlockAnimationRunning, nonLogoOpacity, overlayLogoStyle, showUnlockOverlay]
+  )
+
   return {
     control,
     handleSubmit,
@@ -89,7 +153,9 @@ const useKeyStoreUnlock = ({ onUnlocked }: { onUnlocked?: () => void } = {}) => 
     disableSubmit,
     errors,
     passwordFieldError,
-    handleUnlock
+    handleUnlock,
+    onUnlockPress,
+    unlockAnimation
   }
 }
 

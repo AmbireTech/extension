@@ -101,7 +101,7 @@ const Router = () => {
     // and all other ui types
     if (isPopup && (isRouteWithCriticalControllers || !pathname)) return null
 
-    return <Splash />
+    return <Splash shouldStartDimmed={pathname === WEB_ROUTES.keyStoreUnlock} />
   }
 
   return (

@@ -27,8 +27,8 @@ import { SHOULD_USE_TAB_FOR_BIOMETRICS } from '@common/hooks/useSecretConfirmati
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import UnlockAnimationOverlay from '@common/modules/keystore/components/UnlockAnimationOverlay'
 import useKeyStoreUnlock from '@common/modules/keystore/hooks/useKeyStoreUnlock'
-import useUnlockAnimation from '@common/modules/keystore/hooks/useUnlockAnimation'
 import backgroundImage from '@common/modules/keystore/images/background.png'
 import { ROUTES } from '@common/modules/router/constants/common'
 import { syncSessionStorage } from '@common/services/storage'
@@ -52,17 +52,18 @@ const selectRequestWindow = (state: AllControllersMappingType['RequestsControlle
 
 const KeyStoreUnlockScreen = () => {
   const {
-    isUnlockAnimationRunning,
-    showUnlockOverlay,
-    nonLogoOpacity,
-    overlayLogoStyle,
-    startUnlockAnimation,
-    resetUnlockAnimation,
-    handleUnlocked
-  } = useUnlockAnimation()
-
-  const { control, handleSubmit, errors, passwordFieldError, disableSubmit, handleUnlock } =
-    useKeyStoreUnlock({ onUnlocked: handleUnlocked })
+    control,
+    errors,
+    passwordFieldError,
+    disableSubmit,
+    onUnlockPress,
+    unlockAnimation: {
+      isUnlockAnimationRunning,
+      showUnlockOverlay,
+      nonLogoOpacity,
+      overlayLogoStyle
+    }
+  } = useKeyStoreUnlock()
   const { t } = useTranslation()
   const { addToast } = useToast()
   const { isNarrowWebLayout } = useCompactLayout()
@@ -94,19 +95,6 @@ const KeyStoreUnlockScreen = () => {
     if (shouldSkip) syncSessionStorage.remove(SKIP_AUTO_BIOMETRICS_PROMPT_ONCE)
     return shouldSkip
   })
-
-  const onUnlockPress = useCallback(() => {
-    startUnlockAnimation()
-
-    void handleSubmit(
-      (data) => {
-        handleUnlock(data)
-      },
-      () => {
-        resetUnlockAnimation()
-      }
-    )()
-  }, [handleSubmit, handleUnlock, resetUnlockAnimation, startUnlockAnimation])
 
   const openBiometricsInTab = useCallback(async () => {
     await openInternalPageInTab({
@@ -450,29 +438,7 @@ const KeyStoreUnlockScreen = () => {
         )}
       </Animated.View>
 
-      {showUnlockOverlay && (
-        <View
-          style={[
-            {
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              zIndex: 100,
-              backgroundColor: theme.primaryBackground
-            },
-            flexbox.center
-          ]}
-        >
-          <Animated.View style={overlayLogoStyle}>
-            <AmbireLogoWithBackgroundAndLogotype
-              color={isUnlockAnimationRunning ? theme.primaryText : '#fff'}
-              style={spacings.mbXl}
-            />
-          </Animated.View>
-        </View>
-      )}
+      <UnlockAnimationOverlay isVisible={showUnlockOverlay} logoStyle={overlayLogoStyle} />
     </LayoutWrapper>
   )
 }
