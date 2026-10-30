@@ -7,7 +7,7 @@ import {
 } from '@ambire-common/libs/trezor/trezor'
 import { getHdPathFromTemplate } from '@ambire-common/utils/hdPath'
 import { TREZOR_CONNECT_MANIFEST } from '@common/modules/hardware-wallet/constants/trezor'
-import trezorConnect, { TrezorConnect } from '@trezor/connect-webextension'
+import trezorConnect, { DeviceState, TrezorConnect } from '@trezor/connect-webextension'
 
 export type {
   EthereumTransaction,
@@ -35,6 +35,17 @@ class TrezorController implements ExternalSignerController {
   initialLoadPromise
 
   #windowManager: UiManager['window']
+
+  /**
+   * Trezor Connect runs its core in a new popup for every call, so it forgets
+   * the device session (where the device caches the entered passphrase) once
+   * the popup closes. It persists the session in its own storage, but drops it
+   * in some cases, e.g. when a popup opens before the Trezor is plugged in, and
+   * then the next call asks for the passphrase again. Keeping the state here
+   * (in memory only, per key, since different keys can belong to different
+   * passphrases) and passing it back on every call resumes that session.
+   */
+  #deviceStateByKeyAddr = new Map<string, DeviceState>()
 
   constructor(windowManager: UiManager['window']) {
     this.#windowManager = windowManager
@@ -64,6 +75,19 @@ class TrezorController implements ExternalSignerController {
   cleanUp() {
     this.unlockedPath = ''
     this.unlockedPathKeyAddr = ''
+  }
+
+  getDeviceState(keyAddr: string) {
+    return this.#deviceStateByKeyAddr.get(keyAddr)
+  }
+
+  setDeviceState(keyAddr: string, state: DeviceState | null) {
+    if (!state) {
+      this.#deviceStateByKeyAddr.delete(keyAddr)
+      return
+    }
+
+    this.#deviceStateByKeyAddr.set(keyAddr, state)
   }
 
   async signingCleanup() {
