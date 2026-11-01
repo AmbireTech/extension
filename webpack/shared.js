@@ -75,6 +75,8 @@ async function createBaseConfig(env, argv) {
   const babelLoader = getExpoBabelLoader(config)
   if (!babelLoader) throw new Error('The Expo babel-loader rule was not found')
   babelLoader.use.options.cacheIdentifier += getRelayerCustomHeadersCacheKey(process.env)
+  // Inlined by transform-inline-environment-variables, so a change must miss the cache too
+  babelLoader.use.options.cacheIdentifier += `|AMBIRE_ICE=${process.env.AMBIRE_ICE || ''}`
 
   config.resolve.alias['@ledgerhq/devices/hid-framing'] = '@ledgerhq/devices/lib/hid-framing'
   config.resolve.alias.dns = 'dns-js'

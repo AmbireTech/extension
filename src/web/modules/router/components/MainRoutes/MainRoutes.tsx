@@ -20,6 +20,7 @@ import NetworksScreen from '@web/modules/networks/screens'
 import PrivacyPoolsSendScreen from '@web/modules/privacy-pools/screens/PrivacyPoolsSendScreen'
 import PrivacyPoolsTokenDetailsScreen from '@web/modules/privacy-pools/screens/PrivacyPoolsTokenDetailsScreen'
 import ReceiveScreen from '@web/modules/receive/screens/ReceiveScreen'
+import { isAmbireIceEnabled } from '@web/modules/hardware-wallet/ambire-ice/constants'
 import NavMenu from '@web/modules/router/components/NavMenu'
 import TabOnlyRoute from '@web/modules/router/components/TabOnlyRoute'
 import {
@@ -117,6 +118,12 @@ const MainRoutes = () => {
               path={WEB_ROUTES.oneKeyConnect}
               element={<AuthGroupScreen pick={(m) => m.OneKeyConnectScreen} />}
             />
+            {isAmbireIceEnabled && (
+              <Route
+                path={WEB_ROUTES.ambireIceConnect}
+                element={<AuthGroupScreen pick={(m) => m.AmbireIceConnectScreen} />}
+              />
+            )}
             <Route
               path={WEB_ROUTES.safeImportAddress}
               element={<AuthGroupScreen pick={(m) => m.SafeImportScreen} />}

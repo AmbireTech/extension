@@ -40,6 +40,7 @@ import {
   TabLayoutWrapperMainContent
 } from '@web/components/TabLayoutWrapper/TabLayoutWrapper'
 import { isSafari } from '@web/constants/browserapi'
+import { isAmbireIceEnabled } from '@web/modules/hardware-wallet/ambire-ice/constants'
 
 import getStyles from './styles'
 
@@ -143,6 +144,20 @@ const ImportExistingAccountSelectorScreen = () => {
         },
         icon: TrezorBadgeIcon
       },
+      // Only in builds with AMBIRE_ICE=true. Right after Trezor, as it runs Trezor's firmware,
+      // and within the options shown before "show more"
+      ...(isAmbireIceEnabled
+        ? [
+            {
+              title: t('Ambire Ice'),
+              onPress: () => {
+                goToNextRoute(WEB_ROUTES.ambireIceConnect)
+              },
+              icon: AmbireLogoSquare,
+              iconColor: theme.primary
+            }
+          ]
+        : []),
       {
         title: 'Ledger',
         onPress: () => {

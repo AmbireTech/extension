@@ -3,6 +3,7 @@ import { View } from 'react-native'
 import { useModalize } from 'react-native-modalize'
 
 import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
 import AddFromCurrentRecoveryPhraseIcon from '@common/assets/svg/AddFromCurrentRecoveryPhraseIcon'
 import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
 import HWIcon from '@common/assets/svg/HWIcon'
@@ -145,6 +146,21 @@ const AddAccount = ({
         },
         testID: 'trezor-option'
       },
+      // Only in builds with AMBIRE_ICE=true (inlined at build time), right after Trezor, as it
+      // runs Trezor's firmware. Read here directly, as `common` can't import the web-only flag.
+      ...(process.env.AMBIRE_ICE === 'true'
+        ? [
+            {
+              key: 'ambire-ice',
+              text: t('Ambire Ice'),
+              icon: AmbireLogoSquare,
+              onPress: () => {
+                goToNextRoute(WEB_ROUTES.ambireIceConnect)
+              },
+              testID: 'ambire-ice-option'
+            }
+          ]
+        : []),
       {
         key: 'ledger',
         text: t('Ledger'),

@@ -7,7 +7,32 @@ import {
 } from '@ambire-common/libs/trezor/trezor'
 import { getHdPathFromTemplate } from '@ambire-common/utils/hdPath'
 import { TREZOR_CONNECT_MANIFEST } from '@common/modules/hardware-wallet/constants/trezor'
+import { TrezorWalletSDK } from '@common/modules/hardware-wallet/interfaces/trezorController'
 import trezorConnect, { DeviceState, TrezorConnect } from '@trezor/connect-webextension'
+
+/**
+ * In builds with `AMBIRE_ICE=true`, an Ambire Ice (Trezor firmware on Ambire's board, which
+ * Trezor Connect doesn't know) signs for `trezor` keys over WebUSB when it's plugged in. The
+ * `process.env.AMBIRE_ICE` check is inlined at build time, so builds without it leave the
+ * module (and the Trezor packages it pulls into the background) out entirely.
+ */
+const wrapWithAmbireIceIfEnabled = (sdk: TrezorWalletSDK): TrezorWalletSDK => {
+  // Kept as a constant condition around the `require` (no early return), which is what lets
+  // webpack drop the dead branch with its dependency
+  if (process.env.AMBIRE_ICE === 'true') {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const ambireIceModule = require('@web/modules/hardware-wallet/ambire-ice/createAmbireIceAwareTrezorSDK')
+      return ambireIceModule.default(sdk)
+    } catch (error) {
+      // E.g. a LavaMoat build whose policy doesn't cover the Trezor packages the module
+      // imports. Trezor keeps working through Trezor Connect, only the Ambire Ice doesn't.
+      console.error('TrezorController: failed to load the Ambire Ice support', error)
+    }
+  }
+
+  return sdk
+}
 
 export type {
   EthereumTransaction,
@@ -26,7 +51,14 @@ class TrezorController implements ExternalSignerController {
 
   deviceId = ''
 
-  walletSDK: TrezorConnect = trezorConnect
+  #trezorConnect: TrezorConnect = trezorConnect
+
+  /**
+   * What `TrezorSigner` and `TrezorKeyIterator` call: Trezor Connect, which in builds with
+   * `AMBIRE_ICE=true` hands the calls to a plugged in Ambire Ice instead
+   * (see `wrapWithAmbireIceIfEnabled`)
+   */
+  walletSDK: TrezorWalletSDK = wrapWithAmbireIceIfEnabled(trezorConnect)
 
   // Trezor SDK gets initiated once (upon extension start) and never unloaded
   isInitiated = false
@@ -50,7 +82,7 @@ class TrezorController implements ExternalSignerController {
   constructor(windowManager: UiManager['window']) {
     this.#windowManager = windowManager
 
-    this.walletSDK.on('DEVICE_EVENT', (event: any) => {
+    this.#trezorConnect.on('DEVICE_EVENT', (event: any) => {
       if (event?.payload?.name) {
         this.deviceModel = event.payload.name.replace(/^Trezor\s*/, '').trim()
       }
@@ -65,7 +97,11 @@ class TrezorController implements ExternalSignerController {
 
   async #init() {
     try {
-      await this.walletSDK.init({ manifest: TREZOR_CONNECT_MANIFEST, lazyLoad: true, popup: true })
+      await this.#trezorConnect.init({
+        manifest: TREZOR_CONNECT_MANIFEST,
+        lazyLoad: true,
+        popup: true
+      })
       this.isInitiated = true
     } catch (error) {
       console.error('TrezorController: failed to init the Trezor SDK', error)
@@ -92,7 +128,7 @@ class TrezorController implements ExternalSignerController {
 
   async signingCleanup() {
     try {
-      this.walletSDK.cancel()
+      this.#trezorConnect.cancel()
       await this.#windowManager.closePopupWithUrl('https://connect.trezor.io/9/popup.html')
     } catch (e) {
       console.error('Error while removing Trezor window', e)

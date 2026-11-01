@@ -1,0 +1,210 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+
+import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import Button from '@common/components/Button'
+import Input from '@common/components/Input'
+import Panel from '@common/components/Panel'
+import Text from '@common/components/Text'
+import { captureException } from '@common/config/analytics/CrashAnalytics'
+import { useTranslation } from '@common/config/localization'
+import useTheme from '@common/hooks/useTheme'
+import useToast from '@common/hooks/useToast'
+import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
+import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks/useAccountPickerHardwareInit'
+import spacings from '@common/styles/spacings'
+import {
+  TabLayoutContainer,
+  TabLayoutWrapperMainContent
+} from '@web/components/TabLayoutWrapper/TabLayoutWrapper'
+import {
+  isAmbireIceWebUsbSupported,
+  requestAmbireIceDevice
+} from '@web/modules/hardware-wallet/ambire-ice/constants'
+import pairAmbireIce from '@web/modules/hardware-wallet/ambire-ice/pairAmbireIce'
+import { getAmbireIcePairing } from '@web/modules/hardware-wallet/ambire-ice/pairingStorage'
+
+const PAIRING_CODE_LENGTH = 6
+
+type PendingPairingCode = { resolve: (code: string) => void; reject: (error: Error) => void }
+
+/**
+ * Connects an Ambire Ice (builds with `AMBIRE_ICE=true` only): allows Ambire to use it over WebUSB,
+ * pairs with it once (with the code it shows) and then continues like a Trezor, as its keys
+ * are imported and signed for as `trezor` keys (see `TrezorController`).
+ */
+const AmbireIceConnectScreen = () => {
+  const { t } = useTranslation()
+  const { theme } = useTheme()
+  const { addToast } = useToast()
+  const { goToPrevRoute } = useOnboardingNavigation()
+  const initAccountPicker = useAccountPickerHardwareInit()
+  // Blocks a second press while the first one is still running, without a re-render that
+  // could happen before the browser's device prompt opens
+  const isPressInProgressRef = useRef(false)
+  const pendingPairingCodeRef = useRef<PendingPairingCode | null>(null)
+  const [status, setStatus] = useState<'idle' | 'pairing' | 'awaitingCode' | 'connecting'>('idle')
+  const [pairingCode, setPairingCode] = useState('')
+
+  useEffect(
+    () => () => {
+      pendingPairingCodeRef.current?.reject(new Error('Pairing was closed.'))
+      pendingPairingCodeRef.current = null
+    },
+    []
+  )
+
+  const requestPairingCode = useCallback(
+    () =>
+      new Promise<string>((resolve, reject) => {
+        pendingPairingCodeRef.current = { resolve, reject }
+        setPairingCode('')
+        setStatus('awaitingCode')
+      }),
+    []
+  )
+
+  const onSubmitPairingCode = useCallback(() => {
+    if (pairingCode.trim().length !== PAIRING_CODE_LENGTH) return
+
+    pendingPairingCodeRef.current?.resolve(pairingCode.trim())
+    pendingPairingCodeRef.current = null
+    setStatus('pairing')
+  }, [pairingCode])
+
+  const connect = useCallback(
+    async ({ forcePairing }: { forcePairing: boolean }) => {
+      if (isPressInProgressRef.current) return
+
+      if (!isAmbireIceWebUsbSupported()) {
+        addToast(
+          t(
+            "Your browser doesn't support WebUSB, which is required for the Ambire Ice. Please try using a Chromium-based browser."
+          ),
+          { type: 'error' }
+        )
+        return
+      }
+
+      isPressInProgressRef.current = true
+      try {
+        // WebUSB requires the permission prompt to start directly from the user gesture,
+        // so it must happen before any state updates.
+        const device = await requestAmbireIceDevice()
+
+        if (forcePairing || !(await getAmbireIcePairing())) {
+          setStatus('pairing')
+          await pairAmbireIce(device, requestPairingCode)
+        }
+
+        setStatus('connecting')
+        try {
+          // Moves on to the account picker once the controller has set it up. The background
+          // reaches the Ambire Ice through the Trezor controller, see `TrezorController`.
+          await initAccountPicker({ type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR' })
+        } catch (error) {
+          // The controller reports its own failures, here the buttons only become usable again
+          console.error('Failed to set the account picker up for the Ambire Ice', error)
+        }
+      } catch (error: any) {
+        if (error?.name === 'NotFoundError') {
+          addToast(t('No Ambire Ice was selected. Connect and unlock it, then try again.'), {
+            type: 'warning'
+          })
+          return
+        }
+
+        console.error('Ambire Ice: failed to connect', error)
+        captureException(error)
+        addToast(error?.message || t('Could not connect to the Ambire Ice.'), { type: 'error' })
+      } finally {
+        isPressInProgressRef.current = false
+        pendingPairingCodeRef.current = null
+        setStatus('idle')
+      }
+    },
+    [addToast, initAccountPicker, requestPairingCode, t]
+  )
+
+  const onPressConnect = useCallback(() => connect({ forcePairing: false }), [connect])
+  const onPressPairAgain = useCallback(() => connect({ forcePairing: true }), [connect])
+
+  const isBusy = status !== 'idle'
+
+  return (
+    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+      <TabLayoutWrapperMainContent>
+        <Panel
+          spacingsSize="small"
+          type="onboarding"
+          withBackButton
+          onBackButtonPress={goToPrevRoute}
+          title={t('Connect Ambire Ice')}
+        >
+          <AmbireLogoSquare
+            style={{ alignSelf: 'center', ...spacings.mbXl }}
+            width={96}
+            height={96}
+            color={theme.primary}
+          />
+          <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+            {t(
+              '1. Plug in your Ambire Ice with a USB cable, unlock it and turn the airgap switch off.'
+            )}
+          </Text>
+          <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+            {t(
+              '2. Close Trezor Suite, Trezor Bridge and trezorctl, which can take over the device.'
+            )}
+          </Text>
+          <Text weight="medium" fontSize={14} style={spacings.mbXl}>
+            {t(
+              '3. The first time, confirm the pairing on the device and type the 6-digit code it shows. After that, the device only asks you to allow the connection.'
+            )}
+          </Text>
+          {status === 'awaitingCode' ? (
+            <>
+              <Input
+                label={t('Pairing code shown on your Ambire Ice')}
+                value={pairingCode}
+                onChangeText={setPairingCode}
+                onSubmitEditing={onSubmitPairingCode}
+                maxLength={PAIRING_CODE_LENGTH}
+                keyboardType="number-pad"
+                autoFocus
+              />
+              <Button
+                text={t('Pair')}
+                disabled={pairingCode.trim().length !== PAIRING_CODE_LENGTH}
+                onPress={onSubmitPairingCode}
+                hasBottomSpacing={false}
+              />
+            </>
+          ) : (
+            <>
+              <Button
+                text={
+                  status === 'pairing'
+                    ? t('Confirm on your Ambire Ice...')
+                    : status === 'connecting'
+                      ? t('Connecting...')
+                      : t('Authorize & connect')
+                }
+                disabled={isBusy}
+                onPress={onPressConnect}
+              />
+              <Button
+                type="secondary"
+                text={t('Pair again')}
+                disabled={isBusy}
+                onPress={onPressPairAgain}
+                hasBottomSpacing={false}
+              />
+            </>
+          )}
+        </Panel>
+      </TabLayoutWrapperMainContent>
+    </TabLayoutContainer>
+  )
+}
+
+export default React.memo(AmbireIceConnectScreen)

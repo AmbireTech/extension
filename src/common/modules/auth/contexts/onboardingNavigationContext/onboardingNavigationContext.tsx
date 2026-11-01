@@ -246,6 +246,7 @@ const OnboardingNavigationProvider = ({ children }: { children: React.ReactNode 
           importMethod(WEB_ROUTES.ledgerConnect),
           importMethod(WEB_ROUTES.trezorConnect),
           importMethod(WEB_ROUTES.oneKeyConnect),
+          importMethod(WEB_ROUTES.ambireIceConnect),
           importMethod(WEB_ROUTES.safeImportAddress),
           importMethod(WEB_ROUTES.safeImportByOwner),
           importMethod(WEB_ROUTES.safeCreate),

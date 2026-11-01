@@ -901,6 +901,23 @@
         "@safe-global/api-kit>@safe-global/protocol-kit>@peculiar/asn1-schema>pvtsutils": true
       }
     },
+    "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/codegen": {
+      "globals": {
+        "console.log": true
+      },
+      "packages": {
+        "node-polyfill-webpack-plugin>console-browserify": true
+      }
+    },
+    "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/fetch": {
+      "globals": {
+        "XMLHttpRequest": true
+      },
+      "packages": {
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/aspromise": true,
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/inquire": true
+      }
+    },
     "@raugfer/jazzicon": {
       "packages": {
         "@raugfer/jazzicon>color": true,
@@ -1197,6 +1214,97 @@
       },
       "packages": {
         "node-polyfill-webpack-plugin>console-browserify": true
+      }
+    },
+    "@trezor/connect-webextension>@trezor/connect": {
+      "globals": {
+        "Buffer.from": true
+      },
+      "packages": {
+        "@trezor/connect-webextension>@trezor/connect>@trezor/protobuf": true,
+        "@trezor/connect-mobile>@trezor/connect>@trezor/schema-utils": true,
+        "@trezor/connect-mobile>@trezor/utils": true,
+        "buffer": true,
+        "tslib": true
+      }
+    },
+    "@trezor/connect-webextension>@trezor/connect>@trezor/protobuf": {
+      "globals": {
+        "Buffer.from": true
+      },
+      "packages": {
+        "@trezor/connect-mobile>@trezor/connect>@trezor/schema-utils": true,
+        "buffer": true,
+        "@trezor/connect-mobile>@trezor/connect>@trezor/protobuf>long": true,
+        "@trezor/connect-webextension>@trezor/connect>@trezor/protobuf>protobufjs": true,
+        "tslib": true
+      }
+    },
+    "@trezor/connect-webextension>@trezor/connect>@trezor/protocol": {
+      "globals": {
+        "Buffer.alloc": true,
+        "Buffer.concat": true,
+        "Buffer.from": true,
+        "Buffer.isBuffer": true,
+        "console.error": true,
+        "console.warn": true
+      },
+      "packages": {
+        "buffer": true,
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "crypto-browserify": true,
+        "tslib": true
+      }
+    },
+    "@trezor/connect-mobile>@trezor/connect>@trezor/schema-utils": {
+      "globals": {
+        "Buffer": true,
+        "console.warn": true
+      },
+      "packages": {
+        "@trezor/connect-mobile>@trezor/connect>@trezor/schema-utils>@sinclair/typebox": true,
+        "buffer": true,
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "@trezor/connect-mobile>@trezor/connect>@trezor/schema-utils>ts-mixer": true
+      }
+    },
+    "@trezor/connect-webextension>@trezor/connect>@trezor/transport": {
+      "globals": {
+        "Buffer.alloc": true,
+        "Buffer.concat": true,
+        "Buffer.from": true
+      },
+      "packages": {
+        "@trezor/connect-webextension>@trezor/connect>@trezor/protobuf": true,
+        "@trezor/connect-webextension>@trezor/connect>@trezor/protocol": true,
+        "@trezor/connect-mobile>@trezor/utils": true,
+        "buffer": true
+      }
+    },
+    "@trezor/connect-mobile>@trezor/utils": {
+      "globals": {
+        "AbortController": true,
+        "Blob": true,
+        "Buffer.alloc": true,
+        "Buffer.allocUnsafe": true,
+        "Intl.NumberFormat": true,
+        "TextEncoder": true,
+        "clearInterval": true,
+        "clearTimeout": true,
+        "console.error": true,
+        "console.info": true,
+        "console.log": true,
+        "console.warn": true,
+        "crypto.getRandomValues": true,
+        "setInterval": true,
+        "setTimeout": true
+      },
+      "packages": {
+        "gridplus-sdk>bignumber.js": true,
+        "buffer": true,
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "events": true,
+        "tslib": true
       }
     },
     "@kohaku-eth/privacy-pools>maci-crypto>@zk-kit/baby-jubjub": {
@@ -2328,6 +2436,13 @@
         "node-polyfill-webpack-plugin>console-browserify": true
       }
     },
+    "@trezor/connect-mobile>@trezor/connect>@trezor/protobuf>long": {
+      "globals": {
+        "WebAssembly.Instance": true,
+        "WebAssembly.Module": true,
+        "define": true
+      }
+    },
     "lottie-react": {
       "globals": {
         "define": true,
@@ -2553,6 +2668,24 @@
     "react-dropzone>prop-types": {
       "globals": {
         "process.env.NODE_ENV": true
+      }
+    },
+    "@trezor/connect-webextension>@trezor/connect>@trezor/protobuf>protobufjs": {
+      "globals": {
+        "process": true,
+        "setTimeout": true
+      },
+      "packages": {
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/aspromise": true,
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/base64": true,
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/codegen": true,
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/eventemitter": true,
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/fetch": true,
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/float": true,
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/inquire": true,
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/path": true,
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/pool": true,
+        "@onekeyfe/hd-core>@onekeyfe/hd-transport>protobufjs>@protobufjs/utf8": true
       }
     },
     "crypto-browserify>public-encrypt": {
