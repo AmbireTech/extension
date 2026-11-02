@@ -39,8 +39,13 @@ const ChangeHdPath: React.FC<Props> = ({ disabled, type }) => {
   const availableOptions = useMemo(
     () =>
       DERIVATION_OPTIONS.filter((d) => {
-        // Popular only for Trezor devices, skip for all others to prevent confusion
-        if (type !== 'trezor' && d.value === BIP44_STANDARD_TESTNET_DERIVATION_TEMPLATE)
+        // Popular only for Trezor devices (and the Ambire Ice, which runs Trezor's firmware),
+        // skip for all others to prevent confusion
+        if (
+          type !== 'trezor' &&
+          type !== 'ambireIce' &&
+          d.value === BIP44_STANDARD_TESTNET_DERIVATION_TEMPLATE
+        )
           return false
 
         // Wallets that hand over a single account key (QR, NFC) can only browse the

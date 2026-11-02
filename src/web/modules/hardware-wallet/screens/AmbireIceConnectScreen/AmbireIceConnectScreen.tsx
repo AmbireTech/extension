@@ -29,8 +29,8 @@ type PendingPairingCode = { resolve: (code: string) => void; reject: (error: Err
 
 /**
  * Connects an Ambire Ice (builds with `AMBIRE_ICE=true` only): allows Ambire to use it over WebUSB,
- * pairs with it once (with the code it shows) and then continues like a Trezor, as its keys
- * are imported and signed for as `trezor` keys (see `TrezorController`).
+ * pairs with it once (with the code it shows) and then continues to the account picker, which
+ * imports its keys as `ambireIce` keys (see `AmbireIceController`).
  */
 const AmbireIceConnectScreen = () => {
   const { t } = useTranslation()
@@ -99,8 +99,8 @@ const AmbireIceConnectScreen = () => {
         setStatus('connecting')
         try {
           // Moves on to the account picker once the controller has set it up. The background
-          // reaches the Ambire Ice through the Trezor controller, see `TrezorController`.
-          await initAccountPicker({ type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR' })
+          // reaches the Ambire Ice through its own controller, see `AmbireIceController`.
+          await initAccountPicker({ type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_AMBIRE_ICE' })
         } catch (error) {
           // The controller reports its own failures, here the buttons only become usable again
           console.error('Failed to set the account picker up for the Ambire Ice', error)

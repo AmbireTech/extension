@@ -1,6 +1,7 @@
 import { Signature, toBeHex, Transaction } from 'ethers'
 
 import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
+import { HARDWARE_WALLET_DEVICE_NAMES } from '@ambire-common/consts/hardwareWallets'
 import {
   BIP44_LEDGER_DERIVATION_TEMPLATE,
   SMART_ACCOUNT_SIGNER_KEY_DERIVATION_OFFSET
@@ -45,13 +46,21 @@ const delayBetweenPopupsIfNeeded = (status: 'JUST_UNLOCKED' | 'ALREADY_UNLOCKED'
  */
 const delayBetweenStarting = () => wait(DELAY_BETWEEN_POPUPS)
 
+/**
+ * Signs for the `trezor` keys, through Trezor Connect. The `ambireIce` keys (a device that
+ * runs Trezor's firmware) are signed for the same way, by `AmbireIceSigner`, which extends it.
+ */
 class TrezorSigner implements KeystoreSignerInterface {
   key: HdExternalKey & { isExternallyStored: boolean }
 
   controller: TrezorControllerInterface | null = null
 
+  /** "Trezor" or "Ambire Ice", for the messages to the user */
+  #deviceName: string
+
   constructor(_key: HdExternalKey) {
     this.key = { ..._key, isExternallyStored: true }
+    this.#deviceName = HARDWARE_WALLET_DEVICE_NAMES[_key.type]
   }
 
   init(externalDeviceController?: ExternalSignerController) {
@@ -65,10 +74,18 @@ class TrezorSigner implements KeystoreSignerInterface {
     this.controller = externalDeviceController as TrezorControllerInterface
   }
 
+  /**
+   * Runs before every request to the device. Trezor Connect opens a popup for each one, and
+   * popups opened right after each other collide, so it waits a bit first.
+   */
+  protected waitBeforeDeviceRequest() {
+    return delayBetweenStarting()
+  }
+
   #prepareForSigning = async () => {
     if (!this.controller) {
       throw new ExternalSignerError(
-        'Something went wrong when preparing Trezor to sign. Please try again or contact support if the problem persists.',
+        `Something went wrong when preparing ${this.#deviceName} to sign. Please try again or contact support if the problem persists.`,
         {
           sendCrashReport: true
         }
@@ -78,14 +95,14 @@ class TrezorSigner implements KeystoreSignerInterface {
     await this.controller.initialLoadPromise
     if (!this.controller.isInitiated || !this.controller.walletSDK) {
       throw new ExternalSignerError(
-        'Something went wrong when preparing Trezor to sign. Please try restarting your browser or contact support if the problem persists.',
+        `Something went wrong when preparing ${this.#deviceName} to sign. Please try restarting your browser or contact support if the problem persists.`,
         {
           sendCrashReport: true
         }
       )
     }
 
-    await delayBetweenStarting()
+    await this.waitBeforeDeviceRequest()
 
     // The process of "unlocking" Trezor is not necessary, since the Trezor SDK
     // itself handles the unlocking process internally (when a method is called).
@@ -126,7 +143,7 @@ class TrezorSigner implements KeystoreSignerInterface {
         )}) is different than the key we expected (${shortenAddress(
           this.key.addr,
           13
-        )}). You likely unlocked your Trezor with different passphrase or the Trezor you connected has a different seed.`,
+        )}). You likely unlocked your ${this.#deviceName} with different passphrase or the ${this.#deviceName} you connected has a different seed.`,
         { sendCrashReport: false }
       )
     }

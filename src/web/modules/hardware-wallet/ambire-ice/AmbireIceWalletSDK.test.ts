@@ -21,15 +21,13 @@ import { BIP44_STANDARD_DERIVATION_TEMPLATE } from '@ambire-common/consts/deriva
 import { ExternalKey } from '@ambire-common/interfaces/keystore'
 import { getHdPathFromTemplate } from '@ambire-common/utils/hdPath'
 import { TrezorControllerInterface } from '@common/modules/hardware-wallet/interfaces/trezorController'
-import TrezorSigner from '@common/modules/hardware-wallet/libs/TrezorSigner'
 
+import AmbireIceSigner from './AmbireIceSigner'
 import AmbireIceThpClient, { AmbireIceDeviceError } from './AmbireIceThpClient'
 import AmbireIceWalletSDK from './AmbireIceWalletSDK'
 
 // The app's env module needs Expo, which isn't available here
 jest.mock('@common/config/env', () => ({ isDev: false }))
-// TrezorSigner waits between Trezor Connect popups, there are none here
-jest.mock('@ambire-common/utils/wait', () => ({ __esModule: true, default: async () => {} }))
 
 const MNEMONIC = 'test test test test test test test test test test test junk'
 const HARDENED = 0x80000000
@@ -287,7 +285,7 @@ class FakeAmbireIce {
 
 const key: ExternalKey = {
   addr: wallet.address,
-  type: 'trezor',
+  type: 'ambireIce',
   label: 'Ambire Ice Key 1',
   dedicatedToOneSA: false,
   meta: {
@@ -302,19 +300,19 @@ const key: ExternalKey = {
 const makeSigner = (device: FakeAmbireIce) => {
   const walletSDK = new AmbireIceWalletSDK(device as unknown as AmbireIceThpClient)
   const controller = {
-    type: 'trezor',
+    type: 'ambireIce',
     walletSDK,
     isInitiated: true,
     initialLoadPromise: Promise.resolve(),
     signingCleanup: async () => {}
   } as unknown as TrezorControllerInterface
-  const signer = new TrezorSigner(key)
+  const signer = new AmbireIceSigner(key)
   signer.init(controller)
 
   return signer
 }
 
-describe('Ambire Ice signing through TrezorSigner', () => {
+describe('Ambire Ice signing through AmbireIceSigner', () => {
   let device: FakeAmbireIce
   const fetchMock = jest.fn(async () => ({ status: 404 }) as Response)
 

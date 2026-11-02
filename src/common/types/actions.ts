@@ -79,6 +79,10 @@ type MainControllerAccountPickerInitTrezorAction = {
   type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR'
   params?: { requestId?: string }
 }
+type MainControllerAccountPickerInitAmbireIceAction = {
+  type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_AMBIRE_ICE'
+  params?: { requestId?: string }
+}
 type MainControllerAccountPickerInitOneKeyAction = {
   type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_ONEKEY'
   params: { preferredDeviceId?: string; requestId?: string }
@@ -283,6 +287,7 @@ export type Action =
   | MainControllerAccountPickerInitNfcWalletAction
   | MainControllerAccountPickerInitLatticeAction
   | MainControllerAccountPickerInitTrezorAction
+  | MainControllerAccountPickerInitAmbireIceAction
   | MainControllerAccountPickerInitOneKeyAction
   | MainControllerAccountPickerInitLedgerAction
   | HandshakeAction
