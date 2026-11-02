@@ -297,7 +297,6 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
       bungeeApiKey: config.BUNGEE_API_KEY,
       uniswapApiKey: config.UNISWAP_API_KEY,
       cowSwapApiKey: config.COWSWAP_API_KEY,
-      featureFlags: {},
       keystoreSigners: {
         internal: KeystoreSigner,
         // TODO: there is a mismatch in hw signer types, it's not a big deal

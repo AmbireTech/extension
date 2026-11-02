@@ -8,26 +8,36 @@ type CriticalController = keyof AllControllersMappingType
 // initial route can render and the splash can hide. Every other controller is
 // initialized after first paint instead of blocking it. Routes not listed here
 // fall back to full readiness (all controllers).
+//
+// FeatureFlagsController is in every list: the flags decide what a screen shows and requests (for
+// example, token icons are fetched only while a flag is on), so no screen may paint before the
+// saved flags are in the store. The controller sends its state only after the saved flags load.
 
 export const KEYSTORE_UNLOCK_CRITICAL_CONTROLLERS: CriticalController[] = [
   'KeystoreController',
   'WalletStateController',
   'EmailVaultController',
   'AccountsController',
-  'SelectedAccountController'
+  'SelectedAccountController',
+  'FeatureFlagsController'
 ]
 
 export const DASHBOARD_CRITICAL_CONTROLLERS: CriticalController[] = [
   'SelectedAccountController',
   'AccountsController',
   'NetworksController',
-  'WalletStateController'
+  'WalletStateController',
+  'FeatureFlagsController'
 ]
 
 export const ROUTE_CRITICAL_CONTROLLERS: Record<string, CriticalController[]> = {
   [ROUTES.keyStoreUnlock]: KEYSTORE_UNLOCK_CRITICAL_CONTROLLERS,
   [ROUTES.dashboard]: DASHBOARD_CRITICAL_CONTROLLERS,
-  [ROUTES.walletStaking]: ['SelectedAccountController', 'WalletStateController']
+  [ROUTES.walletStaking]: [
+    'SelectedAccountController',
+    'WalletStateController',
+    'FeatureFlagsController'
+  ]
 }
 
 /**
