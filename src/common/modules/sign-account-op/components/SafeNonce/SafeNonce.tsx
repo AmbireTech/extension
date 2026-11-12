@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Keyboard, Pressable, View, ViewStyle } from 'react-native'
 
-import { getAccountOpNonce, isSafeRejectionCall } from '@ambire-common/libs/accountOp/accountOp'
+import { isSafeRejectionCall } from '@ambire-common/libs/accountOp/accountOp'
 import NetworkIcon from '@common/components/NetworkIcon'
 import NumberInput from '@common/components/NumberInput'
 import Text from '@common/components/Text'
@@ -13,7 +13,7 @@ import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-import { isValidSafeNonce } from './helpers'
+import { getQueuedSafeNonces, isValidSafeNonce } from './helpers'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -47,20 +47,12 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
 
     const { accountOp } = signAccountOpState
 
-    return userRequests.reduce<bigint[]>((nonces, request) => {
-      if (
-        request.kind !== 'calls' ||
-        request.id === fromRequestId ||
-        !request.signAccountOp.account.safeCreation ||
-        request.signAccountOp.accountOp.accountAddr !== accountOp.accountAddr ||
-        request.signAccountOp.accountOp.chainId !== accountOp.chainId
-      )
-        return nonces
-
-      const requestNonce = getAccountOpNonce(request.signAccountOp.accountOp)
-      if (requestNonce !== null) nonces.push(requestNonce)
-      return nonces
-    }, [])
+    return getQueuedSafeNonces(
+      userRequests,
+      fromRequestId,
+      accountOp.accountAddr,
+      accountOp.chainId
+    )
   }, [fromRequestId, signAccountOpState, userRequests])
 
   const nonce = useMemo(
@@ -83,6 +75,9 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
     [networks, signAccountOpState?.accountOp.chainId]
   )
   const nonceString = nonce.toString()
+  // What the user typed, shown while the nonce is still `sourceNonce`. A typed nonce that gets
+  // set is keyed to itself, so any later change of the nonce (e.g. by Replace pending, back to
+  // the nonce it was typed over) shows the new nonce instead of the typed one
   const [draftNonceState, setDraftNonceState] = useState({
     fromRequestId,
     sourceNonce: nonceString,
@@ -120,8 +115,9 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
 
   const handleNonceChange = useCallback(
     (value: string) => {
-      setDraftNonceState({ fromRequestId, sourceNonce: nonceString, value })
-      if (!isValidSafeNonce(value, latestNonce)) return
+      const isValid = isValidSafeNonce(value, latestNonce)
+      setDraftNonceState({ fromRequestId, sourceNonce: isValid ? value : nonceString, value })
+      if (!isValid) return
 
       dispatch({
         type: 'method',
@@ -197,7 +193,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
     if (isMobile) Keyboard.dismiss()
     setDraftNonceState({
       fromRequestId,
-      sourceNonce: nonceString,
+      sourceNonce: nonceConflict.nextNonce.toString(),
       value: nonceConflict.nextNonce.toString()
     })
     dispatch({
@@ -207,7 +203,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
         args: [nonceConflict.nextNonce]
       }
     })
-  }, [dispatch, fromRequestId, nonceConflict, nonceString])
+  }, [dispatch, fromRequestId, nonceConflict])
 
   // Small floating card styled like the app's real Tooltip (Tooltip.web.tsx), so the
   // conflict reads as an Ambire tooltip popup rather than a one-off alert card. The
@@ -313,7 +309,11 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
     ]
   )
 
-  if (!signAccountOpState?.account.safeCreation) return null
+  if (
+    !signAccountOpState?.account.safeCreation ||
+    !!signAccountOpState?.accountOp.meta?.isSafeDeploy
+  )
+    return null
 
   return !hasNetworkLayout ? (
     <View ref={containerRef} style={{ width: 165, height: 40 }}>

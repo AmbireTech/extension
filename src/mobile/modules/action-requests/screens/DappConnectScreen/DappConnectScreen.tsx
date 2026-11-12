@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
 import HoldToProceedButton from '@common/components/HoldToProceedButton'
@@ -20,6 +20,7 @@ const DappConnectScreen = () => {
   const {
     t,
     dappToConnect,
+    websiteContentUpdate,
     isAuthorizing,
     handleDenyButtonPress,
     handleAuthorizeButtonPress,
@@ -29,14 +30,19 @@ const DappConnectScreen = () => {
     canBeTrustedByUser,
     isScamCheckerEnabled,
     handleEnableScamChecker,
-    toggleTrust
+    toggleTrust,
+    impersonation
   } = useDappConnect()
   const { styles } = useTheme(getStyles)
+  const accountSelectProps = useMemo(
+    () => ({ dappToConnect: dappToConnect || undefined }),
+    [dappToConnect]
+  )
 
   return (
     <MobileLayoutContainer
       withHorizontalPadding
-      header={<ActionHeader />}
+      header={<ActionHeader accountSelectProps={accountSelectProps} />}
       footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
       footer={
         <ActionFooter
@@ -51,7 +57,6 @@ const DappConnectScreen = () => {
                 testID="dapp-connect-button"
                 onHoldComplete={handleAuthorizeButtonPress}
                 holdDuration={1600}
-                style={{ height: 56 }}
                 text={resolveButtonText}
                 buttonType={
                   !!dappToConnect && dappToConnect.blacklisted === 'BLACKLISTED'
@@ -78,21 +83,25 @@ const DappConnectScreen = () => {
         <MobileLayoutWrapperMainContent withScroll withHorizontalPadding={false}>
           <View style={styles.content}>
             <DAppConnectHeader
-              name={dappToConnect.name}
               id={dappToConnect.id}
               icon={dappToConnect.icon!}
               securityCheck={dappToConnect.blacklisted}
               isTrustedByUser={isTrustedByUser}
               isScamCheckerEnabled={isScamCheckerEnabled}
               isInAppCatalog={!dappToConnect.isCustom}
+              isImpersonating={!!impersonation}
             />
             <DAppConnectBody
+              id={dappToConnect.id}
               securityCheck={dappToConnect.blacklisted}
               isTrustedByUser={isTrustedByUser}
               canBeTrustedByUser={canBeTrustedByUser}
               onToggleTrust={toggleTrust}
               onEnableScamChecker={handleEnableScamChecker}
               isScamCheckerEnabled={isScamCheckerEnabled}
+              websiteContentUpdate={websiteContentUpdate}
+              isInAppCatalog={!dappToConnect.isCustom}
+              impersonation={impersonation}
             />
           </View>
         </MobileLayoutWrapperMainContent>

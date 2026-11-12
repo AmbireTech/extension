@@ -20,7 +20,7 @@
   },
   "host_permissions": ["http://*/*", "https://*/*", "file://*/*", "wss://*/*", "ws://127.0.0.1/*"],
   "externally_connectable": {
-    "ids": ["*"],
+    "ids": [],
     "matches": ["https://suite.trezor.io/*"]
   }
 }

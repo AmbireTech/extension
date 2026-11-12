@@ -2,10 +2,13 @@ import { EventEmitter as Emitter } from 'events'
 
 import { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 import { MainController } from '@ambire-common/controllers/main/main'
+import { ErrorRef } from '@ambire-common/interfaces/eventEmitter'
 import { Fetch } from '@ambire-common/interfaces/fetch'
 import { UiManager, View } from '@ambire-common/interfaces/ui'
 import { getAccountKeysCount } from '@ambire-common/libs/keys/keys'
 import { KeystoreSigner } from '@ambire-common/libs/keystoreSigner/keystoreSigner'
+import { captureControllerException } from '@common/config/analytics/CrashAnalytics'
+import { reportControllerError } from '@common/config/analytics/crashReportHelpers'
 import { APP_VERSION, isAndroid, isDev } from '@common/config/env'
 import { AutoLockController } from '@common/controllers/auto-lock'
 import { WalletStateController } from '@common/controllers/wallet-state'
@@ -19,6 +22,7 @@ import { resolveViewRoute } from '@common/modules/router/helpers'
 import { storage } from '@common/services/storage'
 import { Action, MethodAction } from '@common/types/actions'
 import { attachBalanceHint, getAppInstanceId, isAmbireApiUrl } from '@common/utils/analytics'
+import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeaders'
 import { handleActions } from '@mobile/handlers/handleActions'
 import LedgerController from '@mobile/modules/hardware-wallet/controllers/LedgerController'
 import NfcController from '@mobile/modules/hardware-wallet/controllers/NfcController'
@@ -28,6 +32,11 @@ import { BOOT_MARK } from '@mobile/services/bootProfiler/constants'
 import ledgerTransportService from '@mobile/services/ledger/ledgerTransportService'
 
 import { buildStateForFE, queueCtrlStateIfGated, setCriticalControllers } from './bootPhase'
+import {
+  reportControllerHostError,
+  reportFailedAction,
+  syncCrashReportContext
+} from './crashReporting'
 import {
   emitCtrlError,
   emitCtrlUpdate,
@@ -69,7 +78,7 @@ const userBalances: Record<string, number> = {}
  */
 const fetchWithAnalytics: Fetch = (input, init) => {
   const url = input.toString()
-  if (!isAmbireApiUrl(url)) return fetch(input as any, init as any) as any
+  if (!isAmbireApiUrl(url)) return fetchWithRelayerCustomHeaders(input as any, init as any) as any
 
   // Optional all the way down, because a request can fire while the controllers are
   // still being constructed
@@ -93,7 +102,7 @@ const fetchWithAnalytics: Fetch = (input, init) => {
       ? attachBalanceHint(url, currentAccount.addr, userBalances[currentAccount.addr] || 0)
       : url
 
-  return fetch(urlWithHint, {
+  return fetchWithRelayerCustomHeaders(urlWithHint, {
     ...(init as any),
     // Applied last, so that the caller can never overwrite the analytics data
     headers: {
@@ -153,6 +162,7 @@ function debounceFrontEndEventUpdatesOnSameTick(
         ;(err as any).controllerName = ctrlName
         console.error('Debug: Failed to send update to UI for ctrl', ctrlName, err)
         emitCtrlError(ctrlName, [{ message: (err as any).message, stack: (err as any).stack }])
+        reportControllerHostError(err, ctrlName)
       }
     }
     ctrlOnUpdateIsDirtyFlags[ctrlName] = false
@@ -167,15 +177,17 @@ const eventEmitterRegistry = new EventEmitterRegistryController(() => {
     if (!hasOnUpdateInitialized) {
       ctrl.onUpdate((forceEmit: boolean) => {
         debounceFrontEndEventUpdatesOnSameTick(ctrl.name, ctrl, forceEmit)
+        if (mainCtrl) syncCrashReportContext(ctrl, mainCtrl)
       }, 'mobile')
     }
 
     const hasOnErrorInitialized = ctrl.onErrorIds.includes('mobile')
     if (!hasOnErrorInitialized) {
-      ctrl.onError(() => {
+      ctrl.onError((error: ErrorRef) => {
         if (!ctrl.isInRegistry()) return
 
         emitCtrlError(ctrl.name, ctrl.emittedErrors)
+        reportControllerError(error, ctrl.name, captureControllerException)
       }, 'mobile')
     }
   })
@@ -254,7 +266,12 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
   try {
     setCriticalControllers(config.criticalControllers)
 
-    const ledgerCtrl = new LedgerController()
+    const ledgerCtrl = new LedgerController({
+      // Ledger keys imported on mobile before the model was stored have it as 'unknown'
+      onKeyConfirmed: (addr, deviceModel) => {
+        void mainCtrl?.keystore.updateUnknownKeyDeviceModel({ addr, type: 'ledger', deviceModel })
+      }
+    })
     ledgerTransportService.setIsSigningReportAllowed(
       () => !!mainCtrl?.featureFlags.isFeatureEnabled('ledgerSigningReports')
     )
@@ -271,6 +288,9 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
       appVersion: config.APP_VERSION,
       platform: isAndroid ? 'mobile-android' : 'mobile-ios',
       fetch: fetchWithAnalytics as any,
+      // Not bundled on mobile (~23 MB). Empty, so the prover refuses to start instead of failing
+      // later with an unclear fetch error.
+      privacyPoolsCircuitsBaseUrl: '',
       relayerUrl: config.RELAYER_URL,
       velcroUrl: config.VELCRO_URL,
       liFiApiKey: config.LIFI_EXPLORER_URL,
@@ -318,6 +338,7 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     return allControllerNames
   } catch (e: any) {
     emitCtrlError('Init', [{ message: e.message, stack: e.stack }])
+    reportControllerHostError(e, 'Init')
     return []
   }
 }
@@ -330,9 +351,9 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
 export const dispatchToControllers = (action: MethodAction | Action) => {
   if (!mainCtrl) return
 
-  void handleActions(action, {
+  handleActions(action, {
     eventEmitterRegistry,
     mainCtrl,
     dispatch: dispatchToControllers
-  })
+  }).catch((error: unknown) => reportFailedAction(action, error))
 }

@@ -16,7 +16,7 @@ import AddressBookContact from '@common/components/AddressBookContact'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
 import Input, { InputProps } from '@common/components/Input'
 import Text from '@common/components/Text'
-import { isWeb } from '@common/config/env'
+import { isMobile, isWeb } from '@common/config/env'
 import { NO_AUTOFILL_PROPS } from '@common/constants/textInput'
 import useController from '@common/hooks/useController'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
@@ -37,6 +37,7 @@ interface Props extends InputProps {
     prefix: number
     suffix: number
     color: 'errorText'
+    differingFrom?: string
   }
   isRecipientDomainResolving: boolean
   validation: Validation
@@ -46,6 +47,8 @@ interface Props extends InputProps {
   // When provided, a scan icon is shown that opens a camera QR scanner
   // (mobile only) and passes the scanned address back. No-op on web.
   onScanAddress?: (address: string) => void
+  // Shortens the address of the entered contact, for a container too narrow to fit a full one.
+  plainAddressMaxLength?: number
 }
 
 const selectContacts = (state: AllControllersMappingType['AddressBookController']) => state.contacts
@@ -67,6 +70,7 @@ const AddressInput: React.FC<Props> = ({
   value,
   renderConfirmAddress,
   onScanAddress,
+  plainAddressMaxLength,
   ...rest
 }) => {
   const { t } = useTranslation()
@@ -125,6 +129,9 @@ const AddressInput: React.FC<Props> = ({
       )}
       <Input
         {...NO_AUTOFILL_PROPS}
+        // Stops the keyboard from adding a space after the dot when typing a domain, like name.eth.
+        // Mobile only, because on web it sets `type="url"` on the input.
+        keyboardType={isMobile ? 'url' : undefined}
         // Purposefully spread props here, so that we don't override AddressInput's props
         {...rest}
         value={value}
@@ -208,6 +215,7 @@ const AddressInput: React.FC<Props> = ({
                 }}
                 address={address}
                 addressHighlight={addressHighlight}
+                plainAddressMaxLength={plainAddressMaxLength}
                 name={
                   (contacts.find((c) => c.address.toLowerCase() === address.toLowerCase())?.name ||
                     resolvedDomainName) ??

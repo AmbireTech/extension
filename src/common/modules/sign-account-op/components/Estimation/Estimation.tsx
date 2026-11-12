@@ -9,18 +9,33 @@ import {
   EstimationStatus
 } from '@ambire-common/controllers/estimation/types'
 import { getFeeSpeedIdentifier } from '@ambire-common/controllers/signAccountOp/helper'
-import { FeeSpeed, SpeedCalc, Warning } from '@ambire-common/interfaces/signAccountOp'
+import {
+  FeeSpeed,
+  SigningStatus,
+  SpeedCalc,
+  Warning
+} from '@ambire-common/interfaces/signAccountOp'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
+import { isCancelAccountOp } from '@ambire-common/libs/accountOp/cancel'
+import { findPendingAccountOpById } from '@ambire-common/libs/accountOp/earlierPendingAccountOp'
+import { getReplacementAccountOp } from '@ambire-common/libs/accountOp/replacement'
 import { FeePaymentOption } from '@ambire-common/libs/estimate/interfaces'
+import { getMinReplacementFees } from '@ambire-common/libs/gasPrice/speedUp'
 import { ZERO_ADDRESS } from '@ambire-common/services/socket/constants'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
+import shortenAddress from '@ambire-common/utils/shortenAddress'
 import AssetIcon from '@common/assets/svg/AssetIcon'
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import FeeIcon from '@common/assets/svg/FeeIcon'
 import GaugeIcon from '@common/assets/svg/GaugeIcon'
+import LinkIcon from '@common/assets/svg/LinkIcon'
+import MultiKeysIcon from '@common/assets/svg/MultiKeysIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
 import Alert from '@common/components/Alert'
+import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import HoverablePressable from '@common/components/HoverablePressable'
 import Select, { SectionedSelect } from '@common/components/Select'
 import { RenderSelectedOptionParams, SelectValue } from '@common/components/Select/types'
@@ -37,12 +52,14 @@ import EstimationSkeleton from '@common/modules/sign-account-op/components/Estim
 import ExtremeGasFeeWarning from '@common/modules/sign-account-op/components/Estimation/components/ExtremeGasFeeWarning'
 import PayOption from '@common/modules/sign-account-op/components/Estimation/components/PayOption'
 import ServiceFee from '@common/modules/sign-account-op/components/Estimation/components/ServiceFee'
+import SpeedUpFeeComparison from '@common/modules/sign-account-op/components/Estimation/components/SpeedUpFeeComparison'
 import Sponsored from '@common/modules/sign-account-op/components/Estimation/components/Sponsored'
+import useSignAccountOpMethodDispatch from '@common/modules/sign-account-op/hooks/useSignAccountOpMethodDispatch'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { NO_FEE_OPTIONS } from './consts'
-import { getFeeOptionValue, mapFeeOptions, sortFeeOptions } from './helpers'
+import { getFeeOptionValue, groupSafeFeeOptions, mapFeeOptions, sortFeeOptions } from './helpers'
 import getStyles from './styles'
 import { DispatchUpdate, Props } from './types'
 
@@ -56,8 +73,12 @@ export const SPEED_TEST_IDS = {
   slow: 'option-slow',
   medium: 'option-medium',
   fast: 'option-fast',
-  ape: 'option-ape'
+  ape: 'option-ape',
+  custom: 'option-custom'
 }
+
+// Not a real fee speed. Marks the speed select while custom gas prices are in use
+const CUSTOM_FEE_SPEED_VALUE = 'custom'
 
 const getFeeSpeedLabelText = (speed: SpeedCalc) =>
   speed.type.charAt(0).toUpperCase() + speed.type.slice(1)
@@ -103,6 +124,8 @@ const FeeSpeedLabel = ({
   )
 }
 
+const selectBroadcastedButNotConfirmed = (state: AllControllersMappingType['ActivityController']) =>
+  state.broadcastedButNotConfirmed
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
 const Estimation = ({
@@ -118,11 +141,13 @@ const Estimation = ({
   isOneClick,
   isViewOnly
 }: Props) => {
-  const { dispatch: signAccountOpDispatch } = useController('SignAccountOpController')
-  const { dispatch: swapAndBridgeDispatch } = useController('SwapAndBridgeController')
-  const { dispatch: transferDispatch } = useController('TransferController')
+  const dispatchSignAccountOpMethod = useSignAccountOpMethodDispatch(updateType)
   const { state } = useController('AddressBookController')
   const { state: networks } = useController('NetworksController', selectNetworks)
+  const { state: broadcastedButNotConfirmed } = useController(
+    'ActivityController',
+    selectBroadcastedButNotConfirmed
+  )
   const { t } = useTranslation()
   const { theme, styles } = useTheme(getStyles)
   const {
@@ -139,6 +164,9 @@ const Estimation = ({
   const feeTokenPriceUnavailableWarning = useMemo(() => {
     return signAccountOpState?.warnings.find((warning) => warning.id === 'feeTokenPriceUnavailable')
   }, [signAccountOpState?.warnings])
+
+  // A Safe whose only default would link a new account to it is left without a payer
+  const isSafeFeePayerChoiceRequired = !!signAccountOpState?.isSafeFeePayerChoiceRequired
 
   const payOptionsPaidByUsOrGasTank = useMemo(() => {
     if (!signAccountOpState?.estimation.availableFeeOptions.length || !hasEstimation) return []
@@ -181,63 +209,14 @@ const Estimation = ({
   const [baselineFeeOption, setBaselineFeeOption] = useState<SelectValue['value'] | null>(null)
 
   const dispatchUpdate = useCallback<DispatchUpdate>(
-    (update) => {
-      if (updateType === 'Swap&Bridge') {
-        swapAndBridgeDispatch({
-          type: 'method',
-          params: {
-            method: 'callSignAccountOpMethod',
-            args: ['update', [update]]
-          }
-        })
-      } else if (updateType === 'Transfer&TopUp') {
-        transferDispatch({
-          type: 'method',
-          params: {
-            method: 'callSignAccountOpMethod',
-            args: ['update', [update]]
-          }
-        })
-      } else {
-        signAccountOpDispatch({
-          type: 'method',
-          params: {
-            method: 'update',
-            args: [update]
-          }
-        })
-      }
-    },
-    [swapAndBridgeDispatch, transferDispatch, signAccountOpDispatch, updateType]
+    (update) => dispatchSignAccountOpMethod('update', [update]),
+    [dispatchSignAccountOpMethod]
   )
 
-  const enableErc4337AndReestimate = useCallback(() => {
-    if (updateType === 'Swap&Bridge') {
-      swapAndBridgeDispatch({
-        type: 'method',
-        params: {
-          method: 'callSignAccountOpMethod',
-          args: ['enableErc4337AndReestimate', []]
-        }
-      })
-    } else if (updateType === 'Transfer&TopUp') {
-      transferDispatch({
-        type: 'method',
-        params: {
-          method: 'callSignAccountOpMethod',
-          args: ['enableErc4337AndReestimate', []]
-        }
-      })
-    } else {
-      signAccountOpDispatch({
-        type: 'method',
-        params: {
-          method: 'enableErc4337AndReestimate',
-          args: []
-        }
-      })
-    }
-  }, [signAccountOpDispatch, swapAndBridgeDispatch, transferDispatch, updateType])
+  const enableErc4337AndReestimate = useCallback(
+    () => dispatchSignAccountOpMethod('enableErc4337AndReestimate', []),
+    [dispatchSignAccountOpMethod]
+  )
 
   const dismissEnableErc4337Prompt = useCallback(() => {
     setIsEnableErc4337PromptDismissed(true)
@@ -299,22 +278,27 @@ const Estimation = ({
     })
   }, [dispatchUpdate, payValue, selectedFeeOption, selectedFeeSpeed])
 
-  const feeSpeeds = useMemo(() => {
-    if (!signAccountOpState?.selectedOption) return []
+  const selectedOption = signAccountOpState?.selectedOption
+  const selectedOptionIdentifier =
+    selectedOption && signAccountOpState
+      ? getFeeSpeedIdentifier(selectedOption, signAccountOpState.accountOp.accountAddr)
+      : null
 
-    const identifier = getFeeSpeedIdentifier(
-      signAccountOpState.selectedOption,
-      signAccountOpState.accountOp.accountAddr
-    )
+  const feeSpeeds = useMemo(() => {
+    if (!selectedOptionIdentifier) return []
 
     // The fallback array covers a corner case, that I could not reproduce,
     // but theoretically is possible - fan speed with this identifier to be missing
-    return signAccountOpState.feeSpeeds[identifier] || []
-  }, [
-    signAccountOpState?.feeSpeeds,
-    signAccountOpState?.selectedOption,
-    signAccountOpState?.accountOp.accountAddr
-  ])
+    return signAccountOpState?.feeSpeeds[selectedOptionIdentifier] || []
+  }, [signAccountOpState?.feeSpeeds, selectedOptionIdentifier])
+
+  // What each speed costs at the network gas prices, also while custom gas is set. The speed menu
+  // shows them, as picking a speed drops the custom gas, and the custom fee warnings compare with them
+  const networkFeeSpeeds = useMemo(() => {
+    if (!selectedOptionIdentifier) return []
+
+    return signAccountOpState?.networkFeeSpeeds[selectedOptionIdentifier] || []
+  }, [signAccountOpState?.networkFeeSpeeds, selectedOptionIdentifier])
 
   const isGaslessTransaction = useMemo(() => {
     return (
@@ -330,13 +314,16 @@ const Estimation = ({
       return false
 
     const hasNoFeeOptions = !payOptionsPaidByUsOrGasTank.length && !payOptionsPaidByEOA.length
+    // With no payer picked yet there are no speeds, which doesn't mean the payers can't cover it
     const selectedOptionCannotCoverFee =
-      !feeSpeeds.length || feeSpeeds.every((speed) => speed.disabled)
+      !isSafeFeePayerChoiceRequired &&
+      (!feeSpeeds.length || feeSpeeds.every((speed) => speed.disabled))
 
     return hasNoFeeOptions || selectedOptionCannotCoverFee
   }, [
     feeSpeeds,
     hasEstimation,
+    isSafeFeePayerChoiceRequired,
     payOptionsPaidByEOA.length,
     payOptionsPaidByUsOrGasTank.length,
     isEnableErc4337PromptDismissed,
@@ -365,7 +352,7 @@ const Estimation = ({
   }, [dismissEnableErc4337Prompt, enableErc4337AndReestimate, shouldShowEnableErc4337Prompt, t])
 
   const feeSpeedOptions = useMemo(() => {
-    return feeSpeeds.map((speed) => ({
+    return networkFeeSpeeds.map((speed) => ({
       label: (
         <FeeSpeedLabel
           speed={speed}
@@ -377,7 +364,7 @@ const Estimation = ({
       speed,
       disabled: speed.disabled
     }))
-  }, [feeSpeeds, feeTokenPriceUnavailableWarning, payValue])
+  }, [networkFeeSpeeds, feeTokenPriceUnavailableWarning, payValue])
 
   const selectedFee = useMemo(
     () =>
@@ -394,14 +381,38 @@ const Estimation = ({
         return
       }
 
-      dispatchUpdate({ speed: value as FeeSpeed, shouldPersistSpeed: true })
+      // Picking a speed replaces the custom gas the user has set
+      dispatchUpdate({
+        speed: value as FeeSpeed,
+        shouldPersistSpeed: true,
+        shouldResetCustomGas: true
+      })
     },
+    [dispatchUpdate]
+  )
+
+  const customFeeSpeedOption = useMemo(
+    () => ({ value: CUSTOM_FEE_SPEED_VALUE, label: t('Custom') }),
+    [t]
+  )
+
+  const resetCustomGas = useCallback(
+    () => dispatchUpdate({ shouldResetCustomGas: true }),
     [dispatchUpdate]
   )
 
   const network = useMemo(() => {
     return networks.find((n) => n.chainId === signAccountOpState?.accountOp.chainId)
   }, [networks, signAccountOpState?.accountOp.chainId])
+
+  const safeFeePayerLinks = signAccountOpState?.safeFeePayerLinks
+  const safeFeeOptionGroups = useMemo(
+    () => (safeFeePayerLinks ? groupSafeFeeOptions(payOptionsPaidByEOA, safeFeePayerLinks) : null),
+    [payOptionsPaidByEOA, safeFeePayerLinks]
+  )
+  const hasSafeLinkedFeePayerGroups =
+    !!safeFeeOptionGroups &&
+    (!!safeFeeOptionGroups.owners.length || !!safeFeeOptionGroups.linked.length)
 
   const feeOptionSelectSections = useMemo(() => {
     if (!payOptionsPaidByUsOrGasTank.length && !payOptionsPaidByEOA.length)
@@ -412,15 +423,52 @@ const Estimation = ({
         }
       ]
 
-    return [
-      {
-        title: {
-          icon: FeeIcon,
-          text: t('Fee tokens in this account')
-        },
-        data: payOptionsPaidByUsOrGasTank,
-        key: 'account-tokens'
+    const accountTokensSection = {
+      title: {
+        icon: FeeIcon,
+        text: t('Fee tokens in this account')
       },
+      data: payOptionsPaidByUsOrGasTank,
+      key: 'account-tokens'
+    }
+
+    // Paying from an EOA publicly links it to the Safe, so the ones that reveal nothing new come first
+    if (safeFeeOptionGroups) {
+      const { owners, linked, notLinked } = safeFeeOptionGroups
+      // "Other" only makes sense next to the owners and linked groups. Alone, it gets no title,
+      // unless the account's own tokens are listed above it and need to be told apart from it
+      let notLinkedTitle: { icon: typeof AssetIcon; text: string } | undefined = {
+        icon: VisibilityIcon,
+        text: t('Other')
+      }
+      if (!hasSafeLinkedFeePayerGroups) {
+        notLinkedTitle = payOptionsPaidByUsOrGasTank.length
+          ? { icon: AssetIcon, text: t('Native tokens from my EOAs') }
+          : undefined
+      }
+
+      return [
+        accountTokensSection,
+        {
+          title: { icon: MultiKeysIcon, text: t('Safe owners') },
+          data: owners,
+          key: 'safe-owners'
+        },
+        {
+          title: { icon: LinkIcon, text: t('Used in Ambire for this Safe') },
+          data: linked,
+          key: 'safe-linked'
+        },
+        {
+          title: notLinkedTitle,
+          data: notLinked,
+          key: 'safe-not-linked'
+        }
+      ]
+    }
+
+    return [
+      accountTokensSection,
       {
         title: {
           icon: AssetIcon,
@@ -430,7 +478,67 @@ const Estimation = ({
         key: 'eoa-tokens'
       }
     ]
-  }, [payOptionsPaidByEOA, payOptionsPaidByUsOrGasTank, t])
+  }, [
+    hasSafeLinkedFeePayerGroups,
+    payOptionsPaidByEOA,
+    payOptionsPaidByUsOrGasTank,
+    safeFeeOptionGroups,
+    t
+  ])
+
+  // Derived from payValue instead of the controller flag, which lags behind a local payer pick
+  // until the update round-trip completes and would briefly name the wrong payer
+  const isFeePayerNotLinkedToSafe = useMemo(
+    () =>
+      !!payValue &&
+      !!safeFeeOptionGroups?.notLinked.some((feeOption) => feeOption.value === payValue.value),
+    [payValue, safeFeeOptionGroups]
+  )
+
+  const notLinkedToSafeWarning = useMemo(() => {
+    if (!isFeePayerNotLinkedToSafe || !payValue || !safeFeeOptionGroups) return null
+
+    const getPayerName = (feeOption: { paidBy: string; paidByAccountLabel?: string }) =>
+      feeOption.paidByAccountLabel || shortenAddress(feeOption.paidBy, 13)
+    const usableLinkedOptions = [
+      ...safeFeeOptionGroups.owners,
+      ...safeFeeOptionGroups.linked
+    ].filter((feeOption) => !feeOption.disabled)
+    // Same order as the default payer: the last one first, then owners, then linked
+    const linkedAlternative =
+      usableLinkedOptions.find(
+        (feeOption) => feeOption.paidBy.toLowerCase() === safeFeePayerLinks?.lastUsed
+      ) || usableLinkedOptions[0]
+
+    return (
+      <Alert
+        type="warning"
+        size="sm"
+        title={t('This links {{payer}} to this Safe', { payer: getPayerName(payValue) })}
+        text={t(
+          "Paying the fee from {{payer}} will show publicly that it belongs to the same owner as this Safe. This can't be undone.",
+          { payer: getPayerName(payValue) }
+        )}
+        style={spacings.mtSm}
+        buttonProps={
+          linkedAlternative
+            ? {
+                text: t('Use {{payer}} instead', { payer: getPayerName(linkedAlternative) }),
+                onPress: () => setFeeOption(linkedAlternative)
+              }
+            : undefined
+        }
+        testID="fee-payer-not-linked-to-safe-warning"
+      />
+    )
+  }, [
+    isFeePayerNotLinkedToSafe,
+    payValue,
+    safeFeeOptionGroups,
+    safeFeePayerLinks?.lastUsed,
+    setFeeOption,
+    t
+  ])
 
   const nativeFeeOption = signAccountOpState?.estimation.availableFeeOptions.find(
     (feeOption) =>
@@ -461,32 +569,63 @@ const Estimation = ({
     return mappedFeeOption
   }, [serviceFee, signAccountOpState, hasEstimation, nativeFeeOption, state.contacts, isViewOnly])
 
+  const speedUpMeta = signAccountOpState?.accountOp.meta?.speedUp
+  const isCancelTransaction =
+    !!signAccountOpState && isCancelAccountOp(signAccountOpState.accountOp)
+  const isReplacingPendingAccountOp = !!signAccountOpState?.earlierPendingAccountOp?.isReplacing
+  const earlierPendingAccountOpId = signAccountOpState?.earlierPendingAccountOp?.id
+  // The fees of the transaction that this one speeds up, or replaces while in replace mode
+  const replacedFees = useMemo(() => {
+    if (speedUpMeta?.enabled && speedUpMeta.replacedFees) return speedUpMeta.replacedFees
+    if (!isReplacingPendingAccountOp) return undefined
+
+    const pendingAccountOp = findPendingAccountOpById(
+      broadcastedButNotConfirmed,
+      earlierPendingAccountOpId
+    )
+    return pendingAccountOp
+      ? getReplacementAccountOp(pendingAccountOp, 'speedUp')?.meta?.speedUp?.replacedFees
+      : undefined
+  }, [
+    broadcastedButNotConfirmed,
+    earlierPendingAccountOpId,
+    isReplacingPendingAccountOp,
+    speedUpMeta
+  ])
+  // A Replace must pay at least as much more as a speed up of the pending transaction would
+  const speedUpMinFees = useMemo(
+    () => (replacedFees ? getMinReplacementFees(replacedFees) : undefined),
+    [replacedFees]
+  )
+
   const v1warning = useMemo(() => {
     return signAccountOpState?.warnings.find((w) => w.id === 'v1Acc')
   }, [signAccountOpState?.warnings])
 
   const currentGasPrice = useMemo(() => {
     const selectedFeeSpeed = signAccountOpState?.selectedFeeSpeed || FeeSpeed.Fast
-    const selectedGasPrice = signAccountOpState?.gasPrices?.[selectedFeeSpeed]?.maxFeePerGas
+    const selectedGasPrice =
+      signAccountOpState?.selectedOptionGasPrices?.[selectedFeeSpeed]?.maxFeePerGas
 
     if (!selectedGasPrice || !signAccountOpState?.selectedOption) return ''
 
     return formatUnits(BigInt(selectedGasPrice), 'gwei')
   }, [
-    signAccountOpState?.gasPrices,
+    signAccountOpState?.selectedOptionGasPrices,
     signAccountOpState?.selectedFeeSpeed,
     signAccountOpState?.selectedOption
   ])
 
   const currentMaxPriorityFeePerGas = useMemo(() => {
     const selectedFeeSpeed = signAccountOpState?.selectedFeeSpeed || FeeSpeed.Fast
-    const selectedGasPrice = signAccountOpState?.gasPrices?.[selectedFeeSpeed]?.maxPriorityFeePerGas
+    const selectedGasPrice =
+      signAccountOpState?.selectedOptionGasPrices?.[selectedFeeSpeed]?.maxPriorityFeePerGas
 
     if (!selectedGasPrice || !signAccountOpState?.selectedOption) return ''
 
     return formatUnits(BigInt(selectedGasPrice), 'gwei')
   }, [
-    signAccountOpState?.gasPrices,
+    signAccountOpState?.selectedOptionGasPrices,
     signAccountOpState?.selectedFeeSpeed,
     signAccountOpState?.selectedOption
   ])
@@ -497,33 +636,91 @@ const Estimation = ({
   // The fee token select needs the opposite fill of what it sits on to stay visible
   const selectBackgroundColor =
     isOneClick || isMobile ? theme.secondaryBackground : theme.primaryBackground
+  // The replacement must be paid the same way as the pending transaction it replaces
+  const isFeeTokenLockedBySpeedUp = !!speedUpMeta?.enabled || isReplacingPendingAccountOp
+  // Not compared once the speed up is no longer needed, as the new fee won't be paid
+  const isFeeComparisonNeeded =
+    isReplacingPendingAccountOp ||
+    (!!speedUpMeta?.enabled && signAccountOpState?.status?.type !== SigningStatus.SpeedUpNotNeeded)
+  const speedUpOriginalFeeAmount = isFeeComparisonNeeded ? replacedFees?.amount : undefined
+  const selectedFeeSpeedAmount = feeSpeeds.find(
+    (speed) => speed.type === signAccountOpState?.selectedFeeSpeed
+  )?.amount
   const isFeeTokenSelectDisabled =
     disabled ||
+    isFeeTokenLockedBySpeedUp ||
     (!payOptionsPaidByUsOrGasTank.length && !payOptionsPaidByEOA.length) ||
-    !signAccountOpState?.selectedOption
+    (!signAccountOpState?.selectedOption && !isSafeFeePayerChoiceRequired)
+
+  const chooseSafeFeePayerOption = useMemo(
+    () => ({
+      ...NO_FEE_OPTIONS,
+      value: 'choose-safe-fee-payer',
+      label: t('Choose who pays the fee')
+    }),
+    [t]
+  )
 
   const hasSelectedFeeOption = !!signAccountOpState?.selectedOption
   // Shown in the advanced options instead of the fields, so it's clear why they can't be changed
   const customGasPricesUnavailableReason = useMemo(() => {
-    if (canSetCustomGasPrices || !hasSelectedFeeOption) return undefined
+    // Without a payer (e.g. a Safe waiting for one to be chosen) there are no gas values to adjust yet
+    if (!hasSelectedFeeOption) {
+      return {
+        title: t('Choose who pays the fee'),
+        text: t('Choose who pays the fee first. The fee can be adjusted after that.')
+      }
+    }
+    if (canSetCustomGasPrices) return undefined
 
+    const title = t('The fee is set automatically')
     const nativeSymbol = network?.nativeAssetSymbol || ''
     // A smart account pays its own fee through a service that sets it, so only another account can.
-    // An upgraded basic account (7702) can set it when paying in the native token itself
+    // An upgraded basic account (7702) can set it when paying in the native token itself.
+    // A Safe lists the other accounts split by how they relate to it, so it names those sections.
+    // Without owner or linked groups the "Other" section loses its title, so none are named
+    if (hasSafeLinkedFeePayerGroups) {
+      return {
+        title,
+        text: t(
+          'This Safe’s fee is handled for you. To set it yourself, pay the fee in {{nativeSymbol}} from one of your other accounts, listed under "Safe owners", "Used in Ambire for this Safe" or "Other".',
+          { nativeSymbol }
+        )
+      }
+    }
+
+    if (safeFeeOptionGroups) {
+      return {
+        title,
+        text: t(
+          'This Safe’s fee is handled for you. To set it yourself, pay the fee in {{nativeSymbol}} from one of your other accounts.',
+          { nativeSymbol }
+        )
+      }
+    }
+
     if (isSmartAccount(signAccountOpState?.account)) {
-      return t(
-        'This account’s fee is handled for you. To set it yourself, pay the fee in {{nativeSymbol}} from one of your other accounts, listed under "Native tokens from my EOAs".',
+      return {
+        title,
+        text: t(
+          'This account’s fee is handled for you. To set it yourself, pay the fee in {{nativeSymbol}} from one of your other accounts, listed under "Native tokens from my EOAs".',
+          { nativeSymbol }
+        )
+      }
+    }
+
+    return {
+      title,
+      text: t(
+        'This account’s fee is handled for you. To set it yourself, pay the fee in {{nativeSymbol}}.',
         { nativeSymbol }
       )
     }
-
-    return t(
-      'This account’s fee is handled for you. To set it yourself, pay the fee in {{nativeSymbol}}.',
-      { nativeSymbol }
-    )
   }, [
     canSetCustomGasPrices,
+    hasSafeLinkedFeePayerGroups,
     network?.nativeAssetSymbol,
+    safeFeeOptionGroups,
     signAccountOpState?.account,
     hasSelectedFeeOption,
     t
@@ -539,6 +736,8 @@ const Estimation = ({
     return t('Network fee')
   }, [signAccountOpState?.canAccountBroadcastByItself, t])
 
+  const isCustomFeeSpeedSelected = !!signAccountOpState?.hasCustomGasPrices
+
   const renderFeeSpeedSelectedOption = useCallback(
     ({ toggleMenu, isMenuOpen, selectRef }: RenderSelectedOptionParams) => {
       if (!selectedFee) return null
@@ -551,14 +750,27 @@ const Estimation = ({
           testID="fee-speed-select-trigger"
         >
           <View ref={selectRef} style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <GaugeIcon width={15} height={18} style={spacings.mrTy} />
+            {isCustomFeeSpeedSelected ? (
+              <EditPenIcon width={18} height={18} style={spacings.mrTy} />
+            ) : (
+              <GaugeIcon
+                width={15}
+                height={18}
+                speed={selectedFee.speed.type}
+                style={spacings.mrTy}
+              />
+            )}
             <Text
               fontSize={14}
               weight="medium"
               numberOfLines={1}
-              testID={SPEED_TEST_IDS[selectedFee.speed.type]}
+              testID={
+                isCustomFeeSpeedSelected
+                  ? SPEED_TEST_IDS.custom
+                  : SPEED_TEST_IDS[selectedFee.speed.type]
+              }
             >
-              {t(getFeeSpeedLabelText(selectedFee.speed))}
+              {isCustomFeeSpeedSelected ? t('Custom') : t(getFeeSpeedLabelText(selectedFee.speed))}
             </Text>
             <View style={spacings.mlTy}>
               {isMenuOpen ? (
@@ -571,7 +783,7 @@ const Estimation = ({
         </HoverablePressable>
       )
     },
-    [disabled, selectedFee, t]
+    [disabled, isCustomFeeSpeedSelected, selectedFee, t]
   )
 
   const renderFeeSpeedSelect = useCallback(() => {
@@ -579,7 +791,8 @@ const Estimation = ({
 
     return (
       <Select
-        value={selectedFee}
+        // No speed is highlighted in the menu while custom gas prices are in use
+        value={isCustomFeeSpeedSelected ? customFeeSpeedOption : selectedFee}
         // @ts-expect-error TODO: types mismatch
         setValue={onFeeSelect}
         options={feeSpeedOptions}
@@ -599,9 +812,11 @@ const Estimation = ({
       />
     )
   }, [
+    customFeeSpeedOption,
     disabled,
     feeSpeedOptions,
     feeTokenPriceUnavailableWarning,
+    isCustomFeeSpeedSelected,
     onFeeSelect,
     renderFeeSpeedSelectedOption,
     selectedFee,
@@ -639,7 +854,7 @@ const Estimation = ({
     )
   }
 
-  if (!signAccountOpState || !payValue) {
+  if (!signAccountOpState || (!payValue && !isSafeFeePayerChoiceRequired)) {
     if (enableErc4337Prompt) {
       return <View style={spacings.ptTy}>{enableErc4337Prompt}</View>
     }
@@ -695,6 +910,12 @@ const Estimation = ({
         }
         selectedOption={signAccountOpState.selectedOption}
         sheetRef={customGasPriceSheetRef}
+        speedUpMinFees={speedUpMinFees}
+        isCancel={isCancelTransaction}
+        networkSpeeds={networkFeeSpeeds}
+        hasCustomGasPrices={isCustomFeeSpeedSelected}
+        onResetCustomGas={resetCustomGas}
+        isEstimationLoading={signAccountOpState.estimation.status === EstimationStatus.Loading}
       />
       <View>
         {!isViewOnly && (
@@ -706,6 +927,7 @@ const Estimation = ({
         <BundlerWarning
           signAccountOpState={signAccountOpState}
           bundlerNonceDiscrepancy={bundlerNonceDiscrepancy}
+          updateType={updateType}
         />
         {enableErc4337Prompt}
       </View>
@@ -739,22 +961,46 @@ const Estimation = ({
           )}
         </View>
       </View>
-      <SectionedSelect
-        setValue={setFeeOption}
-        testID="fee-option-select"
-        headerHeight={FEE_SECTION_LIST_MENU_HEADER_HEIGHT}
-        sections={feeOptionSelectSections}
-        renderSectionHeader={renderFeeOptionSectionHeader}
-        containerStyle={spacings.mb0}
-        value={payValue || NO_FEE_OPTIONS}
-        disabled={isFeeTokenSelectDisabled}
-        selectStyle={{ backgroundColor: selectBackgroundColor, ...spacings.phSm }}
-        defaultValue={payValue ?? undefined}
-        withSearch={!!payOptionsPaidByUsOrGasTank.length || !!payOptionsPaidByEOA.length}
-        stickySectionHeadersEnabled
-        menuPosition="top"
-        bottomSheetTitle={t('Network fee')}
-      />
+      <View
+        dataSet={createGlobalTooltipDataSet({
+          id: 'fee-option-select-speed-up-locked',
+          content: isReplacingPendingAccountOp
+            ? t('To replace the earlier transaction, the fee is paid the same way as for it')
+            : isCancelTransaction
+              ? t('To cancel, the fee is paid the same way as your original transaction')
+              : t('To speed up, the fee is paid the same way as your original transaction'),
+          hidden: !isFeeTokenLockedBySpeedUp
+        })}
+      >
+        <SectionedSelect
+          setValue={setFeeOption}
+          testID="fee-option-select"
+          headerHeight={FEE_SECTION_LIST_MENU_HEADER_HEIGHT}
+          sections={feeOptionSelectSections}
+          renderSectionHeader={renderFeeOptionSectionHeader}
+          containerStyle={spacings.mb0}
+          value={
+            payValue || (isSafeFeePayerChoiceRequired ? chooseSafeFeePayerOption : NO_FEE_OPTIONS)
+          }
+          disabled={isFeeTokenSelectDisabled}
+          selectStyle={{ backgroundColor: selectBackgroundColor, ...spacings.phSm }}
+          defaultValue={payValue ?? undefined}
+          withSearch={!!payOptionsPaidByUsOrGasTank.length || !!payOptionsPaidByEOA.length}
+          stickySectionHeadersEnabled
+          menuPosition="top"
+          bottomSheetTitle={t('Network fee')}
+        />
+      </View>
+      {notLinkedToSafeWarning}
+      {speedUpOriginalFeeAmount !== undefined &&
+        selectedFeeSpeedAmount !== undefined &&
+        !!signAccountOpState.selectedOption && (
+          <SpeedUpFeeComparison
+            token={signAccountOpState.selectedOption.token}
+            originalAmount={speedUpOriginalFeeAmount}
+            newAmount={selectedFeeSpeedAmount}
+          />
+        )}
       <DefaultFeeSelector
         networkName={network?.name}
         payValue={payValue}
