@@ -4455,84 +4455,84 @@
     Base64 "~0.2.0"
     inherits "~2.0.1"
 
-"@trezor/connect-common@10.0.0", "@trezor/connect-common@^10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/connect-common/-/connect-common-10.0.0.tgz#d1975422c22da76c4ccd1eae5e3bfdf54352c642"
-  integrity sha512-C5WWXs1hFBTPFqVwZeEsrqJNN4+wTItNOugUj47Brb3eGBuoqiJnALMZdAsHicLSBmzg4A25hFBDl2LkSCzQrw==
+"@trezor/connect-common@10.0.1", "@trezor/connect-common@^10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/connect-common/-/connect-common-10.0.1.tgz#89b6cacb933017b923a9f5577f8f5632716a6ba8"
+  integrity sha512-sUx4mU+xNgJQNCvfDGqqNYXjPEabfyRnKKRdjFmglPjeUQGSc1o5pzVma6qQK0FvCm1jVRga8EgcLZGSPszEpw==
   dependencies:
-    "@trezor/crypto-utils" "10.0.0"
-    "@trezor/device-utils" "10.0.0"
-    "@trezor/protobuf" "10.0.0"
-    "@trezor/protocol" "^10.0.0"
-    "@trezor/schema-utils" "10.0.0"
-    "@trezor/type-utils" "10.0.0"
-    "@trezor/utils" "10.0.0"
+    "@trezor/crypto-utils" "10.0.1"
+    "@trezor/device-utils" "10.0.1"
+    "@trezor/protobuf" "10.0.1"
+    "@trezor/protocol" "^10.0.1"
+    "@trezor/schema-utils" "10.0.1"
+    "@trezor/type-utils" "10.0.1"
+    "@trezor/utils" "10.0.1"
 
-"@trezor/connect-mobile@10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/connect-mobile/-/connect-mobile-10.0.0.tgz#8022022deed733968d5a89afe4f805ecbb942454"
-  integrity sha512-/ya8J/PDkavswTcJGhgg06I+Z/E8alnpy+rKPLJAHXOEf6eSCwEjS82tfW8xXNCDHInZ+WQ/mOMhE8gRg3qUmQ==
+"@trezor/connect-mobile@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/connect-mobile/-/connect-mobile-10.0.1.tgz#463fd9b05af5fd87c0faecad2aa350de114cc550"
+  integrity sha512-TwYWTKmM88XyQ7cKrFKAcdcSmHjn37Ha+44+Gf6LTqWbMF15nfMS6DDu0ctiL5SYKypmAfjGAj9SBfiC/zoFYw==
   dependencies:
-    "@trezor/connect-common" "^10.0.0"
-    "@trezor/utils" "^10.0.0"
+    "@trezor/connect-common" "^10.0.1"
+    "@trezor/utils" "^10.0.1"
 
 "@trezor/connect-plugin-ethereum@9.1.5":
   version "9.1.5"
   resolved "https://registry.yarnpkg.com/@trezor/connect-plugin-ethereum/-/connect-plugin-ethereum-9.1.5.tgz#a5da49cddd034ae935e39e7c79f94aa02e505ee8"
   integrity sha512-PaJrtyvqU5C2vBFbI3JhjJcFwVxsM7nd5upOT0ecIF3ePkSND2/cj2S2086YmQn170jfsMbJDVLv2Y2rkgeBHg==
 
-"@trezor/connect-web@10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/connect-web/-/connect-web-10.0.0.tgz#556ea11fba6710a3c6cd5470532b72d5c2ba2e12"
-  integrity sha512-zW+OurnDQlDaqysL/fpC3S8hS3FcPITnQupUirz3RU+6rjXGbt1jFiwtRsYUBTvd4PQeO1PbfRJWrDoYeTZchA==
+"@trezor/connect-web@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/connect-web/-/connect-web-10.0.1.tgz#825c544624c7de8c48edb2e08e801b79b4379d57"
+  integrity sha512-xoVHBWiO4XAVV8B/6uk5WS91LAb7OEy6p3tCIO78RxxyqSF+CEJz4ofXM3xY9l4d4Rz1VBMOtONBSuhwG/O/kQ==
   dependencies:
-    "@trezor/connect-common" "10.0.0"
-    "@trezor/utils" "10.0.0"
-    "@trezor/websocket-client" "10.0.0"
+    "@trezor/connect-common" "10.0.1"
+    "@trezor/utils" "10.0.1"
+    "@trezor/websocket-client" "10.0.1"
 
-"@trezor/connect-webextension@10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/connect-webextension/-/connect-webextension-10.0.0.tgz#48f7d5ac9c4a76e1c89b59d8be8acdde62bd0596"
-  integrity sha512-YAKgOFLc0EaeSVYjjA6/nqnwwoardrYfXADP3mTX7NLGZ+EQo6xBuInNPVxJk1tgenR2vOXLfTB6aUdX1YsjWQ==
+"@trezor/connect-webextension@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/connect-webextension/-/connect-webextension-10.0.1.tgz#84b3440839780fd5f3ccbff0668e01b7780bb6ad"
+  integrity sha512-P1iKK6FjpB+rvOJkikpyNXl59GJgTTxd00BElTaElk5j4PKI67b2W69+y/EK0jHozewgWO7MtqsG2EGq+g9uPg==
   dependencies:
-    "@trezor/connect-common" "10.0.0"
-    "@trezor/connect-web" "10.0.0"
+    "@trezor/connect-common" "10.0.1"
+    "@trezor/connect-web" "10.0.1"
 
-"@trezor/crypto-utils@10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/crypto-utils/-/crypto-utils-10.0.0.tgz#881bd044e6209693b7d64de7fce41d1faf589816"
-  integrity sha512-sMvWDhOFssNt6c5s5Bh1YcQGBz7IC3WMcrFldtL6t/TrW57wH3Oz5DivNKamnGeCd8xVAq40UHXscxrcSLC0Fg==
+"@trezor/crypto-utils@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/crypto-utils/-/crypto-utils-10.0.1.tgz#5c498cb7b7859275146ae27dafd07da92b0c1b4d"
+  integrity sha512-X1ziWMy1O8Bion/t/XXieH38ZC7+mtAOjBMQ0Cmw/GwWc7GTp48IsALBcum6X1/UpEYUCbGFp8qP0LbYlV+vyQ==
   dependencies:
-    "@trezor/type-utils" "10.0.0"
+    "@trezor/type-utils" "10.0.1"
 
-"@trezor/device-utils@10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/device-utils/-/device-utils-10.0.0.tgz#c310693b1dd4f348517979cfb1dbbc7600f17ed9"
-  integrity sha512-bH/zT+6Y+9Cb3UqHq/ov8cJMTu1LtU9NOnROmWxIQOrt8JmYt8NfwA6JZpl37KAGiVR9YB1Vf0chvh6+9hcICQ==
+"@trezor/device-utils@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/device-utils/-/device-utils-10.0.1.tgz#f85893afaa0b830de68d9c8b63eb46aa46f42bac"
+  integrity sha512-YdjW+Di53CBESiOaEj6bBlzZR/QG8hqJ5fHeU3qN/MNJtPCR1BdFRNCMY85TtycuQEgcOJ1ZW0Jzv5t2biRLbA==
   dependencies:
-    "@trezor/protobuf" "10.0.0"
-    "@trezor/utils" "10.0.0"
+    "@trezor/protobuf" "10.0.1"
+    "@trezor/utils" "10.0.1"
 
-"@trezor/protobuf@10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/protobuf/-/protobuf-10.0.0.tgz#a7439d195ec81a935cf1f995275349a0aeadb3f4"
-  integrity sha512-wXRKdPhEAld6ot2Caa1EbUBTTr/Z3SurRUH9ulDfhwOeS206WhVGJVHfhBZWBjJloIL2upkiajhoeFkLEpxgqQ==
+"@trezor/protobuf@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/protobuf/-/protobuf-10.0.1.tgz#56aea77029af8452fb4f8a46799728ed49dcdae6"
+  integrity sha512-nNSXgQXMtosAb5QzWXBo9SPer3MF22u5JwcdgEmYjXXfOWd+O7Na2P6IHlWqpf0mOWVZP8kGsrdOUzqUIQGM4A==
   dependencies:
     "@bufbuild/protobuf" "^2.11.0"
-    "@trezor/schema-utils" "10.0.0"
+    "@trezor/schema-utils" "10.0.1"
 
-"@trezor/protocol@^10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/protocol/-/protocol-10.0.0.tgz#e627e3e5e7e45f0377631db3f996334c6fc62bcb"
-  integrity sha512-77GgaiBKaEClxpxlx4voihPcMPEle+px7QXRGiQJ6RZRuJsrH6oSvqmL2UbDSWDH/JbwBJYz0ul6kCXGr373hQ==
+"@trezor/protocol@^10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/protocol/-/protocol-10.0.1.tgz#0ec3eb357cb3ce5ece956392407969133488c8a9"
+  integrity sha512-uoFyMzfr3/p7uXhTJSxXurfwM6N0vDicTKHlQRrwH9dMcidEEOxuOJZBrhKnoj4osLfDPt5+ctQ+mqFjxJA9Tw==
 
-"@trezor/schema-utils@10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/schema-utils/-/schema-utils-10.0.0.tgz#ca59128cacf4c55e9a570a2b54fcec4ebd89f4be"
-  integrity sha512-GYnQVdAJtFXuvqSJFX7aiYXKAuCWASIWsr0O8taXusK/IeGQWt9KHx15aE18i7SAh+RQ9gCpZiOAiktB4rEdYQ==
+"@trezor/schema-utils@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/schema-utils/-/schema-utils-10.0.1.tgz#1e537868d91d5b185e21f6267447174f02257683"
+  integrity sha512-pcfgZfgjw3FdJGjSEx4IBCl2RSEmBm50ouNTiBijWoe7lIxbNdCA6UNZHEcDk9g/1eu0BkjeZ4KDVSXgcfuKtg==
   dependencies:
     "@sinclair/typebox" "^0.34.49"
-    "@trezor/utils" "10.0.0"
+    "@trezor/utils" "10.0.1"
     ts-mixer "^6.0.4"
 
 "@trezor/trezor-user-env-link@1.0.0":
@@ -4544,15 +4544,15 @@
     cross-fetch "^3.1.5"
     ws "7.5.9"
 
-"@trezor/type-utils@10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/type-utils/-/type-utils-10.0.0.tgz#7852a61e0ece789ee873108852a0e14fceca1d09"
-  integrity sha512-/LC0LIQi8QPyW8x4Qenwgw9RHQvrz8ktPvBqOCIY3sFXq5KMYgXR9alppf1o4qbnf8tjlE4dQ4IDxnSR5wweaQ==
+"@trezor/type-utils@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/type-utils/-/type-utils-10.0.1.tgz#3eb6f1e0688f8f3962f679a1a6e050d2444306a0"
+  integrity sha512-+o0wHYpNWJ01q9jJ0346XON05Vfp17SX4KQzabFgvadiWuB5ZU1iD/w25aTF/fmeZlyssmaOvxkziRV+D24+VA==
 
-"@trezor/utils@10.0.0", "@trezor/utils@^10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/utils/-/utils-10.0.0.tgz#1fd3b54eb689c243f8b7b1a3f055be799fec8560"
-  integrity sha512-XHWDqeR0UQT+gk9qFJD6PrnL/+PDQm3RmuYQ5va3pKzfV/Qcx2Dq7Mx/a7o7Znxcurs4SpUSpwDq6cc9fgYOQw==
+"@trezor/utils@10.0.1", "@trezor/utils@^10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/utils/-/utils-10.0.1.tgz#c18db1de35595ae71b2ae1cbd7781b13e6d26bec"
+  integrity sha512-zrpLFCg9Rwbco/SdWePUUYyBhUEfE3waIeZvcWRrUgSsXtTmdOmOHv1rhWA1oBJ73Z7/MxPjGph40C+s+0Ckig==
   dependencies:
     bignumber.js "^11.1.4"
 
@@ -4561,12 +4561,12 @@
   resolved "https://registry.yarnpkg.com/@trezor/utils/-/utils-9.0.7.tgz#502097cb1d16a7738596d48890891e30725332f4"
   integrity sha512-EyjYqufnbtIbeN9A+RKkxh2UoGabxtZWsWubJbcyXNmQUiEFou5PRayEEG5YKav+aiWwDw2tDEJl2w1IQcSzNw==
 
-"@trezor/websocket-client@10.0.0":
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/@trezor/websocket-client/-/websocket-client-10.0.0.tgz#db33d975676d54b8e50156748be09e5dccc90641"
-  integrity sha512-HeZJDByQPIWpxlL5iBVyXZ2AZzOIJdNEsmrjV/jWbOzeHZgXsUeFdbxhFbjP+0HGimcnX1H+ahCaXhNpKpOHdg==
+"@trezor/websocket-client@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/websocket-client/-/websocket-client-10.0.1.tgz#545705827afae4f7de83e2e7b85964e136700a5b"
+  integrity sha512-0T+jvuBpAup/wi6ttZpZmOh7cPcbYukwvSRCaa4pb1dTGTPQnLz0T9dsf9SMbF/WbM685FhmS2YJMACMO3k2TA==
   dependencies:
-    "@trezor/utils" "10.0.0"
+    "@trezor/utils" "10.0.1"
     ws "^8.20.0"
 
 "@trysound/sax@0.2.0":
