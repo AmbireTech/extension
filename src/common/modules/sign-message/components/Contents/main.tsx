@@ -394,13 +394,13 @@ const Main = ({
             safeEip712Data={signMessageState.safeEip712Data}
           />
         </View>
-        {signMessageState.signer &&
-          signMessageState.signer.key.type !== 'internal' &&
-          signMessageState.signer.key.type !== 'qr' &&
+        {signMessageState.signingKeyType &&
+          signMessageState.signingKeyType !== 'internal' &&
+          signMessageState.signingKeyType !== 'qr' &&
           // NFC cards drive their own tap/PIN modal, mounted globally
-          signMessageState.signer.key.type !== 'nfc' && (
+          signMessageState.signingKeyType !== 'nfc' && (
             <HardwareWalletSigningModal
-              keyType={signMessageState.signer.key.type}
+              keyType={signMessageState.signingKeyType}
               isVisible={signStatus === 'LOADING'}
               cancelReq={() => {
                 signMessageDispatch({
@@ -422,8 +422,8 @@ const Main = ({
             displayOptionToAuthorize={false}
           />
         )}
-        {signMessageState.signer &&
-          signMessageState.signer.key.type === 'qr' &&
+        {signMessageState.signingKeyType &&
+          signMessageState.signingKeyType === 'qr' &&
           currentRequest &&
           signingStep !== 'idle' && (
             <QrSigningFlowScreen
