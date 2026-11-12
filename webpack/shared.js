@@ -143,6 +143,9 @@ async function createBaseConfig(env, argv) {
     // ox (viem dep) hides `import('node:worker_threads')` behind a variable on purpose, so
     // bundlers skip it. It only runs in Node (`process.versions.node`), which the `process`
     // polyfill doesn't define, so browser builds always take the `Worker` path instead.
+    // @protobufjs/inquire (protobufjs 6 dep, via @onekeyfe/hd-transport) is an optional
+    // `require(moduleName)` wrapped in try/catch: it returns `null` in the browser, which
+    // protobufjs expects there (it then skips Node's `buffer`/`long` and uses its own fallbacks).
     (warning, compilation) => {
       if (
         typeof warning.message !== 'string' ||
@@ -155,8 +158,13 @@ async function createBaseConfig(env, argv) {
       const requestShortener = compilation?.requestShortener
       const moduleId = warning.module?.readableIdentifier?.(requestShortener) ?? ''
       const file = warning.file || warning.module?.resource || ''
-      const oxVirtualMasterPoolPath = 'ox/_esm/tempo/internal/virtualMasterPool'
-      return moduleId.includes(oxVirtualMasterPoolPath) || file.includes(oxVirtualMasterPoolPath)
+      const intentionalDynamicRequirePaths = [
+        'ox/_esm/tempo/internal/virtualMasterPool',
+        '@protobufjs/inquire'
+      ]
+      return intentionalDynamicRequirePaths.some(
+        (modulePath) => moduleId.includes(modulePath) || file.includes(modulePath)
+      )
     }
   ]
 
