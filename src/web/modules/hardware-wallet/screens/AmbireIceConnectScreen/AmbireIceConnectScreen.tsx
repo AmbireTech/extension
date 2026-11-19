@@ -30,7 +30,7 @@ type PendingPairingCode = { resolve: (code: string) => void; reject: (error: Err
 type ConnectStatus = 'idle' | 'pairing' | 'awaitingCode' | 'connecting'
 
 /**
- * Connects an Ambire Ice (builds with `AMBIRE_ICE=true` only): allows Ambire to use it over WebUSB,
+ * Connects an Ambire Ice: allows Ambire to use it over WebUSB,
  * pairs with it once (with the code it shows) and then continues to the account picker, which
  * imports its keys as `ambire` keys (see `AmbireIceController`).
  */
@@ -165,9 +165,7 @@ const AmbireIceConnectScreen = () => {
             )}
           </Text>
           <Text weight="medium" style={spacings.mbSm} fontSize={14}>
-            {t(
-              '2. Close Trezor Suite and other wallet apps that might be using your Ambire Ice.'
-            )}
+            {t('2. Close Trezor Suite and other wallet apps that might be using your Ambire Ice.')}
           </Text>
           <Text weight="medium" fontSize={14} style={spacings.mbXl}>
             {t(

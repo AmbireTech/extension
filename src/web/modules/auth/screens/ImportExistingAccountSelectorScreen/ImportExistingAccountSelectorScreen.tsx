@@ -20,6 +20,7 @@ import ViewOnlyIcon from '@common/assets/svg/ViewOnlyIcon'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import Text from '@common/components/Text'
+import { isAmbireIceEnabled } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -40,7 +41,6 @@ import {
   TabLayoutWrapperMainContent
 } from '@web/components/TabLayoutWrapper/TabLayoutWrapper'
 import { isSafari } from '@web/constants/browserapi'
-import { isAmbireIceEnabled } from '@web/modules/hardware-wallet/ambire-ice/constants'
 
 import getStyles from './styles'
 
@@ -144,8 +144,6 @@ const ImportExistingAccountSelectorScreen = () => {
         },
         icon: TrezorBadgeIcon
       },
-      // Only in builds with AMBIRE_ICE=true. Right after Trezor, as it runs Trezor's firmware,
-      // and within the options shown before "show more"
       ...(isAmbireIceEnabled
         ? [
             {

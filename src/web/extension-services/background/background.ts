@@ -14,11 +14,7 @@ import EventEmitter from '@ambire-common/controllers/eventEmitter/eventEmitter'
 import { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 import { MainController } from '@ambire-common/controllers/main/main'
 import { Fetch, RequestInitWithCustomHeaders } from '@ambire-common/interfaces/fetch'
-import {
-  ExternalSignerController,
-  IKeystoreController,
-  KeystoreSignerType
-} from '@ambire-common/interfaces/keystore'
+import { IKeystoreController } from '@ambire-common/interfaces/keystore'
 import { NavigateOptions, UiManager, View } from '@ambire-common/interfaces/ui'
 import { getAccountKeysCount } from '@ambire-common/libs/keys/keys'
 import { KeystoreSigner } from '@ambire-common/libs/keystoreSigner/keystoreSigner'
@@ -43,7 +39,13 @@ import {
   processCrashReportEvent,
   stripPrivacyPoolsCrashReportEvent
 } from '@common/config/analytics/processCrashReportEvent'
-import CONFIG, { APP_VERSION, isAmbireNext, isDev, isProd } from '@common/config/env'
+import CONFIG, {
+  APP_VERSION,
+  isAmbireIceEnabled,
+  isAmbireNext,
+  isDev,
+  isProd
+} from '@common/config/env'
 import { controllersNestedInMainMapping } from '@common/constants/controllersMapping'
 import {
   CRASH_REPORT_ACCOUNT_TAG_CONTROLLERS,
@@ -108,6 +110,8 @@ import {
   canUseOffscreenProver,
   createOffscreenProverFactory
 } from '@web/extension-services/privacy-pools-prover/offscreenProverFactory'
+import AmbireIceController from '@web/modules/hardware-wallet/ambire-ice/AmbireIceController'
+import AmbireIceSigner from '@web/modules/hardware-wallet/ambire-ice/AmbireIceSigner'
 import LatticeController from '@web/modules/hardware-wallet/controllers/LatticeController'
 import LedgerController from '@web/modules/hardware-wallet/controllers/LedgerController'
 import OneKeyController from '@web/modules/hardware-wallet/controllers/OneKeyController'
@@ -127,38 +131,6 @@ import {
   setBackgroundTagContext
 } from './CrashAnalytics'
 import { sendCriticalControllerStates } from './criticalControllerStates'
-
-/**
- * The signer and the controller of the `ambire` keys (the Ambire Ice), in builds with `AMBIRE_ICE=true` only.
- * The `process.env.AMBIRE_ICE` check is inlined at build time, so builds without it leave the
- * Ambire Ice code (and the Trezor packages it pulls into the background) out entirely.
- */
-const loadAmbireIceSupport = ():
-  | { Signer: KeystoreSignerType; controller: ExternalSignerController }
-  | undefined => {
-  // Kept as a constant condition around the `require` (no early return), which is what lets
-  // webpack drop the dead branch with its dependency
-  if (process.env.AMBIRE_ICE === 'true') {
-    try {
-      /* eslint-disable @typescript-eslint/no-require-imports */
-      const {
-        default: AmbireIceController
-      } = require('@web/modules/hardware-wallet/ambire-ice/AmbireIceController')
-
-      const {
-        default: AmbireIceSigner
-      } = require('@web/modules/hardware-wallet/ambire-ice/AmbireIceSigner')
-      /* eslint-enable @typescript-eslint/no-require-imports */
-      return { Signer: AmbireIceSigner, controller: new AmbireIceController() }
-    } catch (error) {
-      // E.g. a LavaMoat build whose policy doesn't cover the Trezor packages the module
-      // imports. Only the Ambire Ice keys can't sign then, Trezor is not affected.
-      console.error('background: failed to load the Ambire Ice support', error)
-    }
-  }
-
-  return undefined
-}
 
 const debugLogs: {
   key: string
@@ -405,7 +377,7 @@ const init = async () => {
   trezorCtrl = new TrezorController(windowManager as UiManager['window'])
   oneKeyCtrl = new OneKeyController()
   const latticeCtrl = new LatticeController()
-  const ambireIceSupport = loadAmbireIceSupport()
+  const ambireIceCtrl = isAmbireIceEnabled ? new AmbireIceController() : undefined
 
   // Skip adding custom headers and URL modifications for 3rd party URLs
   // (only internal Ambire APIs need the x-app-* headers and tracking params)
@@ -634,7 +606,7 @@ const init = async () => {
       // TODO: there is a mismatch in hw signer types, it's not a big deal
       ledger: LedgerSigner,
       trezor: TrezorSigner,
-      ...(ambireIceSupport ? { ambire: ambireIceSupport.Signer } : {}),
+      ...(ambireIceCtrl ? { ambire: AmbireIceSigner } : {}),
       onekey: OneKeySigner,
       lattice: LatticeSigner,
       qr: QrHardwareSigner,
@@ -643,7 +615,7 @@ const init = async () => {
     externalSignerControllers: {
       ledger: ledgerCtrl,
       trezor: trezorCtrl,
-      ...(ambireIceSupport ? { ambire: ambireIceSupport.controller } : {}),
+      ...(ambireIceCtrl ? { ambire: ambireIceCtrl } : {}),
       onekey: oneKeyCtrl,
       lattice: latticeCtrl,
       qr: qrCtrl,

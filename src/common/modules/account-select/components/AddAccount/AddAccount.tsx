@@ -3,15 +3,15 @@ import { View } from 'react-native'
 import { useModalize } from 'react-native-modalize'
 
 import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
 import AddFromCurrentRecoveryPhraseIcon from '@common/assets/svg/AddFromCurrentRecoveryPhraseIcon'
+import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
 import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
 import HWIcon from '@common/assets/svg/HWIcon'
 import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
 import ImportJsonIcon from '@common/assets/svg/ImportJsonIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
-import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
 import NfcIcon from '@common/assets/svg/NfcIcon'
+import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
 import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import PrivacyPoolsIcon from '@common/assets/svg/PrivacyPoolsIcon'
 import PrivateKeyIcon from '@common/assets/svg/PrivateKeyIcon'
@@ -26,6 +26,7 @@ import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import Option from '@common/components/Option'
 import SoonBadge from '@common/components/SoonBadge'
 import {
+  isAmbireIceEnabled,
   isMobile,
   isPrivacyPoolsComingSoon,
   isPrivacyPoolsEnabled,
@@ -146,9 +147,7 @@ const AddAccount = ({
         },
         testID: 'trezor-option'
       },
-      // Only in builds with AMBIRE_ICE=true (inlined at build time), right after Trezor, as it
-      // runs Trezor's firmware. Read here directly, as `common` can't import the web-only flag.
-      ...(process.env.AMBIRE_ICE === 'true'
+      ...(isAmbireIceEnabled
         ? [
             {
               key: 'ambire-ice',

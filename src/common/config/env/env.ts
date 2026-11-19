@@ -85,6 +85,13 @@ export const isPrivacyPoolsEnabled = isPrivacyPoolsSupported && (isDev || isAmbi
  */
 export const isPrivacyPoolsComingSoon = isPrivacyPoolsSupported && !isPrivacyPoolsEnabled
 
+/**
+ * The Ambire Ice hardware wallet reaches dev and Ambire Next builds first, for internal testing
+ * before production. Extension only, and not on Firefox, as it has no WebUSB. Gates only the way
+ * into the feature (connecting an Ambire Ice); its code is in every build.
+ */
+export const isAmbireIceEnabled = isWeb && !isFirefoxBuild && (isDev || isAmbireNext)
+
 enum APP_ENV {
   PROD = 'production',
   STAGING = 'staging',

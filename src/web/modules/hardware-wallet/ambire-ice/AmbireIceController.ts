@@ -13,7 +13,6 @@ import { getAmbireIcePairing } from './pairingStorage'
  * The controller of the `ambire` keys (the Ambire Ice). The Ambire Ice runs Trezor's firmware, so its keys
  * are signed for by `TrezorSigner` and retrieved by `TrezorKeyIterator`, but over WebUSB
  * (Trezor's host protocol) instead of Trezor Connect, which doesn't know the device.
- * Only in builds with `AMBIRE_ICE=true`, see the background.
  */
 class AmbireIceController implements TrezorControllerInterface {
   type = 'ambire'
