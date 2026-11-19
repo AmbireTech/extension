@@ -563,7 +563,7 @@ module.exports = async function buildExtension(
           chunk.name !== 'ethereum-inpage' &&
           chunk.name !== 'content-script' &&
           chunk.name !== 'onekey-offscreen' &&
-          (!enableLavaMoat || isGecko || chunk.name !== 'background')
+          (isGecko || chunk.name !== 'background')
         )
       }
     }
