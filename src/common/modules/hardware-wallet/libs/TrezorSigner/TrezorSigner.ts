@@ -24,11 +24,7 @@ import { stripHexPrefix } from '@ambire-common/utils/stripHexPrefix'
 import wait from '@ambire-common/utils/wait'
 import { TrezorControllerInterface } from '@common/modules/hardware-wallet/interfaces/trezorController'
 import transformTypedData from '@trezor/connect-plugin-ethereum'
-import type {
-  DeviceState,
-  EthereumTransaction,
-  EthereumTransactionEIP1559
-} from '@trezor/connect/lib/types'
+import type { EthereumTransaction, EthereumTransactionEIP1559 } from '@trezor/connect/lib/types'
 
 const DELAY_BETWEEN_POPUPS = 1000
 const HYPER_EVM_CHAIN_ID = 999n
@@ -47,7 +43,7 @@ const delayBetweenPopupsIfNeeded = (status: 'JUST_UNLOCKED' | 'ALREADY_UNLOCKED'
 const delayBetweenStarting = () => wait(DELAY_BETWEEN_POPUPS)
 
 /**
- * Signs for the `trezor` keys, through Trezor Connect. The `ambireIce` keys (a device that
+ * Signs for the `trezor` keys, through Trezor Connect. The `ambire` keys (the Ambire Ice, a device that
  * runs Trezor's firmware) are signed for the same way, by `AmbireIceSigner`, which extends it.
  */
 class TrezorSigner implements KeystoreSignerInterface {
@@ -134,8 +130,6 @@ class TrezorSigner implements KeystoreSignerInterface {
     if (!signedWithAddr) return
 
     if (signedWithAddr !== this.key.addr) {
-      // Never resume a session unlocked with a passphrase that's wrong for this key
-      this.controller?.setDeviceState?.(this.key.addr, null)
       throw new ExternalSignerError(
         `The key you signed with (${shortenAddress(
           signedWithAddr,
@@ -147,25 +141,6 @@ class TrezorSigner implements KeystoreSignerInterface {
         { sendCrashReport: false }
       )
     }
-  }
-
-  /**
-   * Passes the device state from the last successful signing with this key
-   * back to Trezor Connect, so it resumes the device session the passphrase is
-   * cached in (instead of asking for it again) and so it can detect a wrong
-   * passphrase before signing.
-   */
-  #getDeviceParam = () => {
-    const state = this.controller?.getDeviceState?.(this.key.addr)
-
-    return state ? { device: { state } } : {}
-  }
-
-  /** Call only after the signing key was validated, see `#validateSigningKey`. */
-  #rememberDeviceState = (state?: DeviceState) => {
-    if (!state) return
-
-    this.controller?.setDeviceState?.(this.key.addr, state)
   }
 
   #isLedgerLiveSmartAccountSigningPath = () =>
@@ -184,7 +159,7 @@ class TrezorSigner implements KeystoreSignerInterface {
     try {
       return await operation()
     } catch (error: any) {
-      throw new ExternalSignerError(normalizeTrezorMessage(error?.message))
+      throw new ExternalSignerError(normalizeTrezorMessage(error?.message, this.#deviceName))
     }
   }
 
@@ -231,7 +206,6 @@ class TrezorSigner implements KeystoreSignerInterface {
     const path = getHdPathFromTemplate(this.key.meta.hdPathTemplate, this.key.meta.index)
     const res = await this.#withNormalizedError(() =>
       this.controller!.walletSDK.ethereumSignTransaction({
-        ...this.#getDeviceParam(),
         path,
         transaction: unsignedTxn
       })
@@ -245,7 +219,8 @@ class TrezorSigner implements KeystoreSignerInterface {
           getTrezorErrorMessageFromPayload(res.payload),
           {
             isLedgerLiveSmartAccountForbiddenPath: this.#isLedgerLiveSmartAccountSigningPath(),
-            isHyperEvmForbiddenPath: this.#isHyperEvmChain(txnRequest.chainId)
+            isHyperEvmForbiddenPath: this.#isHyperEvmChain(txnRequest.chainId),
+            deviceName: this.#deviceName
           }
         )
       )
@@ -269,7 +244,6 @@ class TrezorSigner implements KeystoreSignerInterface {
       // Use the `from` address from the `txnRequest` param, since the Trezor
       // SDK response does not include the signing `address` in its `res`.
       this.#validateSigningKey(signedTxn.from)
-      this.#rememberDeviceState(res.device?.state)
 
       return signedTxn.serialized
     } catch (error: any) {
@@ -316,7 +290,6 @@ class TrezorSigner implements KeystoreSignerInterface {
     const { domain_separator_hash, message_hash } = dataWithHashes
     const res = await this.#withNormalizedError(() =>
       this.controller!.walletSDK.ethereumSignTypedData({
-        ...this.#getDeviceParam(),
         path,
         data: { types, message, domain, primaryType },
         metamask_v4_compat: true,
@@ -334,13 +307,13 @@ class TrezorSigner implements KeystoreSignerInterface {
           getTrezorErrorMessageFromPayload(res.payload),
           {
             isLedgerLiveSmartAccountForbiddenPath: this.#isLedgerLiveSmartAccountSigningPath(),
-            isHyperEvmForbiddenPath: this.#isHyperEvmChain(_domain.chainId)
+            isHyperEvmForbiddenPath: this.#isHyperEvmChain(_domain.chainId),
+            deviceName: this.#deviceName
           }
         )
       )
 
     this.#validateSigningKey(res.payload.address)
-    this.#rememberDeviceState(res.device?.state)
 
     return res.payload.signature
   }
@@ -351,7 +324,6 @@ class TrezorSigner implements KeystoreSignerInterface {
     const path = getHdPathFromTemplate(this.key.meta.hdPathTemplate, this.key.meta.index)
     const res = await this.#withNormalizedError(() =>
       this.controller!.walletSDK.ethereumSignMessage({
-        ...this.#getDeviceParam(),
         path,
         message: stripHexPrefix(hex),
         hex: true
@@ -364,7 +336,8 @@ class TrezorSigner implements KeystoreSignerInterface {
           res.payload?.code,
           getTrezorErrorMessageFromPayload(res.payload),
           {
-            isLedgerLiveSmartAccountForbiddenPath: this.#isLedgerLiveSmartAccountSigningPath()
+            isLedgerLiveSmartAccountForbiddenPath: this.#isLedgerLiveSmartAccountSigningPath(),
+            deviceName: this.#deviceName
           }
         ),
         {
@@ -373,7 +346,6 @@ class TrezorSigner implements KeystoreSignerInterface {
       )
 
     this.#validateSigningKey(res.payload.address)
-    this.#rememberDeviceState(res.device?.state)
 
     return addHexPrefix(res.payload.signature)
   }
