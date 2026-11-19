@@ -140,6 +140,7 @@ const loadAmbireIceSupport = ():
   // webpack drop the dead branch with its dependency
   if (process.env.AMBIRE_ICE === 'true') {
     try {
+      /* eslint-disable @typescript-eslint/no-require-imports */
       const {
         default: AmbireIceController
       } = require('@web/modules/hardware-wallet/ambire-ice/AmbireIceController')
@@ -147,6 +148,7 @@ const loadAmbireIceSupport = ():
       const {
         default: AmbireIceSigner
       } = require('@web/modules/hardware-wallet/ambire-ice/AmbireIceSigner')
+      /* eslint-enable @typescript-eslint/no-require-imports */
       return { Signer: AmbireIceSigner, controller: new AmbireIceController() }
     } catch (error) {
       // E.g. a LavaMoat build whose policy doesn't cover the Trezor packages the module

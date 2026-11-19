@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
 import Button from '@common/components/Button'
@@ -27,6 +27,8 @@ const PAIRING_CODE_LENGTH = 6
 
 type PendingPairingCode = { resolve: (code: string) => void; reject: (error: Error) => void }
 
+type ConnectStatus = 'idle' | 'pairing' | 'awaitingCode' | 'connecting'
+
 /**
  * Connects an Ambire Ice (builds with `AMBIRE_ICE=true` only): allows Ambire to use it over WebUSB,
  * pairs with it once (with the code it shows) and then continues to the account picker, which
@@ -42,7 +44,7 @@ const AmbireIceConnectScreen = () => {
   // could happen before the browser's device prompt opens
   const isPressInProgressRef = useRef(false)
   const pendingPairingCodeRef = useRef<PendingPairingCode | null>(null)
-  const [status, setStatus] = useState<'idle' | 'pairing' | 'awaitingCode' | 'connecting'>('idle')
+  const [status, setStatus] = useState<ConnectStatus>('idle')
   const [pairingCode, setPairingCode] = useState('')
 
   useEffect(
@@ -130,6 +132,17 @@ const AmbireIceConnectScreen = () => {
 
   const isBusy = status !== 'idle'
 
+  const connectButtonTexts: Record<ConnectStatus, string> = useMemo(
+    () => ({
+      idle: t('Authorize & connect'),
+      // The code input replaces the button then, kept for completeness
+      awaitingCode: t('Authorize & connect'),
+      pairing: t('Confirm on your Ambire Ice...'),
+      connecting: t('Connecting...')
+    }),
+    [t]
+  )
+
   return (
     <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
       <TabLayoutWrapperMainContent>
@@ -153,7 +166,7 @@ const AmbireIceConnectScreen = () => {
           </Text>
           <Text weight="medium" style={spacings.mbSm} fontSize={14}>
             {t(
-              '2. Close Trezor Suite, Trezor Bridge and trezorctl, which can take over the device.'
+              '2. Close Trezor Suite and other wallet apps that might be using your Ambire Ice.'
             )}
           </Text>
           <Text weight="medium" fontSize={14} style={spacings.mbXl}>
@@ -182,13 +195,7 @@ const AmbireIceConnectScreen = () => {
           ) : (
             <>
               <Button
-                text={
-                  status === 'pairing'
-                    ? t('Confirm on your Ambire Ice...')
-                    : status === 'connecting'
-                      ? t('Connecting...')
-                      : t('Authorize & connect')
-                }
+                text={connectButtonTexts[status]}
                 disabled={isBusy}
                 onPress={onPressConnect}
               />

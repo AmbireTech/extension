@@ -15,8 +15,9 @@ const AMBIRE_ICE_USB_MANUFACTURER = 'ambire'
  * Whether this build supports the Ambire Ice: set `AMBIRE_ICE=true` in `.env` (or the build
  * command) of any build, production included. It's inlined at build time, so builds without it
  * leave the Ambire Ice code (and the Trezor packages it pulls in) out entirely. The gates that
- * keep the code out (`TrezorController`, `pairAmbireIce`) check `process.env.AMBIRE_ICE`
- * directly, as webpack drops a dead branch only when its condition is written out in place.
+ * keep the code out (`loadAmbireIceSupport` in the background, `pairAmbireIce`) check
+ * `process.env.AMBIRE_ICE` directly, as webpack drops a dead branch only when its condition is
+ * written out in place.
  */
 export const isAmbireIceEnabled = process.env.AMBIRE_ICE === 'true'
 
