@@ -99,7 +99,10 @@ const fetchEthereumDefinitions = async (chainId: number, contractAddress?: strin
 
   const [encodedNetwork, encodedToken] = await Promise.all([
     fetchDefinition('network.dat'),
-    contractAddress ? fetchDefinition(`token-${contractAddress.toLowerCase()}.dat`) : undefined
+    // Without the 0x prefix, as Trezor Connect requests it, the prefixed URL is always a 404
+    contractAddress
+      ? fetchDefinition(`token-${stripHexPrefix(contractAddress).toLowerCase()}.dat`)
+      : undefined
   ])
 
   return { encoded_network: encodedNetwork, encoded_token: encodedToken }

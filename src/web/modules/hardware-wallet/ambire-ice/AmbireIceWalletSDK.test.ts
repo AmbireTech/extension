@@ -353,6 +353,9 @@ describe('Ambire Ice signing through AmbireIceSigner', () => {
     expect(fetchMock).toHaveBeenCalledWith(
       'https://data.trezor.io/firmware/eth-definitions/chain-id/137/network.dat'
     )
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://data.trezor.io/firmware/eth-definitions/chain-id/137/token-1111111111111111111111111111111111111111.dat'
+    )
   })
 
   test('signs a legacy transfer with an EIP-155 signature', async () => {
