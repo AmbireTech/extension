@@ -314,7 +314,7 @@ const makeSigner = (device: FakeAmbireIce) => {
 
 describe('Ambire Ice signing through AmbireIceSigner', () => {
   let device: FakeAmbireIce
-  const fetchMock = jest.fn(async () => ({ status: 404 }) as Response)
+  const fetchMock = jest.fn<typeof fetch>(async () => ({ status: 404 }) as Response)
 
   beforeEach(() => {
     device = new FakeAmbireIce()
