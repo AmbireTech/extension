@@ -21,11 +21,12 @@ class AmbireIceController implements TrezorControllerInterface {
 
   unlockedPathKeyAddr: string = ''
 
-  // The firmware reports Trezor's model (T3T2), so the model is set here. The THP client
-  // doesn't report the device's id (yet).
+  // The firmware reports Trezor's model (T3T2), so the model is set here
   deviceModel = 'Ice'
 
-  deviceId = ''
+  get deviceId() {
+    return this.#client.deviceId
+  }
 
   walletSDK: TrezorWalletSDK
 

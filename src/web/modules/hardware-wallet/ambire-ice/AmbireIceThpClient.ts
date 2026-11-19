@@ -139,11 +139,21 @@ class AmbireIceThpClient {
 
   #hasSession = false
 
+  #deviceId = ''
+
   /** Runs one device operation at a time, as the device can't answer two at once */
   #queue: Promise<unknown> = Promise.resolve()
 
   constructor(options: AmbireIceThpClientOptions) {
     this.#options = options
+  }
+
+  /**
+   * The id of the connected device (`Features.device_id`, what Trezor Connect reports as the
+   * device's id), read when a session is created. Empty until the first session.
+   */
+  get deviceId() {
+    return this.#deviceId
   }
 
   /** Pairs with the device (asking for the code it shows) and stores the credentials. */
@@ -325,6 +335,7 @@ class AmbireIceThpClient {
     if (this.#hasSession) return
 
     const { message: features } = await this.#callAndAckButtons('GetFeatures', {})
+    this.#deviceId = features.device_id ?? ''
     this.#thpState!.createNewSessionId()
     // With a passphrase turned on, it's typed on the device's touchscreen (like a Trezor
     // Safe 5 does in Trezor Suite), Ambire never sees it
