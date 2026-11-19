@@ -1,7 +1,7 @@
 import TrezorSigner from '@common/modules/hardware-wallet/libs/TrezorSigner'
 
 /**
- * Signs for the `ambireIce` keys. The Ambire Ice runs Trezor's firmware, so it signs the same
+ * Signs for the `ambire` keys (the Ambire Ice). The Ambire Ice runs Trezor's firmware, so it signs the same
  * way as a Trezor, but over WebUSB (see `AmbireIceController`) instead of Trezor Connect.
  * Only in builds with `AMBIRE_ICE=true`, see the background.
  */

@@ -10,20 +10,21 @@ import { isAmbireIceUsbDevice } from './constants'
 import { getAmbireIcePairing } from './pairingStorage'
 
 /**
- * The controller of the `ambireIce` keys. The Ambire Ice runs Trezor's firmware, so its keys
+ * The controller of the `ambire` keys (the Ambire Ice). The Ambire Ice runs Trezor's firmware, so its keys
  * are signed for by `TrezorSigner` and retrieved by `TrezorKeyIterator`, but over WebUSB
  * (Trezor's host protocol) instead of Trezor Connect, which doesn't know the device.
  * Only in builds with `AMBIRE_ICE=true`, see the background.
  */
 class AmbireIceController implements TrezorControllerInterface {
-  type = 'ambireIce'
+  type = 'ambire'
 
   unlockedPath: string = ''
 
   unlockedPathKeyAddr: string = ''
 
-  // The THP client doesn't report the device's model or id (yet)
-  deviceModel = 'unknown'
+  // The firmware reports Trezor's model (T3T2), so the model is set here. The THP client
+  // doesn't report the device's id (yet).
+  deviceModel = 'Ice'
 
   deviceId = ''
 

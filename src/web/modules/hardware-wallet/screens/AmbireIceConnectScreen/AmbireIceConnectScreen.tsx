@@ -30,7 +30,7 @@ type PendingPairingCode = { resolve: (code: string) => void; reject: (error: Err
 /**
  * Connects an Ambire Ice (builds with `AMBIRE_ICE=true` only): allows Ambire to use it over WebUSB,
  * pairs with it once (with the code it shows) and then continues to the account picker, which
- * imports its keys as `ambireIce` keys (see `AmbireIceController`).
+ * imports its keys as `ambire` keys (see `AmbireIceController`).
  */
 const AmbireIceConnectScreen = () => {
   const { t } = useTranslation()

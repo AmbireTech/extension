@@ -33,7 +33,7 @@ const AccountKeyIcon = ({
 
   if (type === 'lattice') return <GridPlusIcon {...props} />
   if (type === 'trezor') return <TrezorBadgeIcon {...props} />
-  if (type === 'ambireIce') return <AmbireLogoSquare {...props} />
+  if (type === 'ambire') return <AmbireLogoSquare {...props} />
   if (type === 'onekey') return <OneKeyIcon {...props} />
   if (type === 'ledger') return <LedgerBadgeIcon {...props} />
   if (type === 'none') return <NoKeysIcon {...props} />

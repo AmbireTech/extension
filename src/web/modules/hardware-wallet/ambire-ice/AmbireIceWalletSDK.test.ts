@@ -285,7 +285,7 @@ class FakeAmbireIce {
 
 const key: ExternalKey = {
   addr: wallet.address,
-  type: 'ambireIce',
+  type: 'ambire',
   label: 'Ambire Ice Key 1',
   dedicatedToOneSA: false,
   meta: {
@@ -300,7 +300,7 @@ const key: ExternalKey = {
 const makeSigner = (device: FakeAmbireIce) => {
   const walletSDK = new AmbireIceWalletSDK(device as unknown as AmbireIceThpClient)
   const controller = {
-    type: 'ambireIce',
+    type: 'ambire',
     walletSDK,
     isInitiated: true,
     initialLoadPromise: Promise.resolve(),

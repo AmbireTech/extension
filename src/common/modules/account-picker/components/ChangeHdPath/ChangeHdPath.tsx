@@ -43,7 +43,7 @@ const ChangeHdPath: React.FC<Props> = ({ disabled, type }) => {
         // skip for all others to prevent confusion
         if (
           type !== 'trezor' &&
-          type !== 'ambireIce' &&
+          type !== 'ambire' &&
           d.value === BIP44_STANDARD_TESTNET_DERIVATION_TEMPLATE
         )
           return false

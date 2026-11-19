@@ -18,10 +18,10 @@ import { TrezorWalletSDK } from '@common/modules/hardware-wallet/interfaces/trez
 interface KeyIteratorProps {
   walletSDK: TrezorWalletSDK
   /**
-   * The type of the keys it retrieves: `trezor`, or `ambireIce` for an Ambire Ice, which runs
+   * The type of the keys it retrieves: `trezor`, or `ambire` for an Ambire Ice, which runs
    * Trezor's firmware (and so is called the same way), but has keys of its own type
    */
-  keyType?: 'trezor' | 'ambireIce'
+  keyType?: 'trezor' | 'ambire'
 }
 
 const ADDRESSES_PER_PAGE = 5
@@ -182,7 +182,8 @@ class TrezorKeyIterator implements KeyIteratorInterface {
           throw new ExternalSignerError(
             getMessageFromTrezorErrorCode(
               res.payload.code,
-              getTrezorErrorMessageFromPayload(res.payload)
+              getTrezorErrorMessageFromPayload(res.payload),
+              { deviceName: HARDWARE_WALLET_DEVICE_NAMES[this.type] }
             )
           )
 
@@ -233,7 +234,8 @@ class TrezorKeyIterator implements KeyIteratorInterface {
             throw new ExternalSignerError(
               getMessageFromTrezorErrorCode(
                 res.payload.code,
-                getTrezorErrorMessageFromPayload(res.payload)
+                getTrezorErrorMessageFromPayload(res.payload),
+                { deviceName: HARDWARE_WALLET_DEVICE_NAMES[this.type] }
               )
             )
 

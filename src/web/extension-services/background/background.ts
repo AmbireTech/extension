@@ -129,7 +129,7 @@ import {
 import { sendCriticalControllerStates } from './criticalControllerStates'
 
 /**
- * The signer and the controller of the `ambireIce` keys, in builds with `AMBIRE_ICE=true` only.
+ * The signer and the controller of the `ambire` keys (the Ambire Ice), in builds with `AMBIRE_ICE=true` only.
  * The `process.env.AMBIRE_ICE` check is inlined at build time, so builds without it leave the
  * Ambire Ice code (and the Trezor packages it pulls into the background) out entirely.
  */
@@ -632,7 +632,7 @@ const init = async () => {
       // TODO: there is a mismatch in hw signer types, it's not a big deal
       ledger: LedgerSigner,
       trezor: TrezorSigner,
-      ...(ambireIceSupport ? { ambireIce: ambireIceSupport.Signer } : {}),
+      ...(ambireIceSupport ? { ambire: ambireIceSupport.Signer } : {}),
       onekey: OneKeySigner,
       lattice: LatticeSigner,
       qr: QrHardwareSigner,
@@ -641,7 +641,7 @@ const init = async () => {
     externalSignerControllers: {
       ledger: ledgerCtrl,
       trezor: trezorCtrl,
-      ...(ambireIceSupport ? { ambireIce: ambireIceSupport.controller } : {}),
+      ...(ambireIceSupport ? { ambire: ambireIceSupport.controller } : {}),
       onekey: oneKeyCtrl,
       lattice: latticeCtrl,
       qr: qrCtrl,

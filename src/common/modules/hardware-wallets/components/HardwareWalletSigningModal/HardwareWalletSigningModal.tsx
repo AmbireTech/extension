@@ -41,7 +41,7 @@ type Props = {
 
 const iconByKeyType = {
   trezor: TrezorBadgeIcon,
-  ambireIce: AmbireLogoSquare,
+  ambire: AmbireLogoSquare,
   onekey: OneKeyIcon,
   ledger: LedgerBadgeIcon,
   lattice: GridPlusIcon,
