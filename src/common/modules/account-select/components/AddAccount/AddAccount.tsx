@@ -35,6 +35,7 @@ import {
 } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useTheme from '@common/hooks/useTheme'
 import AddPrivacyPoolsAccountBottomSheet from '@common/modules/account-select/components/AddPrivacyPoolsAccountBottomSheet'
 import SavedSeedPhrasesBottomSheet from '@common/modules/account-select/components/SavedSeedPhrasesBottomSheet'
 import useCreateNewSeedAccount from '@common/modules/auth/hooks/useCreateNewSeedAccount'
@@ -64,6 +65,7 @@ const AddAccount = ({
   showImportOnly?: boolean
 }) => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const { goToNextRoute } = useOnboardingNavigation()
   const initAccountPicker = useAccountPickerHardwareInit()
   // Trezor and GridPlus connect from here, as their own windows ask for the device
@@ -153,6 +155,8 @@ const AddAccount = ({
               key: 'ambire-ice',
               text: t('Ambire Ice'),
               icon: AmbireLogoSquare,
+              // Monochrome like the other hardware wallet logos, not the logo's default purple tint
+              iconProps: { color: theme.iconPrimary },
               onPress: () => {
                 goToNextRoute(WEB_ROUTES.ambireIceConnect)
               },
@@ -206,7 +210,7 @@ const AddAccount = ({
         testID: 'pq1-option'
       }
     ]
-  }, [connectHardwareWallet, goToNextRoute, t])
+  }, [connectHardwareWallet, goToNextRoute, t, theme.iconPrimary])
 
   const optionsNfc = useMemo(() => {
     if (!isMobile) return []

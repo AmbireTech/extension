@@ -151,8 +151,7 @@ const ImportExistingAccountSelectorScreen = () => {
               onPress: () => {
                 goToNextRoute(WEB_ROUTES.ambireIceConnect)
               },
-              icon: AmbireLogoSquare,
-              iconColor: theme.primary
+              icon: AmbireLogoSquare
             }
           ]
         : []),
