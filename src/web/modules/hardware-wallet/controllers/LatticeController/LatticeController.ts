@@ -9,6 +9,14 @@ import { ExternalKey, ExternalSignerController } from '@ambire-common/interfaces
 // TODO: Remove when migrating away from the Client API to the GridPlus functional API
 import { RLP } from '@ethereumjs/rlp'
 import { browser } from '@web/constants/browserapi'
+import { captureBackgroundException } from '@web/extension-services/background/CrashAnalytics'
+
+import {
+  LatticeSession,
+  LatticeSessionStore,
+  parseLatticeSession,
+  serializeLatticeSession
+} from './latticeSession'
 
 export { GridPlusSDKConstants, Utils as GridPlusSDKUtils }
 
@@ -19,8 +27,15 @@ const LATTICE_BASE_URL = 'https://signing.gridpl.us'
 const SDK_TIMEOUT = 120000
 const CONNECT_TIMEOUT = 20000
 
+type LatticeControllerOptions = {
+  /** Keeps the session of the paired Lattice, so a restart doesn't ask the user again */
+  sessionStore: LatticeSessionStore
+}
+
 class LatticeController implements ExternalSignerController {
   type = 'lattice'
+
+  #sessionStore: LatticeSessionStore
 
   walletSDK?: GridPlusSDKClient | null
 
@@ -33,7 +48,8 @@ class LatticeController implements ExternalSignerController {
   // There is only one Grid+ device
   deviceModel = 'lattice1'
 
-  constructor() {
+  constructor({ sessionStore }: LatticeControllerOptions) {
+    this.#sessionStore = sessionStore
     this._resetDefaults()
   }
 
@@ -60,23 +76,20 @@ class LatticeController implements ExternalSignerController {
     // TODO: `_path` and `_expectedKeyOnThisPath` are not validated here,
     // figure out if they should.
 
-    if (this.isUnlocked()) {
+    const wasUnlocked = this.isUnlocked()
+    // After a restart, use the saved session instead of asking the user again
+    if (!this.walletSDK) await this.#restoreSession()
+
+    if (this.walletSDK) {
       // Even if unlocked, reconnect to the Lattice to ensure the correct wallet.
       // Otherwise, if the user has changed the active wallet, errors get thrown.
-      await this._connect()
+      const isPaired = await this._connect()
+      if (isPaired) return wasUnlocked ? 'ALREADY_UNLOCKED' : 'JUST_UNLOCKED'
 
-      return 'ALREADY_UNLOCKED'
+      // The Lattice no longer knows this session (e.g. Ambire was removed from its
+      // Permissions), so it can't be used again. Connect from scratch below.
+      await this.#forgetSession()
     }
-
-    // Initialize a session with the Lattice1 device using the GridPlus SDK
-    // NOTE: `bypassOnStateData=true` allows us to rehydrate a new SDK session without
-    // reconnecting to the target Lattice. This is only currently used for signing
-    // because it eliminates the need for 2 connection requests and shaves off ~4-6sec.
-    // We avoid passing `bypassOnStateData=true` for other calls on `unlock` to avoid
-    // possible edge cases related to this new functionality (it's probably fine - just
-    // being cautious). In the future we may remove `bypassOnStateData` entirely.
-    // TODO: Currently not implemented
-    const bypassOnStateData = false
 
     const creds: any = await this._getCreds(shouldOpenLatticeConnectorInTab)
     if (creds) {
@@ -84,14 +97,92 @@ class LatticeController implements ExternalSignerController {
       this.creds.password = creds.password
       this.creds.endpoint = creds.endpoint || null
     }
-    const includedStateData = await this._initSession()
+    this._initSession()
 
-    // If state data was provided and if we are authorized to
-    // bypass reconnecting, we can exit here.
-    if (includedStateData && bypassOnStateData) return 'ALREADY_UNLOCKED'
+    // The Lattice Connector pairs before returning the credentials, so not being paired
+    // here means the pairing didn't finish
+    const isPaired = await this._connect()
+    if (!isPaired) {
+      this._resetDefaults()
+      throw new ExternalSignerError(
+        'Your Lattice1 is not connected to Ambire yet. Please try again and finish connecting it.'
+      )
+    }
 
-    await this._connect()
+    await this.#saveSession()
     return 'JUST_UNLOCKED'
+  }
+
+  /**
+   * Creates the SDK session from the saved one, if there is one. Nothing is sent to the
+   * device here - `unlock` connects right after, which tells if the Lattice still knows it.
+   */
+  async #restoreSession() {
+    let savedSession: string | null
+    try {
+      savedSession = await this.#sessionStore.get()
+    } catch (error) {
+      // Reported here, as the error shown to the user can't carry the original one
+      captureBackgroundException(error)
+      throw new ExternalSignerError(
+        'Could not load your saved Lattice1 connection. Please try again or contact Ambire support.'
+      )
+    }
+    if (!savedSession) return
+
+    const session = parseLatticeSession(savedSession)
+    if (!session) {
+      captureBackgroundException(
+        new Error('LatticeController: the saved Lattice session is not readable, removed it')
+      )
+      await this.#clearSavedSession()
+      return
+    }
+
+    this.creds.deviceID = session.deviceId
+    this.creds.endpoint = session.baseUrl
+    this.walletSDK = new GridPlusSDKClient({
+      name: session.appName,
+      baseUrl: session.baseUrl,
+      timeout: SDK_TIMEOUT,
+      privKey: Buffer.from(session.privKey, 'hex'),
+      skipRetryOnWrongWallet: true
+    })
+  }
+
+  /**
+   * Saves the session of the Lattice that was just connected. If saving fails, the user is
+   * still connected, and only the next restart asks to connect again.
+   */
+  async #saveSession() {
+    if (!this.walletSDK) return
+
+    const session: LatticeSession = {
+      deviceId: this.creds.deviceID,
+      privKey: this._genSessionKey().toString('hex'),
+      baseUrl: this.walletSDK.baseUrl,
+      appName: LATTICE_APP_NAME
+    }
+    try {
+      await this.#sessionStore.set(serializeLatticeSession(session))
+    } catch (error) {
+      captureBackgroundException(error)
+    }
+  }
+
+  /** Drops the session, in memory and saved, so the next connect starts from scratch */
+  async #forgetSession() {
+    this._resetDefaults()
+    await this.#clearSavedSession()
+  }
+
+  async #clearSavedSession() {
+    try {
+      await this.#sessionStore.clear()
+    } catch (error) {
+      // Not cleared, it will be tried again the next time it fails to connect
+      captureBackgroundException(error)
+    }
   }
 
   async signAuthorization({
@@ -268,7 +359,8 @@ class LatticeController implements ExternalSignerController {
   // [re]connect to the Lattice. This should be done frequently to ensure
   // the expected wallet UID is still the one active in the Lattice.
   // This will handle SafeCard insertion/removal events.
-  async _connect() {
+  // Returns whether the Lattice is paired with this session.
+  async _connect(): Promise<boolean> {
     if (!this.walletSDK)
       throw new ExternalSignerError(
         'Could not connect to the Lattice1 device. Please try again or contact Ambire support.',
@@ -282,44 +374,25 @@ class LatticeController implements ExternalSignerController {
       // the device is unplugged it will time out and we don't need to wait
       // 2 minutes for that to happen.
       this.walletSDK.timeout = CONNECT_TIMEOUT
-      await this.walletSDK.connect(this.creds.deviceID)
+      const isPaired: boolean = await this.walletSDK.connect(this.creds.deviceID)
       this.deviceId = this._getCurrentWalletUID()
+      return isPaired
     } finally {
       // Reset to normal timeout no matter what
       this.walletSDK.timeout = SDK_TIMEOUT
     }
   }
 
-  async _initSession() {
-    const setupData: {
-      name?: string | undefined
-      baseUrl?: string | undefined
-      timeout?: number | undefined
-      privKey?: string | Buffer<ArrayBufferLike> | undefined
-      skipRetryOnWrongWallet?: boolean | undefined
-      stateData?: string | undefined
-    } = {
+  _initSession() {
+    // Only the session key is used, never saved SDK state: wallets and firmware are
+    // read fresh from the device on every connect (see `unlock`)
+    this.walletSDK = new GridPlusSDKClient({
       name: LATTICE_APP_NAME,
       baseUrl: this.creds.endpoint || LATTICE_BASE_URL,
       timeout: SDK_TIMEOUT,
       privKey: this._genSessionKey(),
       skipRetryOnWrongWallet: true
-    }
-    /*
-    NOTE: We need state to actually be synced by MetaMask or we can't
-    use this. See: https://github.com/MetaMask/KeyringController/issues/130
-    if (this.sdkState) {
-      // If we have state data we can fully rehydrate the session.
-      setupData = {
-        stateData: this.sdkState,
-        skipRetryOnWrongWallet: true,
-      }
-    }
-    */
-    this.walletSDK = new GridPlusSDKClient(setupData)
-    // Return a boolean indicating whether we provided state data.
-    // If we have, we can skip `connect`.
-    return !!setupData.stateData
+    })
   }
 
   _hasCreds() {

@@ -368,7 +368,14 @@ const init = async () => {
   )
   trezorCtrl = new TrezorController(windowManager as UiManager['window'])
   oneKeyCtrl = new OneKeyController()
-  const latticeCtrl = new LatticeController()
+  const latticeCtrl = new LatticeController({
+    // Read when called, as the main controller is created further down
+    sessionStore: {
+      get: () => mainCtrl.keystore.getLatticeSession(),
+      set: (session) => mainCtrl.keystore.saveLatticeSession(session),
+      clear: () => mainCtrl.keystore.removeLatticeSession()
+    }
+  })
 
   // Skip adding custom headers and URL modifications for 3rd party URLs
   // (only internal Ambire APIs need the x-app-* headers and tracking params)
