@@ -1,9 +1,10 @@
-import crypto from 'crypto'
 import { Client as GridPlusSDKClient, Constants as GridPlusSDKConstants, Utils } from 'gridplus-sdk'
 // TODO: Remove when migrating away from the Client API to the GridPlus functional API
 import { Hash } from 'ox'
 
 import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
+import EventEmitter from '@ambire-common/controllers/eventEmitter/eventEmitter'
+import { IEventEmitterRegistryController } from '@ambire-common/interfaces/eventEmitter'
 import { Hex } from '@ambire-common/interfaces/hex'
 import { ExternalKey, ExternalSignerController } from '@ambire-common/interfaces/keystore'
 // TODO: Remove when migrating away from the Client API to the GridPlus functional API
@@ -11,6 +12,18 @@ import { RLP } from '@ethereumjs/rlp'
 import { browser } from '@web/constants/browserapi'
 import { captureBackgroundException } from '@web/extension-services/background/CrashAnalytics'
 
+import {
+  callLattice,
+  deriveLatticeSessionKey,
+  getLatticeErrorMessage,
+  getLatticeResponseCode,
+  LATTICE_APP_NAME,
+  LATTICE_BASE_URL,
+  LATTICE_ERROR_MESSAGES,
+  LATTICE_RESPONSE_CODE,
+  normalizePairingCode,
+  PAIRING_CODE_LENGTH
+} from './latticePairing'
 import {
   LatticeSession,
   LatticeSessionStore,
@@ -20,26 +33,125 @@ import {
 
 export { GridPlusSDKConstants, Utils as GridPlusSDKUtils }
 
-const LATTICE_APP_NAME = 'Ambire Wallet (browser)' // should be 6-23 characters
 const LATTICE_MANAGER_URL = 'https://lattice.gridplus.io'
-const LATTICE_BASE_URL = 'https://signing.gridpl.us'
 
-const SDK_TIMEOUT = 120000
-const CONNECT_TIMEOUT = 20000
+/** A reply to a UI request: `dispatchAndWait` resolves with `res` when `ok`, rejects with `error` otherwise */
+type UiReply = { ok: true; res?: LatticeConnectResult } | { ok: false; error: string }
+
+/** The reply `dispatchAndWait` waits for */
+type UiRequestReply = UiReply & { requestId: string }
 
 type LatticeControllerOptions = {
   /** Keeps the session of the paired Lattice, so a restart doesn't ask the user again */
   sessionStore: LatticeSessionStore
+  /** Replies to a UI request made with `dispatchAndWait` */
+  sendUiMessage: (reply: UiRequestReply) => void
 }
 
-class LatticeController implements ExternalSignerController {
+/**
+ * Where connecting a Lattice1 got to:
+ * - `paired`: connected, and the session is saved
+ * - `needsCode`: the Lattice1 shows a pairing code to type in Ambire (see `submitPairingCode`)
+ * - `noSavedSession`: there is no saved Lattice1 to reconnect, the user has to enter its
+ *   device ID and password (see `connectWithCredentials`)
+ */
+export type LatticeConnectResult = 'paired' | 'needsCode' | 'noSavedSession'
+
+/** A pairing that waits for the code shown on the Lattice1, as the UI sees it */
+export type LatticePendingPairing = {
+  /** Whether it reconnects the saved Lattice1, which needs only the code, or pairs with a device ID and password */
+  isReconnect: boolean
+  /**
+   * When the Lattice1 started showing the current code, or null when it shows none (it closes
+   * the code screen after a failed attempt) and the user needs a new one
+   */
+  codeShownAt: number | null
+}
+
+/** A pairing in progress, with the SDK client and the session key it pairs */
+type Pairing = {
+  client: GridPlusSDKClient
+  isReconnect: boolean
+  session: LatticeSession
+}
+
+const NO_PENDING_PAIRING_MESSAGE =
+  'Your Lattice1 is no longer waiting for a code. Start connecting it again.'
+const PAIRING_CANCELLED_MESSAGE = 'Connecting your Lattice1 was cancelled.'
+const CONNECTION_CHANGED_MESSAGE =
+  'Your Lattice1 connection changed while connecting to it. Please try again.'
+
+/** An SDK client for the session, which talks to the Lattice1 once connected */
+const createClient = ({
+  appName,
+  baseUrl,
+  privKey
+}: Pick<LatticeSession, 'appName' | 'baseUrl' | 'privKey'>) =>
+  new GridPlusSDKClient({
+    name: appName,
+    baseUrl,
+    // No `timeout`: gridplus-sdk 4.0.0 doesn't use it, every request has a fixed 60s timeout.
+    // Ambire's own timeout for connecting and pairing is `LATTICE_REQUEST_TIMEOUT_MS`.
+    privKey: Buffer.from(privKey, 'hex'),
+    skipRetryOnWrongWallet: true
+  })
+
+/**
+ * Logs a failed request to the Lattice1 that the user isn't told about, and reports it when
+ * Ambire doesn't know the error.
+ */
+const logLatticeError = (context: string, error: unknown) => {
+  console.warn(`LatticeController: ${context}`, error)
+  if (!getLatticeErrorMessage(error).isExpected) captureBackgroundException(error)
+}
+
+/**
+ * The error to show for a failed request to the Lattice1, in plain language. Errors Ambire
+ * doesn't know are reported, as the shown error can't carry the original one.
+ */
+const toLatticeError = (error: unknown): ExternalSignerError => {
+  if (error instanceof ExternalSignerError) return error
+
+  const { message, isExpected } = getLatticeErrorMessage(error)
+  if (!isExpected) captureBackgroundException(error)
+
+  return new ExternalSignerError(message)
+}
+
+class LatticeController extends EventEmitter implements ExternalSignerController {
   type = 'lattice'
 
   #sessionStore: LatticeSessionStore
 
-  walletSDK?: GridPlusSDKClient | null
+  #sendUiMessage: LatticeControllerOptions['sendUiMessage']
 
-  creds: any
+  /** The pairing in progress, replaced by a new one and dropped once it ends */
+  #pairing: Pairing | null = null
+
+  /** The pairing that waits for a code, for the UI. Null when none waits */
+  pendingPairing: LatticePendingPairing | null = null
+
+  // Private, behind accessors, so they are not part of the state sent to the UI (see
+  // `EventEmitter.toJSON`): the SDK client holds the session key, the credentials the password
+  #walletSDK: GridPlusSDKClient | null = null
+
+  #creds: any
+
+  get walletSDK(): GridPlusSDKClient | null {
+    return this.#walletSDK
+  }
+
+  set walletSDK(walletSDK: GridPlusSDKClient | null) {
+    this.#walletSDK = walletSDK
+  }
+
+  get creds(): any {
+    return this.#creds
+  }
+
+  set creds(creds: any) {
+    this.#creds = creds
+  }
 
   unlockedAccount: any
 
@@ -48,8 +160,13 @@ class LatticeController implements ExternalSignerController {
   // There is only one Grid+ device
   deviceModel = 'lattice1'
 
-  constructor({ sessionStore }: LatticeControllerOptions) {
+  constructor(
+    eventEmitterRegistry: IEventEmitterRegistryController | undefined,
+    { sessionStore, sendUiMessage }: LatticeControllerOptions
+  ) {
+    super(eventEmitterRegistry)
     this.#sessionStore = sessionStore
+    this.#sendUiMessage = sendUiMessage
     this._resetDefaults()
   }
 
@@ -109,7 +226,12 @@ class LatticeController implements ExternalSignerController {
       )
     }
 
-    await this.#saveSession()
+    await this.#saveSession({
+      deviceId: this.creds.deviceID,
+      privKey: this._genSessionKey().toString('hex'),
+      baseUrl: this.walletSDK!.baseUrl,
+      appName: LATTICE_APP_NAME
+    })
     return 'JUST_UNLOCKED'
   }
 
@@ -118,6 +240,21 @@ class LatticeController implements ExternalSignerController {
    * device here - `unlock` connects right after, which tells if the Lattice still knows it.
    */
   async #restoreSession() {
+    const session = await this.#loadSavedSession()
+    if (!session) return
+    // A Lattice1 paired on the connect screen while the saved session was loading is newer
+    if (this.walletSDK) return
+
+    this.creds.deviceID = session.deviceId
+    this.creds.endpoint = session.baseUrl
+    this.walletSDK = createClient(session)
+  }
+
+  /**
+   * The saved session, or null when there is none. A saved session that can't be read is
+   * reported and removed.
+   */
+  async #loadSavedSession(): Promise<LatticeSession | null> {
     let savedSession: string | null
     try {
       savedSession = await this.#sessionStore.get()
@@ -128,7 +265,7 @@ class LatticeController implements ExternalSignerController {
         'Could not load your saved Lattice1 connection. Please try again or contact Ambire support.'
       )
     }
-    if (!savedSession) return
+    if (!savedSession) return null
 
     const session = parseLatticeSession(savedSession)
     if (!session) {
@@ -136,33 +273,17 @@ class LatticeController implements ExternalSignerController {
         new Error('LatticeController: the saved Lattice session is not readable, removed it')
       )
       await this.#clearSavedSession()
-      return
+      return null
     }
 
-    this.creds.deviceID = session.deviceId
-    this.creds.endpoint = session.baseUrl
-    this.walletSDK = new GridPlusSDKClient({
-      name: session.appName,
-      baseUrl: session.baseUrl,
-      timeout: SDK_TIMEOUT,
-      privKey: Buffer.from(session.privKey, 'hex'),
-      skipRetryOnWrongWallet: true
-    })
+    return session
   }
 
   /**
    * Saves the session of the Lattice that was just connected. If saving fails, the user is
    * still connected, and only the next restart asks to connect again.
    */
-  async #saveSession() {
-    if (!this.walletSDK) return
-
-    const session: LatticeSession = {
-      deviceId: this.creds.deviceID,
-      privKey: this._genSessionKey().toString('hex'),
-      baseUrl: this.walletSDK.baseUrl,
-      appName: LATTICE_APP_NAME
-    }
+  async #saveSession(session: LatticeSession) {
     try {
       await this.#sessionStore.set(serializeLatticeSession(session))
     } catch (error) {
@@ -183,6 +304,254 @@ class LatticeController implements ExternalSignerController {
       // Not cleared, it will be tried again the next time it fails to connect
       captureBackgroundException(error)
     }
+  }
+
+  /**
+   * Reconnects the saved Lattice1, for the connect screen. When the Lattice1 no longer knows
+   * Ambire (e.g. it was removed from its Permissions), it shows a code, and typing it is
+   * enough to reconnect, as the saved session is paired again. Replies to `requestId` with a
+   * `LatticeConnectResult`.
+   */
+  async connectSavedLattice(requestId?: string) {
+    await this.#respond(requestId, async () => {
+      // Waits for the previous code screen to close, so closing it can't close the new one
+      await this.#cancelPairing()
+      const session = await this.#loadSavedSession()
+      if (!session) return 'noSavedSession'
+
+      return this.#startPairing({ client: createClient(session), isReconnect: true, session })
+    })
+  }
+
+  /**
+   * Connects the Lattice1 with its device ID and the password the user chose for Ambire, the
+   * same ones the Lattice Connector asked for, so a Lattice1 paired before needs no code. The
+   * password only derives the session key: it is never kept or saved. Replaces the saved
+   * Lattice1 once paired. Replies to `requestId` with a `LatticeConnectResult`.
+   */
+  async connectWithCredentials(deviceId: string, password: string, requestId?: string) {
+    await this.#respond(requestId, async () => {
+      // Only trimmed: the relay and the session key need the device ID as typed
+      const trimmedDeviceId = deviceId.trim()
+      if (!trimmedDeviceId) throw new ExternalSignerError('Enter the device ID of your Lattice1.')
+      if (!password) {
+        throw new ExternalSignerError(
+          'Enter the password you use to connect your Lattice1 to Ambire.'
+        )
+      }
+
+      // Waits for the previous code screen to close, so closing it can't close the new one
+      await this.#cancelPairing()
+      const session: LatticeSession = {
+        deviceId: trimmedDeviceId,
+        privKey: deriveLatticeSessionKey(password, trimmedDeviceId).toString('hex'),
+        baseUrl: LATTICE_BASE_URL,
+        appName: LATTICE_APP_NAME
+      }
+
+      return this.#startPairing({ client: createClient(session), isReconnect: false, session })
+    })
+  }
+
+  /**
+   * Pairs with the code the Lattice1 shows. After a wrong or expired code the Lattice1 closes
+   * the code screen, so the user needs a new one (see `requestNewPairingCode`). Replies to
+   * `requestId` with `paired`.
+   */
+  async submitPairingCode(code: string, requestId?: string) {
+    await this.#respond(requestId, async () => {
+      const pairing = this.#pairing
+      if (!pairing) throw new ExternalSignerError(NO_PENDING_PAIRING_MESSAGE)
+
+      const normalizedCode = normalizePairingCode(code)
+      if (!normalizedCode) {
+        throw new ExternalSignerError(
+          `Enter the ${PAIRING_CODE_LENGTH}-character code shown on your Lattice1.`
+        )
+      }
+
+      try {
+        await callLattice(() => pairing.client.pair(normalizedCode))
+      } catch (error) {
+        // Paired by another call in the meantime, e.g. the code sent twice
+        if (this.#isCompleted(pairing)) return 'paired'
+
+        // `pair` marks the client paired once the Lattice1 accepts the code, then reads its
+        // active wallet, which can still fail. The pairing is done then, and the active wallet
+        // is read again on the next connect.
+        if (pairing.client.isPaired) {
+          logLatticeError('paired, but could not read the active wallet', error)
+        } else {
+          if (getLatticeResponseCode(error) !== LATTICE_RESPONSE_CODE.pairFailed) throw error
+
+          // Only a failed pairing closes the code screen. After other errors (e.g. no answer
+          // in time), the code may still be shown and can be sent again.
+          this.#updatePendingPairing(pairing, { codeShownAt: null })
+          throw new ExternalSignerError(
+            pairing.isReconnect
+              ? LATTICE_ERROR_MESSAGES.reconnectPairingFailed
+              : LATTICE_ERROR_MESSAGES.pairingFailed
+          )
+        }
+      }
+      if (this.#isCompleted(pairing)) return 'paired'
+      if (this.#pairing !== pairing) throw new ExternalSignerError(PAIRING_CANCELLED_MESSAGE)
+
+      await this.#completePairing(pairing)
+      return 'paired'
+    })
+  }
+
+  /**
+   * Makes the Lattice1 show a new pairing code, after the previous one failed or expired.
+   * Replies to `requestId` with a `LatticeConnectResult`.
+   */
+  async requestNewPairingCode(requestId?: string) {
+    await this.#respond(requestId, async () => {
+      const pairing = this.#pairing
+      if (!pairing) throw new ExternalSignerError(NO_PENDING_PAIRING_MESSAGE)
+
+      return this.#connectPairing(pairing)
+    })
+  }
+
+  /** Stops the pairing that waits for a code, e.g. when the user leaves the connect screen */
+  cancelPairing(requestId?: string) {
+    // Not waiting for the Lattice1 to close the code screen, which may not answer
+    void this.#cancelPairing()
+    this.#replyToRequest(requestId, { ok: true })
+  }
+
+  /** Disconnects the Lattice1 and removes its saved session, for "Use another Lattice" */
+  async forgetLattice(requestId?: string) {
+    await this.#respond(requestId, async () => {
+      void this.#cancelPairing()
+      this._resetDefaults()
+      this.emitUpdate()
+      try {
+        await this.#sessionStore.clear()
+      } catch (error) {
+        captureBackgroundException(error)
+        throw new ExternalSignerError(
+          'Could not remove the saved Lattice1. Please try again or contact Ambire support.'
+        )
+      }
+    })
+  }
+
+  /** Starts a pairing, replacing any other. When the first connect fails, the pairing is dropped */
+  async #startPairing(pairing: Pairing): Promise<LatticeConnectResult> {
+    this.#pairing = pairing
+    this.pendingPairing = null
+    try {
+      return await this.#connectPairing(pairing)
+    } catch (error) {
+      // No code is shown, so there is no code screen to wait for
+      if (this.#pairing === pairing) void this.#cancelPairing()
+      throw error
+    }
+  }
+
+  /**
+   * Connects the pairing's client. Once paired, the pairing is complete; otherwise the Lattice1
+   * now shows a code.
+   */
+  async #connectPairing(pairing: Pairing): Promise<LatticeConnectResult> {
+    let isPaired: boolean
+    try {
+      isPaired = await callLattice(() => pairing.client.connect(pairing.session.deviceId))
+    } catch (error) {
+      // Paired by another call in the meantime, e.g. a code sent while asking for a new one
+      if (this.#isCompleted(pairing)) return 'paired'
+
+      this.#updatePendingPairing(pairing, { codeShownAt: null })
+      throw error
+    }
+    if (this.#isCompleted(pairing)) return 'paired'
+    // A late answer to a pairing that was cancelled or replaced in the meantime
+    if (this.#pairing !== pairing) throw new ExternalSignerError(PAIRING_CANCELLED_MESSAGE)
+
+    if (isPaired) {
+      await this.#completePairing(pairing)
+      return 'paired'
+    }
+
+    this.pendingPairing = { isReconnect: pairing.isReconnect, codeShownAt: Date.now() }
+    this.emitUpdate()
+    return 'needsCode'
+  }
+
+  /** Uses the paired client for signing and saves its session */
+  async #completePairing(pairing: Pairing) {
+    this.#pairing = null
+    this.pendingPairing = null
+    this._resetDefaults()
+    this.creds.deviceID = pairing.session.deviceId
+    this.creds.endpoint = pairing.session.baseUrl
+    this.walletSDK = pairing.client
+    this.deviceId = this._getCurrentWalletUID()
+    this.emitUpdate()
+
+    // Saved even when it reconnects the saved session, which a signature may have removed in the
+    // meantime (when the Lattice1 no longer knew it)
+    await this.#saveSession(pairing.session)
+  }
+
+  /** Whether the pairing completed, its client now used for signing */
+  #isCompleted(pairing: Pairing) {
+    return this.walletSDK === pairing.client
+  }
+
+  #updatePendingPairing(pairing: Pairing, update: Partial<LatticePendingPairing>) {
+    if (this.#pairing !== pairing || !this.pendingPairing) return
+
+    this.pendingPairing = { ...this.pendingPairing, ...update }
+    this.emitUpdate()
+  }
+
+  /** Drops the pairing in progress. Resolves once the Lattice1 answered the request to close the code screen */
+  async #cancelPairing(): Promise<void> {
+    const pairing = this.#pairing
+    if (!pairing) return
+
+    const isCodeShown = !!this.pendingPairing?.codeShownAt
+    this.#pairing = null
+    this.pendingPairing = null
+    this.emitUpdate()
+    if (isCodeShown && !pairing.client.isPaired) {
+      // Asks the Lattice1 to close the code screen. It answers with a "pairing failed" error
+      // even when it does, and doesn't always close it (then the code expires on its own)
+      await callLattice(() => pairing.client.pair('')).catch((error) => {
+        if (getLatticeResponseCode(error) === LATTICE_RESPONSE_CODE.pairFailed) return
+        logLatticeError('could not close the pairing code screen', error)
+      })
+    }
+  }
+
+  /**
+   * Replies to the UI request behind a call with the task's result, or with its error in
+   * plain language. Without a request, the error is shown as a toast.
+   */
+  async #respond(requestId: string | undefined, task: () => Promise<LatticeConnectResult | void>) {
+    try {
+      const res = await task()
+      this.#replyToRequest(requestId, { ok: true, ...(res && { res }) })
+    } catch (error) {
+      const latticeError = toLatticeError(error)
+      if (requestId) {
+        this.#replyToRequest(requestId, { ok: false, error: latticeError.message })
+        return
+      }
+
+      // Already reported by `toLatticeError` when unexpected
+      this.emitError({ level: 'major', message: latticeError.message, error: latticeError })
+    }
+  }
+
+  #replyToRequest(requestId: string | undefined, reply: UiReply) {
+    if (!requestId) return
+
+    this.#sendUiMessage({ requestId, ...reply })
   }
 
   async signAuthorization({
@@ -369,29 +738,32 @@ class LatticeController implements ExternalSignerController {
         }
       )
 
+    const { walletSDK } = this
+    const { deviceID } = this.creds
+    let isPaired: boolean
     try {
       // Attempt to connect with a Lattice using a shorter timeout. If
-      // the device is unplugged it will time out and we don't need to wait
-      // 2 minutes for that to happen.
-      this.walletSDK.timeout = CONNECT_TIMEOUT
-      const isPaired: boolean = await this.walletSDK.connect(this.creds.deviceID)
-      this.deviceId = this._getCurrentWalletUID()
-      return isPaired
-    } finally {
-      // Reset to normal timeout no matter what
-      this.walletSDK.timeout = SDK_TIMEOUT
+      // the device is offline it will time out and we don't need to wait
+      // for the SDK's 60s timeout.
+      isPaired = await callLattice(() => walletSDK.connect(deviceID))
+    } catch (error) {
+      throw toLatticeError(error)
     }
+    // Replaced while connecting (paired again on the connect screen or forgotten). Not
+    // `false`, which would make `unlock` forget the session that replaced it.
+    if (this.walletSDK !== walletSDK) throw new ExternalSignerError(CONNECTION_CHANGED_MESSAGE)
+
+    this.deviceId = this._getCurrentWalletUID()
+    return isPaired
   }
 
   _initSession() {
     // Only the session key is used, never saved SDK state: wallets and firmware are
     // read fresh from the device on every connect (see `unlock`)
-    this.walletSDK = new GridPlusSDKClient({
-      name: LATTICE_APP_NAME,
+    this.walletSDK = createClient({
+      appName: LATTICE_APP_NAME,
       baseUrl: this.creds.endpoint || LATTICE_BASE_URL,
-      timeout: SDK_TIMEOUT,
-      privKey: this._genSessionKey(),
-      skipRetryOnWrongWallet: true
+      privKey: this._genSessionKey().toString('hex')
     })
   }
 
@@ -404,13 +776,8 @@ class LatticeController implements ExternalSignerController {
       throw new ExternalSignerError('No credentials -- cannot create session key!', {
         sendCrashReport: true
       })
-    const buf = Buffer.concat([
-      Buffer.from(this.creds.password),
-      Buffer.from(this.creds.deviceID),
-      Buffer.from(LATTICE_APP_NAME)
-    ])
 
-    return crypto.createHash('sha256').update(buf).digest()
+    return deriveLatticeSessionKey(this.creds.password, this.creds.deviceID)
   }
 
   _getCurrentWalletUID() {
@@ -426,8 +793,16 @@ class LatticeController implements ExternalSignerController {
 
   async _keyIdxInCurrentWallet(key: ExternalKey) {
     // Get the last updated SDK wallet UID
-    const activeWallet = this.walletSDK!.getActiveWallet()
-    if (!activeWallet) await this._connect()
+    let activeWallet = this.walletSDK!.getActiveWallet()
+    if (!activeWallet) {
+      await this._connect()
+      activeWallet = this.walletSDK!.getActiveWallet()
+    }
+    if (!activeWallet) {
+      throw new ExternalSignerError(
+        'Could not read the wallet on your Lattice1. Unlock it, check that its wallet or SafeCard is set up, and try again.'
+      )
+    }
 
     const activeUID = activeWallet.uid.toString('hex')
     // If this is already the active wallet we don't need to make a request

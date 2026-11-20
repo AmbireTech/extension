@@ -368,14 +368,6 @@ const init = async () => {
   )
   trezorCtrl = new TrezorController(windowManager as UiManager['window'])
   oneKeyCtrl = new OneKeyController()
-  const latticeCtrl = new LatticeController({
-    // Read when called, as the main controller is created further down
-    sessionStore: {
-      get: () => mainCtrl.keystore.getLatticeSession(),
-      set: (session) => mainCtrl.keystore.saveLatticeSession(session),
-      clear: () => mainCtrl.keystore.removeLatticeSession()
-    }
-  })
 
   // Skip adding custom headers and URL modifications for 3rd party URLs
   // (only internal Ambire APIs need the x-app-* headers and tracking params)
@@ -502,6 +494,16 @@ const init = async () => {
   })
 
   qrCtrl = new QrHardwareController(new UrQrProtocolAdapter(), eventEmitterRegistry)
+  // Created before mainCtrl, which takes it as an external signer controller. The callbacks
+  // only run once the user connects or signs with a Lattice1, long after mainCtrl exists.
+  const latticeCtrl = new LatticeController(eventEmitterRegistry, {
+    sessionStore: {
+      get: () => mainCtrl.keystore.getLatticeSession(),
+      set: (session) => mainCtrl.keystore.saveLatticeSession(session),
+      clear: () => mainCtrl.keystore.removeLatticeSession()
+    },
+    sendUiMessage: (reply) => mainCtrl.ui.message.sendUiMessage(reply)
+  })
   // Created before mainCtrl, which takes it as an external signer controller. The callbacks
   // only run once the user imports PQ1 accounts from a view, long after mainCtrl exists.
   const pq1Ctrl = new PQ1Controller(eventEmitterRegistry, {
