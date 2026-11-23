@@ -2,8 +2,9 @@ name: E2E Tests - Funding accounts balance monitor
 
 # Checks the balances of the accounts the E2E tests spend from, independently of the E2E runs,
 # so that we get notified to top them up before the balance check starts failing those runs.
-#  - a token below its early-warning level -> an issue is opened (or the open one is updated)
-#  - a token below its hard minimum -> same, but the issue is marked as urgent
+#  - a token getting close to the minimum set on the relayer -> an issue is opened (or the open one is updated)
+#  - a token below the relayer minimum -> same, but the issue is marked as urgent
+#  - otherwise no issue, the balances are only listed in the run's summary
 #  - everything topped up again -> the issue is closed
 on:
   schedule:
@@ -67,7 +68,7 @@ jobs:
             const fs = require('fs')
 
             const LABEL = 'e2e-low-balance'
-            const TITLE_LOW = '⚠️ E2E test accounts are running low on funds'
+            const TITLE_LOW = '⚠️ E2E test accounts are close to their minimum balance'
             const TITLE_URGENT = '🚨 E2E test accounts are out of funds, E2E runs are failing'
             // Must match INSUFFICIENT_BALANCE_ALERT_MARKER in e2e-playwright-tests/utils/e2eBalance.ts
             const INSUFFICIENT_MARKER = '<!-- e2e-balance:insufficient -->'
@@ -96,7 +97,7 @@ jobs:
               await github.rest.issues.createComment({
                 ...context.repo,
                 issue_number: openIssue.number,
-                body: `All E2E test accounts are back above their early-warning levels ([run](${runUrl})). Closing.`
+                body: `All E2E test accounts are back above their warning levels ([run](${runUrl})). Closing.`
               })
               await github.rest.issues.update({
                 ...context.repo,
@@ -108,12 +109,12 @@ jobs:
 
             const title = isUrgent ? TITLE_URGENT : TITLE_LOW
             const intro = isUrgent
-              ? 'At least one token is **below its hard minimum**. The balance check that gates the E2E runs fails until it is topped up.'
-              : 'Some tokens are getting close to their minimum. Nothing is failing yet, please top them up before the E2E runs start to fail.'
+              ? 'At least one token is **below the minimum set on the relayer**. The balance check that gates the E2E runs fails until it is topped up.'
+              : 'Some tokens are close to the minimum set on the relayer. Nothing is failing yet, please top them up before the E2E runs start to fail.'
             const body = [
               intro,
               '',
-              '"Top up" is the amount needed to get the token back above its early-warning level.',
+              '"Minimum required" is set on the relayer, below it the E2E runs fail.',
               '',
               alert,
               `_Last checked: ${new Date().toISOString()} ([run](${runUrl})). This issue is updated by the "${context.workflow}" workflow and is closed automatically once all balances are topped up._`
