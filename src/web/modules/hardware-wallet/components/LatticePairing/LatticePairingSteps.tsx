@@ -119,7 +119,7 @@ const LatticePairingSteps = ({
           testID="lattice-retry-button"
         />
         <Button
-          type="ghost"
+          type="secondary"
           text={t('Use another Lattice1')}
           disabled={isBusy}
           onPress={switchToAnotherLattice}

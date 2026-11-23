@@ -68,7 +68,7 @@ const LatticeConnectScreen = () => {
           testID="lattice-continue-button"
         />
         <Button
-          type="ghost"
+          type="secondary"
           text={t('Use another Lattice1')}
           disabled={isContinuing || isBusy}
           onPress={switchToAnotherLattice}

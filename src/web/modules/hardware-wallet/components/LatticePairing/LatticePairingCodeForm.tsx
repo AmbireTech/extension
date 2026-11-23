@@ -128,7 +128,7 @@ const LatticePairingCodeForm = ({
         testID="lattice-new-code-button"
       />
       <Button
-        type="ghost"
+        type="secondary"
         text={isReconnect ? t('Use another Lattice1') : t('Back')}
         disabled={isBusy}
         onPress={onLeave}
