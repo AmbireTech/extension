@@ -151,4 +151,7 @@ const useLatticePairing = () => {
   }
 }
 
+/** What `useLatticePairing` gives: the step, its error and the pairing actions */
+export type LatticePairing = ReturnType<typeof useLatticePairing>
+
 export default useLatticePairing

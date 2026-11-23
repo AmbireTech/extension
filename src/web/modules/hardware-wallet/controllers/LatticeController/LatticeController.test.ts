@@ -8,6 +8,7 @@ import LatticeController from './LatticeController'
 import {
   LATTICE_ERROR_MESSAGES,
   LATTICE_REQUEST_TIMEOUT_MS,
+  PAIRING_CODE_LIFETIME_MS,
   LATTICE_RESPONSE_CODE,
   normalizePairingCode
 } from './latticePairing'
@@ -84,7 +85,7 @@ const APP_NAME = 'Ambire Wallet (browser)'
 const BASE_URL = 'https://signing.gridpl.us'
 const PATH = "m/44'/60'/0'/0/<account>"
 
-/** The key the Lattice Connector pairs, see `LatticeController._genSessionKey` */
+/** The key the Lattice Connector pairs, see `deriveLatticeSessionKey` */
 const SESSION_KEY = crypto
   .createHash('sha256')
   .update(Buffer.concat([Buffer.from(PASSWORD), Buffer.from(DEVICE_ID), Buffer.from(APP_NAME)]))
@@ -143,17 +144,14 @@ type PairingMethod =
   | 'submitPairingCode'
   | 'requestNewPairingCode'
   | 'cancelPairing'
+  | 'cancelSigningPairing'
   | 'forgetLattice'
 
 type DropRequestId<T extends unknown[]> = T extends [...infer Args, (string | undefined)?]
   ? Args
   : never
 
-/** Makes the Lattice Connector return the user's credentials, without opening it */
-const mockConnector = (controller: LatticeController) =>
-  jest
-    .spyOn(controller, '_getCreds')
-    .mockImplementation(async () => ({ deviceID: DEVICE_ID, password: PASSWORD }))
+const PAIRING_CANCELLED_MESSAGE = 'Connecting your Lattice1 was cancelled.'
 
 beforeEach(() => {
   createdClients.length = 0
@@ -166,14 +164,13 @@ beforeEach(() => {
 })
 
 describe('LatticeController saved session', () => {
-  test('connects with the saved session after a restart, without the Lattice Connector', async () => {
+  test('connects with the saved session after a restart, without asking the user', async () => {
     const store = makeStore(SAVED_SESSION)
     const { controller } = makeController(store)
-    const getCreds = mockConnector(controller)
 
-    await expect(controller.unlock(PATH)).resolves.toBe('JUST_UNLOCKED')
+    await expect(controller.unlock()).resolves.toBe('JUST_UNLOCKED')
 
-    expect(getCreds).not.toHaveBeenCalled()
+    expect(controller.isWaitingForSigningPairing).toBe(false)
     expect(createdClients).toHaveLength(1)
     expect(createdClients[0]!.options).toEqual(
       expect.objectContaining({ name: APP_NAME, baseUrl: BASE_URL, skipRetryOnWrongWallet: true })
@@ -185,121 +182,230 @@ describe('LatticeController saved session', () => {
     expect(store.set).not.toHaveBeenCalled()
   })
 
-  test('saves the session after connecting through the Lattice Connector, without the password', async () => {
-    const store = makeStore()
-    const { controller } = makeController(store)
-    mockConnector(controller)
-
-    await expect(controller.unlock(PATH)).resolves.toBe('JUST_UNLOCKED')
-
-    expect(store.set).toHaveBeenCalledTimes(1)
-    const savedSession = store.set.mock.calls[0]![0]
-    expect(parseLatticeSession(savedSession)).toEqual({
-      deviceId: DEVICE_ID,
-      privKey: SESSION_KEY,
-      baseUrl: BASE_URL,
-      appName: APP_NAME
-    })
-    expect(savedSession).not.toContain(PASSWORD)
-  })
-
   test('reconnects on every unlock, without reading the saved session again', async () => {
     const store = makeStore(SAVED_SESSION)
     const { controller } = makeController(store)
 
-    await controller.unlock(PATH)
-    await expect(controller.unlock(PATH)).resolves.toBe('ALREADY_UNLOCKED')
+    await controller.unlock()
+    await expect(controller.unlock()).resolves.toBe('ALREADY_UNLOCKED')
 
     expect(store.get).toHaveBeenCalledTimes(1)
     expect(createdClients).toHaveLength(1)
     expect(createdClients[0]!.connect).toHaveBeenCalledTimes(2)
   })
 
-  test('forgets the saved session and connects from scratch when the Lattice no longer knows it', async () => {
-    const store = makeStore(SAVED_SESSION)
-    const { controller } = makeController(store)
-    const getCreds = mockConnector(controller)
-    // The restored session is no longer paired, the one from the Lattice Connector is
-    connectToDevice = async (client) => client !== createdClients[0]
-
-    await expect(controller.unlock(PATH)).resolves.toBe('JUST_UNLOCKED')
-
-    expect(store.clear).toHaveBeenCalledTimes(1)
-    expect(getCreds).toHaveBeenCalledTimes(1)
-    expect(createdClients).toHaveLength(2)
-    expect(store.set).toHaveBeenCalledTimes(1)
-  })
-
   test('keeps the saved session when the Lattice is locked or unreachable', async () => {
     const store = makeStore(SAVED_SESSION)
     const { controller } = makeController(store)
-    const getCreds = mockConnector(controller)
     connectToDevice = async () => {
       throw latticeError(LATTICE_RESPONSE_CODE.deviceLocked)
     }
 
-    await expect(controller.unlock(PATH)).rejects.toThrow(LATTICE_ERROR_MESSAGES.locked)
+    await expect(controller.unlock()).rejects.toThrow(LATTICE_ERROR_MESSAGES.locked)
 
     expect(store.clear).not.toHaveBeenCalled()
-    expect(getCreds).not.toHaveBeenCalled()
+    expect(controller.isWaitingForSigningPairing).toBe(false)
 
     // Once unlocked, the same session connects
     connectToDevice = async () => true
-    await expect(controller.unlock(PATH)).resolves.toBe('JUST_UNLOCKED')
+    await expect(controller.unlock()).resolves.toBe('JUST_UNLOCKED')
     expect(createdClients).toHaveLength(1)
   })
 
-  test('removes a saved session it cannot read and connects through the Lattice Connector', async () => {
+  test('removes a saved session it cannot read, then asks the user to connect the Lattice1', async () => {
     const store = makeStore('{"deviceId":"Ab12Cd"}')
     const { controller } = makeController(store)
-    const getCreds = mockConnector(controller)
 
-    await expect(controller.unlock(PATH)).resolves.toBe('JUST_UNLOCKED')
+    const unlockPromise = controller.unlock()
+    await flushRequests()
 
     expect(store.clear).toHaveBeenCalledTimes(1)
     expect(captureBackgroundException).toHaveBeenCalledTimes(1)
-    expect(getCreds).toHaveBeenCalledTimes(1)
-    expect(store.set).toHaveBeenCalledTimes(1)
+    expect(controller.isWaitingForSigningPairing).toBe(true)
+
+    await controller.signingCleanup()
+    await expect(unlockPromise).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
   })
 
   test('shows a plain error and reports it when the saved session cannot be loaded', async () => {
     const store = makeStore()
     store.get.mockRejectedValueOnce(new Error('keystore: not unlocked'))
     const { controller } = makeController(store)
-    const getCreds = mockConnector(controller)
 
-    await expect(controller.unlock(PATH)).rejects.toThrow(
+    await expect(controller.unlock()).rejects.toThrow(
       'Could not load your saved Lattice1 connection. Please try again or contact Ambire support.'
     )
 
     expect(captureBackgroundException).toHaveBeenCalledWith(new Error('keystore: not unlocked'))
-    expect(getCreds).not.toHaveBeenCalled()
+    expect(controller.isWaitingForSigningPairing).toBe(false)
   })
 
   test('stays connected when saving the session fails, and reports it', async () => {
     const store = makeStore()
     store.set.mockRejectedValueOnce(new Error('storage is full'))
-    const { controller } = makeController(store)
-    mockConnector(controller)
+    const { controller, call } = makeController(store)
 
-    await expect(controller.unlock(PATH)).resolves.toBe('JUST_UNLOCKED')
+    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD)
 
+    expect(reply.res).toBe('paired')
     expect(controller.isUnlocked()).toBe(true)
     expect(captureBackgroundException).toHaveBeenCalledWith(new Error('storage is full'))
   })
+})
 
-  test('saves nothing when the pairing did not finish in the Lattice Connector', async () => {
+describe('LatticeController signing without a connected Lattice1', () => {
+  test('waits for the user to connect the Lattice1 in the signing window, then goes on', async () => {
     const store = makeStore()
-    const { controller } = makeController(store)
-    mockConnector(controller)
+    const { controller, call } = makeController(store)
+
+    const unlockPromise = controller.unlock()
+    await flushRequests()
+    expect(controller.isWaitingForSigningPairing).toBe(true)
+
+    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+
+    expect(reply.res).toBe('paired')
+    await expect(unlockPromise).resolves.toBe('JUST_UNLOCKED')
+    // Connected once more before signing, as the Lattice Connector did
+    expect(createdClients[0]!.connect).toHaveBeenCalledTimes(2)
+    expect(controller.isWaitingForSigningPairing).toBe(false)
+    expect(controller.isUnlocked()).toBe(true)
+    const savedSession = store.set.mock.calls[0]![0]
+    expect(parseLatticeSession(savedSession)?.privKey).toBe(SESSION_KEY)
+    expect(savedSession).not.toContain(PASSWORD)
+  })
+
+  test('asks only for the code when the Lattice1 no longer knows Ambire, and keeps the session', async () => {
+    const store = makeStore(SAVED_SESSION)
+    const { controller, call } = makeController(store)
     connectToDevice = async () => false
 
-    await expect(controller.unlock(PATH)).rejects.toThrow(
-      'Your Lattice1 is not connected to Ambire yet. Please try again and finish connecting it.'
+    const unlockPromise = controller.unlock()
+    await flushRequests()
+    expect(controller.isWaitingForSigningPairing).toBe(true)
+    expect(store.clear).not.toHaveBeenCalled()
+    // Connecting made the Lattice1 show a code, which is waited for
+    expect(controller.pendingPairing).toEqual({
+      isReconnect: true,
+      codeShownAt: expect.any(Number)
+    })
+    expect(controller.isUnlocked()).toBe(false)
+
+    // What the signing window does
+    const reconnectReply = await call('connectSavedLattice')
+    expect(reconnectReply.res).toBe('needsCode')
+    // Not connected again while the code is shown, which the Lattice1 refuses as "locked"
+    expect(createdClients).toHaveLength(1)
+    expect(createdClients[0]!.connect).toHaveBeenCalledTimes(1)
+
+    // Once paired, the Lattice1 knows the session
+    connectToDevice = async () => true
+    const codeReply = await call('submitPairingCode', PAIRING_CODE)
+
+    expect(codeReply.res).toBe('paired')
+    expect(createdClients[0]!.pair).toHaveBeenCalledWith(PAIRING_CODE)
+    await expect(unlockPromise).resolves.toBe('JUST_UNLOCKED')
+    // A transaction sent right after pairing froze the Lattice1, so it is connected once more
+    const { connect, pair } = createdClients[0]!
+    expect(connect).toHaveBeenCalledTimes(2)
+    expect(connect.mock.invocationCallOrder[1]).toBeGreaterThan(pair.mock.invocationCallOrder[0]!)
+    expect(controller.walletSDK).toBe(createdClients[0])
+    expect(store.set).toHaveBeenCalledWith(SAVED_SESSION)
+  })
+
+  test('connects again for a new code once the code shown has expired', async () => {
+    const { controller, call } = makeController(makeStore(SAVED_SESSION))
+    connectToDevice = async () => false
+    const unlockPromise = controller.unlock()
+    await flushRequests()
+    const codeShownAt = controller.pendingPairing!.codeShownAt!
+    const now = jest.spyOn(Date, 'now').mockReturnValue(codeShownAt + PAIRING_CODE_LIFETIME_MS)
+
+    const reply = await call('connectSavedLattice')
+
+    now.mockRestore()
+    expect(reply.res).toBe('needsCode')
+    expect(createdClients).toHaveLength(2)
+    await controller.signingCleanup()
+    await expect(unlockPromise).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
+  })
+
+  test('fails the signature when the Lattice1 no longer knows the session right after pairing', async () => {
+    const { controller, call } = makeController(makeStore())
+    const unlockPromise = controller.unlock()
+    await flushRequests()
+    // Paired when connecting, no longer when connecting again before signing (e.g. Ambire
+    // removed from its Permissions right away)
+    let connectCount = 0
+    connectToDevice = async () => {
+      connectCount += 1
+      return connectCount === 1
+    }
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+
+    await expect(unlockPromise).rejects.toThrow(
+      'Your Lattice1 is no longer connected to Ambire. Please try signing again.'
+    )
+  })
+
+  test('cancelling in the signing window fails the signature with a plain error', async () => {
+    const { controller, call } = makeController(makeStore())
+    connectToDevice = async () => false
+    const unlockPromise = controller.unlock()
+    await flushRequests()
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+
+    const reply = await call('cancelSigningPairing')
+
+    expect(reply.ok).toBe(true)
+    await expect(unlockPromise).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
+    expect(controller.isWaitingForSigningPairing).toBe(false)
+    // The Lattice1 is asked to close its code screen
+    expect(controller.pendingPairing).toBeNull()
+    expect(createdClients[0]!.pair).toHaveBeenCalledWith('')
+  })
+
+  test('signing cleanup stops a waiting signature', async () => {
+    const { controller } = makeController(makeStore())
+    const unlockPromise = controller.unlock()
+    await flushRequests()
+
+    await controller.signingCleanup()
+
+    await expect(unlockPromise).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
+    expect(controller.isWaitingForSigningPairing).toBe(false)
+  })
+
+  test('signing cleanup leaves a pairing alone when no signature waits', async () => {
+    const { controller, call } = makeController(makeStore())
+    connectToDevice = async () => false
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+
+    // Signing calls it when it starts too
+    await controller.signingCleanup()
+
+    expect(controller.pendingPairing).not.toBeNull()
+    expect(createdClients[0]!.pair).not.toHaveBeenCalled()
+  })
+
+  test('a second signature is refused without disturbing the code the first one waits for', async () => {
+    const { controller } = makeController(makeStore(SAVED_SESSION))
+    connectToDevice = async () => false
+    const firstUnlock = controller.unlock()
+    await flushRequests()
+    const { pendingPairing } = controller
+
+    await expect(controller.unlock()).rejects.toThrow(
+      'Another signature is waiting for your Lattice1 to connect. Finish or cancel it first.'
     )
 
-    expect(store.set).not.toHaveBeenCalled()
-    expect(controller.walletSDK).toBeNull()
+    // Nothing was sent to the Lattice1, which still shows the code the first one waits for
+    expect(createdClients).toHaveLength(1)
+    expect(createdClients[0]!.connect).toHaveBeenCalledTimes(1)
+    expect(controller.pendingPairing).toBe(pendingPairing)
+    expect(controller.isWaitingForSigningPairing).toBe(true)
+    await controller.signingCleanup()
+    await expect(firstUnlock).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
   })
 })
 
@@ -484,16 +590,14 @@ describe('LatticeController reconnecting the saved Lattice1', () => {
     expect(store.clear).not.toHaveBeenCalled()
   })
 
-  test('saves the session again when a signature removed it while waiting for the code', async () => {
+  test('saves the session again when it was removed while waiting for the code', async () => {
     const store = makeStore(SAVED_SESSION)
-    const { controller, call } = makeController(store)
-    mockConnector(controller).mockRejectedValue(new Error('Lattice Connector closed'))
+    const { call } = makeController(store)
     connectToDevice = async () => false
     await call('connectSavedLattice')
 
-    // A signature finds the Lattice1 doesn't know the session and removes it
-    await expect(controller.unlock(PATH)).rejects.toThrow('Lattice Connector closed')
-    expect(store.clear).toHaveBeenCalledTimes(1)
+    // E.g. by "Use another Lattice1" in another window
+    await store.clear()
 
     const codeReply = await call('submitPairingCode', PAIRING_CODE)
 
@@ -531,6 +635,16 @@ describe('LatticeController pairing errors', () => {
       )
     }
   )
+
+  test('explains a request the Lattice1 did not answer, as gridplus-sdk reports it', async () => {
+    const { controller } = makeController(makeStore(SAVED_SESSION))
+    connectToDevice = async () => {
+      throw new Error('Failed to make request to device:\nsignal is aborted without reason')
+    }
+
+    await expect(controller.unlock()).rejects.toThrow(LATTICE_ERROR_MESSAGES.noAnswer)
+    expect(captureBackgroundException).not.toHaveBeenCalled()
+  })
 
   test('reports an unknown error and shows a plain one', async () => {
     const { call } = makeController(makeStore())
@@ -662,7 +776,7 @@ describe('LatticeController cancelling and forgetting', () => {
   test('forgetting disconnects the Lattice1 and removes its saved session', async () => {
     const store = makeStore(SAVED_SESSION)
     const { controller, call } = makeController(store)
-    await controller.unlock(PATH)
+    await controller.unlock()
 
     const reply = await call('forgetLattice')
 
@@ -693,13 +807,12 @@ describe('LatticeController signing and pairing at the same time', () => {
   test('a signature waiting on the Lattice1 keeps the session paired on the connect screen', async () => {
     const store = makeStore(SAVED_SESSION)
     const { controller, call } = makeController(store)
-    const getCreds = mockConnector(controller)
     const signingConnect = makeDeferred<boolean>()
     // The saved session's client waits, the one paired on the connect screen answers
     connectToDevice = (client) =>
       client === createdClients[0] ? signingConnect.promise : Promise.resolve(true)
 
-    const unlockPromise = controller.unlock(PATH)
+    const unlockPromise = controller.unlock()
     await flushRequests()
     await call('connectWithCredentials', 'Zz99Yy', 'another-password')
     signingConnect.resolve(true)
@@ -710,7 +823,7 @@ describe('LatticeController signing and pairing at the same time', () => {
     expect(controller.walletSDK).toBe(createdClients[1])
     expect(store.clear).not.toHaveBeenCalled()
     expect(parseLatticeSession(store.set.mock.calls[0]![0])?.deviceId).toBe('Zz99Yy')
-    expect(getCreds).not.toHaveBeenCalled()
+    expect(controller.isWaitingForSigningPairing).toBe(false)
   })
 
   test('a Lattice1 paired while the saved session loads is not replaced by it', async () => {
@@ -719,7 +832,7 @@ describe('LatticeController signing and pairing at the same time', () => {
     store.get.mockImplementationOnce(() => savedSessionLoad.promise)
     const { controller, call } = makeController(store)
 
-    const unlockPromise = controller.unlock(PATH)
+    const unlockPromise = controller.unlock()
     await call('connectWithCredentials', 'Zz99Yy', 'another-password')
     savedSessionLoad.resolve(SAVED_SESSION)
 
@@ -885,14 +998,14 @@ describe('LatticeController finding the key on the Lattice1', () => {
 
   test('finds the key in the active wallet', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    await controller.unlock(PATH)
+    await controller.unlock()
 
     await expect(controller._keyIdxInCurrentWallet(key)).resolves.toBe(3)
   })
 
   test('connects again to read the active wallet when it is missing', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    await controller.unlock(PATH)
+    await controller.unlock()
     createdClients[0]!.getActiveWallet.mockReturnValueOnce(undefined)
 
     await expect(controller._keyIdxInCurrentWallet(key)).resolves.toBe(3)
@@ -901,7 +1014,7 @@ describe('LatticeController finding the key on the Lattice1', () => {
 
   test('explains when the Lattice1 has no active wallet, even after connecting again', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    await controller.unlock(PATH)
+    await controller.unlock()
     createdClients[0]!.getActiveWallet.mockReturnValue(undefined)
 
     await expect(controller._keyIdxInCurrentWallet(key)).rejects.toThrow(
@@ -927,13 +1040,13 @@ describe('LatticeController before the wallet has a password', () => {
 
     // The password is set, then the account list connects to the Lattice1
     store.isReady.mockReturnValue(true)
-    await controller.unlock(PATH)
+    await controller.unlock()
 
     expect(store.set).toHaveBeenCalledTimes(1)
     expect(parseLatticeSession(store.set.mock.calls[0]![0])?.deviceId).toBe('Zz99Yy')
 
     // Saved once
-    await controller.unlock(PATH)
+    await controller.unlock()
     expect(store.set).toHaveBeenCalledTimes(1)
   })
 
@@ -943,7 +1056,7 @@ describe('LatticeController before the wallet has a password', () => {
     const { controller, call } = makeController(store)
 
     await call('connectWithCredentials', DEVICE_ID, PASSWORD)
-    await controller.unlock(PATH)
+    await controller.unlock()
 
     expect(store.set).toHaveBeenCalledTimes(2)
     await expect(store.get()).resolves.toBe(SAVED_SESSION)
@@ -957,8 +1070,10 @@ describe('LatticeController before the wallet has a password', () => {
 
     await call('forgetLattice')
     store.isReady.mockReturnValue(true)
-    mockConnector(controller).mockRejectedValue(new Error('Lattice Connector closed'))
-    await expect(controller.unlock(PATH)).rejects.toThrow('Lattice Connector closed')
+    const unlockPromise = controller.unlock()
+    await flushRequests()
+    await controller.signingCleanup()
+    await expect(unlockPromise).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
 
     expect(store.set).not.toHaveBeenCalled()
   })
@@ -967,10 +1082,9 @@ describe('LatticeController before the wallet has a password', () => {
 describe('LatticeController listing accounts', () => {
   const RANGE = [{ from: 0, to: 4 }]
 
-  test('never opens the Lattice Connector when the Lattice1 no longer knows Ambire, and keeps the session', async () => {
+  test('never waits for the user when the Lattice1 no longer knows Ambire, and keeps the session', async () => {
     const store = makeStore()
     const { controller, call } = makeController(store)
-    const getCreds = mockConnector(controller)
     await call('connectWithCredentials', DEVICE_ID, PASSWORD)
     const keyIterator = new LatticeKeyIterator({ controller })
     // Ambire removed from the Permissions on the Lattice1 while the accounts are listed
@@ -980,18 +1094,22 @@ describe('LatticeController listing accounts', () => {
       'Your Lattice1 is no longer connected to Ambire. Go back and connect it again.'
     )
 
-    expect(getCreds).not.toHaveBeenCalled()
+    expect(controller.isWaitingForSigningPairing).toBe(false)
     expect(store.clear).not.toHaveBeenCalled()
 
-    // Going back offers to reconnect with only the code
+    // Going back offers to reconnect with only the code, the one already shown
     const reply = await call('connectSavedLattice')
     expect(reply.res).toBe('needsCode')
     expect(controller.pendingPairing?.isReconnect).toBe(true)
+    expect(createdClients).toHaveLength(1)
+
+    const codeReply = await call('submitPairingCode', PAIRING_CODE)
+    expect(codeReply.res).toBe('paired')
+    expect(controller.walletSDK).toBe(createdClients[0])
   })
 
-  test('connects the saved Lattice1 after a restart, without the Lattice Connector', async () => {
+  test('connects the saved Lattice1 after a restart, without asking the user', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    const getCreds = mockConnector(controller)
     const keyIterator = new LatticeKeyIterator({ controller })
     // Stops after connecting, the addresses aren't part of this test
     const addressesError = new Error('addresses not faked')
@@ -1002,46 +1120,45 @@ describe('LatticeController listing accounts', () => {
 
     await expect(keyIterator.retrieve(RANGE, PATH as never)).rejects.toThrow(addressesError)
 
-    expect(getCreds).not.toHaveBeenCalled()
+    expect(controller.isWaitingForSigningPairing).toBe(false)
     expect(controller.isUnlocked()).toBe(true)
   })
 
   test('explains when no Lattice1 is connected', async () => {
     const { controller } = makeController(makeStore())
-    const getCreds = mockConnector(controller)
     const keyIterator = new LatticeKeyIterator({ controller })
 
     await expect(keyIterator.retrieve(RANGE, PATH as never)).rejects.toThrow(
       'Your Lattice1 is no longer connected to Ambire. Go back and connect it again.'
     )
-    expect(getCreds).not.toHaveBeenCalled()
+    expect(controller.isWaitingForSigningPairing).toBe(false)
   })
 })
 
 describe('LatticeController state sent to the UI', () => {
-  test('has neither the password nor the session key', async () => {
+  test('has neither the password nor the session key, while pairing and once paired', async () => {
     const { controller, call } = makeController(makeStore())
-    mockConnector(controller)
     connectToDevice = async () => false
     await call('connectWithCredentials', DEVICE_ID, PASSWORD)
-    // The Lattice Connector path keeps the password in memory
-    connectToDevice = async () => true
-    controller.creds.deviceID = DEVICE_ID
-    controller.creds.password = PASSWORD
-    controller._initSession()
 
-    const state = JSON.stringify(controller)
+    const pairingState = JSON.stringify(controller)
 
-    expect(state).not.toContain(PASSWORD)
-    expect(state).not.toContain(SESSION_KEY)
-    expect(JSON.parse(state)).toEqual(
+    expect(pairingState).not.toContain(PASSWORD)
+    expect(pairingState).not.toContain(SESSION_KEY)
+    expect(JSON.parse(pairingState)).toEqual(
       expect.objectContaining({
         name: 'LatticeController',
-        pendingPairing: { isReconnect: false, codeShownAt: expect.any(Number) }
+        pendingPairing: { isReconnect: false, codeShownAt: expect.any(Number) },
+        isWaitingForSigningPairing: false
       })
     )
-    expect(JSON.parse(state)).not.toHaveProperty('walletSDK')
-    expect(JSON.parse(state)).not.toHaveProperty('creds')
+
+    await call('submitPairingCode', PAIRING_CODE)
+    const pairedState = JSON.stringify(controller)
+
+    expect(pairedState).not.toContain(PASSWORD)
+    expect(pairedState).not.toContain(SESSION_KEY)
+    expect(JSON.parse(pairedState)).not.toHaveProperty('walletSDK')
   })
 })
 

@@ -37,7 +37,12 @@ export const LATTICE_RESPONSE_CODE = {
 export const LATTICE_ERROR_MESSAGES = {
   unreachable:
     "Can't reach your Lattice1. Check that it's on and connected to Wi-Fi, and that the device ID is correct.",
-  locked: 'Your Lattice1 is locked. Unlock it and try again.',
+  /**
+   * Error 139, which the Lattice1 gives when it is locked and has to show something (a pairing
+   * code), or when it already shows a pairing code. Locked, it still answers a paired app.
+   */
+  locked:
+    'Your Lattice1 is locked or showing another screen. Unlock it or go back to its home screen, then try again.',
   busy: 'Your Lattice1 is busy. Finish or cancel what is on its screen and try again.',
   pairingDisabled:
     'Your Lattice1 is not accepting new connections right now. Check its settings and try again.',
@@ -47,6 +52,9 @@ export const LATTICE_ERROR_MESSAGES = {
   /** A code typed to reconnect the saved Lattice1, which has no password to get wrong */
   reconnectPairingFailed:
     "That code didn't work. It may have been mistyped or expired, so get a new code and try again.",
+  /** gridplus-sdk gave up on a request, e.g. while signing, see `isLatticeRequestFailure` */
+  noAnswer:
+    "Your Lattice1 didn't answer. Check that it's on, connected to Wi-Fi and showing its home screen, then try again.",
   unknown: 'Could not connect to your Lattice1. Please try again or contact Ambire support.'
 } as const
 
@@ -70,6 +78,13 @@ export const callLattice = async <T>(request: () => Promise<T>): Promise<T> => {
     throw error
   }
 }
+
+/** The start of the error gridplus-sdk throws when a request gets no answer within its 60s */
+const REQUEST_FAILED_MESSAGE_START = 'Failed to make request to device'
+
+/** Whether gridplus-sdk gave up on a request to the Lattice1, as it didn't answer */
+export const isLatticeRequestFailure = (error: unknown) =>
+  error instanceof Error && error.message.startsWith(REQUEST_FAILED_MESSAGE_START)
 
 /** The response code of an error the Lattice1 answered with, or null for any other error */
 export const getLatticeResponseCode = (error: unknown): number | null => {
@@ -96,6 +111,9 @@ export const getLatticeErrorMessage = (
 ): { message: string; isExpected: boolean } => {
   if (error instanceof LatticeTimeoutError) {
     return { message: LATTICE_ERROR_MESSAGES.unreachable, isExpected: true }
+  }
+  if (isLatticeRequestFailure(error)) {
+    return { message: LATTICE_ERROR_MESSAGES.noAnswer, isExpected: true }
   }
 
   const responseCode = getLatticeResponseCode(error)

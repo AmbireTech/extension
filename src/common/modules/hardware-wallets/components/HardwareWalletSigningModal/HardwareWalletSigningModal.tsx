@@ -20,7 +20,9 @@ import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
+import LatticeSigningPairing from '@common/modules/hardware-wallets/components/LatticeSigningPairing'
 import SigningRequestDetails from '@common/modules/hardware-wallets/components/SigningRequestDetails'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -60,6 +62,7 @@ const HardwareWalletSigningModal = ({
   const { t } = useTranslation()
   const { ref, open, close } = useModalize()
   const { theme } = useTheme()
+  const { isNarrowWebLayout } = useCompactLayout()
 
   useEffect(() => {
     if (isVisible) open()
@@ -67,7 +70,10 @@ const HardwareWalletSigningModal = ({
   }, [open, close, isVisible])
 
   const title = useMemo(() => {
-    const Icon = keyType && iconByKeyType[keyType as keyof typeof iconByKeyType]
+    // Next to the title, the icon doesn't fit a narrow window (e.g. the side panel) and is cut off
+    const Icon = isNarrowWebLayout
+      ? undefined
+      : keyType && iconByKeyType[keyType as keyof typeof iconByKeyType]
     const icon = Icon ? <Icon style={spacings.mlTy} width={32} height={32} /> : null
     const text = t('Sign with your {{deviceName}} device', {
       deviceName: HARDWARE_WALLET_DEVICE_NAMES[keyType]
@@ -86,7 +92,7 @@ const HardwareWalletSigningModal = ({
         {icon}
       </View>
     )
-  }, [keyType, t])
+  }, [keyType, t, isNarrowWebLayout])
 
   const isTrezor = useMemo(() => {
     return HARDWARE_WALLET_DEVICE_NAMES[keyType] === 'Trezor'
@@ -128,29 +134,32 @@ const HardwareWalletSigningModal = ({
           { width: '100%', maxWidth: 420 }
         ]}
       >
-        <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
-          <Text weight="regular" fontSize={20}>
-            {t('Sending signing request...')}
-          </Text>
-        </View>
-        {children}
-        {!!signingRequest && (
-          <SigningRequestDetails
-            signingRequest={signingRequest}
-            deviceName={deviceName}
-            isAccountUpgradeTransaction={isAccountUpgradeTransaction}
-            humanization={humanization}
-          />
-        )}
-        {isTrezor && !!cancelReq && (
-          <Button
-            type="danger"
-            text={t('Cancel request')}
-            onPress={cancelReq}
-            hasBottomSpacing={false}
-            style={spacings.mtLg}
-          />
-        )}
+        {/* Asks to connect the Lattice1 first, when signing waits for it */}
+        <LatticeSigningPairing keyType={keyType}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
+            <Text weight="regular" fontSize={20}>
+              {t('Sending signing request...')}
+            </Text>
+          </View>
+          {children}
+          {!!signingRequest && (
+            <SigningRequestDetails
+              signingRequest={signingRequest}
+              deviceName={deviceName}
+              isAccountUpgradeTransaction={isAccountUpgradeTransaction}
+              humanization={humanization}
+            />
+          )}
+          {isTrezor && !!cancelReq && (
+            <Button
+              type="danger"
+              text={t('Cancel request')}
+              onPress={cancelReq}
+              hasBottomSpacing={false}
+              style={spacings.mtLg}
+            />
+          )}
+        </LatticeSigningPairing>
       </View>
     </BottomSheet>
   )

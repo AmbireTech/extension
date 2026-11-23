@@ -9,19 +9,20 @@ import { Hex } from '@ambire-common/interfaces/hex'
 import { ExternalKey, ExternalSignerController } from '@ambire-common/interfaces/keystore'
 // TODO: Remove when migrating away from the Client API to the GridPlus functional API
 import { RLP } from '@ethereumjs/rlp'
-import { browser } from '@web/constants/browserapi'
 import { captureBackgroundException } from '@web/extension-services/background/CrashAnalytics'
 
 import {
   callLattice,
   getLatticeErrorMessage,
   getLatticeResponseCode,
+  isLatticeRequestFailure,
   LATTICE_APP_NAME,
   LATTICE_BASE_URL,
   LATTICE_ERROR_MESSAGES,
   LATTICE_RESPONSE_CODE,
   normalizePairingCode,
-  PAIRING_CODE_LENGTH
+  PAIRING_CODE_LENGTH,
+  PAIRING_CODE_LIFETIME_MS
 } from './latticePairing'
 import {
   deriveLatticeSessionKey,
@@ -32,8 +33,6 @@ import {
 } from './latticeSession'
 
 export { GridPlusSDKConstants, Utils as GridPlusSDKUtils }
-
-const LATTICE_MANAGER_URL = 'https://lattice.gridplus.io'
 
 /** A reply to a UI request: `dispatchAndWait` resolves with `res` when `ok`, rejects with `error` otherwise */
 type UiReply = { ok: true; res?: LatticeConnectResult } | { ok: false; error: string }
@@ -80,6 +79,10 @@ const NO_PENDING_PAIRING_MESSAGE =
 const PAIRING_CANCELLED_MESSAGE = 'Connecting your Lattice1 was cancelled.'
 const NOT_CONNECTED_FOR_ACCOUNT_LIST_MESSAGE =
   'Your Lattice1 is no longer connected to Ambire. Go back and connect it again.'
+const NOT_CONNECTED_AFTER_PAIRING_MESSAGE =
+  'Your Lattice1 is no longer connected to Ambire. Please try signing again.'
+const SIGNING_PAIRING_IN_PROGRESS_MESSAGE =
+  'Another signature is waiting for your Lattice1 to connect. Finish or cancel it first.'
 const CONNECTION_CHANGED_MESSAGE =
   'Your Lattice1 connection changed while connecting to it. Please try again.'
 
@@ -139,11 +142,21 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   /** The pairing that waits for a code, for the UI. Null when none waits */
   pendingPairing: LatticePendingPairing | null = null
 
-  // Private, behind accessors, so they are not part of the state sent to the UI (see
-  // `EventEmitter.toJSON`): the SDK client holds the session key, the credentials the password
-  #walletSDK: GridPlusSDKClient | null = null
+  /**
+   * A signature waiting for the user to connect the Lattice1 in the signing window. Resolved
+   * once a pairing completes, rejected when the user cancels or signing ends.
+   */
+  #signingPairingWait: {
+    resolve: () => void
+    reject: (error: ExternalSignerError) => void
+  } | null = null
 
-  #creds: any
+  /** Whether a signature waits for the user to connect the Lattice1, for the signing window */
+  isWaitingForSigningPairing = false
+
+  // Private, behind an accessor, so it is not part of the state sent to the UI (see
+  // `EventEmitter.toJSON`): the SDK client holds the session key
+  #walletSDK: GridPlusSDKClient | null = null
 
   get walletSDK(): GridPlusSDKClient | null {
     return this.#walletSDK
@@ -153,13 +166,8 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     this.#walletSDK = walletSDK
   }
 
-  get creds(): any {
-    return this.#creds
-  }
-
-  set creds(creds: any) {
-    this.#creds = creds
-  }
+  /** The session of the SDK client in `walletSDK`, set and cleared with it */
+  #session: LatticeSession | null = null
 
   unlockedAccount: any
 
@@ -193,59 +201,72 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     return isSameWallet && !!this.walletSDK
   }
 
-  async unlock(
-    _path: string,
-    _expectedKeyOnThisPath?: string,
-    shouldOpenLatticeConnectorInTab = false
-  ) {
-    // TODO: `_path` and `_expectedKeyOnThisPath` are not validated here,
-    // figure out if they should.
+  /**
+   * Connects the Lattice1 for signing. When there is no saved Lattice1, or it no longer knows
+   * Ambire (e.g. Ambire was removed from its Permissions), the signing window asks the user to
+   * connect it (see `isWaitingForSigningPairing`), and signing goes on once it is connected.
+   */
+  async unlock() {
+    // Refused before connecting, which could replace the code the other signature waits for
+    if (this.#signingPairingWait) {
+      throw new ExternalSignerError(SIGNING_PAIRING_IN_PROGRESS_MESSAGE)
+    }
 
     const wasUnlocked = this.isUnlocked()
     const isSessionPaired = await this.#reconnect()
     if (isSessionPaired) return wasUnlocked ? 'ALREADY_UNLOCKED' : 'JUST_UNLOCKED'
 
-    if (isSessionPaired === false) {
-      // The Lattice no longer knows this session (e.g. Ambire was removed from its
-      // Permissions), so it can't be used again. Connect from scratch below.
-      await this.#forgetSession()
-    }
+    if (isSessionPaired === false) this.#waitForCodeWithCurrentSession()
+    await this.#waitForSigningPairing()
 
-    const creds: any = await this._getCreds(shouldOpenLatticeConnectorInTab)
-    if (creds) {
-      this.creds.deviceID = creds.deviceID
-      this.creds.password = creds.password
-      this.creds.endpoint = creds.endpoint || null
-    }
-    this._initSession()
+    // Connects once more before signing, as the Lattice Connector did. A transaction sent right
+    // after pairing, without it, froze the Lattice1 (firmware 0.18.9) in the device tests
+    const isPairedAfterPairing = await this.#reconnect()
+    if (!isPairedAfterPairing) throw new ExternalSignerError(NOT_CONNECTED_AFTER_PAIRING_MESSAGE)
 
-    // The Lattice Connector pairs before returning the credentials, so not being paired
-    // here means the pairing didn't finish
-    const isPaired = await this._connect()
-    if (!isPaired) {
-      this._resetDefaults()
-      throw new ExternalSignerError(
-        'Your Lattice1 is not connected to Ambire yet. Please try again and finish connecting it.'
-      )
-    }
-
-    await this.#saveSession({
-      deviceId: this.creds.deviceID,
-      privKey: this._genSessionKey().toString('hex'),
-      baseUrl: this.walletSDK!.baseUrl,
-      appName: LATTICE_APP_NAME
-    })
     return 'JUST_UNLOCKED'
   }
 
   /**
    * Connects the Lattice1 for the account list, which opens after the connect screen. Unlike
-   * `unlock`, never opens the Lattice Connector and keeps the saved session: when the Lattice1
-   * no longer knows Ambire, going back to the connect screen reconnects it with only the code.
+   * `unlock`, doesn't wait for the user to connect it: when the Lattice1 no longer knows Ambire,
+   * going back to the connect screen reconnects it with only the code.
    */
   async connectForAccountList() {
     const isPaired = await this.#reconnect()
-    if (!isPaired) throw new ExternalSignerError(NOT_CONNECTED_FOR_ACCOUNT_LIST_MESSAGE)
+    if (isPaired) return
+
+    if (isPaired === false) this.#waitForCodeWithCurrentSession()
+    throw new ExternalSignerError(NOT_CONNECTED_FOR_ACCOUNT_LIST_MESSAGE)
+  }
+
+  /**
+   * The Lattice1 no longer knows the current session (e.g. Ambire was removed from its
+   * Permissions), and connecting just made it show a code. Waits for that code with the same
+   * client, as connecting again while the code is shown makes the Lattice1 answer that it is
+   * locked. The connect screen and the signing window then ask only for the code (see
+   * `connectSavedLattice`).
+   */
+  #waitForCodeWithCurrentSession() {
+    const client = this.walletSDK
+    const session = this.#session
+    if (!client || !session) return
+
+    // Replaces a pairing from elsewhere, e.g. the connect screen in another window
+    void this.#cancelPairing()
+    // The client isn't paired, so it can't sign until the code is typed
+    this._resetDefaults()
+    this.#pairing = { client, isReconnect: true, session }
+    this.pendingPairing = { isReconnect: true, codeShownAt: Date.now() }
+    this.emitUpdate()
+  }
+
+  /** Whether a reconnect waits for a code the Lattice1 still shows */
+  #isWaitingForReconnectCode() {
+    const codeShownAt = this.pendingPairing?.codeShownAt
+    if (!this.#pairing?.isReconnect || !codeShownAt) return false
+
+    return Date.now() - codeShownAt < PAIRING_CODE_LIFETIME_MS
   }
 
   /**
@@ -276,8 +297,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     // A Lattice1 paired on the connect screen while the saved session was loading is newer
     if (this.walletSDK) return
 
-    this.creds.deviceID = session.deviceId
-    this.creds.endpoint = session.baseUrl
+    this.#session = session
     this.walletSDK = createClient(session)
   }
 
@@ -331,12 +351,6 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     }
   }
 
-  /** Drops the session, in memory and saved, so the next connect starts from scratch */
-  async #forgetSession() {
-    this._resetDefaults()
-    await this.#clearSavedSession()
-  }
-
   async #clearSavedSession() {
     try {
       await this.#sessionStore.clear()
@@ -354,6 +368,10 @@ class LatticeController extends EventEmitter implements ExternalSignerController
    */
   async connectSavedLattice(requestId?: string) {
     await this.#respond(requestId, async () => {
+      // The code is already shown (e.g. signing found the Lattice1 no longer knows Ambire), and
+      // connecting again would make the Lattice1 answer that it is locked
+      if (this.#isWaitingForReconnectCode()) return 'needsCode'
+
       // Waits for the previous code screen to close, so closing it can't close the new one
       await this.#cancelPairing()
       const session = await this.#loadSavedSession()
@@ -462,6 +480,23 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     this.#replyToRequest(requestId, { ok: true })
   }
 
+  /**
+   * Stops the signature waiting for the Lattice1 to connect, when the user cancels connecting
+   * it in the signing window
+   */
+  cancelSigningPairing(requestId?: string) {
+    this.#stopSigningPairing()
+    this.#replyToRequest(requestId, { ok: true })
+  }
+
+  /**
+   * Stops a signature waiting for the Lattice1 to connect, when signing is aborted or its window
+   * closes. Signing also calls it when it starts and ends, which leaves everything else as is.
+   */
+  async signingCleanup() {
+    this.#stopSigningPairing()
+  }
+
   /** Disconnects the Lattice1 and removes its saved session, for "Use another Lattice" */
   async forgetLattice(requestId?: string) {
     await this.#respond(requestId, async () => {
@@ -526,15 +561,47 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     this.#pairing = null
     this.pendingPairing = null
     this._resetDefaults()
-    this.creds.deviceID = pairing.session.deviceId
-    this.creds.endpoint = pairing.session.baseUrl
+    this.#session = pairing.session
     this.walletSDK = pairing.client
     this.deviceId = this._getCurrentWalletUID()
     this.emitUpdate()
 
-    // Saved even when it reconnects the saved session, which a signature may have removed in the
-    // meantime (when the Lattice1 no longer knew it)
+    // Saved even when it reconnects the saved session, which may have been removed in the
+    // meantime (e.g. "Use another Lattice1" in another window)
     await this.#saveSession(pairing.session)
+    // A signature waiting for the Lattice1 goes on
+    this.#settleSigningPairingWait()
+  }
+
+  #waitForSigningPairing(): Promise<void> {
+    if (this.#signingPairingWait) {
+      return Promise.reject(new ExternalSignerError(SIGNING_PAIRING_IN_PROGRESS_MESSAGE))
+    }
+
+    return new Promise((resolve, reject) => {
+      this.#signingPairingWait = { resolve, reject }
+      this.isWaitingForSigningPairing = true
+      this.emitUpdate()
+    })
+  }
+
+  /** Lets the waiting signature go on, or fails it with `error` */
+  #settleSigningPairingWait(error?: ExternalSignerError) {
+    const wait = this.#signingPairingWait
+    if (!wait) return
+
+    this.#signingPairingWait = null
+    this.isWaitingForSigningPairing = false
+    this.emitUpdate()
+    if (error) wait.reject(error)
+    else wait.resolve()
+  }
+
+  #stopSigningPairing() {
+    if (!this.#signingPairingWait) return
+
+    void this.#cancelPairing()
+    this.#settleSigningPairingWait(new ExternalSignerError(PAIRING_CANCELLED_MESSAGE))
   }
 
   /** Whether the pairing completed, its client now used for signing */
@@ -667,6 +734,9 @@ class LatticeController extends EventEmitter implements ExternalSignerController
         'Problem occurred when trying to create the signature components for the EIP-7702 authorization.'
       )
     } catch (error: any) {
+      if (isLatticeRequestFailure(error)) {
+        throw new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
+      }
       throw new ExternalSignerError(
         error?.message || 'Signing the EIP-7702 authorization failed.',
         {
@@ -678,92 +748,9 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
   _resetDefaults() {
     this.#unsavedSession = null
-    this.creds = {
-      deviceID: null,
-      password: null,
-      endpoint: null
-    }
+    this.#session = null
     this.deviceId = ''
     this.walletSDK = null
-  }
-
-  async _openLatticeConnector(url: string, shouldOpenInTab: boolean) {
-    try {
-      if (shouldOpenInTab) {
-        const tab = await browser.tabs.create({ url })
-        return tab.id
-      }
-
-      const ref = await browser.windows.create({ url, type: 'popup' })
-      return ref.tabs[0].id
-    } catch (err) {
-      throw new ExternalSignerError('Failed to open the Lattice Connector.', {
-        sendCrashReport: true
-      })
-    }
-  }
-
-  async _findTabById(id) {
-    const tabs = await browser.tabs.query({})
-    return tabs.find((tab) => tab.id === id)
-  }
-
-  async _getCreds(shouldOpenLatticeConnectorInTab: boolean) {
-    if (this._hasCreds()) return
-
-    const url = `${LATTICE_MANAGER_URL}?keyring=${LATTICE_APP_NAME}&forceLogin=true`
-    let listenInterval: ReturnType<typeof setInterval>
-
-    const tabId = await this._openLatticeConnector(url, shouldOpenLatticeConnectorInTab)
-
-    // Ugly workaround that listens for changes to the URL which contains
-    // the Lattice Connector login info.
-    // NOTE: This will only work if have `https://lattice.gridplus.io/*` (or wildcard)
-    // host permissions in your manifest file and also `activeTab` permission.
-    // TODO: Could maybe be achieved with a content script that sends a message
-    // to the background script with the login data.
-    const loginUrlParam = '&loginCache='
-    return new Promise((resolve, reject) => {
-      listenInterval = setInterval(async () => {
-        try {
-          const tab = await this._findTabById(tabId)
-          if (!tab || !tab.url) {
-            clearInterval(listenInterval)
-            return reject(
-              new ExternalSignerError('Closing the Lattice Connector interrupted the connection.')
-            )
-          }
-
-          // If the tab we opened contains a new URL param
-          const paramLoc = tab.url.indexOf(loginUrlParam)
-          if (paramLoc < 0) return
-
-          const dataLoc = paramLoc + loginUrlParam.length
-          // Stop this interval
-          clearInterval(listenInterval)
-          // Parse the login data. It is a stringified JSON object
-          // encoded as a base64 string.
-          const credsString = Buffer.from(tab.url.slice(dataLoc), 'base64').toString()
-
-          // Close the tab and return the credentials
-          await browser.tabs.remove(tab.id)
-
-          const creds = JSON.parse(credsString)
-          if (!creds.deviceID || !creds.password) {
-            return reject(new ExternalSignerError('Invalid credentials returned from Lattice.'))
-          }
-
-          resolve(creds)
-        } catch (err) {
-          clearInterval(listenInterval)
-          reject(
-            new ExternalSignerError('Failed to get login data from Lattice. Please try again.', {
-              sendCrashReport: true
-            })
-          )
-        }
-      }, 500)
-    })
   }
 
   // [re]connect to the Lattice. This should be done frequently to ensure
@@ -771,7 +758,10 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   // This will handle SafeCard insertion/removal events.
   // Returns whether the Lattice is paired with this session.
   async _connect(): Promise<boolean> {
-    if (!this.walletSDK)
+    // Both are set together (see `#restoreSession` and `#completePairing`)
+    const { walletSDK } = this
+    const deviceId = this.#session?.deviceId
+    if (!walletSDK || !deviceId)
       throw new ExternalSignerError(
         'Could not connect to the Lattice1 device. Please try again or contact Ambire support.',
         {
@@ -779,46 +769,21 @@ class LatticeController extends EventEmitter implements ExternalSignerController
         }
       )
 
-    const { walletSDK } = this
-    const { deviceID } = this.creds
     let isPaired: boolean
     try {
       // Attempt to connect with a Lattice using a shorter timeout. If
       // the device is offline it will time out and we don't need to wait
       // for the SDK's 60s timeout.
-      isPaired = await callLattice(() => walletSDK.connect(deviceID))
+      isPaired = await callLattice(() => walletSDK.connect(deviceId))
     } catch (error) {
       throw toLatticeError(error)
     }
     // Replaced while connecting (paired again on the connect screen or forgotten). Not
-    // `false`, which would make `unlock` forget the session that replaced it.
+    // `false`, which would treat the session that replaced it as no longer paired.
     if (this.walletSDK !== walletSDK) throw new ExternalSignerError(CONNECTION_CHANGED_MESSAGE)
 
     this.deviceId = this._getCurrentWalletUID()
     return isPaired
-  }
-
-  _initSession() {
-    // Only the session key is used, never saved SDK state: wallets and firmware are
-    // read fresh from the device on every connect (see `unlock`)
-    this.walletSDK = createClient({
-      appName: LATTICE_APP_NAME,
-      baseUrl: this.creds.endpoint || LATTICE_BASE_URL,
-      privKey: this._genSessionKey().toString('hex')
-    })
-  }
-
-  _hasCreds() {
-    return this.creds.deviceID !== null && this.creds.password !== null
-  }
-
-  _genSessionKey() {
-    if (!this._hasCreds())
-      throw new ExternalSignerError('No credentials -- cannot create session key!', {
-        sendCrashReport: true
-      })
-
-    return deriveLatticeSessionKey(this.creds.password, this.creds.deviceID)
   }
 
   _getCurrentWalletUID() {

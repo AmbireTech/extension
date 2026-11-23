@@ -122,7 +122,8 @@ const LatticePairingCodeForm = ({
       <Button
         type="secondary"
         text={t('Get a new code')}
-        disabled={isBusy}
+        // While a code is shown, the Lattice1 refuses to show another one
+        disabled={isBusy || secondsLeft > 0}
         onPress={onRequestNewCode}
         testID="lattice-new-code-button"
       />

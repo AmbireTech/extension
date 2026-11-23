@@ -230,6 +230,7 @@ let ledgerCtrl: LedgerController
 let trezorCtrl: TrezorController
 let oneKeyCtrl: OneKeyController
 let qrCtrl: QrHardwareController
+let latticeCtrl: LatticeController
 let eventEmitterRegistry: EventEmitterRegistryController
 
 // Initialize Sentry early to set up global error handlers during initial script evaluation
@@ -496,7 +497,7 @@ const init = async () => {
   qrCtrl = new QrHardwareController(new UrQrProtocolAdapter(), eventEmitterRegistry)
   // Created before mainCtrl, which takes it as an external signer controller. The callbacks
   // only run once the user connects or signs with a Lattice1, long after mainCtrl exists.
-  const latticeCtrl = new LatticeController(eventEmitterRegistry, {
+  latticeCtrl = new LatticeController(eventEmitterRegistry, {
     sessionStore: {
       // Before the first password is set, the keystore can't keep anything
       isReady: () => mainCtrl.keystore.isReadyToStoreKeys,
@@ -948,6 +949,7 @@ browser.runtime.onConnect.addListener(async (port: Port) => {
         ledgerCtrl.cleanUp()
         trezorCtrl.cleanUp()
         qrCtrl.signingCleanup()
+        void latticeCtrl.signingCleanup()
       }
     })
   })
