@@ -1,10 +1,18 @@
+import crypto from 'crypto'
 import { isHexString } from 'ethers'
+
+import { LATTICE_APP_NAME } from './latticePairing'
 
 /**
  * Where the saved Lattice1 session is kept. In the extension these are the keystore methods,
  * which keep it encrypted with the main key.
  */
 export type LatticeSessionStore = {
+  /**
+   * Whether sessions can be read and saved. False before the wallet has a password (on the
+   * first setup), when there is no saved session and a new one has to wait to be saved.
+   */
+  isReady: () => boolean
   get: () => Promise<string | null>
   set: (session: string) => Promise<void>
   clear: () => Promise<void>
@@ -54,3 +62,15 @@ export const parseLatticeSession = (saved: string): LatticeSession | null => {
 
   return { deviceId, privKey, baseUrl, appName }
 }
+
+/**
+ * The session key Ambire pairs with, the same one the Lattice Connector pairs: the same device
+ * ID and password give the same key, so a Lattice1 paired before stays paired.
+ */
+export const deriveLatticeSessionKey = (password: string, deviceId: string): Buffer =>
+  crypto
+    .createHash('sha256')
+    .update(
+      Buffer.concat([Buffer.from(password), Buffer.from(deviceId), Buffer.from(LATTICE_APP_NAME)])
+    )
+    .digest()

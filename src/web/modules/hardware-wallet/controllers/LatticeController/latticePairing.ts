@@ -1,5 +1,3 @@
-import crypto from 'crypto'
-
 import { withTimeout } from '@ambire-common/utils/with-timeout'
 
 /** The name Ambire pairs with. Kept for everyone, so existing pairings keep working (6-23 characters) */
@@ -121,15 +119,3 @@ export const normalizePairingCode = (input: string): string | null => {
 
   return code
 }
-
-/**
- * The session key Ambire pairs with, the same one the Lattice Connector pairs: the same device
- * ID and password give the same key, so a Lattice1 paired before stays paired.
- */
-export const deriveLatticeSessionKey = (password: string, deviceId: string): Buffer =>
-  crypto
-    .createHash('sha256')
-    .update(
-      Buffer.concat([Buffer.from(password), Buffer.from(deviceId), Buffer.from(LATTICE_APP_NAME)])
-    )
-    .digest()

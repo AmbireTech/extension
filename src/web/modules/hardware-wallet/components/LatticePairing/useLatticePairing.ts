@@ -1,0 +1,154 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import useController from '@common/hooks/useController'
+import type { DispatchAndWait } from '@common/hooks/useController/useController'
+import { ReplyTimeoutError } from '@common/hooks/useController/waitForReply'
+import type { LatticeConnectResult } from '@web/modules/hardware-wallet/controllers/LatticeController'
+import {
+  LATTICE_ERROR_MESSAGES,
+  LATTICE_REPLY_TIMEOUT_MS
+} from '@web/modules/hardware-wallet/controllers/LatticeController/latticePairing'
+
+/**
+ * Where connecting a Lattice1 is:
+ * - `checking`: reconnecting the saved Lattice1
+ * - `connected`: the Lattice1 is connected
+ * - `credentials`: asking for the device ID and password
+ * - `code`: asking for the code the Lattice1 shows
+ */
+export type LatticePairingStep = 'checking' | 'connected' | 'credentials' | 'code'
+
+const STEP_BY_RESULT: Record<LatticeConnectResult, LatticePairingStep> = {
+  paired: 'connected',
+  needsCode: 'code',
+  noSavedSession: 'credentials'
+}
+
+const NO_ANSWER_MESSAGE = 'Your Lattice1 took too long to answer. Please try again.'
+
+const selectPendingPairing = (state: AllControllersMappingType['LatticeController']) =>
+  state.pendingPairing
+
+type PairingAction = Parameters<DispatchAndWait<'LatticeController'>>[0]
+
+/**
+ * Connects a Lattice1 through `LatticeController`: reconnects the saved one on mount, then
+ * walks the user through the device ID and password and the pairing code. Each action
+ * resolves with `{ result }`, or with null when it failed (with `error` set for the user) or
+ * another action was still running. Leaving cancels a pairing that waits for a code.
+ */
+const useLatticePairing = () => {
+  const {
+    state: pendingPairing,
+    dispatch,
+    dispatchAndWait
+  } = useController('LatticeController', selectPendingPairing)
+  const [step, setStep] = useState<LatticePairingStep>('checking')
+  const [error, setError] = useState<string | null>(null)
+  // Busy from the start, reconnecting the saved Lattice1
+  const [isBusy, setIsBusy] = useState(true)
+  // Blocks a second action while one runs, without waiting for a re-render
+  const isBusyRef = useRef(true)
+
+  /** Sends the action, once marked busy, and sets the step from its result or the error */
+  const perform = useCallback(
+    async (action: PairingAction): Promise<{ result: LatticeConnectResult | undefined } | null> => {
+      try {
+        const result: LatticeConnectResult | undefined = await dispatchAndWait(
+          action,
+          LATTICE_REPLY_TIMEOUT_MS
+        )
+        if (result) setStep(STEP_BY_RESULT[result])
+        return { result }
+      } catch (e) {
+        // The controller explains its errors in plain language, the reply timeout doesn't
+        if (e instanceof ReplyTimeoutError) {
+          console.error('Lattice1 pairing: no reply in time', e)
+          setError(NO_ANSWER_MESSAGE)
+        } else {
+          setError(e instanceof Error ? e.message : LATTICE_ERROR_MESSAGES.unknown)
+        }
+        return null
+      } finally {
+        isBusyRef.current = false
+        setIsBusy(false)
+      }
+    },
+    [dispatchAndWait]
+  )
+
+  const run = useCallback(
+    (action: PairingAction) => {
+      if (isBusyRef.current) return Promise.resolve(null)
+
+      isBusyRef.current = true
+      setIsBusy(true)
+      setError(null)
+      return perform(action)
+    },
+    [perform]
+  )
+
+  const connectSavedLattice = useCallback(
+    () => run({ type: 'method', params: { method: 'connectSavedLattice', args: [] } }),
+    [run]
+  )
+
+  const connectWithCredentials = useCallback(
+    (deviceId: string, password: string) =>
+      run({
+        type: 'method',
+        params: { method: 'connectWithCredentials', args: [deviceId, password] }
+      }),
+    [run]
+  )
+
+  const submitPairingCode = useCallback(
+    (code: string) =>
+      run({ type: 'method', params: { method: 'submitPairingCode', args: [code] } }),
+    [run]
+  )
+
+  const requestNewPairingCode = useCallback(
+    () => run({ type: 'method', params: { method: 'requestNewPairingCode', args: [] } }),
+    [run]
+  )
+
+  /** Stops waiting for a code and goes back to the device ID and password */
+  const cancelPairing = useCallback(() => {
+    dispatch({ type: 'method', params: { method: 'cancelPairing', args: [] } })
+    setError(null)
+    setStep('credentials')
+  }, [dispatch])
+
+  /** Forgets the saved Lattice1, to connect another one with its device ID and password */
+  const switchToAnotherLattice = useCallback(async () => {
+    const reply = await run({ type: 'method', params: { method: 'forgetLattice', args: [] } })
+    if (reply) setStep('credentials')
+  }, [run])
+
+  useEffect(() => {
+    // Already marked busy by the initial state. `perform` sets state only once the reply
+    // arrives, not synchronously as the rule assumes
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void perform({ type: 'method', params: { method: 'connectSavedLattice', args: [] } })
+    // A pairing left waiting for a code is cancelled, so the Lattice1 closes its code screen
+    return () => dispatch({ type: 'method', params: { method: 'cancelPairing', args: [] } })
+  }, [perform, dispatch])
+
+  return {
+    step,
+    error,
+    isBusy,
+    pendingPairing,
+    connectSavedLattice,
+    connectWithCredentials,
+    submitPairingCode,
+    requestNewPairingCode,
+    cancelPairing,
+    switchToAnotherLattice
+  }
+}
+
+export default useLatticePairing

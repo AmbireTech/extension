@@ -1,0 +1,70 @@
+import React, { useCallback, useState } from 'react'
+import { View } from 'react-native'
+
+import Button from '@common/components/Button'
+import Input from '@common/components/Input'
+import InputPassword from '@common/components/InputPassword'
+import Text from '@common/components/Text'
+import { useTranslation } from '@common/config/localization'
+import spacings from '@common/styles/spacings'
+
+type Props = {
+  error: string | null
+  isBusy: boolean
+  onSubmit: (deviceId: string, password: string) => void
+}
+
+/**
+ * Asks for the device ID of the Lattice1 and the password Ambire pairs with. The controller
+ * only derives the session key from the password, it never keeps it.
+ */
+const LatticeCredentialsForm = ({ error, isBusy, onSubmit }: Props) => {
+  const { t } = useTranslation()
+  const [deviceId, setDeviceId] = useState('')
+  const [password, setPassword] = useState('')
+  const canSubmit = !isBusy && !!deviceId.trim() && !!password
+
+  const handleSubmit = useCallback(() => {
+    if (!canSubmit) return
+
+    onSubmit(deviceId, password)
+  }, [canSubmit, onSubmit, deviceId, password])
+
+  return (
+    <View>
+      <Input
+        label={t('Device ID')}
+        value={deviceId}
+        onChangeText={setDeviceId}
+        autoFocus
+        // The device ID is case-sensitive
+        autoCapitalize="none"
+        autoCorrect={false}
+        info={t('Type it exactly as your Lattice1 shows it, including capital letters.')}
+        testID="lattice-device-id"
+      />
+      <InputPassword
+        label={t('Password')}
+        value={password}
+        onChangeText={setPassword}
+        onSubmitEditing={handleSubmit}
+        error={error ? t(error) : undefined}
+        testID="lattice-password"
+      />
+      <Text fontSize={12} appearance="secondaryText" style={spacings.mbXl}>
+        {t(
+          'This is the password you chose for connecting your Lattice1 to Ambire, not the PIN of your Lattice1. Connected before? Use the same password, usually no code is needed then. Connecting for the first time? Choose a new password and keep it, as you will need it to connect again.'
+        )}
+      </Text>
+      <Button
+        text={isBusy ? t('Connecting...') : t('Connect')}
+        disabled={!canSubmit}
+        onPress={handleSubmit}
+        hasBottomSpacing={false}
+        testID="lattice-connect-button"
+      />
+    </View>
+  )
+}
+
+export default React.memo(LatticeCredentialsForm)

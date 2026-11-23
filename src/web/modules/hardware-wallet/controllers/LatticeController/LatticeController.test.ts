@@ -2,6 +2,8 @@ import crypto from 'crypto'
 
 import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals'
 
+import LatticeKeyIterator from '@web/modules/hardware-wallet/libs/latticeKeyIterator'
+
 import LatticeController from './LatticeController'
 import {
   LATTICE_ERROR_MESSAGES,
@@ -99,6 +101,7 @@ const SAVED_SESSION = serializeLatticeSession({
 const makeStore = (savedSession: string | null = null) => {
   let saved = savedSession
   const store = {
+    isReady: jest.fn(() => true),
     get: jest.fn(async () => saved),
     set: jest.fn(async (session: string) => {
       saved = session
@@ -905,6 +908,113 @@ describe('LatticeController finding the key on the Lattice1', () => {
       'Could not read the wallet on your Lattice1. Unlock it, check that its wallet or SafeCard is set up, and try again.'
     )
     expect(createdClients[0]!.connect).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('LatticeController before the wallet has a password', () => {
+  test('has no saved Lattice1 and saves a paired one once it can', async () => {
+    const store = makeStore(SAVED_SESSION)
+    store.isReady.mockReturnValue(false)
+    const { controller, call } = makeController(store)
+
+    const reconnectReply = await call('connectSavedLattice')
+    expect(reconnectReply.res).toBe('noSavedSession')
+    expect(store.get).not.toHaveBeenCalled()
+
+    const connectReply = await call('connectWithCredentials', 'Zz99Yy', 'another-password')
+    expect(connectReply.res).toBe('paired')
+    expect(store.set).not.toHaveBeenCalled()
+
+    // The password is set, then the account list connects to the Lattice1
+    store.isReady.mockReturnValue(true)
+    await controller.unlock(PATH)
+
+    expect(store.set).toHaveBeenCalledTimes(1)
+    expect(parseLatticeSession(store.set.mock.calls[0]![0])?.deviceId).toBe('Zz99Yy')
+
+    // Saved once
+    await controller.unlock(PATH)
+    expect(store.set).toHaveBeenCalledTimes(1)
+  })
+
+  test('tries saving again on the next connect after saving failed', async () => {
+    const store = makeStore()
+    store.set.mockRejectedValueOnce(new Error('storage is full'))
+    const { controller, call } = makeController(store)
+
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await controller.unlock(PATH)
+
+    expect(store.set).toHaveBeenCalledTimes(2)
+    await expect(store.get()).resolves.toBe(SAVED_SESSION)
+  })
+
+  test('forgetting the Lattice1 drops the session waiting to be saved', async () => {
+    const store = makeStore()
+    store.isReady.mockReturnValue(false)
+    const { controller, call } = makeController(store)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+
+    await call('forgetLattice')
+    store.isReady.mockReturnValue(true)
+    mockConnector(controller).mockRejectedValue(new Error('Lattice Connector closed'))
+    await expect(controller.unlock(PATH)).rejects.toThrow('Lattice Connector closed')
+
+    expect(store.set).not.toHaveBeenCalled()
+  })
+})
+
+describe('LatticeController listing accounts', () => {
+  const RANGE = [{ from: 0, to: 4 }]
+
+  test('never opens the Lattice Connector when the Lattice1 no longer knows Ambire, and keeps the session', async () => {
+    const store = makeStore()
+    const { controller, call } = makeController(store)
+    const getCreds = mockConnector(controller)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    const keyIterator = new LatticeKeyIterator({ controller })
+    // Ambire removed from the Permissions on the Lattice1 while the accounts are listed
+    connectToDevice = async () => false
+
+    await expect(keyIterator.retrieve(RANGE, PATH as never)).rejects.toThrow(
+      'Your Lattice1 is no longer connected to Ambire. Go back and connect it again.'
+    )
+
+    expect(getCreds).not.toHaveBeenCalled()
+    expect(store.clear).not.toHaveBeenCalled()
+
+    // Going back offers to reconnect with only the code
+    const reply = await call('connectSavedLattice')
+    expect(reply.res).toBe('needsCode')
+    expect(controller.pendingPairing?.isReconnect).toBe(true)
+  })
+
+  test('connects the saved Lattice1 after a restart, without the Lattice Connector', async () => {
+    const { controller } = makeController(makeStore(SAVED_SESSION))
+    const getCreds = mockConnector(controller)
+    const keyIterator = new LatticeKeyIterator({ controller })
+    // Stops after connecting, the addresses aren't part of this test
+    const addressesError = new Error('addresses not faked')
+    connectToDevice = async (client) => {
+      Object.assign(client, { getAddresses: jest.fn(async () => Promise.reject(addressesError)) })
+      return true
+    }
+
+    await expect(keyIterator.retrieve(RANGE, PATH as never)).rejects.toThrow(addressesError)
+
+    expect(getCreds).not.toHaveBeenCalled()
+    expect(controller.isUnlocked()).toBe(true)
+  })
+
+  test('explains when no Lattice1 is connected', async () => {
+    const { controller } = makeController(makeStore())
+    const getCreds = mockConnector(controller)
+    const keyIterator = new LatticeKeyIterator({ controller })
+
+    await expect(keyIterator.retrieve(RANGE, PATH as never)).rejects.toThrow(
+      'Your Lattice1 is no longer connected to Ambire. Go back and connect it again.'
+    )
+    expect(getCreds).not.toHaveBeenCalled()
   })
 })
 

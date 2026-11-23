@@ -498,6 +498,8 @@ const init = async () => {
   // only run once the user connects or signs with a Lattice1, long after mainCtrl exists.
   const latticeCtrl = new LatticeController(eventEmitterRegistry, {
     sessionStore: {
+      // Before the first password is set, the keystore can't keep anything
+      isReady: () => mainCtrl.keystore.isReadyToStoreKeys,
       get: () => mainCtrl.keystore.getLatticeSession(),
       set: (session) => mainCtrl.keystore.saveLatticeSession(session),
       clear: () => mainCtrl.keystore.removeLatticeSession()

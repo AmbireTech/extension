@@ -14,7 +14,6 @@ import { captureBackgroundException } from '@web/extension-services/background/C
 
 import {
   callLattice,
-  deriveLatticeSessionKey,
   getLatticeErrorMessage,
   getLatticeResponseCode,
   LATTICE_APP_NAME,
@@ -25,6 +24,7 @@ import {
   PAIRING_CODE_LENGTH
 } from './latticePairing'
 import {
+  deriveLatticeSessionKey,
   LatticeSession,
   LatticeSessionStore,
   parseLatticeSession,
@@ -78,6 +78,8 @@ type Pairing = {
 const NO_PENDING_PAIRING_MESSAGE =
   'Your Lattice1 is no longer waiting for a code. Start connecting it again.'
 const PAIRING_CANCELLED_MESSAGE = 'Connecting your Lattice1 was cancelled.'
+const NOT_CONNECTED_FOR_ACCOUNT_LIST_MESSAGE =
+  'Your Lattice1 is no longer connected to Ambire. Go back and connect it again.'
 const CONNECTION_CHANGED_MESSAGE =
   'Your Lattice1 connection changed while connecting to it. Please try again.'
 
@@ -124,6 +126,12 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   #sessionStore: LatticeSessionStore
 
   #sendUiMessage: LatticeControllerOptions['sendUiMessage']
+
+  /**
+   * The session of the connected Lattice1 while it isn't saved yet: before the wallet has a
+   * password, or after saving failed. Saving is tried again on the next connect.
+   */
+  #unsavedSession: LatticeSession | null = null
 
   /** The pairing in progress, replaced by a new one and dropped once it ends */
   #pairing: Pairing | null = null
@@ -194,15 +202,10 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     // figure out if they should.
 
     const wasUnlocked = this.isUnlocked()
-    // After a restart, use the saved session instead of asking the user again
-    if (!this.walletSDK) await this.#restoreSession()
+    const isSessionPaired = await this.#reconnect()
+    if (isSessionPaired) return wasUnlocked ? 'ALREADY_UNLOCKED' : 'JUST_UNLOCKED'
 
-    if (this.walletSDK) {
-      // Even if unlocked, reconnect to the Lattice to ensure the correct wallet.
-      // Otherwise, if the user has changed the active wallet, errors get thrown.
-      const isPaired = await this._connect()
-      if (isPaired) return wasUnlocked ? 'ALREADY_UNLOCKED' : 'JUST_UNLOCKED'
-
+    if (isSessionPaired === false) {
       // The Lattice no longer knows this session (e.g. Ambire was removed from its
       // Permissions), so it can't be used again. Connect from scratch below.
       await this.#forgetSession()
@@ -236,6 +239,34 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   }
 
   /**
+   * Connects the Lattice1 for the account list, which opens after the connect screen. Unlike
+   * `unlock`, never opens the Lattice Connector and keeps the saved session: when the Lattice1
+   * no longer knows Ambire, going back to the connect screen reconnects it with only the code.
+   */
+  async connectForAccountList() {
+    const isPaired = await this.#reconnect()
+    if (!isPaired) throw new ExternalSignerError(NOT_CONNECTED_FOR_ACCOUNT_LIST_MESSAGE)
+  }
+
+  /**
+   * Connects the current session, or the saved one after a restart. Gives whether the Lattice1
+   * is paired with it, or null when there is no session.
+   */
+  async #reconnect(): Promise<boolean | null> {
+    // After a restart, use the saved session instead of asking the user again
+    if (!this.walletSDK) await this.#restoreSession()
+    if (!this.walletSDK) return null
+
+    // Even if unlocked, reconnect to the Lattice to ensure the correct wallet.
+    // Otherwise, if the user has changed the active wallet, errors get thrown.
+    const isPaired = await this._connect()
+    // E.g. paired on the first setup, before the wallet had a password
+    if (isPaired && this.#unsavedSession) await this.#saveSession(this.#unsavedSession)
+
+    return isPaired
+  }
+
+  /**
    * Creates the SDK session from the saved one, if there is one. Nothing is sent to the
    * device here - `unlock` connects right after, which tells if the Lattice still knows it.
    */
@@ -255,6 +286,9 @@ class LatticeController extends EventEmitter implements ExternalSignerController
    * reported and removed.
    */
   async #loadSavedSession(): Promise<LatticeSession | null> {
+    // Nothing can be saved before the wallet has a password
+    if (!this.#sessionStore.isReady()) return null
+
     let savedSession: string | null
     try {
       savedSession = await this.#sessionStore.get()
@@ -280,12 +314,18 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   }
 
   /**
-   * Saves the session of the Lattice that was just connected. If saving fails, the user is
-   * still connected, and only the next restart asks to connect again.
+   * Saves the session of the Lattice that was just connected. When it can't be saved yet (no
+   * password) or saving fails, the user is still connected, and saving is tried again on the
+   * next connect (see `#reconnect`). Only a restart before that asks to connect again.
    */
   async #saveSession(session: LatticeSession) {
+    this.#unsavedSession = session
+    if (!this.#sessionStore.isReady()) return
+
     try {
       await this.#sessionStore.set(serializeLatticeSession(session))
+      // Unless another session replaced it while saving
+      if (this.#unsavedSession === session) this.#unsavedSession = null
     } catch (error) {
       captureBackgroundException(error)
     }
@@ -637,6 +677,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   }
 
   _resetDefaults() {
+    this.#unsavedSession = null
     this.creds = {
       deviceID: null,
       password: null,
