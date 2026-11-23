@@ -44,7 +44,8 @@ const useSecondsLeft = (codeShownAt: number | null) => {
 
 type Props = {
   pendingPairing: LatticePendingPairing | null
-  error: string | null
+  /** Whether the parent shows an error, which then tells what to do instead of the code status */
+  hasError: boolean
   isBusy: boolean
   onSubmit: (code: string) => void
   onRequestNewCode: () => void
@@ -55,11 +56,11 @@ type Props = {
 /**
  * Asks for the code the Lattice1 shows, with the time left until it expires. Letters are
  * uppercased, as the Lattice1 shows them. Render it with `key={pendingPairing?.codeShownAt}`,
- * so a new code starts with an empty field and a new countdown.
+ * so a new code starts with an empty field and a new countdown. Errors are shown by the parent.
  */
 const LatticePairingCodeForm = ({
   pendingPairing,
-  error,
+  hasError,
   isBusy,
   onSubmit,
   onRequestNewCode,
@@ -85,7 +86,7 @@ const LatticePairingCodeForm = ({
       return t('The code expires in {{seconds}} seconds.', { seconds: secondsLeft })
     }
     // After a failed code, the error already tells to get a new one
-    if (error) return null
+    if (hasError) return null
 
     return t('The code has expired. Get a new code to continue.')
   }
@@ -109,7 +110,6 @@ const LatticePairingCodeForm = ({
         autoCapitalize="characters"
         autoCorrect={false}
         maxLength={PAIRING_CODE_LENGTH}
-        error={error ? t(error) : undefined}
         info={codeStatus ?? undefined}
         testID="lattice-pairing-code"
       />

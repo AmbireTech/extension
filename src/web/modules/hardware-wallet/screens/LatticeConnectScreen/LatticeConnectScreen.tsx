@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from 'react'
 import { View } from 'react-native'
 
 import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
+import Alert from '@common/components/Alert'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import Spinner from '@common/components/Spinner'
@@ -98,7 +99,6 @@ const LatticeConnectScreen = () => {
     if (step === 'credentials') {
       return (
         <LatticeCredentialsForm
-          error={error}
           isBusy={isBusy || isContinuing}
           onSubmit={handleConnectWithCredentials}
         />
@@ -112,7 +112,7 @@ const LatticeConnectScreen = () => {
           // A new code starts with an empty field and a new countdown
           key={pendingPairing?.codeShownAt ?? 'no-code'}
           pendingPairing={pendingPairing}
-          error={error}
+          hasError={!!error}
           isBusy={isBusy || isContinuing}
           onSubmit={handleSubmitPairingCode}
           onRequestNewCode={requestNewPairingCode}
@@ -124,14 +124,9 @@ const LatticeConnectScreen = () => {
     if (step === 'connected') {
       return (
         <View>
-          <Text fontSize={14} weight="medium" style={error ? spacings.mbSm : spacings.mbXl}>
+          <Text fontSize={14} weight="medium" style={spacings.mbXl}>
             {t('Your Lattice1 is connected.')}
           </Text>
-          {!!error && (
-            <Text fontSize={14} appearance="errorText" style={spacings.mbXl}>
-              {t(error)}
-            </Text>
-          )}
           <Button
             text={isContinuing ? t('Loading accounts...') : t('Continue')}
             disabled={isContinuing || isBusy}
@@ -166,9 +161,6 @@ const LatticeConnectScreen = () => {
 
     return (
       <View>
-        <Text fontSize={14} appearance="errorText" style={spacings.mbXl}>
-          {t(error)}
-        </Text>
         <Button
           text={t('Try again')}
           disabled={isBusy}
@@ -200,6 +192,8 @@ const LatticeConnectScreen = () => {
           <View style={[flexbox.alignCenter, spacings.mbXl]}>
             <GridPlusIcon width={ICON_SIZE} height={ICON_SIZE} />
           </View>
+          {/* Not under a field, as the errors are about the Lattice1 or the connection */}
+          {!!error && <Alert type="error" size="sm" title={t(error)} style={spacings.mbXl} />}
           {renderStep()}
         </Panel>
       </TabLayoutWrapperMainContent>

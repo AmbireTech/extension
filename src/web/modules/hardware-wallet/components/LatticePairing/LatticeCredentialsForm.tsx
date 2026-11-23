@@ -9,16 +9,16 @@ import { useTranslation } from '@common/config/localization'
 import spacings from '@common/styles/spacings'
 
 type Props = {
-  error: string | null
   isBusy: boolean
   onSubmit: (deviceId: string, password: string) => void
 }
 
 /**
  * Asks for the device ID of the Lattice1 and the password Ambire pairs with. The controller
- * only derives the session key from the password, it never keeps it.
+ * only derives the session key from the password, it never keeps it. Errors are shown by the
+ * parent, as none of them is about a field: the Lattice1 is locked, can't be reached, etc.
  */
-const LatticeCredentialsForm = ({ error, isBusy, onSubmit }: Props) => {
+const LatticeCredentialsForm = ({ isBusy, onSubmit }: Props) => {
   const { t } = useTranslation()
   const [deviceId, setDeviceId] = useState('')
   const [password, setPassword] = useState('')
@@ -48,7 +48,6 @@ const LatticeCredentialsForm = ({ error, isBusy, onSubmit }: Props) => {
         value={password}
         onChangeText={setPassword}
         onSubmitEditing={handleSubmit}
-        error={error ? t(error) : undefined}
         testID="lattice-password"
       />
       <Text fontSize={12} appearance="secondaryText" style={spacings.mbXl}>
