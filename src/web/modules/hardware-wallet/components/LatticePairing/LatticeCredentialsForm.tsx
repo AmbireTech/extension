@@ -40,7 +40,9 @@ const LatticeCredentialsForm = ({ isBusy, onSubmit }: Props) => {
         // The device ID is case-sensitive
         autoCapitalize="none"
         autoCorrect={false}
-        info={t('Type it exactly as your Lattice1 shows it, including capital letters.')}
+        info={t(
+          'Open "Device ID" on the home screen of your Lattice1. Type it exactly, including capital letters.'
+        )}
         testID="lattice-device-id"
       />
       <InputPassword

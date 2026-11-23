@@ -22,8 +22,11 @@ import {
   LatticePairingCodeForm,
   useLatticePairing
 } from '@web/modules/hardware-wallet/components/LatticePairing'
+import { LATTICE_REQUEST_TIMEOUT_MS } from '@web/modules/hardware-wallet/controllers/LatticeController/latticePairing'
 
 const ICON_SIZE = 64
+const SMALL_SPINNER_STYLE = { width: 20, height: 20 }
+const REQUEST_TIMEOUT_SECONDS = LATTICE_REQUEST_TIMEOUT_MS / 1000
 
 /**
  * Connects a GridPlus Lattice1 to import its accounts, without the Lattice Connector:
@@ -85,6 +88,10 @@ const LatticeConnectScreen = () => {
     },
     [submitPairingCode, continueToAccounts]
   )
+
+  // The forms show no progress of their own, and a Lattice1 that can't be reached takes until
+  // the timeout to fail
+  const isWaitingForLattice = isBusy && (step === 'credentials' || step === 'code')
 
   const handleLeaveCode = useCallback(() => {
     if (pendingPairing?.isReconnect) {
@@ -194,6 +201,16 @@ const LatticeConnectScreen = () => {
           </View>
           {/* Not under a field, as the errors are about the Lattice1 or the connection */}
           {!!error && <Alert type="error" size="sm" title={t(error)} style={spacings.mbXl} />}
+          {isWaitingForLattice && (
+            <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbXl]}>
+              <Spinner style={SMALL_SPINNER_STYLE} />
+              <Text fontSize={14} appearance="secondaryText" style={[spacings.mlSm, flexbox.flex1]}>
+                {t('Connecting to your Lattice1. This can take up to {{seconds}} seconds.', {
+                  seconds: REQUEST_TIMEOUT_SECONDS
+                })}
+              </Text>
+            </View>
+          )}
           {renderStep()}
         </Panel>
       </TabLayoutWrapperMainContent>
