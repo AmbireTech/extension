@@ -5,7 +5,7 @@ import { ColorValue, Pressable, View } from 'react-native'
 
 import { Contact } from '@ambire-common/interfaces/addressBook'
 import { AddressState } from '@ambire-common/interfaces/domains'
-import { AddressPoisoningMatch } from '@ambire-common/interfaces/transfer'
+import { AddressPoisoningMatch, DomainTypoMatch } from '@ambire-common/interfaces/transfer'
 import { isNearIdenticalAddressMatch } from '@ambire-common/libs/transfer/address-poisoning'
 import { getSearchableNames } from '@ambire-common/services/nameResolvers'
 import { validateAddress, Validation } from '@ambire-common/services/validations'
@@ -92,6 +92,7 @@ export interface AddressSelectProps extends InputProps {
   isRecipientHumanizerKnownTokenOrSmartContract?: boolean
   isRecipientAddressUnknown?: boolean
   addressPoisoningMatch?: AddressPoisoningMatch | null
+  recipientDomainTypoMatch?: DomainTypoMatch | null
   /** Listed as recipients. Having no address, picking one calls `onSelectPrivacyPoolsAccount`. */
   privacyPoolsAccounts?: PrivacyPoolsAccountDisplay[]
   onSelectPrivacyPoolsAccount?: (seedId: string) => void
@@ -318,6 +319,7 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
   isRecipientDomainResolving,
   disabled,
   addressPoisoningMatch,
+  recipientDomainTypoMatch,
   bottomSheetTitle,
   withShortenedAddresses,
   includeSelectedAccount = false,
@@ -627,13 +629,15 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
     addressPoisoningMatch && isNearIdenticalAddressMatch(addressPoisoningMatch)
       ? addressPoisoningMatch
       : null
+  const suggestedAddress =
+    recipientDomainTypoMatch?.matchedDomain ?? nearIdenticalAddressMatch?.matchedAddress
 
   const renderConfirmAddress = useCallback(
     () =>
-      nearIdenticalAddressMatch ? (
+      suggestedAddress ? (
         // Saving a likely typo to the address book would only make it look trusted later
         <NearIdenticalAddressSuggestion
-          suggestedAddress={nearIdenticalAddressMatch.matchedAddress}
+          suggestedAddress={suggestedAddress}
           setAddress={setAddress}
         />
       ) : (
@@ -649,7 +653,7 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
         />
       ),
     [
-      nearIdenticalAddressMatch,
+      suggestedAddress,
       setAddress,
       isRecipientHumanizerKnownTokenOrSmartContract,
       isRecipientAddressUnknown,
