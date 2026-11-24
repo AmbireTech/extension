@@ -229,12 +229,6 @@ const GITHUB_ANNOTATION_BY_STATUS: Partial<
   insufficient: { level: 'error', title: 'E2E token below the minimum required' }
 }
 
-/**
- * Written to the alert file when at least one token is below the minimum set on the relayer.
- * The balance monitor workflow looks for it to mark the alert as urgent.
- */
-export const INSUFFICIENT_BALANCE_ALERT_MARKER = '<!-- e2e-balance:insufficient -->'
-
 const buildMarkdownTable = (accountTitle: string, reports: TokenBalanceReport[]) => {
   const tableRows = reports.map(
     ({ label, status, current, min }) =>
@@ -282,19 +276,18 @@ export const publishBalanceReportsToGitHub = (
 }
 
 /**
- * Appends the tokens of an account that need a top-up to the file set in `E2E_BALANCE_ALERT_FILE`.
- * The scheduled balance monitor workflow turns that file into a GitHub issue (and a Slack message).
- * Does nothing when the variable is not set or when the account doesn't need a top-up.
+ * Appends the tokens of an account that are below the minimum required to the file set in
+ * `E2E_BALANCE_ALERT_FILE`. The scheduled balance monitor workflow turns that file into
+ * a GitHub issue (and a Slack message). Tokens that are only getting close to the minimum
+ * are not included, they are reported only in the test output and the run summary.
+ * Does nothing when the variable is not set or when no token is below the minimum.
  */
 export const appendBalanceAlert = (accountTitle: string, reports: TokenBalanceReport[]) => {
   const alertFilePath = process.env.E2E_BALANCE_ALERT_FILE
   if (!alertFilePath) return
 
-  const tokensToTopUp = reports.filter(({ status }) => status !== 'ok')
-  if (!tokensToTopUp.length) return
+  const insufficientTokens = reports.filter(({ status }) => status === 'insufficient')
+  if (!insufficientTokens.length) return
 
-  const hasInsufficientToken = tokensToTopUp.some(({ status }) => status === 'insufficient')
-  const marker = hasInsufficientToken ? `${INSUFFICIENT_BALANCE_ALERT_MARKER}\n` : ''
-
-  appendFileSync(alertFilePath, `${marker}${buildMarkdownTable(accountTitle, tokensToTopUp)}`)
+  appendFileSync(alertFilePath, buildMarkdownTable(accountTitle, insufficientTokens))
 }

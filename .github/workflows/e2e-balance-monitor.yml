@@ -2,10 +2,10 @@ name: E2E Tests - Funding accounts balance monitor
 
 # Checks the balances of the accounts the E2E tests spend from, independently of the E2E runs,
 # so that we get notified to top them up before the balance check starts failing those runs.
-#  - a token getting close to the minimum set on the relayer -> an issue is opened (or the open one is updated)
-#  - a token below the relayer minimum -> same, but the issue is marked as urgent
-#  - otherwise no issue, the balances are only listed in the run's summary
-#  - everything topped up again -> the issue is closed
+#  - a token below the minimum set on the relayer -> an issue is opened (or the open one is updated)
+#    and assigned to E2E_BALANCE_ISSUE_ASSIGNEE
+#  - a token only getting close to the minimum -> no issue, it is listed in the run's summary
+#  - all tokens back above the minimum -> the issue is closed
 on:
   schedule:
     # 06:00 and 13:00 UTC, Monday to Friday
@@ -30,6 +30,7 @@ jobs:
       SA_SELECTED_ACCOUNT: ${{ vars.SA_SELECTED_ACCOUNT }}
       LEDGER_SA_SELECTED_ACCOUNT: ${{ vars.LEDGER_SA_SELECTED_ACCOUNT }}
       E2E_BALANCE_ALERT_FILE: ${{ github.workspace }}/e2e-balance-alert.md
+      E2E_BALANCE_ISSUE_ASSIGNEE: Filipv95
       PLAYWRIGHT_SKIP_GIT_METADATA: '1'
 
     steps:
@@ -58,7 +59,7 @@ jobs:
         working-directory: ./e2e-playwright-tests
         run: npx playwright test tests/balance/balance.spec.ts --reporter=list
 
-      - name: Open, update or close the low balance issue
+      - name: Open, update or close the insufficient balance issue
         id: issue
         uses: actions/github-script@v7
         env:
@@ -68,17 +69,15 @@ jobs:
             const fs = require('fs')
 
             const LABEL = 'e2e-low-balance'
-            const TITLE_LOW = '⚠️ E2E test accounts are running low on funds'
-            const TITLE_URGENT = '🚨 E2E test accounts are below the minimum balance, top up as soon as possible'
-            // Must match INSUFFICIENT_BALANCE_ALERT_MARKER in e2e-playwright-tests/utils/e2eBalance.ts
-            const INSUFFICIENT_MARKER = '<!-- e2e-balance:insufficient -->'
+            const TITLE = '🚨 E2E test accounts are below the minimum balance, top up as soon as possible'
+            const assignees = [process.env.E2E_BALANCE_ISSUE_ASSIGNEE]
 
+            // Contains only the tokens that are below the minimum required
             const alertFilePath = process.env.E2E_BALANCE_ALERT_FILE
             const alert = fs.existsSync(alertFilePath) ? fs.readFileSync(alertFilePath, 'utf8') : ''
-            const isUrgent = alert.includes(INSUFFICIENT_MARKER)
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
 
-            core.setOutput('urgent', String(isUrgent))
+            core.setOutput('insufficient', String(!!alert))
             core.setOutput('notify', 'false')
 
             const { data: openIssues } = await github.rest.issues.listForRepo({
@@ -97,7 +96,7 @@ jobs:
               await github.rest.issues.createComment({
                 ...context.repo,
                 issue_number: openIssue.number,
-                body: `All E2E test accounts are back above their warning levels ([run](${runUrl})). Closing.`
+                body: `All E2E test accounts are back above the minimum required ([run](${runUrl})). Closing.`
               })
               await github.rest.issues.update({
                 ...context.repo,
@@ -107,12 +106,8 @@ jobs:
               return
             }
 
-            const title = isUrgent ? TITLE_URGENT : TITLE_LOW
-            const intro = isUrgent
-              ? '🚨 **At least one token is below the minimum required. Top it up as soon as possible!**'
-              : 'Some tokens are close to the minimum set on the relayer. Nothing is failing yet, please top them up before the E2E runs start to fail.'
             const body = [
-              intro,
+              '🚨 **At least one token is below the minimum required. Top it up as soon as possible!**',
               '',
               '"Minimum required" is set on the relayer, the balance should always stay above it.',
               '',
@@ -121,17 +116,14 @@ jobs:
             ].join('\n')
 
             if (openIssue) {
+              // Notified only when the issue is opened, not on every update
               await github.rest.issues.update({
                 ...context.repo,
                 issue_number: openIssue.number,
-                title,
-                body
+                title: TITLE,
+                body,
+                assignees
               })
-              // Notify again only when a low balance has turned into an insufficient one
-              const hasEscalated = isUrgent && openIssue.title !== TITLE_URGENT
-              core.setOutput('notify', String(hasEscalated))
-              core.setOutput('title', title)
-              core.setOutput('url', openIssue.html_url)
               return
             }
 
@@ -149,12 +141,13 @@ jobs:
 
             const { data: createdIssue } = await github.rest.issues.create({
               ...context.repo,
-              title,
+              title: TITLE,
               body,
-              labels: [LABEL]
+              labels: [LABEL],
+              assignees
             })
             core.setOutput('notify', 'true')
-            core.setOutput('title', title)
+            core.setOutput('title', TITLE)
             core.setOutput('url', createdIssue.html_url)
 
       - name: Notify on Slack
@@ -168,7 +161,7 @@ jobs:
             | curl --fail --silent --show-error -X POST -H 'Content-Type: application/json' --data @- "$SLACK_WEBHOOK_URL"
 
       - name: Fail when the balances could not be checked
-        if: steps.balance.outcome == 'failure' && steps.issue.outputs.urgent != 'true'
+        if: steps.balance.outcome == 'failure' && steps.issue.outputs.insufficient != 'true'
         run: |
           echo "::error::The balance check failed, but not because of insufficient funds. Most likely the relayer could not be reached, see the 'Check balances' step."
           exit 1
