@@ -68,7 +68,7 @@ jobs:
             const fs = require('fs')
 
             const LABEL = 'e2e-low-balance'
-            const TITLE_LOW = '⚠️ E2E test accounts are close to their minimum balance'
+            const TITLE_LOW = '⚠️ E2E test accounts are running low on funds'
             const TITLE_URGENT = '🚨 E2E test accounts are below the minimum balance, top up as soon as possible'
             // Must match INSUFFICIENT_BALANCE_ALERT_MARKER in e2e-playwright-tests/utils/e2eBalance.ts
             const INSUFFICIENT_MARKER = '<!-- e2e-balance:insufficient -->'
@@ -109,12 +109,12 @@ jobs:
 
             const title = isUrgent ? TITLE_URGENT : TITLE_LOW
             const intro = isUrgent
-              ? 'At least one token is **below the minimum set on the relayer**. Until it is topped up, new E2E pipelines stop at the balance check at their start.'
+              ? '🚨 **At least one token is below the minimum required. Top it up as soon as possible!**'
               : 'Some tokens are close to the minimum set on the relayer. Nothing is failing yet, please top them up before the E2E runs start to fail.'
             const body = [
               intro,
               '',
-              '"Minimum required" is set on the relayer, below it the E2E runs fail.',
+              '"Minimum required" is set on the relayer, the balance should always stay above it.',
               '',
               alert,
               `_Last checked: ${new Date().toISOString()} ([run](${runUrl})). This issue is updated by the "${context.workflow}" workflow and is closed automatically once all balances are topped up._`

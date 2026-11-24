@@ -54,7 +54,7 @@ export type TokenBalanceReport = {
   label: string
   status: BalanceStatus
   current: string
-  /** The minimum set on the relayer, below it the E2E runs fail */
+  /** The minimum set on the relayer, the balance should always stay above it */
   min: string
 }
 
@@ -137,14 +137,13 @@ const STATUS_MESSAGES: Record<BalanceStatus, string> = {
 }
 
 const STATUS_ADVICE: Partial<Record<BalanceStatus, string>> = {
-  insufficient:
-    'top it up as soon as possible, until then new E2E pipelines stop at the balance check'
+  insufficient: 'Top it up as soon as possible!'
 }
 
 /**
  * One line per token, e.g.
  * `⚠️ optimism USDC on Basic Account (0x...) is getting close to the minimum required: 2.19 left, minimum required is 2.0`
- * `🚨 optimism USDC on Basic Account (0x...) is BELOW the minimum required: 1.5 left, minimum required is 2.0 - top it up as soon as possible, ...`
+ * `🚨 optimism USDC on Basic Account (0x...) is BELOW the minimum required: 1.5 left, minimum required is 2.0 - Top it up as soon as possible!`
  */
 export const formatTokenBalanceReport = (
   accountTitle: string,
