@@ -4,6 +4,7 @@ import type { AllControllersMappingType } from '@common/constants/controllersMap
 import useController from '@common/hooks/useController'
 import type { DispatchAndWait } from '@common/hooks/useController/useController'
 import { ReplyTimeoutError } from '@common/hooks/useController/waitForReply'
+import useLatestCallback from '@common/hooks/useLatestCallback'
 import type { LatticeConnectResult } from '@web/modules/hardware-wallet/controllers/LatticeController'
 import {
   LATTICE_ERROR_MESSAGES,
@@ -128,14 +129,21 @@ const useLatticePairing = () => {
     if (reply) setStep('credentials')
   }, [run])
 
+  // Stable, so the effect below runs only on mount and unmount. `dispatch` changes once the
+  // window ID loads (see the controllers middleware), which must not connect a second time
+  const connectSavedLatticeOnMount = useLatestCallback(() =>
+    perform({ type: 'method', params: { method: 'connectSavedLattice', args: [] } })
+  )
+  const cancelPairingOnLeave = useLatestCallback(() =>
+    dispatch({ type: 'method', params: { method: 'cancelPairing', args: [] } })
+  )
+
   useEffect(() => {
-    // Already marked busy by the initial state. `perform` sets state only once the reply
-    // arrives, not synchronously as the rule assumes
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void perform({ type: 'method', params: { method: 'connectSavedLattice', args: [] } })
+    // Already marked busy by the initial state
+    void connectSavedLatticeOnMount()
     // A pairing left waiting for a code is cancelled, so the Lattice1 closes its code screen
-    return () => dispatch({ type: 'method', params: { method: 'cancelPairing', args: [] } })
-  }, [perform, dispatch])
+    return cancelPairingOnLeave
+  }, [connectSavedLatticeOnMount, cancelPairingOnLeave])
 
   return {
     step,

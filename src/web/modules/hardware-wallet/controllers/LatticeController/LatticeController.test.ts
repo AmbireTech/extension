@@ -346,6 +346,8 @@ describe('LatticeController signing without a connected Lattice1', () => {
     await expect(unlockPromise).rejects.toThrow(
       'Your Lattice1 is no longer connected to Ambire. Please try signing again.'
     )
+    // The code it shows again is closed, as nothing waits for it
+    expect(createdClients[0]!.pair).toHaveBeenCalledWith('')
   })
 
   test('cancelling in the signing window fails the signature with a plain error', async () => {
@@ -891,6 +893,115 @@ describe('LatticeController closing the code screen', () => {
     await flushRequests()
 
     expect(createdClients[0]!.pair).toHaveBeenCalledTimes(1)
+  })
+
+  test('closes the code shown for a connect answered after cancelling', async () => {
+    const { call } = makeController(makeStore())
+    const answer = makeDeferred<boolean>()
+    connectToDevice = () => answer.promise
+
+    const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await flushRequests()
+    await call('cancelPairing')
+    // No code was shown when cancelling, so nothing was closed then
+    expect(createdClients[0]!.pair).not.toHaveBeenCalled()
+
+    answer.resolve(false)
+    const reply = await replyPromise
+    await flushRequests()
+
+    expect(reply.error).toBe(PAIRING_CANCELLED_MESSAGE)
+    expect(createdClients[0]!.pair).toHaveBeenCalledWith('')
+  })
+
+  test('leaves the code of a newer pairing alone when an older connect is answered late', async () => {
+    const { controller, call } = makeController(makeStore())
+    const firstAnswer = makeDeferred<boolean>()
+    connectToDevice = () => firstAnswer.promise
+    const firstReplyPromise = call('connectWithCredentials', DEVICE_ID, 'first-password')
+    await flushRequests()
+
+    connectToDevice = async () => false
+    const secondReply = await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    firstAnswer.resolve(false)
+    await firstReplyPromise
+    await flushRequests()
+
+    expect(secondReply.res).toBe('needsCode')
+    expect(createdClients[0]!.pair).not.toHaveBeenCalled()
+    expect(controller.pendingPairing?.codeShownAt).toEqual(expect.any(Number))
+  })
+
+  describe('with a Lattice1 that answers a connect after the timeout', () => {
+    beforeEach(() => {
+      jest.useFakeTimers()
+    })
+
+    afterEach(() => {
+      jest.useRealTimers()
+    })
+
+    test('closes the code it shows for the pairing that timed out', async () => {
+      const { call } = makeController(makeStore())
+      const lateAnswer = makeDeferred<boolean>()
+      connectToDevice = () => lateAnswer.promise
+
+      const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD)
+      await jest.advanceTimersByTimeAsync(LATTICE_REQUEST_TIMEOUT_MS)
+      expect((await replyPromise).error).toBe(LATTICE_ERROR_MESSAGES.unreachable)
+
+      lateAnswer.resolve(false)
+      await jest.advanceTimersByTimeAsync(0)
+
+      expect(createdClients[0]!.pair).toHaveBeenCalledWith('')
+    })
+
+    test('closes the code it shows for the signature that timed out', async () => {
+      const { controller } = makeController(makeStore(SAVED_SESSION))
+      const lateAnswer = makeDeferred<boolean>()
+      connectToDevice = () => lateAnswer.promise
+
+      const unlockPromise = controller.unlock()
+      // Caught right away, as it fails while the timers advance
+      const unlockFailure = expect(unlockPromise).rejects.toThrow(
+        LATTICE_ERROR_MESSAGES.unreachable
+      )
+      await jest.advanceTimersByTimeAsync(LATTICE_REQUEST_TIMEOUT_MS)
+      await unlockFailure
+
+      lateAnswer.resolve(false)
+      await jest.advanceTimersByTimeAsync(0)
+
+      expect(createdClients[0]!.pair).toHaveBeenCalledWith('')
+    })
+
+    test('leaves the code alone when a newer connect was sent with the same client', async () => {
+      const { controller, call } = makeController(makeStore())
+      connectToDevice = async () => false
+      await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+      await call('submitPairingCode', 'ZZZZ9999')
+      const pairCallsBefore = createdClients[0]!.pair.mock.calls.length
+
+      const firstAnswer = makeDeferred<boolean>()
+      connectToDevice = () => firstAnswer.promise
+      const firstReplyPromise = call('requestNewPairingCode')
+      await jest.advanceTimersByTimeAsync(LATTICE_REQUEST_TIMEOUT_MS)
+      expect((await firstReplyPromise).error).toBe(LATTICE_ERROR_MESSAGES.unreachable)
+
+      const secondAnswer = makeDeferred<boolean>()
+      connectToDevice = () => secondAnswer.promise
+      const secondReplyPromise = call('requestNewPairingCode')
+      await jest.advanceTimersByTimeAsync(0)
+      // The code the Lattice1 shows may already be for the newer connect
+      firstAnswer.resolve(false)
+      await jest.advanceTimersByTimeAsync(0)
+
+      expect(createdClients[0]!.pair).toHaveBeenCalledTimes(pairCallsBefore)
+
+      secondAnswer.resolve(false)
+      expect((await secondReplyPromise).res).toBe('needsCode')
+      expect(controller.pendingPairing?.codeShownAt).toEqual(expect.any(Number))
+    })
   })
 
   test('does not report the expected "pairing failed" answer, reports an unknown error', async () => {

@@ -20,6 +20,7 @@ import {
   LATTICE_BASE_URL,
   LATTICE_ERROR_MESSAGES,
   LATTICE_RESPONSE_CODE,
+  LatticeTimeoutError,
   normalizePairingCode,
   PAIRING_CODE_LENGTH,
   PAIRING_CODE_LIFETIME_MS
@@ -169,6 +170,12 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   /** The session of the SDK client in `walletSDK`, set and cleared with it */
   #session: LatticeSession | null = null
 
+  /**
+   * The latest connect sent with each SDK client, so a late answer to an older one leaves the
+   * code screen alone (see `#closeUnwantedCodeScreen`)
+   */
+  #latestConnects = new WeakMap<GridPlusSDKClient, Promise<boolean>>()
+
   unlockedAccount: any
 
   deviceId = ''
@@ -222,7 +229,11 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     // Connects once more before signing, as the Lattice Connector did. A transaction sent right
     // after pairing, without it, froze the Lattice1 (firmware 0.18.9) in the device tests
     const isPairedAfterPairing = await this.#reconnect()
-    if (!isPairedAfterPairing) throw new ExternalSignerError(NOT_CONNECTED_AFTER_PAIRING_MESSAGE)
+    if (!isPairedAfterPairing) {
+      // Not paired, so the Lattice1 shows a code again, which nothing waits for
+      if (this.walletSDK) void this.#closeCodeScreen(this.walletSDK)
+      throw new ExternalSignerError(NOT_CONNECTED_AFTER_PAIRING_MESSAGE)
+    }
 
     return 'JUST_UNLOCKED'
   }
@@ -534,7 +545,11 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   async #connectPairing(pairing: Pairing): Promise<LatticeConnectResult> {
     let isPaired: boolean
     try {
-      isPaired = await callLattice(() => pairing.client.connect(pairing.session.deviceId))
+      isPaired = await this.#connectClient(
+        pairing.client,
+        pairing.session.deviceId,
+        () => this.#pairing === pairing || this.#isCompleted(pairing)
+      )
     } catch (error) {
       // Paired by another call in the meantime, e.g. a code sent while asking for a new one
       if (this.#isCompleted(pairing)) return 'paired'
@@ -625,14 +640,71 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     this.#pairing = null
     this.pendingPairing = null
     this.emitUpdate()
-    if (isCodeShown && !pairing.client.isPaired) {
-      // Asks the Lattice1 to close the code screen. It answers with a "pairing failed" error
-      // even when it does, and doesn't always close it (then the code expires on its own)
-      await callLattice(() => pairing.client.pair('')).catch((error) => {
-        if (getLatticeResponseCode(error) === LATTICE_RESPONSE_CODE.pairFailed) return
-        logLatticeError('could not close the pairing code screen', error)
-      })
+    if (isCodeShown) await this.#closeCodeScreen(pairing.client)
+  }
+
+  /**
+   * Asks the Lattice1 to close the code screen shown for `client`. It answers with a "pairing
+   * failed" error even when it does, and doesn't always close it (then the code expires on its
+   * own). Resolves once it answered.
+   */
+  async #closeCodeScreen(client: GridPlusSDKClient): Promise<void> {
+    if (client.isPaired) return
+
+    await callLattice(() => client.pair('')).catch((error) => {
+      if (getLatticeResponseCode(error) === LATTICE_RESPONSE_CODE.pairFailed) return
+      logLatticeError('could not close the pairing code screen', error)
+    })
+  }
+
+  /**
+   * Asks the Lattice1 whether `client` is paired, which makes it show a code when it isn't.
+   * When Ambire no longer waits for the answer - the request timed out, or `isStillWanted` is
+   * false once it arrives - that code would make every connect fail as "locked" until it
+   * expires, so its screen is closed.
+   */
+  async #connectClient(
+    client: GridPlusSDKClient,
+    deviceId: string,
+    isStillWanted: () => boolean
+  ): Promise<boolean> {
+    const request = client.connect(deviceId)
+    this.#latestConnects.set(client, request)
+
+    let isPaired: boolean
+    try {
+      isPaired = await callLattice(() => request)
+    } catch (error) {
+      if (error instanceof LatticeTimeoutError) this.#closeCodeOnLateAnswer(client, request)
+      throw error
     }
+    if (!isPaired && !isStillWanted()) this.#closeUnwantedCodeScreen(client, request)
+
+    return isPaired
+  }
+
+  /** Once a connect that timed out gets its answer, closes the code it made the Lattice1 show */
+  #closeCodeOnLateAnswer(client: GridPlusSDKClient, request: Promise<boolean>) {
+    request
+      .then((isPaired) => {
+        if (!isPaired) this.#closeUnwantedCodeScreen(client, request)
+      })
+      .catch((error) => {
+        // The user was already told it timed out, so this is only logged
+        console.warn('LatticeController: a connect that timed out failed later', error)
+      })
+  }
+
+  /**
+   * Closes the code screen opened for a connect Ambire no longer waits for. Left alone when a
+   * newer connect was sent with the same client, which the code may now be for, or a pairing
+   * waits for a code shown on the Lattice1.
+   */
+  #closeUnwantedCodeScreen(client: GridPlusSDKClient, request: Promise<boolean>) {
+    if (this.#latestConnects.get(client) !== request) return
+    if (this.pendingPairing?.codeShownAt) return
+
+    void this.#closeCodeScreen(client)
   }
 
   /**
@@ -774,7 +846,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       // Attempt to connect with a Lattice using a shorter timeout. If
       // the device is offline it will time out and we don't need to wait
       // for the SDK's 60s timeout.
-      isPaired = await callLattice(() => walletSDK.connect(deviceId))
+      isPaired = await this.#connectClient(walletSDK, deviceId, () => this.walletSDK === walletSDK)
     } catch (error) {
       throw toLatticeError(error)
     }
