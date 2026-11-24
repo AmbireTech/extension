@@ -39,6 +39,8 @@ interface Props extends Omit<ReturnType<typeof useReverseLookup>, 'updatedAt' | 
   withReceive?: boolean
   withWrap?: boolean
   withUpdateEnsInTooltip?: boolean
+  /** A list search, whose match at the start or the end of the address is shown in bold */
+  searchToHighlight?: string
 }
 
 export const ReceiveButton = memo(function ReceiveButton({
@@ -80,7 +82,8 @@ const AccountAddress: FC<Props> = ({
   containerStyle = {},
   withReceive = false,
   withWrap = false,
-  withUpdateEnsInTooltip = false
+  withUpdateEnsInTooltip = false,
+  searchToHighlight
 }) => {
   const { isNarrowWebLayout } = useCompactLayout()
   const { t } = useTranslation()
@@ -187,6 +190,7 @@ const AccountAddress: FC<Props> = ({
                 fontSize={fontSize}
                 withWrap={withWrap}
                 highlight={addressHighlight}
+                searchToHighlight={searchToHighlight}
               >
                 {withReceive && <ReceiveButton address={address} fontSize={fontSize} />}
               </PlainAddressWithCopy>
@@ -203,6 +207,7 @@ const AccountAddress: FC<Props> = ({
                 fontSize={fontSize}
                 withWrap={withWrap}
                 highlight={addressHighlight}
+                searchToHighlight={searchToHighlight}
               />
               {withReceive && <ReceiveButton address={address} fontSize={fontSize} />}
             </>
@@ -217,6 +222,7 @@ const AccountAddress: FC<Props> = ({
             fontSize={fontSize}
             withWrap={withWrap}
             highlight={addressHighlight}
+            searchToHighlight={searchToHighlight}
           >
             {withReceive && <ReceiveButton address={address} fontSize={fontSize} />}
           </PlainAddressWithCopy>
@@ -230,6 +236,7 @@ const AccountAddress: FC<Props> = ({
             fontSize={fontSize}
             withWrap={withWrap}
             highlight={addressHighlight}
+            searchToHighlight={searchToHighlight}
           />
           {withReceive && <ReceiveButton address={address} fontSize={fontSize} />}
         </View>

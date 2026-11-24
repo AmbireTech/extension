@@ -12,8 +12,8 @@ import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import { PanelTitle } from '@common/components/Panel/Panel'
-import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import SafeActivationBottomSheet from '@common/components/SafeActivationBottomSheet'
+import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
@@ -46,6 +46,7 @@ const AccountsSettingsScreen = () => {
   const {
     accounts,
     control,
+    debouncedSearch,
     isFiltered,
     keyExtractor,
     getAccountItemHeight,
@@ -227,6 +228,7 @@ const AccountsSettingsScreen = () => {
                 withReceive={!isMobile}
                 withCopy={!isMobile}
                 onExtraHeightChange={onAccountExtraHeightChange}
+                searchToHighlight={debouncedSearch}
               />
             </View>
           </View>
@@ -240,7 +242,8 @@ const AccountsSettingsScreen = () => {
       shortenAccountAddr,
       accountOptions,
       onAccountExtraHeightChange,
-      isFiltered
+      isFiltered,
+      debouncedSearch
     ]
   )
   // Adapts the draggable row renderer to the plain list shown while searching
