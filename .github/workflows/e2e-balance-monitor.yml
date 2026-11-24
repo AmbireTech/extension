@@ -69,7 +69,7 @@ jobs:
 
             const LABEL = 'e2e-low-balance'
             const TITLE_LOW = '⚠️ E2E test accounts are close to their minimum balance'
-            const TITLE_URGENT = '🚨 E2E test accounts are out of funds, E2E runs are failing'
+            const TITLE_URGENT = '🚨 E2E test accounts are below the minimum balance, top up as soon as possible'
             // Must match INSUFFICIENT_BALANCE_ALERT_MARKER in e2e-playwright-tests/utils/e2eBalance.ts
             const INSUFFICIENT_MARKER = '<!-- e2e-balance:insufficient -->'
 
@@ -109,7 +109,7 @@ jobs:
 
             const title = isUrgent ? TITLE_URGENT : TITLE_LOW
             const intro = isUrgent
-              ? 'At least one token is **below the minimum set on the relayer**. The balance check that gates the E2E runs fails until it is topped up.'
+              ? 'At least one token is **below the minimum set on the relayer**. Until it is topped up, new E2E pipelines stop at the balance check at their start.'
               : 'Some tokens are close to the minimum set on the relayer. Nothing is failing yet, please top them up before the E2E runs start to fail.'
             const body = [
               intro,

@@ -133,13 +133,18 @@ export const buildTokenBalanceReport = ({
 const STATUS_MESSAGES: Record<BalanceStatus, string> = {
   ok: '✅ {token} on {account} has enough funds',
   low: '⚠️ {token} on {account} is getting close to the minimum required',
+  insufficient: '🚨 {token} on {account} is BELOW the minimum required'
+}
+
+const STATUS_ADVICE: Partial<Record<BalanceStatus, string>> = {
   insufficient:
-    '🚨 {token} on {account} is BELOW the minimum required, E2E tests using it will fail'
+    'top it up as soon as possible, until then new E2E pipelines stop at the balance check'
 }
 
 /**
  * One line per token, e.g.
  * `⚠️ optimism USDC on Basic Account (0x...) is getting close to the minimum required: 2.19 left, minimum required is 2.0`
+ * `🚨 optimism USDC on Basic Account (0x...) is BELOW the minimum required: 1.5 left, minimum required is 2.0 - top it up as soon as possible, ...`
  */
 export const formatTokenBalanceReport = (
   accountTitle: string,
@@ -149,7 +154,11 @@ export const formatTokenBalanceReport = (
     .replace('{token}', label)
     .replace('{account}', accountTitle)
 
-  return `${message}: ${current} left, minimum required is ${min}`
+  const amounts = `${current} left, minimum required is ${min}`
+  const advice = STATUS_ADVICE[status]
+  if (!advice) return `${message}: ${amounts}`
+
+  return `${message}: ${amounts} - ${advice}`
 }
 
 const isUnsignedIntegerString = (value: unknown): value is string =>
