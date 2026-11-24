@@ -6,13 +6,15 @@ import Input from '@common/components/Input'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import spacings from '@common/styles/spacings'
-import type { LatticePendingPairing } from '@web/modules/hardware-wallet/controllers/LatticeController'
 import {
   PAIRING_CODE_LENGTH,
   PAIRING_CODE_LIFETIME_MS
 } from '@web/modules/hardware-wallet/controllers/LatticeController/latticePairing'
 
+import type { LatticePendingPairing } from '@web/modules/hardware-wallet/controllers/LatticeController'
 const SECOND_MS = 1000
+// The input shows its info label at 10px, too small for the time left, which the user must notice
+const CODE_STATUS_STYLE = { fontSize: 12 }
 
 const getSecondsLeft = (codeShownAt: number | null) => {
   if (!codeShownAt) return 0
@@ -111,6 +113,7 @@ const LatticePairingCodeForm = ({
         autoCorrect={false}
         maxLength={PAIRING_CODE_LENGTH}
         info={codeStatus ?? undefined}
+        bottomLabelStyle={CODE_STATUS_STYLE}
         testID="lattice-pairing-code"
       />
       <Button
@@ -120,7 +123,7 @@ const LatticePairingCodeForm = ({
         testID="lattice-pairing-code-button"
       />
       <Button
-        type="secondary"
+        type="outline"
         text={t('Get a new code')}
         // While a code is shown, the Lattice1 refuses to show another one
         disabled={isBusy || secondsLeft > 0}
@@ -128,7 +131,7 @@ const LatticePairingCodeForm = ({
         testID="lattice-new-code-button"
       />
       <Button
-        type="secondary"
+        type="outline"
         text={isReconnect ? t('Use another Lattice1') : t('Back')}
         disabled={isBusy}
         onPress={onLeave}
