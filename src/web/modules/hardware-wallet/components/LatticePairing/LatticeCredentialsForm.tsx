@@ -57,7 +57,7 @@ const LatticeCredentialsForm = ({ isBusy, onSubmit }: Props) => {
         onChangeText={setPassword}
         onSubmitEditing={handleSubmit}
         info={t(
-          'This is the password you chose for connecting your Lattice1 to Ambire, not the PIN of your Lattice1. Connected before? Use the same password, usually no code is needed then. Connecting for the first time? Choose a new password and keep it, as you will need it to connect again.'
+          'This is the password you chose for connecting your Lattice1 to Ambire, not the PIN of your Lattice1. Connected before? Use the same password, usually no code is needed then.'
         )}
         bottomLabelStyle={CODE_STATUS_STYLE}
         testID="lattice-password"
