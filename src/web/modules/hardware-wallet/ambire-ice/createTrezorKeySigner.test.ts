@@ -14,6 +14,17 @@ import { getAmbireIcePairing } from './pairingStorage'
 // The app's env module needs Expo, which isn't available here
 jest.mock('@common/config/env', () => ({ isDev: false }))
 jest.mock('./pairingStorage', () => ({ getAmbireIcePairing: jest.fn() }))
+const openedTabs: string[] = []
+jest.mock('@web/constants/browserapi', () => ({
+  browser: {
+    runtime: { getURL: (path: string) => `chrome-extension://ambire/${path}` },
+    tabs: {
+      create: async ({ url }: { url: string }) => {
+        openedTabs.push(url)
+      }
+    }
+  }
+}))
 
 const KEY_ADDR = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8'
 const OTHER_ADDR = '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC'
@@ -64,9 +75,15 @@ const setUsbDevices = (devices: object[]) => {
   })
 }
 
-const signWith = async (iceAddress: string | null) => {
+const signWith = async (iceAddress: string | null, iceErrorCode?: string) => {
   const trezor = makeController('trezor', null)
   const ice = makeController('ambire', iceAddress)
+  if (iceErrorCode) {
+    ice.getAddress.mockImplementation(async () => ({
+      success: false,
+      payload: { error: 'Your Ambire Ice needs to be paired with Ambire first.', code: iceErrorCode }
+    }))
+  }
   const TrezorKeySigner = createTrezorKeySigner(ice.controller as unknown as AmbireIceController)
   const signer = new TrezorKeySigner(key)
   signer.init(trezor.controller)
@@ -76,8 +93,11 @@ const signWith = async (iceAddress: string | null) => {
 
 describe('createTrezorKeySigner', () => {
   beforeEach(() => {
+    openedTabs.length = 0
     jest.mocked(getAmbireIcePairing).mockResolvedValue({ staticKey: 'aa', credentials: [] })
   })
+
+  const CONNECT_TAB = 'chrome-extension://ambire/tab.html#/ambire-ice-connect?isReauthorization=true'
 
   test('signs on an attached, paired Ambire Ice that holds the key', async () => {
     setUsbDevices([ICE_USB])
@@ -89,23 +109,47 @@ describe('createTrezorKeySigner', () => {
     expect(trezor.signMessage).not.toHaveBeenCalled()
   })
 
-  test('signs through Trezor Connect when no Ambire Ice is attached', async () => {
+  // Must not fire: a Trezor user who never used an Ice keeps Trezor Connect, no tab
+  test('signs through Trezor Connect when this browser has never used an Ambire Ice', async () => {
     setUsbDevices([TREZOR_USB])
-    const { trezor, ice, sign } = await signWith(KEY_ADDR)
-
-    await expect(sign()).resolves.toBe(SIGNATURE)
-    expect(ice.getAddress).not.toHaveBeenCalled()
-    expect(trezor.signMessage).toHaveBeenCalledTimes(1)
-  })
-
-  test('signs through Trezor Connect when the attached Ambire Ice is not paired', async () => {
-    setUsbDevices([ICE_USB])
     jest.mocked(getAmbireIcePairing).mockResolvedValue(null)
     const { trezor, ice, sign } = await signWith(KEY_ADDR)
 
     await expect(sign()).resolves.toBe(SIGNATURE)
     expect(ice.getAddress).not.toHaveBeenCalled()
     expect(trezor.signMessage).toHaveBeenCalledTimes(1)
+    expect(openedTabs).toEqual([])
+  })
+
+  test('opens the connect tab when the browser may not use the Ice (or it is unplugged)', async () => {
+    setUsbDevices([TREZOR_USB])
+    const { trezor, ice, sign } = await signWith(KEY_ADDR)
+
+    await expect(sign()).rejects.toThrow("Ambire can't reach your Ambire Ice.")
+    expect(openedTabs).toEqual([CONNECT_TAB])
+    expect(ice.signMessage).not.toHaveBeenCalled()
+    expect(trezor.signMessage).not.toHaveBeenCalled()
+  })
+
+  test('opens the connect tab when an allowed Ice was never paired', async () => {
+    setUsbDevices([ICE_USB])
+    jest.mocked(getAmbireIcePairing).mockResolvedValue(null)
+    const { trezor, ice, sign } = await signWith(KEY_ADDR)
+
+    await expect(sign()).rejects.toThrow('needs to be paired with this browser once')
+    expect(openedTabs).toEqual([CONNECT_TAB])
+    expect(ice.getAddress).not.toHaveBeenCalled()
+    expect(trezor.signMessage).not.toHaveBeenCalled()
+  })
+
+  test('opens the connect tab when the Ice forgot the pairing (wiped since)', async () => {
+    setUsbDevices([ICE_USB])
+    const { trezor, ice, sign } = await signWith(null, 'AmbireIce_PairingRequired')
+
+    await expect(sign()).rejects.toThrow('needs to be paired with this browser again')
+    expect(openedTabs).toEqual([CONNECT_TAB])
+    expect(ice.signMessage).not.toHaveBeenCalled()
+    expect(trezor.signMessage).not.toHaveBeenCalled()
   })
 
   test('fails, and signs nowhere, when the Ambire Ice has another wallet open', async () => {
@@ -122,6 +166,7 @@ describe('createTrezorKeySigner', () => {
     const { trezor, ice, sign } = await signWith(null)
 
     await expect(sign()).rejects.toThrow("The Ambire Ice didn't answer (Device disconnected)")
+    expect(openedTabs).toEqual([])
     expect(ice.signMessage).not.toHaveBeenCalled()
     expect(trezor.signMessage).not.toHaveBeenCalled()
   })
@@ -131,9 +176,9 @@ describe('createTrezorKeySigner', () => {
     const { trezor, ice, sign } = await signWith(KEY_ADDR)
     await sign()
     setUsbDevices([])
-    await sign()
+    await expect(sign()).rejects.toThrow("Ambire can't reach your Ambire Ice.")
 
     expect(ice.signMessage).toHaveBeenCalledTimes(1)
-    expect(trezor.signMessage).toHaveBeenCalledTimes(1)
+    expect(trezor.signMessage).not.toHaveBeenCalled()
   })
 })

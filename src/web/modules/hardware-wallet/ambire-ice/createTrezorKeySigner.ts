@@ -5,35 +5,59 @@ import { getHdPathFromTemplate } from '@ambire-common/utils/hdPath'
 import type { TrezorControllerInterface } from '@common/modules/hardware-wallet/interfaces/trezorController'
 import TrezorSigner from '@common/modules/hardware-wallet/libs/TrezorSigner'
 
+import { browser } from '@web/constants/browserapi'
+import { WEB_ROUTES } from '@common/modules/router/constants/common'
+
 import type AmbireIceController from './AmbireIceController'
+import { AMBIRE_ICE_PAIRING_REQUIRED } from './AmbireIceThpClient'
 import { isAmbireIceUsbDevice } from './constants'
 import { getAmbireIcePairing } from './pairingStorage'
 
 /**
- * Whether the request goes to an Ambire Ice: one is attached and paired with the extension. It
- * must then hold the key (the seed, and passphrase, the key was imported from), else it fails.
+ * Opens the Ambire Ice's connect page in a tab and fails the signing, which the user repeats
+ * once connected. Only a page can ask the browser for a USB device (on a click) and take the
+ * pairing code the device shows; the background can do neither.
+ */
+const connectInTab = async (key: HdExternalKey, reason: string): Promise<never> => {
+  console.warn('Ambire Ice: opening its connect page', { key: key.addr, reason })
+  await browser.tabs.create({
+    url: browser.runtime.getURL(
+      `tab.html#/${WEB_ROUTES.ambireIceConnect}?isReauthorization=true`
+    )
+  })
+  throw new ExternalSignerError(
+    `${reason} Connect it in the tab that just opened, then sign again.`
+  )
+}
+
+/**
+ * Whether the request goes to an Ambire Ice: one is attached and allowed. It must then be paired
+ * (else the pairing page opens) and hold the key (the seed, and passphrase, the key was imported
+ * from), else the signing fails.
  */
 const ambireIceHoldsKey = async (ambireIceCtrl: AmbireIceController, key: HdExternalKey) => {
   const devices = (await navigator.usb?.getDevices()) ?? []
+  const hasUsedAnIce = !!(await getAmbireIcePairing())
   if (!devices.some(isAmbireIceUsbDevice)) {
-    // Shows in the extension's error list, to tell "no Ice seen" apart from a wrong wallet
-    console.warn('Ambire Ice: none attached and allowed, signing with Trezor Connect', {
-      key: key.addr,
-      hasWebUsb: !!navigator.usb,
-      allowedDevices: devices.map((d) => `${d.manufacturerName} ${d.productName}`)
-    })
-    return false
+    // A browser that has never used an Ice keeps signing its Trezor keys with Trezor Connect
+    if (!hasUsedAnIce) return false
+
+    // The browser lets Ambire use only the devices picked in its USB prompt (another Ice, or
+    // none yet), or the Ice is unplugged
+    return connectInTab(key, "Ambire can't reach your Ambire Ice.")
   }
 
-  if (!(await getAmbireIcePairing())) {
-    console.warn('Ambire Ice: attached but not paired with the extension, signing with Trezor', {
-      key: key.addr
-    })
-    return false
+  // Trezor Connect can't reach an Ice, so an unpaired one gets paired, not skipped
+  if (!hasUsedAnIce) {
+    return connectInTab(key, 'Your Ambire Ice needs to be paired with this browser once.')
   }
 
   const path = getHdPathFromTemplate(key.meta.hdPathTemplate, key.meta.index)
   const response = await ambireIceCtrl.walletSDK.ethereumGetAddress({ path, showOnTrezor: false })
+  // Stored credentials the device no longer knows (e.g. it was wiped since)
+  if (!response.success && response.payload.code === AMBIRE_ICE_PAIRING_REQUIRED) {
+    return connectInTab(key, 'Your Ambire Ice needs to be paired with this browser again.')
+  }
   if (!response.success) {
     throw new ExternalSignerError(
       `The Ambire Ice didn't answer (${response.payload.error}). Unplug it, plug it back in and try again.`

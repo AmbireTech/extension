@@ -6,7 +6,10 @@ import {
   parseArrayType
 } from '@trezor/connect/lib/api/ethereum/ethereumSignTypedData'
 
-import AmbireIceThpClient, { AmbireIceDeviceError } from './AmbireIceThpClient'
+import AmbireIceThpClient, {
+  AmbireIceDeviceError,
+  AmbireIcePairingRequiredError
+} from './AmbireIceThpClient'
 
 const HARDENED_OFFSET = 0x80000000
 // Trezor firmware asks for the transaction data in chunks of up to 1 KB
@@ -63,7 +66,10 @@ const toErrorResponse = (error: any): SdkResponse<never> => ({
   success: false,
   payload: {
     error: error?.message || 'The Ambire Ice could not complete the request.',
-    code: error instanceof AmbireIceDeviceError ? error.code : undefined
+    code:
+      error instanceof AmbireIceDeviceError || error instanceof AmbireIcePairingRequiredError
+        ? error.code
+        : undefined
   }
 })
 

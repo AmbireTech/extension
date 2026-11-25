@@ -7,6 +7,7 @@ import Panel from '@common/components/Panel'
 import Text from '@common/components/Text'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { useTranslation } from '@common/config/localization'
+import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
@@ -22,6 +23,7 @@ import {
 } from '@web/modules/hardware-wallet/ambire-ice/constants'
 import pairAmbireIce from '@web/modules/hardware-wallet/ambire-ice/pairAmbireIce'
 import { getAmbireIcePairing } from '@web/modules/hardware-wallet/ambire-ice/pairingStorage'
+import { closeCurrentWindow } from '@web/extension-services/background/webapi/window'
 
 const PAIRING_CODE_LENGTH = 6
 
@@ -40,6 +42,13 @@ const AmbireIceConnectScreen = () => {
   const { addToast } = useToast()
   const { goToPrevRoute } = useOnboardingNavigation()
   const initAccountPicker = useAccountPickerHardwareInit()
+  const { search } = useRoute()
+  // Opened by a signing that couldn't reach the device (not allowed in the browser yet, or not
+  // paired since it was reset), rather than to import accounts: connects, then closes
+  const isReauthorization = useMemo(
+    () => new URLSearchParams(search).get('isReauthorization') === 'true',
+    [search]
+  )
   // Blocks a second press while the first one is still running, without a re-render that
   // could happen before the browser's device prompt opens
   const isPressInProgressRef = useRef(false)
@@ -93,6 +102,14 @@ const AmbireIceConnectScreen = () => {
         // so it must happen before any state updates.
         const device = await requestAmbireIceDevice()
 
+        if (isReauthorization) {
+          setStatus('pairing')
+          await pairAmbireIce(device, requestPairingCode, { reusePairing: !forcePairing })
+          addToast(t('Your Ambire Ice is connected. Go back to the request and sign again.'))
+          await closeCurrentWindow()
+          return
+        }
+
         if (forcePairing || !(await getAmbireIcePairing())) {
           setStatus('pairing')
           await pairAmbireIce(device, requestPairingCode)
@@ -124,7 +141,7 @@ const AmbireIceConnectScreen = () => {
         setStatus('idle')
       }
     },
-    [addToast, initAccountPicker, requestPairingCode, t]
+    [addToast, initAccountPicker, isReauthorization, requestPairingCode, t]
   )
 
   const onPressConnect = useCallback(() => connect({ forcePairing: false }), [connect])
@@ -149,9 +166,9 @@ const AmbireIceConnectScreen = () => {
         <Panel
           spacingsSize="small"
           type="onboarding"
-          withBackButton
+          withBackButton={!isReauthorization}
           onBackButtonPress={goToPrevRoute}
-          title={t('Connect Ambire Ice')}
+          title={isReauthorization ? t('Connect Ambire Ice to sign') : t('Connect Ambire Ice')}
         >
           <AmbireLogoSquare
             style={{ alignSelf: 'center', ...spacings.mbXl }}
@@ -159,6 +176,13 @@ const AmbireIceConnectScreen = () => {
             height={96}
             color={theme.primary}
           />
+          {isReauthorization && (
+            <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+              {t(
+                'Your request needs your Ambire Ice. Connecting only lets Ambire use it; no accounts are imported. This tab closes when it is done.'
+              )}
+            </Text>
+          )}
           <Text weight="medium" style={spacings.mbSm} fontSize={14}>
             {t(
               '1. Plug in your Ambire Ice with a USB cable, unlock it and turn the airgap switch off.'
