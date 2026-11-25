@@ -15,6 +15,7 @@ import HoldToProceedButton, {
   HoldToProceedButtonProps
 } from '@common/components/HoldToProceedButton'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import RejectRequestButton from '@common/modules/action-requests/components/RejectRequestButton'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -80,6 +81,12 @@ const ActionFooter = ({
 
   const handleOnResolve = useCallback(() => onResolve(), [onResolve])
 
+  // The same commit tap as a completed hold, so every request resolves with the same feel
+  const handleResolvePress = useCallback(() => {
+    playHaptic('commit')
+    onResolve()
+  }, [onResolve])
+
   const handleResolveTextLayout = useCallback(
     (e: NativeSyntheticEvent<TextLayoutEventData>) =>
       setDoesResolveTextWrap(e.nativeEvent.lines.length > 1),
@@ -136,7 +143,7 @@ const ActionFooter = ({
               hasBottomSpacing={false}
               size="large"
               type={resolveType}
-              onPress={handleOnResolve}
+              onPress={handleResolvePress}
               disabled={resolveDisabled}
               text={
                 resolveButtonShortText && doesResolveTextWrap

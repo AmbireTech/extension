@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 
 import { getCallsCount } from '@ambire-common/utils/userRequest'
@@ -8,6 +8,7 @@ import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import HoldToProceedButton from '@common/components/HoldToProceedButton'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import { playHaptic } from '@common/services/haptics'
 
 import BatchButton, { COMPACT_SECONDARY_BUTTON_PADDING } from './BatchButton'
 import CompactFooterButtons from './CompactFooterButtons'
@@ -61,6 +62,12 @@ const Footer = ({
     // '0x' is a placeholder used by self-broadcast account ops, not a real signature.
     return !!signature && signature !== '0x'
   }, [signature])
+
+  // The same commit tap as a completed hold, so every sign feels the same
+  const handleSignPress = useCallback(() => {
+    playHaptic('commit')
+    onSign()
+  }, [onSign])
 
   if (onClose) {
     return (
@@ -133,7 +140,7 @@ const Footer = ({
               disabled={isSignDisabled}
               isLoading={isSignLoading}
               text={isSignLoading ? inProgressButtonText : buttonText}
-              onPress={onSign}
+              onPress={handleSignPress}
               size="regular"
               style={{ width: '100%' }}
             />

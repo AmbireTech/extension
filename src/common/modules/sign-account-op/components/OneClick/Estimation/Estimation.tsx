@@ -25,6 +25,7 @@ import useCallSignAccountOpMethod, {
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useSign from '@common/hooks/useSign'
+import { playHaptic } from '@common/services/haptics'
 import Estimation from '@common/modules/sign-account-op/components/Estimation'
 import BundlerWarning from '@common/modules/sign-account-op/components/Estimation/components/bundlerWarning'
 import EarlierPendingTransaction from '@common/modules/sign-account-op/components/EarlierPendingTransaction'
@@ -243,7 +244,13 @@ const OneClickEstimation = ({
           isLoading={isSignLoading}
           disabled={isSignDisabled || signingErrors.length > 0}
           onPressIn={markFreshActionPress}
-          onPress={() => runWithFreshActionPress(onSignButtonClick)}
+          onPress={() =>
+            runWithFreshActionPress(() => {
+              // The same commit tap as a completed hold, so every sign feels the same
+              playHaptic('commit')
+              onSignButtonClick()
+            })
+          }
           size="regular"
           style={signButtonStyle}
         />
