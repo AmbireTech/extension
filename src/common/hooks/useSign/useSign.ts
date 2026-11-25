@@ -354,6 +354,7 @@ const useSign = ({
 
   const handleAcceptGasFeeUpdate = useCallback(() => {
     closeGasFeeUpdatedModal()
+    playHaptic('commit')
     handleBroadcast()
   }, [closeGasFeeUpdatedModal, handleBroadcast])
 
@@ -700,6 +701,7 @@ const useSign = ({
 
     setAcknowledgedWarnings((prev) => [...prev, warningToPromptBeforeSign.id])
     closeWarningModal()
+    playHaptic('commit')
     handleSign(undefined, true)
   }, [warningToPromptBeforeSign, closeWarningModal, handleSign])
 
@@ -978,6 +980,7 @@ const useSign = ({
   useEffect(() => {
     if (signAccountOpState?.gasFeeChangedConfirmationRequired) {
       openGasFeeUpdatedModal()
+      playHaptic('warning')
     }
   }, [signAccountOpState?.gasFeeChangedConfirmationRequired, openGasFeeUpdatedModal])
 
