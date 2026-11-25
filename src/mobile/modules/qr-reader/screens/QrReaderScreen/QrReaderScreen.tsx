@@ -16,6 +16,7 @@ import Text from '@common/components/Text'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import CameraScanner from '@mobile/components/CameraScanner'
@@ -78,6 +79,7 @@ const QrReaderScreen = () => {
           return
         }
 
+        playHaptic('success')
         void pair(value)
         goBack()
         return

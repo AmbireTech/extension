@@ -20,6 +20,7 @@ import useKeyStoreUnlock from '@common/modules/keystore/hooks/useKeyStoreUnlock'
 import backgroundImage from '@common/modules/keystore/images/background.png'
 import alert from '@common/services/alert'
 import eventBus from '@common/services/event/eventBus'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -98,6 +99,10 @@ const KeyStoreUnlockScreen = () => {
   useEffect(() => {
     if (unlockMethod === 'password' || hasUnlockFailed) eventBus.emit(REVEAL_UNLOCK_SCREEN_EVENT)
   }, [unlockMethod, hasUnlockFailed])
+
+  useEffect(() => {
+    if (hasUnlockFailed) playHaptic('error')
+  }, [hasUnlockFailed])
 
   useEffect(() => {
     if (!isLoading && !initialCheckDone) {

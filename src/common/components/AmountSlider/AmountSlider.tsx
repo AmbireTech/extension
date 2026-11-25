@@ -9,6 +9,7 @@ import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import { ACCENT_PRIMITIVES } from '@common/styles/theme/primitives'
 import { THEME_TYPES } from '@common/styles/theme/types'
 import { snapSliderAmount } from '@common/utils/amountSlider'
@@ -228,6 +229,14 @@ const AmountSlider = ({
       // already set - re-rendering the whole form for those is pure waste.
       if (nextValue === clampedValue) return
 
+      // A tick for landing on or passing a dot. Leaving a dot doesn't count, so a dot ticks once
+      const hasReachedDot = sliderMarks.some(
+        ({ amount }) =>
+          (clampedValue < amount && nextValue >= amount) ||
+          (clampedValue > amount && nextValue <= amount)
+      )
+      if (hasReachedDot) playHaptic('selection')
+
       try {
         onValueChange(nextValue)
       } catch (error) {
@@ -235,7 +244,7 @@ const AmountSlider = ({
         captureException(error)
       }
     },
-    [clampedValue, onValueChange]
+    [clampedValue, onValueChange, sliderMarks]
   )
 
   // Where on the track the value sat once the press was handled - the drag moves it from there

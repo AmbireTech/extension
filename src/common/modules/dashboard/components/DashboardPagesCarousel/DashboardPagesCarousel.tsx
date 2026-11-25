@@ -26,6 +26,7 @@ import Spinner from '@common/components/Spinner'
 import { isiOS, isWeb } from '@common/config/env'
 import { useIsScreenFocused } from '@common/contexts/screenFocusContext'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import DashboardBanners from '@common/modules/dashboard/components/DashboardBanners'
 import OverviewCollapseCover from '@common/modules/dashboard/components/DashboardOverview/OverviewCollapseCover'
 import FloatingBottomBar from '@common/modules/dashboard/components/FloatingBottomBar'
@@ -728,6 +729,16 @@ const DashboardPagesCarousel: React.FC<DashboardPagesCarouselProps> = ({
     [openTab, pageSize.width, setOpenTab, tabs]
   )
 
+  // Once per page change, whether by a tab press or a swipe past the halfway point, which
+  // is when the tabs row moves. Skips the first render, which is no change.
+  const previousOpenTabRef = useRef(openTab)
+  useEffect(() => {
+    if (previousOpenTabRef.current === openTab) return
+
+    previousOpenTabRef.current = openTab
+    playHaptic('selection')
+  }, [openTab])
+
   const onMomentumScrollEnd = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       isPagerDrivenRef.current = false
@@ -848,6 +859,7 @@ const DashboardPagesCarousel: React.FC<DashboardPagesCarouselProps> = ({
       if (hasPulledToRefresh.current || !onRefresh) return
 
       hasPulledToRefresh.current = true
+      playHaptic('tap')
       onRefresh()
     }
   }
@@ -881,6 +893,7 @@ const DashboardPagesCarousel: React.FC<DashboardPagesCarouselProps> = ({
   const requestRefresh = useCallback(() => {
     if (!onRefresh) return
 
+    playHaptic('tap')
     onRefresh()
   }, [onRefresh])
 

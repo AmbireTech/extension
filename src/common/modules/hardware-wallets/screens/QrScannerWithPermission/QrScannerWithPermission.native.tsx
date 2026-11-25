@@ -14,6 +14,7 @@ import {
 } from '@common/modules/hardware-wallets/qr/utils/qrScanFeedback'
 import { UrFragmentDecoder } from '@common/modules/hardware-wallets/qr/utils/UrFragmentDecoder'
 import spacings from '@common/styles/spacings'
+import { playHaptic } from '@common/services/haptics'
 import flexbox from '@common/styles/utils/flexbox'
 import CameraScanner from '@mobile/components/CameraScanner'
 
@@ -103,12 +104,15 @@ const QrScannerWithPermission = ({
 
           if (!decoderRef.current.isComplete()) return
 
+          // Only once the last part is read, never per part
           isCompletedRef.current = true
+          playHaptic('success')
           onComplete(decoderRef.current.result())
           return
         }
 
         isCompletedRef.current = true
+        playHaptic('success')
         onComplete(new Uint8Array(Buffer.from(fragment, 'utf-8')))
       } catch (error: any) {
         isCompletedRef.current = false

@@ -1,4 +1,3 @@
-import { setStringAsync } from 'expo-clipboard'
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View, ViewStyle } from 'react-native'
 
@@ -27,9 +26,11 @@ import usePendingRequestsCount from '@common/hooks/usePendingRequestsCount'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useSafeDeployedChainIds from '@common/hooks/useSafeDeployedChainIds'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import useToast from '@common/hooks/useToast'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import { setStringAsync } from '@common/utils/clipboard'
 import measureLayoutSync from '@common/utils/measureLayoutSync'
 
 import { BalanceBadge, SelectedAccountBalanceBadge } from './AccountBalanceBadge'
@@ -250,6 +251,7 @@ const Account = ({
     }
 
     if (switchAccountOnPress && selectedAccount?.addr !== addr) {
+      playHaptic('selection')
       mainDispatch({
         type: 'method',
         params: { method: 'selectAccount', args: [addr] }
