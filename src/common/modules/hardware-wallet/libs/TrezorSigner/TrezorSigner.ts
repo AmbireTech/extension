@@ -49,7 +49,11 @@ const delayBetweenStarting = () => wait(DELAY_BETWEEN_POPUPS)
 class TrezorSigner implements KeystoreSignerInterface {
   key: HdExternalKey & { isExternallyStored: boolean }
 
+  /** The controller the last request went through, see `selectController` */
   controller: TrezorControllerInterface | null = null
+
+  /** The controller of the key's type, given by the keystore */
+  #keyTypeController: TrezorControllerInterface | null = null
 
   /** "Trezor" or "Ambire Ice", for the messages to the user */
   #deviceName: string
@@ -67,7 +71,18 @@ class TrezorSigner implements KeystoreSignerInterface {
     }
 
     // TODO: Figure out a better approach than to cast the controller type
-    this.controller = externalDeviceController as TrezorControllerInterface
+    this.#keyTypeController = externalDeviceController as TrezorControllerInterface
+    this.controller = this.#keyTypeController
+  }
+
+  /**
+   * Picks the controller each signing goes through, given the key type's. By default that one;
+   * a subclass can send the request to another device that holds the key.
+   */
+  protected async selectController(
+    keyTypeController: TrezorControllerInterface
+  ): Promise<TrezorControllerInterface> {
+    return keyTypeController
   }
 
   /**
@@ -79,7 +94,7 @@ class TrezorSigner implements KeystoreSignerInterface {
   }
 
   #prepareForSigning = async () => {
-    if (!this.controller) {
+    if (!this.#keyTypeController) {
       throw new ExternalSignerError(
         `Something went wrong when preparing ${this.#deviceName} to sign. Please try again or contact support if the problem persists.`,
         {
@@ -88,6 +103,7 @@ class TrezorSigner implements KeystoreSignerInterface {
       )
     }
 
+    this.controller = await this.selectController(this.#keyTypeController)
     await this.controller.initialLoadPromise
     if (!this.controller.isInitiated || !this.controller.walletSDK) {
       throw new ExternalSignerError(
