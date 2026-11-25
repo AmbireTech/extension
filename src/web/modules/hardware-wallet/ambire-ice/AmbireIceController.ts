@@ -8,6 +8,7 @@ import AmbireIceThpClient from './AmbireIceThpClient'
 import AmbireIceWalletSDK from './AmbireIceWalletSDK'
 import { isAmbireIceUsbDevice } from './constants'
 import { getAmbireIcePairing } from './pairingStorage'
+import { requestAmbireIcePassphrase } from './passphrasePrompt'
 
 /**
  * The controller of the `ambire` keys (the Ambire Ice). The Ambire Ice runs Trezor's firmware, so its keys
@@ -38,7 +39,10 @@ class AmbireIceController implements TrezorControllerInterface {
   #client: AmbireIceThpClient
 
   constructor() {
-    this.#client = new AmbireIceThpClient({ getPairing: getAmbireIcePairing })
+    this.#client = new AmbireIceThpClient({
+      getPairing: getAmbireIcePairing,
+      getPassphrase: requestAmbireIcePassphrase
+    })
     this.walletSDK = new AmbireIceWalletSDK(this.#client) as unknown as TrezorWalletSDK
 
     // Unplugging powers the device off, which drops its channel. Registered once for the

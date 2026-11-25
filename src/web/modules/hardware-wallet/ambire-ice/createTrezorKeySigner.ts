@@ -55,7 +55,9 @@ const ambireIceHoldsKey = async (ambireIceCtrl: AmbireIceController, key: HdExte
   const path = getHdPathFromTemplate(key.meta.hdPathTemplate, key.meta.index)
   const response = await ambireIceCtrl.walletSDK.ethereumGetAddress({ path, showOnTrezor: false })
   // Stored credentials the device no longer knows (e.g. it was wiped since)
-  if (!response.success && response.payload.code === AMBIRE_ICE_PAIRING_REQUIRED) {
+  // The SDK's error codes are Trezor Connect's type, which doesn't list the Ice's own
+  const errorCode = response.success ? undefined : (response.payload.code as string | undefined)
+  if (errorCode === AMBIRE_ICE_PAIRING_REQUIRED) {
     return connectInTab(key, 'Your Ambire Ice needs to be paired with this browser again.')
   }
   if (!response.success) {

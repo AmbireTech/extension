@@ -78,6 +78,11 @@ export type AmbireIceThpClientOptions = {
   getDevice?: () => Promise<USBDevice | undefined>
   /** Pairing credentials from an earlier pairing, used to connect without the pairing code */
   getPairing: () => Promise<AmbireIcePairing | null>
+  /**
+   * Asks how to give the passphrase of a new session when the device has passphrase protection
+   * on: typed in Ambire, or on the device. Without it, it's typed on the device.
+   */
+  getPassphrase?: () => Promise<{ passphrase: string } | { onDevice: true }>
   /** Called with new credentials once the device was paired with a code */
   onPaired?: (pairing: AmbireIcePairing) => Promise<void>
   /**
@@ -352,12 +357,14 @@ class AmbireIceThpClient {
     const { message: features } = await this.#callAndAckButtons('GetFeatures', {})
     this.#deviceId = features.device_id ?? ''
     this.#thpState!.createNewSessionId()
-    // With a passphrase turned on, it's typed on the device's touchscreen (like a Trezor
-    // Safe 5 does in Trezor Suite), Ambire never sees it
-    await this.#callAndAckButtons(
-      'ThpCreateNewSession',
-      features.passphrase_protection ? { on_device: true } : { passphrase: '' }
-    )
+    // With a passphrase turned on, it's typed in Ambire or on the device's touchscreen (the
+    // user picks, like in Trezor Suite)
+    let sessionPassphrase: { passphrase: string } | { on_device: true } = { passphrase: '' }
+    if (features.passphrase_protection) {
+      const answer = (await this.#options.getPassphrase?.()) ?? { onDevice: true }
+      sessionPassphrase = 'onDevice' in answer ? { on_device: true } : answer
+    }
+    await this.#callAndAckButtons('ThpCreateNewSession', sessionPassphrase)
     this.#hasSession = true
   }
 

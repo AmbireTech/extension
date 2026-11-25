@@ -42,7 +42,7 @@ const key: HdExternalKey = {
     hdPathTemplate: BIP44_STANDARD_DERIVATION_TEMPLATE,
     index: 1
   }
-} as HdExternalKey
+} as unknown as HdExternalKey
 
 const ICE_USB = { vendorId: 0x1209, productId: 0x53c1, manufacturerName: 'Ambire' }
 const TREZOR_USB = { vendorId: 0x1209, productId: 0x53c1, manufacturerName: 'SatoshiLabs' }
@@ -52,7 +52,7 @@ const makeController = (name: string, address: string | null) => {
     success: true,
     payload: { address: KEY_ADDR, signature: SIGNATURE.slice(2) }
   }))
-  const getAddress = jest.fn(async () =>
+  const getAddress = jest.fn(async (_params: unknown) =>
     address
       ? { success: true, payload: { address } }
       : { success: false, payload: { error: 'Device disconnected' } }

@@ -17,6 +17,7 @@ import {
   setPanelWindowId
 } from '@web/extension-services/background/webapi/panel'
 import { MessageMeta, Port, PortMessenger } from '@web/extension-services/messengers'
+import { answerAmbireIcePassphrase } from '@web/modules/hardware-wallet/ambire-ice/passphrasePrompt'
 import LatticeKeyIterator from '@web/modules/hardware-wallet/libs/latticeKeyIterator'
 
 import sessionStorage from '../webapi/sessionStorage'
@@ -120,6 +121,9 @@ export const handleActions = async (
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_AMBIRE_ICE': {
       // The Ambire Ice runs Trezor's firmware, so its keys are retrieved the same way
       return await mainCtrl.handleAccountPickerInitAmbireIce(TrezorKeyIterator, params?.requestId)
+    }
+    case 'AMBIRE_ICE_PASSPHRASE_ANSWER': {
+      return answerAmbireIcePassphrase(params.answer)
     }
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_ONEKEY': {
       return await mainCtrl.handleAccountPickerInitOneKey(
