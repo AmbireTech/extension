@@ -10,12 +10,20 @@ import { isAmbireIceUsbDevice } from './constants'
 import { getAmbireIcePairing } from './pairingStorage'
 
 /**
- * Whether an Ambire Ice is attached, paired with the extension and holds the key, i.e. the seed
- * the key was imported from (e.g. a Trezor's) is restored on it.
+ * Whether the request goes to an Ambire Ice: one is attached and paired with the extension. It
+ * must then hold the key (the seed, and passphrase, the key was imported from), else it fails.
  */
 const ambireIceHoldsKey = async (ambireIceCtrl: AmbireIceController, key: HdExternalKey) => {
   const devices = (await navigator.usb?.getDevices()) ?? []
-  if (!devices.some(isAmbireIceUsbDevice)) return false
+  if (!devices.some(isAmbireIceUsbDevice)) {
+    // Shows in the extension's error list, to tell "no Ice seen" apart from a wrong wallet
+    console.warn('Ambire Ice: none attached and allowed, signing with Trezor Connect', {
+      key: key.addr,
+      hasWebUsb: !!navigator.usb,
+      allowedDevices: devices.map((d) => `${d.manufacturerName} ${d.productName}`)
+    })
+    return false
+  }
 
   if (!(await getAmbireIcePairing())) {
     console.warn('Ambire Ice: attached but not paired with the extension, signing with Trezor', {
@@ -32,20 +40,20 @@ const ambireIceHoldsKey = async (ambireIceCtrl: AmbireIceController, key: HdExte
     )
   }
 
-  const holdsKey = response.payload.address.toLowerCase() === key.addr.toLowerCase()
-  if (!holdsKey) {
-    console.warn('Ambire Ice: attached, but has another seed or passphrase, signing with Trezor', {
-      key: key.addr,
-      path
-    })
+  // An attached Ice that derives another address is a wrong wallet on it (seed, or the
+  // passphrase), not a reason to hand the request to Trezor Connect behind the user's back
+  if (response.payload.address.toLowerCase() !== key.addr.toLowerCase()) {
+    throw new ExternalSignerError(
+      `The Ambire Ice has another wallet open: at ${path} it has ${response.payload.address}, but this key is ${key.addr}. If the key is from a passphrase wallet, turn the passphrase on on the Ice and enter the same passphrase on it; else restore the key's seed on it.`
+    )
   }
 
-  return holdsKey
+  return true
 }
 
 /**
- * The signer of the `trezor` keys: on an Ambire Ice when one is attached and holds the key, else
- * through Trezor Connect. A key imported from a Trezor then works on an Ice with the same seed
+ * The signer of the `trezor` keys: on an Ambire Ice when one is attached, else through Trezor
+ * Connect. A key imported from a Trezor then works on an Ice with the same seed
  * without importing it again; Trezor Connect itself can't reach the Ice.
  */
 const createTrezorKeySigner = (ambireIceCtrl: AmbireIceController) =>

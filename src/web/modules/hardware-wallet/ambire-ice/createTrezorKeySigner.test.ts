@@ -108,13 +108,13 @@ describe('createTrezorKeySigner', () => {
     expect(trezor.signMessage).toHaveBeenCalledTimes(1)
   })
 
-  test('signs through Trezor Connect when the Ambire Ice has another seed', async () => {
+  test('fails, and signs nowhere, when the Ambire Ice has another wallet open', async () => {
     setUsbDevices([ICE_USB])
     const { trezor, ice, sign } = await signWith(OTHER_ADDR)
 
-    await expect(sign()).resolves.toBe(SIGNATURE)
+    await expect(sign()).rejects.toThrow(`at m/44'/60'/0'/0/1 it has ${OTHER_ADDR}`)
     expect(ice.signMessage).not.toHaveBeenCalled()
-    expect(trezor.signMessage).toHaveBeenCalledTimes(1)
+    expect(trezor.signMessage).not.toHaveBeenCalled()
   })
 
   test('fails, and signs nowhere, when the attached Ambire Ice does not answer', async () => {
