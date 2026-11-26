@@ -23,6 +23,7 @@ import TokenDetailsTitle from '../Title'
 import type { TokenResult } from '@ambire-common/libs/portfolio'
 
 import type { NetworksController } from '@ambire-common/controllers/networks/networks'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const selectNetworks = (state: NetworksController) => state.networks
 type Props = {
@@ -66,6 +67,8 @@ const Row = memo(
   }) => {
     const networks = useController('NetworksController', selectNetworks).state
     const networkData = networks.find((net) => net.chainId === chainId)
+    const tokenExplorerLink =
+      id === 'address' ? getExplorerLink(networkData?.explorerUrl, `token/${value}`) : null
     const [bindOpenAnim, openAnimStyle] = useHover({ preset: 'opacityInverted' })
 
     const valueFormatted = useMemo(() => {
@@ -89,12 +92,12 @@ const Row = memo(
           <Label label={valueFormatted} />
           {id === 'address' && (
             <>
-              {!!networkData?.explorerUrl && (
+              {!!tokenExplorerLink && (
                 <AnimatedPressable
                   {...bindOpenAnim}
                   style={[openAnimStyle, spacings.mlTy]}
                   onPress={async () => {
-                    await openInTab({ url: `${networkData.explorerUrl}/token/${value}` })
+                    await openInTab({ url: tokenExplorerLink })
                   }}
                 >
                   <OpenIcon width={20} height={20} />

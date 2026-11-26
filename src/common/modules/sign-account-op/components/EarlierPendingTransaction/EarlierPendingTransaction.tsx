@@ -41,6 +41,7 @@ import getStyles from './styles'
 
 import type { AccountOp } from '@ambire-common/libs/accountOp/accountOp'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 interface Props {
   style?: ViewStyle
@@ -308,9 +309,9 @@ const EarlierPendingTransaction = ({
     const explorerUrl = networks?.find(
       ({ chainId }) => chainId === pendingAccountOp?.chainId
     )?.explorerUrl
-    if (!explorerUrl || !pendingAccountOp?.txnId) return null
+    if (!pendingAccountOp?.txnId) return null
 
-    return `${explorerUrl.replace(/\/$/, '')}/tx/${pendingAccountOp.txnId}`
+    return getExplorerLink(explorerUrl, `tx/${pendingAccountOp.txnId}`)
   }, [networks, pendingAccountOp])
 
   const handleOpenExplorer = useCallback(async () => {
