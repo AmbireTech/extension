@@ -42,19 +42,17 @@ const getSwapAndBridgeHaptics = (
     .map((banner) => HAPTIC_BY_FINISHED_BANNER_TYPE[banner.type])
     .filter((moment): moment is HapticMoment => !!moment)
 
-const getFailedTransactionHaptics = (
+const hasNewFailedTransaction = (
   banners: Banner[],
   previousFailedKeys: Map<Banner['id'], string>,
   accountAddr?: string
-): HapticMoment[] =>
-  banners
-    .filter(
-      (banner) =>
-        banner.category === 'failed-acc-ops' &&
-        banner.meta?.accountAddr === accountAddr &&
-        previousFailedKeys.get(banner.id) !== getFailedOpsKey(banner)
-    )
-    .map(() => 'error')
+) =>
+  banners.some(
+    (banner) =>
+      banner.category === 'failed-acc-ops' &&
+      banner.meta?.accountAddr === accountAddr &&
+      previousFailedKeys.get(banner.id) !== getFailedOpsKey(banner)
+  )
 
 /**
  * Plays a haptic when something the user started finishes while they are on the dashboard:
@@ -108,10 +106,10 @@ const useStatusBannerHaptics = () => {
     if (!previousSwapTypes || !previousFailedKeys) return
     if (!screenFocus.isFocused.current || isCatchingUpRef.current) return
 
-    const moments = [
-      ...getSwapAndBridgeHaptics(swapAndBridgeBanners, previousSwapTypes),
-      ...getFailedTransactionHaptics(activityBanners, previousFailedKeys, accountAddr)
-    ]
+    const moments = getSwapAndBridgeHaptics(swapAndBridgeBanners, previousSwapTypes)
+    if (hasNewFailedTransaction(activityBanners, previousFailedKeys, accountAddr)) {
+      moments.push('error')
+    }
     const moment = HAPTIC_PRIORITY.find((candidate) => moments.includes(candidate))
     if (moment) playHaptic(moment)
   }, [accountAddr, activityBanners, screenFocus, swapAndBridgeBanners])

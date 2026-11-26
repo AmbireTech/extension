@@ -15,8 +15,8 @@ import HoldToProceedButton, {
   HoldToProceedButtonProps
 } from '@common/components/HoldToProceedButton'
 import useTheme from '@common/hooks/useTheme'
-import { playHaptic } from '@common/services/haptics'
 import RejectRequestButton from '@common/modules/action-requests/components/RejectRequestButton'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 

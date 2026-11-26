@@ -41,10 +41,6 @@ const Failed: FC<FailedProps> = ({
 }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
-
-  useEffect(() => {
-    playHaptic('error')
-  }, [])
   const { dispatch: swapAndBridgeDispatch } = useController('SwapAndBridgeController')
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
@@ -53,6 +49,10 @@ const Failed: FC<FailedProps> = ({
       to: hexToRgba(theme.primaryAccent, 0.2)
     }
   })
+
+  useEffect(() => {
+    playHaptic('error')
+  }, [])
 
   // Capped to the screen's width and shrinking with it, so a long message wraps instead of
   // pushing the alert to the edges

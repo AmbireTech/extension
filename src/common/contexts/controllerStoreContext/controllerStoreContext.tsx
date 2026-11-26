@@ -16,6 +16,7 @@ import type EventEmitter from '@ambire-common/controllers/eventEmitter/eventEmit
 // Most controller errors come from background work the user didn't start, so only failures
 // of the signing controllers vibrate (e.g. a transaction that couldn't be sent)
 const CONTROLLERS_WITH_ERROR_HAPTIC = ['SignAccountOpController', 'SignMessageController']
+
 export const ControllerStoreContext = createContext<ControllerStoreContextReturnType>(
   controllerStoreContextDefaults
 )
@@ -95,8 +96,9 @@ export const ControllerStoreProvider: React.FC<{
             if (
               lastError.level === 'major' &&
               CONTROLLERS_WITH_ERROR_HAPTIC.includes(newState.controller)
-            )
+            ) {
               playHaptic('error')
+            }
           }
 
         console.error(`Error in ${newState.controller} controller: ${lastError.message}`)
