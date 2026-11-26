@@ -21,9 +21,7 @@ import { getAmbireIcePairing } from './pairingStorage'
 const connectInTab = async (key: HdExternalKey, reason: string): Promise<never> => {
   console.warn('Ambire Ice: opening its connect page', { key: key.addr, reason })
   await browser.tabs.create({
-    url: browser.runtime.getURL(
-      `tab.html#/${WEB_ROUTES.ambireIceConnect}?isReauthorization=true`
-    )
+    url: browser.runtime.getURL(`tab.html#/${WEB_ROUTES.ambireIceConnect}?isReauthorization=true`)
   })
   throw new ExternalSignerError(
     `${reason} Connect it in the tab that just opened, then sign again.`

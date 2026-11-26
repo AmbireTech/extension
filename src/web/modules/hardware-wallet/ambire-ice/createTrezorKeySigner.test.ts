@@ -52,7 +52,7 @@ const makeController = (name: string, address: string | null) => {
     success: true,
     payload: { address: KEY_ADDR, signature: SIGNATURE.slice(2) }
   }))
-  const getAddress = jest.fn(async (_params: unknown) =>
+  const getAddress = jest.fn<(params: unknown) => Promise<unknown>>(async () =>
     address
       ? { success: true, payload: { address } }
       : { success: false, payload: { error: 'Device disconnected' } }
@@ -81,7 +81,10 @@ const signWith = async (iceAddress: string | null, iceErrorCode?: string) => {
   if (iceErrorCode) {
     ice.getAddress.mockImplementation(async () => ({
       success: false,
-      payload: { error: 'Your Ambire Ice needs to be paired with Ambire first.', code: iceErrorCode }
+      payload: {
+        error: 'Your Ambire Ice needs to be paired with Ambire first.',
+        code: iceErrorCode
+      }
     }))
   }
   const TrezorKeySigner = createTrezorKeySigner(ice.controller as unknown as AmbireIceController)
@@ -97,7 +100,8 @@ describe('createTrezorKeySigner', () => {
     jest.mocked(getAmbireIcePairing).mockResolvedValue({ staticKey: 'aa', credentials: [] })
   })
 
-  const CONNECT_TAB = 'chrome-extension://ambire/tab.html#/ambire-ice-connect?isReauthorization=true'
+  const CONNECT_TAB =
+    'chrome-extension://ambire/tab.html#/ambire-ice-connect?isReauthorization=true'
 
   test('signs on an attached, paired Ambire Ice that holds the key', async () => {
     setUsbDevices([ICE_USB])
