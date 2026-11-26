@@ -58,13 +58,24 @@ const AmbireIceConnectScreen = () => {
   )
   const { dispatch } = useControllersMiddleware()
   const [passphrase, setPassphrase] = useState('')
-  const isPassphraseAnsweredRef = useRef(false)
+  // Whether this tab already answered the background (in the passphrase or reauthorization mode)
+  const isTabAnsweredRef = useRef(false)
 
   const answerPassphrase = useCallback(
     async (answer: { passphrase: string } | { onDevice: true } | null) => {
-      isPassphraseAnsweredRef.current = true
+      isTabAnsweredRef.current = true
       dispatch({ type: 'AMBIRE_ICE_PASSPHRASE_ANSWER', params: { answer } })
       setPassphrase('')
+      await closeCurrentWindow()
+    },
+    [dispatch]
+  )
+
+  /** Lets the waiting signing go on: on the now connected Ice, or with the Trezor */
+  const answerReauthorization = useCallback(
+    async (answer: 'connected' | 'useTrezor' | null) => {
+      isTabAnsweredRef.current = true
+      dispatch({ type: 'AMBIRE_ICE_CONNECT_ANSWER', params: { answer } })
       await closeCurrentWindow()
     },
     [dispatch]
@@ -73,14 +84,18 @@ const AmbireIceConnectScreen = () => {
   // Closing the tab without an answer cancels, so the signing fails now rather than at the
   // background's timeout
   useEffect(() => {
-    if (!isPassphrase) return
+    if (!isPassphrase && !isReauthorization) return
     const onPageHide = () => {
-      if (isPassphraseAnsweredRef.current) return
-      dispatch({ type: 'AMBIRE_ICE_PASSPHRASE_ANSWER', params: { answer: null } })
+      if (isTabAnsweredRef.current) return
+      if (isPassphrase) {
+        dispatch({ type: 'AMBIRE_ICE_PASSPHRASE_ANSWER', params: { answer: null } })
+        return
+      }
+      dispatch({ type: 'AMBIRE_ICE_CONNECT_ANSWER', params: { answer: null } })
     }
     window.addEventListener('pagehide', onPageHide)
     return () => window.removeEventListener('pagehide', onPageHide)
-  }, [dispatch, isPassphrase])
+  }, [dispatch, isPassphrase, isReauthorization])
   // Blocks a second press while the first one is still running, without a re-render that
   // could happen before the browser's device prompt opens
   const isPressInProgressRef = useRef(false)
@@ -137,8 +152,8 @@ const AmbireIceConnectScreen = () => {
         if (isReauthorization) {
           setStatus('pairing')
           await pairAmbireIce(device, requestPairingCode, { reusePairing: !forcePairing })
-          addToast(t('Your Ambire Ice is connected. Go back to the request and sign again.'))
-          await closeCurrentWindow()
+          // The signing waits for this, and goes on to the Ice
+          await answerReauthorization('connected')
           return
         }
 
@@ -173,11 +188,15 @@ const AmbireIceConnectScreen = () => {
         setStatus('idle')
       }
     },
-    [addToast, initAccountPicker, isReauthorization, requestPairingCode, t]
+    [addToast, answerReauthorization, initAccountPicker, isReauthorization, requestPairingCode, t]
   )
 
   const onPressConnect = useCallback(() => connect({ forcePairing: false }), [connect])
   const onPressPairAgain = useCallback(() => connect({ forcePairing: true }), [connect])
+  const onPressSignWithTrezor = useCallback(
+    () => answerReauthorization('useTrezor'),
+    [answerReauthorization]
+  )
 
   const isBusy = status !== 'idle'
 
@@ -250,7 +269,7 @@ const AmbireIceConnectScreen = () => {
           {isReauthorization && (
             <Text weight="medium" style={spacings.mbSm} fontSize={14}>
               {t(
-                'Your request needs your Ambire Ice. Connecting only lets Ambire use it; no accounts are imported. This tab closes when it is done.'
+                'Your request needs your Ambire Ice. Connecting only lets Ambire use it; no accounts are imported. This tab closes when it is done, and you confirm the request on the device. To sign with your Trezor instead, plug it in and choose "Sign with Trezor instead".'
               )}
             </Text>
           )}
@@ -297,8 +316,17 @@ const AmbireIceConnectScreen = () => {
                 text={t('Pair again')}
                 disabled={isBusy}
                 onPress={onPressPairAgain}
-                hasBottomSpacing={false}
+                hasBottomSpacing={!isReauthorization}
               />
+              {isReauthorization && (
+                <Button
+                  type="ghost"
+                  text={t('Sign with Trezor instead')}
+                  disabled={isBusy}
+                  onPress={onPressSignWithTrezor}
+                  hasBottomSpacing={false}
+                />
+              )}
             </>
           )}
         </Panel>

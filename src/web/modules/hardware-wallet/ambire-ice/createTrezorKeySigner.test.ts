@@ -9,22 +9,14 @@ import { TrezorControllerInterface } from '@common/modules/hardware-wallet/inter
 
 import type AmbireIceController from './AmbireIceController'
 import createTrezorKeySigner from './createTrezorKeySigner'
+import { requestAmbireIceConnection } from './connectPrompt'
 import { getAmbireIcePairing } from './pairingStorage'
 
 // The app's env module needs Expo, which isn't available here
 jest.mock('@common/config/env', () => ({ isDev: false }))
 jest.mock('./pairingStorage', () => ({ getAmbireIcePairing: jest.fn() }))
-const openedTabs: string[] = []
-jest.mock('@web/constants/browserapi', () => ({
-  browser: {
-    runtime: { getURL: (path: string) => `chrome-extension://ambire/${path}` },
-    tabs: {
-      create: async ({ url }: { url: string }) => {
-        openedTabs.push(url)
-      }
-    }
-  }
-}))
+// What the user does in the Ice's connect tab, see `connectPrompt`
+jest.mock('./connectPrompt', () => ({ requestAmbireIceConnection: jest.fn() }))
 
 const KEY_ADDR = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8'
 const OTHER_ADDR = '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC'
@@ -96,12 +88,9 @@ const signWith = async (iceAddress: string | null, iceErrorCode?: string) => {
 
 describe('createTrezorKeySigner', () => {
   beforeEach(() => {
-    openedTabs.length = 0
+    jest.mocked(requestAmbireIceConnection).mockReset()
     jest.mocked(getAmbireIcePairing).mockResolvedValue({ staticKey: 'aa', credentials: [] })
   })
-
-  const CONNECT_TAB =
-    'chrome-extension://ambire/tab.html#/ambire-ice-connect?isReauthorization=true'
 
   test('signs on an attached, paired Ambire Ice that holds the key', async () => {
     setUsbDevices([ICE_USB])
@@ -122,36 +111,65 @@ describe('createTrezorKeySigner', () => {
     await expect(sign()).resolves.toBe(SIGNATURE)
     expect(ice.getAddress).not.toHaveBeenCalled()
     expect(trezor.signMessage).toHaveBeenCalledTimes(1)
-    expect(openedTabs).toEqual([])
+    expect(requestAmbireIceConnection).not.toHaveBeenCalled()
   })
 
-  test('opens the connect tab when the browser may not use the Ice (or it is unplugged)', async () => {
+  test('asks to connect the Ice it can not reach, then signs on it', async () => {
     setUsbDevices([TREZOR_USB])
+    jest.mocked(requestAmbireIceConnection).mockImplementation(async () => {
+      setUsbDevices([TREZOR_USB, ICE_USB])
+      return 'connected'
+    })
     const { trezor, ice, sign } = await signWith(KEY_ADDR)
 
-    await expect(sign()).rejects.toThrow("Ambire can't reach your Ambire Ice.")
-    expect(openedTabs).toEqual([CONNECT_TAB])
+    await expect(sign()).resolves.toBe(SIGNATURE)
+    expect(requestAmbireIceConnection).toHaveBeenCalledTimes(1)
+    expect(ice.signMessage).toHaveBeenCalledTimes(1)
+    expect(trezor.signMessage).not.toHaveBeenCalled()
+  })
+
+  test('signs through Trezor Connect when the user picks the Trezor in the connect tab', async () => {
+    setUsbDevices([TREZOR_USB])
+    jest.mocked(requestAmbireIceConnection).mockResolvedValue('useTrezor')
+    const { trezor, ice, sign } = await signWith(KEY_ADDR)
+
+    await expect(sign()).resolves.toBe(SIGNATURE)
+    expect(ice.getAddress).not.toHaveBeenCalled()
+    expect(trezor.signMessage).toHaveBeenCalledTimes(1)
+  })
+
+  test('fails, and signs nowhere, when the user cancels the connect tab', async () => {
+    setUsbDevices([])
+    jest
+      .mocked(requestAmbireIceConnection)
+      .mockRejectedValue(new Error('Connecting the Ambire Ice was cancelled.'))
+    const { trezor, ice, sign } = await signWith(KEY_ADDR)
+
+    await expect(sign()).rejects.toThrow('Connecting the Ambire Ice was cancelled.')
     expect(ice.signMessage).not.toHaveBeenCalled()
     expect(trezor.signMessage).not.toHaveBeenCalled()
   })
 
-  test('opens the connect tab when an allowed Ice was never paired', async () => {
+  test('asks to pair an allowed Ice that was never paired', async () => {
     setUsbDevices([ICE_USB])
-    jest.mocked(getAmbireIcePairing).mockResolvedValue(null)
+    jest.mocked(getAmbireIcePairing).mockResolvedValueOnce(null)
+    jest.mocked(requestAmbireIceConnection).mockResolvedValue('connected')
     const { trezor, ice, sign } = await signWith(KEY_ADDR)
 
-    await expect(sign()).rejects.toThrow('needs to be paired with this browser once')
-    expect(openedTabs).toEqual([CONNECT_TAB])
-    expect(ice.getAddress).not.toHaveBeenCalled()
+    await expect(sign()).resolves.toBe(SIGNATURE)
+    expect(requestAmbireIceConnection).toHaveBeenCalledTimes(1)
+    expect(ice.signMessage).toHaveBeenCalledTimes(1)
     expect(trezor.signMessage).not.toHaveBeenCalled()
   })
 
-  test('opens the connect tab when the Ice forgot the pairing (wiped since)', async () => {
+  // The tab answered, but the device still doesn't know this browser: no second tab
+  test('asks only once, and fails when the Ice still needs pairing after it', async () => {
     setUsbDevices([ICE_USB])
+    jest.mocked(requestAmbireIceConnection).mockResolvedValue('connected')
     const { trezor, ice, sign } = await signWith(null, 'AmbireIce_PairingRequired')
 
     await expect(sign()).rejects.toThrow('needs to be paired with this browser again')
-    expect(openedTabs).toEqual([CONNECT_TAB])
+    expect(requestAmbireIceConnection).toHaveBeenCalledTimes(1)
     expect(ice.signMessage).not.toHaveBeenCalled()
     expect(trezor.signMessage).not.toHaveBeenCalled()
   })
@@ -170,19 +188,21 @@ describe('createTrezorKeySigner', () => {
     const { trezor, ice, sign } = await signWith(null)
 
     await expect(sign()).rejects.toThrow("The Ambire Ice didn't answer (Device disconnected)")
-    expect(openedTabs).toEqual([])
+    expect(requestAmbireIceConnection).not.toHaveBeenCalled()
     expect(ice.signMessage).not.toHaveBeenCalled()
     expect(trezor.signMessage).not.toHaveBeenCalled()
   })
 
   test('decides again on every signing (the Ice unplugged in between)', async () => {
     setUsbDevices([ICE_USB])
+    jest.mocked(requestAmbireIceConnection).mockResolvedValue('useTrezor')
     const { trezor, ice, sign } = await signWith(KEY_ADDR)
     await sign()
     setUsbDevices([])
-    await expect(sign()).rejects.toThrow("Ambire can't reach your Ambire Ice.")
+    await sign()
 
     expect(ice.signMessage).toHaveBeenCalledTimes(1)
-    expect(trezor.signMessage).not.toHaveBeenCalled()
+    expect(requestAmbireIceConnection).toHaveBeenCalledTimes(1)
+    expect(trezor.signMessage).toHaveBeenCalledTimes(1)
   })
 })
