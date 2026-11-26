@@ -13,28 +13,109 @@ const ADD_NETWORK_OPTIONAL_FIELDS = [
   'coingeckoPlatformId',
   'coingeckoNativeAssetId',
   'customBundlerUrl',
-  'isColibriEnabled'
+  'isColibriEnabled',
+  'explorerUrl'
 ]
 
 /**
- * The only required field when editing an existing network. Everything else is
- * already set and stays editable but optional.
- */
-const EDIT_NETWORK_REQUIRED_FIELDS = ['explorerUrl']
-
-/**
  * Returns the names of the required network-form fields that are still empty.
+ * Editing a network has no required fields, so the result is then always empty.
  */
 const getEmptyRequiredNetworkFields = (
   formFields: Record<string, any>,
   isAddingCustomNetwork: boolean
 ): string[] => {
-  return Object.keys(formFields).filter((key) => {
-    const isRequired = isAddingCustomNetwork
-      ? !ADD_NETWORK_OPTIONAL_FIELDS.includes(key)
-      : EDIT_NETWORK_REQUIRED_FIELDS.includes(key)
+  if (!isAddingCustomNetwork) return []
 
-    return isRequired && !formFields[key].length
+  return Object.keys(formFields).filter(
+    (key) => !ADD_NETWORK_OPTIONAL_FIELDS.includes(key) && !formFields[key].length
+  )
+}
+
+const FIELD_REQUIRED_ERROR = 'Field is required'
+/** Shown on the RPC URL input. The input's Add button stays enabled while it is shown. */
+const NO_RPC_URL_ERROR = 'At least one RPC URL should be added'
+
+/** The validated fields, in the order they appear on screen. */
+const VALIDATED_NETWORK_FORM_FIELDS = [
+  'name',
+  'nativeAssetSymbol',
+  'nativeAssetName',
+  'rpcUrl',
+  'chainId',
+  'explorerUrl'
+] as const
+
+type NetworkFormValidationContext = {
+  isAddingCustomNetwork: boolean
+  networks: Network[]
+}
+
+const getExplorerUrlError = (explorerUrl: string) => {
+  try {
+    if (new URL(explorerUrl).protocol !== 'https:') return 'URL must start with https://'
+  } catch {
+    return 'Invalid URL'
+  }
+
+  return undefined
+}
+
+/**
+ * Returns the error for a field value the user typed, or undefined when the value is fine.
+ * An empty value is never an error here. Required fields are checked on submit instead.
+ */
+const getNetworkFieldError = (
+  fieldName: string,
+  value: unknown,
+  { isAddingCustomNetwork, networks }: NetworkFormValidationContext
+): string | undefined => {
+  if (value === undefined || value === '') return undefined
+
+  if (
+    fieldName === 'name' &&
+    isAddingCustomNetwork &&
+    networks.some((n) => n.name.toLowerCase() === String(value).toLowerCase())
+  )
+    return `Network with name: ${value} already added`
+
+  if (
+    fieldName === 'chainId' &&
+    isAddingCustomNetwork &&
+    networks.some((n) => Number(n.chainId) === Number(value))
+  )
+    return `Network with chainID: ${value} already added`
+
+  if (fieldName === 'explorerUrl') return getExplorerUrlError(String(value))
+
+  return undefined
+}
+
+/**
+ * Returns every error that blocks the submit, in on-screen order, including empty
+ * required fields and a missing RPC URL. An empty array means the form can be submitted.
+ */
+const getNetworkFormErrors = (
+  formFields: Record<string, any>,
+  rpcUrlsCount: number,
+  context: NetworkFormValidationContext
+) => {
+  const emptyRequiredFields = getEmptyRequiredNetworkFields(
+    formFields,
+    context.isAddingCustomNetwork
+  )
+  const getSubmitError = (fieldName: string) => {
+    // `rpcUrl` is only the input for the next URL, the list of added URLs is what counts
+    if (fieldName === 'rpcUrl') return rpcUrlsCount ? undefined : NO_RPC_URL_ERROR
+    if (emptyRequiredFields.includes(fieldName)) return FIELD_REQUIRED_ERROR
+
+    return getNetworkFieldError(fieldName, formFields[fieldName], context)
+  }
+
+  return VALIDATED_NETWORK_FORM_FIELDS.flatMap((fieldName) => {
+    const message = getSubmitError(fieldName)
+
+    return message ? [{ fieldName, message }] : []
   })
 }
 
@@ -62,7 +143,7 @@ const getAreDefaultsChanged = (values: any, selectedNetwork?: Network) => {
         !values[key].length
       )
     }
-    if (key === 'customBundlerUrl') {
+    if (key === 'customBundlerUrl' || key === 'explorerUrl') {
       return values[key] !== (selectedNetwork[key] || '')
     }
     if (key === 'isColibriEnabled') {
@@ -73,4 +154,10 @@ const getAreDefaultsChanged = (values: any, selectedNetwork?: Network) => {
   })
 }
 
-export { getAreDefaultsChanged, getEmptyRequiredNetworkFields, handleErrors }
+export {
+  getAreDefaultsChanged,
+  getNetworkFieldError,
+  getNetworkFormErrors,
+  handleErrors,
+  NO_RPC_URL_ERROR
+}

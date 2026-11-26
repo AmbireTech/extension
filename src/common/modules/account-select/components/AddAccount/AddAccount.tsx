@@ -60,13 +60,9 @@ const AddAccount = ({
   const { theme } = useTheme()
   const { goToNextRoute } = useOnboardingNavigation()
   const initAccountPicker = useAccountPickerHardwareInit()
-  // Trezor and GridPlus connect from here, as their own windows ask for the device
+  // Trezor connects from here, as its own window asks for the device
   const connectHardwareWallet = useCallback(
-    (
-      type:
-        | 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR'
-        | 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_LATTICE'
-    ) =>
+    (type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR') =>
       initAccountPicker({ type }).catch((error) => {
         // The controller reports its own failures
         console.error('Failed to set the account picker up for the hardware wallet', error)
@@ -179,7 +175,7 @@ const AddAccount = ({
         text: t('GridPlus'),
         icon: GridPlusIcon,
         onPress: () => {
-          void connectHardwareWallet('MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_LATTICE')
+          goToNextRoute(WEB_ROUTES.latticeConnect)
         },
         testID: 'lattice-option'
       },

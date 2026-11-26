@@ -467,6 +467,11 @@ const routesConfig: RouteConfig = {
     title: Platform.select({ default: i18n.t('Connect PQ1') }),
     name: Platform.select({ default: i18n.t('Connect PQ1') })
   },
+  [ROUTES.latticeConnect]: {
+    route: ROUTES.latticeConnect,
+    title: Platform.select({ default: i18n.t('Connect Lattice1') }),
+    name: Platform.select({ default: i18n.t('Connect Lattice1') })
+  },
   [ROUTES.qrPermission]: {
     route: ROUTES.qrPermission,
     title: Platform.select({ default: i18n.t('Camera permission') }),
