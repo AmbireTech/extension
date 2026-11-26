@@ -4,7 +4,7 @@ import { getAddress, isAddress } from 'ethers'
 import cloneDeep from 'lodash/cloneDeep'
 import { nanoid } from 'nanoid'
 
-import { Session } from '@ambire-common/classes/session'
+import { getSessionConnectionSource, Session } from '@ambire-common/classes/session'
 import { Account } from '@ambire-common/interfaces/account'
 import { ConnectionSource, DappProviderRequest } from '@ambire-common/interfaces/dapp'
 import { IMainController } from '@ambire-common/interfaces/main'
@@ -24,7 +24,7 @@ import {
 } from '@ambire-common/libs/accountOp/submittedAccountOp'
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
 import { getAccountsForDapp } from '@ambire-common/libs/dapps/helpers'
-import { networkChainIdToHex } from '@ambire-common/libs/networks/networks'
+import { isValidExplorerUrl, networkChainIdToHex } from '@ambire-common/libs/networks/networks'
 import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import { APP_VERSION } from '@common/config/env'
@@ -43,13 +43,9 @@ import { openInTab } from '@common/utils/links'
 import type { TokenResult } from '@ambire-common/libs/portfolio'
 type ProviderRequest = DappProviderRequest & { requestRes: RequestRes }
 
-// Derive the connection source from the session, mirroring rpcFlow.ts: WC sessions carry a
-// wcTopic, injected (in-app browser / extension content script) ones don't. Each source has its
-// own permission entry, so connection checks must be scoped to the channel the request came from -
-// otherwise a dapp connected only via WalletConnect would auto-connect in the in-app browser
-// (eth_accounts/getProviderState would return the account list and the dapp would skip the connect prompt).
-const getRequestSource = (session: Session): ConnectionSource =>
-  session.wcTopic ? 'wc' : 'injected'
+// Each source has its own permission entry, so checks are scoped to the request's channel -
+// otherwise a dapp connected only via WalletConnect would auto-connect in the in-app browser.
+const getRequestSource = (session: Session): ConnectionSource => getSessionConnectionSource(session)
 
 const handleSignMessage = (requestRes: RequestRes) => {
   if (requestRes) {
@@ -461,6 +457,15 @@ export class ProviderController {
       if (!chainParams.rpcUrls.every((url: any) => typeof url === 'string'))
         throw ethErrors.rpc.invalidParams("'rpcUrls' must be an array of strings")
 
+      // Optional, but every URL given must be safe to open as a link
+      const { blockExplorerUrls } = chainParams
+      if (
+        blockExplorerUrls !== undefined &&
+        blockExplorerUrls !== null &&
+        (!Array.isArray(blockExplorerUrls) || !blockExplorerUrls.every(isValidExplorerUrl))
+      )
+        throw ethErrors.rpc.invalidParams("'blockExplorerUrls' must be an array of https URLs")
+
       return false
     }
   ])
@@ -527,7 +532,7 @@ export class ProviderController {
     const capabilities: any = {}
     const isErc4337Enabled = this.mainCtrl.featureFlags.isFeatureEnabled('erc4337')
     this.mainCtrl.networks.networks.forEach((network: Network) => {
-      const accountState = states[network.chainId.toString()]
+      const accountState = states?.[network.chainId.toString()]
 
       // if there's no account state for some reason (RPC not working atm),
       // we should play it safe and return false for everything

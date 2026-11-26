@@ -14,6 +14,7 @@ import OpenIcon from '@common/assets/svg/OpenIcon'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
+import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import NetworkIcon from '@common/components/NetworkIcon'
@@ -34,11 +35,10 @@ import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { openInTab } from '@common/utils/links'
 import { getUiType } from '@common/utils/uiType'
-
-import type { Modalize } from 'react-native-modalize'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 interface Props {
-  sheetRef: React.RefObject<Modalize>
+  sheetRef: React.RefObject<SheetRef | null>
   closeBottomSheet: () => void
   entry: PrivacyPoolsHistoryEntry
   network: Network
@@ -83,11 +83,10 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
   const fullAmount = formatUnits(entry.amount, asset?.decimals ?? 0)
   const isIncoming = entry.type === 'deposit'
   const submittedDate = useMemo(() => getFormattedSubmittedDate(entry.timestamp), [entry.timestamp])
-  const explorerUrl = network.explorerUrl?.endsWith('/')
-    ? network.explorerUrl.slice(0, -1)
-    : network.explorerUrl
   // Missing for an event this device synced before transaction hashes were kept
-  const explorerLink = entry.txnId && explorerUrl ? `${explorerUrl}/tx/${entry.txnId}` : null
+  const explorerLink = entry.txnId
+    ? getExplorerLink(network.explorerUrl, `tx/${entry.txnId}`)
+    : null
 
   const copy = useCallback(
     async (value: string) => {
@@ -203,7 +202,6 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
       FooterComponent={footerComponent}
       scrollViewProps={scrollViewProps}
       containerInnerWrapperStyles={SCROLL_WRAPPER_STYLE}
-      reserveScrollPadding
       style={SHEET_STYLE}
     >
       <View style={spacings.phSm}>
