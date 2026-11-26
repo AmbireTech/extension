@@ -14,8 +14,8 @@ import { getAmbireIcePairing } from './pairingStorage'
 /**
  * Whether the request goes to an Ambire Ice: one is attached and allowed. It must then be paired
  * and hold the key (the seed, and passphrase, the key was imported from), else the signing fails.
- * When the Ice can't be reached or isn't paired, the signing waits while the Ice's connect tab
- * asks the user to connect it (`canAskToConnect`), or to sign with the Trezor instead.
+ * When an attached Ice isn't paired with this browser (or not anymore), the signing waits while
+ * the Ice's connect tab asks the user to pair it (`canAskToConnect`), or to sign with the Trezor.
  */
 const ambireIceHoldsKey = async (
   ambireIceCtrl: AmbireIceController,
@@ -35,14 +35,10 @@ const ambireIceHoldsKey = async (
 
   const devices = (await navigator.usb?.getDevices()) ?? []
   const hasUsedAnIce = !!(await getAmbireIcePairing())
-  if (!devices.some(isAmbireIceUsbDevice)) {
-    // A browser that has never used an Ice keeps signing its Trezor keys with Trezor Connect
-    if (!hasUsedAnIce) return false
-
-    // The browser lets Ambire use only the devices picked in its USB prompt (another Ice, or
-    // none yet), or the Ice is unplugged
-    return askToConnect("Ambire can't reach your Ambire Ice.")
-  }
+  // No Ice attached: the key signs with Trezor Connect. Once a browser was allowed to use an Ice
+  // it remembers that, so an Ice it doesn't list here is almost always unplugged. (The Trezor
+  // itself isn't listed either: Trezor Connect gets its USB access in its own popup.)
+  if (!devices.some(isAmbireIceUsbDevice)) return false
 
   // Trezor Connect can't reach an Ice, so an unpaired one gets paired, not skipped
   if (!hasUsedAnIce) {

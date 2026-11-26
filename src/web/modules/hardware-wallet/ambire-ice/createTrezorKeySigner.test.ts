@@ -114,22 +114,20 @@ describe('createTrezorKeySigner', () => {
     expect(requestAmbireIceConnection).not.toHaveBeenCalled()
   })
 
-  test('asks to connect the Ice it can not reach, then signs on it', async () => {
-    setUsbDevices([TREZOR_USB])
-    jest.mocked(requestAmbireIceConnection).mockImplementation(async () => {
-      setUsbDevices([TREZOR_USB, ICE_USB])
-      return 'connected'
-    })
+  // The Ice is unplugged: no tab in the way of the Trezor
+  test('signs through Trezor Connect when no Ice is attached, also after using one', async () => {
+    setUsbDevices([])
     const { trezor, ice, sign } = await signWith(KEY_ADDR)
 
     await expect(sign()).resolves.toBe(SIGNATURE)
-    expect(requestAmbireIceConnection).toHaveBeenCalledTimes(1)
-    expect(ice.signMessage).toHaveBeenCalledTimes(1)
-    expect(trezor.signMessage).not.toHaveBeenCalled()
+    expect(requestAmbireIceConnection).not.toHaveBeenCalled()
+    expect(ice.getAddress).not.toHaveBeenCalled()
+    expect(trezor.signMessage).toHaveBeenCalledTimes(1)
   })
 
   test('signs through Trezor Connect when the user picks the Trezor in the connect tab', async () => {
-    setUsbDevices([TREZOR_USB])
+    setUsbDevices([ICE_USB])
+    jest.mocked(getAmbireIcePairing).mockResolvedValueOnce(null)
     jest.mocked(requestAmbireIceConnection).mockResolvedValue('useTrezor')
     const { trezor, ice, sign } = await signWith(KEY_ADDR)
 
@@ -139,7 +137,8 @@ describe('createTrezorKeySigner', () => {
   })
 
   test('fails, and signs nowhere, when the user cancels the connect tab', async () => {
-    setUsbDevices([])
+    setUsbDevices([ICE_USB])
+    jest.mocked(getAmbireIcePairing).mockResolvedValueOnce(null)
     jest
       .mocked(requestAmbireIceConnection)
       .mockRejectedValue(new Error('Connecting the Ambire Ice was cancelled.'))
@@ -195,14 +194,13 @@ describe('createTrezorKeySigner', () => {
 
   test('decides again on every signing (the Ice unplugged in between)', async () => {
     setUsbDevices([ICE_USB])
-    jest.mocked(requestAmbireIceConnection).mockResolvedValue('useTrezor')
     const { trezor, ice, sign } = await signWith(KEY_ADDR)
     await sign()
     setUsbDevices([])
     await sign()
 
     expect(ice.signMessage).toHaveBeenCalledTimes(1)
-    expect(requestAmbireIceConnection).toHaveBeenCalledTimes(1)
+    expect(requestAmbireIceConnection).not.toHaveBeenCalled()
     expect(trezor.signMessage).toHaveBeenCalledTimes(1)
   })
 })
