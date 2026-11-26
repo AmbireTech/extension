@@ -359,6 +359,13 @@
   },
   "private": true,
   "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-haptics"
+        ]
+      }
+    },
     "install": {
       "exclude": [
         "@react-native-async-storage/async-storage",

@@ -1,0 +1,32 @@
+diff --git a/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt b/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
+index d70ddd2..46db4ae 100644
+--- a/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
++++ b/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
+@@ -11,6 +11,7 @@ import expo.modules.haptics.arguments.ImpactStyle
+ import expo.modules.haptics.arguments.NotificationType
+ import expo.modules.haptics.arguments.SelectionType
+ import expo.modules.haptics.arguments.VibrationType
++import io.github.expo.modules.v2.Constant
+ import io.github.expo.modules.v2.ExpoModule
+ import io.github.expo.modules.v2.JS
+ import io.github.expo.modules.v2.Module
+@@ -29,6 +30,19 @@ class HapticsModule : Module() {
+       androidContext.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+     }
+ 
++  // Budget motors have none of the predefined effects the system haptic constants play,
++  // so `performHapticsAsync` is dropped there without an error
++  @JS
++  @Constant
++  val areAndroidHapticsSupported: Boolean
++    get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
++      vibrator.areAllEffectsSupported(
++        VibrationEffect.EFFECT_CLICK,
++        VibrationEffect.EFFECT_TICK,
++        VibrationEffect.EFFECT_DOUBLE_CLICK,
++        VibrationEffect.EFFECT_HEAVY_CLICK
++      ) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
++
+   @JS
+   suspend fun notificationAsync(type: NotificationType): Unit = vibrate(type.vibration)
+ 
