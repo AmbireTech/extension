@@ -4,6 +4,7 @@ import { PressableProps, View, ViewStyle } from 'react-native'
 
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 
 import getStyles from './styles'
 
@@ -16,10 +17,14 @@ const MultistateToggleButton = ({ style, states }: Props) => {
   const { styles } = useTheme(getStyles)
   const { t } = useTranslation()
   const [activeState, setActiveState] = useState(0)
-  const switchState = useCallback((callback: Function, i: number) => {
-    callback()
-    setActiveState(i)
-  }, [])
+  const switchState = useCallback(
+    (callback: Function, i: number) => {
+      if (i !== activeState) playHaptic('selection')
+      callback()
+      setActiveState(i)
+    },
+    [activeState]
+  )
   return (
     <View style={[styles.container, style]}>
       {states.map(({ text, callback }, i) => (

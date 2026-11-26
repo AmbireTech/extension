@@ -3,6 +3,8 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from '@common/config/localization'
 import useToast from '@common/hooks/useToast'
 import { LedgerAppInstallStep } from '@common/modules/hardware-wallet/libs/ledgerAppInstall/installLedgerApp'
+import { INSTALL_REJECTED_MESSAGE } from '@common/modules/hardware-wallet/libs/ledgerAppInstall/ledgerAppLoader'
+import { playHaptic } from '@common/services/haptics'
 
 /** Installs the app on the connected Ledger, reporting the step in flight */
 export type AmbireSignerInstaller = (
@@ -36,10 +38,13 @@ const useAmbireSignerInstall = () => {
           setInstallProgress(percent)
         })
         setIsAmbireSignerInstalled(true)
+        playHaptic('success')
         addToast(
           t('Ambire Signer is ready on your Ledger. You can now turn on the networks below.')
         )
       } catch (error: any) {
+        // Refusing the install on the Ledger is a cancel, not a failure
+        if (error?.message !== INSTALL_REJECTED_MESSAGE) playHaptic('error')
         addToast(error?.message || t('Failed to install Ambire Signer on your Ledger.'), {
           type: 'error'
         })

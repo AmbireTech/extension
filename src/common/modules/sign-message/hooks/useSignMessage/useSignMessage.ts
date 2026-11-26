@@ -337,6 +337,7 @@ const useSignMessage = () => {
       }
 
       const signWithChosenSigners = () => {
+        playHaptic('commit')
         dispatch({
           type: 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE',
           params: { signers: chosenSigners }

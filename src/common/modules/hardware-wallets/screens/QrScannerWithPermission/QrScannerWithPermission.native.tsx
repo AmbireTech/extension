@@ -104,16 +104,16 @@ const QrScannerWithPermission = ({
 
           if (!decoderRef.current.isComplete()) return
 
-          // Only once the last part is read, never per part
+          // Only once the last part is read, never per part, and after `onComplete` accepted it
           isCompletedRef.current = true
-          playHaptic('success')
           onComplete(decoderRef.current.result())
+          playHaptic('success')
           return
         }
 
         isCompletedRef.current = true
-        playHaptic('success')
         onComplete(new Uint8Array(Buffer.from(fragment, 'utf-8')))
+        playHaptic('success')
       } catch (error: any) {
         isCompletedRef.current = false
         decoderRef.current.reset()
@@ -135,6 +135,10 @@ const QrScannerWithPermission = ({
   }, [onExternalRetry])
 
   const errorMessage = externalError || decodeError
+
+  useEffect(() => {
+    if (errorMessage) playHaptic('error')
+  }, [errorMessage])
 
   // `useCameraPermissions` returns null until the status resolves. Render nothing
   // meanwhile so the "grant access" prompt doesn't flash before an already-granted

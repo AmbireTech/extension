@@ -24,6 +24,7 @@ import {
   getRouteNetworkFeeInToToken,
   getRouteNetworkFeeInUsd
 } from '@common/modules/swap-and-bridge/components/RouteStepsPreview/helpers'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_LG, SPACING_TY } from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -134,6 +135,7 @@ const RoutesModal = ({
         return
       }
 
+      playHaptic('selection')
       swapAndBridgeDispatch({
         type: 'method',
         params: { method: 'selectRoute', args: [route, { isManualSelection: true }] }

@@ -220,6 +220,9 @@ const AmountSlider = ({
     setWidth(nextWidth)
   }, [])
 
+  // The value the slider last sent; reset to the current value when a press starts
+  const lastEmittedValueRef = useRef(clampedValue)
+
   // The parent's handler runs inside a gesture callback, so anything it throws would escape with
   // nothing above it to catch it and take the app down mid-drag. Report it and keep the slider
   // usable instead.
@@ -229,11 +232,14 @@ const AmountSlider = ({
       // already set - re-rendering the whole form for those is pure waste.
       if (nextValue === clampedValue) return
 
-      // A tick for landing on or passing a dot. Leaving a dot doesn't count, so a dot ticks once
+      // A tick for landing on or passing a dot. Leaving a dot doesn't count, so a dot ticks once.
+      // Compared with the last value sent, as several drag events can arrive before a re-render
+      const previousValue = lastEmittedValueRef.current
+      lastEmittedValueRef.current = nextValue
       const hasReachedDot = sliderMarks.some(
         ({ amount }) =>
-          (clampedValue < amount && nextValue >= amount) ||
-          (clampedValue > amount && nextValue <= amount)
+          (previousValue < amount && nextValue >= amount) ||
+          (previousValue > amount && nextValue <= amount)
       )
       if (hasReachedDot) playHaptic('selection')
 
@@ -277,6 +283,8 @@ const AmountSlider = ({
     (locationX: number) => {
       const position = getTrackPosition(locationX)
       if (position === null) return
+
+      lastEmittedValueRef.current = clampedValue
 
       // Grabbing the thumb itself only starts a drag. Moving the value to the exact pointer
       // position would shift it by up to half a thumb before the drag has even started.

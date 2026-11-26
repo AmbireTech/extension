@@ -36,8 +36,18 @@ const PLAY_IOS: Record<HapticMoment, () => Promise<void>> = {
 
 const PLAY = isAndroid ? PLAY_ANDROID : PLAY_IOS
 
+// One go-ahead can pass through several steps (a completed hold, then the signing it starts),
+// and each of them plays `commit`. Within this window they play once.
+const COMMIT_REPEAT_WINDOW_MS = 1000
+let lastCommitAt = 0
+
 const playHaptic = (moment: HapticMoment) => {
   if (!isEnabled || !isNativeModuleAvailable) return
+  if (moment === 'commit') {
+    const now = Date.now()
+    if (now - lastCommitAt < COMMIT_REPEAT_WINDOW_MS) return
+    lastCommitAt = now
+  }
 
   PLAY[moment]().catch((error) => {
     console.warn(`Haptics: failed to play "${moment}"`, error)

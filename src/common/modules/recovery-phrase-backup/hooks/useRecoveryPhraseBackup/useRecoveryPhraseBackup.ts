@@ -5,6 +5,7 @@ import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useToast from '@common/hooks/useToast'
 import eventBus from '@common/services/event/eventBus'
+import { playHaptic } from '@common/services/haptics'
 import { setStringAsync } from '@common/utils/clipboard'
 
 export type RecoveryPhraseBackupStep = 'unlock' | 'reveal' | 'confirm'
@@ -123,6 +124,7 @@ export default function useRecoveryPhraseBackup({
     if (!isUnlocking) return
 
     if (errorMessage) {
+      playHaptic('error')
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsUnlocking(false)
       return

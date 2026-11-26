@@ -100,9 +100,11 @@ const KeyStoreUnlockScreen = () => {
     if (unlockMethod === 'password' || hasUnlockFailed) eventBus.emit(REVEAL_UNLOCK_SCREEN_EVENT)
   }, [unlockMethod, hasUnlockFailed])
 
+  // Every failed attempt passes through `ERROR`, while `hasUnlockFailed` stays true until the
+  // user types again - so a second wrong password in a row still vibrates
   useEffect(() => {
-    if (hasUnlockFailed) playHaptic('error')
-  }, [hasUnlockFailed])
+    if (statuses.unlockWithSecret === 'ERROR') playHaptic('error')
+  }, [statuses.unlockWithSecret])
 
   useEffect(() => {
     if (!isLoading && !initialCheckDone) {

@@ -468,6 +468,9 @@ const useSign = ({
           setShouldDisplayQrSigningModal(true)
         }
 
+        // Signing starts here, past the warnings, key choice and password - so a Sign press that
+        // only opens one of those plays no commit
+        playHaptic('commit')
         handleBroadcast()
       }
 

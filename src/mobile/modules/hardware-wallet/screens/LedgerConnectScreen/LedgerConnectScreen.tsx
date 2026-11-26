@@ -16,6 +16,7 @@ import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks/useAccountPickerHardwareInit'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import {
@@ -71,6 +72,7 @@ const LedgerConnectScreen = () => {
         // asks the worker to derive accounts via the bridge (mirrors web).
         await ledgerTransportService.connectAndProbe(device)
       } catch (e: any) {
+        playHaptic('error')
         addToast(normalizeLedgerMessage(e?.message), { type: 'error' })
         // Back to discovery so the user can retry after unlocking / opening the app.
         setIsConnecting(false)

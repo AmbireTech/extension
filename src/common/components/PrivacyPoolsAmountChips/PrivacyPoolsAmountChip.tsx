@@ -3,6 +3,7 @@ import React, { FC, useCallback } from 'react'
 import Text from '@common/components/Text'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -44,7 +45,10 @@ const PrivacyPoolsAmountChip: FC<Props> = ({
         }
       : { from: theme.tertiaryBackground, to: theme.hoverBackground }
   })
-  const handlePress = useCallback(() => onSelect(amount), [amount, onSelect])
+  const handlePress = useCallback(() => {
+    if (!isSelected) playHaptic('selection')
+    onSelect(amount)
+  }, [amount, isSelected, onSelect])
 
   return (
     <AnimatedPressable

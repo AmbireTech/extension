@@ -88,6 +88,7 @@ const QrReaderScreen = () => {
       addToast(t('Unsupported QR code. Expected a WalletConnect URI (wc:…).'), {
         type: 'error'
       })
+      playHaptic('error')
       isProcessingRef.current = false
     },
     [pair, isWcInitialized, addToast, t, goBack]
