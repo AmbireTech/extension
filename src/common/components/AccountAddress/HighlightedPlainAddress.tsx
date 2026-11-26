@@ -1,5 +1,6 @@
 import React, { FC, useMemo } from 'react'
 
+import AddressSegments, { AddressSegment } from '@common/components/AccountAddress/AddressSegments'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
@@ -36,7 +37,7 @@ const HighlightedPlainAddress: FC<Props> = ({
     if (differingFrom) {
       const normalizedAddress = address.toLowerCase()
       const normalizedDifferingFrom = differingFrom.toLowerCase()
-      const differingSegments: { start: number; text: string; isHighlighted: boolean }[] = []
+      const differingSegments: AddressSegment[] = []
 
       for (let i = 0; i < address.length; i += 1) {
         const isHighlighted = normalizedAddress[i] !== normalizedDifferingFrom[i]
@@ -95,29 +96,12 @@ const HighlightedPlainAddress: FC<Props> = ({
       ellipsizeMode={!shouldWrap && isMobile ? 'middle' : undefined}
     >
       {hideParentheses ? '' : '('}
-      {segments.map(({ start, text, isHighlighted }) =>
-        isHighlighted ? (
-          <Text
-            key={start}
-            fontSize={fontSize}
-            appearance={color}
-            weight="mono_regular"
-            style={{ fontWeight: '600', lineHeight: textLineHeight }} // we only have _regular font for mono, this makes it a little bolder
-          >
-            {text}
-          </Text>
-        ) : (
-          <Text
-            key={start}
-            fontSize={fontSize}
-            appearance="secondaryText"
-            weight="mono_regular"
-            style={{ lineHeight: textLineHeight }}
-          >
-            {text}
-          </Text>
-        )
-      )}
+      <AddressSegments
+        segments={segments}
+        fontSize={fontSize}
+        highlightAppearance={color}
+        lineHeight={textLineHeight}
+      />
       {hideParentheses ? '' : ')'}
     </Text>
   )

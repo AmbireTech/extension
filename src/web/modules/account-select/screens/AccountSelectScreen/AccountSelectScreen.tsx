@@ -6,6 +6,7 @@ import { Account as AccountType } from '@ambire-common/interfaces/account'
 import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
+import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
@@ -33,7 +34,6 @@ import { HeaderWithTitle } from '@common/modules/header/components/Header/Header
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
-import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import PrivacyPoolsAccountRow from '@web/modules/privacy-pools/components/PrivacyPoolsAccountRow'
 import PrivacyPoolsAccountsEmptyState from '@web/modules/privacy-pools/components/PrivacyPoolsAccountsEmptyState'
 
@@ -178,10 +178,17 @@ const AccountSelectScreen = () => {
           onExtraHeightChange={onAccountExtraHeightChange}
           withReceive
           containerStyle={getRowContainerStyle(index, accounts.length)}
+          searchToHighlight={debouncedSearch}
         />
       )
     },
-    [onAccountSelect, onAccountExtraHeightChange, getRowContainerStyle, accounts.length]
+    [
+      onAccountSelect,
+      onAccountExtraHeightChange,
+      getRowContainerStyle,
+      accounts.length,
+      debouncedSearch
+    ]
   )
 
   useEffect(() => {

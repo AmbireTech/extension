@@ -9,9 +9,9 @@ import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountKeysBottomSheet from '@common/components/AccountKeysBottomSheet'
 import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import { PanelTitle } from '@common/components/Panel/Panel'
 import SafeActivationBottomSheet from '@common/components/SafeActivationBottomSheet'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
@@ -374,6 +374,7 @@ const AccountsSettingsScreen = () => {
               containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
               withReceive
               onExtraHeightChange={onAccountExtraHeightChange}
+              searchToHighlight={debouncedSearch}
             />
           </View>
         </View>
@@ -384,7 +385,8 @@ const AccountsSettingsScreen = () => {
       shortenAccountAddr,
       accountOptions,
       onAccountExtraHeightChange,
-      isFiltered
+      isFiltered,
+      debouncedSearch
     ]
   )
   // Adapts the draggable row renderer to the plain list shown while searching
