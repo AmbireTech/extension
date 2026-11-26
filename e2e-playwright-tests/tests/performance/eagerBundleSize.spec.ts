@@ -31,7 +31,10 @@ import { bootstrapWithStorage } from '../../common-helpers/bootstrap'
 // the dashboard tokens and for confirming sign message warnings one by one, which brought the
 // dashboard just over 12MB once merged into v2. No background-only code was added to the UI with
 // them.
-const EAGER_JS_BUDGET_BYTES = 12.5 * 1024 * 1024
+// Raised again from 12.5MB because the SES lockdown file the UI pages load is now `lockdown.js`
+// instead of the extensionless `lockdown` (Firefox requires a JavaScript MIME type), so its ~0.46MB
+// is now counted. The UI was already downloading it, so no code was added to the UI.
+const EAGER_JS_BUDGET_BYTES = 13 * 1024 * 1024
 
 test.describe('performance: UI bundle size', { tag: '@performance' }, () => {
   test.setTimeout(120000)

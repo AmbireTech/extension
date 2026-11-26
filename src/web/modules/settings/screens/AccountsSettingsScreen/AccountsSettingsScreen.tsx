@@ -9,9 +9,9 @@ import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountKeysBottomSheet from '@common/components/AccountKeysBottomSheet'
 import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import { PanelTitle } from '@common/components/Panel/Panel'
 import SafeActivationBottomSheet from '@common/components/SafeActivationBottomSheet'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
@@ -30,6 +30,7 @@ import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import Account from '@common/modules/account-select/components/Account'
 import AddAccount from '@common/modules/account-select/components/AddAccount'
+import AddPrivacyPoolsAccountBottomSheet from '@common/modules/account-select/components/AddPrivacyPoolsAccountBottomSheet'
 import SyncBottomSheet from '@common/modules/app-data-sync/components/SyncBottomSheet'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
@@ -37,6 +38,7 @@ import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import PrivacyPoolsAccountRow from '@web/modules/privacy-pools/components/PrivacyPoolsAccountRow'
+import PrivacyPoolsAccountsEmptyState from '@web/modules/privacy-pools/components/PrivacyPoolsAccountsEmptyState'
 import AccountSmartSettingsBottomSheet from '@web/modules/settings/components/Accounts/AccountSmartSettingsBottomSheet'
 import SettingsPageHeader from '@web/modules/settings/components/SettingsPageHeader'
 import { SettingsRoutesContext } from '@web/modules/settings/contexts/SettingsRoutesContext'
@@ -132,6 +134,11 @@ const AccountsSettingsScreen = () => {
     ref: syncSheetRef,
     open: openSyncBottomSheet,
     close: closeSyncBottomSheet
+  } = useSheetRef()
+  const {
+    ref: privacyPoolsSheetRef,
+    open: openPrivacyPoolsBottomSheet,
+    close: closePrivacyPoolsBottomSheet
   } = useSheetRef()
   const {
     ref: sheetRefAccountSmartSettings,
@@ -367,6 +374,7 @@ const AccountsSettingsScreen = () => {
               containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
               withReceive
               onExtraHeightChange={onAccountExtraHeightChange}
+              searchToHighlight={debouncedSearch}
             />
           </View>
         </View>
@@ -377,7 +385,8 @@ const AccountsSettingsScreen = () => {
       shortenAccountAddr,
       accountOptions,
       onAccountExtraHeightChange,
-      isFiltered
+      isFiltered,
+      debouncedSearch
     ]
   )
   // Adapts the draggable row renderer to the plain list shown while searching
@@ -460,7 +469,14 @@ const AccountsSettingsScreen = () => {
             onDragEnd={handlePrivacyPoolsAccountDragEnd}
             renderItem={renderPrivacyPoolsSearchResult}
             renderDraggableItem={renderPrivacyPoolsAccount}
-            ListEmptyComponent={<Text>{t('No accounts found')}</Text>}
+            ListEmptyComponent={
+              // Only without any Privacy Pools account - when the search hides them all, nothing was found
+              privacyPoolsAccounts.length ? (
+                <Text>{t('No accounts found')}</Text>
+              ) : (
+                <PrivacyPoolsAccountsEmptyState onAddPress={openPrivacyPoolsBottomSheet} />
+              )
+            }
           />
         ) : (
           <ScrollableWrapper
@@ -531,6 +547,7 @@ const AccountsSettingsScreen = () => {
         <View style={flexbox.alignCenter}>
           <Button
             testID="confirm-remove-account-button"
+            hasBottomSpacing={false}
             type="danger"
             style={spacings.mtTy}
             text={t('Remove account')}
@@ -571,6 +588,7 @@ const AccountsSettingsScreen = () => {
         <View style={flexbox.alignCenter}>
           <Button
             testID="confirm-remove-privacy-pools-account-button"
+            hasBottomSpacing={false}
             type="danger"
             style={spacings.mtTy}
             text={t('Remove account')}
@@ -579,6 +597,16 @@ const AccountsSettingsScreen = () => {
         </View>
       </BottomSheet>
       <AddAccount sheetRef={sheetRef} closeBottomSheet={closeBottomSheet} />
+      {isPrivacyPoolsSupported && (
+        <AddPrivacyPoolsAccountBottomSheet
+          // The one nested in `AddAccount` is mounted too, and the ids must differ
+          id="accounts-empty-state-add-privacy-pools-account-bottom-sheet"
+          sheetRef={privacyPoolsSheetRef}
+          closeBottomSheet={closePrivacyPoolsBottomSheet}
+          // Closes as the flow moves on to the personalize step
+          onFlowStart={closePrivacyPoolsBottomSheet}
+        />
+      )}
       <SyncBottomSheet
         sheetRef={syncSheetRef}
         closeBottomSheet={closeSyncBottomSheet}

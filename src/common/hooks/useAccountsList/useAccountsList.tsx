@@ -2,7 +2,6 @@ import Fuse from 'fuse.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { FlatList, LayoutChangeEvent, useWindowDimensions } from 'react-native'
-import { isAddress } from 'viem'
 
 import { Account as AccountType } from '@ambire-common/interfaces/account'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
@@ -15,6 +14,7 @@ import {
   ACCOUNT_SELECT_ACCOUNT_HEIGHT,
   ACCOUNT_SELECT_ACCOUNT_MB
 } from '@common/modules/account-select/components/Account/styles'
+import { searchByAddressAndText, TEXT_SEARCH_FUSE_OPTIONS } from '@common/utils/search'
 
 import getInitialScrollIndex from './getInitialScrollIndex'
 
@@ -27,37 +27,13 @@ const SEARCH_DEBOUNCE_IN_MS = 350
 const FUSE_KEYS = [
   { name: 'label', weight: 0.5 },
   { name: 'domainNames', weight: 0.3 },
-  { name: 'address', weight: 0.1 },
   { name: 'keyLabels', weight: 0.2 },
   { name: 'smart', weight: 0.1 },
   // Lets "pending" find the accounts with the pending badge
   { name: 'pending', weight: 0.1 }
 ]
 
-const FUSE_OPTIONS = {
-  keys: FUSE_KEYS,
-  threshold: 0.3,
-  /*
-  `ignoreLocation = false`:
-  - Fuse prioritizes matches that appear near the beginning of the string
-    (e.g. typing "vi" ranks "Vitalik" above "MyVitalikWallet").
-  - We set this explicitly, even though it's the default, to avoid accidental overrides during future refactoring.
-
-  `distance = 1000`:
-  - ETH addresses are long, and valid matches often appear near the end.
-    By default, Fuse scores these lower, which may exclude them.
-  - distance reduces this penalty so such matches are still returned
-    (e.g. searching for "33" should match 0x579f87277E14f32df7FA4036D76BbfC94C325033 even though "33" is at the end).
-  - distance does NOT represent string length - it controls how strongly Fuse penalizes late-position matches.
-    A large value reduces this penalty so end-of-string matches are still returned while start matches remain prioritized.
-
-  Summary:
-  - ignoreLocation: false → keep prioritizing early-position matches
-  - distance: 1000 → allow matches anywhere in the string without discarding them
-  */
-  ignoreLocation: false,
-  distance: 1000
-}
+const FUSE_OPTIONS = { ...TEXT_SEARCH_FUSE_OPTIONS, keys: FUSE_KEYS }
 
 const selectDomains = (state: AllControllersMappingType['DomainsController']) => state.domains
 const selectAccounts = (state: AllControllersMappingType['AccountsController']) => state.accounts
@@ -107,7 +83,7 @@ const useAccountsList = ({
           .map((key) => `${key.label} ${key.type}`.toLowerCase())
           .join(' '),
         domainNames: getSearchableNames(domains[account.addr]?.names),
-        address: account.addr.toLowerCase(),
+        address: account.addr,
         smart: isSmartAccount(account) ? 'smart' : '',
         pending: pendingAccountAddrs.has(account.addr) ? 'pending' : ''
       })),
@@ -125,17 +101,10 @@ const useAccountsList = ({
   const filteredAccounts = useMemo(() => {
     if (!debouncedSearch) return accounts
 
-    // Exact match if the search is an address
-    if (isAddress(debouncedSearch)) {
-      const account = accounts.find(
-        (account) => account.addr.toLowerCase() === debouncedSearch.toLowerCase()
-      )
-
-      return account ? [account] : []
-    }
-
-    return fuse.search(debouncedSearch).map((result) => result.item.account)
-  }, [accounts, fuse, debouncedSearch])
+    return searchByAddressAndText({ items: searchableAccounts, fuse, search: debouncedSearch }).map(
+      ({ account }) => account
+    )
+  }, [accounts, fuse, searchableAccounts, debouncedSearch])
 
   // Against the filtered list, because that is what the FlatList is rendering
   const selectedAccountIndex = filteredAccounts.findIndex(
@@ -288,7 +257,6 @@ const useAccountsList = ({
     isFiltered: !!debouncedSearch,
     keyExtractor,
     getItemLayout,
-    getAccountItemHeight,
     onAccountExtraHeightChange,
     onListContentSizeChange,
     onListLayout,
