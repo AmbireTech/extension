@@ -1,12 +1,13 @@
 import { addHexPrefix } from '@ambire-common/utils/addHexPrefix'
 import { stripHexPrefix } from '@ambire-common/utils/stripHexPrefix'
-import {
-  encodeData,
-  getFieldType,
-  parseArrayType
-} from '@trezor/connect/lib/api/ethereum/ethereumSignTypedData'
 
 import AmbireIceThpClient, { AmbireIceDeviceError } from './AmbireIceThpClient'
+import {
+  encodeTypedDataValue,
+  getTypedDataFieldType,
+  parseArrayTypeName,
+  TypedDataTypes
+} from './typedDataEncoding'
 
 const HARDENED_OFFSET = 0x80000000
 // Trezor firmware asks for the transaction data in chunks of up to 1 KB
@@ -16,6 +17,32 @@ const TYPED_DATA_RESPONSE_TYPES = [
   'EthereumTypedDataValueRequest',
   'EthereumTypedDataSignature'
 ]
+// The first index of a member path the firmware asks for: the domain or the message
+const TYPED_DATA_DOMAIN_ROOT_INDEX = 0
+const TYPED_DATA_MESSAGE_ROOT_INDEX = 1
+
+type TypedData = {
+  types: TypedDataTypes
+  primaryType: string
+  domain: any
+  message: any
+}
+
+/** The transaction fields `TrezorSigner` passes, as for Trezor Connect */
+type EthereumTransaction = {
+  to?: string | null
+  value: string
+  gasLimit: string
+  gasPrice?: string
+  maxFeePerGas?: string
+  maxPriorityFeePerGas?: string
+  nonce: string
+  chainId: number
+  data?: string
+}
+
+/** A member of the typed data: its type name and its value */
+type TypedDataMember = { typeName: string; value: any }
 
 type SdkResponse<T> =
   | { success: true; payload: T }
@@ -108,6 +135,109 @@ const fetchEthereumDefinitions = async (chainId: number, contractAddress?: strin
   return { encoded_network: encodedNetwork, encoded_token: encodedToken }
 }
 
+const isEIP1559Transaction = (transaction: EthereumTransaction) =>
+  typeof transaction.maxFeePerGas === 'string'
+
+/**
+ * `EthereumSignTxEIP1559` or `EthereumSignTx` (legacy), with the first chunk of the data. The
+ * numbers go as big-endian hex without leading zero bytes, the firmware rejects them otherwise.
+ */
+const getSignTxRequest = (
+  transaction: EthereumTransaction,
+  addressN: number[],
+  dataHex: string,
+  definitions?: Awaited<ReturnType<typeof fetchEthereumDefinitions>>
+) => {
+  const fields = {
+    address_n: addressN,
+    chain_id: transaction.chainId,
+    nonce: toTrimmedHex(transaction.nonce),
+    gas_limit: toTrimmedHex(transaction.gasLimit),
+    // Without the 0x prefix, as Trezor Connect sends it
+    to: transaction.to ? stripHexPrefix(transaction.to) : undefined,
+    value: toTrimmedHex(transaction.value),
+    data_length: dataHex.length / 2,
+    data_initial_chunk: dataHex.slice(0, TX_DATA_CHUNK_SIZE_BYTES * 2),
+    definitions
+  }
+  if (!isEIP1559Transaction(transaction)) {
+    return {
+      name: 'EthereumSignTx',
+      fields: { ...fields, gas_price: toTrimmedHex(transaction.gasPrice) }
+    }
+  }
+
+  return {
+    name: 'EthereumSignTxEIP1559',
+    fields: {
+      ...fields,
+      max_gas_fee: toTrimmedHex(transaction.maxFeePerGas),
+      max_priority_fee: toTrimmedHex(transaction.maxPriorityFeePerGas),
+      access_list: []
+    }
+  }
+}
+
+/**
+ * The firmware returns the full EIP-155 `v` for a legacy transaction, but only the recovery bit
+ * (0 or 1) for an EIP-1559 one and for a legacy one on a chain whose `v` doesn't fit in an uint32.
+ * A legacy transaction needs the EIP-155 `v` (recovery bit + chain id * 2 + 35).
+ */
+const toTransactionV = (signatureV: number, transaction: EthereumTransaction) => {
+  const isRecoveryBit = signatureV <= 1
+  if (isEIP1559Transaction(transaction) || !isRecoveryBit) return signatureV
+
+  return signatureV + 2 * transaction.chainId + 35
+}
+
+const getTypedDataRoot = (typedData: TypedData, rootIndex: number | undefined): TypedDataMember => {
+  if (rootIndex === TYPED_DATA_DOMAIN_ROOT_INDEX) {
+    return { typeName: 'EIP712Domain', value: typedData.domain }
+  }
+  if (rootIndex === TYPED_DATA_MESSAGE_ROOT_INDEX) {
+    return { typeName: typedData.primaryType, value: typedData.message }
+  }
+
+  throw new Error(`The device asked for an unknown part of the typed data (${rootIndex})`)
+}
+
+/** An array entry by its position, or a struct member by its position in the struct's type */
+const getTypedDataChild = (
+  parent: TypedDataMember,
+  index: number,
+  types: TypedDataTypes
+): TypedDataMember => {
+  const arrayType = parseArrayTypeName(parent.typeName)
+  if (arrayType) return { typeName: arrayType.entryTypeName, value: parent.value?.[index] }
+
+  const memberDefinition = types[parent.typeName]?.[index]
+  if (!memberDefinition) {
+    throw new Error(`${parent.typeName} has no member ${index} in the typed data`)
+  }
+
+  return { typeName: memberDefinition.type, value: parent.value?.[memberDefinition.name] }
+}
+
+/**
+ * The member at the path the firmware asks for: the root (the domain or the message), then the
+ * position of a struct member or an array entry at each level.
+ */
+const getTypedDataMember = (typedData: TypedData, memberPath: number[]): TypedDataMember => {
+  const [rootIndex, ...childIndexes] = memberPath
+
+  return childIndexes.reduce(
+    (parent, index) => {
+      const child = getTypedDataChild(parent, index, typedData.types)
+      if (child.value === undefined || child.value === null) {
+        throw new Error(`A value is missing in the typed data (${memberPath.join('.')})`)
+      }
+
+      return child
+    },
+    getTypedDataRoot(typedData, rootIndex)
+  )
+}
+
 /**
  * The subset of the Trezor Connect API that `TrezorSigner` and `TrezorKeyIterator` use
  * (`TrezorWalletSDK`), answered by an Ambire Ice over WebUSB instead of the Trezor Connect
@@ -183,80 +313,41 @@ class AmbireIceWalletSDK {
 
   ethereumSignTransaction({
     path,
-    transaction: tx
+    transaction
   }: {
     path: PathParam
-    transaction: {
-      to?: string | null
-      value: string
-      gasLimit: string
-      gasPrice?: string
-      maxFeePerGas?: string
-      maxPriorityFeePerGas?: string
-      nonce: string
-      chainId: number
-      data?: string
-    }
+    transaction: EthereumTransaction
   }) {
     return withSdkResponse(async () => {
-      const addressN = toAddressN(path)
-      const data = toEvenHex(tx.data)
-      const isEIP1559 = typeof tx.maxFeePerGas === 'string'
+      const dataHex = toEvenHex(transaction.data)
       // Ethereum mainnet is built into the firmware, contract calls may still need a token
       const definitions =
-        tx.chainId === 1 && !data
+        transaction.chainId === 1 && !dataHex
           ? undefined
-          : await fetchEthereumDefinitions(tx.chainId, data && tx.to ? tx.to : undefined)
+          : await fetchEthereumDefinitions(
+              transaction.chainId,
+              dataHex && transaction.to ? transaction.to : undefined
+            )
+      const { name, fields } = getSignTxRequest(transaction, toAddressN(path), dataHex, definitions)
 
-      const commonFields = {
-        address_n: addressN,
-        chain_id: tx.chainId,
-        nonce: toTrimmedHex(tx.nonce),
-        gas_limit: toTrimmedHex(tx.gasLimit),
-        // Without the 0x prefix, as Trezor Connect sends it
-        to: tx.to ? stripHexPrefix(tx.to) : undefined,
-        value: toTrimmedHex(tx.value),
-        data_length: data.length / 2,
-        data_initial_chunk: data.slice(0, TX_DATA_CHUNK_SIZE_BYTES * 2),
-        definitions
-      }
-      const request = isEIP1559
-        ? {
-            name: 'EthereumSignTxEIP1559',
-            fields: {
-              ...commonFields,
-              max_gas_fee: toTrimmedHex(tx.maxFeePerGas),
-              max_priority_fee: toTrimmedHex(tx.maxPriorityFeePerGas),
-              access_list: []
-            }
-          }
-        : {
-            name: 'EthereumSignTx',
-            fields: { ...commonFields, gas_price: toTrimmedHex(tx.gasPrice) }
-          }
+      // The request carries the first chunk of the data, the firmware asks for the rest by size
+      let sentDataHexLength = fields.data_initial_chunk.length
+      let deviceRequest = await this.#client.typedCall(name, ['EthereumTxRequest'], fields)
+      while (deviceRequest.message.data_length) {
+        const chunkEnd = sentDataHexLength + deviceRequest.message.data_length * 2
+        const dataChunk = dataHex.slice(sentDataHexLength, chunkEnd)
+        sentDataHexLength = chunkEnd
 
-      let remainingData = data.slice(TX_DATA_CHUNK_SIZE_BYTES * 2)
-      let response = await this.#client.typedCall(
-        request.name,
-        ['EthereumTxRequest'],
-        request.fields
-      )
-      while (response.message.data_length) {
-        const chunkLength = response.message.data_length * 2
-        const dataChunk = remainingData.slice(0, chunkLength)
-        remainingData = remainingData.slice(chunkLength)
-
-        response = await this.#client.typedCall('EthereumTxAck', ['EthereumTxRequest'], {
+        deviceRequest = await this.#client.typedCall('EthereumTxAck', ['EthereumTxRequest'], {
           data_chunk: dataChunk
         })
       }
 
-      const { signature_v: signatureV, signature_r: r, signature_s: s } = response.message
+      const { signature_v: signatureV, signature_r: r, signature_s: s } = deviceRequest.message
       if (signatureV == null || r == null || s == null) {
         throw new Error('The Ambire Ice returned an incomplete signature.')
       }
-      // Legacy transactions get an EIP-155 `v`, the firmware returns only the recovery bit
-      const v = !isEIP1559 && signatureV <= 1 ? signatureV + 2 * tx.chainId + 35 : signatureV
+      const v = toTransactionV(signatureV, transaction)
 
       return { v: `0x${v.toString(16)}`, r: addHexPrefix(r), s: addHexPrefix(s) }
     })
@@ -284,83 +375,52 @@ class AmbireIceWalletSDK {
     message_hash: messageHash
   }: {
     path: PathParam
-    data: {
-      types: Record<string, { name: string; type: string }[]>
-      primaryType: string
-      domain: any
-      message: any
-    }
+    data: TypedData
     metamask_v4_compat: boolean
     message_hash?: string
   }) {
     return withSdkResponse(async () => {
-      const { types, primaryType, domain, message } = data
-
-      let response = await this.#client.typedCall(
+      // The firmware asks for each struct type, then for each atomic value, and then signs
+      let deviceRequest = await this.#client.typedCall(
         'EthereumSignTypedData',
         TYPED_DATA_RESPONSE_TYPES,
         {
           address_n: toAddressN(path),
-          primary_type: primaryType,
+          primary_type: data.primaryType,
           metamask_v4_compat: metamaskV4Compat,
           // Safe transactions also show the hash, to compare with the one other owners see
-          show_message_hash: primaryType === 'SafeTx' ? messageHash : undefined
+          show_message_hash: data.primaryType === 'SafeTx' ? messageHash : undefined
         }
       )
-
-      while (response.type === 'EthereumTypedDataStructRequest') {
-        const typeDefinition = types[response.message.name]
-        if (!typeDefinition)
-          throw new Error(`Type ${response.message.name} is missing in the typed data`)
-
-        response = await this.#client.typedCall(
-          'EthereumTypedDataStructAck',
-          TYPED_DATA_RESPONSE_TYPES,
-          {
-            members: typeDefinition.map(({ name, type }) => ({
-              name,
-              type: getFieldType(type, types as any)
-            }))
-          }
-        )
-      }
-
-      while (response.type === 'EthereumTypedDataValueRequest') {
-        const [rootIndex, ...nestedMemberPath] = response.message.member_path as number[]
-        let memberData = rootIndex === 0 ? domain : message
-        let memberTypeName = rootIndex === 0 ? 'EIP712Domain' : primaryType
-
-        for (const index of nestedMemberPath) {
-          if (Array.isArray(memberData)) {
-            memberTypeName = parseArrayType(memberTypeName).entryTypeName
-            memberData = memberData[index]
-          } else {
-            const memberTypeDefinition = types[memberTypeName]![index]!
-            memberTypeName = memberTypeDefinition.type
-            memberData = memberData?.[memberTypeDefinition.name]
-          }
-          if (memberData === null || memberData === undefined) {
-            throw new Error(
-              `A value is missing in the typed data (${response.message.member_path})`
-            )
-          }
-        }
-
-        response = await this.#client.typedCall(
-          'EthereumTypedDataValueAck',
-          ['EthereumTypedDataValueRequest', 'EthereumTypedDataSignature'],
-          {
-            value: Array.isArray(memberData)
-              ? encodeData('uint16', memberData.length)
-              : encodeData(memberTypeName, memberData)
-          }
-        )
+      while (deviceRequest.type !== 'EthereumTypedDataSignature') {
+        deviceRequest = await this.#answerTypedDataRequest(deviceRequest, data)
       }
 
       return {
-        address: response.message.address,
-        signature: addHexPrefix(response.message.signature)
+        address: deviceRequest.message.address,
+        signature: addHexPrefix(deviceRequest.message.signature)
       }
+    })
+  }
+
+  #answerTypedDataRequest(deviceRequest: { type: string; message: any }, typedData: TypedData) {
+    if (deviceRequest.type === 'EthereumTypedDataStructRequest') {
+      const structName: string = deviceRequest.message.name
+      const structMembers = typedData.types[structName]
+      if (!structMembers) throw new Error(`Type ${structName} is missing in the typed data`)
+
+      return this.#client.typedCall('EthereumTypedDataStructAck', TYPED_DATA_RESPONSE_TYPES, {
+        members: structMembers.map((member) => ({
+          name: member.name,
+          type: getTypedDataFieldType(member.type, typedData.types)
+        }))
+      })
+    }
+
+    const { typeName, value } = getTypedDataMember(typedData, deviceRequest.message.member_path)
+
+    return this.#client.typedCall('EthereumTypedDataValueAck', TYPED_DATA_RESPONSE_TYPES, {
+      value: encodeTypedDataValue(typeName, typedData.types, value)
     })
   }
 }

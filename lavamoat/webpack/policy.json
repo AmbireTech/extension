@@ -669,7 +669,7 @@
       "packages": {
         "$root$": true,
         "@ledgerhq/device-management-kit": true,
-        "@trezor/connect>bs58": true,
+        "@ledgerhq/context-module>bs58": true,
         "crypto-js": true,
         "ethers": true,
         "@ledgerhq/context-module>inversify": true,
@@ -1383,18 +1383,6 @@
         "@signinwithethereum/siwe>@signinwithethereum/siwe-parser>apg-js": true
       }
     },
-    "@trezor/connect": {
-      "globals": {
-        "Buffer.from": true
-      },
-      "packages": {
-        "@trezor/protobuf": true,
-        "@trezor/connect>@trezor/schema-utils": true,
-        "@trezor/connect>@trezor/utils": true,
-        "buffer": true,
-        "tslib": true
-      }
-    },
     "@trezor/connect-plugin-ethereum": {
       "packages": {
         "@metamask/eth-sig-util": true
@@ -1435,7 +1423,7 @@
         "Buffer.from": true
       },
       "packages": {
-        "@trezor/connect>@trezor/schema-utils": true,
+        "@trezor/protobuf>@trezor/schema-utils": true,
         "buffer": true,
         "@trezor/protobuf>long": true,
         "@trezor/protobuf>protobufjs": true,
@@ -1458,16 +1446,16 @@
         "tslib": true
       }
     },
-    "@trezor/connect>@trezor/schema-utils": {
+    "@trezor/protobuf>@trezor/schema-utils": {
       "globals": {
         "Buffer": true,
         "console.warn": true
       },
       "packages": {
-        "@trezor/connect>@trezor/schema-utils>@sinclair/typebox": true,
+        "@trezor/protobuf>@trezor/schema-utils>@sinclair/typebox": true,
         "buffer": true,
         "node-polyfill-webpack-plugin>console-browserify": true,
-        "@trezor/connect>@trezor/schema-utils>ts-mixer": true
+        "@trezor/protobuf>@trezor/schema-utils>ts-mixer": true
       }
     },
     "@trezor/transport": {
@@ -1479,11 +1467,11 @@
       "packages": {
         "@trezor/protobuf": true,
         "@trezor/protocol": true,
-        "@trezor/connect>@trezor/utils": true,
+        "@trezor/transport>@trezor/utils": true,
         "buffer": true
       }
     },
-    "@trezor/connect>@trezor/utils": {
+    "@trezor/transport>@trezor/utils": {
       "globals": {
         "AbortController": true,
         "Blob": true,
@@ -1754,9 +1742,9 @@
         "util": true
       }
     },
-    "@trezor/connect>bs58": {
+    "@ledgerhq/context-module>bs58": {
       "packages": {
-        "@trezor/connect>bs58>base-x": true
+        "@ledgerhq/context-module>bs58>base-x": true
       }
     },
     "@keystonehq/bc-ur-registry-eth>@keystonehq/bc-ur-registry>bs58check>bs58": {
@@ -1779,7 +1767,7 @@
     "gridplus-sdk>bs58check": {
       "packages": {
         "@noble/hashes": true,
-        "@trezor/connect>bs58": true
+        "@ledgerhq/context-module>bs58": true
       }
     },
     "@keystonehq/bc-ur-registry-eth>hdkey>bs58check": {
