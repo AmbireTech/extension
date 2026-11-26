@@ -1,9 +1,9 @@
 import { nanoid } from 'nanoid'
 import React, { FC, memo, useCallback, useMemo, useState } from 'react'
 import { View, ViewStyle } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { Network } from '@ambire-common/interfaces/network'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Collectible from '@common/components/Collectible'
 import CollectibleModal, { SelectedCollectible } from '@common/components/CollectibleModal'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
@@ -16,7 +16,7 @@ import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
-import { getVisibleNftTokenId } from '@common/utils/nft'
+import { getVisibleNftName, getVisibleNftTokenId } from '@common/utils/nft'
 
 interface Props {
   tokenId: bigint
@@ -31,11 +31,6 @@ interface Props {
   style?: ViewStyle
 }
 
-const NFT_NAME_MAX_LENGTH = 12
-
-const getVisibleNftName = (name: string) =>
-  name.length > NFT_NAME_MAX_LENGTH ? `${name.slice(0, NFT_NAME_MAX_LENGTH)}...` : name
-
 const Nft: FC<Props> = ({
   address,
   tokenId,
@@ -48,7 +43,7 @@ const Nft: FC<Props> = ({
   hideSendNft,
   style
 }) => {
-  const { ref: modalRef, open: openModal, close: closeModal } = useModalize()
+  const { ref: modalRef, open: openModal, close: closeModal } = useSheetRef()
   const [collectibleData, setCollectibleData] = useState<SelectedCollectible | null>(null)
   const nftName = nftInfo?.name || 'NFT'
   const fullTokenId = tokenId.toString()
