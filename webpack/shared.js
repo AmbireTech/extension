@@ -70,7 +70,7 @@ function removeExpoPlugin(config, pluginName) {
 // plugin snapshot the per-environment modules spread into their plugin arrays.
 async function createBaseConfig(env, argv) {
   const config = await createExpoWebpackConfigAsync(env, argv)
-  const enableLavaMoat = config.mode === 'production' && isWebkit
+  const enableLavaMoat = config.mode === 'production' && (isWebkit || isGecko)
 
   // The babel-loader disk cache is kept even in production builds
   const babelLoader = getExpoBabelLoader(config)
