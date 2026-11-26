@@ -124,6 +124,17 @@ const ImportExistingAccountSelectorScreen = () => {
         },
         icon: SeedPhraseIcon
       },
+      ...(isAmbireIceEnabled
+        ? [
+            {
+              title: t('Ambire Ice'),
+              onPress: () => {
+                goToNextRoute(WEB_ROUTES.ambireIceConnect)
+              },
+              icon: AmbireLogoSquare
+            }
+          ]
+        : []),
       {
         title: 'Trezor',
         onPress: () => {
@@ -140,17 +151,6 @@ const ImportExistingAccountSelectorScreen = () => {
         },
         icon: TrezorBadgeIcon
       },
-      ...(isAmbireIceEnabled
-        ? [
-            {
-              title: t('Ambire Ice'),
-              onPress: () => {
-                goToNextRoute(WEB_ROUTES.ambireIceConnect)
-              },
-              icon: AmbireLogoSquare
-            }
-          ]
-        : []),
       {
         title: 'Ledger',
         onPress: () => {

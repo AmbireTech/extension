@@ -128,15 +128,6 @@ const AddAccount = ({
       ]
 
     return [
-      {
-        key: 'trezor',
-        text: t('Trezor'),
-        icon: TrezorBadgeIcon,
-        onPress: () => {
-          void connectHardwareWallet('MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR')
-        },
-        testID: 'trezor-option'
-      },
       ...(isAmbireIceEnabled
         ? [
             {
@@ -152,6 +143,15 @@ const AddAccount = ({
             }
           ]
         : []),
+      {
+        key: 'trezor',
+        text: t('Trezor'),
+        icon: TrezorBadgeIcon,
+        onPress: () => {
+          void connectHardwareWallet('MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR')
+        },
+        testID: 'trezor-option'
+      },
       {
         key: 'ledger',
         text: t('Ledger'),
