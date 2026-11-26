@@ -88,6 +88,7 @@ const WEB_ROUTES = {
   exportToMobile: 'export-to-mobile',
   importFromMobile: 'import-from-mobile',
   pq1Connect: 'pq1-connect',
+  latticeConnect: 'lattice-connect',
   oneKeyConnect: 'onekey-connect',
   // INTERNAL ROUTES
   internalLogs: 'internal/logs'
@@ -157,6 +158,7 @@ const ONBOARDING_WEB_ROUTES = [
   COMMON_ROUTES.safeCreate,
   COMMON_ROUTES.qrConnect,
   WEB_ROUTES.pq1Connect,
+  WEB_ROUTES.latticeConnect,
   WEB_ROUTES.importFromMobile,
   MOBILE_ROUTES.importFromExtension
 ] as const

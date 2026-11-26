@@ -26,6 +26,7 @@ import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const NetworksScreen = () => {
   const { t } = useTranslation()
@@ -100,7 +101,8 @@ const NetworksScreen = () => {
 
   const openBlockExplorer = useCallback(
     async (url?: string) => {
-      if (!url) {
+      const accountExplorerLink = getExplorerLink(url, `address/${account?.addr}`)
+      if (!accountExplorerLink) {
         addToast(NO_BLOCK_EXPLORER_AVAILABLE_TOOLTIP, {
           type: 'info'
         })
@@ -108,7 +110,7 @@ const NetworksScreen = () => {
       }
 
       try {
-        await openInTab({ url: `${url}/address/${account?.addr}` })
+        await openInTab({ url: accountExplorerLink })
       } catch {
         addToast(t('Failed to open block explorer in a new tab.'), {
           type: 'info'

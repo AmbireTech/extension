@@ -21,6 +21,7 @@ import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeader
 import { RELAYER_URL } from '@env'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const fetch = fetchWithRelayerCustomHeaders as any
 const standardOptions = {
@@ -170,8 +171,9 @@ const useBenzin = ({ onOpenExplorer, extensionAccOp, params: directParams }: Pro
     if (!network?.explorerUrl) return
 
     const link = stepsState.txnId
-      ? `${network.explorerUrl}/tx/${stepsState.txnId}`
+      ? getExplorerLink(network.explorerUrl, `tx/${stepsState.txnId}`)
       : `https://jiffyscan.xyz/userOpHash/${userOpHash}?network=${network.name.toLowerCase()}`
+    if (!link) return
 
     try {
       await Linking.openURL(link)
