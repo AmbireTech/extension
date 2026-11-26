@@ -66,6 +66,7 @@ const AccountSelectScreen = () => {
   const {
     accounts,
     control,
+    debouncedSearch,
     keyExtractor,
     getItemLayout,
     onAccountExtraHeightChange,
@@ -122,10 +123,11 @@ const AccountSelectScreen = () => {
           maxAccountAddrLength={32}
           onExtraHeightChange={onAccountExtraHeightChange}
           containerStyle={index === accounts.length - 1 ? spacings.mb0 : undefined}
+          searchToHighlight={debouncedSearch}
         />
       )
     },
-    [onAccountSelect, onAccountExtraHeightChange, accounts.length]
+    [onAccountSelect, onAccountExtraHeightChange, accounts.length, debouncedSearch]
   )
 
   useEffect(() => {

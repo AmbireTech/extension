@@ -22,8 +22,8 @@ import AddressInput from '@common/components/AddressInput'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
 import AddContactBottomSheet from '@common/components/AddressSelect/AddContactBottomSheet'
 import AddToAddressBook from '@common/components/AddressSelect/AddToAddressBook'
-import IS_SHEET_HEADER_FLOATING from '@common/components/BottomSheet/isSheetHeaderFloating'
 import NearIdenticalAddressSuggestion from '@common/components/AddressSelect/NearIdenticalAddressSuggestion'
+import IS_SHEET_HEADER_FLOATING from '@common/components/BottomSheet/isSheetHeaderFloating'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { InputProps } from '@common/components/Input'
 import { INPUT_HEIGHT, INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
@@ -50,6 +50,7 @@ import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import { CONTACT_SEARCH_FUSE_OPTIONS, searchByAddressAndText } from '@common/utils/search'
 
 import styles from './styles'
 
@@ -410,41 +411,38 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
       selectableContacts.map((contact) => ({
         contact,
         name: contact.name.toLowerCase(),
-        address: contact.address.toLowerCase(),
+        address: contact.address,
         domain: getSearchableNames(domains[contact.address]?.names)
       })),
     [selectableContacts, domains]
   )
 
+  const contactsFuse = useMemo(
+    () => new Fuse(searchableContacts, CONTACT_SEARCH_FUSE_OPTIONS),
+    [searchableContacts]
+  )
+
   const filteredContacts = useMemo(() => {
     if (!actualAddress) return selectableContacts
 
-    const fuse = new Fuse(searchableContacts, {
-      keys: [
-        { name: 'name', weight: 0.5 },
-        { name: 'domain', weight: 0.3 },
-        { name: 'address', weight: 0.2 }
-      ],
-      threshold: 0.3,
-      ignoreLocation: true,
-      minMatchCharLength: 1
-    })
-
-    const results = fuse.search(actualAddress)
-    return results.map((result) => result.item.contact)
-  }, [selectableContacts, actualAddress, searchableContacts])
+    return searchByAddressAndText({
+      items: searchableContacts,
+      fuse: contactsFuse,
+      search: actualAddress
+    }).map(({ contact }) => contact)
+  }, [selectableContacts, actualAddress, searchableContacts, contactsFuse])
 
   // Mobile lists every account and contact; web narrows them to what's typed. Typing on mobile
   // must not rebuild the options, or every row re-renders on each keystroke
-  const privacyPoolsSearch = isMobile ? '' : actualAddress
+  const listSearch = isMobile ? '' : actualAddress
   const listedContacts = isMobile ? selectableContacts : filteredContacts
 
   const filteredPrivacyPoolsAccounts = useMemo(
     () =>
       privacyPoolsAccounts && onSelectPrivacyPoolsAccount
-        ? filterPrivacyPoolsAccountsBySearch(privacyPoolsAccounts, privacyPoolsSearch, t)
+        ? filterPrivacyPoolsAccountsBySearch(privacyPoolsAccounts, listSearch, t)
         : NO_PRIVACY_POOLS_ACCOUNTS,
-    [privacyPoolsAccounts, onSelectPrivacyPoolsAccount, privacyPoolsSearch, t]
+    [privacyPoolsAccounts, onSelectPrivacyPoolsAccount, listSearch, t]
   )
 
   // Looked up rather than parsed back from the option value
@@ -521,10 +519,11 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
               // Tapping a row selects the address, so a copy icon is not needed on mobile
               withCopy={isWeb}
               isViewOnly={viewOnlyAccountAddresses.has(contact.address)}
+              searchToHighlight={listSearch}
             />
           )
         })),
-    [listedContacts, contactAddressMaxLength, viewOnlyAccountAddresses]
+    [listedContacts, contactAddressMaxLength, viewOnlyAccountAddresses, listSearch]
   )
 
   const manuallyAddedContactOptions = useMemo(
@@ -546,10 +545,11 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
               name={contact.name}
               plainAddressMaxLength={contactAddressMaxLength}
               withCopy={isWeb}
+              searchToHighlight={listSearch}
             />
           )
         })),
-    [listedContacts, contactAddressMaxLength]
+    [listedContacts, contactAddressMaxLength, listSearch]
   )
 
   const selectedOption = useMemo(
