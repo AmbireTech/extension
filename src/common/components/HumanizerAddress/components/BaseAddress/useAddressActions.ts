@@ -10,6 +10,7 @@ import useToast from '@common/hooks/useToast'
 import { setStringAsync } from '@common/utils/clipboard'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
@@ -53,7 +54,8 @@ const useAddressActions = ({
         address === ZeroAddress
           ? // Exception for native tokens, they don't have a block explorer URLs
             getCoinGeckoTokenUrl(network.nativeAssetId)
-          : `${network.explorerUrl}/${isToken ? 'token' : 'address'}/${address}`
+          : getExplorerLink(network.explorerUrl, `${isToken ? 'token' : 'address'}/${address}`)
+      if (!targetUrl) return
 
       // use Linking instead of openInTab as openInTab may trigger
       // a close of the action window. We don't want to close it, we

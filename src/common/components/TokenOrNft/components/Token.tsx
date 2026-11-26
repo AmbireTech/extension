@@ -16,6 +16,7 @@ import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 interface Props {
   amount: bigint
@@ -48,20 +49,20 @@ const InnerToken: FC<Props> = ({
   const tokenIconSize = tokenIconContainerSize
     ? Math.max(tokenIconContainerSize - 4, 0)
     : 24 * sizeMultiplierSize
-  const canOpenExplorer =
-    !!network?.explorerUrl || (address === ZeroAddress && !!network?.nativeAssetId)
+  const explorerTargetUrl = useMemo(() => {
+    // Exception for native tokens, they don't have a block explorer URLs
+    if (address === ZeroAddress && network?.nativeAssetId)
+      return getCoinGeckoTokenUrl(network.nativeAssetId)
+
+    return getExplorerLink(network?.explorerUrl, `token/${address}`)
+  }, [network, address])
+  const canOpenExplorer = !!explorerTargetUrl
 
   const openExplorer = useCallback(async () => {
-    if (!network) return
+    if (!explorerTargetUrl) return
 
-    const targetUrl =
-      address === ZeroAddress && network?.nativeAssetId
-        ? // Exception for native tokens, they don't have a block explorer URLs
-          getCoinGeckoTokenUrl(network.nativeAssetId)
-        : `${network?.explorerUrl}/token/${address}`
-
-    await Linking.openURL(targetUrl)
-  }, [network, address])
+    await Linking.openURL(explorerTargetUrl)
+  }, [explorerTargetUrl])
 
   const shouldDisplayUnlimitedAmount = useMemo(() => {
     const isUnlimitedByPermit2 = amount.toString(16).toLowerCase() === 'f'.repeat(40)
