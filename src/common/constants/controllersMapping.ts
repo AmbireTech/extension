@@ -39,6 +39,7 @@ import QrHardwareController from '@common/modules/hardware-wallets/controllers/Q
 import { createExhaustiveArray } from '@common/utils/createExhaustiveArray'
 
 import type { ExtensionUpdateController } from '@web/extension-services/background/controllers/extension-update'
+import type LatticeController from '@web/modules/hardware-wallet/controllers/LatticeController'
 import type PQ1Controller from '@web/modules/hardware-wallet/controllers/PQ1Controller'
 
 export type ControllersNestedInMainMappingType = {
@@ -128,6 +129,7 @@ export type AllControllersMappingType = {
   AutoLockController: AutoLockController
   ExtensionUpdateController: ExtensionUpdateController
   PQ1Controller: PQ1Controller
+  LatticeController: LatticeController
 } & ControllersNestedInMainMappingType
 
 export const allControllersMapping = createExhaustiveArray<AllControllersMappingType>()([
@@ -136,5 +138,6 @@ export const allControllersMapping = createExhaustiveArray<AllControllersMapping
   'AutoLockController',
   'ExtensionUpdateController',
   'PQ1Controller',
+  'LatticeController',
   ...controllersNestedInMainMapping
 ] as const)
