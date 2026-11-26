@@ -6,6 +6,7 @@ import { ExternalKey } from '@ambire-common/interfaces/keystore'
 import { HardwareWalletSigningRequest } from '@ambire-common/interfaces/signAccountOp'
 import type { IrCall } from '@ambire-common/libs/humanizer/interfaces'
 import AmbireDevice from '@common/assets/svg/AmbireDevice'
+import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
 import DriveIcon from '@common/assets/svg/DriveIcon'
 import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
@@ -42,6 +43,7 @@ type Props = {
 
 const iconByKeyType = {
   trezor: TrezorBadgeIcon,
+  ambire: AmbireLogoSquare,
   onekey: OneKeyIcon,
   ledger: LedgerBadgeIcon,
   lattice: GridPlusIcon,
