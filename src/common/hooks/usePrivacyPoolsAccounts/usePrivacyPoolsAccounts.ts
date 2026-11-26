@@ -1,10 +1,11 @@
 import Fuse from 'fuse.js'
 import { useMemo } from 'react'
 
-import type { TFunction } from 'i18next'
-
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import { TEXT_SEARCH_FUSE_OPTIONS } from '@common/utils/search'
+
+import type { TFunction } from 'i18next'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -37,14 +38,12 @@ export const getPrivacyPoolsSourceLabel = (
 
 // Matches the regular accounts' search in `useAccountsList`, so a typo hides neither group
 const FUSE_OPTIONS = {
+  ...TEXT_SEARCH_FUSE_OPTIONS,
   keys: [
     { name: 'label', weight: 0.5 },
     { name: 'sourceLabel', weight: 0.3 },
     { name: 'kindLabels', weight: 0.2 }
-  ],
-  threshold: 0.3,
-  ignoreLocation: false,
-  distance: 1000
+  ]
 }
 
 /**

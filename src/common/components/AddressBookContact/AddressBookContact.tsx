@@ -45,6 +45,8 @@ interface Props {
   isActive?: boolean
   /** Shows a "View-only" badge next to the name, for one of the user's accounts without keys */
   isViewOnly?: boolean
+  /** A list search, whose match at the start or the end of the address is shown in bold */
+  searchToHighlight?: string
 }
 
 const selectAccounts = (state: AllControllersMappingType['AccountsController']) => state.accounts
@@ -66,7 +68,8 @@ const AddressBookContact: FC<Props> = ({
   fontSize = 14,
   height = 20,
   isActive = false,
-  isViewOnly = false
+  isViewOnly = false,
+  searchToHighlight
 }) => {
   const { isNarrowWebLayout } = useCompactLayout()
   const ContainerElement = onPress ? AnimatedPressable : View
@@ -196,6 +199,7 @@ const AddressBookContact: FC<Props> = ({
               withCopy={withCopy}
               plainAddressMaxLength={plainAddressMaxLength}
               withUpdateEnsInTooltip={!isEditable}
+              searchToHighlight={searchToHighlight}
             />
           </View>
         </View>

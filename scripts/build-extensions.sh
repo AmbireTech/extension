@@ -54,7 +54,7 @@ upload_source_maps_for_build() {
   # Always inject debug IDs (doesn't require auth token), so that the build is
   # deterministic enough to pass the Firefox review process.
   echo "Injecting debug IDs for $ENGINE build"
-  $SENTRY_CLI_CMD sourcemaps inject "$BUILD_DIR/$ENGINE-prod/" --release="$RELEASE" --project=$SENTRY_PROJECT
+  $SENTRY_CLI_CMD sourcemaps inject "$BUILD_DIR/$ENGINE-prod/" --release="$RELEASE" --project=$SENTRY_PROJECT --ignore lockdown.js
 
   # Only upload to Sentry if auth token is available
   if [ -n "$SENTRY_AUTH_TOKEN" ]; then
