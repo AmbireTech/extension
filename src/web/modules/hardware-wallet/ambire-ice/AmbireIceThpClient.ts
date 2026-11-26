@@ -2,13 +2,12 @@
 import { randomBytes } from 'crypto'
 
 import { isDev } from '@common/config/env'
-import messagesJson from '@trezor/protobuf/messages.json'
 import { thp, v2 } from '@trezor/protocol'
-import { callThpMessage } from '@trezor/transport/lib/thp'
+import { callThpMessage } from '@trezor/transport-common/lib/thp/call.js'
 
 import { AMBIRE_ICE_APP_NAME, AMBIRE_ICE_HOST_NAME, isAmbireIceUsbDevice } from './constants'
+import { createAmbireIceProtobuf } from './protobuf'
 import { AmbireIcePairing } from './pairingStorage'
-import TrezorProtobufCodec from './TrezorProtobufCodec'
 
 // The WebUSB interface Trezor firmware talks THP on (`TREZOR_USB_DESCRIPTORS` in @trezor/transport)
 const USB_CONFIGURATION_ID = 1
@@ -109,22 +108,19 @@ const rejectWhenAborted = <T>(promise: Promise<T>, signal?: AbortSignal) => {
 class AmbireIceThpClient {
   #options: AmbireIceThpClientOptions
 
-  /**
-   * Trezor's firmware API and the THP messages. Not `@trezor/protobuf`, which compiles messages
-   * with `new Function`, which the extension's Content Security Policy forbids.
-   */
-  #codec = new TrezorProtobufCodec([messagesJson as any, thp.getProtobufDefinitions() as any])
+  /** Trezor's firmware API and the THP messages, the ones the Ambire Ice is used for */
+  #protobuf = createAmbireIceProtobuf()
 
   /** For messages on the channel, which all have a wire id. */
   #protobufEncoder = (name: string, data: Record<string, unknown>) => {
-    const { messageType, message } = this.#codec.encodeMessage(name, data)
-    if (typeof messageType !== 'number') throw new Error(`Ambire Ice: ${name} has no wire id`)
+    const { messageType, message } = this.#protobuf.encode(name, data)
+    if (messageType < 0) throw new Error(`Ambire Ice: ${name} has no wire id`)
 
     return { messageType, message }
   }
 
   #protobufDecoder = (messageType: number | string, data: Buffer) =>
-    this.#codec.decodeMessage(messageType, data)
+    this.#protobuf.decode(messageType, data)
 
   #device: USBDevice | null = null
 
@@ -251,13 +247,17 @@ class AmbireIceThpClient {
     packet.set(chunk)
     const result = await this.#device!.transferOut(USB_ENDPOINT_ID, packet)
     if (result.status !== 'ok') {
-      return { success: false as const, error: 'A transfer error has occurred.' as const }
+      // `INTERFACE_DATA_TRANSFER` in @trezor/transport-common
+      return {
+        success: false as const,
+        error: { code: 'A transfer error has occurred.' as const }
+      }
     }
 
     return { success: true as const, payload: undefined }
   }
 
-  #apiRead = async (signal?: AbortSignal) => {
+  #apiRead = async ({ signal }: { signal?: AbortSignal } = {}) => {
     if (!this.#pendingTransferIn) {
       this.#pendingTransferIn = this.#device!.transferIn(USB_ENDPOINT_ID, USB_PACKET_SIZE)
     }
@@ -285,13 +285,12 @@ class AmbireIceThpClient {
     const result = await callThpMessage({
       thpState,
       chunks,
-      apiWrite: this.#apiWrite as any,
-      apiRead: this.#apiRead as any
+      apiWrite: this.#apiWrite,
+      apiRead: this.#apiRead
     })
     if (!result.success) {
-      throw new Error(
-        `Ambire Ice: ${name} failed (${result.error}${result.message ? `: ${result.message}` : ''})`
-      )
+      const { code, message } = result.error
+      throw new Error(`Ambire Ice: ${name} failed (${code}${message ? `: ${message}` : ''})`)
     }
 
     if (prevNonce === thpState.sendNonce) thpState.sync('send', name)
@@ -367,8 +366,13 @@ class AmbireIceThpClient {
   async #handshake() {
     const thpState = this.#thpState!
     const pairing = await this.#options.getPairing()
-    const staticKey = pairing ? Buffer.from(pairing.staticKey, 'hex') : randomBytes(32)
-    const hostStaticKeys = thp.getCurve25519KeyPair(staticKey)
+    // Trezor's packages keep the host's static key on each credential, Ambire stores it once
+    const knownCredentials = pairing
+      ? pairing.credentials.map((credentials) => ({
+          ...credentials,
+          host_static_key: pairing.staticKey
+        }))
+      : []
     const hostEphemeralKeys = thp.getCurve25519KeyPair(randomBytes(32))
     // The user is waiting to use the device, so a locked one asks for its PIN right away
     const tryToUnlock = 1
@@ -377,15 +381,15 @@ class AmbireIceThpClient {
       key: hostEphemeralKeys.publicKey,
       tryToUnlock
     })
+    // Uses the static key of the credentials that match this device, or a new random one
     const handshake = thp.handleHandshakeInit({
       handshakeInitResponse,
       thpState,
-      hostStaticKeys,
       hostEphemeralKeys,
-      knownCredentials: pairing?.credentials ?? [],
+      knownCredentials,
       tryToUnlock,
       // The handshake's own payload has no wire id, only its bytes are used
-      protobufEncoder: (name, data) => this.#codec.encodeMessage(name, data)
+      protobufEncoder: (name, data) => this.#protobuf.encode(name, data)
     })
     thpState.updateHandshakeCredentials({
       trezorEncryptedStaticPubkey: handshakeInitResponse.trezorEncryptedStaticPubkey,
@@ -393,8 +397,8 @@ class AmbireIceThpClient {
       handshakeHash: handshake.handshakeHash,
       trezorKey: handshake.trezorKey,
       hostKey: handshake.hostKey,
-      staticKey,
-      hostStaticPublicKey: hostStaticKeys.publicKey
+      staticKey: handshake.staticKey,
+      hostStaticPublicKey: handshake.hostStaticKeys.publicKey
     })
     thpState.setPairingCredentials(handshake.allCredentials)
 

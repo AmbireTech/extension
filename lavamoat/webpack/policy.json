@@ -5,6 +5,16 @@
         "@ambire/signature-validator>ethers": true
       }
     },
+    "@trezor/protobuf>@bufbuild/protobuf": {
+      "globals": {
+        "Bun": true,
+        "Deno": true,
+        "process": true
+      },
+      "packages": {
+        "process": true
+      }
+    },
     "@corpus-core/colibri-stateless": {
       "globals": {
         "Buffer": true,
@@ -951,23 +961,6 @@
         "@safe-global/api-kit>@safe-global/protocol-kit>@peculiar/asn1-schema>pvtsutils": true
       }
     },
-    "@trezor/protobuf>protobufjs>@protobufjs/codegen": {
-      "globals": {
-        "console.log": true
-      },
-      "packages": {
-        "node-polyfill-webpack-plugin>console-browserify": true
-      }
-    },
-    "@trezor/protobuf>protobufjs>@protobufjs/fetch": {
-      "globals": {
-        "XMLHttpRequest": true
-      },
-      "packages": {
-        "@trezor/protobuf>protobufjs>@protobufjs/aspromise": true,
-        "@trezor/protobuf>protobufjs>@protobufjs/inquire": true
-      }
-    },
     "@radix-ui/react-dialog>@radix-ui/primitive": {
       "globals": {
         "document": true
@@ -1420,14 +1413,21 @@
     },
     "@trezor/protobuf": {
       "globals": {
-        "Buffer.from": true
+        "Buffer.alloc": true,
+        "Buffer.from": true,
+        "Buffer.isBuffer": true,
+        "MessagesSchema": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@trezor/protobuf>@trezor/schema-utils' reexports from '@trezor/protobuf>@trezor/schema-utils>@sinclair/typebox' and webpack collapsed that to a direct import."
+        ]
       },
       "packages": {
+        "@trezor/protobuf>@bufbuild/protobuf": true,
+        "@trezor/protobuf>@trezor/schema-utils>@sinclair/typebox": true,
         "@trezor/protobuf>@trezor/schema-utils": true,
-        "buffer": true,
-        "@trezor/protobuf>long": true,
-        "@trezor/protobuf>protobufjs": true,
-        "tslib": true
+        "buffer": true
       }
     },
     "@trezor/protocol": {
@@ -1435,66 +1435,45 @@
         "Buffer.alloc": true,
         "Buffer.concat": true,
         "Buffer.from": true,
-        "Buffer.isBuffer": true,
-        "console.error": true,
-        "console.warn": true
+        "Buffer.isBuffer": true
       },
       "packages": {
         "buffer": true,
-        "node-polyfill-webpack-plugin>console-browserify": true,
-        "crypto-browserify": true,
-        "tslib": true
+        "crypto-browserify": true
       }
     },
     "@trezor/protobuf>@trezor/schema-utils": {
       "globals": {
-        "Buffer": true,
-        "console.warn": true
+        "Buffer": true
       },
       "packages": {
         "@trezor/protobuf>@trezor/schema-utils>@sinclair/typebox": true,
+        "@trezor/protobuf>@trezor/schema-utils>@trezor/utils": true,
         "buffer": true,
-        "node-polyfill-webpack-plugin>console-browserify": true,
         "@trezor/protobuf>@trezor/schema-utils>ts-mixer": true
       }
     },
-    "@trezor/transport": {
+    "@trezor/transport-common": {
       "globals": {
         "Buffer.alloc": true,
         "Buffer.concat": true,
-        "Buffer.from": true
+        "Buffer.from": true,
+        "console.warn": true
       },
       "packages": {
         "@trezor/protobuf": true,
         "@trezor/protocol": true,
-        "@trezor/transport>@trezor/utils": true,
-        "buffer": true
+        "@trezor/transport-common>@trezor/type-utils": true,
+        "@trezor/transport-common>@trezor/utils": true,
+        "buffer": true,
+        "node-polyfill-webpack-plugin>console-browserify": true
       }
     },
-    "@trezor/transport>@trezor/utils": {
+    "@trezor/transport-common>@trezor/utils": {
       "globals": {
         "AbortController": true,
-        "Blob": true,
-        "Buffer.alloc": true,
-        "Buffer.allocUnsafe": true,
-        "Intl.NumberFormat": true,
-        "TextEncoder": true,
-        "clearInterval": true,
         "clearTimeout": true,
-        "console.error": true,
-        "console.info": true,
-        "console.log": true,
-        "console.warn": true,
-        "crypto.getRandomValues": true,
-        "setInterval": true,
         "setTimeout": true
-      },
-      "packages": {
-        "gridplus-sdk>bignumber.js": true,
-        "buffer": true,
-        "node-polyfill-webpack-plugin>console-browserify": true,
-        "events": true,
-        "tslib": true
       }
     },
     "@kohaku-eth/privacy-pools>maci-crypto>@zk-kit/baby-jubjub": {
@@ -2622,13 +2601,6 @@
         "node-polyfill-webpack-plugin>console-browserify": true
       }
     },
-    "@trezor/protobuf>long": {
-      "globals": {
-        "WebAssembly.Instance": true,
-        "WebAssembly.Module": true,
-        "define": true
-      }
-    },
     "lottie-react": {
       "globals": {
         "define": true,
@@ -2854,24 +2826,6 @@
     "react-dropzone>prop-types": {
       "globals": {
         "process.env.NODE_ENV": true
-      }
-    },
-    "@trezor/protobuf>protobufjs": {
-      "globals": {
-        "process": true,
-        "setTimeout": true
-      },
-      "packages": {
-        "@trezor/protobuf>protobufjs>@protobufjs/aspromise": true,
-        "@trezor/protobuf>protobufjs>@protobufjs/base64": true,
-        "@trezor/protobuf>protobufjs>@protobufjs/codegen": true,
-        "@trezor/protobuf>protobufjs>@protobufjs/eventemitter": true,
-        "@trezor/protobuf>protobufjs>@protobufjs/fetch": true,
-        "@trezor/protobuf>protobufjs>@protobufjs/float": true,
-        "@trezor/protobuf>protobufjs>@protobufjs/inquire": true,
-        "@trezor/protobuf>protobufjs>@protobufjs/path": true,
-        "@trezor/protobuf>protobufjs>@protobufjs/pool": true,
-        "@trezor/protobuf>protobufjs>@protobufjs/utf8": true
       }
     },
     "crypto-browserify>public-encrypt": {
