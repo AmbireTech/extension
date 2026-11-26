@@ -4,7 +4,6 @@ import { View } from 'react-native'
 import { HARDWARE_WALLET_DEVICE_NAMES } from '@ambire-common/consts/hardwareWallets'
 import { ExternalKey } from '@ambire-common/interfaces/keystore'
 import { HardwareWalletSigningRequest } from '@ambire-common/interfaces/signAccountOp'
-import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import type { IrCall } from '@ambire-common/libs/humanizer/interfaces'
 import AmbireDevice from '@common/assets/svg/AmbireDevice'
 import DriveIcon from '@common/assets/svg/DriveIcon'
@@ -16,12 +15,14 @@ import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
+import LatticeSigningPairing from '@common/modules/hardware-wallets/components/LatticeSigningPairing'
 import SigningRequestDetails from '@common/modules/hardware-wallets/components/SigningRequestDetails'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -61,7 +62,7 @@ const HardwareWalletSigningModal = ({
   const { t } = useTranslation()
   const { ref, open, close } = useSheetRef()
   const { theme } = useTheme()
-  const { isCompactLayout } = useCompactLayout()
+  const { isCompactLayout, isNarrowWebLayout } = useCompactLayout()
 
   useEffect(() => {
     if (isVisible) open()
@@ -69,7 +70,10 @@ const HardwareWalletSigningModal = ({
   }, [open, close, isVisible])
 
   const title = useMemo(() => {
-    const Icon = keyType && iconByKeyType[keyType as keyof typeof iconByKeyType]
+    // Next to the title, the icon doesn't fit a narrow window (e.g. the side panel) and is cut off
+    const Icon = isNarrowWebLayout
+      ? undefined
+      : keyType && iconByKeyType[keyType as keyof typeof iconByKeyType]
     const icon = Icon ? <Icon style={spacings.mlTy} width={32} height={32} /> : null
     const text = t('Sign with your {{deviceName}} device', {
       deviceName: HARDWARE_WALLET_DEVICE_NAMES[keyType]
@@ -88,7 +92,7 @@ const HardwareWalletSigningModal = ({
         {icon}
       </View>
     )
-  }, [keyType, t])
+  }, [keyType, t, isNarrowWebLayout])
 
   const deviceName = HARDWARE_WALLET_DEVICE_NAMES[keyType]
 
@@ -140,21 +144,24 @@ const HardwareWalletSigningModal = ({
           { width: '100%', maxWidth: 420 }
         ]}
       >
-        <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
-          <Text weight="regular" fontSize={20}>
-            {t('Sending signing request...')}
-          </Text>
-        </View>
-        {children}
-        {!!signingRequest && (
-          <SigningRequestDetails
-            signingRequest={signingRequest}
-            deviceName={deviceName}
-            isAccountUpgradeTransaction={isAccountUpgradeTransaction}
-            humanization={humanization}
-          />
-        )}
-        {!isCompactLayout && cancelButton}
+        {/* Asks to connect the Lattice1 first, when signing waits for it */}
+        <LatticeSigningPairing keyType={keyType}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
+            <Text weight="regular" fontSize={20}>
+              {t('Sending signing request...')}
+            </Text>
+          </View>
+          {children}
+          {!!signingRequest && (
+            <SigningRequestDetails
+              signingRequest={signingRequest}
+              deviceName={deviceName}
+              isAccountUpgradeTransaction={isAccountUpgradeTransaction}
+              humanization={humanization}
+            />
+          )}
+          {!isCompactLayout && cancelButton}
+        </LatticeSigningPairing>
       </View>
     </BottomSheet>
   )
