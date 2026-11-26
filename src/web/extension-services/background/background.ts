@@ -39,7 +39,13 @@ import {
   processCrashReportEvent,
   stripPrivacyPoolsCrashReportEvent
 } from '@common/config/analytics/processCrashReportEvent'
-import CONFIG, { APP_VERSION, isAmbireNext, isDev, isProd } from '@common/config/env'
+import CONFIG, {
+  APP_VERSION,
+  isAmbireIceEnabled,
+  isAmbireNext,
+  isDev,
+  isProd
+} from '@common/config/env'
 import { controllersNestedInMainMapping } from '@common/constants/controllersMapping'
 import {
   CRASH_REPORT_ACCOUNT_TAG_CONTROLLERS,
@@ -105,6 +111,8 @@ import {
   canUseOffscreenProver,
   createOffscreenPrivacyPools
 } from '@web/extension-services/privacy-pools-prover/offscreenPrivacyPools'
+import AmbireIceController from '@web/modules/hardware-wallet/ambire-ice/AmbireIceController'
+import AmbireIceSigner from '@web/modules/hardware-wallet/ambire-ice/AmbireIceSigner'
 import LatticeController from '@web/modules/hardware-wallet/controllers/LatticeController'
 import LedgerController from '@web/modules/hardware-wallet/controllers/LedgerController'
 import OneKeyController from '@web/modules/hardware-wallet/controllers/OneKeyController'
@@ -370,6 +378,7 @@ const init = async () => {
   )
   trezorCtrl = new TrezorController(windowManager as UiManager['window'])
   oneKeyCtrl = new OneKeyController()
+  const ambireIceCtrl = isAmbireIceEnabled ? new AmbireIceController() : undefined
 
   // Skip adding custom headers and URL modifications for 3rd party URLs
   // (only internal Ambire APIs need the x-app-* headers and tracking params)
@@ -623,6 +632,7 @@ const init = async () => {
       // TODO: there is a mismatch in hw signer types, it's not a big deal
       ledger: LedgerSigner,
       trezor: TrezorSigner,
+      ...(ambireIceCtrl ? { ambire: AmbireIceSigner } : {}),
       onekey: OneKeySigner,
       lattice: LatticeSigner,
       qr: QrHardwareSigner,
@@ -631,6 +641,7 @@ const init = async () => {
     externalSignerControllers: {
       ledger: ledgerCtrl,
       trezor: trezorCtrl,
+      ...(ambireIceCtrl ? { ambire: ambireIceCtrl } : {}),
       onekey: oneKeyCtrl,
       lattice: latticeCtrl,
       qr: qrCtrl,

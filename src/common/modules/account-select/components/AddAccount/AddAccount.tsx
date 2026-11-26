@@ -3,13 +3,14 @@ import { View } from 'react-native'
 
 import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
 import AddFromCurrentRecoveryPhraseIcon from '@common/assets/svg/AddFromCurrentRecoveryPhraseIcon'
+import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
 import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
 import HWIcon from '@common/assets/svg/HWIcon'
 import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
 import ImportJsonIcon from '@common/assets/svg/ImportJsonIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
-import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
 import NfcIcon from '@common/assets/svg/NfcIcon'
+import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
 import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import PrivacyPoolsIcon from '@common/assets/svg/PrivacyPoolsIcon'
 import PrivateKeyIcon from '@common/assets/svg/PrivateKeyIcon'
@@ -23,9 +24,10 @@ import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Option from '@common/components/Option'
-import { isMobile, isPrivacyPoolsSupported, isWeb } from '@common/config/env'
+import { isAmbireIceEnabled, isMobile, isPrivacyPoolsSupported, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useTheme from '@common/hooks/useTheme'
 import AddPrivacyPoolsAccountBottomSheet from '@common/modules/account-select/components/AddPrivacyPoolsAccountBottomSheet'
 import SavedSeedPhrasesBottomSheet from '@common/modules/account-select/components/SavedSeedPhrasesBottomSheet'
 import useCreateNewSeedAccount from '@common/modules/auth/hooks/useCreateNewSeedAccount'
@@ -55,6 +57,7 @@ const AddAccount = ({
   showImportOnly?: boolean
 }) => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const { goToNextRoute } = useOnboardingNavigation()
   const initAccountPicker = useAccountPickerHardwareInit()
   // Trezor connects from here, as its own window asks for the device
@@ -125,6 +128,21 @@ const AddAccount = ({
       ]
 
     return [
+      ...(isAmbireIceEnabled
+        ? [
+            {
+              key: 'ambire-ice',
+              text: t('Ambire Ice'),
+              icon: AmbireLogoSquare,
+              // Monochrome like the other hardware wallet logos, not the logo's default purple tint
+              iconProps: { color: theme.iconPrimary },
+              onPress: () => {
+                goToNextRoute(WEB_ROUTES.ambireIceConnect)
+              },
+              testID: 'ambire-ice-option'
+            }
+          ]
+        : []),
       {
         key: 'trezor',
         text: t('Trezor'),
@@ -180,7 +198,7 @@ const AddAccount = ({
         testID: 'pq1-option'
       }
     ]
-  }, [connectHardwareWallet, goToNextRoute, t])
+  }, [connectHardwareWallet, goToNextRoute, t, theme.iconPrimary])
 
   const optionsNfc = useMemo(() => {
     if (!isMobile) return []

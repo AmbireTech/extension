@@ -5,6 +5,16 @@
         "@ambire/signature-validator>ethers": true
       }
     },
+    "@trezor/protobuf>@bufbuild/protobuf": {
+      "globals": {
+        "Bun": true,
+        "Deno": true,
+        "process": true
+      },
+      "packages": {
+        "process": true
+      }
+    },
     "@corpus-core/colibri-stateless": {
       "globals": {
         "Buffer": true,
@@ -1399,6 +1409,71 @@
       },
       "packages": {
         "node-polyfill-webpack-plugin>console-browserify": true
+      }
+    },
+    "@trezor/protobuf": {
+      "globals": {
+        "Buffer.alloc": true,
+        "Buffer.from": true,
+        "Buffer.isBuffer": true,
+        "MessagesSchema": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@trezor/protobuf>@trezor/schema-utils' reexports from '@trezor/protobuf>@trezor/schema-utils>@sinclair/typebox' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@trezor/protobuf>@bufbuild/protobuf": true,
+        "@trezor/protobuf>@trezor/schema-utils>@sinclair/typebox": true,
+        "@trezor/protobuf>@trezor/schema-utils": true,
+        "buffer": true
+      }
+    },
+    "@trezor/protocol": {
+      "globals": {
+        "Buffer.alloc": true,
+        "Buffer.concat": true,
+        "Buffer.from": true,
+        "Buffer.isBuffer": true
+      },
+      "packages": {
+        "buffer": true,
+        "crypto-browserify": true
+      }
+    },
+    "@trezor/protobuf>@trezor/schema-utils": {
+      "globals": {
+        "Buffer": true
+      },
+      "packages": {
+        "@trezor/protobuf>@trezor/schema-utils>@sinclair/typebox": true,
+        "@trezor/protobuf>@trezor/schema-utils>@trezor/utils": true,
+        "buffer": true,
+        "@trezor/protobuf>@trezor/schema-utils>ts-mixer": true
+      }
+    },
+    "@trezor/transport-common": {
+      "globals": {
+        "Buffer.alloc": true,
+        "Buffer.concat": true,
+        "Buffer.from": true,
+        "console.warn": true
+      },
+      "packages": {
+        "@trezor/protobuf": true,
+        "@trezor/protocol": true,
+        "@trezor/transport-common>@trezor/type-utils": true,
+        "@trezor/transport-common>@trezor/utils": true,
+        "buffer": true,
+        "node-polyfill-webpack-plugin>console-browserify": true
+      }
+    },
+    "@trezor/transport-common>@trezor/utils": {
+      "globals": {
+        "AbortController": true,
+        "clearTimeout": true,
+        "setTimeout": true
       }
     },
     "@kohaku-eth/privacy-pools>maci-crypto>@zk-kit/baby-jubjub": {
