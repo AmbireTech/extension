@@ -29,6 +29,13 @@ module.exports = {
     '^@viem-original/encodeFunctionData$':
       '<rootDir>/node_modules/viem/_cjs/utils/abi/encodeFunctionData.js'
   },
+  // Trezor's packages (used by the Ambire Ice) and their protobuf library are ESM only, so
+  // they're compiled to CommonJS for Jest like the app's own code
+  transform: {
+    ...baseConfig.transform,
+    'node_modules/(@trezor|@bufbuild)/.+\\.js$': ['ts-jest', { tsconfig: { allowJs: true } }]
+  },
+  transformIgnorePatterns: ['node_modules/(?!(validator|@trezor|@bufbuild)/)'],
   testPathIgnorePatterns: [
     path.join('<rootDir>', 'e2e-playwright-tests/'), // E2E tests, handled by another configuration
     path.join('<rootDir>', 'src/ambire-common/'), // Tests for the ambire-common library, handled by another configuration

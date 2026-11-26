@@ -25,6 +25,7 @@ import Row from './Row'
 import getStyles, { COLLECTIBLE_IMAGE_SIZE } from './styles'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
@@ -72,15 +73,19 @@ const CollectibleModal = ({
     navigate(`${ROUTES.transfer}?address=${address}&chainId=${chainId}&tokenId=${id}`)
   }, [handleClose, navigate, selectedCollectible])
 
-  const handleOpenExplorer = useCallback(() => {
-    if (!selectedCollectible) return
+  const explorerLink = useMemo(() => {
+    if (!selectedCollectible) return null
 
     const { address, chainId, id } = selectedCollectible
     const networkData = networks.find(({ chainId: networkChainId }) => chainId === networkChainId)
-    openInTab({ url: `${networkData?.explorerUrl}/nft/${address}/${String(id)}` }).catch((error) =>
-      console.error(error)
-    )
+    return getExplorerLink(networkData?.explorerUrl, `nft/${address}/${String(id)}`)
   }, [networks, selectedCollectible])
+
+  const handleOpenExplorer = useCallback(() => {
+    if (!explorerLink) return
+
+    openInTab({ url: explorerLink }).catch((error) => console.error(error))
+  }, [explorerLink])
 
   // Grey Explorer and Hide above a full-width Send, like the Benzin footer
   const actions = useMemo(() => {
@@ -90,23 +95,25 @@ const CollectibleModal = ({
     return (
       <View style={styles.actions}>
         <View style={styles.secondaryActions}>
-          <Button
-            type="secondary"
-            size="small"
-            text={t('Explorer')}
-            onPress={handleOpenExplorer}
-            childrenPosition="left"
-            hasBottomSpacing={false}
-            style={flexbox.flex1}
-          >
-            <OpenIcon
-              color={theme.primaryText}
-              width={18}
-              height={18}
-              strokeWidth="2"
-              style={spacings.mrTy}
-            />
-          </Button>
+          {!!explorerLink && (
+            <Button
+              type="secondary"
+              size="small"
+              text={t('Explorer')}
+              onPress={handleOpenExplorer}
+              childrenPosition="left"
+              hasBottomSpacing={false}
+              style={flexbox.flex1}
+            >
+              <OpenIcon
+                color={theme.primaryText}
+                width={18}
+                height={18}
+                strokeWidth="2"
+                style={spacings.mrTy}
+              />
+            </Button>
+          )}
           {shouldDisplayHideCollectionAction && (
             <HideCollectibleButton
               address={address}
@@ -131,6 +138,7 @@ const CollectibleModal = ({
       </View>
     )
   }, [
+    explorerLink,
     handleClose,
     handleOpenExplorer,
     handleSendNft,

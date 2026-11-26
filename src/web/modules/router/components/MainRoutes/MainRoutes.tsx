@@ -144,6 +144,10 @@ const MainRoutes = () => {
               element={<AuthGroupScreen pick={(m) => m.PQ1ConnectScreen} />}
             />
             <Route
+              path={WEB_ROUTES.latticeConnect}
+              element={<AuthGroupScreen pick={(m) => m.LatticeConnectScreen} />}
+            />
+            <Route
               path={WEB_ROUTES.importPrivateKey}
               element={<AuthGroupScreen pick={(m) => m.PrivateKeyImportScreen} />}
             />

@@ -32,6 +32,7 @@ import getStyles from './styles'
 import { SubmittedAccountOpLike } from './types'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 type Props = {
   network: Network
@@ -122,7 +123,8 @@ const Footer: FC<Props> = ({
   }, [rawCalls, requestsDispatch, network.chainId, accountAddr])
 
   const handleOpenExplorer = useCallback(async () => {
-    if (!chainId || !network.explorerUrl || !txnId) {
+    const link = txnId ? getExplorerLink(network.explorerUrl, `tx/${txnId}`) : null
+    if (!chainId || !link) {
       const message = t(
         "Can't open the transaction details because the transaction or network information is missing."
       )
@@ -130,9 +132,6 @@ const Footer: FC<Props> = ({
 
       return
     }
-
-    const explorerUrl = network.explorerUrl.replace(/\/$/, '')
-    const link = `${explorerUrl}/tx/${txnId}`
 
     try {
       await openInTab({ url: link })

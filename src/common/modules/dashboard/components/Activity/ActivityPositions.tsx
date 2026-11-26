@@ -30,6 +30,7 @@ import { getUiType } from '@common/utils/uiType'
 import styles from './styles'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 interface Props {
   openTab: TabType
@@ -41,10 +42,8 @@ interface Props {
 const { isPopup, isRequestWindow } = getUiType()
 
 const ITEMS_PER_PAGE = 10
-
-const blockExplorerUrl = (explorerUrl: string | null, address: string) => {
-  return `${explorerUrl}/address/${address}`
-}
+/** The all-networks view has no network of its own, so it links to Ethereum's explorer. */
+const ALL_NETWORKS_EXPLORER_URL = 'https://etherscan.io'
 
 const blockExplorerName = (explorerUrl: string) => {
   return explorerUrl.replace('https://', '').replace('http://', '').replace('www.', '')
@@ -190,6 +189,9 @@ const ActivityPositions: FC<Props> = ({ openTab, sessionId, initTab, network }) 
       }
 
       if (item === 'empty') {
+        const explorerUrl = network ? network.explorerUrl : ALL_NETWORKS_EXPLORER_URL
+        const accountExplorerLink = getExplorerLink(explorerUrl, `address/${account!.addr}`)
+
         return (
           <View style={styles.noPositionsWrapper}>
             <InfoIcon width={32} height={32} color={theme.infoText} style={spacings.mtSm} />
@@ -199,27 +201,32 @@ const ActivityPositions: FC<Props> = ({ openTab, sessionId, initTab, network }) 
               weight="medium"
               style={styles.noPositions}
             >
-              {t(
-                `Ambire doesn't retrieve transactions made${isWeb ? '\n' : ''} before installing the ${isMobile ? 'app' : 'extension'}, but you can ${isWeb ? '\n' : ''}check your address on `
+              {!accountExplorerLink &&
+                t(
+                  `Ambire doesn't retrieve transactions made${isWeb ? '\n' : ''} before installing the ${isMobile ? 'app' : 'extension'}.`
+                )}
+              {!!accountExplorerLink && !!explorerUrl && (
+                <>
+                  {t(
+                    `Ambire doesn't retrieve transactions made${isWeb ? '\n' : ''} before installing the ${isMobile ? 'app' : 'extension'}, but you can ${isWeb ? '\n' : ''}check your address on `
+                  )}
+                  <Text
+                    weight="medium"
+                    color={theme.linkText}
+                    fontSize={16}
+                    style={{ textDecorationLine: 'none' }}
+                    onPress={() =>
+                      openInTab({
+                        url: accountExplorerLink,
+                        shouldCloseCurrentWindow: isRequestWindow
+                      })
+                    }
+                  >
+                    {blockExplorerName(explorerUrl)}
+                  </Text>
+                  .
+                </>
               )}
-              <Text
-                weight="medium"
-                color={theme.linkText}
-                fontSize={16}
-                style={{ textDecorationLine: 'none' }}
-                onPress={() =>
-                  openInTab({
-                    url: blockExplorerUrl(
-                      network?.explorerUrl || 'https://etherscan.io',
-                      account!.addr
-                    ),
-                    shouldCloseCurrentWindow: isRequestWindow
-                  })
-                }
-              >
-                {blockExplorerName(network?.explorerUrl || 'https://etherscan.io')}
-              </Text>
-              .
             </Text>
           </View>
         )
@@ -304,7 +311,7 @@ const ActivityPositions: FC<Props> = ({ openTab, sessionId, initTab, network }) 
       accountsOps,
       currentAccountBanners,
       t,
-      network?.explorerUrl,
+      network,
       account,
       activityDispatch,
       dashboardNetworkFilter

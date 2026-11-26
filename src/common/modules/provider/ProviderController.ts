@@ -24,7 +24,7 @@ import {
 } from '@ambire-common/libs/accountOp/submittedAccountOp'
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
 import { getAccountsForDapp } from '@ambire-common/libs/dapps/helpers'
-import { networkChainIdToHex } from '@ambire-common/libs/networks/networks'
+import { isValidExplorerUrl, networkChainIdToHex } from '@ambire-common/libs/networks/networks'
 import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import { APP_VERSION } from '@common/config/env'
@@ -456,6 +456,15 @@ export class ProviderController {
 
       if (!chainParams.rpcUrls.every((url: any) => typeof url === 'string'))
         throw ethErrors.rpc.invalidParams("'rpcUrls' must be an array of strings")
+
+      // Optional, but every URL given must be safe to open as a link
+      const { blockExplorerUrls } = chainParams
+      if (
+        blockExplorerUrls !== undefined &&
+        blockExplorerUrls !== null &&
+        (!Array.isArray(blockExplorerUrls) || !blockExplorerUrls.every(isValidExplorerUrl))
+      )
+        throw ethErrors.rpc.invalidParams("'blockExplorerUrls' must be an array of https URLs")
 
       return false
     }

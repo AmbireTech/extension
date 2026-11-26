@@ -1,15 +1,12 @@
 import { getAddress } from 'ethers'
 
-import {
-  BIP44_STANDARD_DERIVATION_TEMPLATE,
-  HD_PATH_TEMPLATE_TYPE
-} from '@ambire-common/consts/derivation'
+import { HD_PATH_TEMPLATE_TYPE } from '@ambire-common/consts/derivation'
 import { KeyIterator as KeyIteratorInterface } from '@ambire-common/interfaces/keyIterator'
-import { ExternalSignerController } from '@ambire-common/interfaces/keystore'
 import { getHDPathIndices } from '@ambire-common/utils/hdPath'
+import type LatticeController from '@web/modules/hardware-wallet/controllers/LatticeController'
 
 type KeyIteratorProps = {
-  controller: ExternalSignerController
+  controller: LatticeController
 }
 
 /**
@@ -20,7 +17,7 @@ class LatticeKeyIterator implements KeyIteratorInterface {
 
   subType = 'hw' as const
 
-  controller: ExternalSignerController
+  controller: LatticeController
 
   constructor({ controller }: KeyIteratorProps) {
     if (!controller) throw new Error('latticeKeyIterator: missing controller prop')
@@ -53,7 +50,10 @@ class LatticeKeyIterator implements KeyIteratorInterface {
 
     const startPath = getHDPathIndices(hdPathTemplate, i)
     const keyData = { startPath, n: 1 /* Always fetch one address at a time when recursing */ }
-    const addresses = await this.controller.walletSDK.getAddresses(keyData)
+    const { walletSDK } = this.controller
+    if (!walletSDK) throw new Error('latticeKeyIterator: walletSDK not initialized')
+
+    const addresses = await walletSDK.getAddresses(keyData)
 
     if (addresses.length < 1) throw new Error('latticeKeyIterator: no addresses returned')
 
@@ -71,13 +71,12 @@ class LatticeKeyIterator implements KeyIteratorInterface {
     fromToArr: { from: number; to: number }[],
     hdPathTemplate?: HD_PATH_TEMPLATE_TYPE
   ) {
-    // Unlock even if the SDK session already exists, because `unlock` reconnects
-    // and refreshes the cached active wallet. The Lattice1 can switch between its
-    // own wallet and a SafeCard wallet, and requesting addresses with a stale
-    // wallet makes the device throw "Active wallet does not match request".
-    if (this.controller.unlock) {
-      await this.controller.unlock(hdPathTemplate || BIP44_STANDARD_DERIVATION_TEMPLATE)
-    }
+    // Connect even if the SDK session already exists, because connecting refreshes
+    // the cached active wallet. The Lattice1 can switch between its own wallet and a
+    // SafeCard wallet, and requesting addresses with a stale wallet makes the device
+    // throw "Active wallet does not match request". Never opens the Lattice Connector:
+    // the connect screen, before this list, connects the Lattice1.
+    await this.controller.connectForAccountList()
 
     if (!this.controller.walletSDK) throw new Error('latticeKeyIterator: walletSDK not initialized')
 

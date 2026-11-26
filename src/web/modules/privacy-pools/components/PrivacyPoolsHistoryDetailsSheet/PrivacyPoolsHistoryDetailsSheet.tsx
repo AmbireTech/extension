@@ -35,6 +35,7 @@ import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { openInTab } from '@common/utils/links'
 import { getUiType } from '@common/utils/uiType'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 interface Props {
   sheetRef: React.RefObject<SheetRef | null>
@@ -82,11 +83,10 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
   const fullAmount = formatUnits(entry.amount, asset?.decimals ?? 0)
   const isIncoming = entry.type === 'deposit'
   const submittedDate = useMemo(() => getFormattedSubmittedDate(entry.timestamp), [entry.timestamp])
-  const explorerUrl = network.explorerUrl?.endsWith('/')
-    ? network.explorerUrl.slice(0, -1)
-    : network.explorerUrl
   // Missing for an event this device synced before transaction hashes were kept
-  const explorerLink = entry.txnId && explorerUrl ? `${explorerUrl}/tx/${entry.txnId}` : null
+  const explorerLink = entry.txnId
+    ? getExplorerLink(network.explorerUrl, `tx/${entry.txnId}`)
+    : null
 
   const copy = useCallback(
     async (value: string) => {
