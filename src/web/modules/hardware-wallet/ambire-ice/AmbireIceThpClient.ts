@@ -15,10 +15,23 @@ const USB_INTERFACE_ID = 0
 const USB_ENDPOINT_ID = 1
 const USB_PACKET_SIZE = 64
 
-// THP handshake completion states (`ThpHandshakeCompletionResponse.state`)
-const HANDSHAKE_STATE_PAIRED_AUTOCONNECT = 2
+/** The device's state in `HandshakeCompletionResponse` (STATE_* in the THP specification) */
+const TREZOR_STATE = { UNPAIRED: 0, PAIRED: 1, PAIRED_AUTOCONNECT: 2 } as const
+const CHANNEL_ALLOCATION_NONCE_SIZE_BYTES = 8
+const CODE_ENTRY_CHALLENGE_SIZE_BYTES = 16
+const PAIRING_CODE_LENGTH = 6
 
 type ThpMessage = { type: string; message: any }
+
+type HandshakeResult = {
+  trezorState: number
+  /** The host's static private key the handshake used: a known credential's or a new one */
+  hostStaticKey: Buffer
+  /** Hex, as the credential messages take it */
+  hostStaticPublicKey: string
+  /** The credential the device recognized this host by, if any */
+  credential?: string
+}
 
 /**
  * Splits an encoded message into USB packets: the first starts with the message's own header,
@@ -98,9 +111,9 @@ const rejectWhenAborted = <T>(promise: Promise<T>, signal?: AbortSignal) => {
  * handshake, pairs (with the code the device shows, once) and opens a session, then sends
  * the protobuf messages of Trezor's firmware API over it.
  *
- * The protocol pieces (framing, crypto, protobuf definitions) are Trezor's own packages, as
- * Trezor Connect uses them; this replaces only Trezor Connect's device handling, which doesn't
- * know the T3T2 model yet.
+ * The protocol pieces (framing, crypto, protobuf definitions) are Trezor's own MIT packages.
+ * The steps of the connection follow the THP specification (`docs/common/thp/` in the
+ * firmware). Trezor Connect isn't used, it doesn't know the T3T2 model yet.
  *
  * Works in an extension page and in the Chrome extension service worker (WebUSB is available
  * there since Chrome 118, but only for devices already allowed from a page).
@@ -131,7 +144,11 @@ class AmbireIceThpClient {
    */
   #pendingTransferIn: Promise<USBInTransferResult> | null = null
 
+  /** The channel's sequence bits, nonces and keys that `@trezor/protocol` encrypts with */
   #thpState: InstanceType<typeof thp.ThpState> | null = null
+
+  /** Whether the channel is through the handshake and pairing, ready for the firmware API */
+  #isChannelOpen = false
 
   #hasSession = false
 
@@ -184,6 +201,7 @@ class AmbireIceThpClient {
    */
   async reset() {
     this.#thpState = null
+    this.#isChannelOpen = false
     this.#hasSession = false
     await this.#closeDevice()
   }
@@ -318,15 +336,21 @@ class AmbireIceThpClient {
     return response
   }
 
+  /**
+   * Opens the encrypted channel, following "Connection process" in the THP specification
+   * (`docs/common/thp/specification.md` in the firmware): allocates a channel, runs the
+   * handshake, pairs if the device doesn't know this host yet, then ends with `ThpEndRequest`.
+   */
   async #ensureChannel() {
     await this.#openDevice()
-    if (this.#thpState?.phase === 'paired') return
+    if (this.#isChannelOpen) return
 
     this.#thpState = new thp.ThpState()
     this.#hasSession = false
-    await this.#createChannel()
-    await this.#handshake()
-    if (this.#thpState.phase !== 'paired') await this.#pairOrConfirmCredentials()
+    const pairingMethods = await this.#allocateChannel()
+    const handshake = await this.#runHandshake()
+    await this.#authenticateHost(handshake, pairingMethods)
+    this.#isChannelOpen = true
   }
 
   async #ensureSession() {
@@ -345,25 +369,33 @@ class AmbireIceThpClient {
     this.#hasSession = true
   }
 
-  async #createChannel() {
+  /**
+   * Allocation layer: asks for a channel of this host's own on the broadcast channel, with a
+   * random nonce the answer has to repeat. Returns the pairing methods the device offers.
+   */
+  async #allocateChannel() {
     const thpState = this.#thpState!
     thpState.setChannel(thp.constants.THP_DEFAULT_CHANNEL)
 
-    const nonce = randomBytes(8)
-    const { message } = await this.#call('ThpCreateChannelRequest', { nonce })
-    if (nonce.compare(message.nonce) !== 0) {
+    const nonce = randomBytes(CHANNEL_ALLOCATION_NONCE_SIZE_BYTES)
+    const { message: allocation } = await this.#call('ThpCreateChannelRequest', { nonce })
+    if (!nonce.equals(allocation.nonce)) {
       throw new Error('Ambire Ice: the device answered a different channel request')
     }
 
-    thpState.setThpProperties(message.properties)
-    thpState.setChannel(message.channel)
-    thpState.updateHandshakeCredentials({
-      pairingMethods: (message.properties.pairing_methods || []).map(thp.getThpPairingMethod),
-      handshakeHash: message.handshakeHash
-    })
+    thpState.setChannel(allocation.channel)
+    // The hash of the device's properties, which the handshake hash starts from
+    thpState.updateHandshakeCredentials({ handshakeHash: allocation.handshakeHash })
+
+    return (allocation.properties.pairing_methods ?? []).map(thp.getThpPairingMethod)
   }
 
-  async #handshake() {
+  /**
+   * Handshake phase (Noise XX, host states HH0 to HH3): `@trezor/protocol` does the
+   * cryptography. For a device this host has a credential from, it uses the static key the
+   * credential was issued for and sends the credential, so the device can recognize the host.
+   */
+  async #runHandshake(): Promise<HandshakeResult> {
     const thpState = this.#thpState!
     const pairing = await this.#options.getPairing()
     // Trezor's packages keep the host's static key on each credential, Ambire stores it once
@@ -377,13 +409,12 @@ class AmbireIceThpClient {
     // The user is waiting to use the device, so a locked one asks for its PIN right away
     const tryToUnlock = 1
 
-    const { message: handshakeInitResponse } = await this.#call('ThpHandshakeInitRequest', {
+    const { message: initiation } = await this.#call('ThpHandshakeInitRequest', {
       key: hostEphemeralKeys.publicKey,
       tryToUnlock
     })
-    // Uses the static key of the credentials that match this device, or a new random one
-    const handshake = thp.handleHandshakeInit({
-      handshakeInitResponse,
+    const noise = thp.handleHandshakeInit({
+      handshakeInitResponse: initiation,
       thpState,
       hostEphemeralKeys,
       knownCredentials,
@@ -391,88 +422,95 @@ class AmbireIceThpClient {
       // The handshake's own payload has no wire id, only its bytes are used
       protobufEncoder: (name, data) => this.#protobuf.encode(name, data)
     })
+    // The keys that encrypt the requests and the responses from now on, and the final
+    // handshake hash, which pairing builds on
     thpState.updateHandshakeCredentials({
-      trezorEncryptedStaticPubkey: handshakeInitResponse.trezorEncryptedStaticPubkey,
-      hostEncryptedStaticPubkey: handshake.hostEncryptedStaticPubkey,
-      handshakeHash: handshake.handshakeHash,
-      trezorKey: handshake.trezorKey,
-      hostKey: handshake.hostKey,
-      staticKey: handshake.staticKey,
-      hostStaticPublicKey: handshake.hostStaticKeys.publicKey
+      handshakeHash: noise.handshakeHash,
+      hostKey: noise.hostKey,
+      trezorKey: noise.trezorKey
     })
-    thpState.setPairingCredentials(handshake.allCredentials)
 
     const { message: completion } = await this.#call('ThpHandshakeCompletionRequest', {
-      hostPubkey: handshake.hostEncryptedStaticPubkey,
-      encryptedPayload: handshake.encryptedPayload
+      hostPubkey: noise.hostEncryptedStaticPubkey,
+      encryptedPayload: noise.encryptedPayload
     })
-    thpState.setIsPaired(completion.state !== 0)
-    thpState.setPhase('pairing')
 
-    if (completion.state === HANDSHAKE_STATE_PAIRED_AUTOCONNECT) {
-      await this.#call('ThpEndRequest', {})
-      thpState.setPhase('paired')
+    return {
+      trezorState: completion.state,
+      hostStaticKey: noise.staticKey,
+      hostStaticPublicKey: noise.hostStaticKeys.publicKey.toString('hex'),
+      credential: noise.credentials?.credential
     }
   }
 
-  async #pairOrConfirmCredentials() {
-    const thpState = this.#thpState!
-
-    if (thpState.isPaired) {
-      // A known host: the device asks the user to allow the connection, no code needed
-      await this.#callAndAckButtons('ThpCredentialRequest', {
-        autoconnect: false,
-        host_static_public_key: thpState.handshakeCredentials!.hostStaticPublicKey.toString('hex'),
-        credential: thpState.pairingCredentials[0]?.credential
-      })
-      await this.#endPairing()
+  /**
+   * After the handshake, by the state the device reports: an autoconnect host is done, a known
+   * host gets confirmed by the user on the device, and a new one pairs with a code.
+   */
+  async #authenticateHost(handshake: HandshakeResult, pairingMethods: number[]) {
+    if (handshake.trezorState === TREZOR_STATE.PAIRED_AUTOCONNECT) {
+      await this.#callAndAckButtons('ThpEndRequest', {})
+      return
+    }
+    if (handshake.trezorState === TREZOR_STATE.PAIRED) {
+      await this.#confirmKnownHost(handshake)
       return
     }
 
-    const pairingMethod = this.#selectPairingMethod()
-    thpState.setPairingMethod(pairingMethod)
+    await this.#pairNewHost(handshake, pairingMethods)
+  }
+
+  /** Credential phase for a host the device knows: it asks the user to allow the connection */
+  async #confirmKnownHost({ hostStaticPublicKey, credential }: HandshakeResult) {
+    await this.#callAndAckButtons('ThpCredentialRequest', {
+      autoconnect: false,
+      host_static_public_key: hostStaticPublicKey,
+      credential
+    })
+    await this.#callAndAckButtons('ThpEndRequest', {})
+  }
+
+  /**
+   * Pairing phase (host states HP0 to HP5) with the code the device shows, then the credential
+   * phase, where the device issues a credential the host keeps to skip the code next time.
+   */
+  async #pairNewHost(handshake: HandshakeResult, pairingMethods: number[]) {
+    const pairingMethod = this.#selectPairingMethod(pairingMethods)
+    // The device asks the user to approve the pairing (ThpPairingRequestApproved)
     await this.#callAndAckButtons('ThpPairingRequest', {
       host_name: AMBIRE_ICE_HOST_NAME,
       app_name: AMBIRE_ICE_APP_NAME
     })
-    const selectMethodResponse = await this.#callAndAckButtons('ThpSelectMethod', {
+    const { type: answer, message } = await this.#callAndAckButtons('ThpSelectMethod', {
       selected_pairing_method: pairingMethod
     })
-
-    if (selectMethodResponse.type === 'ThpEndResponse') {
-      // Skipped pairing (debug firmware only): there are no credentials to keep
-      thpState.setIsPaired(true)
-      thpState.setPhase('paired')
-      return
+    // Skipped pairing (debug firmware only): the device ends the pairing itself, and there
+    // are no credentials to keep
+    if (answer === 'ThpEndResponse') return
+    if (answer !== 'ThpCodeEntryCommitment') {
+      throw new Error(`Ambire Ice: unexpected pairing answer ${answer}`)
     }
 
-    if (selectMethodResponse.type !== 'ThpCodeEntryCommitment') {
-      throw new Error(`Ambire Ice: unexpected pairing answer ${selectMethodResponse.type}`)
-    }
+    await this.#enterPairingCode(Buffer.from(message.commitment, 'hex'))
 
-    await this.#pairWithCode(selectMethodResponse.message.commitment)
-
-    const { message: credentials } = await this.#callAndAckButtons('ThpCredentialRequest', {
+    const { message: issued } = await this.#callAndAckButtons('ThpCredentialRequest', {
       autoconnect: false,
-      host_static_public_key: thpState.handshakeCredentials!.hostStaticPublicKey.toString('hex')
+      host_static_public_key: handshake.hostStaticPublicKey
     })
-    thpState.setPairingCredentials([credentials])
-    thpState.setIsPaired(true)
     await this.#options.onPaired?.({
-      staticKey: thpState.handshakeCredentials!.staticKey.toString('hex'),
+      staticKey: handshake.hostStaticKey.toString('hex'),
       credentials: [
         {
-          trezor_static_public_key: credentials.trezor_static_public_key,
-          credential: credentials.credential,
+          trezor_static_public_key: issued.trezor_static_public_key,
+          credential: issued.credential,
           autoconnect: false
         }
       ]
     })
-    await this.#endPairing()
+    await this.#callAndAckButtons('ThpEndRequest', {})
   }
 
-  #selectPairingMethod() {
-    const { pairingMethods } = this.#thpState!.handshakeCredentials!
+  #selectPairingMethod(pairingMethods: number[]) {
     // Debug firmware builds offer to skip pairing, which saves typing a code on every
     // reconnect while developing. Release firmware offers only the code.
     if (isDev && pairingMethods.includes(thp.ThpPairingMethod.SkipPairing)) {
@@ -490,37 +528,39 @@ class AmbireIceThpClient {
     )
   }
 
-  async #pairWithCode(commitment: string) {
+  /**
+   * Code entry (host states HP2 to HP5): the device has committed to a secret, the host
+   * answers with a random challenge, then both sides run CPace on the code the user types.
+   * Last, the device reveals the secret, and the code has to follow from it and the challenge.
+   */
+  async #enterPairingCode(commitment: Buffer) {
     const thpState = this.#thpState!
-    const codeEntryChallenge = randomBytes(32)
-    thpState.updateHandshakeCredentials({
-      handshakeCommitment: Buffer.from(commitment, 'hex'),
-      codeEntryChallenge
-    })
-    const { message: cpaceTrezor } = await this.#callAndAckButtons('ThpCodeEntryChallenge', {
-      challenge: codeEntryChallenge.toString('hex')
-    })
-    thpState.updateHandshakeCredentials({
-      trezorCpacePublicKey: Buffer.from(cpaceTrezor.cpace_trezor_public_key, 'hex')
+    const challenge = randomBytes(CODE_ENTRY_CHALLENGE_SIZE_BYTES)
+    const { message: trezorCpace } = await this.#callAndAckButtons('ThpCodeEntryChallenge', {
+      challenge: challenge.toString('hex')
     })
 
     const code = (await this.#options.requestPairingCode!()).trim()
-    if (code.length !== 6) throw new Error('The pairing code has 6 digits.')
+    if (code.length !== PAIRING_CODE_LENGTH) throw new Error('The pairing code has 6 digits.')
 
-    const { handshakeHash, trezorCpacePublicKey } = thpState.handshakeCredentials!
-    const hostKeys = thp.getCpaceHostKeys(Buffer.from(code, 'ascii'), handshakeHash)
-    const { message: codeEntrySecret } = await this.#callAndAckButtons('ThpCodeEntryCpaceHostTag', {
-      tag: thp.getSharedSecret(trezorCpacePublicKey, hostKeys.privateKey).toString('hex'),
-      cpace_host_public_key: hostKeys.publicKey.toString('hex')
+    const { handshakeHash } = thpState.handshakeCredentials!
+    const cpaceHostKeys = thp.getCpaceHostKeys(Buffer.from(code, 'ascii'), handshakeHash)
+    const tag = thp.getSharedSecret(
+      Buffer.from(trezorCpace.cpace_trezor_public_key, 'hex'),
+      cpaceHostKeys.privateKey
+    )
+    const { message: revealed } = await this.#callAndAckButtons('ThpCodeEntryCpaceHostTag', {
+      cpace_host_public_key: cpaceHostKeys.publicKey.toString('hex'),
+      tag: tag.toString('hex')
     })
-    // Proves the device committed to the code before it learned the host's answer, so a
-    // device in the middle couldn't have picked a code to match
-    thp.validateCodeEntryTag(thpState.handshakeCredentials!, code, codeEntrySecret.secret)
-  }
 
-  async #endPairing() {
-    await this.#callAndAckButtons('ThpEndRequest', {})
-    this.#thpState!.setPhase('paired')
+    // The secret matches the commitment the device made before it saw the challenge, and the
+    // code follows from both. So a device in the middle couldn't have picked a code to match.
+    thpState.updateHandshakeCredentials({
+      handshakeCommitment: commitment,
+      codeEntryChallenge: challenge
+    })
+    thp.validateCodeEntryTag(thpState.handshakeCredentials!, code, revealed.secret)
   }
 }
 
