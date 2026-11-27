@@ -14,7 +14,7 @@ const TITLES: { [flow in PrivacyPoolsCompletedFlow]: [string, ...string[]] } = {
     'Whoosh!',
     'Beep boop. Done!'
   ],
-  deposit: ['Privacy loading…', 'Privacy is normal.', 'Whoosh!', 'Beep boop. Done!']
+  deposit: ['Privacy is normal.', 'Whoosh!', 'Beep boop. Done!']
 }
 
 /**
