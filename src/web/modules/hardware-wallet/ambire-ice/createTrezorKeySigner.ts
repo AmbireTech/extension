@@ -2,6 +2,7 @@
 import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
 import { HdExternalKey } from '@ambire-common/interfaces/keystore'
 import { getHdPathFromTemplate } from '@ambire-common/utils/hdPath'
+import shortenAddress from '@ambire-common/utils/shortenAddress'
 import type { TrezorControllerInterface } from '@common/modules/hardware-wallet/interfaces/trezorController'
 import TrezorSigner from '@common/modules/hardware-wallet/libs/TrezorSigner'
 
@@ -63,7 +64,13 @@ const ambireIceHoldsKey = async (
   // passphrase), not a reason to hand the request to Trezor Connect behind the user's back
   if (response.payload.address.toLowerCase() !== key.addr.toLowerCase()) {
     throw new ExternalSignerError(
-      `The Ambire Ice has another wallet open: at ${path} it has ${response.payload.address}, but this key is ${key.addr}. If the key is from a passphrase wallet, turn the passphrase on on the Ice and enter the same passphrase on it; else restore the key's seed on it.`
+      `Your Ambire Ice has a different wallet open (${shortenAddress(
+        response.payload.address,
+        13
+      )}) than this key (${shortenAddress(
+        key.addr,
+        13
+      )}). To sign with your Trezor, unplug the Ambire Ice.`
     )
   }
 

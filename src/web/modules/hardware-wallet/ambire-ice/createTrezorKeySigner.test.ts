@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 
 import { BIP44_STANDARD_DERIVATION_TEMPLATE } from '@ambire-common/consts/derivation'
 import { HdExternalKey } from '@ambire-common/interfaces/keystore'
+import shortenAddress from '@ambire-common/utils/shortenAddress'
 import { TrezorControllerInterface } from '@common/modules/hardware-wallet/interfaces/trezorController'
 
 import type AmbireIceController from './AmbireIceController'
@@ -177,7 +178,13 @@ describe('createTrezorKeySigner', () => {
     setUsbDevices([ICE_USB])
     const { trezor, ice, sign } = await signWith(OTHER_ADDR)
 
-    await expect(sign()).rejects.toThrow(`at m/44'/60'/0'/0/1 it has ${OTHER_ADDR}`)
+    // Both addresses, shortened like in the other hardware wallet errors
+    await expect(sign()).rejects.toThrow(
+      `a different wallet open (${shortenAddress(OTHER_ADDR, 13)}) than this key (${shortenAddress(
+        KEY_ADDR,
+        13
+      )})`
+    )
     expect(ice.signMessage).not.toHaveBeenCalled()
     expect(trezor.signMessage).not.toHaveBeenCalled()
   })
