@@ -1,0 +1,238 @@
+import { hexlify, randomBytes } from 'ethers'
+
+import EventEmitter from '@ambire-common/controllers/eventEmitter/eventEmitter'
+import { IEventEmitterRegistryController } from '@ambire-common/interfaces/eventEmitter'
+
+import {
+  DEFAULT_NOTIFICATION_SETTINGS,
+  NotificationCategory,
+  NotificationSettings,
+  SERVER_NOTIFICATION_CATEGORIES
+} from '../../constants'
+
+import type {
+  DeviceRegistration,
+  NotificationsInstallation,
+  NotificationsRelayer
+} from '../../services/notificationsRelayer'
+
+/** The subset of MMKV the controller uses, so tests can pass an in-memory one */
+export interface NotificationsKeyValueStore {
+  getString: (key: string) => string | undefined
+  set: (key: string, value: string) => void
+  remove: (key: string) => void
+}
+
+/**
+ * - `off`: the device is not registered, by the user's choice
+ * - `no-token`: registration is wanted, but the platform gave no push token
+ * - `registered`: the relayer has the device as it is now
+ * - `failed`: the last call to the relayer failed. Retried on the next change or app start
+ */
+export type NotificationsRegistrationStatus = 'off' | 'no-token' | 'registered' | 'failed'
+
+const STORAGE_KEYS = {
+  settings: 'settings',
+  installation: 'installation',
+  /** What the relayer was last sent, so an unchanged registration is not sent again */
+  registration: 'registration'
+}
+
+const createInstallation = (): NotificationsInstallation => ({
+  id: hexlify(randomBytes(16)).slice(2),
+  secret: hexlify(randomBytes(32)).slice(2)
+})
+
+/**
+ * Keeps the notification settings and keeps the relayer's copy of this device in sync with
+ * them. The relayer only ever learns the push token, the platform, the app version, the
+ * language and the server-sent categories the user turned on.
+ *
+ * Mobile only. Created by the controllerHost.
+ */
+export class NotificationsController extends EventEmitter {
+  settings: NotificationSettings
+
+  registrationStatus: NotificationsRegistrationStatus = 'off'
+
+  #store: NotificationsKeyValueStore
+
+  #relayer: NotificationsRelayer
+
+  #getPushToken: () => Promise<string | null>
+
+  #getLanguage: () => string
+
+  #platform: DeviceRegistration['platform']
+
+  #appVersion: string
+
+  #pushToken: string | null = null
+
+  // Serializes the relayer calls, so a quick on-off-on never lands out of order
+  #registrationQueue: Promise<void> = Promise.resolve()
+
+  constructor({
+    eventEmitterRegistry,
+    store,
+    relayer,
+    getPushToken,
+    getLanguage,
+    platform,
+    appVersion
+  }: {
+    eventEmitterRegistry?: IEventEmitterRegistryController
+    store: NotificationsKeyValueStore
+    relayer: NotificationsRelayer
+    getPushToken: () => Promise<string | null>
+    getLanguage: () => string
+    platform: DeviceRegistration['platform']
+    appVersion: string
+  }) {
+    super(eventEmitterRegistry)
+    this.#store = store
+    this.#relayer = relayer
+    this.#getPushToken = getPushToken
+    this.#getLanguage = getLanguage
+    this.#platform = platform
+    this.#appVersion = appVersion
+    this.settings = this.#readSettings()
+
+    this.#queueRegistrationSync()
+  }
+
+  /** Whether a notification of this category may be posted, as far as the user's settings go */
+  canPost(category: NotificationCategory) {
+    return this.settings.isEnabled && this.settings.categories[category]
+  }
+
+  setEnabled(isEnabled: boolean) {
+    this.#saveSettings({ ...this.settings, isEnabled })
+  }
+
+  setUseAmbireServers(useAmbireServers: boolean) {
+    this.#saveSettings({ ...this.settings, useAmbireServers })
+  }
+
+  setCategoryEnabled(category: NotificationCategory, isEnabled: boolean) {
+    this.#saveSettings({
+      ...this.settings,
+      categories: { ...this.settings.categories, [category]: isEnabled }
+    })
+  }
+
+  onPushTokenChanged(token: string) {
+    this.#pushToken = token
+    this.#queueRegistrationSync()
+  }
+
+  /** Resolves once every queued relayer call has finished. For tests */
+  async waitForRegistrationSync() {
+    await this.#registrationQueue
+  }
+
+  #readJson<T>(key: string): T | null {
+    const serialized = this.#store.getString(key)
+    if (!serialized) return null
+
+    try {
+      return JSON.parse(serialized) as T
+    } catch (error) {
+      console.error(`NotificationsController: unreadable "${key}", using the default`, error)
+      return null
+    }
+  }
+
+  #readSettings(): NotificationSettings {
+    const stored = this.#readJson<Partial<NotificationSettings>>(STORAGE_KEYS.settings)
+    if (!stored) return DEFAULT_NOTIFICATION_SETTINGS
+
+    // Merged with the defaults, so a category added in a later version starts at its default
+    return {
+      ...DEFAULT_NOTIFICATION_SETTINGS,
+      ...stored,
+      categories: { ...DEFAULT_NOTIFICATION_SETTINGS.categories, ...stored.categories }
+    }
+  }
+
+  #saveSettings(settings: NotificationSettings) {
+    this.settings = settings
+    this.#store.set(STORAGE_KEYS.settings, JSON.stringify(settings))
+    this.emitUpdate()
+    this.#queueRegistrationSync()
+  }
+
+  #getInstallation(): NotificationsInstallation {
+    const stored = this.#readJson<NotificationsInstallation>(STORAGE_KEYS.installation)
+    if (stored) return stored
+
+    const installation = createInstallation()
+    this.#store.set(STORAGE_KEYS.installation, JSON.stringify(installation))
+    return installation
+  }
+
+  #setRegistrationStatus(status: NotificationsRegistrationStatus) {
+    if (this.registrationStatus === status) return
+
+    this.registrationStatus = status
+    this.emitUpdate()
+  }
+
+  #queueRegistrationSync() {
+    this.#registrationQueue = this.#registrationQueue
+      .then(() => this.#syncRegistration())
+      .catch((error: Error) => {
+        this.#setRegistrationStatus('failed')
+        this.emitError({
+          level: 'silent',
+          message: "Couldn't update your notification settings with Ambire. We'll try again later.",
+          error
+        })
+      })
+  }
+
+  async #syncRegistration() {
+    const sentRegistration = this.#readJson<DeviceRegistration>(STORAGE_KEYS.registration)
+    const { isEnabled, useAmbireServers, categories } = this.settings
+
+    if (!isEnabled || !useAmbireServers) {
+      if (sentRegistration) {
+        await this.#relayer.deleteDevice(this.#getInstallation())
+        this.#store.remove(STORAGE_KEYS.registration)
+      }
+      this.#setRegistrationStatus('off')
+      return
+    }
+
+    if (!this.#pushToken) this.#pushToken = await this.#getPushToken()
+    if (!this.#pushToken) {
+      this.#setRegistrationStatus('no-token')
+      return
+    }
+
+    const registration: DeviceRegistration = {
+      token: this.#pushToken,
+      platform: this.#platform,
+      appVersion: this.#appVersion,
+      language: this.#getLanguage(),
+      categories: SERVER_NOTIFICATION_CATEGORIES.filter((category) => categories[category])
+    }
+
+    if (JSON.stringify(registration) !== JSON.stringify(sentRegistration)) {
+      await this.#relayer.putDevice(this.#getInstallation(), registration)
+      this.#store.set(STORAGE_KEYS.registration, JSON.stringify(registration))
+    }
+    this.#setRegistrationStatus('registered')
+  }
+
+  toJSON() {
+    return {
+      ...this,
+      ...super.toJSON(),
+      settings: this.settings,
+      registrationStatus: this.registrationStatus
+    }
+  }
+}
+
+export default NotificationsController

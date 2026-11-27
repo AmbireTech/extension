@@ -39,6 +39,7 @@ import GeneralSettingsScreen from '@mobile/modules/settings/screens/GeneralSetti
 import ManageTokensSettingsScreen from '@mobile/modules/settings/screens/ManageTokensSettingsScreen'
 import NetworksSettingsScreen from '@mobile/modules/settings/screens/NetworksSettingsScreen'
 import PrivacyOptOutsSettingsScreen from '@mobile/modules/settings/screens/PrivacyOptOutsSettingsScreen'
+import NotificationsSettingsScreen from '@mobile/modules/notifications/screens/NotificationsSettingsScreen'
 import RecoveryPhrasesSettingsScreen from '@mobile/modules/settings/screens/RecoveryPhrasesSettingsScreen'
 import TermsSettingsScreen from '@mobile/modules/settings/screens/TermsSettingsScreen'
 import SwapAndBridgeScreen from '@mobile/modules/swap-and-bridge/screens/SwapAndBridgeScreen'
@@ -105,6 +106,7 @@ const MainRoutes = () => {
             element={<RecoveryPhrasesSettingsScreen />}
           />
           <Route path={ROUTES.optOuts} element={<PrivacyOptOutsSettingsScreen />} />
+          <Route path={ROUTES.notificationsSettings} element={<NotificationsSettingsScreen />} />
           <Route path={ROUTES.settingsAbout} element={<AboutSettingsScreen />} />
           <Route path={ROUTES.settingsTerms} element={<TermsSettingsScreen />} />
           <Route path={ROUTES.explore} element={<ExploreScreen />} />

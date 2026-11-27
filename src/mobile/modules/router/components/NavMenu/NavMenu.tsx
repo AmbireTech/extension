@@ -1,10 +1,12 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
+import { SvgProps } from 'react-native-svg'
 
 import AccountsIcon from '@common/assets/svg/AccountsIcon'
 import AddressBookIcon from '@common/assets/svg/AddressBookIcon'
 import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import BellIcon from '@common/assets/svg/BellIcon'
 import BugIcon from '@common/assets/svg/BugIcon'
 import CustomTokensIcon from '@common/assets/svg/CustomTokensIcon'
 import DiscordIcon from '@common/assets/svg/DiscordIcon'
@@ -31,12 +33,24 @@ import {
 
 import getStyles from './styles'
 
+// The gear is drawn on a 28 grid, so at the menu's 24px its default line comes out thinner
+// than the other icons' 1.5px. 1.75 on the 28 grid shows as 1.5px.
+const MenuSettingsIcon = React.memo((props: SvgProps) => (
+  <SettingsIcon {...props} strokeWidth={1.75} />
+))
+
 export const SETTINGS_LINKS = [
   {
     key: 'general',
-    Icon: SettingsIcon,
+    Icon: MenuSettingsIcon,
     label: 'General',
     path: ROUTES.generalSettings
+  },
+  {
+    key: 'notifications',
+    Icon: BellIcon,
+    label: 'Notifications',
+    path: ROUTES.notificationsSettings
   },
   {
     key: 'accounts',

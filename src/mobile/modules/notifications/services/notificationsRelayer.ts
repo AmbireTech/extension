@@ -1,0 +1,61 @@
+import type { NotificationCategory } from '../constants'
+
+/**
+ * Random per install, and unrelated to the keystore or the analytics instance id, so the
+ * relayer cannot tie a registered device to anything else it knows.
+ */
+export interface NotificationsInstallation {
+  id: string
+  secret: string
+}
+
+/** Everything the relayer gets about a device. No addresses, accounts or balances */
+export interface DeviceRegistration {
+  token: string
+  platform: 'ios' | 'android'
+  appVersion: string
+  language: string
+  categories: NotificationCategory[]
+}
+
+export interface NotificationsRelayer {
+  putDevice: (
+    installation: NotificationsInstallation,
+    registration: DeviceRegistration
+  ) => Promise<void>
+  deleteDevice: (installation: NotificationsInstallation) => Promise<void>
+}
+
+const throwIfNotOk = async (response: Response, action: string) => {
+  if (response.ok) return
+
+  throw new Error(`Notifications relayer: ${action} failed with status ${response.status}`)
+}
+
+/**
+ * Calls the relayer with the plain global fetch on purpose: the controllers' fetch adds
+ * the analytics headers to Ambire API calls, which would link the push token to the
+ * analytics instance id.
+ */
+export const createNotificationsRelayer = (relayerUrl: string): NotificationsRelayer => ({
+  putDevice: async (installation, registration) => {
+    const response = await fetch(`${relayerUrl}/notifications/devices/${installation.id}`, {
+      method: 'PUT',
+      headers: {
+        'content-type': 'application/json',
+        'x-installation-secret': installation.secret
+      },
+      body: JSON.stringify(registration)
+    })
+    await throwIfNotOk(response, 'registering the device')
+  },
+  deleteDevice: async (installation) => {
+    const response = await fetch(`${relayerUrl}/notifications/devices/${installation.id}`, {
+      method: 'DELETE',
+      headers: { 'x-installation-secret': installation.secret }
+    })
+    // Already gone counts as done
+    if (response.status === 404) return
+    await throwIfNotOk(response, 'removing the device')
+  }
+})

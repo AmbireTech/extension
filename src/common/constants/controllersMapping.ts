@@ -33,6 +33,7 @@ import type { TransferController } from '@ambire-common/controllers/transfer/tra
 import type { UiController } from '@ambire-common/controllers/ui/ui'
 import type { AutoLockController } from '@common/controllers/auto-lock'
 import type { WalletStateController } from '@common/controllers/wallet-state'
+import type NotificationsController from '@mobile/modules/notifications/controllers/NotificationsController'
 import type { VerificationController } from '@ambire-common/controllers/verification/verification'
 import type { WalletTokenController } from '@ambire-common/controllers/walletToken/walletToken'
 import QrHardwareController from '@common/modules/hardware-wallets/controllers/QrHardwareController'
@@ -127,6 +128,7 @@ export type AllControllersMappingType = {
   MainController: MainController
   WalletStateController: WalletStateController
   AutoLockController: AutoLockController
+  NotificationsController: NotificationsController
   ExtensionUpdateController: ExtensionUpdateController
   PQ1Controller: PQ1Controller
   LatticeController: LatticeController
@@ -136,6 +138,7 @@ export const allControllersMapping = createExhaustiveArray<AllControllersMapping
   'MainController',
   'WalletStateController',
   'AutoLockController',
+  'NotificationsController',
   'ExtensionUpdateController',
   'PQ1Controller',
   'LatticeController',

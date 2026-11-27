@@ -1,4 +1,5 @@
 import { EventEmitter as Emitter } from 'events'
+import { AppState } from 'react-native'
 
 import { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 import { MainController } from '@ambire-common/controllers/main/main'
@@ -10,6 +11,7 @@ import { KeystoreSigner } from '@ambire-common/libs/keystoreSigner/keystoreSigne
 import { captureControllerException } from '@common/config/analytics/CrashAnalytics'
 import { reportControllerError } from '@common/config/analytics/crashReportHelpers'
 import { APP_VERSION, isAndroid, isDev } from '@common/config/env'
+import i18n from '@common/config/localization'
 import { AutoLockController } from '@common/controllers/auto-lock'
 import { WalletStateController } from '@common/controllers/wallet-state'
 import LedgerSigner from '@common/modules/hardware-wallet/libs/LedgerSigner'
@@ -32,6 +34,15 @@ import { handleActions } from '@mobile/handlers/handleActions'
 import LedgerController from '@mobile/modules/hardware-wallet/controllers/LedgerController'
 import NfcController from '@mobile/modules/hardware-wallet/controllers/NfcController'
 import TrezorController from '@mobile/modules/hardware-wallet/controllers/TrezorController'
+import NotificationsController from '@mobile/modules/notifications/controllers/NotificationsController'
+import {
+  getPushToken,
+  presentLocalNotification,
+  setUpNotificationPresentation,
+  subscribeToPushTokenChanges
+} from '@mobile/modules/notifications/services/nativeNotifications'
+import { createNotificationsRelayer } from '@mobile/modules/notifications/services/notificationsRelayer'
+import notificationsStorage from '@mobile/modules/notifications/services/notificationsStorage'
 import { bootProfiler } from '@mobile/services/bootProfiler/bootProfiler'
 import { BOOT_MARK } from '@mobile/services/bootProfiler/constants'
 import ledgerTransportService from '@mobile/services/ledger/ledgerTransportService'
@@ -222,6 +233,7 @@ const eventEmitterRegistry = new EventEmitterRegistryController(() => {
 })
 
 let mainCtrl: MainController | null = null
+let notificationsCtrl: NotificationsController | null = null
 let nextWindowId = 1
 let currentWindowId = 1
 
@@ -265,8 +277,19 @@ const buildUiManager = (): UiManager => ({
     },
     event: new Emitter()
   },
+  // The controllers' notifications are posted only when the app is in the background,
+  // because while it is open the screen already shows the same thing
   notification: {
-    create: async () => {}
+    create: async ({ title, message }) => {
+      if (AppState.currentState === 'active') return
+      if (!notificationsCtrl?.canPost('transactions')) return
+
+      await presentLocalNotification({
+        title,
+        body: message,
+        data: { category: 'transactions' }
+      })
+    }
   },
   message: {
     sendToastMessage: (text: string, options: any) => emitToast(text, options),
@@ -357,6 +380,23 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
 
     new AutoLockController(eventEmitterRegistry, () => mainCtrl!.lock(), storage)
     bootProfiler.endSpan(BOOT_MARK.rnAutoLockCtrlConstructed)
+
+    const notifications = new NotificationsController({
+      eventEmitterRegistry,
+      store: notificationsStorage,
+      relayer: createNotificationsRelayer(config.RELAYER_URL),
+      getPushToken,
+      getLanguage: () => i18n.language,
+      platform: isAndroid ? 'android' : 'ios',
+      appVersion: config.APP_VERSION
+    })
+    notificationsCtrl = notifications
+    // Lives as long as the app, like the controllers
+    subscribeToPushTokenChanges((token) => notifications.onPushTokenChanged(token))
+    setUpNotificationPresentation().catch((error) => {
+      console.error('Notifications: setting up how they are shown failed', error)
+      reportControllerHostError(error, 'NotificationsController')
+    })
 
     mainCtrl.ui.addView({ id: 'default-mobile-app-view', type: 'mobile' })
 

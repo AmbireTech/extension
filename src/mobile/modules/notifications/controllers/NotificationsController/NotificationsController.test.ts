@@ -1,0 +1,144 @@
+import { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
+
+import { NotificationsController, NotificationsKeyValueStore } from './NotificationsController'
+
+const createStore = (): NotificationsKeyValueStore & { data: Map<string, string> } => {
+  const data = new Map<string, string>()
+  return {
+    data,
+    getString: (key) => data.get(key),
+    set: (key, value) => {
+      data.set(key, value)
+    },
+    remove: (key) => {
+      data.delete(key)
+    }
+  }
+}
+
+const createRelayer = () => ({
+  putDevice: jest.fn().mockResolvedValue(undefined),
+  deleteDevice: jest.fn().mockResolvedValue(undefined)
+})
+
+const createController = ({
+  store = createStore(),
+  relayer = createRelayer(),
+  pushToken = 'push-token' as string | null
+} = {}) => {
+  const controller = new NotificationsController({
+    eventEmitterRegistry: new EventEmitterRegistryController(() => {}),
+    store,
+    relayer,
+    getPushToken: async () => pushToken,
+    getLanguage: () => 'en',
+    platform: 'ios',
+    appVersion: '7.0.0'
+  })
+
+  return { controller, store, relayer }
+}
+
+describe('NotificationsController', () => {
+  it('starts off, with marketing off until the user turns it on', async () => {
+    const { controller, relayer } = createController()
+    await controller.waitForRegistrationSync()
+
+    expect(controller.settings.isEnabled).toBe(false)
+    expect(controller.settings.categories.marketing).toBe(false)
+    expect(controller.registrationStatus).toBe('off')
+    expect(relayer.putDevice).not.toHaveBeenCalled()
+  })
+
+  it('registers only the token, the device details and the server-sent categories', async () => {
+    const { controller, relayer } = createController()
+    controller.setEnabled(true)
+    await controller.waitForRegistrationSync()
+
+    expect(relayer.putDevice).toHaveBeenCalledTimes(1)
+    const [installation, registration] = relayer.putDevice.mock.calls[0]
+    expect(installation.id).toMatch(/^[0-9a-f]{32}$/)
+    expect(registration).toEqual({
+      token: 'push-token',
+      platform: 'ios',
+      appVersion: '7.0.0',
+      language: 'en',
+      // `transactions` is on too, but it never involves the relayer
+      categories: ['news']
+    })
+    expect(controller.registrationStatus).toBe('registered')
+  })
+
+  it('does not send an unchanged registration again on the next app start', async () => {
+    const store = createStore()
+    const first = createController({ store })
+    first.controller.setEnabled(true)
+    await first.controller.waitForRegistrationSync()
+
+    const second = createController({ store })
+    await second.controller.waitForRegistrationSync()
+
+    expect(second.relayer.putDevice).not.toHaveBeenCalled()
+    expect(second.controller.registrationStatus).toBe('registered')
+  })
+
+  it('removes the device from the relayer when the user turns the servers off', async () => {
+    const { controller, relayer, store } = createController()
+    controller.setEnabled(true)
+    await controller.waitForRegistrationSync()
+    controller.setUseAmbireServers(false)
+    await controller.waitForRegistrationSync()
+
+    expect(relayer.deleteDevice).toHaveBeenCalledTimes(1)
+    expect(store.data.has('registration')).toBe(false)
+    expect(controller.registrationStatus).toBe('off')
+    // Notifications from the app itself keep working
+    expect(controller.canPost('transactions')).toBe(true)
+  })
+
+  it('reports no-token and calls nothing when the platform gives no push token', async () => {
+    const { controller, relayer } = createController({ pushToken: null })
+    controller.setEnabled(true)
+    await controller.waitForRegistrationSync()
+
+    expect(relayer.putDevice).not.toHaveBeenCalled()
+    expect(controller.registrationStatus).toBe('no-token')
+  })
+
+  it('registers again with the new token when it changes', async () => {
+    const { controller, relayer } = createController()
+    controller.setEnabled(true)
+    await controller.waitForRegistrationSync()
+    controller.onPushTokenChanged('new-token')
+    await controller.waitForRegistrationSync()
+
+    expect(relayer.putDevice).toHaveBeenCalledTimes(2)
+    expect(relayer.putDevice.mock.calls[1][1].token).toBe('new-token')
+  })
+
+  it('marks the registration as failed and emits a silent error when the relayer fails', async () => {
+    const relayer = createRelayer()
+    relayer.putDevice.mockRejectedValueOnce(new Error('503'))
+    const { controller } = createController({ relayer })
+    jest.spyOn(console, 'log').mockImplementation(() => {})
+    await controller.waitForRegistrationSync()
+    controller.setEnabled(true)
+    await controller.waitForRegistrationSync()
+
+    expect(controller.registrationStatus).toBe('failed')
+    expect(controller.emittedErrors.at(-1)?.level).toBe('silent')
+  })
+
+  it('keeps the defaults for categories the stored settings do not have yet', () => {
+    const store = createStore()
+    store.set('settings', JSON.stringify({ isEnabled: true, categories: { news: false } }))
+    const { controller } = createController({ store })
+
+    expect(controller.settings.categories).toEqual({
+      news: false,
+      marketing: false,
+      transactions: true
+    })
+    expect(controller.settings.useAmbireServers).toBe(true)
+  })
+})
