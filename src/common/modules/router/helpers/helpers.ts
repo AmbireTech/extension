@@ -115,9 +115,7 @@ const getInitialRoute = ({
       currentUserRequest: requestsState.currentUserRequest,
       transferState
     })
-  }
-  if (isRequestWindow && requestsState.isBuildingDappRequest) return ROUTES.requestLoading
-  if (!isRequestWindow) {
+  } else if (!isRequestWindow) {
     // TODO: Always redirects to Dashboard, which for initial extension load is okay, but
     // for other scenarios, ideally, it should be the last route before the keystore got locked.
     const hasSwapAndBridgePersistentSession = (swapAndBridgeState.sessionIds || []).some(

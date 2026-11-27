@@ -3,6 +3,7 @@ import { View } from 'react-native'
 import { Route, Routes } from 'react-router-dom'
 
 import { useTranslation } from '@common/config/localization'
+import { AllControllersMappingType } from '@common/constants/controllersMapping'
 import { ControllersStateLoadedContext } from '@common/contexts/controllersStateLoadedContext'
 import { selectSidePanelModeStatus } from '@common/controllers/wallet-state/selectors'
 import useController from '@common/hooks/useController'
@@ -12,7 +13,7 @@ import { AUTH_STATUS } from '@common/modules/auth/constants/authStatus'
 import useAuth from '@common/modules/auth/hooks/useAuth'
 import AuthenticatedRoute from '@common/modules/router/components/AuthenticatedRoute'
 import KeystoreUnlockedRoute from '@common/modules/router/components/KeystoreUnlockedRoute'
-import { WEB_ROUTES } from '@common/modules/router/constants/common'
+import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import { getUiType } from '@common/utils/uiType'
 import RecoveryScreen from '@web/components/RecoveryScreen'
 import Splash from '@web/components/Splash'
@@ -28,9 +29,13 @@ import getStyles from './styles'
 
 const AsyncMainRoute = lazy(() => import('@web/modules/router/components/MainRoutes'))
 
-const { isPopup, isSidePanel } = getUiType()
+const { isPopup, isSidePanel, isRequestWindow } = getUiType()
 
 const TIME_TO_LAND_ON_A_ROUTE = 3000
+
+const selectIsBuildingDappRequestWithoutRequest = (
+  state: AllControllersMappingType['RequestsController']
+) => !!state?.isBuildingDappRequest && !state?.currentUserRequest
 
 // Where a view belongs is decided by the background, which sends it the route (applied by
 // the controllers middleware). This component only renders the route tree, the loading
@@ -48,12 +53,21 @@ const Router = () => {
     'WalletStateController',
     selectSidePanelModeStatus
   )
+  const { state: isBuildingDappRequestWithoutRequest } = useController(
+    'RequestsController',
+    selectIsBuildingDappRequestWithoutRequest
+  )
   useCurrentActionSideEffects()
   useSidePanelActionRequestRouting()
   usePersistSidePanelLayout()
 
+  // The request window shows a loader while an app's transaction is built, unless it asks to
+  // unlock the wallet first
+  const isDappRequestLoaderVisible =
+    isRequestWindow && isBuildingDappRequestWithoutRequest && pathname !== ROUTES.keyStoreUnlock
   // Controller state is received but the extension hasn't routed anywhere
-  const hasNothingToRender = !pathname && areAllControllerStatesLoaded
+  const hasNothingToRender =
+    !pathname && areAllControllerStatesLoaded && !isDappRequestLoaderVisible
   const [isWaitingForRouteForTooLong, setIsWaitingForRouteForTooLong] = useState(false)
 
   useEffect(() => {
@@ -119,6 +133,8 @@ const Router = () => {
 
     return <Splash />
   }
+
+  if (isDappRequestLoaderVisible) return <Splash />
 
   return (
     // The page that `backdrop-style.css` blurs behind an open bottom sheet
