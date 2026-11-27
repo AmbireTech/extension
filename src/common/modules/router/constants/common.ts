@@ -47,6 +47,7 @@ const COMMON_ROUTES = {
   addChain: 'add-chain',
   watchAsset: 'watch-asset',
   switchAccount: 'switch-account',
+  requestLoading: 'request-loading',
   getEncryptionPublicKeyRequest: 'get-encryption-public-key-request',
   decryptRequest: 'decryptRequest'
 }

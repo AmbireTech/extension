@@ -437,6 +437,11 @@ const routesConfig: RouteConfig = {
     title: Platform.select({ default: i18n.t('Switch Account') }),
     name: Platform.select({ default: i18n.t('Switch Account') })
   },
+  [ROUTES.requestLoading]: {
+    route: ROUTES.requestLoading,
+    title: Platform.select({ default: i18n.t('Preparing Request') }),
+    name: Platform.select({ default: i18n.t('Preparing Request') })
+  },
   [ROUTES.dappConnectRequest]: {
     route: ROUTES.dappConnectRequest,
     title: Platform.select({ default: i18n.t('App Connect Request') }),

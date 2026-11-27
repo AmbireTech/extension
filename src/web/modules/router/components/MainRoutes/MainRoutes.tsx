@@ -297,6 +297,10 @@ const MainRoutes = () => {
               path={WEB_ROUTES.switchAccount}
               element={<RequestWindowGroupScreen pick={(m) => m.SwitchAccountScreen} />}
             />
+            <Route
+              path={WEB_ROUTES.requestLoading}
+              element={<RequestWindowGroupScreen pick={(m) => m.RequestLoadingScreen} />}
+            />
 
             <Route
               path={WEB_ROUTES.dappConnectRequest}
