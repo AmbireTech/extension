@@ -39,14 +39,20 @@ export const setUpNotificationPresentation = async () => {
 
   if (!isAndroid) return
 
-  await Promise.all(
-    (Object.keys(CHANNEL_IMPORTANCE) as NotificationCategory[]).map((category) =>
+  await Promise.all([
+    ...(Object.keys(CHANNEL_IMPORTANCE) as NotificationCategory[]).map((category) =>
       Notifications.setNotificationChannelAsync(category, {
         name: getChannelName(category),
         importance: CHANNEL_IMPORTANCE[category]
       })
-    )
-  )
+    ),
+    // The ongoing notification of a running bridge (modules/ambire-live-activity), silent as it
+    // only shows progress. Its result comes in the `bridges` channel
+    Notifications.setNotificationChannelAsync('bridge-progress', {
+      name: i18n.t('Bridge progress'),
+      importance: Notifications.AndroidImportance.LOW
+    })
+  ])
 }
 
 /**

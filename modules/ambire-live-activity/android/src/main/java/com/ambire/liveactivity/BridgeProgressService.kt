@@ -1,0 +1,53 @@
+package com.ambire.liveactivity
+
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import androidx.core.app.ServiceCompat
+import com.facebook.react.HeadlessJsTaskService
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.jstasks.HeadlessJsTaskConfig
+
+/**
+ * Keeps the bridge progress notification up while a bridge runs. It also runs a headless JS
+ * task, because React Native pauses the JS timers of a backgrounded app otherwise, and the
+ * controllers need them to keep checking the bridge. The app finishes the task once no bridge
+ * is left, which stops the service.
+ */
+class BridgeProgressService : HeadlessJsTaskService() {
+  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    val notification = BridgeProgress.buildNotification(this)
+    if (notification == null) {
+      stopSelf()
+      return START_NOT_STICKY
+    }
+
+    val serviceType =
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0
+    ServiceCompat.startForeground(this, BridgeProgress.NOTIFICATION_ID, notification, serviceType)
+    super.onStartCommand(intent, flags, startId)
+    // Not restarted after the system kills it: the app restarts it with the next bridge
+    return START_NOT_STICKY
+  }
+
+  override fun getTaskConfig(intent: Intent?) =
+    HeadlessJsTaskConfig(TASK_KEY, Arguments.createMap(), TASK_TIMEOUT_MS, true)
+
+  /** Android 15+ ends data sync services after their daily time limit */
+  override fun onTimeout(startId: Int, fgsType: Int) {
+    stopSelf()
+  }
+
+  override fun onDestroy() {
+    BridgeProgress.onServiceStopped()
+    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+    super.onDestroy()
+  }
+
+  companion object {
+    /** Registered in bridgeLiveActivities.ts */
+    const val TASK_KEY = "AmbireBridgeProgress"
+    // Most bridges finish within minutes. After this the regular background checks take over
+    const val TASK_TIMEOUT_MS = 30L * 60 * 1000
+  }
+}

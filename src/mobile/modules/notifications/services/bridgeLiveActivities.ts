@@ -1,5 +1,5 @@
 import { requireOptionalNativeModule } from 'expo'
-import { AppState } from 'react-native'
+import { AppRegistry, AppState, Platform } from 'react-native'
 
 import i18n from '@common/config/localization'
 
@@ -16,7 +16,10 @@ export interface BridgeActivityState {
   detail: string
 }
 
-/** The native module in modules/ambire-live-activity. iOS only */
+/**
+ * The native module in modules/ambire-live-activity: a Live Activity on iOS, an ongoing
+ * progress notification kept up by a foreground service on Android
+ */
 interface AmbireLiveActivityModule {
   areEnabled: () => boolean
   start: (routeId: string, path: string, state: BridgeActivityState) => Promise<void>
@@ -24,6 +27,37 @@ interface AmbireLiveActivityModule {
 }
 
 const LiveActivity = requireOptionalNativeModule<AmbireLiveActivityModule>('AmbireLiveActivity')
+
+/** Run by the Android service that shows the bridge progress (BridgeProgressService.kt) */
+const BRIDGE_PROGRESS_TASK = 'AmbireBridgeProgress'
+
+const runningBridgeIds = new Set<string>()
+let finishBridgeProgressTask: (() => void) | null = null
+
+/**
+ * The Android service's task. It lasts while a bridge runs, because React Native keeps the
+ * JS timers of a backgrounded app running only during such a task, and the controllers need
+ * them to keep checking the bridge. Its end stops the service.
+ */
+export const waitForBridgesToFinish = () =>
+  new Promise<void>((resolve) => {
+    if (!runningBridgeIds.size) {
+      resolve()
+      return
+    }
+    finishBridgeProgressTask = resolve
+  })
+
+const markBridgeFinished = (routeId: string) => {
+  runningBridgeIds.delete(routeId)
+  if (runningBridgeIds.size) return
+
+  finishBridgeProgressTask?.()
+  finishBridgeProgressTask = null
+}
+
+if (Platform.OS === 'android')
+  AppRegistry.registerHeadlessTask(BRIDGE_PROGRESS_TASK, () => waitForBridgesToFinish)
 
 const ACTIVITY_STATUS_BY_ROUTE_STATUS: Partial<
   Record<SwapAndBridgeActiveRoute['routeStatus'], BridgeActivityStatus>
@@ -62,11 +96,13 @@ export const getBridgeActivityState = (
 }
 
 /**
- * Shows each bridge on the Lock Screen and in the Dynamic Island from the moment it starts
- * until it finishes. Updated from the device only, so while the app is suspended the card
- * keeps its last state; it shows the result the next time the app or a background check runs.
+ * Shows each bridge from the moment it starts until it finishes: on iOS on the Lock Screen and
+ * in the Dynamic Island, on Android as an ongoing progress notification. On iOS it is updated
+ * from the device only, so while the app is suspended the card keeps its last state; it shows
+ * the result the next time the app or a background check runs. On Android the app keeps
+ * running while the bridge does, and the result is posted as a regular notification.
  *
- * Returns the function that stops it. A no-op on Android.
+ * Returns the function that stops it.
  */
 export const startBridgeLiveActivities = ({
   mainCtrl,
@@ -91,17 +127,22 @@ export const startBridgeLiveActivities = ({
 
     if (state.status !== 'progress') {
       shownStatuses.set(routeId, state.status)
+      markBridgeFinished(routeId)
       liveActivity.end(routeId, state).catch(onError)
       return
     }
 
-    // iOS starts a Live Activity only from the foreground. Tried again on the next update
+    // Both platforms start it only from the foreground. Tried again on the next update
     if (AppState.currentState !== 'active' || !isAllowed() || !liveActivity.areEnabled()) return
 
     shownStatuses.set(routeId, state.status)
+    runningBridgeIds.add(routeId)
     const { fromChainId, toChainId } = route.route!
     const path = `${getNetworkName(BigInt(fromChainId))} → ${getNetworkName(BigInt(toChainId))}`
-    liveActivity.start(routeId, path, state).catch(onError)
+    liveActivity.start(routeId, path, state).catch((error) => {
+      markBridgeFinished(routeId)
+      onError(error)
+    })
   }
 
   const showBridges = () => {

@@ -1,4 +1,8 @@
-import { getBridgeActivityState, startBridgeLiveActivities } from './bridgeLiveActivities'
+import {
+  getBridgeActivityState,
+  startBridgeLiveActivities,
+  waitForBridgesToFinish
+} from './bridgeLiveActivities'
 
 const mockAppState = { currentState: 'active' }
 
@@ -15,6 +19,8 @@ jest.mock('expo', () => {
 const mockLiveActivity = jest.requireMock('expo').requireOptionalNativeModule()
 
 jest.mock('react-native', () => ({
+  Platform: { OS: 'ios' },
+  AppRegistry: { registerHeadlessTask: jest.fn() },
   AppState: {
     get currentState() {
       return mockAppState.currentState
@@ -139,5 +145,28 @@ describe('bridge Live Activities', () => {
     mockAppState.currentState = 'active'
     mainCtrl.emit()
     expect(mockLiveActivity.start).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the Android service task running until the last bridge finishes', async () => {
+    const mainCtrl = createMainCtrl()
+    start(mainCtrl)
+    mainCtrl.routes = [createRoute('in-progress')]
+    mainCtrl.emit()
+
+    let hasFinished = false
+    const task = waitForBridgesToFinish().then(() => {
+      hasFinished = true
+    })
+    await Promise.resolve()
+    expect(hasFinished).toBe(false)
+
+    mainCtrl.routes = [createRoute('completed')]
+    mainCtrl.emit()
+    await task
+    expect(hasFinished).toBe(true)
+  })
+
+  it('ends the Android service task at once when no bridge runs', async () => {
+    await expect(waitForBridgesToFinish()).resolves.toBeUndefined()
   })
 })
