@@ -198,7 +198,6 @@ const PrivacyPoolsGetStartedGuide: FC<Props> = ({
         stepIndex={stepIndex}
         onStepIndexChange={setStepIndex}
         finishText={t('Got it')}
-        finishButtonType="tertiary"
         onFinish={closeBottomSheet}
         buttonStyle={styles.button}
         nextButtonTestID="privacy-pools-guide-next"
