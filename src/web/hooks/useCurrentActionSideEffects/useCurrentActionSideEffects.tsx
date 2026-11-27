@@ -14,10 +14,9 @@ const useCurrentActionSideEffects = () => {
   const { authStatus } = useAuth()
   const keystoreState = useController('KeystoreController').state
   const {
-    state: { currentUserRequest, pendingUserRequests },
+    state: { currentUserRequest, hasPendingUserRequest },
     dispatch: requestsDispatch
   } = useController('RequestsController')
-  const hasPendingUserRequest = !!pendingUserRequests?.some((p) => !p.isClosed)
   const { areAllControllerStatesLoaded } = useContext(ControllersStateLoadedContext)
   const shouldRenderRequestInPanel = useShouldRenderRequestInPanel()
 

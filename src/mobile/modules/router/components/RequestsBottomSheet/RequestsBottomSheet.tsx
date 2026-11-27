@@ -20,7 +20,7 @@ import SignAccountOpScreen from '@mobile/modules/sign-account-op/screens/SignAcc
 import SignMessageScreen from '@mobile/modules/sign-message/screens/SignMessageScreen'
 
 const selectHasPendingUserRequest = (state: AllControllersMappingType['RequestsController']) =>
-  !!state?.pendingUserRequests?.some((p) => !p.isClosed)
+  !!state?.hasPendingUserRequest
 
 interface Props {
   sheetRef: React.RefObject<SheetRef | null>

@@ -35,7 +35,7 @@ const TIME_TO_LAND_ON_A_ROUTE = 3000
 
 const selectHasPendingRequestWithoutRequest = (
   state: AllControllersMappingType['RequestsController']
-) => !!state?.pendingUserRequests?.some((p) => !p.isClosed) && !state?.currentUserRequest
+) => !!state?.hasPendingUserRequest && !state?.currentUserRequest
 
 // Where a view belongs is decided by the background, which sends it the route (applied by
 // the controllers middleware). This component only renders the route tree, the loading
