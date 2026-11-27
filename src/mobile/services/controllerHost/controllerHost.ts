@@ -36,7 +36,10 @@ import LedgerController from '@mobile/modules/hardware-wallet/controllers/Ledger
 import NfcController from '@mobile/modules/hardware-wallet/controllers/NfcController'
 import TrezorController from '@mobile/modules/hardware-wallet/controllers/TrezorController'
 import NotificationsController from '@mobile/modules/notifications/controllers/NotificationsController'
-import { startActivityNotifications } from '@mobile/modules/notifications/services/activityNotifications'
+import {
+  ActivityNotification,
+  startActivityNotifications
+} from '@mobile/modules/notifications/services/activityNotifications'
 import { syncBackgroundChecks } from '@mobile/modules/notifications/services/backgroundChecksRegistration'
 import { startBridgeLiveActivities } from '@mobile/modules/notifications/services/bridgeLiveActivities'
 import {
@@ -47,7 +50,11 @@ import {
 } from '@mobile/modules/notifications/services/nativeNotifications'
 import { createNotificationsRelayer } from '@mobile/modules/notifications/services/notificationsRelayer'
 import notificationsStorage from '@mobile/modules/notifications/services/notificationsStorage'
-import { setHasPendingActivity } from '@mobile/modules/notifications/services/pendingActivityFlag'
+import {
+  setHasPendingActivity,
+  setHasSafesToCheck
+} from '@mobile/modules/notifications/services/pendingActivityFlag'
+import { startSafeNotifications } from '@mobile/modules/notifications/services/safeNotifications'
 import { bootProfiler } from '@mobile/services/bootProfiler/bootProfiler'
 import { BOOT_MARK } from '@mobile/services/bootProfiler/constants'
 import ledgerTransportService from '@mobile/services/ledger/ledgerTransportService'
@@ -402,23 +409,36 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
       console.error('Notifications: setting up how they are shown failed', error)
       reportControllerHostError(error, 'NotificationsController')
     })
+    const postNotification = ({ category, title, body }: ActivityNotification) => {
+      if (!notifications.canPost(category)) return
+
+      presentLocalNotification({
+        title,
+        body,
+        data: { category, route: ROUTES.dashboard }
+      }).catch((error) => {
+        console.error('Notifications: posting failed', error)
+        reportControllerHostError(error, 'NotificationsController')
+      })
+    }
     startActivityNotifications({
       mainCtrl,
-      notify: ({ category, title, body }) => {
-        if (!notifications.canPost(category)) return
-
-        presentLocalNotification({
-          title,
-          body,
-          data: { category, route: ROUTES.dashboard }
-        }).catch((error) => {
-          console.error('Notifications: posting failed', error)
-          reportControllerHostError(error, 'NotificationsController')
-        })
-      },
+      notify: postNotification,
       onHasPendingChange: setHasPendingActivity,
       onError: (error) => {
         console.error('Notifications: checking for finished transactions failed', error)
+        reportControllerHostError(error, 'NotificationsController')
+      }
+    })
+    startSafeNotifications({
+      mainCtrl,
+      store: notificationsStorage,
+      isAllowed: () => notifications.canPost('safe'),
+      subscribeToSettings: (onChange) => notifications.onUpdate(onChange),
+      notify: postNotification,
+      onHasSafesToCheckChange: setHasSafesToCheck,
+      onError: (error) => {
+        console.error('Notifications: checking for new Safe requests failed', error)
         reportControllerHostError(error, 'NotificationsController')
       }
     })
@@ -453,15 +473,31 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
 }
 
 /**
- * Asks the controllers for the latest status of the pending transactions, swaps and
- * bridges, for a background wake-up. The activity watcher posts what finished. A no-op
- * until initControllerHost has built them.
+ * Asks the controllers, for a background wake-up, for the latest status of the pending
+ * transactions, swaps and bridges, and for the Safes' pending counts. The notification
+ * watchers post what changed. A no-op until initControllerHost has built them.
  */
-export const refreshPendingActivity = async () => {
-  if (!mainCtrl) return
+export const refreshInBackground = async ({
+  shouldCheckActivity,
+  shouldCheckSafes
+}: {
+  shouldCheckActivity: boolean
+  shouldCheckSafes: boolean
+}) => {
+  const ctrl = mainCtrl
+  if (!ctrl) return
 
-  await mainCtrl.updateAccountsOpsStatuses()
-  await mainCtrl.swapAndBridge.checkForActiveRoutesStatusUpdate()
+  const checkActivity = async () => {
+    await ctrl.updateAccountsOpsStatuses()
+    await ctrl.swapAndBridge.checkForActiveRoutesStatusUpdate()
+  }
+
+  await Promise.all([
+    shouldCheckActivity && checkActivity(),
+    // The app starts locked when woken, so the Safes are checked as a background check
+    shouldCheckSafes &&
+      ctrl.safe.updateOtherSafesPendingCounts(undefined, { isBackgroundCheck: true })
+  ])
 }
 
 /**

@@ -4,29 +4,33 @@ import * as TaskManager from 'expo-task-manager'
 import { AppState } from 'react-native'
 
 import { captureException } from '@common/config/analytics/CrashAnalytics'
-import { initControllerHost, refreshPendingActivity } from '@mobile/services/controllerHost'
+import { initControllerHost, refreshInBackground } from '@mobile/services/controllerHost'
 import { CONTROLLER_HOST_CONFIG } from '@mobile/services/controllerHost/config'
 
 import { BACKGROUND_CHECK_TASK, WAKE_UP_PUSH_TASK } from './backgroundChecksRegistration'
-import { hasPendingActivity } from './pendingActivityFlag'
+import { hasPendingActivity, hasSafesToCheck } from './pendingActivityFlag'
 
 // iOS gives a background run about 30 seconds and ends the app if it takes longer
 const BACKGROUND_CHECK_TIME_LIMIT_MS = 25_000
 
 /**
- * Starts the controllers when something is pending, asks them for the latest statuses and
- * lets the activity watcher post what finished. Returns whether it checked anything.
+ * Starts the controllers when something is pending or there are Safes to check, asks them for
+ * the latest statuses and lets the watchers post what changed. Returns whether it checked anything.
  */
 const runBackgroundCheck = async () => {
   // While the app is open the screen shows everything, and the controllers poll anyway
-  if (AppState.currentState === 'active' || !hasPendingActivity()) return false
+  if (AppState.currentState === 'active') return false
+
+  const shouldCheckActivity = hasPendingActivity()
+  const shouldCheckSafes = hasSafesToCheck()
+  if (!shouldCheckActivity && !shouldCheckSafes) return false
 
   initControllerHost(CONTROLLER_HOST_CONFIG)
 
   let timeout: ReturnType<typeof setTimeout> | undefined
   try {
     await Promise.race([
-      refreshPendingActivity(),
+      refreshInBackground({ shouldCheckActivity, shouldCheckSafes }),
       new Promise<void>((resolve) => {
         timeout = setTimeout(resolve, BACKGROUND_CHECK_TIME_LIMIT_MS)
       })

@@ -95,6 +95,7 @@ const NotificationsSettingsScreen = () => {
   const toggleMarketing = useCallback(() => toggleCategory('marketing'), [toggleCategory])
   const toggleTransactions = useCallback(() => toggleCategory('transactions'), [toggleCategory])
   const toggleBridges = useCallback(() => toggleCategory('bridges'), [toggleCategory])
+  const toggleSafe = useCallback(() => toggleCategory('safe'), [toggleCategory])
 
   const toggleAmbireServers = useCallback(
     () =>
@@ -142,6 +143,14 @@ const NotificationsSettingsScreen = () => {
               description={t('When your tokens arrive, or a swap or bridge fails or is refunded.')}
               isOn={settings.categories.bridges}
               onToggle={toggleBridges}
+            />
+            <NotificationToggleOption
+              title={t('Safe signatures')}
+              description={t(
+                'When a new transaction or message in one of your Safes needs signing.'
+              )}
+              isOn={settings.categories.safe}
+              onToggle={toggleSafe}
             />
             <NotificationToggleOption
               title={t('App news')}

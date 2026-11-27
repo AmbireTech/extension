@@ -138,7 +138,8 @@ describe('NotificationsController', () => {
       news: false,
       marketing: false,
       transactions: true,
-      bridges: true
+      bridges: true,
+      safe: true
     })
     expect(controller.settings.useAmbireServers).toBe(true)
   })

@@ -13,11 +13,11 @@ export const WAKE_UP_PUSH_TASK = 'ambire-notifications-wake-up-push'
 const BACKGROUND_CHECK_INTERVAL_MINUTES = 15
 
 const shouldCheckInBackground = ({ isEnabled, categories }: NotificationSettings) =>
-  isEnabled && (categories.transactions || categories.bridges)
+  isEnabled && (categories.transactions || categories.bridges || categories.safe)
 
 /**
  * Registers the background checks while the user wants notifications about their own
- * transactions, swaps or bridges, and removes them otherwise. Safe to call on every
+ * transactions, swaps, bridges or Safes, and removes them otherwise. Safe to call on every
  * settings change.
  */
 export const syncBackgroundChecks = async (settings: NotificationSettings) => {

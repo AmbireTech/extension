@@ -1,0 +1,182 @@
+import { AppState } from 'react-native'
+
+import i18n from '@common/config/localization'
+
+import { ActivityNotification, createNetworkNameGetter } from './activityNotifications'
+
+import type { MainController } from '@ambire-common/controllers/main/main'
+
+/** How many txns and messages wait for signatures, per Safe and chain id */
+export type SafePendingCounts = Record<string, Record<string, number>>
+
+export interface NewSafeRequests {
+  safeAddr: string
+  chainId: string
+  count: number
+}
+
+/** The subset of MMKV the watcher uses, so tests can pass an in-memory one */
+interface SafeCountsStore {
+  getString: (key: string) => string | undefined
+  set: (key: string, value: string) => void
+}
+
+/** The counts the user was last told about or saw, so a new app start doesn't repeat them */
+const KNOWN_SAFE_COUNTS_KEY = 'knownSafePendingCounts'
+
+/**
+ * What is pending now that was not before. A Safe and chain seen for the first time counts as
+ * known, because nothing tells whether its pending items are new.
+ */
+export const getNewSafeRequests = (
+  known: SafePendingCounts,
+  current: SafePendingCounts
+): NewSafeRequests[] =>
+  Object.entries(current).flatMap(([safeAddr, countByChainId]) =>
+    Object.entries(countByChainId).flatMap(([chainId, count]) => {
+      const knownCount = known[safeAddr]?.[chainId]
+      if (knownCount === undefined || count <= knownCount) return []
+
+      return [{ safeAddr, chainId, count: count - knownCount }]
+    })
+  )
+
+/**
+ * The known counts updated with the current ones. A Safe missing from the current counts
+ * keeps its known ones, because after a new app start only the fetched Safes have counts.
+ */
+export const mergeSafeCounts = (
+  known: SafePendingCounts,
+  current: SafePendingCounts
+): SafePendingCounts => {
+  const merged = { ...known }
+  Object.entries(current).forEach(([safeAddr, countByChainId]) => {
+    merged[safeAddr] = { ...known[safeAddr], ...countByChainId }
+  })
+  return merged
+}
+
+export const getSafeNotification = (
+  { count }: NewSafeRequests,
+  safeName: string,
+  networkName: string
+): ActivityNotification => ({
+  category: 'safe',
+  title: i18n.t('Your Safe needs your signature'),
+  body:
+    count === 1
+      ? i18n.t('{{safe}} has a new request to sign on {{network}}.', {
+          safe: safeName,
+          network: networkName
+        })
+      : i18n.t('{{safe}} has {{count}} new requests to sign on {{network}}.', {
+          safe: safeName,
+          count,
+          network: networkName
+        })
+})
+
+const readKnownCounts = (store: SafeCountsStore): SafePendingCounts => {
+  const serialized = store.getString(KNOWN_SAFE_COUNTS_KEY)
+  if (!serialized) return {}
+
+  try {
+    return JSON.parse(serialized) as SafePendingCounts
+  } catch (error) {
+    console.error('Notifications: unreadable known Safe counts, starting over', error)
+    return {}
+  }
+}
+
+/**
+ * Posts a notification when a Safe gets new txns or messages to sign while the app is in the
+ * background. The counts come from the Safe controller, which a background check refreshes
+ * even while the wallet is locked.
+ *
+ * Also reports whether the user has a Safe to check, so a background wake-up starts the
+ * controllers for it. Returns the function that stops it.
+ */
+export const startSafeNotifications = ({
+  mainCtrl,
+  store,
+  isAllowed,
+  subscribeToSettings,
+  notify,
+  onHasSafesToCheckChange,
+  onError
+}: {
+  mainCtrl: MainController
+  store: SafeCountsStore
+  isAllowed: () => boolean
+  /** Called back when the notification settings change, as they decide `isAllowed` */
+  subscribeToSettings: (onChange: () => void) => () => void
+  notify: (notification: ActivityNotification) => void
+  onHasSafesToCheckChange: (hasSafesToCheck: boolean) => void
+  onError: (error: unknown) => void
+}) => {
+  const getNetworkName = createNetworkNameGetter(mainCtrl)
+  let knownCounts = readKnownCounts(store)
+  let hasSafesToCheck: boolean | null = null
+
+  const getSafeName = (safeAddr: string) =>
+    mainCtrl.accounts.accounts.find(({ addr }) => addr === safeAddr)?.preferences.label ||
+    i18n.t('Your Safe') ||
+    ''
+
+  const notifyNewRequests = () => {
+    const currentCounts = mainCtrl.safe.pendingCountBySafe
+    // While the app is open, the Safe banners already show what is pending
+    if (AppState.currentState !== 'active' && isAllowed()) {
+      getNewSafeRequests(knownCounts, currentCounts).forEach((newRequests) =>
+        notify(
+          getSafeNotification(
+            newRequests,
+            getSafeName(newRequests.safeAddr),
+            getNetworkName(BigInt(newRequests.chainId))
+          )
+        )
+      )
+    }
+
+    const mergedCounts = mergeSafeCounts(knownCounts, currentCounts)
+    if (JSON.stringify(mergedCounts) === JSON.stringify(knownCounts)) return
+
+    knownCounts = mergedCounts
+    store.set(KNOWN_SAFE_COUNTS_KEY, JSON.stringify(mergedCounts))
+  }
+
+  // Only the Safes with an imported owner, as the user can't sign for the others
+  const reportHasSafesToCheck = () => {
+    const nextHasSafesToCheck =
+      isAllowed() &&
+      mainCtrl.accounts.accounts.some(
+        (account) => !!account.safeCreation && !!mainCtrl.keystore.getAccountKeys(account).length
+      )
+    if (nextHasSafesToCheck === hasSafesToCheck) return
+
+    hasSafesToCheck = nextHasSafesToCheck
+    onHasSafesToCheckChange(nextHasSafesToCheck)
+  }
+
+  const withErrorReporting = (run: () => void) => () => {
+    try {
+      run()
+    } catch (error) {
+      onError(error)
+    }
+  }
+
+  const onSafeUpdate = withErrorReporting(notifyNewRequests)
+  const onAccountsUpdate = withErrorReporting(reportHasSafesToCheck)
+  onSafeUpdate()
+  onAccountsUpdate()
+  const unsubscribeFromSafe = mainCtrl.safe.onUpdate(onSafeUpdate)
+  const unsubscribeFromAccounts = mainCtrl.accounts.onUpdate(onAccountsUpdate)
+  const unsubscribeFromSettings = subscribeToSettings(onAccountsUpdate)
+
+  return () => {
+    unsubscribeFromSafe()
+    unsubscribeFromAccounts()
+    unsubscribeFromSettings()
+  }
+}
