@@ -94,6 +94,7 @@ const NotificationsSettingsScreen = () => {
   const toggleNews = useCallback(() => toggleCategory('news'), [toggleCategory])
   const toggleMarketing = useCallback(() => toggleCategory('marketing'), [toggleCategory])
   const toggleTransactions = useCallback(() => toggleCategory('transactions'), [toggleCategory])
+  const toggleBridges = useCallback(() => toggleCategory('bridges'), [toggleCategory])
 
   const toggleAmbireServers = useCallback(
     () =>
@@ -131,10 +132,16 @@ const NotificationsSettingsScreen = () => {
             <NotificationToggleOption
               title={t('Transactions')}
               description={t(
-                'When a transaction you sent goes through while Ambire is in the background.'
+                'When a transaction you sent goes through, fails or takes longer than usual.'
               )}
               isOn={settings.categories.transactions}
               onToggle={toggleTransactions}
+            />
+            <NotificationToggleOption
+              title={t('Swaps and bridges')}
+              description={t('When your tokens arrive, or a swap or bridge fails or is refunded.')}
+              isOn={settings.categories.bridges}
+              onToggle={toggleBridges}
             />
             <NotificationToggleOption
               title={t('App news')}

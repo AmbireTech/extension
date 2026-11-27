@@ -142,5 +142,14 @@
       <string>fonts/Roboto-Black.ttf</string>
       <string>fonts/GeistMono-Regular.ttf</string>
     </array>
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array>
+      <string>com.expo.modules.backgroundtask.processing</string>
+    </array>
+    <key>UIBackgroundModes</key>
+    <array>
+      <string>processing</string>
+      <string>remote-notification</string>
+    </array>
   </dict>
 </plist>

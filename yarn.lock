@@ -10548,6 +10548,13 @@ expo-asset@58.0.20, expo-asset@~58.0.20:
     "@expo/image-utils" "^0.12.6"
     expo-constants "~58.0.15"
 
+expo-background-task@58.0.13:
+  version "58.0.13"
+  resolved "https://registry.yarnpkg.com/expo-background-task/-/expo-background-task-58.0.13.tgz#0cb8a2de535899f876f108ecffd7072a0bbf00a1"
+  integrity sha512-1AbMsRPgD9eHgvWWhNCdPwR7u4J2c1pCZDWjZ0NiNVkbaVof5Jqaqk8I6vWN+Z9taFD+C9ACE61PsK3NIJqSzg==
+  dependencies:
+    expo-task-manager "~58.0.14"
+
 expo-blur@58.0.5:
   version "58.0.5"
   resolved "https://registry.yarnpkg.com/expo-blur/-/expo-blur-58.0.5.tgz#55f32f4817e91f06a996c40cc65913eb515d3f69"
@@ -10745,6 +10752,13 @@ expo-status-bar@58.0.4:
   version "58.0.4"
   resolved "https://registry.yarnpkg.com/expo-status-bar/-/expo-status-bar-58.0.4.tgz#a7264f706a2882a2c451cd792100d7a06121c59a"
   integrity sha512-e6JJHziSSNb1v1VSzmDrAPf6GFoPRdVOIDrTCcK3bHfbJEAZGZ3YZXfqlorZtUFDT0z6NcjaZf0mPWifJZcqew==
+
+expo-task-manager@58.0.14, expo-task-manager@~58.0.14:
+  version "58.0.14"
+  resolved "https://registry.yarnpkg.com/expo-task-manager/-/expo-task-manager-58.0.14.tgz#7f062e77bd5e7a1a751d45c2d49e509912613065"
+  integrity sha512-a8GFlS0pcL7P7FFY9nukmeQz9gBpRFftXDEdA08NkWZDjVn2VNjdJw2nSbElEnLQCLYzKMkITJLbnixXqVoQdQ==
+  dependencies:
+    unimodules-app-loader "~58.0.2"
 
 expo@58.0.23:
   version "58.0.23"
@@ -19041,6 +19055,11 @@ uniffi-bindgen-react-native@0.31.0-3:
   version "0.31.0-3"
   resolved "https://registry.yarnpkg.com/uniffi-bindgen-react-native/-/uniffi-bindgen-react-native-0.31.0-3.tgz#6c94b32968dc5725c5ba361b5243378ec3367d97"
   integrity sha512-br7giBJRr/j00rdMXhOZGMGuDWMAVUcxC9O3lco0KRqzEAxUz00+gegPW5tKamvKbrnj7NB682XUCYrcagtxFA==
+
+unimodules-app-loader@~58.0.2:
+  version "58.0.2"
+  resolved "https://registry.yarnpkg.com/unimodules-app-loader/-/unimodules-app-loader-58.0.2.tgz#c644971346f1c791098fa6d6ffd8940c30ed4279"
+  integrity sha512-d7vZN9/awIwPCqzfw1qR/geJEzv3ElW0VdwXFnPw29QZYoAZI0jqXGKPZVG1vQCfhEiWJtBX/nVm1XI8wshrDg==
 
 unique-filename@^5.0.0:
   version "5.0.0"

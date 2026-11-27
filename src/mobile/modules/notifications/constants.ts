@@ -2,11 +2,9 @@
  * What a notification is about. Each one has its own switch in settings and, on Android,
  * its own channel, so it can also be muted from the system settings.
  * - `news` and `marketing` are the same for every user and come from the relayer
- * - `transactions` is posted by the app itself and never involves the relayer
+ * - `transactions` and `bridges` are posted by the app itself and never involve the relayer
  */
-export type NotificationCategory = 'news' | 'marketing' | 'transactions'
-
-export const NOTIFICATION_CATEGORIES: NotificationCategory[] = ['news', 'marketing', 'transactions']
+export type NotificationCategory = 'news' | 'marketing' | 'transactions' | 'bridges'
 
 /**
  * The categories the relayer sends. Only these are shared with it when the device is
@@ -32,7 +30,8 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
     news: true,
     // Promotional pushes need explicit consent (App Store Review Guideline 4.5.4)
     marketing: false,
-    transactions: true
+    transactions: true,
+    bridges: true
   }
 }
 

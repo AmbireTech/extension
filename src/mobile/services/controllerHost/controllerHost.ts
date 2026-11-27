@@ -20,6 +20,7 @@ import QrHardwareController from '@common/modules/hardware-wallets/controllers/Q
 import UrQrProtocolAdapter from '@common/modules/hardware-wallets/qr/protocol/UrQrProtocolAdapter'
 import NfcHardwareSigner from '@common/modules/hardware-wallets/signers/NfcHardwareSigner'
 import QrHardwareSigner from '@common/modules/hardware-wallets/signers/QrHardwareSigner'
+import { ROUTES } from '@common/modules/router/constants/common'
 import { resolveViewRoute } from '@common/modules/router/helpers'
 import { storage } from '@common/services/storage'
 import { Action, MethodAction } from '@common/types/actions'
@@ -35,6 +36,8 @@ import LedgerController from '@mobile/modules/hardware-wallet/controllers/Ledger
 import NfcController from '@mobile/modules/hardware-wallet/controllers/NfcController'
 import TrezorController from '@mobile/modules/hardware-wallet/controllers/TrezorController'
 import NotificationsController from '@mobile/modules/notifications/controllers/NotificationsController'
+import { startActivityNotifications } from '@mobile/modules/notifications/services/activityNotifications'
+import { syncBackgroundChecks } from '@mobile/modules/notifications/services/backgroundChecksRegistration'
 import {
   getPushToken,
   presentLocalNotification,
@@ -43,6 +46,7 @@ import {
 } from '@mobile/modules/notifications/services/nativeNotifications'
 import { createNotificationsRelayer } from '@mobile/modules/notifications/services/notificationsRelayer'
 import notificationsStorage from '@mobile/modules/notifications/services/notificationsStorage'
+import { setHasPendingActivity } from '@mobile/modules/notifications/services/pendingActivityFlag'
 import { bootProfiler } from '@mobile/services/bootProfiler/bootProfiler'
 import { BOOT_MARK } from '@mobile/services/bootProfiler/constants'
 import ledgerTransportService from '@mobile/services/ledger/ledgerTransportService'
@@ -397,6 +401,34 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
       console.error('Notifications: setting up how they are shown failed', error)
       reportControllerHostError(error, 'NotificationsController')
     })
+    startActivityNotifications({
+      mainCtrl,
+      notify: ({ category, title, body }) => {
+        if (!notifications.canPost(category)) return
+
+        presentLocalNotification({
+          title,
+          body,
+          data: { category, route: ROUTES.dashboard }
+        }).catch((error) => {
+          console.error('Notifications: posting failed', error)
+          reportControllerHostError(error, 'NotificationsController')
+        })
+      },
+      onHasPendingChange: setHasPendingActivity,
+      onError: (error) => {
+        console.error('Notifications: checking for finished transactions failed', error)
+        reportControllerHostError(error, 'NotificationsController')
+      }
+    })
+    const syncBackgroundChecksWithSettings = () => {
+      syncBackgroundChecks(notifications.settings).catch((error) => {
+        console.error('Notifications: scheduling the background checks failed', error)
+        reportControllerHostError(error, 'NotificationsController')
+      })
+    }
+    syncBackgroundChecksWithSettings()
+    notifications.onUpdate(syncBackgroundChecksWithSettings)
 
     mainCtrl.ui.addView({ id: 'default-mobile-app-view', type: 'mobile' })
 
@@ -409,6 +441,18 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     reportControllerHostError(e, 'Init')
     return []
   }
+}
+
+/**
+ * Asks the controllers for the latest status of the pending transactions, swaps and
+ * bridges, for a background wake-up. The activity watcher posts what finished. A no-op
+ * until initControllerHost has built them.
+ */
+export const refreshPendingActivity = async () => {
+  if (!mainCtrl) return
+
+  await mainCtrl.updateAccountsOpsStatuses()
+  await mainCtrl.swapAndBridge.checkForActiveRoutesStatusUpdate()
 }
 
 /**

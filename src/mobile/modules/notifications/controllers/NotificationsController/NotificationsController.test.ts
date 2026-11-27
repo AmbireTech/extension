@@ -137,7 +137,8 @@ describe('NotificationsController', () => {
     expect(controller.settings.categories).toEqual({
       news: false,
       marketing: false,
-      transactions: true
+      transactions: true,
+      bridges: true
     })
     expect(controller.settings.useAmbireServers).toBe(true)
   })

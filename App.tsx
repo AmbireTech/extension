@@ -8,6 +8,9 @@ import { captureException, setTagContext } from '@common/config/analytics/CrashA
 import { OTA_VERSION_TAG, OTA_VERSION_UNKNOWN } from '@common/constants/crashAnalytics'
 import AppInit from '@common/modules/app-init/screens/AppInit'
 import { BOOT_MARK, markBoot, markBootOnce } from '@mobile/services/bootProfiler'
+// Defines the notification background tasks when the bundle loads, because the system can
+// start the app only to run them, without showing any screen
+import '@mobile/modules/notifications/services/backgroundChecks'
 
 SplashScreen.preventAutoHideAsync().catch((error) => {
   console.error('Failed to keep the splash screen visible:', error)

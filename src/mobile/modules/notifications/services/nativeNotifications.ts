@@ -8,6 +8,7 @@ import type { NotificationCategory, NotificationData } from '../constants'
 const getChannelName = (category: NotificationCategory) => {
   if (category === 'news') return i18n.t('App news')
   if (category === 'marketing') return i18n.t('Updates and offers')
+  if (category === 'bridges') return i18n.t('Swaps and bridges')
 
   return i18n.t('Transactions')
 }
@@ -15,7 +16,8 @@ const getChannelName = (category: NotificationCategory) => {
 const CHANNEL_IMPORTANCE: Record<NotificationCategory, Notifications.AndroidImportance> = {
   news: Notifications.AndroidImportance.DEFAULT,
   marketing: Notifications.AndroidImportance.LOW,
-  transactions: Notifications.AndroidImportance.HIGH
+  transactions: Notifications.AndroidImportance.HIGH,
+  bridges: Notifications.AndroidImportance.HIGH
 }
 
 /**

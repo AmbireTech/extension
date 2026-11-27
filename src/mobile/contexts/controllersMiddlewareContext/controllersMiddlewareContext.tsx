@@ -1,8 +1,6 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
 import { NavigateOptions } from '@ambire-common/interfaces/ui'
-import { LIFI_EXPLORER_URL } from '@ambire-common/services/lifi/consts'
-import { APP_VERSION } from '@common/config/env'
 import { ControllersMiddlewareContext } from '@common/contexts/controllersMiddlewareContext'
 import { ControllerStoreContext } from '@common/contexts/controllerStoreContext'
 import useCacheDashboardBalance from '@common/hooks/useCacheDashboardBalance'
@@ -17,7 +15,6 @@ import {
 import { toAbsoluteRoute } from '@common/modules/router/helpers/helpers'
 import eventBus from '@common/services/event/eventBus'
 import { Action, MethodAction } from '@common/types/actions'
-import { BUNGEE_API_KEY, COWSWAP_API_KEY, RELAYER_URL, UNISWAP_API_KEY, VELCRO_URL } from '@env'
 import {
   MOBILE_CRITICAL_CONTROLLERS,
   MOBILE_DEFERRED_CONTROLLERS
@@ -29,18 +26,8 @@ import useRequestsControllerHelpers from '@mobile/hooks/useRequestsControllerHel
 import useSelectedAccountControllerHelpers from '@mobile/hooks/useSelectedAccountControllerHelpers'
 import { WebViewWorker, WebViewWorkerRef } from '@mobile/modules/webview/services/WebViewWorker'
 import { dispatchToControllers, initControllerHost } from '@mobile/services/controllerHost'
+import { CONTROLLER_HOST_CONFIG } from '@mobile/services/controllerHost/config'
 import { shouldShowMigrationOnboarding } from '@mobile/services/legacyMigration/legacyMigration'
-
-const CONTROLLER_HOST_CONFIG = {
-  APP_VERSION,
-  RELAYER_URL,
-  COWSWAP_API_KEY,
-  VELCRO_URL,
-  LIFI_EXPLORER_URL,
-  BUNGEE_API_KEY,
-  criticalControllers: MOBILE_CRITICAL_CONTROLLERS,
-  UNISWAP_API_KEY
-}
 
 export const ControllersMiddlewareProvider: React.FC<{
   children: React.ReactNode
