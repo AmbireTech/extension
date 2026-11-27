@@ -38,6 +38,7 @@ import TrezorController from '@mobile/modules/hardware-wallet/controllers/Trezor
 import NotificationsController from '@mobile/modules/notifications/controllers/NotificationsController'
 import { startActivityNotifications } from '@mobile/modules/notifications/services/activityNotifications'
 import { syncBackgroundChecks } from '@mobile/modules/notifications/services/backgroundChecksRegistration'
+import { startBridgeLiveActivities } from '@mobile/modules/notifications/services/bridgeLiveActivities'
 import {
   getPushToken,
   presentLocalNotification,
@@ -418,6 +419,14 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
       onHasPendingChange: setHasPendingActivity,
       onError: (error) => {
         console.error('Notifications: checking for finished transactions failed', error)
+        reportControllerHostError(error, 'NotificationsController')
+      }
+    })
+    startBridgeLiveActivities({
+      mainCtrl,
+      isAllowed: () => notifications.canPost('bridges'),
+      onError: (error) => {
+        console.error('Notifications: updating the bridge on the Lock Screen failed', error)
         reportControllerHostError(error, 'NotificationsController')
       }
     })

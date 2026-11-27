@@ -12,6 +12,8 @@
 	<dict>
 		<key>com.ambire.app.wallet</key>
 		<string>Ambire iOS App Development</string>
+		<key>com.ambire.app.wallet.LiveActivity</key>
+		<string>Ambire Live Activity Development</string>
 	</dict>
 	<key>destination</key>
 	<string>export</string>

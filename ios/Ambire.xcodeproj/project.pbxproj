@@ -8,8 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		1CF9C3FF0FF6232B1F9B74B9 /* BridgeLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8AB36DB1C4F30689E9AA5E /* BridgeLiveActivity.swift */; };
 		37C488E9F3E114504C19AC53 /* libPods-Ambire.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6178A36205D787BA8F8E4117 /* libPods-Ambire.a */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
+		588EF31082FA83909C825DDB /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F7BA2CF89BF1B535BF54D5B7 /* WidgetKit.framework */; };
+		63DFBDE20B6088276F135A20 /* BridgeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EB3113F82DDFFA613E9BCCA /* BridgeActivityAttributes.swift */; };
+		7E766A603133A765C213D6EC /* AmbireLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AB5F893EB2847F42DA8FDD00 /* AmbireLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		964858B98E060316D8550078 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4989F662352F16B6969C784B /* Foundation.framework */; };
+		976EE7FA81AF7E1A39E79DB4 /* AmbireLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = B73576FA3DF2564898069621 /* AmbireLiveActivityBundle.swift */; };
+		99531DB94AB0321DCCBE43DE /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8375BC64D6DA9C8465A35E31 /* ActivityKit.framework */; };
 		A328211D115CC5FB81C5AC91 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9FA7FE7BC544FD203004EEA1 /* PrivacyInfo.xcprivacy */; };
 		AABBCCDD000000000000FNT2 /* fonts in Resources */ = {isa = PBXBuildFile; fileRef = AABBCCDD000000000000FNT1 /* fonts */; };
 		AABBCCDD000000000000WEB2 /* webview in Resources */ = {isa = PBXBuildFile; fileRef = AABBCCDD000000000000WEB1 /* webview */; };
@@ -19,30 +26,75 @@
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
 		F11748442D0307B40044C1D9 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748432D0307B40044C1D9 /* SceneDelegate.swift */; };
+		F9A91CA751805390F7E010AB /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 01A73AD1F2F46DA1ED0CB262 /* SwiftUI.framework */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		BCD603A883448CAADF275C65 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5967452A90CC857CFE38B751;
+			remoteInfo = AmbireLiveActivity;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FB3D3BAE6B1DD23FD34D6052 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7E766A603133A765C213D6EC /* AmbireLiveActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		01A73AD1F2F46DA1ED0CB262 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
 		13B07F961A680F5B00A75B9A /* Ambire.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ambire.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Ambire/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Ambire/Info.plist; sourceTree = "<group>"; };
 		39F0935ECABA6CC9A5002677 /* Pods-Ambire.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Ambire.release.xcconfig"; path = "Target Support Files/Pods-Ambire/Pods-Ambire.release.xcconfig"; sourceTree = "<group>"; };
+		4989F662352F16B6969C784B /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		6178A36205D787BA8F8E4117 /* libPods-Ambire.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Ambire.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6EB3113F82DDFFA613E9BCCA /* BridgeActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BridgeActivityAttributes.swift; sourceTree = "<group>"; };
+		74DAEF0C8A660029AD9BB717 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		7B508C2289FB4155B0100B5C /* Pods-Ambire.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Ambire.debug.xcconfig"; path = "Target Support Files/Pods-Ambire/Pods-Ambire.debug.xcconfig"; sourceTree = "<group>"; };
+		8375BC64D6DA9C8465A35E31 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/ActivityKit.framework; sourceTree = DEVELOPER_DIR; };
 		9FA7FE7BC544FD203004EEA1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = Ambire/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = Ambire/SplashScreen.storyboard; sourceTree = "<group>"; };
 		AABBCCDD000000000000FNT1 /* fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = fonts; path = Ambire/Resources/fonts; sourceTree = "<group>"; };
 		AABBCCDD000000000000WEB1 /* webview */ = {isa = PBXFileReference; lastKnownFileType = folder; name = webview; path = Ambire/Resources/webview; sourceTree = "<group>"; };
 		AABBCCDD000000000000TKI1 /* tokenIcons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = tokenIcons; path = "../node_modules/@ambire/token-and-network-icons/assets/tokenIcons"; sourceTree = "<group>"; };
 		AABBCCDD000000000000NTI1 /* networkIcons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = networkIcons; path = "../node_modules/@ambire/token-and-network-icons/assets/networkIcons"; sourceTree = "<group>"; };
+		AB5F893EB2847F42DA8FDD00 /* AmbireLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AmbireLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B73576FA3DF2564898069621 /* AmbireLiveActivityBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AmbireLiveActivityBundle.swift; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
 		D1C222C73D9BF16DB83931A1 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Ambire/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		EF8AB36DB1C4F30689E9AA5E /* BridgeLiveActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BridgeLiveActivity.swift; sourceTree = "<group>"; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Ambire/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748432D0307B40044C1D9 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = Ambire/SceneDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* Ambire-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "Ambire-Bridging-Header.h"; path = "Ambire/Ambire-Bridging-Header.h"; sourceTree = "<group>"; };
+		F7BA2CF89BF1B535BF54D5B7 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		0CAD205C31A014DA46C370CE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				964858B98E060316D8550078 /* Foundation.framework in Frameworks */,
+				588EF31082FA83909C825DDB /* WidgetKit.framework in Frameworks */,
+				F9A91CA751805390F7E010AB /* SwiftUI.framework in Frameworks */,
+				99531DB94AB0321DCCBE43DE /* ActivityKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		13B07F8C1A680F5B00A75B9A /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -78,6 +130,7 @@
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
 				6178A36205D787BA8F8E4117 /* libPods-Ambire.a */,
+				49FD1A5F0577134078D36C00 /* iOS */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -88,6 +141,17 @@
 				D1C222C73D9BF16DB83931A1 /* ExpoModulesProvider.swift */,
 			);
 			name = Ambire;
+			sourceTree = "<group>";
+		};
+		49FD1A5F0577134078D36C00 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				4989F662352F16B6969C784B /* Foundation.framework */,
+				F7BA2CF89BF1B535BF54D5B7 /* WidgetKit.framework */,
+				01A73AD1F2F46DA1ED0CB262 /* SwiftUI.framework */,
+				8375BC64D6DA9C8465A35E31 /* ActivityKit.framework */,
+			);
+			name = iOS;
 			sourceTree = "<group>";
 		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
@@ -106,6 +170,7 @@
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				8506044819D7D074BF952EE6 /* Pods */,
 				C7DE8C746EC66C357C679B47 /* ExpoModulesProviders */,
+				CAFEB70C0FA5C17583FE50A7 /* AmbireLiveActivity */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -116,6 +181,7 @@
 			isa = PBXGroup;
 			children = (
 				13B07F961A680F5B00A75B9A /* Ambire.app */,
+				AB5F893EB2847F42DA8FDD00 /* AmbireLiveActivity.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -146,6 +212,18 @@
 			name = ExpoModulesProviders;
 			sourceTree = "<group>";
 		};
+		CAFEB70C0FA5C17583FE50A7 /* AmbireLiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				B73576FA3DF2564898069621 /* AmbireLiveActivityBundle.swift */,
+				EF8AB36DB1C4F30689E9AA5E /* BridgeLiveActivity.swift */,
+				6EB3113F82DDFFA613E9BCCA /* BridgeActivityAttributes.swift */,
+				74DAEF0C8A660029AD9BB717 /* Info.plist */,
+			);
+			name = AmbireLiveActivity;
+			path = AmbireLiveActivity;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -162,15 +240,34 @@
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
 				DEEEC45A1B30D1C563715478 /* [CP] Embed Pods Frameworks */,
 				A6CF65CE3C7862EECB1A02C8 /* Upload Debug Symbols to Sentry */,
+				FB3D3BAE6B1DD23FD34D6052 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				1ACD87317E2E5B0AA0617A4A /* PBXTargetDependency */,
 			);
 			name = Ambire;
 			productName = Ambire;
 			productReference = 13B07F961A680F5B00A75B9A /* Ambire.app */;
 			productType = "com.apple.product-type.application";
+		};
+		5967452A90CC857CFE38B751 /* AmbireLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A20E0E8464DF04B687ADC58A /* Build configuration list for PBXNativeTarget "AmbireLiveActivity" */;
+			buildPhases = (
+				72E993091C34020CD5D5FE54 /* Sources */,
+				0CAD205C31A014DA46C370CE /* Frameworks */,
+				EA40C333CC8A2020DDC74086 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AmbireLiveActivity;
+			productName = AmbireLiveActivity;
+			productReference = AB5F893EB2847F42DA8FDD00 /* AmbireLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -199,6 +296,7 @@
 			projectRoot = "";
 			targets = (
 				13B07F861A680F5B00A75B9A /* Ambire */,
+				5967452A90CC857CFE38B751 /* AmbireLiveActivity */,
 			);
 		};
 /* End PBXProject section */
@@ -216,6 +314,13 @@
 				AABBCCDD000000000000FNT2 /* fonts in Resources */,
 				AABBCCDD000000000000TKI2 /* tokenIcons in Resources */,
 				AABBCCDD000000000000NTI2 /* networkIcons in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EA40C333CC8A2020DDC74086 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -397,7 +502,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		72E993091C34020CD5D5FE54 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				976EE7FA81AF7E1A39E79DB4 /* AmbireLiveActivityBundle.swift in Sources */,
+				1CF9C3FF0FF6232B1F9B74B9 /* BridgeLiveActivity.swift in Sources */,
+				63DFBDE20B6088276F135A20 /* BridgeActivityAttributes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1ACD87317E2E5B0AA0617A4A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = AmbireLiveActivity;
+			target = 5967452A90CC857CFE38B751 /* AmbireLiveActivity */;
+			targetProxy = BCD603A883448CAADF275C65 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
@@ -484,6 +608,31 @@
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;
+		};
+		39617AF5AD72F5F7DB277CF6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = DHQDP6BTU9;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AmbireLiveActivity/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ambire.app.wallet.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		83CBBA201A601CBA00E9B192 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -627,6 +776,33 @@
 			};
 			name = Release;
 		};
+		D0A093AF73A0FA686AAFEFB9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = DHQDP6BTU9;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AmbireLiveActivity/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ambire.app.wallet.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "Ambire Live Activity Distribution";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -644,6 +820,15 @@
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,
 				83CBBA211A601CBA00E9B192 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A20E0E8464DF04B687ADC58A /* Build configuration list for PBXNativeTarget "AmbireLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D0A093AF73A0FA686AAFEFB9 /* Release */,
+				39617AF5AD72F5F7DB277CF6 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

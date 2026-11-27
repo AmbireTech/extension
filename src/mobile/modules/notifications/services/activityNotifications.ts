@@ -46,6 +46,14 @@ export const getRouteStatuses = (routes: SwapAndBridgeActiveRoute[]) =>
     routes.map((route) => [String(route.activeRouteId), route.routeStatus])
   )
 
+/** Names a network for the user, with a plain fallback for one the wallet doesn't know */
+export const createNetworkNameGetter =
+  (mainCtrl: MainController) =>
+  (chainId: bigint): string => {
+    const network = mainCtrl.networks.networks.find(({ chainId: id }) => id === chainId)
+    return network?.name || i18n.t('the network') || ''
+  }
+
 /** What to tell the user about a transaction that is no longer pending. Null for nothing */
 export const getTransactionNotification = (
   status: AccountOpStatus | undefined,
@@ -154,10 +162,7 @@ export const startActivityNotifications = ({
     onHasPendingChange(nextHasPending)
   }
 
-  const getNetworkName = (chainId: bigint): string => {
-    const network = mainCtrl.networks.networks.find(({ chainId: id }) => id === chainId)
-    return network?.name || i18n.t('the network') || ''
-  }
+  const getNetworkName = createNetworkNameGetter(mainCtrl)
 
   const takeSnapshot = () => {
     pendingOps = getPendingOps(mainCtrl.activity.broadcastedButNotConfirmed)

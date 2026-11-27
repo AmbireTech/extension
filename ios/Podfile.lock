@@ -23,6 +23,8 @@ PODS:
     - ReactNativeDependencies
     - uniffi-bindgen-react-native (= 0.31.0-3)
     - Yoga
+  - AmbireLiveActivity (1.0.0):
+    - ExpoModulesCore
   - AsyncStorage (3.0.2):
     - hermes-engine
     - RCTRequired
@@ -2696,6 +2698,7 @@ PODS:
 
 DEPENDENCIES:
   - "AmbireCrypto (from `../node_modules/@ambire/react-native-crypto`)"
+  - AmbireLiveActivity (from `../modules/ambire-live-activity/ios`)
   - "AsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
   - boost (from `build/rndeps-facades/boost`)
   - BVLinearGradient (from `../node_modules/react-native-linear-gradient`)
@@ -2853,6 +2856,8 @@ SPEC REPOS:
 EXTERNAL SOURCES:
   AmbireCrypto:
     :path: "../node_modules/@ambire/react-native-crypto"
+  AmbireLiveActivity:
+    :path: "../modules/ambire-live-activity/ios"
   AsyncStorage:
     :path: "../node_modules/@react-native-async-storage/async-storage"
   boost:
@@ -3147,6 +3152,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   AmbireCrypto: 8e90715dd2d062e1ed51382bd0e0a076c66972b7
+  AmbireLiveActivity: ab1d1cc3378711c40a8a3429829836b31917c227
   AsyncStorage: 948dfba7a84a563b4c4132e145b6d3565f6577b6
   boost: 8502bfdc46e2804408af2e163049ece181009af4
   BVLinearGradient: 7815a70ab485b7b155186dd0cc836363e0288cad
