@@ -61,7 +61,7 @@ export default function useCacheDashboardBalance() {
 
     if (!addr || !portfolio?.isReadyToVisualize) return
 
-    const dataUpdatedAt = getPortfolioDataUpdatedAt(portfolio.portfolioState)
+    const dataUpdatedAt = getPortfolioDataUpdatedAt(portfolio)
     if (!dataUpdatedAt) return
 
     // Same predicate the dashboard uses to color the balance. Persisted so the shell

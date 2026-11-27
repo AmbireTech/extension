@@ -2,7 +2,7 @@ import {
   ACCOUNT_DATA_DISPLAY_MAX_AGE,
   ACCOUNT_DATA_REFRESH_AGE
 } from '@ambire-common/consts/account'
-import { SelectedAccountPortfolioState } from '@ambire-common/interfaces/selectedAccount'
+import { SelectedAccountPortfolio } from '@ambire-common/interfaces/selectedAccount'
 import { syncStorage } from '@common/services/storage'
 
 // Persists the last-known total balance per account so the shell can show it
@@ -43,21 +43,36 @@ const getStore = (): DashboardBalanceCacheStore => {
 }
 
 /**
- * When the oldest network of the portfolio was last fetched. Null when no network was fetched.
+ * When the oldest network that adds to the balance was last fetched. Networks with no balance
+ * are left out, as they refresh rarely and one that keeps failing never gets a new timestamp.
+ * For an account with no balance on any network, it is when the newest network was last
+ * fetched, so a balance of 0 can still be cached. Null when no network was fetched.
  */
-export const getPortfolioDataUpdatedAt = (
-  portfolioState: SelectedAccountPortfolioState
-): number | null => {
-  const updatedAts = Object.values(portfolioState)
-    .map((networkState) => networkState?.lastSuccessfulUpdate)
-    .filter((updatedAt): updatedAt is number => !!updatedAt)
+export const getPortfolioDataUpdatedAt = ({
+  portfolioState,
+  balancePerNetwork
+}: Pick<SelectedAccountPortfolio, 'portfolioState' | 'balancePerNetwork'>): number | null => {
+  const updatedAtPerNetwork = Object.entries(portfolioState)
+    .map(([chainId, networkState]) => ({
+      chainId,
+      updatedAt: networkState?.lastSuccessfulUpdate
+    }))
+    .filter((entry): entry is { chainId: string; updatedAt: number } => !!entry.updatedAt)
 
-  return updatedAts.length ? Math.min(...updatedAts) : null
+  if (!updatedAtPerNetwork.length) return null
+
+  const balanceUpdatedAts = updatedAtPerNetwork
+    .filter(({ chainId }) => !!balancePerNetwork[chainId])
+    .map(({ updatedAt }) => updatedAt)
+
+  if (!balanceUpdatedAts.length) return Math.max(...updatedAtPerNetwork.map((e) => e.updatedAt))
+
+  return Math.min(...balanceUpdatedAts)
 }
 
 /**
  * Stores the balance of an account and stamps it with the current time. Skips the write
- * when the same values are already stored and were written less than
+ * when the same values, data age included, are already stored and were written less than
  * CACHE_REFRESH_INTERVAL_MS ago. The decision is made against the stored entry and not
  * against in-memory state, because the popup is torn down and rebuilt on every open.
  */
@@ -77,7 +92,8 @@ export const setCachedDashboardBalance = (
     const isUnchanged =
       !!cached &&
       cached.totalBalance === totalBalance &&
-      cached.hasBalanceAffectingErrors === hasBalanceAffectingErrors
+      cached.hasBalanceAffectingErrors === hasBalanceAffectingErrors &&
+      cached.dataUpdatedAt === dataUpdatedAt
 
     if (isUnchanged && now - cached.cachedAt < CACHE_REFRESH_INTERVAL_MS) return
 
