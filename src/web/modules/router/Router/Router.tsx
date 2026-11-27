@@ -33,9 +33,9 @@ const { isPopup, isSidePanel, isRequestWindow } = getUiType()
 
 const TIME_TO_LAND_ON_A_ROUTE = 3000
 
-const selectIsBuildingDappRequestWithoutRequest = (
+const selectHasPendingRequestWithoutRequest = (
   state: AllControllersMappingType['RequestsController']
-) => !!state?.isBuildingDappRequest && !state?.currentUserRequest
+) => !!state?.pendingUserRequests?.some((p) => !p.isClosed) && !state?.currentUserRequest
 
 // Where a view belongs is decided by the background, which sends it the route (applied by
 // the controllers middleware). This component only renders the route tree, the loading
@@ -53,9 +53,9 @@ const Router = () => {
     'WalletStateController',
     selectSidePanelModeStatus
   )
-  const { state: isBuildingDappRequestWithoutRequest } = useController(
+  const { state: hasPendingRequestWithoutRequest } = useController(
     'RequestsController',
-    selectIsBuildingDappRequestWithoutRequest
+    selectHasPendingRequestWithoutRequest
   )
   useCurrentActionSideEffects()
   useSidePanelActionRequestRouting()
@@ -64,7 +64,7 @@ const Router = () => {
   // The request window shows a loader while an app's transaction is built, unless it asks to
   // unlock the wallet first
   const isDappRequestLoaderVisible =
-    isRequestWindow && isBuildingDappRequestWithoutRequest && pathname !== ROUTES.keyStoreUnlock
+    isRequestWindow && hasPendingRequestWithoutRequest && pathname !== ROUTES.keyStoreUnlock
   // Controller state is received but the extension hasn't routed anywhere
   const hasNothingToRender =
     !pathname && areAllControllerStatesLoaded && !isDappRequestLoaderVisible

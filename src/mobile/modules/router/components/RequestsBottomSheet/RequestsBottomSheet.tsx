@@ -19,8 +19,8 @@ import WatchTokenRequestScreen from '@mobile/modules/action-requests/screens/Wat
 import SignAccountOpScreen from '@mobile/modules/sign-account-op/screens/SignAccountOpScreen'
 import SignMessageScreen from '@mobile/modules/sign-message/screens/SignMessageScreen'
 
-const selectIsBuildingDappRequest = (state: AllControllersMappingType['RequestsController']) =>
-  !!state?.isBuildingDappRequest
+const selectHasPendingUserRequest = (state: AllControllersMappingType['RequestsController']) =>
+  !!state?.pendingUserRequests?.some((p) => !p.isClosed)
 
 interface Props {
   sheetRef: React.RefObject<SheetRef | null>
@@ -37,9 +37,9 @@ const RequestsBottomSheet: React.FC<Props> = ({ sheetRef, onClosed, onOpened }) 
     'RequestsController',
     'currentUserRequest'
   )
-  const { state: isBuildingDappRequest } = useController(
+  const { state: hasPendingUserRequest } = useController(
     'RequestsController',
-    selectIsBuildingDappRequest
+    selectHasPendingUserRequest
   )
 
   const requestContent = useMemo(() => {
@@ -90,14 +90,14 @@ const RequestsBottomSheet: React.FC<Props> = ({ sheetRef, onClosed, onOpened }) 
     () => (
       <>
         <ModalHeader />
-        {isBuildingDappRequest && (
+        {hasPendingUserRequest && (
           <View style={[flexbox.flex1, flexbox.center]}>
             <Spinner />
           </View>
         )}
       </>
     ),
-    [isBuildingDappRequest]
+    [hasPendingUserRequest]
   )
 
   return (
