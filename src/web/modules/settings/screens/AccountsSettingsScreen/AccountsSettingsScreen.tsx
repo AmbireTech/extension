@@ -167,6 +167,7 @@ const AccountsSettingsScreen = () => {
   const [activeTab, setActiveTab] = useState<AccountsTab>(
     privacyPoolsAccountId ? 'private' : 'public'
   )
+  const isPrivateTabOpen = isPrivacyPoolsSupported && activeTab === 'private'
   // The order a drag left the list in, shown until the controller sends the reordered accounts
   const [draggedOrder, setDraggedOrder] = useState<{
     from: AccountInterface[]
@@ -445,7 +446,8 @@ const AccountsSettingsScreen = () => {
               textStyle={{ fontSize: 12 }}
               style={[spacings.phSm, { height: 40 }, !isHeaderRow && flexbox.flex1]}
               hasBottomSpacing={false}
-              onPress={openBottomSheet as any}
+              // The Private tab adds a Privacy Pools account right away
+              onPress={(isPrivateTabOpen ? openPrivacyPoolsBottomSheet : openBottomSheet) as any}
               submitOnEnter={false}
               childrenPosition="left"
             >
@@ -458,7 +460,7 @@ const AccountsSettingsScreen = () => {
         {isPrivacyPoolsSupported && (
           <AccountsTabs activeTab={activeTab} onTabChange={setActiveTab} />
         )}
-        {isPrivacyPoolsSupported && activeTab === 'private' ? (
+        {isPrivateTabOpen ? (
           <ScrollableWrapper
             // Search results are ordered by relevance, so there is no order to rearrange in them
             type={
@@ -600,7 +602,7 @@ const AccountsSettingsScreen = () => {
       {isPrivacyPoolsSupported && (
         <AddPrivacyPoolsAccountBottomSheet
           // The one nested in `AddAccount` is mounted too, and the ids must differ
-          id="accounts-empty-state-add-privacy-pools-account-bottom-sheet"
+          id="add-privacy-pools-account-sheet"
           sheetRef={privacyPoolsSheetRef}
           closeBottomSheet={closePrivacyPoolsBottomSheet}
           // Closes as the flow moves on to the personalize step
