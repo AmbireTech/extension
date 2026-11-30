@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useModalize } from 'react-native-modalize'
 
 import { Key } from '@ambire-common/interfaces/keystore'
 import { SignMessageStatus } from '@ambire-common/interfaces/signMessage'
@@ -9,12 +8,14 @@ import { getDappIconFromUrl } from '@ambire-common/libs/dapps/helpers'
 import { humanizeMessage } from '@ambire-common/libs/humanizer'
 import { HumanizerWarning } from '@ambire-common/libs/humanizer/interfaces'
 import { EIP_1271_NOT_SUPPORTED_BY, toPersonalSignHex } from '@ambire-common/libs/signMessage/utils'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import useController from '@common/hooks/useController'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import useDappInfo from '@common/hooks/useDappInfo/useDappInfo'
 import useDappVerificationHoldButtonType from '@common/hooks/useDappVerificationHoldButtonType'
 import useSigningAuth from '@common/hooks/useSigningAuth'
 import useToast from '@common/hooks/useToast'
+import useUnsupportedAccountKeys from '@common/hooks/useUnsupportedAccountKeys'
 import useLedger from '@common/modules/hardware-wallets/hooks/useLedger'
 import useOneKey from '@common/modules/hardware-wallets/hooks/useOneKey'
 import useQrSigningFlow from '@common/modules/hardware-wallets/hooks/useQrSigningFlow'
@@ -69,7 +70,7 @@ const useSignMessage = () => {
   const [isChooseSignerShown, setIsChooseSignerShown] = useState(false)
   const [shouldDisplayLedgerConnectModal, setShouldDisplayLedgerConnectModal] = useState(false)
   const [confirmedWarningKeys, setConfirmedWarningKeys] = useState<string[]>([])
-  const { ref: warningModalRef, open: openWarningModal, close: closeWarningModal } = useModalize()
+  const { ref: warningModalRef, open: openWarningModal, close: closeWarningModal } = useSheetRef()
   // The signers Sign was pressed with while the warning was shown, to sign with once it's confirmed
   const signersPendingWarningRef = useRef<{ addr: Key['addr']; type: Key['type'] }[] | undefined>(
     undefined
@@ -155,9 +156,16 @@ const useSignMessage = () => {
     [accountState]
   )
 
+  const unsupportedAccountKeys = useUnsupportedAccountKeys(account, network?.chainId)
+  // The only keys the account (a Safe too) has here were synced from a device that supports them
+  const hasOnlyUnsupportedKeys =
+    !selectedAccountKeyStoreKeys.length && !!unsupportedAccountKeys.length
+
   const isViewOnly = useMemo(
-    () => !account?.safeCreation && selectedAccountKeyStoreKeys.length === 0,
-    [account?.safeCreation, selectedAccountKeyStoreKeys.length]
+    () =>
+      (!account?.safeCreation && selectedAccountKeyStoreKeys.length === 0) ||
+      hasOnlyUnsupportedKeys,
+    [account?.safeCreation, hasOnlyUnsupportedKeys, selectedAccountKeyStoreKeys.length]
   )
   const humanizedMessage = useMemo(() => {
     if (signMessageState.humanizedMessage) return signMessageState.humanizedMessage
@@ -547,6 +555,7 @@ const useSignMessage = () => {
     account,
     selectedAccountKeyStoreKeys,
     isViewOnly,
+    hasOnlyUnsupportedKeys,
     humanizedMessage,
     isHumanizing: signMessageState.isHumanizing,
     humanizationHasBlockingWarnings,

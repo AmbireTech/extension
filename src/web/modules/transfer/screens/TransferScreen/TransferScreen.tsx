@@ -2,7 +2,6 @@ import { parseUnits } from 'ethers'
 import React, { Suspense, useCallback, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { FEE_COLLECTOR } from '@ambire-common/consts/addresses'
 import { getPrivacyPoolsChainConfig } from '@ambire-common/consts/privacyPools'
@@ -15,6 +14,7 @@ import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
 import { getAddressFromAddressState, getResolvedDomainName } from '@ambire-common/utils/domains'
 import { getCallsCount } from '@ambire-common/utils/userRequest'
 import Alert from '@common/components/Alert'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import SkeletonLoader from '@common/components/SkeletonLoader'
@@ -49,6 +49,7 @@ import { openInTab } from '@common/utils/links'
 import { getVisibleNftTokenId } from '@common/utils/nft'
 import { getUiType } from '@common/utils/uiType'
 import { Content, Wrapper } from '@web/components/TransactionsScreen'
+import PrivacyPoolsCompleted from '@web/modules/privacy-pools/components/PrivacyPoolsCompleted'
 import Modals from '@web/modules/sign-account-op/components/Modals'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -87,7 +88,8 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     amountInFiat,
     privacyPoolsRecipient,
     isPreparingPrivacyPoolsDeposit,
-    privacyPoolsDepositError
+    privacyPoolsDepositError,
+    privacyPoolsDepositPrivacy
   } = transferState
   const { accounts: privacyPoolsAccounts } = usePrivacyPoolsAccounts()
 
@@ -115,7 +117,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     ref: gasTankSheetRef,
     open: openGasTankInfoBottomSheet,
     close: closeGasTankInfoBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const { state: accountsOps } = useController('ActivityController', selectAccountsOps)
   const { canUseGasTank } = useHasGasTank({ account })
   const recipientMenuClosedAutomatically = useRef(false)
@@ -240,7 +242,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     ref: estimationModalRef,
     open: openEstimationModal,
     close: closeEstimationModal
-  } = useModalize()
+  } = useSheetRef()
 
   const closeEstimationModalAndDispatch = useCallback(() => {
     transferDispatch({
@@ -332,10 +334,19 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     })
   }, [accountUserRequests, isSendingBatch, networkUserRequests, t])
 
+  const isCheckingPrivacyPoolsDeposit =
+    !!privacyPoolsRecipient &&
+    (isPreparingPrivacyPoolsDeposit || !!privacyPoolsDepositPrivacy?.isLoading)
+  // Sending without knowing how private the deposit is asks for a hold
+  const isPrivacyPoolsDepositUnchecked =
+    !!privacyPoolsRecipient &&
+    privacyPoolsDepositPrivacy?.rating === 'unchecked' &&
+    !privacyPoolsDepositPrivacy.isLoading
+
   const isTransferFormValid = useMemo(() => {
-    // No address to validate, but the deposit calls must be prepared, which takes a while
+    // No address to validate, but the deposit calls and its privacy check take a while
     if (privacyPoolsRecipient)
-      return !!isFormValid && !isPreparingPrivacyPoolsDeposit && !privacyPoolsDepositError
+      return !!isFormValid && !isCheckingPrivacyPoolsDeposit && !privacyPoolsDepositError
 
     return !!(isTopUp
       ? isFormValid
@@ -345,7 +356,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     isFormValid,
     isTopUp,
     privacyPoolsRecipient,
-    isPreparingPrivacyPoolsDeposit,
+    isCheckingPrivacyPoolsDeposit,
     privacyPoolsDepositError
   ])
 
@@ -472,12 +483,17 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
         isBatchDisabled={isSendingBatch || isSignAccountOpInProgress}
         isNotReadyToProceed={!isSendingBatch && !isTransferFormValid}
         // See `isTransferFormValid`
-        isLoading={!!privacyPoolsRecipient && isPreparingPrivacyPoolsDeposit}
+        isLoading={isCheckingPrivacyPoolsDeposit}
         signAccountOpErrors={[]}
         networkUserRequests={networkUserRequests}
         isLocalStateOutOfSync={isLocalStateOutOfSync}
-        shouldHoldToProceed={!!validationFormMsgs.recipientAddress.shouldHold}
-        onRecipientAddressUnknownAgree={onRecipientAddressUnknownAgree}
+        shouldHoldToProceed={
+          isPrivacyPoolsDepositUnchecked || !!validationFormMsgs.recipientAddress.shouldHold
+        }
+        // A Privacy Pools account is not an unknown address to agree to
+        onRecipientAddressUnknownAgree={
+          privacyPoolsRecipient ? undefined : onRecipientAddressUnknownAgree
+        }
       />
     )
   }, [
@@ -491,7 +507,8 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     onRecipientAddressUnknownAgree,
     addTransaction,
     privacyPoolsRecipient,
-    isPreparingPrivacyPoolsDeposit
+    isCheckingPrivacyPoolsDeposit,
+    isPrivacyPoolsDepositUnchecked
   ])
 
   const handleGoBackPress = useCallback(() => {
@@ -573,36 +590,33 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
         )}
 
         {(submittedAccountOp?.status === AccountOpStatus.Success ||
-          submittedAccountOp?.status === AccountOpStatus.UnknownButPastNonce) && (
-          <Completed
-            title={
-              isTopUp
-                ? t('Top up ready!')
-                : // Like the Privacy Pools account's own Send
-                  wasSentToPrivacyPoolsAccount
-                  ? t('Sending successfully')
-                  : t('Transfer done!')
-            }
-            titleSecondary={
-              isTopUp
-                ? t('You can now use your gas tank')
-                : latestBroadcastedNft
-                  ? t('{{name}} #{{tokenId}} delivered!', {
-                      name: latestBroadcastedNft.collectionName || t('NFT'),
-                      tokenId: getVisibleNftTokenId(latestBroadcastedNft.tokenId.toString())
-                    })
-                  : wasSentToPrivacyPoolsAccount
-                    ? t('Your {{symbol}} is on its way to your Privacy Pools account.', {
-                        symbol: latestBroadcastedToken?.symbol || 'Token'
+          submittedAccountOp?.status === AccountOpStatus.UnknownButPastNonce) &&
+          (wasSentToPrivacyPoolsAccount ? (
+            // Like the Privacy Pools account's own Send, with a random heading
+            <PrivacyPoolsCompleted
+              flow="deposit"
+              symbol={latestBroadcastedToken?.symbol}
+              explorerLink={explorerLink}
+            />
+          ) : (
+            <Completed
+              title={isTopUp ? t('Top up ready!') : t('Transfer done!')}
+              titleSecondary={
+                isTopUp
+                  ? t('You can now use your gas tank')
+                  : latestBroadcastedNft
+                    ? t('{{name}} #{{tokenId}} delivered!', {
+                        name: latestBroadcastedNft.collectionName || t('NFT'),
+                        tokenId: getVisibleNftTokenId(latestBroadcastedNft.tokenId.toString())
                       })
                     : t('{{symbol}} delivered!', {
                         symbol: latestBroadcastedToken?.symbol || 'Token'
                       })
-            }
-            explorerLink={explorerLink}
-            openExplorerText="View Transfer"
-          />
-        )}
+              }
+              explorerLink={explorerLink}
+              openExplorerText="View Transfer"
+            />
+          ))}
         {/*
             Note: It's very unlikely for Transfer or Top-Up to fail. That's why we show a predefined error message.
             If it does fail, we need to retrieve the broadcast error from the main controller and display it here.
@@ -656,7 +670,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
               ]}
             >
               <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbSm]}>
-                <PanelBackButton onPress={handleGoBackPress} style={spacings.mrSm} />
+                <PanelBackButton onPress={handleGoBackPress} />
                 <PanelTitle title={isTopUp ? t('Top up Gas Tank') : t('Send')} />
                 <View style={{ width: 40 }} />
               </View>

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useModalize } from 'react-native-modalize'
 
 import { SigningAuthRequirement } from '@ambire-common/interfaces/signingAuth'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useSecretConfirmation from '@common/hooks/useSecretConfirmation'
+import useToast from '@common/hooks/useToast'
 
 type Props = {
   /** Why the request has to be confirmed, or `null`/`undefined` when it does not. */
@@ -23,8 +24,9 @@ type Props = {
  */
 const useSigningAuth = ({ requirement, requestId }: Props) => {
   const { t } = useTranslation()
+  const { addToast } = useToast()
   const { dispatch: dappsDispatch } = useController('DappsController')
-  const { ref: sheetRef, open: openSheet, close: closeSheet } = useModalize()
+  const { ref: sheetRef, open: openSheet, close: closeSheet } = useSheetRef()
 
   // Nothing renders differently once a request is confirmed, so it is a ref rather than state.
   // Wrapped in an object so a request with no id of its own still gets a latch.
@@ -79,6 +81,20 @@ const useSigningAuth = ({ requirement, requestId }: Props) => {
     const shown = shownRequest.current
     if (!shown) return
     shownRequest.current = null
+    closeSheet()
+
+    const proceed = onAuthenticated.current
+    onAuthenticated.current = null
+    // The request changed while the prompt was up (e.g. a dapp updated the batch), so what gets
+    // signed is not what was confirmed. Nothing is remembered, so the next sign attempt asks
+    // again for the new one, even when only the dapps required the confirmation.
+    if (shown.requestId !== latestRequestId.current) {
+      addToast(
+        t('This request changed while you were confirming it. Please review it again and sign.'),
+        { type: 'warning' }
+      )
+      return
+    }
 
     // Remembered so the dapp is never asked about again, which is also what stops this prompt
     // from re-opening for the very same request. Only the dapps the user was shown are marked.
@@ -90,16 +106,9 @@ const useSigningAuth = ({ requirement, requestId }: Props) => {
     })
 
     authenticatedFor.current = { requestId: shown.requestId }
-    closeSheet()
-
-    const proceed = onAuthenticated.current
-    onAuthenticated.current = null
-    // The request changed while the prompt was up (e.g. a dapp updated the batch), so what gets
-    // signed is not what was confirmed - the next sign attempt asks again for the new one
-    if (shown.requestId !== latestRequestId.current) return
 
     proceed?.()
-  }, [closeSheet, dappsDispatch])
+  }, [closeSheet, dappsDispatch, addToast, t])
 
   const {
     isUsingBiometrics,

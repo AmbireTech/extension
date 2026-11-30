@@ -8,11 +8,16 @@ import { AssetType } from '@ambire-common/libs/defiPositions/types'
 import { PORTFOLIO_LIB_ERROR_NAMES } from '@ambire-common/libs/portfolio/errorNames'
 import { getTokenAmount, getTokenBalanceInUSD } from '@ambire-common/libs/portfolio/helpers'
 import { TokenResult } from '@ambire-common/libs/portfolio/interfaces'
+import { isMissingPriceMeaningful } from '@ambire-common/libs/tokenPrices/canPriceNetwork'
 import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useDebounce from '@common/hooks/useDebounce'
 import usePendingDeliveries from '@common/modules/dashboard/hooks/usePendingDeliveries'
+import {
+  selectIsAutoDiscoveryEnabled,
+  selectIsTokenPricesEnabled
+} from '@common/selectors/featureFlags'
 import spacings from '@common/styles/spacings'
 import { tokenOrCollectionSearch } from '@common/utils/search'
 import { getTokenId } from '@common/utils/token'
@@ -78,6 +83,7 @@ const isCollapsibleToken = (
   balanceUSD: number,
   isLargePortfolio: boolean,
   isTokenPricesEnabled: boolean,
+  isAutoDiscoveryEnabled: boolean,
   hasPendingDelivery: boolean
 ): boolean => {
   // Rewards and vesting tokens should never be hidden as lower-value tokens
@@ -108,9 +114,9 @@ const isCollapsibleToken = (
     return false
   }
 
-  // When token prices are disabled, tokens without a price cannot be classified as lower-value
   if (!tokenHasUSDPrice) {
-    return isTokenPricesEnabled
+    // A token without a price is lower-value only if the missing price means it has no market
+    return isMissingPriceMeaningful(token.chainId, isTokenPricesEnabled, isAutoDiscoveryEnabled)
   }
 
   if (isLargePortfolio) {
@@ -125,9 +131,14 @@ const { isPopup } = getUiType()
 const Tokens = ({ openTab, initTab, dashboardNetworkFilterName }: Props) => {
   const { t } = useTranslation()
   const { state: networks } = useController('NetworksController', selectNetworks)
-  const {
-    state: { flags }
-  } = useController('FeatureFlagsController')
+  const { state: isTokenPricesEnabled } = useController(
+    'FeatureFlagsController',
+    selectIsTokenPricesEnabled
+  )
+  const { state: isAutoDiscoveryEnabled } = useController(
+    'FeatureFlagsController',
+    selectIsAutoDiscoveryEnabled
+  )
   const { state: customTokens } = useController('PortfolioController', selectCustomTokens)
   const { state: portfolioTokens } = useController(
     'SelectedAccountController',
@@ -289,7 +300,8 @@ const Tokens = ({ openTab, initTab, dashboardNetworkFilterName }: Props) => {
             token,
             balancesInUSD.get(token) ?? 0,
             isLargePortfolio,
-            flags.tokenPrices,
+            isTokenPricesEnabled,
+            isAutoDiscoveryEnabled,
             !!token.pendingDeliveryAmount
           ) &&
           !networkIdsWithPriceError.has(token.chainId.toString())
@@ -303,7 +315,8 @@ const Tokens = ({ openTab, initTab, dashboardNetworkFilterName }: Props) => {
       { visibleTokens: [] as TokenResult[], dustTokens: [] as TokenResult[] }
     )
   }, [
-    flags.tokenPrices,
+    isTokenPricesEnabled,
+    isAutoDiscoveryEnabled,
     networkIdsWithPriceError,
     sortedTokens,
     userHasNoBalance,

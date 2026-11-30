@@ -2,7 +2,6 @@ import Fuse from 'fuse.js'
 import React, { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ColorValue, Pressable, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { Contact } from '@ambire-common/interfaces/addressBook'
 import { AddressState } from '@ambire-common/interfaces/domains'
@@ -21,9 +20,12 @@ import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import AddressBookContact from '@common/components/AddressBookContact'
 import AddressInput from '@common/components/AddressInput'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
+import Badge from '@common/components/Badge'
 import AddContactBottomSheet from '@common/components/AddressSelect/AddContactBottomSheet'
 import AddToAddressBook from '@common/components/AddressSelect/AddToAddressBook'
+import IS_SHEET_HEADER_FLOATING from '@common/components/BottomSheet/isSheetHeaderFloating'
 import NearIdenticalAddressSuggestion from '@common/components/AddressSelect/NearIdenticalAddressSuggestion'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { InputProps } from '@common/components/Input'
 import { INPUT_HEIGHT, INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
 import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAvatar'
@@ -191,6 +193,9 @@ const SelectedMenuOption: React.FC<{
   // On mobile the near-identical address wraps to show all of its mistyped chars, so the
   // input grows to fit it instead of keeping its single line height
   const shouldGrowInput = isMobile && !!addressHighlight?.differingFrom
+  // In a floating sheet header, the gap to the list is the same as in every other sheet, so
+  // no empty line is kept under the input for a message
+  const isInFloatingSheetHeader = type === 'input' && IS_SHEET_HEADER_FLOATING
 
   const content = useMemo(
     () => (
@@ -204,13 +209,14 @@ const SelectedMenuOption: React.FC<{
         autoFocus={autoFocus}
         // Address entry never benefits from the keyboard's autocorrect
         autoCorrect={false}
-        containerStyle={styles.inputContainer}
+        containerStyle={isInFloatingSheetHeader ? spacings.mb0 : styles.inputContainer}
         backgroundColor={inputBackgroundColor}
         resolvedAddress={resolvedAddress}
         resolvedAddressType={resolvedAddressType}
         addressHighlight={addressHighlight}
         plainAddressMaxLength={plainAddressMaxLength}
         isSuccessHidden={isSuccessHidden}
+        preventJumpOnValidationChange={isInFloatingSheetHeader ? false : undefined}
         customBottomLabel={customBottomLabel}
         isRecipientDomainResolving={isRecipientDomainResolving}
         value={address}
@@ -218,14 +224,17 @@ const SelectedMenuOption: React.FC<{
         // because highlight rendering lives in the detailed address row.
         withDetails={type === 'selected-menu-option' || (isMobile && !!addressHighlight)}
         onChangeText={setAddress}
-        onScanAddress={type === 'input' ? setAddress : undefined}
+        // A disabled field takes no address, typed or scanned
+        onScanAddress={type === 'input' && !disabled ? setAddress : undefined}
         // The collapsed row is a button that opens the contacts menu, so the scan
         // icon is rendered next to the dropdown arrow to stay reachable without it.
         childrenBeforeButtons={
-          isButtonMode && !address ? <AddressScanButton onScanned={setAddress} /> : undefined
+          isButtonMode && !address && !disabled ? (
+            <AddressScanButton onScanned={setAddress} />
+          ) : undefined
         }
         disabled={disabled}
-        editable={!isButtonMode}
+        editable={!isButtonMode && !disabled}
         pointerEvents={isButtonMode ? 'none' : 'auto'}
         renderConfirmAddress={renderConfirmAddress}
         onFocus={() => {
@@ -284,6 +293,7 @@ const SelectedMenuOption: React.FC<{
       inputBackgroundColor,
       plainAddressMaxLength,
       isSuccessHidden,
+      isInFloatingSheetHeader,
       customBottomLabel,
       type,
       validation
@@ -291,7 +301,9 @@ const SelectedMenuOption: React.FC<{
   )
 
   return isButtonMode ? (
-    <Pressable onPress={() => setIsMenuOpen(true)}>{content}</Pressable>
+    <Pressable disabled={disabled} onPress={() => setIsMenuOpen(true)}>
+      {content}
+    </Pressable>
   ) : (
     content
   )
@@ -338,7 +350,7 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
   const { t } = useTranslation()
   const { theme } = useTheme()
   const contactAddressMaxLength = isNarrowWebLayout || withShortenedAddresses ? 16 : undefined
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const { state: contacts } = useController('AddressBookController', 'contacts')
   const {
     state: { domains }
@@ -465,8 +477,10 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
 
   const privacyPoolsAccountOptions = useMemo(
     () =>
-      filteredPrivacyPoolsAccounts.map(({ seedId, label, sourceLabel }) => ({
+      filteredPrivacyPoolsAccounts.map(({ seedId, label, sourceLabel, isBackedUp }) => ({
         value: `${PRIVACY_POOLS_OPTION_VALUE_PREFIX}${seedId}`,
+        // Its recovery phrase is the only way to get the funds back, so sending waits for a backup
+        disabled: !isBackedUp,
         // Named like in the accounts list: the account has no address of its own
         label: (
           <View
@@ -475,9 +489,22 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
           >
             <PrivacyPoolsAccountAvatar size={32} style={spacings.mrTy} />
             <View style={flexbox.flex1}>
-              <Text fontSize={14} weight="medium" numberOfLines={1}>
-                {label}
-              </Text>
+              <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+                <Text fontSize={14} weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {label}
+                </Text>
+                {!isBackedUp && (
+                  <Badge
+                    type="warning"
+                    text={t('Not backed up')}
+                    tooltipText={t(
+                      'Back up the recovery phrase of this private account before sending to it. Without a backup, the funds could be lost.'
+                    )}
+                    isTooltipOnBadge
+                    style={spacings.mlTy}
+                  />
+                )}
+              </View>
               <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
                 {t('From {{seedLabel}}', { seedLabel: sourceLabel })}
               </Text>
