@@ -140,9 +140,24 @@ const useAddOrUpdateNetwork = () => {
     [networkAlreadyAdded?.selectedRpcUrl, networkDetails]
   )
 
+  // The app's RPC is checked only for a network the user doesn't have. For a network they have,
+  // whether enabled or disabled, only the RPC they configured is called - even when the app
+  // suggests switching to another one, which is checked only once the user switches to it.
+  // `existingNetwork` is undefined until it's known whether the network is a disabled one
+  const shouldCheckRequestedRpc = existingNetwork === null && !networkAlreadyAdded
+
   useEffect(() => {
-    // Don't set the network to add or update if the network is already in the extension
-    if (!networkDetails || existingNetwork) return
+    if (!networkDetails || !shouldCheckRequestedRpc) return
+    // The user already answered. Rejecting clears the info, which would otherwise check the
+    // app's RPC again while the rejected request is still on screen
+    if (isActionButtonPressed) return
+    // Already being checked. Without this, the update that the dispatch below causes would
+    // run this again and check the same RPC twice. It's dispatched again if the info is cleared
+    if (
+      networkToAddOrUpdate?.chainId === networkDetails.chainId &&
+      networkToAddOrUpdate.rpcUrl === networkDetails.selectedRpcUrl
+    )
+      return
 
     networksDispatch({
       type: 'method',
@@ -155,11 +170,20 @@ const useAddOrUpdateNetwork = () => {
     networksDispatch,
     rpcUrlIndex,
     networkDetails,
-    existingNetwork,
-    networkToAddOrUpdate?.chainId
+    shouldCheckRequestedRpc,
+    isActionButtonPressed,
+    networkToAddOrUpdate?.chainId,
+    networkToAddOrUpdate?.rpcUrl
   ])
 
-  const networkInfo = networkToAddOrUpdate?.info
+  // Only the info fetched for this request is used. What's there may be left over from
+  // another request or from the network settings, e.g. for another network or RPC
+  const isNetworkInfoForThisRequest =
+    shouldCheckRequestedRpc &&
+    !!networkDetails &&
+    networkToAddOrUpdate?.chainId === networkDetails.chainId &&
+    networkToAddOrUpdate.rpcUrl === networkDetails.selectedRpcUrl
+  const networkInfo = isNetworkInfoForThisRequest ? networkToAddOrUpdate?.info : undefined
 
   const features = useMemo(() => {
     if (existingNetwork)
@@ -178,10 +202,13 @@ const useAddOrUpdateNetwork = () => {
     return getFeatures(networkInfo, undefined, isTokenPricesEnabled)
   }, [existingNetwork, networkInfo, isTokenPricesEnabled])
 
-  const isCheckingNetwork = useMemo(
-    () => !existingNetwork && isNetworkInfoPending(networkInfo),
-    [existingNetwork, networkInfo]
-  )
+  const isCheckingNetwork = useMemo(() => {
+    // Not known yet whether the app's RPC is to be checked
+    if (existingNetwork === undefined) return true
+    if (!shouldCheckRequestedRpc) return false
+
+    return isNetworkInfoPending(networkInfo)
+  }, [existingNetwork, shouldCheckRequestedRpc, networkInfo])
 
   useEffect(() => {
     if (!userRequest) return

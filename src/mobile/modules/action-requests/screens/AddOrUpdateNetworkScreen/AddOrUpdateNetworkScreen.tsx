@@ -85,7 +85,6 @@ const AddOrUpdateNetworkScreen = () => {
           <UpdateChain
             handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
             areParamsValid={areParamsValid}
-            features={features}
             networkDetails={networkDetails}
             networkAlreadyAdded={networkAlreadyAdded}
             userRequest={userRequest}

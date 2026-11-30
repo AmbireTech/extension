@@ -2,7 +2,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import { AddNetworkRequestParams, Network, NetworkFeature } from '@ambire-common/interfaces/network'
+import { AddNetworkRequestParams, Network } from '@ambire-common/interfaces/network'
 import { UserRequest } from '@ambire-common/interfaces/userRequest'
 import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
@@ -23,7 +23,6 @@ import RpcCard from './RpcCard'
 type UpdateChainProps = {
   handleRetryWithDifferentRpcUrl: () => void
   areParamsValid: boolean | null
-  features: NetworkFeature[]
   networkDetails?: AddNetworkRequestParams
   networkAlreadyAdded: Network
   userRequest: UserRequest | undefined
@@ -35,7 +34,6 @@ type UpdateChainProps = {
 const UpdateChain = ({
   handleRetryWithDifferentRpcUrl,
   areParamsValid,
-  features,
   networkDetails,
   networkAlreadyAdded,
   userRequest,
@@ -129,18 +127,14 @@ const UpdateChain = ({
                 color={theme.iconPrimary}
               />
             )}
+            {/* The new RPC isn't contacted before the user agrees to switch to it, so what it
+            supports is unknown here and is checked right after the switch */}
             <RpcCard title="New RPC URL" url={networkDetails.selectedRpcUrl} isNew>
-              <NetworkAvailableFeatures
-                hideBackgroundAndBorders
-                titleSize={16 * responsiveSizeMultiplier}
-                features={features}
-                chainId={networkDetails.chainId}
-                withRetryButton={!!rpcUrls.length && rpcUrlIndex < rpcUrls.length - 1}
-                handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
-                responsiveSizeMultiplier={responsiveSizeMultiplier}
-                withScroll
-                titleStyle={{ color: theme.success400 }}
-              />
+              <Text fontSize={14 * responsiveSizeMultiplier} appearance="secondaryText">
+                {t(
+                  "Ambire doesn't contact this RPC until you switch to it. Its features are checked right after the switch."
+                )}
+              </Text>
             </RpcCard>
           </View>
           <View
