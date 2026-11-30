@@ -1192,6 +1192,11 @@
     ethers "^5.7.2"
     secp256k1 "^5.0.0"
 
+"@bufbuild/protobuf@^2.11.0":
+  version "2.17.0"
+  resolved "https://registry.yarnpkg.com/@bufbuild/protobuf/-/protobuf-2.17.0.tgz#231e87fc12d859bf95166890e9cebd64ac362810"
+  integrity sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==
+
 "@corpus-core/colibri-stateless@1.1.30":
   version "1.1.30"
   resolved "https://registry.yarnpkg.com/@corpus-core/colibri-stateless/-/colibri-stateless-1.1.30.tgz#5ddcad43fba8a73b3939f1e7fc756d4c0e0661f6"
@@ -3049,10 +3054,10 @@
   resolved "https://registry.yarnpkg.com/@kohaku-eth/poseidon/-/poseidon-0.0.1.tgz#da1e22e4694519411c5eed4233ce4d132491ac5e"
   integrity sha512-qbMzNo6uBx+9R/TW8G2vJNbXkzkVxmFABAEVpiSxynTSrOed4sA6Y8ZoT7/BTDX6o+/ch6OrJItOULfoUW1dJw==
 
-"@kohaku-eth/privacy-pools@0.1.0-alpha.40":
-  version "0.1.0-alpha.40"
-  resolved "https://registry.yarnpkg.com/@kohaku-eth/privacy-pools/-/privacy-pools-0.1.0-alpha.40.tgz#8d50dae167a161c62012dc28a6fde9725118eed7"
-  integrity sha512-oX6zqOxi2MfxdggTz8+LAM93jmuavtJvWgv+Pjd7r4Gf8QS1SV5Oqw9aHNumwre9NZg+gfiis5ekiVM+IrzTpg==
+"@kohaku-eth/privacy-pools@0.1.0-alpha.41":
+  version "0.1.0-alpha.41"
+  resolved "https://registry.yarnpkg.com/@kohaku-eth/privacy-pools/-/privacy-pools-0.1.0-alpha.41.tgz#65d3c7998d8d31c56e7055d274295b536c22a16a"
+  integrity sha512-hWKW44kDNJ0XKkSqD3AXxbOkXhbSyYhiW4swQ79aH9pzEQ5KHfCWg3o6PwmzibJoRiMhje4to0wVhv5rbF7egA==
   dependencies:
     "@fatsolutions/privacy-pools-core-circuits" "1.0.5"
     "@kohaku-eth/plugins" "0.0.1-alpha.20"
@@ -3060,7 +3065,7 @@
     "@kohaku-eth/poseidon-lean-imt" "0.0.1-alpha.2"
     "@kohaku-eth/provider" "0.1.0-alpha.14"
     "@reduxjs/toolkit" "^2.11.2"
-    "@saga-sync/client" "^0.3.0"
+    "@saga-sync/client" "^0.4.0"
     maci-crypto "2.5.0"
     ox "^0.12.0"
     viem "^2.51.3"
@@ -4300,10 +4305,10 @@
   dependencies:
     abitype "^1.2.3"
 
-"@saga-sync/client@^0.3.0":
-  version "0.3.0"
-  resolved "https://registry.yarnpkg.com/@saga-sync/client/-/client-0.3.0.tgz#c6f02e4849f14cce300de567555bdcfb6a799568"
-  integrity sha512-quYuCqcPMnYHB8kWRhcyJnbGnC89gPq8dlFemZX0xsKD/+HHFG+2AGfrwfU/pJgjtMLd4ja2tmhJX4TbyKVv7g==
+"@saga-sync/client@^0.4.0":
+  version "0.4.0"
+  resolved "https://registry.yarnpkg.com/@saga-sync/client/-/client-0.4.0.tgz#6cffcde8f2aba3d879b25687b4819c5117b1c6d0"
+  integrity sha512-1piYr9SK2aWYxBW/VjS/CvbQuuDN8JcAVyBPmYtKCINA7PVLQhVr/5s7AmnTbmjmJfFmA3rD5JtJ3Ywmhbm9Ww==
   dependencies:
     "@saga-sync/core" "0.3.0"
 
@@ -4795,7 +4800,7 @@
   resolved "https://registry.yarnpkg.com/@sinclair/typebox/-/typebox-0.33.17.tgz#603475bb1fb343deb82a4ce85e6adf177a65739b"
   integrity sha512-75232GRx3wp3P7NP+yc4nRK3XUAnaQShxTAzapgmQrgs0QvSq0/mOJGoZXRpH15cFCKyys+4laCPbBselqJ5Ag==
 
-"@sinclair/typebox@^0.34.0":
+"@sinclair/typebox@^0.34.0", "@sinclair/typebox@^0.34.49":
   version "0.34.52"
   resolved "https://registry.yarnpkg.com/@sinclair/typebox/-/typebox-0.34.52.tgz#62f8a686e4ab28a8944902e2ad2d648312ef11cb"
   integrity sha512-XiMQh7qqVlxZzcVD+kkGMNGMzcTrDMLWI7S4x7z1MkCkbDPrekpZXEUK0eZqZFMuHQg2a2DZOcDIh9o5v3Gonw==
@@ -5549,6 +5554,14 @@
     long "5.2.5"
     protobufjs "7.5.5"
 
+"@trezor/protobuf@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/protobuf/-/protobuf-10.0.1.tgz#56aea77029af8452fb4f8a46799728ed49dcdae6"
+  integrity sha512-nNSXgQXMtosAb5QzWXBo9SPer3MF22u5JwcdgEmYjXXfOWd+O7Na2P6IHlWqpf0mOWVZP8kGsrdOUzqUIQGM4A==
+  dependencies:
+    "@bufbuild/protobuf" "^2.11.0"
+    "@trezor/schema-utils" "10.0.1"
+
 "@trezor/protocol@1.3.0":
   version "1.3.0"
   resolved "https://registry.yarnpkg.com/@trezor/protocol/-/protocol-1.3.0.tgz#78d45057d6cd83c12b4949a6f4a925bc470a7ba7"
@@ -5559,6 +5572,11 @@
   resolved "https://registry.yarnpkg.com/@trezor/protocol/-/protocol-1.3.1.tgz#06787ee863cce13f503705ea7e4f2171ce81bf92"
   integrity sha512-uNJ83n38+BM+AJKsWza1ocvQ206d6NXJQ8/g+DelPLTj5c37Rj6hFiY5Nb5zgM7DBnq6T8Aa2K8t4TVCzHT1qg==
 
+"@trezor/protocol@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/protocol/-/protocol-10.0.1.tgz#0ec3eb357cb3ce5ece956392407969133488c8a9"
+  integrity sha512-uoFyMzfr3/p7uXhTJSxXurfwM6N0vDicTKHlQRrwH9dMcidEEOxuOJZBrhKnoj4osLfDPt5+ctQ+mqFjxJA9Tw==
+
 "@trezor/schema-utils@1.4.0":
   version "1.4.0"
   resolved "https://registry.yarnpkg.com/@trezor/schema-utils/-/schema-utils-1.4.0.tgz#5a903fe323236a8ef44bbef8d8b93f3a06895559"
@@ -5566,6 +5584,26 @@
   dependencies:
     "@sinclair/typebox" "^0.33.7"
     ts-mixer "^6.0.3"
+
+"@trezor/schema-utils@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/schema-utils/-/schema-utils-10.0.1.tgz#1e537868d91d5b185e21f6267447174f02257683"
+  integrity sha512-pcfgZfgjw3FdJGjSEx4IBCl2RSEmBm50ouNTiBijWoe7lIxbNdCA6UNZHEcDk9g/1eu0BkjeZ4KDVSXgcfuKtg==
+  dependencies:
+    "@sinclair/typebox" "^0.34.49"
+    "@trezor/utils" "10.0.1"
+    ts-mixer "^6.0.4"
+
+"@trezor/transport-common@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/transport-common/-/transport-common-10.0.1.tgz#e097ca416a4613a3f35f62a95f73248b37ee1d81"
+  integrity sha512-2mJdNG/Gr3I1KnDsJglgfc+/KnSs8Avm8GI97/SXga6jJXR/5coRhQvB8iWJfV+D3OAobyrRunyT5wMVf1r/dg==
+  dependencies:
+    "@trezor/protobuf" "10.0.1"
+    "@trezor/protocol" "10.0.1"
+    "@trezor/type-utils" "10.0.1"
+    "@trezor/utils" "10.0.1"
+    cross-fetch "^4.1.0"
 
 "@trezor/transport@1.6.2":
   version "1.6.2"
@@ -5604,6 +5642,18 @@
   version "1.2.0"
   resolved "https://registry.yarnpkg.com/@trezor/type-utils/-/type-utils-1.2.0.tgz#5d6a6088da2fac5a2c02bf40098bf8880c52093d"
   integrity sha512-+E2QntxkyQuYfQQyl8RvT01tq2i5Dp/LFUOXuizF+KVOqsZBjBY43j5hewcCO3+MokD7deDiPyekbUEN5/iVlw==
+
+"@trezor/type-utils@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/type-utils/-/type-utils-10.0.1.tgz#3eb6f1e0688f8f3962f679a1a6e050d2444306a0"
+  integrity sha512-+o0wHYpNWJ01q9jJ0346XON05Vfp17SX4KQzabFgvadiWuB5ZU1iD/w25aTF/fmeZlyssmaOvxkziRV+D24+VA==
+
+"@trezor/utils@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@trezor/utils/-/utils-10.0.1.tgz#c18db1de35595ae71b2ae1cbd7781b13e6d26bec"
+  integrity sha512-zrpLFCg9Rwbco/SdWePUUYyBhUEfE3waIeZvcWRrUgSsXtTmdOmOHv1rhWA1oBJ73Z7/MxPjGph40C+s+0Ckig==
+  dependencies:
+    bignumber.js "^11.1.4"
 
 "@trezor/utils@9.0.7":
   version "9.0.7"
@@ -6047,6 +6097,11 @@
   version "5.1.2"
   resolved "https://registry.npmjs.org/@types/minimatch/-/minimatch-5.1.2.tgz"
   integrity sha512-K0VQKziLUWkVKiRVrx4a40iPaxTUefQmjtkQofBkYRcoaaL/8rhwDWww9qWbrgicNOgnpIsMxyNIUM4+n6dUIA==
+
+"@types/mocha@10.0.1":
+  version "10.0.1"
+  resolved "https://registry.yarnpkg.com/@types/mocha/-/mocha-10.0.1.tgz#2f4f65bb08bc368ac39c96da7b2f09140b26851b"
+  integrity sha512-/fvYntiO1GeICvqbQ3doGDIP97vWmvFt83GKguJ6prmQM2iXZfFcq6YE8KteFyRtX2/h5Hf91BYvPodJKFYv5Q==
 
 "@types/ms@*":
   version "0.7.33"
@@ -7784,6 +7839,11 @@ bigi@^1.1.0, bigi@^1.4.2:
   resolved "https://registry.npmjs.org/bigi/-/bigi-1.4.2.tgz#9c665a95f88b8b08fc05cfd731f561859d725825"
   integrity sha512-ddkU+dFIuEIW8lE7ZwdIAf2UPoM90eaprg5m3YXAVVTmKlqV/9BX4A2M8BOK2yOq6/VgZFVhK6QAxJebhlbhzw==
 
+bignumber.js@^11.1.4:
+  version "11.1.5"
+  resolved "https://registry.yarnpkg.com/bignumber.js/-/bignumber.js-11.1.5.tgz#0f678769f989e6947138d16adaaaa475a9b0bc65"
+  integrity sha512-6WmzCNtUnfKpbozq+hOgWaZMMzORmYBwF1xZScyoIX3QRYWeKTtxxwDOW5tIz7C9BdjkIYHGTcelCLkXg0mndw==
+
 bignumber.js@^9.0.0, bignumber.js@^9.0.1, bignumber.js@^9.0.2, bignumber.js@^9.3.1:
   version "9.3.1"
   resolved "https://registry.yarnpkg.com/bignumber.js/-/bignumber.js-9.3.1.tgz#759c5aaddf2ffdc4f154f7b493e1c8770f88c4d7"
@@ -8926,6 +8986,13 @@ cross-fetch@^4.0.0:
   integrity sha512-e4a5N8lVvuLgAWgnCrLr2PP0YyDOTHa9H/Rj54dirp61qXnNq46m82bRhNqIA5VccJtWBvPTFRV3TtvHUKPB1g==
   dependencies:
     node-fetch "^2.6.12"
+
+cross-fetch@^4.1.0:
+  version "4.1.0"
+  resolved "https://registry.yarnpkg.com/cross-fetch/-/cross-fetch-4.1.0.tgz#8f69355007ee182e47fa692ecbaa37a52e43c3d2"
+  integrity sha512-uKm5PU+MHTootlWEY+mZ4vvXoCn4fLQxT9dSc1sXVMSFkINTJVN8cAQROpwcKm8bJ/c7rgZVIBWzH5T78sNZZw==
+  dependencies:
+    node-fetch "^2.7.0"
 
 cross-spawn@^6.0.5:
   version "6.0.5"
@@ -16395,11 +16462,6 @@ react-native-reanimated-carousel@5.2.2:
   resolved "https://registry.yarnpkg.com/react-native-reanimated-carousel/-/react-native-reanimated-carousel-5.2.2.tgz#96289cfeac88fc726e6b030b11b07d1dab662f25"
   integrity sha512-1Cxj3Opg0aBekmkdHwvNqngT1GHB6kaTeiWTRwWZ48m4BBSc5JT1slVm0WfXZLvquRPX0TnTnRWsQUhJEY5w6A==
 
-react-native-reanimated-dnd@2.0.0:
-  version "2.0.0"
-  resolved "https://registry.yarnpkg.com/react-native-reanimated-dnd/-/react-native-reanimated-dnd-2.0.0.tgz#036c1e3d02a37efa36217d392392f37c7aba0dc4"
-  integrity sha512-FXNWZoad5RG4Z6g1xX60/ZEBVkhO9jmmftHAuTML3XrVw15dsU8LwHA5ulVpO9UtX4iBGwAn3CCr3GNRcuH/oQ==
-
 react-native-reanimated@4.7.1:
   version "4.7.1"
   resolved "https://registry.yarnpkg.com/react-native-reanimated/-/react-native-reanimated-4.7.1.tgz#22a4e95241fe54a5cb05bed4d30b63af4d79a4f7"
@@ -16407,6 +16469,11 @@ react-native-reanimated@4.7.1:
   dependencies:
     react-native-is-edge-to-edge "^1.3.1"
     semver "^7.7.3"
+
+react-native-reorderable-list@0.18.3:
+  version "0.18.3"
+  resolved "https://registry.yarnpkg.com/react-native-reorderable-list/-/react-native-reorderable-list-0.18.3.tgz#40afe3aaaea64263a448de33e706c978cad755fa"
+  integrity sha512-6LY0ltf2+EXgJni37eVd5wTVWTMZ54/9tsANSO7CtD1dj/XLrekeSV7MC+V5SdlrhvBIkzk9VJktRQiMer/uew==
 
 react-native-safe-area-context@5.11.1:
   version "5.11.1"
@@ -18637,7 +18704,7 @@ ts-jest@29.4.1:
     type-fest "^4.41.0"
     yargs-parser "^21.1.1"
 
-ts-mixer@^6.0.3:
+ts-mixer@^6.0.3, ts-mixer@^6.0.4:
   version "6.0.4"
   resolved "https://registry.yarnpkg.com/ts-mixer/-/ts-mixer-6.0.4.tgz#1da39ceabc09d947a82140d9f09db0f84919ca28"
   integrity sha512-ufKpbmrugz5Aou4wcr5Wc1UUFWOLhq+Fm6qa6P0w0K5Qw2yhaUoiWszhCVuNQyNwrlGiscHOmqYoAox1PtvgjA==

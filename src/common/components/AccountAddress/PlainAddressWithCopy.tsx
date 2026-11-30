@@ -29,6 +29,8 @@ interface Props {
     color: 'errorText'
     differingFrom?: string
   }
+  /** A list search, whose match at the start or the end of the address is shown in bold */
+  searchToHighlight?: string
 }
 
 const PlainAddressWithCopy: FC<Props> = ({
@@ -39,7 +41,8 @@ const PlainAddressWithCopy: FC<Props> = ({
   fontSize = 12,
   children,
   withWrap = false,
-  highlight
+  highlight,
+  searchToHighlight
 }) => {
   const { isNarrowWebLayout } = useCompactLayout()
   const { t } = useTranslation()
@@ -127,6 +130,7 @@ const PlainAddressWithCopy: FC<Props> = ({
         fontSize={fontSize}
         withWrap={withWrap}
         highlight={highlight}
+        searchToHighlight={searchToHighlight}
       />
       <AnimatedPressable
         onPress={handleCopy}

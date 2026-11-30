@@ -39,7 +39,13 @@ import {
   processCrashReportEvent,
   stripPrivacyPoolsCrashReportEvent
 } from '@common/config/analytics/processCrashReportEvent'
-import CONFIG, { APP_VERSION, isAmbireNext, isDev, isProd } from '@common/config/env'
+import CONFIG, {
+  APP_VERSION,
+  isAmbireIceEnabled,
+  isAmbireNext,
+  isDev,
+  isProd
+} from '@common/config/env'
 import { controllersNestedInMainMapping } from '@common/constants/controllersMapping'
 import {
   CRASH_REPORT_ACCOUNT_TAG_CONTROLLERS,
@@ -105,6 +111,8 @@ import {
   canUseOffscreenProver,
   createOffscreenPrivacyPools
 } from '@web/extension-services/privacy-pools-prover/offscreenPrivacyPools'
+import AmbireIceController from '@web/modules/hardware-wallet/ambire-ice/AmbireIceController'
+import AmbireIceSigner from '@web/modules/hardware-wallet/ambire-ice/AmbireIceSigner'
 import LatticeController from '@web/modules/hardware-wallet/controllers/LatticeController'
 import LedgerController from '@web/modules/hardware-wallet/controllers/LedgerController'
 import OneKeyController from '@web/modules/hardware-wallet/controllers/OneKeyController'
@@ -231,6 +239,7 @@ let ledgerCtrl: LedgerController
 let trezorCtrl: TrezorController
 let oneKeyCtrl: OneKeyController
 let qrCtrl: QrHardwareController
+let latticeCtrl: LatticeController
 let eventEmitterRegistry: EventEmitterRegistryController
 
 // Initialize Sentry early to set up global error handlers during initial script evaluation
@@ -369,7 +378,7 @@ const init = async () => {
   )
   trezorCtrl = new TrezorController(windowManager as UiManager['window'])
   oneKeyCtrl = new OneKeyController()
-  const latticeCtrl = new LatticeController()
+  const ambireIceCtrl = isAmbireIceEnabled ? new AmbireIceController() : undefined
 
   // Skip adding custom headers and URL modifications for 3rd party URLs
   // (only internal Ambire APIs need the x-app-* headers and tracking params)
@@ -497,11 +506,28 @@ const init = async () => {
 
   qrCtrl = new QrHardwareController(new UrQrProtocolAdapter(), eventEmitterRegistry)
   // Created before mainCtrl, which takes it as an external signer controller. The callbacks
+  // only run once the user connects or signs with a Lattice1, long after mainCtrl exists.
+  latticeCtrl = new LatticeController(eventEmitterRegistry, {
+    sessionStore: {
+      // Before the first password is set, the keystore can't keep anything
+      isReady: () => mainCtrl.keystore.isReadyToStoreKeys,
+      get: () => mainCtrl.keystore.getLatticeSession(),
+      set: (session) => mainCtrl.keystore.saveLatticeSession(session),
+      clear: () => mainCtrl.keystore.removeLatticeSession()
+    },
+    sendUiMessage: (reply) => mainCtrl.ui.message.sendUiMessage(reply)
+  })
+  // Created before mainCtrl, which takes it as an external signer controller. The callbacks
   // only run once the user imports PQ1 accounts from a view, long after mainCtrl exists.
   const pq1Ctrl = new PQ1Controller(eventEmitterRegistry, {
     getImportedAccounts: () => mainCtrl.accounts.accounts,
     onPrepareAccounts: (prepared) => mainCtrl.accountPicker.prepareAccounts(prepared),
-    sendUiMessage: (params) => mainCtrl.ui.message.sendUiMessage(params)
+    sendUiMessage: (params) => mainCtrl.ui.message.sendUiMessage(params),
+    // Read once the flags are loaded, as until then they are the defaults
+    isSafeApiEnabled: async () => {
+      await mainCtrl.featureFlags.initialLoadPromise
+      return mainCtrl.featureFlags.isFeatureEnabled('safeApi')
+    }
   })
 
   // Created before mainCtrl, whose UI manager reads the side panel mode. It doesn't need mainCtrl
@@ -605,6 +631,7 @@ const init = async () => {
       // TODO: there is a mismatch in hw signer types, it's not a big deal
       ledger: LedgerSigner,
       trezor: TrezorSigner,
+      ...(ambireIceCtrl ? { ambire: AmbireIceSigner } : {}),
       onekey: OneKeySigner,
       lattice: LatticeSigner,
       qr: QrHardwareSigner,
@@ -613,6 +640,7 @@ const init = async () => {
     externalSignerControllers: {
       ledger: ledgerCtrl,
       trezor: trezorCtrl,
+      ...(ambireIceCtrl ? { ambire: ambireIceCtrl } : {}),
       onekey: oneKeyCtrl,
       lattice: latticeCtrl,
       qr: qrCtrl,
@@ -945,6 +973,7 @@ browser.runtime.onConnect.addListener(async (port: Port) => {
         ledgerCtrl.cleanUp()
         trezorCtrl.cleanUp()
         qrCtrl.signingCleanup()
+        void latticeCtrl.signingCleanup()
       }
     })
   })

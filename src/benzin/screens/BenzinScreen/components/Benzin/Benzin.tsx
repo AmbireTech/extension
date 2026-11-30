@@ -31,6 +31,7 @@ import { isExtension } from '@web/constants/browserapi'
 
 import { IS_MOBILE_UP_BENZIN_BREAKPOINT } from '../../styles'
 import getStyles from './styles'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const Benzin = ({
   state,
@@ -97,15 +98,9 @@ const Benzin = ({
   const rawCalls = useMemo(() => accountOp?.calls, [accountOp?.calls])
   const disableOpenExplorerBtn = state?.disableOpenExplorerBtn
 
-  const handleOpenCallExplorer = useCallback(
-    async (callTxnId?: string) => {
-      if (!callTxnId || !state?.network?.explorerUrl) return
-
-      const explorerUrl = state.network.explorerUrl.replace(/\/$/, '')
-      await Linking.openURL(`${explorerUrl}/tx/${callTxnId}`)
-    },
-    [state?.network?.explorerUrl]
-  )
+  const handleOpenCallExplorer = useCallback(async (callExplorerLink: string) => {
+    await Linking.openURL(callExplorerLink)
+  }, [])
 
   const summary = useMemo(() => {
     const calls = state?.stepsState?.calls
@@ -113,8 +108,11 @@ const Benzin = ({
 
     return calls.map((call, i) => {
       const callTxnId = call.txnId || rawCalls?.[i]?.txnId
-      const shouldShowCallExplorerIcon =
-        identifiedByType === 'MultipleTxns' && !!callTxnId && !!state.network?.explorerUrl
+      const callExplorerLink =
+        identifiedByType === 'MultipleTxns' && callTxnId
+          ? getExplorerLink(state.network?.explorerUrl, `tx/${callTxnId}`)
+          : null
+      const shouldShowCallExplorerIcon = !!callExplorerLink
 
       return (
         <TransactionSummary
@@ -128,7 +126,7 @@ const Benzin = ({
           chainId={state.network!.chainId}
           rightIcon={shouldShowCallExplorerIcon ? <OpenIcon width={size} height={size} /> : null}
           onRightIconPress={
-            shouldShowCallExplorerIcon ? () => handleOpenCallExplorer(callTxnId) : undefined
+            callExplorerLink ? () => handleOpenCallExplorer(callExplorerLink) : undefined
           }
           size={sizeStr}
           type="benzin"
