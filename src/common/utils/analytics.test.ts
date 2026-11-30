@@ -84,7 +84,7 @@ describe('isAmbireAnalyticsEnabled', () => {
       },
       set: async () => {}
     } as unknown as IStorageController
-    const featureFlags = new FeatureFlagsController({}, storage)
+    const featureFlags = new FeatureFlagsController(storage)
 
     await expect(featureFlags.initialLoadPromise).rejects.toThrow('storage is unavailable')
 

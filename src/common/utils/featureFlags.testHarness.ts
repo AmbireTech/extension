@@ -23,7 +23,7 @@ export const createFeatureFlagsWithPendingRead = (savedFlags: object = {}) => {
   } as unknown as IStorageController
 
   return {
-    featureFlags: new FeatureFlagsController({}, storage),
+    featureFlags: new FeatureFlagsController(storage),
     releaseRead: () => releaseRead(),
     failRead: (error: Error) => failRead(error)
   }
