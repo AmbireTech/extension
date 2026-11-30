@@ -22,6 +22,7 @@ import { PrivacyPoolsAccountDisplay } from '@common/hooks/usePrivacyPoolsAccount
 import useTheme from '@common/hooks/useTheme'
 import PrivacyPoolsDepositPrivacy from '@common/modules/transfer/components/PrivacyPoolsDepositPrivacy'
 import PrivacyPoolsRecipient from '@common/modules/transfer/components/PrivacyPoolsRecipient'
+import SendNft from '@common/modules/transfer/components/SendNft'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { parseSliderAmount } from '@common/utils/amountSlider'
@@ -29,7 +30,6 @@ import { getPrivacyPoolsSuggestedAmounts } from '@common/utils/privacyPools'
 import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeaders'
 import { getTokenId } from '@common/utils/token'
 import { RELAYER_URL } from '@env'
-import SendNft from '@common/modules/transfer/components/SendNft'
 import useSimulationError from '@web/modules/portfolio/hooks/SimulationError/useSimulationError'
 
 import type { AmountAdjustmentInfo } from '@ambire-common/interfaces/transfer'
@@ -260,12 +260,8 @@ const SendForm = ({
         type: 'method',
         params: {
           method: 'update',
-          args: [
-            {
-              selectedToken: tokenToSelect,
-              amount: ''
-            }
-          ]
+          // The controller clears the amount itself, and only when the token really changes
+          args: [{ selectedToken: tokenToSelect }]
         }
       })
     },
@@ -297,8 +293,7 @@ const SendForm = ({
           args: [
             {
               amountFieldMode: 'token',
-              amount: formatUnits(rawAmount, selectedToken.decimals),
-              isAmountUpdateFromOutsideField: true
+              amount: formatUnits(rawAmount, selectedToken.decimals)
             }
           ]
         }
