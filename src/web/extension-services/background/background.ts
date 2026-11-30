@@ -625,7 +625,6 @@ const init = async () => {
     cowSwapApiKey: COWSWAP_API_KEY,
     bungeeApiKey: BUNGEE_API_KEY,
     uniswapApiKey: UNISWAP_API_KEY,
-    featureFlags: {},
     idb,
     keystoreSigners: {
       internal: KeystoreSigner,
