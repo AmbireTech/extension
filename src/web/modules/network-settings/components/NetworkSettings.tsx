@@ -17,6 +17,7 @@ import { isAmbireNext, isDev } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useRoute from '@common/hooks/useRoute'
 import { ROUTES } from '@common/modules/router/constants/common'
+import BatchingControlOption from '@common/modules/settings/components/BatchingControlOption'
 import Network from '@common/modules/settings/components/Networks/Network'
 import NetworkForm from '@common/modules/settings/components/Networks/NetworkForm'
 import spacings from '@common/styles/spacings'
@@ -25,8 +26,6 @@ import text from '@common/styles/utils/text'
 import { openInTab } from '@common/utils/links'
 import { PortalHost } from '@gorhom/portal'
 import { SettingsRoutesContext } from '@web/modules/settings/contexts/SettingsRoutesContext'
-
-import BatchingControlOption from './BatchingControlOption'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 

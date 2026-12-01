@@ -4,9 +4,14 @@ import { useTranslation } from 'react-i18next'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import Button from '@common/components/Button'
 import ControlOption from '@common/components/ControlOption'
+import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
+
+const WEB_BUTTON_STYLE = { width: 80 }
+const MOBILE_BUTTON_STYLE = { width: 86, height: 44 }
 
 const BatchingControlOption = () => {
   const { t } = useTranslation()
@@ -35,11 +40,11 @@ const BatchingControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
-      title={t('RPC Batching')}
+      title={t(SETTINGS_ITEMS.batching.title)}
       description={
         isBatchingEnabled
           ? t('Disable RPC batching on all networks.')
-          : t('Enable RPC batching on supported networks.')
+          : t(SETTINGS_ITEMS.batching.description)
       }
       renderIcon={<SettingsIcon color={theme.primaryText} />}
     >
@@ -47,9 +52,7 @@ const BatchingControlOption = () => {
         testID="lock-extension-button"
         size="small"
         hasBottomSpacing={false}
-        style={{
-          width: 80
-        }}
+        style={isMobile ? MOBILE_BUTTON_STYLE : WEB_BUTTON_STYLE}
         text={buttonText}
         onPress={handleToggleBatching}
         disabled={isLoading}

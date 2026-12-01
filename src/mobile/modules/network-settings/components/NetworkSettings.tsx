@@ -15,13 +15,12 @@ import { isAmbireNext, isDev } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
+import BatchingControlOption from '@common/modules/settings/components/BatchingControlOption'
 import Network from '@common/modules/settings/components/Networks/Network'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { SettingsRoutesContext } from '@web/modules/settings/contexts/SettingsRoutesContext'
-
-import BatchingControlOption from './BatchingControlOption'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
