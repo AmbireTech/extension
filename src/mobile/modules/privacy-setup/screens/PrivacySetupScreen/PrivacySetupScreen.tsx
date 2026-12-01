@@ -51,7 +51,7 @@ const PrivacySetupScreen: FC<Props> = ({ isOnboarding }) => {
       {/* Not the layout's own scroll, so the tabs stay in view above the content that scrolls */}
       <MobileLayoutWrapperMainContent
         withBackButton
-        title={isOnboarding ? t('Set up privacy') : t('Privacy opt-outs')}
+        title={isOnboarding ? t('Set up privacy') : t('Privacy')}
       >
         <PrivacyModeTabs
           selectedTab={selectedTab}

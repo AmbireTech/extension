@@ -70,7 +70,7 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
         ]}
       >
         <View style={[flexbox.flex1, spacings.mrTy]}>
-          <Text fontSize={16} weight="medium">
+          <Text fontSize={14} weight="medium">
             {t('Network connection')}
           </Text>
           <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>

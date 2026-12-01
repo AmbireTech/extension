@@ -101,7 +101,7 @@ Ambire sends anonymous crash reports to a self-hosted Sentry, so we can find and
 
 The safeguards we use to keep private keys, seed phrases, passwords and other sensitive data out of these reports are documented in [`CRASH-ANALYTICS.md`](./src/common/config/analytics/CRASH-ANALYTICS.md).
 
-Users can opt out of sending crash analytics at any time from Settings - Privacy opt-outs.
+Users can opt out of sending crash analytics at any time from Settings - Privacy.
 
 ## Editor Config
 

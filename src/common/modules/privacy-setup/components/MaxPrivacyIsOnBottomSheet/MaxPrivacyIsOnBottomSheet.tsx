@@ -68,7 +68,7 @@ const MaxPrivacyIsOnBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, onCl
           {t('Only Ethereum and nothing else is on.')}
         </Text>
         <Text fontSize={14} appearance="secondaryText" style={text.center}>
-          {t('Change it any time in Settings › Privacy opt-outs.')}
+          {t('Change it any time in Settings › Privacy.')}
         </Text>
       </View>
       <Button

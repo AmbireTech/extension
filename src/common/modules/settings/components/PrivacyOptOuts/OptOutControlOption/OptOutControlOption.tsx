@@ -102,7 +102,6 @@ const OptOutControlOption = (opts: Opts) => {
           feature: requiredBy.title
         })}
         type="primaryAccent"
-        style={spacings.mlTy}
       >
         <LinkIcon width={14} height={14} color={theme.primaryAccent300} />
       </Badge>
@@ -114,8 +113,11 @@ const OptOutControlOption = (opts: Opts) => {
       <ControlOption
         style={spacings.mbTy}
         title={title}
+        titleFontSize={14}
         titleAccessory={titleAccessory}
         description={description}
+        descriptionFontSize={12}
+        isDescriptionBelow
         forceDescriptionOnMobile
         renderIcon={icon}
       >

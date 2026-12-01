@@ -31,7 +31,7 @@ const AmbireApiOptions = () => {
           <View style={spacings.mrTy}>
             <AmbireLogoSquare width={24} height={24} />
           </View>
-          <Text fontSize={16} weight="medium">
+          <Text fontSize={14} weight="medium">
             {t('Ambire API')}
           </Text>
         </View>

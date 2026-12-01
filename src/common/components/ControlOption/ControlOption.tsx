@@ -16,9 +16,16 @@ interface Props {
   title: string
   titleAccessory?: React.ReactNode
   description: string
+  /** Overrides the default title size (16) */
+  titleFontSize?: number
   /** Overrides the default description size (12 on mobile, 14 on web) */
   descriptionFontSize?: number
   forceDescriptionOnMobile?: boolean
+  /**
+   * Puts the title accessory and the description on their own rows under the icon, the title and
+   * the control, so they take the full width instead of a narrow column next to them
+   */
+  isDescriptionBelow?: boolean
   readMoreLink?: string
   renderIcon?: React.ReactNode
   children?: React.ReactNode
@@ -30,8 +37,10 @@ const ControlOption: FC<Props> = ({
   title,
   titleAccessory,
   description,
+  titleFontSize = 16,
   descriptionFontSize,
   forceDescriptionOnMobile,
+  isDescriptionBelow,
   readMoreLink,
   children,
   renderIcon,
@@ -55,17 +64,49 @@ const ControlOption: FC<Props> = ({
     }).catch(() => addToast(t('Failed to open link')))
   }
 
+  const isDescriptionShown = isWeb || !!forceDescriptionOnMobile
+  const iconElement = isWeb && !!renderIcon && (
+    <View style={{ width: 24, ...flexbox.center }}>{renderIcon}</View>
+  )
+  const titleTextElement = (
+    <Text fontSize={titleFontSize} weight="medium">
+      {title}
+    </Text>
+  )
+  const descriptionElement = isDescriptionShown && (
+    <Text
+      appearance="secondaryText"
+      fontSize={descriptionFontSize ?? (isMobile ? 12 : 14)}
+      style={(isMobile || isDescriptionBelow) && spacings.ptMi}
+    >
+      {description}
+      {!!readMoreLink && ' '}
+      {!!readMoreLink && (
+        <Text
+          fontSize={isMobile ? 12 : 14}
+          color={theme.linkText}
+          style={{ textDecorationLine: 'underline' }}
+          onPress={openReadMoreLink}
+        >
+          {t('Read more')}
+        </Text>
+      )}
+    </Text>
+  )
+
   return (
     <ParentElement
       style={[
-        isWeb && spacings.pv,
+        isWeb && (isDescriptionBelow ? spacings.pvSm : spacings.pv),
         isMobile && !!forceDescriptionOnMobile && spacings.pvSm,
         isMobile && !forceDescriptionOnMobile && { height: 66 },
         spacings.ph,
         common.borderRadiusPrimary,
-        flexbox.directionRow,
-        flexbox.alignCenter,
-        flexbox.justifySpaceBetween,
+        !isDescriptionBelow && [
+          flexbox.directionRow,
+          flexbox.alignCenter,
+          flexbox.justifySpaceBetween
+        ],
         {
           backgroundColor: theme.secondaryBackground
         },
@@ -75,40 +116,37 @@ const ControlOption: FC<Props> = ({
       onPress={onPress}
       {...(onPress ? bindAnim : {})}
     >
-      <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.pr]}>
-        {isWeb && !!renderIcon && (
-          <View style={{ width: 24, ...flexbox.center }}>{renderIcon}</View>
-        )}
-        <View style={[isWeb && !!renderIcon && spacings.ml, flexbox.flex1]}>
-          <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
-            <Text fontSize={16} weight="medium">
-              {title}
-            </Text>
-            {titleAccessory}
+      {isDescriptionBelow ? (
+        <>
+          <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+            {iconElement}
+            <View style={[!!iconElement && spacings.mlTy, flexbox.flex1, spacings.prTy]}>
+              {titleTextElement}
+            </View>
+            {children}
           </View>
-          {(isWeb || !!forceDescriptionOnMobile) && (
-            <Text
-              appearance="secondaryText"
-              fontSize={descriptionFontSize ?? (isMobile ? 12 : 14)}
-              style={isMobile && spacings.ptMi}
-            >
-              {description}
-              {!!readMoreLink && ' '}
-              {!!readMoreLink && (
-                <Text
-                  fontSize={isMobile ? 12 : 14}
-                  color={theme.linkText}
-                  style={{ textDecorationLine: 'underline' }}
-                  onPress={openReadMoreLink}
-                >
-                  {t('Read more')}
-                </Text>
-              )}
-            </Text>
+          {!!titleAccessory && (
+            <View style={[flexbox.directionRow, flexbox.alignSelfStart, spacings.mtTy]}>
+              {titleAccessory}
+            </View>
           )}
-        </View>
-      </View>
-      {children}
+          {descriptionElement}
+        </>
+      ) : (
+        <>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.pr]}>
+            {iconElement}
+            <View style={[!!iconElement && spacings.ml, flexbox.flex1]}>
+              <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
+                {titleTextElement}
+                {!!titleAccessory && <View style={spacings.mlTy}>{titleAccessory}</View>}
+              </View>
+              {descriptionElement}
+            </View>
+          </View>
+          {children}
+        </>
+      )}
     </ParentElement>
   )
 }

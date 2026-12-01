@@ -76,7 +76,7 @@ const CrashAnalyticsControlOption = () => {
     if (!crashAnalyticsEnabled || !crashReportId) return null
 
     return (
-      <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
+      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         <HoverablePressable onPress={handleCopyCrashReportId}>
           <Badge text={t('Copy report ID')} type="primaryAccent">
             <CopyIcon style={spacings.mlMi} width={14} height={14} color={theme.primaryAccent300} />
@@ -103,10 +103,13 @@ const CrashAnalyticsControlOption = () => {
     <ControlOption
       style={spacings.mbTy}
       title={t('Crash analytics')}
+      titleFontSize={14}
       titleAccessory={crashReportIdAccessory}
       description={t(
         'Help us fix issues faster with anonymous error reports, no personal identifiable info collected.'
       )}
+      descriptionFontSize={12}
+      isDescriptionBelow
       renderIcon={<DevIcon color={theme.iconPrimary} />}
     >
       <FatToggle

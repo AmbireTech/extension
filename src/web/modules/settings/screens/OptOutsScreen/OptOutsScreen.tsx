@@ -31,7 +31,7 @@ const OptOutsScreen = () => {
 
   return (
     <View style={flexbox.flex1}>
-      <SettingsPageHeader title="Privacy opt-outs" />
+      <SettingsPageHeader title="Privacy" />
       <PrivacyModeTabs
         selectedTab={selectedTab}
         onTabChange={setSelectedTab}

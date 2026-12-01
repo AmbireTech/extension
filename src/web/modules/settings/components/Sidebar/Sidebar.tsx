@@ -92,7 +92,7 @@ export const SETTINGS_LINKS = [
   {
     key: 'opt-outs',
     Icon: PrivacyIcon,
-    label: 'Privacy opt-outs',
+    label: 'Privacy',
     path: ROUTES.optOuts
   },
   // Disabled for now - will be added in future releases

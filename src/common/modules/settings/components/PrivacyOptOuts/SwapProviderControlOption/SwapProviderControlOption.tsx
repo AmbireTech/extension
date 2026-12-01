@@ -31,7 +31,7 @@ const SwapProviderControlOption = () => {
             <SwapAndBridgeIcon width={24} height={24} color={theme.iconPrimary} />
           </View>
         )}
-        <Text fontSize={16} weight="medium" style={isWeb && spacings.ml}>
+        <Text fontSize={14} weight="medium" style={isWeb && spacings.ml}>
           {t('Swap & Bridge Providers')}
         </Text>
       </View>
