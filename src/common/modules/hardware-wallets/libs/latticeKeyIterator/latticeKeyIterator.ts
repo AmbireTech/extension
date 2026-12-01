@@ -3,7 +3,7 @@ import { getAddress } from 'ethers'
 import { HD_PATH_TEMPLATE_TYPE } from '@ambire-common/consts/derivation'
 import { KeyIterator as KeyIteratorInterface } from '@ambire-common/interfaces/keyIterator'
 import { getHDPathIndices } from '@ambire-common/utils/hdPath'
-import type LatticeController from '@web/modules/hardware-wallet/controllers/LatticeController'
+import type LatticeController from '@common/modules/hardware-wallets/controllers/LatticeController'
 
 type KeyIteratorProps = {
   controller: LatticeController
@@ -32,11 +32,8 @@ class LatticeKeyIterator implements KeyIteratorInterface {
    * derivation paths. Ledger is SO ANNOYING TO SUPPORT.
    */
   #hdPathHasInternalVarIdx(hdPathTemplate: HD_PATH_TEMPLATE_TYPE) {
-    const path = hdPathTemplate.split('/').slice(1)
-    for (let i = 0; i < path.length - 1; i++) {
-      if (path[i].indexOf('<account>') > -1) return true
-    }
-    return false
+    const segmentsBeforeLast = hdPathTemplate.split('/').slice(1, -1)
+    return segmentsBeforeLast.some((segment) => segment.includes('<account>'))
   }
 
   // Helper to fetch addresses recursively, one by one

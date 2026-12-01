@@ -1,7 +1,12 @@
 import { withTimeout } from '@ambire-common/utils/with-timeout'
+import { isMobile } from '@common/config/env'
 
-/** The name Ambire pairs with. Kept for everyone, so existing pairings keep working (6-23 characters) */
-export const LATTICE_APP_NAME = 'Ambire Wallet (browser)'
+/**
+ * The name Ambire pairs with (6-23 characters). The browser extension keeps the name the Lattice
+ * Connector paired with, so existing pairings keep working. The mobile app pairs on its own, so
+ * the Lattice1 lists it as a separate app in its Permissions.
+ */
+export const LATTICE_APP_NAME = isMobile ? 'Ambire Wallet (mobile)' : 'Ambire Wallet (browser)'
 
 /** The GridPlus relay that forwards requests to the Lattice1 */
 export const LATTICE_BASE_URL = 'https://signing.gridpl.us'
@@ -47,8 +52,7 @@ export const LATTICE_ERROR_MESSAGES = {
   pairingDisabled:
     'Your Lattice1 is not accepting new connections right now. Check its settings and try again.',
   /** A code typed with the device ID and password. The Lattice1 gives the same error for all these causes */
-  pairingFailed:
-    "That code didn't work. It may have been mistyped or expired, so get a new code and try again. If it still fails, your Lattice1 may already be connected to Ambire with a different password: use that password, or remove 'Ambire Wallet (browser)' from Permissions on your Lattice1.",
+  pairingFailed: `That code didn't work. It may have been mistyped or expired, so get a new code and try again. If it still fails, your Lattice1 may already be connected to Ambire with a different password: use that password, or remove '${LATTICE_APP_NAME}' from Permissions on your Lattice1.`,
   /** A code typed to reconnect the saved Lattice1, which has no password to get wrong */
   reconnectPairingFailed:
     "That code didn't work. It may have been mistyped or expired, so get a new code and try again.",

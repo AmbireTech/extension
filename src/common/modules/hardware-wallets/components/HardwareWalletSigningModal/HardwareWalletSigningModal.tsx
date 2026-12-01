@@ -169,8 +169,9 @@ const HardwareWalletSigningModal = ({
               humanization={humanization}
             />
           )}
-          {!isCompactLayout && cancelButton}
         </LatticeSigningPairing>
+        {/* Outside the content, which the Lattice1 replaces while signing waits for it */}
+        {!isCompactLayout && cancelButton}
       </View>
     </BottomSheet>
   )

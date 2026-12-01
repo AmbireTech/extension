@@ -11,17 +11,21 @@ import { withTimeout } from '@ambire-common/utils/with-timeout'
 import LatticeController, {
   GridPlusSDKConstants,
   GridPlusSDKUtils
-} from '@web/modules/hardware-wallet/controllers/LatticeController'
+} from '@common/modules/hardware-wallets/controllers/LatticeController'
 import {
   isLatticeRequestFailure,
   LATTICE_ERROR_MESSAGES
-} from '@web/modules/hardware-wallet/controllers/LatticeController/latticePairing'
+} from '@common/modules/hardware-wallets/controllers/LatticeController/latticePairing'
+
+const NO_SIGNATURE_MESSAGE = 'Your Lattice1 did not return a signature. Please try again.'
 
 /**
- * The error to show when a request to sign fails. One the Lattice1 didn't answer gets a plain
- * message, others keep theirs.
+ * The error to show when a request to sign fails. One Ambire already explained (an
+ * `ExternalSignerError`, e.g. cancelled by the user) is kept as it is, with whether to report
+ * it. One the Lattice1 didn't answer gets a plain message, others keep theirs.
  */
 const toSigningError = (error: any, fallbackMessage: string) => {
+  if (error instanceof ExternalSignerError) return error
   if (isLatticeRequestFailure(error))
     return new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
 
@@ -199,7 +203,7 @@ class LatticeSigner implements KeystoreSignerInterface {
         txnRequest.chainId
       )
 
-      const res = await this.controller!.walletSDK!.sign({
+      const res = await this.controller!.signOnDevice({
         // Prior to general signing, request data was sent to the device in
         // preformatted ways and was used to build the transaction in firmware.
         // GridPlus are phasing out this mechanism, for signing raw transactions
@@ -217,7 +221,7 @@ class LatticeSigner implements KeystoreSignerInterface {
 
       // Ensure we got a signature back
       if (!res?.sig)
-        throw new ExternalSignerError('latticeSigner: no signature returned', {
+        throw new ExternalSignerError(NO_SIGNATURE_MESSAGE, {
           sendCrashReport: true
         })
 
@@ -235,7 +239,7 @@ class LatticeSigner implements KeystoreSignerInterface {
 
       return signedTxn.serialized
     } catch (error: any) {
-      throw toSigningError(error, 'latticeSigner: singing failed for unknown reason')
+      throw toSigningError(error, 'Signing with your Lattice1 failed. Please try again.')
     }
   }
 
@@ -272,7 +276,7 @@ class LatticeSigner implements KeystoreSignerInterface {
       }
     }
 
-    const res = await this.controller!.walletSDK!.sign(req).catch((error: unknown) => {
+    const res = await this.controller!.signOnDevice(req).catch((error: unknown) => {
       throw isLatticeRequestFailure(error)
         ? new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
         : error
@@ -348,7 +352,7 @@ class LatticeSigner implements KeystoreSignerInterface {
         txnRequest.chainId
       )
 
-      const res = await this.controller!.walletSDK!.sign({
+      const res = await this.controller!.signOnDevice({
         data: {
           signerPath,
           payload: unsignedSerializedTxn,
@@ -361,7 +365,7 @@ class LatticeSigner implements KeystoreSignerInterface {
 
       // Ensure we got a signature back
       if (!res?.sig)
-        throw new ExternalSignerError('latticeSigner: no signature returned', {
+        throw new ExternalSignerError(NO_SIGNATURE_MESSAGE, {
           sendCrashReport: true
         })
 
@@ -379,7 +383,10 @@ class LatticeSigner implements KeystoreSignerInterface {
 
       return signedTxn.serialized as Hex
     } catch (error: any) {
-      throw toSigningError(error, 'latticeSigner: EIP-7702 signing failed for unknown reason')
+      throw toSigningError(
+        error,
+        'Signing the account upgrade with your Lattice1 failed. Please try again.'
+      )
     }
   }
 }

@@ -20,6 +20,7 @@ import SeedPhraseImportScreen from '@mobile/modules/auth/screens/SeedPhraseImpor
 import ViewOnlyAccountAdderScreen from '@mobile/modules/auth/screens/ViewOnlyAccountAdderScreen'
 import ExploreScreen from '@mobile/modules/explore/screens/ExploreScreen'
 import ExploreSectionScreen from '@mobile/modules/explore/screens/ExploreSectionScreen'
+import LatticeConnectScreen from '@mobile/modules/hardware-wallet/screens/LatticeConnectScreen'
 import LedgerConnectScreen from '@mobile/modules/hardware-wallet/screens/LedgerConnectScreen'
 import QrConnectScreen from '@mobile/modules/hardware-wallet/screens/QrConnectScreen'
 import TrezorConnectScreen from '@mobile/modules/hardware-wallet/screens/TrezorConnectScreen'
@@ -69,6 +70,7 @@ const MainRoutes = () => {
         />
         <Route path={ROUTES.ledgerConnect} element={<LedgerConnectScreen />} />
         <Route path={ROUTES.trezorConnect} element={<TrezorConnectScreen />} />
+        <Route path={ROUTES.latticeConnect} element={<LatticeConnectScreen />} />
         <Route path={ROUTES.qrConnect} element={<QrConnectScreen />} />
         <Route path={ROUTES.importFromExtension} element={<ImportFromExtensionScreen />} />
 

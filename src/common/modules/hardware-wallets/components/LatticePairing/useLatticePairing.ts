@@ -5,11 +5,11 @@ import useController from '@common/hooks/useController'
 import type { DispatchAndWait } from '@common/hooks/useController/useController'
 import { ReplyTimeoutError } from '@common/hooks/useController/waitForReply'
 import useLatestCallback from '@common/hooks/useLatestCallback'
-import type { LatticeConnectResult } from '@web/modules/hardware-wallet/controllers/LatticeController'
+import type { LatticeConnectResult } from '@common/modules/hardware-wallets/controllers/LatticeController'
 import {
   LATTICE_ERROR_MESSAGES,
   LATTICE_REPLY_TIMEOUT_MS
-} from '@web/modules/hardware-wallet/controllers/LatticeController/latticePairing'
+} from '@common/modules/hardware-wallets/controllers/LatticeController/latticePairing'
 
 /**
  * Where connecting a Lattice1 is:
@@ -31,6 +31,9 @@ const NO_ANSWER_MESSAGE = 'Your Lattice1 took too long to answer. Please try aga
 const selectPendingPairing = (state: AllControllersMappingType['LatticeController']) =>
   state.pendingPairing
 
+const selectSigningStatus = (state: AllControllersMappingType['LatticeController']) =>
+  state.signingStatus
+
 type PairingAction = Parameters<DispatchAndWait<'LatticeController'>>[0]
 
 /**
@@ -45,6 +48,7 @@ const useLatticePairing = () => {
     dispatch,
     dispatchAndWait
   } = useController('LatticeController', selectPendingPairing)
+  const { state: signingStatus } = useController('LatticeController', selectSigningStatus)
   const [step, setStep] = useState<LatticePairingStep>('checking')
   const [error, setError] = useState<string | null>(null)
   // Busy from the start, reconnecting the saved Lattice1
@@ -144,6 +148,32 @@ const useLatticePairing = () => {
     // A pairing left waiting for a code is cancelled, so the Lattice1 closes its code screen
     return cancelPairingOnLeave
   }, [connectSavedLatticeOnMount, cancelPairingOnLeave])
+
+  // The step shows the saved Lattice1 as connected, but it no longer is and shows a code, e.g.
+  // the account picker found it no longer paired while the mobile stack kept this screen
+  // mounted. Asks for that code, which sends nothing to the Lattice1 (see
+  // `LatticeController.connectSavedLattice`). Driven by the state, not by the screen being
+  // shown again, as the state of a screen out of focus arrives only after it is back. Once per
+  // code, so a failure doesn't repeat it. Not a code a signature waits for, which the signing
+  // window asks for: this screen could cancel that pairing (e.g. its Cancel, or leaving it)
+  const isCodeForSignature = signingStatus === 'needsPairing'
+  const waitingCodeShownAt =
+    pendingPairing?.isReconnect && !isCodeForSignature ? pendingPairing.codeShownAt : null
+  const handledCodeShownAtRef = useRef<number | null>(null)
+  useEffect(() => {
+    if (!waitingCodeShownAt) return
+    // A code this screen asks for itself, e.g. the one the user just typed. Its state can still
+    // show it once paired, as the reply arrives first (and the state of a screen out of focus
+    // only once it is back), and asking for it again would replace the pairing just made
+    if (step !== 'connected') {
+      handledCodeShownAtRef.current = waitingCodeShownAt
+      return
+    }
+    if (isBusy || handledCodeShownAtRef.current === waitingCodeShownAt) return
+
+    handledCodeShownAtRef.current = waitingCodeShownAt
+    void connectSavedLattice()
+  }, [step, isBusy, waitingCodeShownAt, connectSavedLattice])
 
   return {
     step,

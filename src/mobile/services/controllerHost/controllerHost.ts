@@ -14,8 +14,10 @@ import { AutoLockController } from '@common/controllers/auto-lock'
 import { WalletStateController } from '@common/controllers/wallet-state'
 import LedgerSigner from '@common/modules/hardware-wallet/libs/LedgerSigner'
 import TrezorSigner from '@common/modules/hardware-wallet/libs/TrezorSigner'
+import LatticeController from '@common/modules/hardware-wallets/controllers/LatticeController'
 import QrHardwareController from '@common/modules/hardware-wallets/controllers/QrHardwareController'
 import UrQrProtocolAdapter from '@common/modules/hardware-wallets/qr/protocol/UrQrProtocolAdapter'
+import LatticeSigner from '@common/modules/hardware-wallets/signers/LatticeSigner'
 import NfcHardwareSigner from '@common/modules/hardware-wallets/signers/NfcHardwareSigner'
 import QrHardwareSigner from '@common/modules/hardware-wallets/signers/QrHardwareSigner'
 import { resolveViewRoute } from '@common/modules/router/helpers'
@@ -308,6 +310,20 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     // NFC cards (Keycard, ...) tap-to-sign: the controller only forwards signing to
     // the tapped card's native service, which owns the NFC radio and the credentials.
     const nfcCtrl = new NfcController()
+    // GridPlus Lattice1: talks to the device through the GridPlus relay over HTTPS, so no
+    // native module is needed. Created before mainCtrl, which takes it as an external signer
+    // controller. The callbacks only run once the user connects or signs with a Lattice1.
+    const latticeCtrl = new LatticeController(eventEmitterRegistry, {
+      sessionStore: {
+        // Before the first password is set, the keystore can't keep anything
+        isReady: () => mainCtrl!.keystore.isReadyToStoreKeys,
+        get: () => mainCtrl!.keystore.getLatticeSession(),
+        set: (session) => mainCtrl!.keystore.saveLatticeSession(session),
+        clear: () => mainCtrl!.keystore.removeLatticeSession()
+      },
+      sendUiMessage: emitOneTimeData,
+      captureException: captureControllerException
+    })
 
     bootProfiler.startSpan(BOOT_MARK.rnMainCtrlConstructed)
     mainCtrl = new MainController({
@@ -332,13 +348,15 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
         ledger: LedgerSigner,
         trezor: TrezorSigner,
         qr: QrHardwareSigner,
-        nfc: NfcHardwareSigner
+        nfc: NfcHardwareSigner,
+        lattice: LatticeSigner
       } as any,
       externalSignerControllers: {
         ledger: ledgerCtrl,
         trezor: trezorCtrl,
         qr: qrCtrl,
-        nfc: nfcCtrl
+        nfc: nfcCtrl,
+        lattice: latticeCtrl
       } as any,
       uiManager: buildUiManager()
     })

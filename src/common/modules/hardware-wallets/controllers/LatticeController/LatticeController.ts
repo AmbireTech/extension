@@ -9,7 +9,6 @@ import { Hex } from '@ambire-common/interfaces/hex'
 import { ExternalKey, ExternalSignerController } from '@ambire-common/interfaces/keystore'
 // TODO: Remove when migrating away from the Client API to the GridPlus functional API
 import { RLP } from '@ethereumjs/rlp'
-import { captureBackgroundException } from '@web/extension-services/background/CrashAnalytics'
 
 import {
   callLattice,
@@ -47,6 +46,8 @@ type LatticeControllerOptions = {
   sessionStore: LatticeSessionStore
   /** Replies to a UI request made with `dispatchAndWait` */
   sendUiMessage: (reply: UiRequestReply) => void
+  /** Reports an unexpected error to the crash reporting of the app the controller runs in */
+  captureException: (error: unknown) => void
 }
 
 /**
@@ -91,12 +92,13 @@ const NO_PENDING_PAIRING_MESSAGE =
 const PAIRING_CANCELLED_MESSAGE = 'Connecting your Lattice1 was cancelled.'
 const NOT_CONNECTED_FOR_ACCOUNT_LIST_MESSAGE =
   'Your Lattice1 is no longer connected to Ambire. Go back and connect it again.'
-const NOT_CONNECTED_AFTER_PAIRING_MESSAGE =
+const NOT_CONNECTED_FOR_SIGNING_MESSAGE =
   'Your Lattice1 is no longer connected to Ambire. Please try signing again.'
 const ANOTHER_SIGNATURE_WAITING_MESSAGE =
   'Another signature is waiting for your Lattice1 to connect. Finish or cancel it first.'
 const CONNECTION_CHANGED_MESSAGE =
   'Your Lattice1 connection changed while connecting to it. Please try again.'
+const SIGNING_CANCELLED_MESSAGE = 'Signing with your Lattice1 was cancelled.'
 
 /** Connecting failed because the Lattice1 is unavailable, see `isLatticeUnavailable` */
 class LatticeUnavailableError extends ExternalSignerError {}
@@ -116,34 +118,14 @@ const createClient = ({
     skipRetryOnWrongWallet: true
   })
 
-/**
- * Logs a failed request to the Lattice1 that the user isn't told about, and reports it when
- * Ambire doesn't know the error.
- */
-const logLatticeError = (context: string, error: unknown) => {
-  console.warn(`LatticeController: ${context}`, error)
-  if (!getLatticeErrorMessage(error).isExpected) captureBackgroundException(error)
-}
-
-/**
- * The error to show for a failed request to the Lattice1, in plain language. Errors Ambire
- * doesn't know are reported, as the shown error can't carry the original one.
- */
-const toLatticeError = (error: unknown): ExternalSignerError => {
-  if (error instanceof ExternalSignerError) return error
-
-  const { message, isExpected } = getLatticeErrorMessage(error)
-  if (!isExpected) captureBackgroundException(error)
-
-  return new ExternalSignerError(message)
-}
-
 class LatticeController extends EventEmitter implements ExternalSignerController {
   type = 'lattice'
 
   #sessionStore: LatticeSessionStore
 
   #sendUiMessage: LatticeControllerOptions['sendUiMessage']
+
+  #captureException: LatticeControllerOptions['captureException']
 
   /**
    * The session of the connected Lattice1 while it isn't saved yet: before the wallet has a
@@ -169,6 +151,18 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
   /** What the signing window shows for the Lattice1, or null when signing doesn't need it */
   signingStatus: LatticeSigningStatus | null = null
+
+  /**
+   * Set when the signature being prepared is cancelled (see `signingCleanup`), so it never
+   * reaches the Lattice1. Cleared when the next signature starts connecting (see `unlock`)
+   */
+  #isSigningCancelled = false
+
+  /**
+   * Fail the connects in progress for signatures, when the user cancels. Several, as two
+   * signatures can connect at once, and a cancel marks them all cancelled (see `signingCleanup`)
+   */
+  #stopConnecting = new Set<() => void>()
 
   // Private, behind an accessor, so it is not part of the state sent to the UI (see
   // `EventEmitter.toJSON`): the SDK client holds the session key
@@ -200,12 +194,35 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
   constructor(
     eventEmitterRegistry: IEventEmitterRegistryController | undefined,
-    { sessionStore, sendUiMessage }: LatticeControllerOptions
+    { sessionStore, sendUiMessage, captureException }: LatticeControllerOptions
   ) {
     super(eventEmitterRegistry)
     this.#sessionStore = sessionStore
     this.#sendUiMessage = sendUiMessage
+    this.#captureException = captureException
     this._resetDefaults()
+  }
+
+  /**
+   * Logs a failed request to the Lattice1 that the user isn't told about, and reports it when
+   * Ambire doesn't know the error.
+   */
+  #logLatticeError(context: string, error: unknown) {
+    console.warn(`LatticeController: ${context}`, error)
+    if (!getLatticeErrorMessage(error).isExpected) this.#captureException(error)
+  }
+
+  /**
+   * The error to show for a failed request to the Lattice1, in plain language. Errors Ambire
+   * doesn't know are reported, as the shown error can't carry the original one.
+   */
+  #toLatticeError(error: unknown): ExternalSignerError {
+    if (error instanceof ExternalSignerError) return error
+
+    const { message, isExpected } = getLatticeErrorMessage(error)
+    if (!isExpected) this.#captureException(error)
+
+    return new ExternalSignerError(message)
   }
 
   // Determine if we have a connection to the Lattice and an existing wallet UID
@@ -235,6 +252,8 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       throw new ExternalSignerError(ANOTHER_SIGNATURE_WAITING_MESSAGE)
     }
 
+    // A new signature, which a cancel from now on stops before it reaches the Lattice1
+    this.#isSigningCancelled = false
     const wasUnlocked = this.isUnlocked()
     const isSessionPaired = await this.#reconnectForSigning()
     if (isSessionPaired) return wasUnlocked ? 'ALREADY_UNLOCKED' : 'JUST_UNLOCKED'
@@ -248,7 +267,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     if (!isPairedAfterPairing) {
       // Not paired, so the Lattice1 shows a code again, which nothing waits for
       if (this.walletSDK) void this.#closeCodeScreen(this.walletSDK)
-      throw new ExternalSignerError(NOT_CONNECTED_AFTER_PAIRING_MESSAGE)
+      throw new ExternalSignerError(NOT_CONNECTED_FOR_SIGNING_MESSAGE)
     }
 
     return 'JUST_UNLOCKED'
@@ -298,16 +317,19 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
   /**
    * Connects the current session, or the saved one after a restart. Gives whether the Lattice1
-   * is paired with it, or null when there is no session.
+   * is paired with it, or null when there is no session. See `_connect` for `isStillWanted`.
    */
-  async #reconnect(): Promise<boolean | null> {
+  async #reconnect(isStillWanted?: () => boolean): Promise<boolean | null> {
     // After a restart, use the saved session instead of asking the user again
     if (!this.walletSDK) await this.#restoreSession()
     if (!this.walletSDK) return null
+    // E.g. the signature was cancelled while the saved session loaded. Nothing is sent then, as
+    // the Lattice1 could show a code that nothing waits for
+    if (isStillWanted && !isStillWanted()) return null
 
     // Even if unlocked, reconnect to the Lattice to ensure the correct wallet.
     // Otherwise, if the user has changed the active wallet, errors get thrown.
-    const isPaired = await this._connect()
+    const isPaired = await this._connect(isStillWanted)
     // E.g. paired on the first setup, before the wallet had a password
     if (isPaired && this.#unsavedSession) await this.#saveSession(this.#unsavedSession)
 
@@ -321,7 +343,12 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   async #reconnectForSigning(): Promise<boolean | null> {
     this.#setSigningStatus('connecting')
     try {
-      return await this.#reconnect()
+      // When the signature was cancelled meanwhile and the Lattice1 answers that it isn't paired,
+      // nothing waits for the code it now shows, so its screen is closed. Unless a new signature
+      // started meanwhile, which waits for that code
+      return await this.#unlessSigningCancelled(() =>
+        this.#reconnect(() => !this.#isSigningCancelled)
+      )
     } catch (error) {
       if (!(error instanceof LatticeUnavailableError)) throw error
     } finally {
@@ -331,6 +358,49 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
     await this.#waitInSigningWindow('unavailable')
     return this.#reconnectForSigning()
+  }
+
+  /**
+   * Gives what `connect` gives, or fails as soon as the user cancels the signature, instead of
+   * waiting up to `LATTICE_REQUEST_TIMEOUT_MS` for a connect that is no longer needed. Doesn't
+   * start `connect` once the signature is cancelled.
+   */
+  #unlessSigningCancelled<T>(connect: () => Promise<T>): Promise<T> {
+    if (this.#isSigningCancelled) {
+      return Promise.reject(new ExternalSignerError(SIGNING_CANCELLED_MESSAGE))
+    }
+
+    const promise = connect()
+    return new Promise<T>((resolve, reject) => {
+      let isStopped = false
+      const stopConnecting = () => {
+        isStopped = true
+        reject(new ExternalSignerError(SIGNING_CANCELLED_MESSAGE))
+      }
+      this.#stopConnecting.add(stopConnecting)
+      // Once cancelled, the connect still ends in the background, and its result is dropped
+      void promise
+        .then(resolve, (error: unknown) => {
+          if (isStopped) this.#logCancelledConnectError(error)
+          else reject(error)
+        })
+        .finally(() => {
+          this.#stopConnecting.delete(stopConnecting)
+        })
+    })
+  }
+
+  /**
+   * Logs the error of a connect for a signature the user cancelled. An `ExternalSignerError` is
+   * reported only when it asks to be: `_connect` already reported the errors Ambire doesn't know
+   * before turning them into one, and the others (e.g. an unavailable Lattice1) are expected.
+   * Any other error is a bug outside `_connect` (e.g. restoring the saved session), so reported
+   */
+  #logCancelledConnectError(error: unknown) {
+    console.warn('LatticeController: connecting for a cancelled signature failed', error)
+    if (!(error instanceof ExternalSignerError) || error.sendCrashReport) {
+      this.#captureException(error)
+    }
   }
 
   #setSigningStatus(signingStatus: LatticeSigningStatus | null) {
@@ -365,7 +435,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       savedSession = await this.#sessionStore.get()
     } catch (error) {
       // Reported here, as the error shown to the user can't carry the original one
-      captureBackgroundException(error)
+      this.#captureException(error)
       throw new ExternalSignerError(
         'Could not load your saved Lattice1 connection. Please try again or contact Ambire support.'
       )
@@ -374,7 +444,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
     const session = parseLatticeSession(savedSession)
     if (!session) {
-      captureBackgroundException(
+      this.#captureException(
         new Error('LatticeController: the saved Lattice session is not readable, removed it')
       )
       await this.#clearSavedSession()
@@ -398,7 +468,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       // Unless another session replaced it while saving
       if (this.#unsavedSession === session) this.#unsavedSession = null
     } catch (error) {
-      captureBackgroundException(error)
+      this.#captureException(error)
     }
   }
 
@@ -407,7 +477,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       await this.#sessionStore.clear()
     } catch (error) {
       // Not cleared, it will be tried again the next time it fails to connect
-      captureBackgroundException(error)
+      this.#captureException(error)
     }
   }
 
@@ -489,7 +559,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
         // active wallet, which can still fail. The pairing is done then, and the active wallet
         // is read again on the next connect.
         if (pairing.client.isPaired) {
-          logLatticeError('paired, but could not read the active wallet', error)
+          this.#logLatticeError('paired, but could not read the active wallet', error)
         } else {
           if (getLatticeResponseCode(error) !== LATTICE_RESPONSE_CODE.pairFailed) throw error
 
@@ -531,15 +601,6 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     this.#replyToRequest(requestId, { ok: true })
   }
 
-  /**
-   * Stops the signature waiting for the user, when the user cancels connecting the Lattice1 in
-   * the signing window
-   */
-  cancelSigningConnection(requestId?: string) {
-    this.#stopSigningWait()
-    this.#replyToRequest(requestId, { ok: true })
-  }
-
   /** Connects again for the signature waiting for an unavailable Lattice1, when the user tries again */
   retrySigningConnection(requestId?: string) {
     // Not a signature waiting to pair, which goes on once paired, nor a second press while the
@@ -550,10 +611,35 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
   /**
    * Stops a signature waiting for the user, when signing is aborted or its window closes.
-   * Signing also calls it when it starts and ends, which leaves everything else as is.
+   * Signing also calls it when it starts and ends. Every call marks the current signature as
+   * cancelled, and `unlock` clears that for the next one, so a call before a signature starts
+   * doesn't stop it. A signature still being prepared (e.g. connecting) is stopped before it
+   * reaches the Lattice1.
+   * Not one the Lattice1 already shows: it has no way to cancel it, so the request stays there
+   * until the user rejects it or it times out. Like on a Ledger, signing in Ambire stops anyway.
    */
   async signingCleanup() {
+    this.#isSigningCancelled = true
+    this.#stopConnecting.forEach((stopConnecting) => stopConnecting())
+    this.#stopConnecting.clear()
     this.#stopSigningWait()
+  }
+
+  /**
+   * Sends a signing request to the Lattice1, which shows it until the user approves or rejects it
+   * there, or the request times out. Every signing request goes through here, so none is sent
+   * once the user cancelled signing.
+   */
+  async signOnDevice(request: Parameters<GridPlusSDKClient['sign']>[0]) {
+    // Cancelled while it was being prepared, e.g. after connecting
+    if (this.#isSigningCancelled) throw new ExternalSignerError(SIGNING_CANCELLED_MESSAGE)
+
+    const client = this.walletSDK
+    if (!client) {
+      throw new ExternalSignerError(NOT_CONNECTED_FOR_SIGNING_MESSAGE, { sendCrashReport: true })
+    }
+
+    return client.sign(request)
   }
 
   /** Disconnects the Lattice1 and removes its saved session, for "Use another Lattice" */
@@ -565,7 +651,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       try {
         await this.#sessionStore.clear()
       } catch (error) {
-        captureBackgroundException(error)
+        this.#captureException(error)
         throw new ExternalSignerError(
           'Could not remove the saved Lattice1. Please try again or contact Ambire support.'
         )
@@ -703,7 +789,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
     await callLattice(() => client.pair('')).catch((error) => {
       if (getLatticeResponseCode(error) === LATTICE_RESPONSE_CODE.pairFailed) return
-      logLatticeError('could not close the pairing code screen', error)
+      this.#logLatticeError('could not close the pairing code screen', error)
     })
   }
 
@@ -766,13 +852,13 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       const res = await task()
       this.#replyToRequest(requestId, { ok: true, ...(res && { res }) })
     } catch (error) {
-      const latticeError = toLatticeError(error)
+      const latticeError = this.#toLatticeError(error)
       if (requestId) {
         this.#replyToRequest(requestId, { ok: false, error: latticeError.message })
         return
       }
 
-      // Already reported by `toLatticeError` when unexpected
+      // Already reported by `#toLatticeError` when unexpected
       this.emitError({ level: 'major', message: latticeError.message, error: latticeError })
     }
   }
@@ -795,7 +881,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     signerPath: number[]
   }): Promise<any> {
     if (!this.walletSDK)
-      throw new ExternalSignerError('Lattice not connected', {
+      throw new ExternalSignerError(NOT_CONNECTED_FOR_SIGNING_MESSAGE, {
         sendCrashReport: true
       })
 
@@ -820,7 +906,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     }
 
     try {
-      const response = await this.walletSDK.sign({ data: payload })
+      const response = await this.signOnDevice({ data: payload })
 
       // Creating the signature components for the authorization is copied from the gridplus-sdk signAuthorization method:
       // https://github.com/GridPlus/gridplus-sdk/blob/8e0b1f53d975fbd3e1daa9cf65b50db54926ad50/src/api/signing.ts#L149-L171
@@ -856,6 +942,8 @@ class LatticeController extends EventEmitter implements ExternalSignerController
         'Problem occurred when trying to create the signature components for the EIP-7702 authorization.'
       )
     } catch (error: any) {
+      // Already explained, e.g. cancelled by the user, so not reported as a crash
+      if (error instanceof ExternalSignerError) throw error
       if (isLatticeRequestFailure(error)) {
         throw new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
       }
@@ -879,7 +967,9 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   // the expected wallet UID is still the one active in the Lattice.
   // This will handle SafeCard insertion/removal events.
   // Returns whether the Lattice is paired with this session.
-  async _connect(): Promise<boolean> {
+  // When it isn't, it now shows a code. Once `isStillWanted` is false when it answers, nothing
+  // waits for that code, so its screen is closed (see `#connectClient`).
+  async _connect(isStillWanted: () => boolean = () => true): Promise<boolean> {
     // Both are set together (see `#restoreSession` and `#completePairing`)
     const { walletSDK } = this
     const deviceId = this.#session?.deviceId
@@ -896,13 +986,17 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       // Attempt to connect with a Lattice using a shorter timeout. If
       // the device is offline it will time out and we don't need to wait
       // for the SDK's 60s timeout.
-      isPaired = await this.#connectClient(walletSDK, deviceId, () => this.walletSDK === walletSDK)
+      isPaired = await this.#connectClient(
+        walletSDK,
+        deviceId,
+        () => this.walletSDK === walletSDK && isStillWanted()
+      )
     } catch (error) {
       // Signing waits for the user to try again (see `#reconnectForSigning`)
       if (isLatticeUnavailable(error)) {
         throw new LatticeUnavailableError(getLatticeErrorMessage(error).message)
       }
-      throw toLatticeError(error)
+      throw this.#toLatticeError(error)
     }
     // Replaced while connecting (paired again on the connect screen or forgotten). Not
     // `false`, which would treat the session that replaced it as no longer paired.

@@ -5,13 +5,14 @@ import Button from '@common/components/Button'
 import Input from '@common/components/Input'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
-import spacings from '@common/styles/spacings'
 import {
   PAIRING_CODE_LENGTH,
   PAIRING_CODE_LIFETIME_MS
-} from '@web/modules/hardware-wallet/controllers/LatticeController/latticePairing'
+} from '@common/modules/hardware-wallets/controllers/LatticeController/latticePairing'
+import spacings from '@common/styles/spacings'
 
-import type { LatticePendingPairing } from '@web/modules/hardware-wallet/controllers/LatticeController'
+import type { LatticePendingPairing } from '@common/modules/hardware-wallets/controllers/LatticeController'
+
 const SECOND_MS = 1000
 // The input shows its info label at 10px, too small for the time left, which the user must notice
 const CODE_STATUS_STYLE = { fontSize: 12 }

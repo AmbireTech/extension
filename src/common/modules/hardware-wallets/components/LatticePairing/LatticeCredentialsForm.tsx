@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import Button from '@common/components/Button'
 import Input from '@common/components/Input'
 import InputPassword from '@common/components/InputPassword'
+import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 
 type Props = {
@@ -53,9 +54,17 @@ const LatticeCredentialsForm = ({ isBusy, onSubmit }: Props) => {
         value={password}
         onChangeText={setPassword}
         onSubmitEditing={handleSubmit}
-        info={t(
-          'This is the password you chose for connecting your Lattice1 to Ambire, not the PIN of your Lattice1. Connected before? Use the same password, usually no code is needed then.'
-        )}
+        // The mobile app pairs under its own name (see `LATTICE_APP_NAME`), so only an earlier
+        // connection to the mobile app spares the code, not one to the browser extension
+        info={
+          isMobile
+            ? t(
+                'This is the password you chose for connecting your Lattice1 to Ambire, not the PIN of your Lattice1. Connected it to the Ambire mobile app before? Use the same password, usually no code is needed then.'
+              )
+            : t(
+                'This is the password you chose for connecting your Lattice1 to Ambire, not the PIN of your Lattice1. Connected before? Use the same password, usually no code is needed then.'
+              )
+        }
         bottomLabelStyle={INFO_STYLE}
         testID="lattice-password"
       />
