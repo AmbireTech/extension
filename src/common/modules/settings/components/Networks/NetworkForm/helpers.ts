@@ -1,4 +1,5 @@
 import { Network } from '@ambire-common/interfaces/network'
+import { getRpcProvider } from '@ambire-common/services/provider'
 
 export const DISABLED_BUNDLER_DEFAULT = 'Using Pimlico'
 
@@ -160,4 +161,20 @@ export {
   getNetworkFormErrors,
   handleErrors,
   NO_RPC_URL_ERROR
+}
+
+/**
+ * Reads the chain id the RPC endpoint reports. Throws when the endpoint is unreachable
+ * or is not a JSON-RPC node.
+ */
+export const getRpcChainId = async (rpcUrl: string, expectedChainId?: string | number) => {
+  // no need to call the global provider from ambire-common
+  const rpc = getRpcProvider([rpcUrl], expectedChainId ? Number(expectedChainId) : undefined)
+
+  try {
+    const network = await rpc.getNetwork()
+    return network.chainId
+  } finally {
+    rpc.destroy()
+  }
 }

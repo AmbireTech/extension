@@ -11,7 +11,6 @@ import {
   getLoadingFeatures,
   isNetworkInfoPending
 } from '@ambire-common/libs/networks/networks'
-import { getRpcProvider } from '@ambire-common/services/provider'
 import { isValidURL } from '@ambire-common/services/validations'
 import colibriLogo from '@common/assets/images/colibri-logo.png'
 import CopyIcon from '@common/assets/svg/CopyIcon'
@@ -41,6 +40,7 @@ import {
   getAreDefaultsChanged,
   getNetworkFieldError,
   getNetworkFormErrors,
+  getRpcChainId,
   handleErrors,
   NO_RPC_URL_ERROR
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
@@ -194,22 +194,6 @@ const RPC_CHECK_IN_PROGRESS_FEATURES: NetworkFeature[] = getLoadingFeatures()
 /** How long a field waits after the last keystroke before it shows its error. */
 const FIELD_ERROR_DELAY_MS = 300
 
-/**
- * Reads the chain id the RPC endpoint reports. Throws when the endpoint is unreachable
- * or is not a JSON-RPC node.
- */
-const getRpcChainId = async (rpcUrl: string, expectedChainId?: string | number) => {
-  // no need to call the global provider from ambire-common
-  const rpc = getRpcProvider([rpcUrl], expectedChainId ? Number(expectedChainId) : undefined)
-
-  try {
-    const network = await rpc.getNetwork()
-    return network.chainId
-  } finally {
-    rpc.destroy()
-  }
-}
-
 const NetworkForm = ({
   selectedChainId = 'add-custom-network',
   onCancel,
@@ -301,6 +285,8 @@ const NetworkForm = ({
     }
   })
   const [rpcUrls, setRpcUrls] = useState(selectedNetwork?.rpcUrls || [])
+  // The RPCs the user added, kept apart from the ones that came with the network's config
+  const [userRpcUrls, setUserRpcUrls] = useState(selectedNetwork?.userRpcUrls || [])
   const [selectedRpcUrl, setSelectedRpcUrl] = useState(selectedNetwork?.selectedRpcUrl)
   const [showAllRpcUrls, setShowAllRpcUrls] = useState(false)
   const networkFormValues = watch()
@@ -590,6 +576,8 @@ const NetworkForm = ({
                 nativeAssetName: networkFormValues.nativeAssetName,
                 explorerUrl: networkFormValues.explorerUrl || undefined,
                 rpcUrls,
+                // Added by hand, so every RPC of it is the user's
+                userRpcUrls: rpcUrls,
                 selectedRpcUrl,
                 chainId: BigInt(networkFormValues.chainId),
                 iconUrls: [],
@@ -607,6 +595,7 @@ const NetworkForm = ({
             args: [
               {
                 rpcUrls,
+                userRpcUrls: userRpcUrls.filter((rpcUrl) => rpcUrls.includes(rpcUrl)),
                 selectedRpcUrl,
                 // An empty string asks the controller to remove the explorer
                 explorerUrl: networkFormValues.explorerUrl,
@@ -661,6 +650,7 @@ const NetworkForm = ({
       if (!isValid) return
 
       setRpcUrls((p) => [trimmedVal, ...p])
+      setUserRpcUrls((p) => [trimmedVal, ...p])
       if (!rpcUrls.length) {
         handleSelectRpcUrl(trimmedVal)
       }

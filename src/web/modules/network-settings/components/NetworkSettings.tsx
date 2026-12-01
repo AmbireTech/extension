@@ -16,7 +16,6 @@ import { useTranslation } from '@common/config/localization'
 import { isAmbireNext, isDev } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useRoute from '@common/hooks/useRoute'
-import { ROUTES } from '@common/modules/router/constants/common'
 import Network from '@common/modules/settings/components/Networks/Network'
 import NetworkForm from '@common/modules/settings/components/Networks/NetworkForm'
 import spacings from '@common/styles/spacings'
@@ -37,7 +36,7 @@ const selectAllNetworks = (state: AllControllersMappingType['NetworksController'
 
 const NetworksSettings = () => {
   const { t } = useTranslation()
-  const { search: searchParams, pathname } = useRoute()
+  const { search: searchParams } = useRoute()
   const { control, watch } = useForm({ defaultValues: { search: '' } })
   const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const { state: allNetworks } = useController('NetworksController', selectAllNetworks)
@@ -72,11 +71,6 @@ const NetworksSettings = () => {
   }, [providers, selectedNetwork])
 
   const search = watch('search')
-
-  const isInitialConfig = useMemo(
-    () => pathname?.includes(ROUTES.networksConfiguration),
-    [pathname]
-  )
 
   useEffect(() => {
     setCurrentSettingsPage('networks')
@@ -160,19 +154,17 @@ const NetworksSettings = () => {
             )}
           </ScrollableWrapper>
           <View style={spacings.pt}>
-            {!isInitialConfig && (
-              <Button
-                type="primary"
-                size="small"
-                text={t('Add network from Chainlist')}
-                testID="add-network-from-chainlist"
-                onPress={navigateToChainlist}
-                style={{ height: 48, ...spacings.mbTy }}
-                childrenPosition="left"
-              >
-                <ChainlistIcon width={24} height={24} style={spacings.mrTy} />
-              </Button>
-            )}
+            <Button
+              type="primary"
+              size="small"
+              text={t('Add network from Chainlist')}
+              testID="add-network-from-chainlist"
+              onPress={navigateToChainlist}
+              style={{ height: 48, ...spacings.mbTy }}
+              childrenPosition="left"
+            >
+              <ChainlistIcon width={24} height={24} style={spacings.mrTy} />
+            </Button>
             <Button
               type="secondary"
               size="small"

@@ -82,16 +82,7 @@ const NetworkDetails = ({
     [allNetworks, chainId]
   )
 
-  const isEditableRoute = useMemo(
-    () =>
-      pathname?.includes(ROUTES.networksSettings) ||
-      pathname?.includes(ROUTES.networksConfiguration),
-    [pathname]
-  )
-  const allowDisableWithoutConfirmation = useMemo(
-    () => pathname?.includes(ROUTES.networksConfiguration),
-    [pathname]
-  )
+  const isEditableRoute = useMemo(() => pathname?.includes(ROUTES.networksSettings), [pathname])
 
   const shouldDisplayEditButton = useMemo(
     () => isEditableRoute && !isEmpty,
@@ -130,12 +121,12 @@ const NetworkDetails = ({
   }, [chainId, closeDialog, networkData?.disabled, networksDispatch, statuses.updateNetwork])
 
   const toggleNetworkDisabled = useCallback(() => {
-    if (networkData?.disabled || allowDisableWithoutConfirmation) {
+    if (networkData?.disabled) {
       updateNetworkDisabled()
     } else {
       openDialog()
     }
-  }, [networkData?.disabled, openDialog, updateNetworkDisabled, allowDisableWithoutConfirmation])
+  }, [networkData?.disabled, openDialog, updateNetworkDisabled])
 
   const renderInfoItem = useCallback(
     (
