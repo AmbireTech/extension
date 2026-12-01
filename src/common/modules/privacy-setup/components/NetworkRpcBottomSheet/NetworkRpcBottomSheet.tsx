@@ -64,13 +64,17 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
   const [newRpcUrlError, setNewRpcUrlError] = useState('')
   const [isAddingRpcUrl, setIsAddingRpcUrl] = useState(false)
 
-  // Starts from the saved RPCs each time another network is picked
-  useEffect(() => {
+  const resetToSavedRpcUrls = useCallback(() => {
     setRpcUrls(network?.rpcUrls ?? [])
     setUserRpcUrls(network?.userRpcUrls ?? [])
     setSelectedRpcUrl(network?.selectedRpcUrl ?? '')
     setNewRpcUrl('')
     setNewRpcUrlError('')
+  }, [network])
+
+  // Starts from the saved RPCs each time another network is picked
+  useEffect(() => {
+    resetToSavedRpcUrls()
     // Only another network resets what the user picked, not an update of the same one
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [network?.chainId])
@@ -205,6 +209,8 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
       id="network-rpc"
       sheetRef={sheetRef}
       closeBottomSheet={closeBottomSheet}
+      // Drops what wasn't saved the last time it was open, and picks up what was
+      onOpen={resetToSavedRpcUrls}
       adjustToContentHeight
       HeaderComponent={headerComponent}
       style={PRIVACY_SHEET_STYLE}
