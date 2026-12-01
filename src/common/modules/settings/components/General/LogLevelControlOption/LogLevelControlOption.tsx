@@ -33,6 +33,7 @@ const LogLevelControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
+      settingsItemId="logLevel"
       title={t(SETTINGS_ITEMS.logLevel.title)}
       description={t(SETTINGS_ITEMS.logLevel.description)}
       renderIcon={<DevIcon />}

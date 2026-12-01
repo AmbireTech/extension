@@ -24,6 +24,7 @@ const AutoLockDeviceControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
+      settingsItemId="autoLock"
       title={t(SETTINGS_ITEMS.autoLock.title)}
       description={t(SETTINGS_ITEMS.autoLock.description)}
       readMoreLink="https://help.ambire.com/en/articles/13714131-locking-the-ambire-wallet-extension"

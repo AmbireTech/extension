@@ -115,6 +115,7 @@ const AboutSettingsScreen = () => {
         />
         <ControlOption
           style={spacings.mbTy}
+          settingsItemId="termsOfService"
           title={t(SETTINGS_ITEMS.termsOfService.title)}
           description={t(SETTINGS_ITEMS.termsOfService.description)}
           renderIcon={<TosIcon color={theme.primaryText} />}
@@ -126,6 +127,7 @@ const AboutSettingsScreen = () => {
         </ControlOption>
         <ControlOption
           style={spacings.mbXl}
+          settingsItemId="newsletter"
           title={t(SETTINGS_ITEMS.newsletter.title)}
           description={t(SETTINGS_ITEMS.newsletter.description)}
           renderIcon={<NewsletterIcon color={theme.primaryText} />}

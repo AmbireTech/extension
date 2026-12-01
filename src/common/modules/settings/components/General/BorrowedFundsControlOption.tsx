@@ -34,6 +34,7 @@ const BorrowedFundsControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
+      settingsItemId="borrowedFunds"
       title={t(SETTINGS_ITEMS.borrowedFunds.title)}
       description={t(SETTINGS_ITEMS.borrowedFunds.description)}
       renderIcon={<WalletIcon />}

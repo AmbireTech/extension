@@ -7,6 +7,8 @@ import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import { SwapProviderSettings } from '@common/modules/swap-and-bridge/components/ProviderSettingsBottomSheet'
+import SettingsSearchHighlight from '@common/modules/settings/components/SettingsSearchHighlight'
+import useSettingsSearchTarget from '@common/modules/settings/hooks/useSettingsSearchTarget'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -15,9 +17,11 @@ import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems
 const SwapProviderControlOption = () => {
   const { t } = useTranslation()
   const { theme } = useTheme()
+  const { targetRef, isHighlighted, endHighlight } = useSettingsSearchTarget('swapProvider')
 
   return (
     <View
+      ref={targetRef}
       style={[
         spacings.mbTy,
         spacings.ph,
@@ -37,6 +41,7 @@ const SwapProviderControlOption = () => {
         </Text>
       </View>
       <SwapProviderSettings />
+      {isHighlighted && <SettingsSearchHighlight onEnd={endHighlight} />}
     </View>
   )
 }

@@ -33,6 +33,7 @@ const SidePanelControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
+      settingsItemId="sidePanel"
       title={t(SETTINGS_ITEMS.sidePanel.title)}
       description={t(SETTINGS_ITEMS.sidePanel.description)}
       renderIcon={<SidePanelIcon color={theme.iconPrimary} />}

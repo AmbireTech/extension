@@ -74,6 +74,7 @@ const AvatarTypeControlOption = () => {
 
   return (
     <ControlOption
+      settingsItemId="avatarType"
       title={t(SETTINGS_ITEMS.avatarType.title)}
       description={t(SETTINGS_ITEMS.avatarType.description)}
       renderIcon={<AvatarIcon />}

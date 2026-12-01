@@ -73,6 +73,7 @@ const PrivacyOptOutsList = () => {
   )
   const ambireAnalyticsOption = (
     <OptOutControlOption
+      settingsItemId="ambireAnalytics"
       title={t(SETTINGS_ITEMS.ambireAnalytics.title)}
       description={t(SETTINGS_ITEMS.ambireAnalytics.description)}
       icon={<TrendingIcon width={24} height={24} color={theme.iconPrimary} />}
@@ -86,6 +87,7 @@ const PrivacyOptOutsList = () => {
     <View style={isWeb && spacings.mb2Xl}>
       <AmbireApiOptions />
       <OptOutControlOption
+        settingsItemId="gasTank"
         title={t(SETTINGS_ITEMS.gasTank.title)}
         description={t(SETTINGS_ITEMS.gasTank.description)}
         icon={<GasTankIcon width={24} height={24} color={theme.iconPrimary} />}
@@ -93,6 +95,7 @@ const PrivacyOptOutsList = () => {
       />
       <View style={[spacings.mlLg, spacings.plTy]}>
         <OptOutControlOption
+          settingsItemId="erc4337"
           title={t(SETTINGS_ITEMS.erc4337.title)}
           description={t(SETTINGS_ITEMS.erc4337.description)}
           icon={<LightningIcon width={24} height={24} color={theme.iconPrimary} />}
@@ -105,6 +108,7 @@ const PrivacyOptOutsList = () => {
       ) : (
         <>
           <OptOutControlOption
+            settingsItemId="emailVault"
             title={t(SETTINGS_ITEMS.emailVault.title)}
             description={t(SETTINGS_ITEMS.emailVault.description)}
             icon={<EmailVaultIcon width={24} height={24} color={theme.iconPrimary} />}
@@ -115,18 +119,21 @@ const PrivacyOptOutsList = () => {
         </>
       )}
       <OptOutControlOption
+        settingsItemId="eip7702"
         title={t(SETTINGS_ITEMS.eip7702.title)}
         description={t(SETTINGS_ITEMS.eip7702.description)}
         icon={<LightningIcon width={24} height={24} color={theme.iconPrimary} />}
         flag="eip7702"
       />
       <OptOutControlOption
+        settingsItemId="keepEnsProfilesUpToDate"
         title={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.title)}
         description={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.description)}
         icon={<EnsIcon width={20} height={20} color={theme.iconPrimary} />}
         flag="keepEnsProfilesUpToDate"
       />
       <OptOutControlOption
+        settingsItemId="safeApi"
         title={t(SETTINGS_ITEMS.safeApi.title)}
         description={t(SETTINGS_ITEMS.safeApi.description)}
         icon={<SafeIconGray width={24} height={24} />}
@@ -136,6 +143,7 @@ const PrivacyOptOutsList = () => {
       <SwapProviderControlOption />
       <CrashAnalyticsControlOption />
       <OptOutControlOption
+        settingsItemId="ledgerSigningReports"
         title={t(SETTINGS_ITEMS.ledgerSigningReports.title)}
         description={t(SETTINGS_ITEMS.ledgerSigningReports.description)}
         icon={<LedgerLetterIcon width={24} height={24} color={theme.iconPrimary} />}

@@ -45,6 +45,7 @@ const ThemeControlOption = () => {
 
   return (
     <ControlOption
+      settingsItemId="theme"
       title={t(SETTINGS_ITEMS.theme.title)}
       description={t(SETTINGS_ITEMS.theme.description)}
       style={spacings.mbTy}

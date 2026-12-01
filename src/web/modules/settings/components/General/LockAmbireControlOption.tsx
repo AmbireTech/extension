@@ -32,6 +32,7 @@ const LockAmbireControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
+      settingsItemId="lockAmbire"
       title={t(SETTINGS_ITEMS.lockAmbire.title)}
       description={
         hasPasswordSecret

@@ -103,6 +103,7 @@ const CrashAnalyticsControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
+      settingsItemId="crashAnalytics"
       title={t(SETTINGS_ITEMS.crashAnalytics.title)}
       titleAccessory={crashReportIdAccessory}
       description={t(SETTINGS_ITEMS.crashAnalytics.description)}

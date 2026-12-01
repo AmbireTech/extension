@@ -40,6 +40,7 @@ const BatchingControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
+      settingsItemId="batching"
       title={t(SETTINGS_ITEMS.batching.title)}
       description={
         isBatchingEnabled

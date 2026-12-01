@@ -60,6 +60,7 @@ const BiometricsOption = () => {
 
   return (
     <ControlOption
+      settingsItemId="biometrics"
       title={t(SETTINGS_ITEMS.biometrics.title)}
       description={t(getPlatformText(SETTINGS_ITEMS.biometrics.description))}
       style={spacings.mbTy}
