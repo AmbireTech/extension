@@ -49,6 +49,7 @@ import { openInTab } from '@common/utils/links'
 import { getVisibleNftTokenId } from '@common/utils/nft'
 import { getUiType } from '@common/utils/uiType'
 import { Content, Wrapper } from '@web/components/TransactionsScreen'
+import PrivacyPoolsCompleted from '@web/modules/privacy-pools/components/PrivacyPoolsCompleted'
 import Modals from '@web/modules/sign-account-op/components/Modals'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -589,36 +590,33 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
         )}
 
         {(submittedAccountOp?.status === AccountOpStatus.Success ||
-          submittedAccountOp?.status === AccountOpStatus.UnknownButPastNonce) && (
-          <Completed
-            title={
-              isTopUp
-                ? t('Top up ready!')
-                : // Like the Privacy Pools account's own Send
-                  wasSentToPrivacyPoolsAccount
-                  ? t('Sending successfully')
-                  : t('Transfer done!')
-            }
-            titleSecondary={
-              isTopUp
-                ? t('You can now use your gas tank')
-                : latestBroadcastedNft
-                  ? t('{{name}} #{{tokenId}} delivered!', {
-                      name: latestBroadcastedNft.collectionName || t('NFT'),
-                      tokenId: getVisibleNftTokenId(latestBroadcastedNft.tokenId.toString())
-                    })
-                  : wasSentToPrivacyPoolsAccount
-                    ? t('Your {{symbol}} is on its way to your Privacy Pools account.', {
-                        symbol: latestBroadcastedToken?.symbol || 'Token'
+          submittedAccountOp?.status === AccountOpStatus.UnknownButPastNonce) &&
+          (wasSentToPrivacyPoolsAccount ? (
+            // Like the Privacy Pools account's own Send, with a random heading
+            <PrivacyPoolsCompleted
+              flow="deposit"
+              symbol={latestBroadcastedToken?.symbol}
+              explorerLink={explorerLink}
+            />
+          ) : (
+            <Completed
+              title={isTopUp ? t('Top up ready!') : t('Transfer done!')}
+              titleSecondary={
+                isTopUp
+                  ? t('You can now use your gas tank')
+                  : latestBroadcastedNft
+                    ? t('{{name}} #{{tokenId}} delivered!', {
+                        name: latestBroadcastedNft.collectionName || t('NFT'),
+                        tokenId: getVisibleNftTokenId(latestBroadcastedNft.tokenId.toString())
                       })
                     : t('{{symbol}} delivered!', {
                         symbol: latestBroadcastedToken?.symbol || 'Token'
                       })
-            }
-            explorerLink={explorerLink}
-            openExplorerText="View Transfer"
-          />
-        )}
+              }
+              explorerLink={explorerLink}
+              openExplorerText="View Transfer"
+            />
+          ))}
         {/*
             Note: It's very unlikely for Transfer or Top-Up to fail. That's why we show a predefined error message.
             If it does fail, we need to retrieve the broadcast error from the main controller and display it here.
