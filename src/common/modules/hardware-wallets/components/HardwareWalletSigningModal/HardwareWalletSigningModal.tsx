@@ -126,19 +126,6 @@ const HardwareWalletSigningModal = ({
     >
       <ModalHeader title={title} style={flexbox.justifyCenter} />
       <View
-        style={[flexbox.directionRow, flexbox.alignSelfCenter, flexbox.alignCenter, spacings.mvXl]}
-      >
-        <DriveIcon style={spacings.mrLg} />
-        <View style={spacings.mrLg}>
-          <LeftPointerArrowIcon color={theme.successDecorative} />
-          <LeftPointerArrowIcon
-            color={theme.successDecorative}
-            style={[spacings.mtMi, { transform: [{ rotate: '180deg' }] }]}
-          />
-        </View>
-        <AmbireDevice />
-      </View>
-      <View
         style={[
           flexbox.alignSelfCenter,
           spacings.mbLg,
@@ -146,8 +133,30 @@ const HardwareWalletSigningModal = ({
           { width: '100%', maxWidth: 420 }
         ]}
       >
-        {/* Asks to connect the Lattice1 first, when signing waits for it */}
-        <LatticeSigningPairing keyType={keyType}>
+        {/* Asks to connect the Lattice1 first, or tells what to check, when signing waits for it */}
+        <LatticeSigningPairing
+          keyType={keyType}
+          illustration={
+            <View
+              style={[
+                flexbox.directionRow,
+                flexbox.alignSelfCenter,
+                flexbox.alignCenter,
+                spacings.mvXl
+              ]}
+            >
+              <DriveIcon style={spacings.mrLg} />
+              <View style={spacings.mrLg}>
+                <LeftPointerArrowIcon color={theme.successDecorative} />
+                <LeftPointerArrowIcon
+                  color={theme.successDecorative}
+                  style={[spacings.mtMi, { transform: [{ rotate: '180deg' }] }]}
+                />
+              </View>
+              <AmbireDevice />
+            </View>
+          }
+        >
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
             <Text weight="regular" fontSize={20}>
               {t('Sending signing request...')}

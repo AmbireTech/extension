@@ -1,6 +1,5 @@
 import {
   CardAction,
-  CardActionCalls,
   CardActionType,
   CardFromResponse,
   CardStatus
@@ -53,9 +52,4 @@ const handlePredefinedAction = (predefinedId?: string) => {
   console.log(predefinedId)
 }
 
-const handleCallsAction = (calls: CardActionCalls['calls']) => {
-  // window.ambire.request(calls)
-  console.log(calls)
-}
-
-export { sortCards, handlePredefinedAction, handleCallsAction }
+export { sortCards, handlePredefinedAction }
