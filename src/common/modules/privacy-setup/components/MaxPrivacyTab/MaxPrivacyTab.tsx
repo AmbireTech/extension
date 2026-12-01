@@ -6,8 +6,10 @@ import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
+import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useTheme from '@common/hooks/useTheme'
 import NetworkRpcBottomSheet from '@common/modules/privacy-setup/components/NetworkRpcBottomSheet'
 import PrivacyIconCircle from '@common/modules/privacy-setup/components/PrivacyIconCircle'
 import PrivacyInfoCard from '@common/modules/privacy-setup/components/PrivacyInfoCard'
@@ -28,6 +30,7 @@ const selectEthereum = (state: AllControllersMappingType['NetworksController']) 
  */
 const MaxPrivacyTab = () => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const { state: ethereum } = useController('NetworksController', selectEthereum)
   const { ref: rpcSheetRef, open: openRpcSheet, close: closeRpcSheet } = useSheetRef()
 
@@ -61,6 +64,15 @@ const MaxPrivacyTab = () => {
 
     return byRpcType[ethereumRpcType]
   }, [ethereum, ethereumRpcType, rpcTypeLabels, t])
+
+  // A secondary button is the color of this card on mobile, so it gets the one it has on web
+  const rpcButtonStyle = useMemo(
+    () => ({
+      ...flexbox.alignSelfStart,
+      ...(isMobile ? { backgroundColor: theme.primaryBackground } : {})
+    }),
+    [theme.primaryBackground]
+  )
 
   const stoppedFeatures = useMemo(
     () => [
@@ -128,7 +140,7 @@ const MaxPrivacyTab = () => {
             text={stillShared.buttonText}
             onPress={openRpcSheet}
             hasBottomSpacing={false}
-            style={flexbox.alignSelfStart}
+            style={rpcButtonStyle}
             testID="max-privacy-own-rpc-btn"
           />
         </View>
