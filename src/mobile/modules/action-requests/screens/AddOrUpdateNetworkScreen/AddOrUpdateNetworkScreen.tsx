@@ -45,7 +45,6 @@ const AddOrUpdateNetworkScreen = () => {
     handleRetryWithDifferentRpcUrl,
     resolveButtonText,
     updateButtonText,
-    isRpcCheckNeeded,
     dappSafetyBanners,
     holdToProceed,
     view
@@ -88,7 +87,6 @@ const AddOrUpdateNetworkScreen = () => {
             handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
             areParamsValid={areParamsValid}
             features={features}
-            isRpcCheckNeeded={isRpcCheckNeeded}
             networkDetails={networkDetails}
             networkAlreadyAdded={networkAlreadyAdded}
             userRequest={userRequest}
@@ -157,7 +155,6 @@ const AddOrUpdateNetworkScreen = () => {
           handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
           areParamsValid={areParamsValid}
           features={features}
-          isRpcCheckNeeded={isRpcCheckNeeded}
           networkDetails={networkDetails}
           isActionButtonPressed={isActionButtonPressed}
           rpcUrls={rpcUrls}

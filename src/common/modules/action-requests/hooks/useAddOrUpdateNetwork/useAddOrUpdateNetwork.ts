@@ -217,10 +217,12 @@ const useAddOrUpdateNetwork = () => {
         isTokenPricesEnabled
       )
 
+    // Not checked until the user asks, so every feature is shown as unknown instead of loading
+    if (isRpcCheckNeeded) return getFeatures(undefined, undefined, isTokenPricesEnabled)
     if (!networkInfo) return NETWORK_INFO_PENDING_FEATURES
 
     return getFeatures(networkInfo, undefined, isTokenPricesEnabled)
-  }, [existingNetwork, networkInfo, isTokenPricesEnabled])
+  }, [existingNetwork, isRpcCheckNeeded, networkInfo, isTokenPricesEnabled])
 
   const isCheckingNetwork = useMemo(() => {
     // Not known yet whether the app's RPC is to be checked
@@ -451,7 +453,6 @@ const useAddOrUpdateNetwork = () => {
     handleUpdateNetwork,
     handlePrimaryButtonPress,
     handleRetryWithDifferentRpcUrl,
-    isRpcCheckNeeded,
     resolveButtonText,
     updateButtonText,
     closeButtonText,

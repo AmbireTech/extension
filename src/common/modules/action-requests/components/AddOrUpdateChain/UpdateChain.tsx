@@ -19,15 +19,12 @@ import spacings, { SPACING, SPACING_MD, SPACING_SM, SPACING_TY } from '@common/s
 import flexbox from '@common/styles/utils/flexbox'
 
 import RpcCard from './RpcCard'
-import RpcNotCheckedNotice from './RpcNotCheckedNotice'
 
 type UpdateChainProps = {
   handleRetryWithDifferentRpcUrl: () => void
   areParamsValid: boolean | null
   /** What the new RPC supports, once it's checked */
   features: NetworkFeature[]
-  /** The new RPC isn't checked yet, so what it supports is unknown */
-  isRpcCheckNeeded: boolean
   networkDetails?: AddNetworkRequestParams
   networkAlreadyAdded: Network
   userRequest: UserRequest | undefined
@@ -40,7 +37,6 @@ const UpdateChain = ({
   handleRetryWithDifferentRpcUrl,
   areParamsValid,
   features,
-  isRpcCheckNeeded,
   networkDetails,
   networkAlreadyAdded,
   userRequest,
@@ -137,21 +133,17 @@ const UpdateChain = ({
             {/* The new RPC isn't contacted before the user asks to check it, so what it supports
             is unknown until then */}
             <RpcCard title="New RPC URL" url={networkDetails.selectedRpcUrl} isNew>
-              {isRpcCheckNeeded ? (
-                <RpcNotCheckedNotice responsiveSizeMultiplier={responsiveSizeMultiplier} />
-              ) : (
-                <NetworkAvailableFeatures
-                  hideBackgroundAndBorders
-                  titleSize={16 * responsiveSizeMultiplier}
-                  features={features}
-                  chainId={networkDetails.chainId}
-                  withRetryButton={!!rpcUrls.length && rpcUrlIndex < rpcUrls.length - 1}
-                  handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
-                  responsiveSizeMultiplier={responsiveSizeMultiplier}
-                  withScroll
-                  titleStyle={{ color: theme.successText }}
-                />
-              )}
+              <NetworkAvailableFeatures
+                hideBackgroundAndBorders
+                titleSize={16 * responsiveSizeMultiplier}
+                features={features}
+                chainId={networkDetails.chainId}
+                withRetryButton={!!rpcUrls.length && rpcUrlIndex < rpcUrls.length - 1}
+                handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
+                responsiveSizeMultiplier={responsiveSizeMultiplier}
+                withScroll
+                titleStyle={{ color: theme.successText }}
+              />
             </RpcCard>
           </View>
           <View
@@ -163,6 +155,7 @@ const UpdateChain = ({
               title={t(
                 'Make sure you trust this site and provider. You can change the RPC URL anytime in the network settings.'
               )}
+              titleFontSize={14}
               type="info"
             />
           </View>
