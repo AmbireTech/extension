@@ -2,7 +2,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import { AddNetworkRequestParams, Network } from '@ambire-common/interfaces/network'
+import { AddNetworkRequestParams, Network, NetworkFeature } from '@ambire-common/interfaces/network'
 import { UserRequest } from '@ambire-common/interfaces/userRequest'
 import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
@@ -19,10 +19,15 @@ import spacings, { SPACING, SPACING_MD, SPACING_SM, SPACING_TY } from '@common/s
 import flexbox from '@common/styles/utils/flexbox'
 
 import RpcCard from './RpcCard'
+import RpcNotCheckedNotice from './RpcNotCheckedNotice'
 
 type UpdateChainProps = {
   handleRetryWithDifferentRpcUrl: () => void
   areParamsValid: boolean | null
+  /** What the new RPC supports, once it's checked */
+  features: NetworkFeature[]
+  /** The new RPC isn't checked yet, so what it supports is unknown */
+  isRpcCheckNeeded: boolean
   networkDetails?: AddNetworkRequestParams
   networkAlreadyAdded: Network
   userRequest: UserRequest | undefined
@@ -34,6 +39,8 @@ type UpdateChainProps = {
 const UpdateChain = ({
   handleRetryWithDifferentRpcUrl,
   areParamsValid,
+  features,
+  isRpcCheckNeeded,
   networkDetails,
   networkAlreadyAdded,
   userRequest,
@@ -127,14 +134,24 @@ const UpdateChain = ({
                 color={theme.iconPrimary}
               />
             )}
-            {/* The new RPC isn't contacted before the user agrees to switch to it, so what it
-            supports is unknown here and is checked right after the switch */}
+            {/* The new RPC isn't contacted before the user asks to check it, so what it supports
+            is unknown until then */}
             <RpcCard title="New RPC URL" url={networkDetails.selectedRpcUrl} isNew>
-              <Text fontSize={14 * responsiveSizeMultiplier} appearance="secondaryText">
-                {t(
-                  "Ambire doesn't contact this RPC until you switch to it. Its features are checked right after the switch."
-                )}
-              </Text>
+              {isRpcCheckNeeded ? (
+                <RpcNotCheckedNotice responsiveSizeMultiplier={responsiveSizeMultiplier} />
+              ) : (
+                <NetworkAvailableFeatures
+                  hideBackgroundAndBorders
+                  titleSize={16 * responsiveSizeMultiplier}
+                  features={features}
+                  chainId={networkDetails.chainId}
+                  withRetryButton={!!rpcUrls.length && rpcUrlIndex < rpcUrls.length - 1}
+                  handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
+                  responsiveSizeMultiplier={responsiveSizeMultiplier}
+                  withScroll
+                  titleStyle={{ color: theme.successText }}
+                />
+              )}
             </RpcCard>
           </View>
           <View

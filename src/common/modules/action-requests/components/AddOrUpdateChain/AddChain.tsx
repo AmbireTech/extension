@@ -20,10 +20,14 @@ import getStyles from '@common/modules/action-requests/styles/styles'
 import spacings, { SPACING, SPACING_LG, SPACING_MD } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
+import RpcNotCheckedNotice from './RpcNotCheckedNotice'
+
 type AddChainProps = {
   handleRetryWithDifferentRpcUrl: () => void
   areParamsValid: boolean | null
   features: NetworkFeature[]
+  /** The app's RPC isn't checked yet, so what it supports is unknown */
+  isRpcCheckNeeded: boolean
   networkDetails?: AddNetworkRequestParams
   isActionButtonPressed: boolean
   rpcUrls: string[]
@@ -49,6 +53,7 @@ const AddChain = ({
   handleRetryWithDifferentRpcUrl,
   areParamsValid,
   features,
+  isRpcCheckNeeded,
   networkDetails,
   isActionButtonPressed,
   rpcUrls,
@@ -168,7 +173,10 @@ const AddChain = ({
             style={[flexbox.flex1, !isTwoColumnLayout && spacings.mtMd]}
             contentContainerStyle={{ flexGrow: 1 }}
           >
-            {!!networkDetails && (
+            {!!networkDetails && isRpcCheckNeeded && (
+              <RpcNotCheckedNotice responsiveSizeMultiplier={responsiveSizeMultiplier} />
+            )}
+            {!!networkDetails && !isRpcCheckNeeded && (
               <NetworkAvailableFeatures
                 features={features}
                 chainId={networkDetails.chainId}

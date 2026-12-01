@@ -37,6 +37,8 @@ const useAddOrUpdateNetwork = () => {
   // has to be state - a ref wouldn't re-render them
   const [isActionButtonPressed, setIsActionButtonPressed] = useState(false)
   const [isCloseButtonPressed, setIsCloseButtonPressed] = useState(false)
+  // Checking the app's RPC contacts the app's server, so it's checked only once the user asks
+  const [isRpcCheckRequested, setIsRpcCheckRequested] = useState(false)
   const [successStateText, setSuccessStateText] = useState<string>(
     t('already added to your wallet.')
   )
@@ -62,6 +64,7 @@ const useAddOrUpdateNetwork = () => {
     setExistingNetwork(undefined)
     setIsActionButtonPressed(false)
     setIsCloseButtonPressed(false)
+    setIsRpcCheckRequested(false)
     setSuccessStateText(t('already added to your wallet.'))
   }
 
@@ -140,14 +143,19 @@ const useAddOrUpdateNetwork = () => {
     [networkAlreadyAdded?.selectedRpcUrl, networkDetails]
   )
 
-  // The app's RPC is checked only for a network the user doesn't have. For a network they have,
-  // whether enabled or disabled, only the RPC they configured is called - even when the app
-  // suggests switching to another one, which is checked only once the user switches to it.
+  // The app's RPC is checked when it's about to be used: for a network the user doesn't have, and
+  // when the app asks to switch a network the user has to it. A disabled network is enabled with
+  // the RPC the user configured, so the app's one isn't checked then.
   // `existingNetwork` is undefined until it's known whether the network is a disabled one
-  const shouldCheckRequestedRpc = existingNetwork === null && !networkAlreadyAdded
+  const shouldCheckRequestedRpc =
+    existingNetwork === null && (!networkAlreadyAdded || !!isRpcUpdateRequested)
+  // The first press of the primary button checks the RPC, and the next one uses it
+  const isRpcCheckNeeded = shouldCheckRequestedRpc && !isRpcCheckRequested
 
   useEffect(() => {
     if (!networkDetails || !shouldCheckRequestedRpc) return
+    // Contacts the app's server, so only once the user asks for it
+    if (!isRpcCheckRequested) return
     // The user already answered. Rejecting clears the info, which would otherwise check the
     // app's RPC again while the rejected request is still on screen
     if (isActionButtonPressed) return
@@ -171,6 +179,7 @@ const useAddOrUpdateNetwork = () => {
     rpcUrlIndex,
     networkDetails,
     shouldCheckRequestedRpc,
+    isRpcCheckRequested,
     isActionButtonPressed,
     networkToAddOrUpdate?.chainId,
     networkToAddOrUpdate?.rpcUrl
@@ -205,10 +214,12 @@ const useAddOrUpdateNetwork = () => {
   const isCheckingNetwork = useMemo(() => {
     // Not known yet whether the app's RPC is to be checked
     if (existingNetwork === undefined) return true
-    if (!shouldCheckRequestedRpc) return false
+    if (!shouldCheckRequestedRpc || !isRpcCheckRequested) return false
 
     return isNetworkInfoPending(networkInfo)
-  }, [existingNetwork, shouldCheckRequestedRpc, networkInfo])
+  }, [existingNetwork, shouldCheckRequestedRpc, isRpcCheckRequested, networkInfo])
+
+  const handleCheckRpc = useCallback(() => setIsRpcCheckRequested(true), [])
 
   useEffect(() => {
     if (!userRequest) return
@@ -264,6 +275,10 @@ const useAddOrUpdateNetwork = () => {
 
   const handleUpdateNetwork = useCallback(() => {
     if (!networkDetails || !userRequest) return
+    if (isRpcCheckNeeded) {
+      handleCheckRpc()
+      return
+    }
 
     setIsActionButtonPressed(true)
 
@@ -295,10 +310,22 @@ const useAddOrUpdateNetwork = () => {
         args: [null, userRequest.id]
       }
     })
-  }, [userRequest, networksDispatch, requestsDispatch, networkDetails, networks])
+  }, [
+    userRequest,
+    networksDispatch,
+    requestsDispatch,
+    networkDetails,
+    networks,
+    isRpcCheckNeeded,
+    handleCheckRpc
+  ])
 
   const handlePrimaryButtonPress = useCallback(() => {
     if (!networkDetails) return
+    if (isRpcCheckNeeded) {
+      handleCheckRpc()
+      return
+    }
     setIsActionButtonPressed(true)
     if (existingNetwork) {
       networksDispatch({
@@ -322,13 +349,15 @@ const useAddOrUpdateNetwork = () => {
         }
       })
     }
-  }, [networksDispatch, existingNetwork, networkDetails])
+  }, [networksDispatch, existingNetwork, networkDetails, isRpcCheckNeeded, handleCheckRpc])
 
   const handleRetryWithDifferentRpcUrl = useCallback(() => {
     setRpcUrlIndex((prev) => prev + 1)
   }, [])
 
   const resolveButtonText = useMemo(() => {
+    if (isRpcCheckNeeded) return t('Check RPC')
+    if (shouldCheckRequestedRpc && isCheckingNetwork) return t('Checking RPC...')
     if (existingNetwork && (statuses.updateNetwork === 'LOADING' || isActionButtonPressed)) {
       return t('Enabling network...')
     }
@@ -337,7 +366,23 @@ const useAddOrUpdateNetwork = () => {
     }
 
     return existingNetwork ? t('Enable network') : t('Add network')
-  }, [existingNetwork, isActionButtonPressed, statuses.addNetwork, statuses.updateNetwork, t])
+  }, [
+    isRpcCheckNeeded,
+    shouldCheckRequestedRpc,
+    isCheckingNetwork,
+    existingNetwork,
+    isActionButtonPressed,
+    statuses.addNetwork,
+    statuses.updateNetwork,
+    t
+  ])
+
+  const updateButtonText = useMemo(() => {
+    if (isRpcCheckNeeded) return t('Check RPC')
+    if (isCheckingNetwork) return t('Checking RPC...')
+
+    return t('Update network')
+  }, [isRpcCheckNeeded, isCheckingNetwork, t])
 
   const closeButtonText = useMemo(() => {
     if (!userRequest?.meta.hasNextRequest) return t('Close')
@@ -366,8 +411,10 @@ const useAddOrUpdateNetwork = () => {
     }
   }, [view, existingNetwork, resolveButtonText, t])
 
-  const { banners: dappSafetyBanners, holdToProceed } =
+  const { banners: dappSafetyBanners, holdToProceed: dappSafetyHoldToProceed } =
     useCurrentRequestDappSafety(holdToProceedTexts)
+  // Holding is asked only for the press that adds or updates the network, not for the check
+  const holdToProceed = isRpcCheckNeeded || isCheckingNetwork ? undefined : dappSafetyHoldToProceed
 
   return {
     t,
@@ -390,7 +437,9 @@ const useAddOrUpdateNetwork = () => {
     handleUpdateNetwork,
     handlePrimaryButtonPress,
     handleRetryWithDifferentRpcUrl,
+    isRpcCheckNeeded,
     resolveButtonText,
+    updateButtonText,
     closeButtonText,
     isCloseButtonPressed,
     dappSafetyBanners,

@@ -8,8 +8,21 @@ import { isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { THEME_TYPES, ThemeProps, ThemeType } from '@common/styles/themeConfig'
 import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+
+/**
+ * The header colors of the card of the new RPC. Green with light text in both themes - the light
+ * theme's dark green turns pale in the dark theme, where it doesn't match the dark green body.
+ */
+const getNewRpcHeaderColors = (theme: ThemeProps, themeType: ThemeType) => {
+  if (themeType === THEME_TYPES.DARK) {
+    return { background: theme.success300, text: theme.primaryText }
+  }
+
+  return { background: theme.success500, text: theme.neutral100 }
+}
 
 const RpcCard = ({
   title,
@@ -22,7 +35,8 @@ const RpcCard = ({
   isNew?: boolean
   children: React.ReactNode
 }) => {
-  const { theme } = useTheme()
+  const { theme, themeType } = useTheme()
+  const newRpcHeaderColors = getNewRpcHeaderColors(theme, themeType)
   const { t } = useTranslation()
   const { isTwoColumnLayout } = useCompactLayout()
   // In a single column the card fits its content and shrinks (scrolling the features) only
@@ -40,7 +54,7 @@ const RpcCard = ({
           {
             borderTopLeftRadius: BORDER_RADIUS_PRIMARY,
             borderTopRightRadius: BORDER_RADIUS_PRIMARY,
-            backgroundColor: isNew ? theme.success500 : theme.tertiaryBackground
+            backgroundColor: isNew ? newRpcHeaderColors.background : theme.tertiaryBackground
           },
           !children && {
             borderBottomLeftRadius: BORDER_RADIUS_PRIMARY,
@@ -51,7 +65,7 @@ const RpcCard = ({
         <View style={flexbox.flex1}>
           <Text
             fontSize={14}
-            color={isNew ? theme.neutral100 : theme.tertiaryText}
+            color={isNew ? newRpcHeaderColors.text : theme.tertiaryText}
             weight="semiBold"
           >
             {title}
@@ -59,7 +73,7 @@ const RpcCard = ({
           <Text
             fontSize={14}
             weight="semiBold"
-            color={isNew ? theme.neutral100 : theme.primaryText}
+            color={isNew ? newRpcHeaderColors.text : theme.primaryText}
             // Wrap the full URL instead of truncating it, so the user sees exactly what they approve
             style={[
               spacings.mtTy,

@@ -11,7 +11,7 @@ import {
   getLoadingFeatures,
   isNetworkInfoPending
 } from '@ambire-common/libs/networks/networks'
-import { getRpcProvider } from '@ambire-common/services/provider'
+import { fetchRpcChainId, getRpcProvider } from '@ambire-common/services/provider'
 import { isValidURL } from '@ambire-common/services/validations'
 import colibriLogo from '@common/assets/images/colibri-logo.png'
 import CopyIcon from '@common/assets/svg/CopyIcon'
@@ -203,8 +203,9 @@ const getRpcChainId = async (rpcUrl: string, expectedChainId?: string | number) 
   const rpc = getRpcProvider([rpcUrl], expectedChainId ? Number(expectedChainId) : undefined)
 
   try {
-    const network = await rpc.getNetwork()
-    return network.chainId
+    // Asked explicitly: with an expected chain id the provider takes it for granted and never
+    // asks the RPC, so an RPC of another chain would pass
+    return await fetchRpcChainId(rpc)
   } finally {
     rpc.destroy()
   }
