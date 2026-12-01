@@ -242,7 +242,8 @@ const AccountSelectScreen = () => {
       text={t('Add account')}
       size="regular"
       hasBottomSpacing={false}
-      onPress={openBottomSheet as any}
+      // The Private tab adds a Privacy Pools account right away
+      onPress={(isPrivateTabOpen ? openPrivacyPoolsBottomSheet : openBottomSheet) as any}
       childrenPosition="left"
       style={isNarrowWebLayout ? { width: '100%' } : flexbox.flex1}
     >
@@ -360,7 +361,7 @@ const AccountSelectScreen = () => {
       {isPrivacyPoolsSupported && (
         <AddPrivacyPoolsAccountBottomSheet
           // The one nested in `AddAccount` is mounted too, and the ids must differ
-          id="accounts-empty-state-add-privacy-pools-account-bottom-sheet"
+          id="add-privacy-pools-account-sheet"
           sheetRef={privacyPoolsSheetRef}
           closeBottomSheet={closePrivacyPoolsBottomSheet}
           // Closes as the flow moves on to the personalize step

@@ -82,23 +82,20 @@ const PrivacyPoolsGetStartedGuide: FC<Props> = ({
 
   const topUpText = useMemo(() => {
     if (!depositableSymbols.length)
-      return t(
-        'To top up your private account, simply send funds from any of your regular accounts to your private account.'
-      )
+      return t('Send funds from any of your public accounts to top up.')
 
-    return t(
-      'To top up your private account, simply send {{tokens}} from any of your regular accounts to your private account.',
-      { tokens: joinNames(depositableSymbols, t, 'or') }
-    )
+    return t('Send {{tokens}} from any of your public accounts to top up.', {
+      tokens: joinNames(depositableSymbols, t, 'or')
+    })
   }, [depositableSymbols, t])
 
   const stepsContent: (StepText & { illustration: React.ReactNode })[] = useMemo(
     () => [
       {
         id: 'private-account',
-        title: t('Your private accounts'),
+        title: t('Your private account'),
         description: t(
-          'This is your private account. All funds that you send to your private account are shielded and untraceable.'
+          'Money in your private account is shielded, so no one can see where it goes.'
         ),
         illustration: <PrivacyPoolsGuideAccountChip type="private" fontSize={20} />
       },
@@ -110,18 +107,16 @@ const PrivacyPoolsGetStartedGuide: FC<Props> = ({
       },
       {
         id: 'verification',
-        title: t('Private funds are verified'),
+        title: t('Wait for a short check'),
         description: t(
-          'When you send funds to a private account, Privacy Pools checks where they came from. This usually takes up to 1 hour (rarely up to 7 days). You can get your funds back anytime.'
+          'Usually under an hour (rarely up to 7 days). You can take your funds back anytime.'
         ),
         illustration: <PrivacyPoolsGuideVerifyingToken />
       },
       {
         id: 'private-send',
-        title: t('Private send'),
-        description: t(
-          'Once funds are verified, you can send them privately to any public address.'
-        ),
+        title: t('Send privately'),
+        description: t('To any address, with no link back to you.'),
         illustration: <PrivacyPoolsGuideTransfer from="private" to="public" />
       }
     ],
@@ -198,7 +193,6 @@ const PrivacyPoolsGetStartedGuide: FC<Props> = ({
         stepIndex={stepIndex}
         onStepIndexChange={setStepIndex}
         finishText={t('Got it')}
-        finishButtonType="tertiary"
         onFinish={closeBottomSheet}
         buttonStyle={styles.button}
         nextButtonTestID="privacy-pools-guide-next"
