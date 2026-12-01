@@ -2,6 +2,7 @@ import React from 'react'
 import { ColorValue } from 'react-native'
 
 import { Key } from '@ambire-common/interfaces/keystore'
+import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
 import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
 import NfcIcon from '@common/assets/svg/NfcIcon'
@@ -32,6 +33,7 @@ const AccountKeyIcon = ({
 
   if (type === 'lattice') return <GridPlusIcon {...props} />
   if (type === 'trezor') return <TrezorBadgeIcon {...props} />
+  if (type === 'ambire') return <AmbireLogoSquare {...props} />
   if (type === 'onekey') return <OneKeyIcon {...props} />
   if (type === 'ledger') return <LedgerBadgeIcon {...props} />
   if (type === 'none') return <NoKeysIcon {...props} />

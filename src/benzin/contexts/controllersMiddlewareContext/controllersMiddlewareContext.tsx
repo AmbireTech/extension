@@ -72,7 +72,7 @@ export const ControllersMiddlewareProvider: React.FC<{
       // its state - it exists so the controllers that need a UI have one
       const uiCtrl = new UiController({ uiManager: benzinUiManager })
       ctrls.StorageController = new StorageController(storage)
-      ctrls.FeatureFlagsController = new FeatureFlagsController({}, ctrls.StorageController)
+      ctrls.FeatureFlagsController = new FeatureFlagsController(ctrls.StorageController)
       // Not registered in the controller mapping either, because no benzin screen reads its
       // state - it prices the tokens looked up through the ProvidersController (e.g. the fee)
       const featureFlagsCtrl = ctrls.FeatureFlagsController

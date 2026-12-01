@@ -114,7 +114,18 @@ const PrivacyPoolsSendSheet: FC<Props> = ({
   const { t } = useTranslation()
   const { isNarrowWebLayout } = useCompactLayout()
 
-  const step = getSheetStep(operation)
+  const operationStep = getSheetStep(operation)
+  // The operation proved while the sheet is up, until its loading texts have faded out. Only the
+  // start of a transfer proves it, under a new id every time
+  const [provingShownFor, setProvingShownFor] = useState<string | null>(
+    operationStep === 'proving' ? (operation?.id ?? null) : null
+  )
+  if (operationStep === 'proving' && !!operation && operation.id !== provingShownFor)
+    setProvingShownFor(operation.id)
+  const handleLoadingTextsDone = useCallback(() => setProvingShownFor(null), [])
+  // Proving stays on as the transfer gets ready, until its last loading text has faded out
+  const step: SheetStep =
+    operationStep === 'ready' && operation?.id === provingShownFor ? 'proving' : operationStep
   // The screen opens the sheet without waiting for the summary, which may still be loading then
   const isSummaryLoading = step === 'proving' || !isTransactionSummaryLoaded
   const privacy = operation?.privacy
@@ -124,8 +135,8 @@ const PrivacyPoolsSendSheet: FC<Props> = ({
 
   // Only a transfer still to confirm: an ended one has nothing left to check
   const handleOpen = useCallback(() => {
-    if (step === 'ready') onRecheck()
-  }, [step, onRecheck])
+    if (operationStep === 'ready') onRecheck()
+  }, [operationStep, onRecheck])
 
   return (
     <BottomSheet
@@ -198,7 +209,12 @@ const PrivacyPoolsSendSheet: FC<Props> = ({
             </View>
             {step === 'proving' && (
               <View style={[StyleSheet.absoluteFill, flexbox.justifyEnd]}>
-                <PrivacyPoolsLoadingTexts />
+                <PrivacyPoolsLoadingTexts
+                  // Every transfer's wait starts from the first text
+                  key={operation.id}
+                  isDone={operationStep !== 'proving'}
+                  onDone={handleLoadingTextsDone}
+                />
               </View>
             )}
           </View>

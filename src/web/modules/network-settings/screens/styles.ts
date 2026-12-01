@@ -36,13 +36,10 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.primaryBackground,
       shadowColor: theme.neutral400,
       ...common.shadowTertiary,
-      ...flexbox.flex1,
       ...spacings.mb2Xl,
       ...spacings.pvLg,
       ...spacings.phLg,
-      ...spacings.ptSm,
-      maxHeight: 600,
-      ...({ overflowX: 'hidden', overflowY: 'auto' } as any)
+      ...spacings.ptSm
     }
   })
 

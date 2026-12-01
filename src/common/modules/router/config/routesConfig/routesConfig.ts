@@ -93,6 +93,11 @@ const routesConfig: RouteConfig = {
     title: Platform.select({ default: i18n.t('Welcome to Ambire Wallet') }),
     name: Platform.select({ default: i18n.t('Connect OneKey') })
   },
+  [ROUTES.ambireIceConnect]: {
+    route: ROUTES.ambireIceConnect,
+    title: Platform.select({ default: i18n.t('Welcome to Ambire Wallet') }),
+    name: Platform.select({ default: i18n.t('Connect Ambire Ice') })
+  },
   [ROUTES.authEmailAccount]: {
     route: ROUTES.authEmailAccount,
     title: Platform.select({

@@ -35,14 +35,14 @@ const isAmbireApiUrl = (url: string): boolean => {
  * Whether to attach the `x-app-*` headers and the balance hint to the requests to Ambire APIs
  * (the user can opt out with the `ambireAnalytics` flag). False until the user's choice is
  * loaded from storage, so that a request fired at startup never sends them for a user who
- * opted out.
+ * opted out. Also false when that load failed: the flags then hold the defaults (on), not the
+ * user's choice. `isReady` tells both cases apart, `initialLoadPromise` does not, because it is
+ * cleared when the load ends, also when the load fails.
  */
 const isAmbireAnalyticsEnabled = (
-  featureFlags: Pick<FeatureFlagsController, 'initialLoadPromise' | 'isFeatureEnabled'> | undefined
+  featureFlags: Pick<FeatureFlagsController, 'isReady' | 'isFeatureEnabled'> | undefined
 ): boolean =>
-  !!featureFlags &&
-  !featureFlags.initialLoadPromise &&
-  featureFlags.isFeatureEnabled('ambireAnalytics')
+  !!featureFlags && featureFlags.isReady && featureFlags.isFeatureEnabled('ambireAnalytics')
 
 const CENA_URL = 'https://cena.ambire.com/'
 

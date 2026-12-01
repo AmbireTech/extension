@@ -86,8 +86,9 @@ const SignAccountOpHardwareWalletSigningModal: React.FC<Props> = ({
     if (actionType && isPopup && activeSigningKeyType === 'trezor') {
       const idSuffix = actionType === 'swapAndBridge' ? 'swap-and-bridge-sign' : 'transfer-sign'
 
-      // If the user needs to sign using a hardware wallet, we need to open the
-      // screen in an request window and close the popup
+      // Trezor Connect signs in a popup of its own, which takes the focus and so closes
+      // the extension popup mid-signing. Open the screen in a request window instead and
+      // close the popup. Other hardware wallets (e.g. the Ambire Ice) open no popup.
       requestsCtrlDispatch({
         type: 'method',
         params: {

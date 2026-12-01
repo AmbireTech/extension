@@ -117,6 +117,10 @@ export const handleActions = async (
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR': {
       return await mainCtrl.handleAccountPickerInitTrezor(TrezorKeyIterator, params?.requestId)
     }
+    case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_AMBIRE_ICE': {
+      // The Ambire Ice runs Trezor's firmware, so its keys are retrieved the same way
+      return await mainCtrl.handleAccountPickerInitAmbireIce(TrezorKeyIterator, params?.requestId)
+    }
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_ONEKEY': {
       return await mainCtrl.handleAccountPickerInitOneKey(
         OneKeyKeyIterator,

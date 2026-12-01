@@ -51,7 +51,7 @@ import { Content, Wrapper } from '@web/components/TransactionsScreen'
 import PrivacyPoolsBroadcasterBottomSheet, {
   PrivacyPoolsBroadcasterButton
 } from '@web/modules/privacy-pools/components/PrivacyPoolsBroadcasterBottomSheet'
-import PrivacyPoolsSendCompleted from '@web/modules/privacy-pools/components/PrivacyPoolsSendCompleted'
+import PrivacyPoolsCompleted from '@web/modules/privacy-pools/components/PrivacyPoolsCompleted'
 import PrivacyPoolsSendSheet from '@web/modules/privacy-pools/components/PrivacyPoolsSendSheet'
 import loadTransactionSummary, {
   TransactionSummaryType
@@ -540,7 +540,7 @@ const PrivacyPoolsSendScreen = () => {
             }
           />
         ) : (
-          <PrivacyPoolsSendCompleted symbol={operationAsset?.symbol} />
+          <PrivacyPoolsCompleted flow="send" symbol={operationAsset?.symbol} />
         )}
       </TrackProgress>
     )

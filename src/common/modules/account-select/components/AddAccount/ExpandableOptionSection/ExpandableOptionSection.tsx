@@ -32,6 +32,8 @@ type OptionType = {
   key: string
   text: string
   icon: React.FC<any>
+  /** Overrides the props of the icon, e.g. to draw a brand mark in its brand color */
+  iconProps?: SvgProps
   onPress: () => void
   testID: string
   wrapperWidth?: DimensionValue
@@ -40,6 +42,7 @@ type OptionType = {
 const OptionItem = ({
   text,
   icon: Icon,
+  iconProps,
   onPress,
   testID,
   wrapperWidth = '33%'
@@ -53,7 +56,7 @@ const OptionItem = ({
       onPress={onPress}
       testID={testID}
     >
-      <Icon width={24} height={24} />
+      <Icon width={24} height={24} {...iconProps} />
       <Text weight="medium" fontSize={14} style={spacings.mlSm} numberOfLines={1}>
         {t(text)}
       </Text>
@@ -125,6 +128,7 @@ const ExpandableOptionSection = ({
               key={option.key}
               text={option.text}
               icon={option.icon}
+              iconProps={option.iconProps}
               onPress={option.onPress}
               testID={option.testID}
               wrapperWidth={wrapperWidth}
