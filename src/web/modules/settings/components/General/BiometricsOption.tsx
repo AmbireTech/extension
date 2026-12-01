@@ -11,6 +11,8 @@ import useController from '@common/hooks/useController'
 import useExtraEntropy from '@common/hooks/useExtraEntropy'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
+import { getPlatformText } from '@common/modules/settings/constants/settingsPages'
 import BottomSheetPasswordConfirmation from '@web/modules/settings/components/BottomSheetPasswordConfirmation'
 
 const BiometricsOption = () => {
@@ -131,8 +133,8 @@ const BiometricsOption = () => {
   return (
     <>
       <ControlOption
-        title={t('Biometrics unlock')}
-        description={t('Use WebAuthn biometrics to unlock your wallet on this device.')}
+        title={t(SETTINGS_ITEMS.biometrics.title)}
+        description={t(getPlatformText(SETTINGS_ITEMS.biometrics.description))}
         style={spacings.mbTy}
         renderIcon={<FingerprintIcon width={24} height={24} />}
       >

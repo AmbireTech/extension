@@ -13,6 +13,8 @@ import useExtraEntropy from '@common/hooks/useExtraEntropy'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
+import { getPlatformText } from '@common/modules/settings/constants/settingsPages'
 
 const BiometricsOption = () => {
   const { t } = useTranslation()
@@ -58,8 +60,8 @@ const BiometricsOption = () => {
 
   return (
     <ControlOption
-      title={t('Biometrics unlock')}
-      description={t('Use biometrics to unlock your wallet.')}
+      title={t(SETTINGS_ITEMS.biometrics.title)}
+      description={t(getPlatformText(SETTINGS_ITEMS.biometrics.description))}
       style={spacings.mbTy}
       renderIcon={
         selectedThemeType === THEME_TYPES.SYSTEM ? (

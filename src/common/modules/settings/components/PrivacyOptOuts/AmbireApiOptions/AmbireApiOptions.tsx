@@ -16,6 +16,7 @@ import useTheme from '@common/hooks/useTheme'
 import OptOutControlOption from '@common/modules/settings/components/PrivacyOptOuts/OptOutControlOption'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 
 const AmbireApiOptions = () => {
   const { t } = useTranslation()
@@ -32,71 +33,57 @@ const AmbireApiOptions = () => {
             <AmbireLogoSquare width={24} height={24} />
           </View>
           <Text fontSize={16} weight="medium">
-            {t('Ambire API')}
+            {t(SETTINGS_ITEMS.ambireApi.title)}
           </Text>
         </View>
       }
       expandedContent={
         <View style={[spacings.plTy, spacings.pbTy]}>
           <OptOutControlOption
-            title={t('Networks configuration')}
-            description={t(
-              `Fetch the latest network configuration data that's the most compatible with Ambire.`
-            )}
+            title={t(SETTINGS_ITEMS.networkConfig.title)}
+            description={t(SETTINGS_ITEMS.networkConfig.description)}
             icon={<NetworksIcon width={24} height={24} />}
             flag="networkConfig"
           />
           <OptOutControlOption
-            title={t('Tokens, NFTs & DeFi positions auto discovery')}
-            description={t(
-              'Fetch tokens, token icons and positions via Ambire API, using third party providers'
-            )}
+            title={t(SETTINGS_ITEMS.tokenAndDefiAutoDiscovery.title)}
+            description={t(SETTINGS_ITEMS.tokenAndDefiAutoDiscovery.description)}
             icon={<SearchIcon width={24} height={24} />}
             flag="tokenAndDefiAutoDiscovery"
           />
           <OptOutControlOption
-            title={t('Token prices')}
-            description={t(
-              `Fetch token prices through Ambire's API. When off, prices are read from the network directly: fewer tokens get a price, and price changes and market data aren't shown.`
-            )}
+            title={t(SETTINGS_ITEMS.tokenPrices.title)}
+            description={t(SETTINGS_ITEMS.tokenPrices.description)}
             icon={<ValueIcon width={24} height={24} color={theme.iconPrimary} />}
             flag="tokenPrices"
           />
           <OptOutControlOption
-            title={t('Transaction arguments decoding')}
-            description={t(
-              `Use Ambire's API to decode transaction arguments and show action names when signing calls`
-            )}
+            title={t(SETTINGS_ITEMS.apiForFunctionSelectors.title)}
+            description={t(SETTINGS_ITEMS.apiForFunctionSelectors.description)}
             icon={<SearchIcon width={24} height={24} />}
             flag="apiForFunctionSelectors"
           />
           <OptOutControlOption
-            title={t('Ambire Smart accounts')}
-            description={t(
-              'Find and manage Ambire V1 smart accounts. Newly created V2 accounts are unaffected'
-            )}
+            title={t(SETTINGS_ITEMS.ambireSmartAccounts.title)}
+            description={t(SETTINGS_ITEMS.ambireSmartAccounts.description)}
             icon={<AccountsIcon width={24} height={24} color={theme.iconPrimary} />}
             flag="ambireSmartAccounts"
           />
           <OptOutControlOption
-            title={t('Scam & phishing checker')}
-            description={t(`Check websites against Ambire's scam and phishing blocklist`)}
+            title={t(SETTINGS_ITEMS.scamAndPhishingChecker.title)}
+            description={t(SETTINGS_ITEMS.scamAndPhishingChecker.description)}
             icon={<SidebarSecurityIcon width={24} height={24} color={theme.iconPrimary} />}
             flag="scamAndPhishingChecker"
           />
           <OptOutControlOption
-            title={t('Enrich swap and bridge token info & trending tokens')}
-            description={t(
-              'Show the exchanges a token is traded on when picking a token to receive. Show trending tokens. This sends the addresses of the listed tokens to Ambire’s price API.'
-            )}
+            title={t(SETTINGS_ITEMS.swapAndBridgeTokenInfo.title)}
+            description={t(SETTINGS_ITEMS.swapAndBridgeTokenInfo.description)}
             icon={<SwapAndBridgeIcon width={24} height={24} color={theme.iconPrimary} />}
             flag="swapAndBridgeTokenInfo"
           />
           <OptOutControlOption
-            title={t('Find pending $WALLET withdrawals')}
-            description={t(
-              'Automatically find your unstaked $WALLET that is waiting to be withdrawn. This sends your account address to Ambire. If you turn this off, we only check the transactions made from this device, and you can enter the transaction ID of an unstake yourself.'
-            )}
+            title={t(SETTINGS_ITEMS.walletStakingWithdrawalsLookup.title)}
+            description={t(SETTINGS_ITEMS.walletStakingWithdrawalsLookup.description)}
             icon={<UnstakeIcon width={24} height={24} color={theme.iconPrimary} />}
             flag="walletStakingWithdrawalsLookup"
           />

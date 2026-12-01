@@ -2,151 +2,27 @@ import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View, ViewStyle } from 'react-native'
 
-import AccountsIcon from '@common/assets/svg/AccountsIcon'
-import AddressBookIcon from '@common/assets/svg/AddressBookIcon'
 import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
-import BugIcon from '@common/assets/svg/BugIcon'
-import CustomTokensIcon from '@common/assets/svg/CustomTokensIcon'
 import DashboardIcon from '@common/assets/svg/DashboardIcon'
-import HelpIcon from '@common/assets/svg/HelpIcon'
-import KeyStoreSettingsIcon from '@common/assets/svg/KeyStoreSettingsIcon'
-import NetworksIcon from '@common/assets/svg/NetworksIcon'
-import PasswordRecoverySettingsIcon from '@common/assets/svg/PasswordRecoverySettingsIcon'
-import PrivacyIcon from '@common/assets/svg/PrivacyIcon'
-import SettingsIcon from '@common/assets/svg/SettingsIcon'
-import SidebarSecurityIcon from '@common/assets/svg/SidebarSecurityIcon'
-import SignedMessageIcon from '@common/assets/svg/SignedMessageIcon'
-import StarFilledIcon from '@common/assets/svg/StarFilledIcon'
-import TransactionHistoryIcon from '@common/assets/svg/TransactionHistoryIcon'
 import GlassView from '@common/components/GlassView'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
-import { EXTENSION_STORE_REVIEWS_URL } from '@common/constants/stores'
-import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
 import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import SettingsLink from '@common/modules/settings/components/SettingsLink'
+import useSettingsPages from '@common/modules/settings/hooks/useSettingsPages'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
 
-export const SETTINGS_LINKS = [
-  {
-    key: 'general',
-    Icon: SettingsIcon,
-    label: 'General',
-    path: ROUTES.generalSettings
-  },
-  {
-    key: 'accounts',
-    Icon: AccountsIcon,
-    label: 'Accounts',
-    path: ROUTES.accountsSettings
-  },
-  {
-    key: 'address-book',
-    Icon: AddressBookIcon,
-    label: 'Address Book',
-    path: ROUTES.addressBook
-  },
-  {
-    key: 'networks',
-    Icon: NetworksIcon,
-    label: 'Networks',
-    path: ROUTES.networksSettings
-  },
-  {
-    key: 'transactions',
-    Icon: TransactionHistoryIcon,
-    label: 'Transaction history',
-    path: ROUTES.transactions
-  },
-  {
-    key: 'messages',
-    Icon: SignedMessageIcon,
-    label: 'Signed messages',
-    path: ROUTES.signedMessages
-  },
-  {
-    key: 'recovery-phrases',
-    Icon: SidebarSecurityIcon,
-    label: 'Recovery phrases',
-    path: ROUTES.recoveryPhrasesSettings
-  },
-  {
-    key: 'device-password-change',
-    Icon: KeyStoreSettingsIcon,
-    label: 'Extension password',
-    path: ROUTES.devicePasswordChange
-  },
-  {
-    key: 'device-password-recovery',
-    Icon: PasswordRecoverySettingsIcon,
-    label: 'Password recovery',
-    path: ROUTES.devicePasswordRecovery
-  },
-  {
-    key: 'opt-outs',
-    Icon: PrivacyIcon,
-    label: 'Privacy opt-outs',
-    path: ROUTES.optOuts
-  },
-  // Disabled for now - will be added in future releases
-  // {
-  //   key: 'email-vault',
-  //   Icon: ({color }: SvgProps) => (
-  //     <EmailVaultIcon strokeWidth={3.5} width={24} height={24} color={color} />
-  //   )),
-  //   label: 'Ambire Cloud (coming soon)',
-  //   path: '/settings/email-vault'
-  // },
-  {
-    key: 'manage-tokens',
-    Icon: CustomTokensIcon,
-    label: 'Custom assets',
-    path: ROUTES.manageTokens
-  }
-]
-
-const OTHER_LINKS = [
-  {
-    key: 'about',
-    Icon: AmbireLogoSquare,
-    label: 'About Ambire',
-    path: ROUTES.settingsAbout
-  },
-  {
-    key: 'rate-us',
-    Icon: StarFilledIcon,
-    iconSize: 18,
-    label: 'Rate us',
-    path: EXTENSION_STORE_REVIEWS_URL,
-    isExternal: true
-  },
-  {
-    key: 'help-center',
-    Icon: HelpIcon,
-    label: 'Help center',
-    path: 'https://help.ambire.com/en',
-    isExternal: true
-  },
-  {
-    key: 'report-issue',
-    Icon: BugIcon,
-    label: 'Report an issue',
-    path: 'https://help.ambire.com/en',
-    isExternal: true
-  }
-]
-
 const Sidebar = ({ activeLink }: { activeLink?: string }) => {
   const { theme, styles } = useTheme(getStyles)
-  const keystoreState = useController('KeystoreController').state
-  const { isReady: evIsReady, hasKeystoreRecovery } = useController('EmailVaultController').state
+  const settingsLinks = useSettingsPages('main')
+  const otherLinks = useSettingsPages('other')
   const { state } = useRoute()
   const { navigate } = useNavigation()
   const [validBackRoute, setValidBackRoute] = useState<'dashboard' | 'transfer' | null>(null)
@@ -206,15 +82,7 @@ const Sidebar = ({ activeLink }: { activeLink?: string }) => {
           )}
         </View>
         <ScrollableWrapper>
-          {SETTINGS_LINKS.map((_link, i) => {
-            if ((!evIsReady || !hasKeystoreRecovery) && _link.key === 'device-password-recovery')
-              return null
-            // If the KeyStore device password is not configured yet, redirect to DevicePassword->Set route under the hood,
-            // instead of loading DevicePassword->Change route.
-            const link =
-              !keystoreState.hasPasswordSecret && _link.key === 'device-password-change'
-                ? { ..._link, key: 'device-password-set', path: ROUTES.devicePasswordSet }
-                : _link
+          {settingsLinks.map((link, i) => {
             const isActive = activeLink === link.key
 
             return (
@@ -224,12 +92,12 @@ const Sidebar = ({ activeLink }: { activeLink?: string }) => {
                 key={link.key}
                 testID={`settings-nav-${link.key}`}
                 isActive={isActive}
-                style={i === SETTINGS_LINKS.length - 1 ? spacings.mb0 : {}}
+                style={i === settingsLinks.length - 1 ? spacings.mb0 : {}}
               />
             )
           })}
           <View style={spacings.mbXl} />
-          {OTHER_LINKS.map((link, i) => {
+          {otherLinks.map((link, i) => {
             const isActive = activeLink === link.key
 
             return (
@@ -239,7 +107,7 @@ const Sidebar = ({ activeLink }: { activeLink?: string }) => {
                 key={link.key}
                 testID={`settings-nav-${link.key}`}
                 isActive={isActive}
-                style={i === OTHER_LINKS.length - 1 ? spacings.mb0 : {}}
+                style={i === otherLinks.length - 1 ? spacings.mb0 : {}}
               />
             )
           })}

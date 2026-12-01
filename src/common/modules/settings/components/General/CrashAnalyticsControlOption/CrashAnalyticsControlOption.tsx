@@ -21,6 +21,7 @@ import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 const selectCrashAnalyticsEnabled = (state: AllControllersMappingType['WalletStateController']) =>
   state.crashAnalyticsEnabled
 const selectCrashReportId = (state: AllControllersMappingType['WalletStateController']) =>
@@ -102,11 +103,9 @@ const CrashAnalyticsControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
-      title={t('Crash analytics')}
+      title={t(SETTINGS_ITEMS.crashAnalytics.title)}
       titleAccessory={crashReportIdAccessory}
-      description={t(
-        'Help us fix issues faster with anonymous error reports, no personal identifiable info collected.'
-      )}
+      description={t(SETTINGS_ITEMS.crashAnalytics.description)}
       renderIcon={<DevIcon color={theme.iconPrimary} />}
     >
       <FatToggle

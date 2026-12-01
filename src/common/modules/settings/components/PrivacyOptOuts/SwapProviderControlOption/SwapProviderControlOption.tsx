@@ -10,6 +10,7 @@ import { SwapProviderSettings } from '@common/modules/swap-and-bridge/components
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 
 const SwapProviderControlOption = () => {
   const { t } = useTranslation()
@@ -32,7 +33,7 @@ const SwapProviderControlOption = () => {
           </View>
         )}
         <Text fontSize={16} weight="medium" style={isWeb && spacings.ml}>
-          {t('Swap & Bridge Providers')}
+          {t(SETTINGS_ITEMS.swapProvider.title)}
         </Text>
       </View>
       <SwapProviderSettings />

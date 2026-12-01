@@ -8,6 +8,7 @@ import useController from '@common/hooks/useController'
 import spacings from '@common/styles/spacings'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 
 const selectShouldSubtractBorrowedFunds = (
   state: AllControllersMappingType['SelectedAccountController']
@@ -33,10 +34,8 @@ const BorrowedFundsControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
-      title={t('Subtract loans from balance')}
-      description={t(
-        'Your total balance will subtract the money you owe to apps like Aave, Morpho or Compound.'
-      )}
+      title={t(SETTINGS_ITEMS.borrowedFunds.title)}
+      description={t(SETTINGS_ITEMS.borrowedFunds.description)}
       renderIcon={<WalletIcon />}
     >
       <FatToggle

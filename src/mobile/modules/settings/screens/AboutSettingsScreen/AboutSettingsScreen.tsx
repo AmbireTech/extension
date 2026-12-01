@@ -16,6 +16,7 @@ import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
 import { openInTab } from '@common/utils/links'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 import {
   MobileLayoutContainer,
   MobileLayoutWrapperMainContent
@@ -114,8 +115,8 @@ const AboutSettingsScreen = () => {
         />
         <ControlOption
           style={spacings.mbTy}
-          title={t('Terms of Service')}
-          description={t('Take a moment to review the full Terms of Service of Ambire Wallet.')}
+          title={t(SETTINGS_ITEMS.termsOfService.title)}
+          description={t(SETTINGS_ITEMS.termsOfService.description)}
           renderIcon={<TosIcon color={theme.primaryText} />}
           onPress={openTos}
         >
@@ -125,10 +126,8 @@ const AboutSettingsScreen = () => {
         </ControlOption>
         <ControlOption
           style={spacings.mbXl}
-          title={t('Newsletter subscription')}
-          description={t(
-            'Sign up for our newsletter and be the first to know about our exciting new features and updates.'
-          )}
+          title={t(SETTINGS_ITEMS.newsletter.title)}
+          description={t(SETTINGS_ITEMS.newsletter.description)}
           renderIcon={<NewsletterIcon color={theme.primaryText} />}
           onPress={openNewsletter}
         >
