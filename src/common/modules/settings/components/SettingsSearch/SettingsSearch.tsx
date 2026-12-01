@@ -11,6 +11,7 @@ import useSettingsSearch, {
   SettingsSearchResult
 } from '@common/modules/settings/hooks/useSettingsSearch'
 import spacings from '@common/styles/spacings'
+import flexbox from '@common/styles/utils/flexbox'
 
 import SettingsSearchResultLabel from './SettingsSearchResultLabel'
 import getStyles, { SETTINGS_SEARCH_INPUT_HEIGHT } from './styles'
@@ -25,14 +26,15 @@ const SettingsSearchResultRow: FC<ResultRowProps> = ({ result, onPress }) => {
   const { theme, styles } = useTheme(getStyles)
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
+    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
   })
   const handlePress = useCallback(() => onPress(result), [onPress, result])
 
   return (
     <AnimatedPressable
       testID={`settings-search-result-${result.id}`}
-      style={[styles.result, animStyle]}
+      // A row, like the web dropdown options, so the label stretches across and not down
+      style={[styles.result, flexbox.directionRow, animStyle]}
       onPress={handlePress}
       {...bindAnim}
     >
@@ -95,14 +97,16 @@ const SettingsSearch: FC<SettingsSearchProps> = ({ children, style }) => {
       {children}
       {isDropdownOpen && (
         <View style={styles.dropdown}>
-          <ScrollView
-            style={styles.dropdownScroll}
-            contentContainerStyle={spacings.pvMi}
-            keyboardShouldPersistTaps="handled"
-            nestedScrollEnabled
-          >
-            {resultRows}
-          </ScrollView>
+          <View style={styles.dropdownClip}>
+            <ScrollView
+              style={styles.dropdownScroll}
+              contentContainerStyle={spacings.pvMi}
+              keyboardShouldPersistTaps="handled"
+              nestedScrollEnabled
+            >
+              {resultRows}
+            </ScrollView>
+          </View>
         </View>
       )}
     </View>

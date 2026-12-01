@@ -15,6 +15,7 @@ interface Style {
   container: ViewStyle
   input: ViewStyle
   dropdown: ViewStyle
+  dropdownClip: ViewStyle
   dropdownScroll: ViewStyle
   result: ViewStyle
 }
@@ -33,12 +34,17 @@ const getStyles = (theme: ThemeProps) =>
       right: 0,
       top: SETTINGS_SEARCH_INPUT_HEIGHT + SETTINGS_SEARCH_INPUT_MARGIN_BOTTOM,
       zIndex: SETTINGS_SEARCH_DROPDOWN_Z_INDEX,
-      backgroundColor: theme.primaryBackground,
+      // The card color, so the dropdown stands out from the settings screen behind it
+      backgroundColor: theme.secondaryBackground,
       borderWidth: 1,
       borderColor: theme.secondaryBorder,
-      overflow: 'hidden',
       ...common.borderRadiusPrimary,
       ...common.shadowSecondary
+    },
+    // Clips the results here and not on the dropdown, as clipping hides the shadow on iOS
+    dropdownClip: {
+      overflow: 'hidden',
+      ...common.borderRadiusPrimary
     },
     dropdownScroll: {
       maxHeight: SETTINGS_SEARCH_DROPDOWN_MAX_HEIGHT
