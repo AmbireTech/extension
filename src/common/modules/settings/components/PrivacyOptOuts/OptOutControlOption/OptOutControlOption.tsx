@@ -113,10 +113,8 @@ const OptOutControlOption = (opts: Opts) => {
       <ControlOption
         style={spacings.mbTy}
         title={title}
-        titleFontSize={14}
         titleAccessory={titleAccessory}
         description={description}
-        descriptionFontSize={12}
         isDescriptionBelow
         forceDescriptionOnMobile
         renderIcon={icon}

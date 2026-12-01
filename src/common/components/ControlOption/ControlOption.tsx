@@ -16,16 +16,16 @@ interface Props {
   title: string
   titleAccessory?: React.ReactNode
   description: string
-  /** Overrides the default title size (16) */
-  titleFontSize?: number
-  /** Overrides the default description size (12 on mobile, 14 on web) */
+  /** Overrides the default description size (12 on mobile or below the title, 14 on web) */
   descriptionFontSize?: number
   forceDescriptionOnMobile?: boolean
   /**
    * Puts the title accessory and the description on their own rows under the icon, the title and
-   * the control, so they take the full width instead of a narrow column next to them
+   * the control, so they take the full width instead of a narrow column next to them. With a
+   * smaller title (14) and description (12), as for the many options of the privacy setup
    */
   isDescriptionBelow?: boolean
+  testID?: string
   readMoreLink?: string
   renderIcon?: React.ReactNode
   children?: React.ReactNode
@@ -37,7 +37,6 @@ const ControlOption: FC<Props> = ({
   title,
   titleAccessory,
   description,
-  titleFontSize = 16,
   descriptionFontSize,
   forceDescriptionOnMobile,
   isDescriptionBelow,
@@ -45,7 +44,8 @@ const ControlOption: FC<Props> = ({
   children,
   renderIcon,
   style,
-  onPress
+  onPress,
+  testID
 }) => {
   const { theme } = useTheme()
   const { addToast } = useToast()
@@ -69,14 +69,14 @@ const ControlOption: FC<Props> = ({
     <View style={{ width: 24, ...flexbox.center }}>{renderIcon}</View>
   )
   const titleTextElement = (
-    <Text fontSize={titleFontSize} weight="medium">
+    <Text fontSize={isDescriptionBelow ? 14 : 16} weight="medium">
       {title}
     </Text>
   )
   const descriptionElement = isDescriptionShown && (
     <Text
       appearance="secondaryText"
-      fontSize={descriptionFontSize ?? (isMobile ? 12 : 14)}
+      fontSize={descriptionFontSize ?? (isMobile || isDescriptionBelow ? 12 : 14)}
       style={(isMobile || isDescriptionBelow) && spacings.ptMi}
     >
       {description}
@@ -114,6 +114,7 @@ const ControlOption: FC<Props> = ({
         style
       ]}
       onPress={onPress}
+      testID={testID}
       {...(onPress ? bindAnim : {})}
     >
       {isDescriptionBelow ? (
@@ -139,7 +140,7 @@ const ControlOption: FC<Props> = ({
             <View style={[!!iconElement && spacings.ml, flexbox.flex1]}>
               <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
                 {titleTextElement}
-                {!!titleAccessory && <View style={spacings.mlTy}>{titleAccessory}</View>}
+                {titleAccessory}
               </View>
               {descriptionElement}
             </View>

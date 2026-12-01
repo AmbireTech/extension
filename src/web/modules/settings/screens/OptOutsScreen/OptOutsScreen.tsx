@@ -3,9 +3,9 @@ import { View } from 'react-native'
 
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import useNavigation from '@common/hooks/useNavigation'
+import PrivacyModeTabs from '@common/modules/privacy-setup/components/PrivacyModeTabs'
 import PrivacySetupContent from '@common/modules/privacy-setup/components/PrivacySetupContent'
 import PrivacySetupFooter from '@common/modules/privacy-setup/components/PrivacySetupFooter'
-import PrivacyModeTabs from '@common/modules/privacy-setup/components/PrivacyModeTabs'
 import usePrivacySetup from '@common/modules/privacy-setup/hooks/usePrivacySetup'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
@@ -17,8 +17,7 @@ import { SettingsRoutesContext } from '@web/modules/settings/contexts/SettingsRo
 const OptOutsScreen = () => {
   const { setCurrentSettingsPage } = useContext(SettingsRoutesContext)
   const { navigate } = useNavigation()
-  const { privacyMode, selectedTab, setSelectedTab, setMaxPrivacy, isSettingMaxPrivacy } =
-    usePrivacySetup()
+  const { selectedTab, setSelectedTab } = usePrivacySetup()
 
   useEffect(() => {
     setCurrentSettingsPage('opt-outs')
@@ -43,12 +42,7 @@ const OptOutsScreen = () => {
           onNetworkConnectionPress={goToNetworkConnection}
         />
         <View style={spacings.mtLg}>
-          <PrivacySetupFooter
-            selectedTab={selectedTab}
-            privacyMode={privacyMode}
-            isSettingMaxPrivacy={isSettingMaxPrivacy}
-            setMaxPrivacy={setMaxPrivacy}
-          />
+          <PrivacySetupFooter selectedTab={selectedTab} />
         </View>
       </ScrollableWrapper>
     </View>

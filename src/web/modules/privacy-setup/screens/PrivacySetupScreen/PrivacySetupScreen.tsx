@@ -14,8 +14,7 @@ import PrivacySetupPanel from '@web/modules/privacy-setup/components/PrivacySetu
 const PrivacySetupScreen = () => {
   const { t } = useTranslation()
   const { navigate } = useNavigation()
-  const { privacyMode, selectedTab, setSelectedTab, setMaxPrivacy, isSettingMaxPrivacy } =
-    usePrivacySetup()
+  const { selectedTab, setSelectedTab } = usePrivacySetup()
 
   const goToGetStarted = useCallback(() => navigate(ROUTES.getStarted), [navigate])
   const goToNetworkConnection = useCallback(
@@ -37,9 +36,6 @@ const PrivacySetupScreen = () => {
       footer={
         <PrivacySetupFooter
           selectedTab={selectedTab}
-          privacyMode={privacyMode}
-          isSettingMaxPrivacy={isSettingMaxPrivacy}
-          setMaxPrivacy={setMaxPrivacy}
           onConfirmCustom={goToGetStarted}
           onMaxPrivacyConfirmed={goToGetStarted}
         />

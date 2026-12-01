@@ -25,10 +25,24 @@ export const getRpcType = (network: Pick<Network, 'userRpcUrls'>, rpcUrl: string
   return 'public'
 }
 
-/** How the wallet connects to a network: not at all, or through an RPC of a type */
-export type NetworkConnectionType = 'disabled' | RpcType
+/**
+ * The RPC a network uses: who runs it and its address, or only who runs it for the Ambire RPC
+ * proxy, whose address says nothing to the user
+ */
+export const getRpcConnectionLabel = (
+  network: Pick<Network, 'selectedRpcUrl' | 'userRpcUrls'>,
+  rpcTypeLabels: Record<RpcType, string>
+) => {
+  const rpcType = getRpcType(network, network.selectedRpcUrl)
+  if (rpcType === 'ambire') return rpcTypeLabels.ambire
 
-export const getNetworkConnectionType = (
+  return `${rpcTypeLabels[rpcType]} · ${getReadableRpcUrl(network.selectedRpcUrl)}`
+}
+
+/** How the wallet connects to a network: not at all, or through an RPC of a type */
+type NetworkConnectionType = 'disabled' | RpcType
+
+const getNetworkConnectionType = (
   network: Pick<Network, 'disabled' | 'selectedRpcUrl' | 'userRpcUrls'>
 ): NetworkConnectionType => {
   if (network.disabled) return 'disabled'

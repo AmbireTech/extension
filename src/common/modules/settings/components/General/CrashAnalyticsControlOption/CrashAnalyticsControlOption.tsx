@@ -103,12 +103,10 @@ const CrashAnalyticsControlOption = () => {
     <ControlOption
       style={spacings.mbTy}
       title={t('Crash analytics')}
-      titleFontSize={14}
       titleAccessory={crashReportIdAccessory}
       description={t(
         'Help us fix issues faster with anonymous error reports, no personal identifiable info collected.'
       )}
-      descriptionFontSize={12}
       isDescriptionBelow
       renderIcon={<DevIcon color={theme.iconPrimary} />}
     >

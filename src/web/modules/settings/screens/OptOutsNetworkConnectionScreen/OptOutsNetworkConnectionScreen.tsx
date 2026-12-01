@@ -6,7 +6,7 @@ import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import { useTranslation } from '@common/config/localization'
 import useNavigation from '@common/hooks/useNavigation'
 import NetworkConnectionList from '@common/modules/privacy-setup/components/NetworkConnectionList'
-import { PRIVACY_SETUP_TAB_PARAM } from '@common/modules/privacy-setup/hooks/usePrivacySetup'
+import { getPrivacySetupTabRoute } from '@common/modules/privacy-setup/hooks/usePrivacySetup'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -25,7 +25,7 @@ const OptOutsNetworkConnectionScreen = () => {
 
   // Back to the custom tab it was opened from
   const goBack = useCallback(
-    () => navigate(`${ROUTES.optOuts}?${PRIVACY_SETUP_TAB_PARAM}=custom`),
+    () => navigate(getPrivacySetupTabRoute(ROUTES.optOuts, 'custom')),
     [navigate]
   )
 

@@ -2,29 +2,31 @@ import React, { FC, RefObject, useCallback, useEffect, useMemo, useState } from 
 import { View } from 'react-native'
 
 import { ETHEREUM_CHAIN_ID } from '@ambire-common/consts/networks'
-import { isValidURL } from '@ambire-common/services/validations'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import HoverablePressable from '@common/components/HoverablePressable'
 import Input from '@common/components/Input'
+import ItemPanel from '@common/components/ItemPanel'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
-import { getReadableRpcUrl, getRpcType } from '@common/modules/privacy-setup/helpers/rpc'
+import { PRIVACY_SHEET_STYLE } from '@common/modules/privacy-setup/constants'
+import { getRpcType } from '@common/modules/privacy-setup/helpers/rpc'
 import useRpcTypeLabels from '@common/modules/privacy-setup/hooks/useRpcTypeLabels'
-import { getRpcChainId } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
+import { RpcSelectorItem } from '@common/modules/settings/components/Networks/NetworkForm/NetworkForm'
+import {
+  getRpcChainId,
+  getRpcUrlFormatError
+} from '@common/modules/settings/components/Networks/NetworkForm/helpers'
 import spacings from '@common/styles/spacings'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-const SHEET_STYLE = { maxWidth: 432 }
-const RADIO_SIZE = 18
 
 const selectAllNetworks = (state: AllControllersMappingType['NetworksController']) =>
   state.allNetworks
@@ -35,67 +37,6 @@ type Props = {
   /** The network whose RPC the sheet picks. Nothing renders without it */
   chainId: bigint | null
 }
-
-const RpcOption: FC<{
-  rpcUrl: string
-  label: string
-  isSelected: boolean
-  isLast: boolean
-  isDisabled: boolean
-  onSelect: (rpcUrl: string) => void
-}> = ({ rpcUrl, label, isSelected, isLast, isDisabled, onSelect }) => {
-  const { theme } = useTheme()
-
-  return (
-    <HoverablePressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: isSelected, disabled: isDisabled }}
-      disabled={isDisabled}
-      onPress={() => onSelect(rpcUrl)}
-      style={[
-        flexbox.directionRow,
-        flexbox.alignCenter,
-        spacings.pvTy,
-        !isLast && { borderBottomWidth: 1, borderBottomColor: theme.secondaryBorder }
-      ]}
-    >
-      <View
-        style={[
-          flexbox.center,
-          spacings.mrTy,
-          {
-            width: RADIO_SIZE,
-            height: RADIO_SIZE,
-            borderRadius: RADIO_SIZE / 2,
-            borderWidth: 1.5,
-            borderColor: isSelected ? theme.primary : theme.secondaryBorder
-          }
-        ]}
-      >
-        {isSelected && (
-          <View
-            style={{
-              width: RADIO_SIZE / 2,
-              height: RADIO_SIZE / 2,
-              borderRadius: RADIO_SIZE / 4,
-              backgroundColor: theme.primary
-            }}
-          />
-        )}
-      </View>
-      <View style={flexbox.flex1}>
-        <Text fontSize={14} weight="medium" numberOfLines={1}>
-          {label}
-        </Text>
-        <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
-          {getReadableRpcUrl(rpcUrl)}
-        </Text>
-      </View>
-    </HoverablePressable>
-  )
-}
-
-const MemoizedRpcOption = React.memo(RpcOption)
 
 /**
  * Picks the RPC the wallet uses on a network, adds a new one, and turns the network on or off.
@@ -141,24 +82,22 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
     return rpcUrls.length !== network.rpcUrls.length
   }, [network, rpcUrls.length, selectedRpcUrl])
 
-  const getNewRpcUrlError = useCallback(
-    (rpcUrl: string) => {
-      if (!rpcUrl.startsWith('http')) return t('The address must start with https:// or http://')
-      if (!isValidURL(rpcUrl)) return t('This is not a valid address')
-      if (rpcUrls.includes(rpcUrl)) return t('This address is already added')
-
-      return ''
-    },
-    [rpcUrls, t]
+  const rpcUrlFormatErrorMessages = useMemo(
+    () => ({
+      missingProtocol: t('The address must start with https:// or http://'),
+      invalid: t('This is not a valid address'),
+      alreadyAdded: t('This address is already added')
+    }),
+    [t]
   )
 
   const handleAddRpcUrl = useCallback(async () => {
     if (!network || isAddingRpcUrl) return
 
     const rpcUrl = newRpcUrl.trim()
-    const error = getNewRpcUrlError(rpcUrl)
-    if (error) {
-      setNewRpcUrlError(error)
+    const formatError = getRpcUrlFormatError(rpcUrl, rpcUrls)
+    if (formatError) {
+      setNewRpcUrlError(rpcUrlFormatErrorMessages[formatError])
       return
     }
 
@@ -183,7 +122,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
     } finally {
       setIsAddingRpcUrl(false)
     }
-  }, [getNewRpcUrlError, isAddingRpcUrl, network, newRpcUrl, t])
+  }, [isAddingRpcUrl, network, newRpcUrl, rpcUrlFormatErrorMessages, rpcUrls, t])
 
   const handleNewRpcUrlChange = useCallback((text: string) => {
     setNewRpcUrl(text)
@@ -240,8 +179,25 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
     [closeBottomSheet, network]
   )
 
+  const toggleCopy = useMemo(() => {
+    if (!network) return null
+    if (network.disabled)
+      return {
+        title: t('{{name}} is disabled', { name: network.name }),
+        description: t("The app doesn't connect to it, and its assets don't show in your wallet."),
+        buttonText: t('Enable')
+      }
+
+    return {
+      title: t('{{name}} is enabled', { name: network.name }),
+      description: t(
+        "Disable it to stop the app connecting to it. Its assets won't show in your wallet."
+      ),
+      buttonText: t('Disable')
+    }
+  }, [network, t])
+
   const isAddButtonDisabled = !newRpcUrl.trim() || isAddingRpcUrl
-  const canBeDisabled = !!network && network.chainId !== ETHEREUM_CHAIN_ID
   const isRpcSectionDisabled = !!network?.disabled
 
   return (
@@ -251,44 +207,30 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
       closeBottomSheet={closeBottomSheet}
       adjustToContentHeight
       HeaderComponent={headerComponent}
-      style={SHEET_STYLE}
+      style={PRIVACY_SHEET_STYLE}
     >
       {!!network && (
         <View>
           <Text fontSize={14} appearance="secondaryText" style={spacings.mbLg}>
             {t('Pick the RPC your wallet uses on {{name}}.', { name: network.name })}
           </Text>
-          {canBeDisabled && (
-            <View
-              style={[
-                common.borderRadiusPrimary,
-                spacings.phSm,
-                spacings.pvSm,
-                spacings.mbLg,
-                { backgroundColor: theme.secondaryBackground }
-              ]}
-            >
+          {network.chainId !== ETHEREUM_CHAIN_ID && !!toggleCopy && (
+            <ItemPanel style={spacings.mbLg}>
               <Text fontSize={14} weight="medium" style={spacings.mbMi}>
-                {network.disabled
-                  ? t('{{name}} is disabled', { name: network.name })
-                  : t('{{name}} is enabled', { name: network.name })}
+                {toggleCopy.title}
               </Text>
               <Text fontSize={12} appearance="secondaryText" style={spacings.mbSm}>
-                {network.disabled
-                  ? t("The app doesn't connect to it, and its assets don't show in your wallet.")
-                  : t(
-                      "Disable it to stop the app connecting to it. Its assets won't show in your wallet."
-                    )}
+                {toggleCopy.description}
               </Text>
               <Button
                 type={network.disabled ? 'primary' : 'danger'}
                 size="small"
-                text={network.disabled ? t('Enable') : t('Disable')}
+                text={toggleCopy.buttonText}
                 onPress={handleToggleDisabled}
                 hasBottomSpacing={false}
                 style={flexbox.alignSelfStart}
               />
-            </View>
+            </ItemPanel>
           )}
           <View
             style={isRpcSectionDisabled && { opacity: 0.5 }}
@@ -327,27 +269,21 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
             <Text fontSize={12} appearance="secondaryText" style={spacings.mbTy}>
               {t('The selected one is used first.')}
             </Text>
-            <View
-              style={[
-                common.borderRadiusPrimary,
-                spacings.phSm,
-                spacings.pvMi,
-                spacings.mbSm,
-                { backgroundColor: theme.secondaryBackground }
-              ]}
-            >
+            <ItemPanel style={{ ...spacings.ph0, ...spacings.pvMi, ...spacings.mbSm }}>
               {rpcUrls.map((rpcUrl, index) => (
-                <MemoizedRpcOption
+                <RpcSelectorItem
                   key={rpcUrl}
-                  rpcUrl={rpcUrl}
+                  index={index}
+                  url={rpcUrl}
                   label={rpcTypeLabels[getRpcType({ userRpcUrls }, rpcUrl)]}
-                  isSelected={rpcUrl === selectedRpcUrl}
-                  isLast={index === rpcUrls.length - 1}
-                  isDisabled={isRpcSectionDisabled}
-                  onSelect={setSelectedRpcUrl}
+                  rpcUrlsLength={rpcUrls.length}
+                  forceLargeItems
+                  selectedRpcUrl={selectedRpcUrl}
+                  shouldShowRemove={false}
+                  onPress={setSelectedRpcUrl}
                 />
               ))}
-            </View>
+            </ItemPanel>
             <Text fontSize={12} appearance="secondaryText" style={spacings.mbLg}>
               {t(
                 'Whoever runs the selected RPC sees your IP address, your accounts, balances and the transactions you send on {{name}}.',

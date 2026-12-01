@@ -2,7 +2,7 @@ import React, { FC, useMemo } from 'react'
 import { View } from 'react-native'
 
 import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
-import HoverablePressable from '@common/components/HoverablePressable'
+import ControlOption from '@common/components/ControlOption'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
@@ -11,9 +11,8 @@ import NewFeaturesControlOption from '@common/modules/privacy-setup/components/N
 import { countNetworkConnectionTypes, RpcType } from '@common/modules/privacy-setup/helpers/rpc'
 import useRpcTypeLabels from '@common/modules/privacy-setup/hooks/useRpcTypeLabels'
 import PrivacyOptOutsList from '@common/modules/settings/components/PrivacyOptOuts/PrivacyOptOutsList'
+import { selectMaxPrivacy } from '@common/selectors/featureFlags'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
-import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -22,8 +21,6 @@ const RPC_TYPES_IN_SUMMARY: RpcType[] = ['own', 'public', 'ambire']
 
 const selectAllNetworks = (state: AllControllersMappingType['NetworksController']) =>
   state.allNetworks
-const selectMaxPrivacy = (state: AllControllersMappingType['FeatureFlagsController']) =>
-  state.maxPrivacy
 
 type Props = {
   onNetworkConnectionPress: () => void
@@ -63,29 +60,17 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
           : t("Starts from Default. Turn off what you don't want.")}
       </Text>
       <NewFeaturesControlOption />
-      <HoverablePressable
+      <ControlOption
+        style={spacings.mbTy}
+        title={t('Network connection')}
+        description={networkConnectionSummary}
+        forceDescriptionOnMobile
+        isDescriptionBelow
         onPress={onNetworkConnectionPress}
         testID="privacy-network-connection-btn"
-        style={[
-          flexbox.directionRow,
-          flexbox.alignCenter,
-          common.borderRadiusPrimary,
-          spacings.ph,
-          spacings.pvSm,
-          spacings.mbTy,
-          { backgroundColor: theme.secondaryBackground }
-        ]}
       >
-        <View style={[flexbox.flex1, spacings.mrTy]}>
-          <Text fontSize={14} weight="medium">
-            {t('Network connection')}
-          </Text>
-          <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
-            {networkConnectionSummary}
-          </Text>
-        </View>
         <RightArrowIcon color={theme.iconSecondary} />
-      </HoverablePressable>
+      </ControlOption>
       <PrivacyOptOutsList />
     </View>
   )

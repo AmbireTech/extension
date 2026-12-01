@@ -10,7 +10,6 @@ import {
   getLoadingFeatures,
   isNetworkInfoPending
 } from '@ambire-common/libs/networks/networks'
-import { isValidURL } from '@ambire-common/services/validations'
 import colibriLogo from '@common/assets/images/colibri-logo.png'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
@@ -35,13 +34,16 @@ import useController from '@common/hooks/useController'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { isAmbireRpcUrl } from '@common/modules/privacy-setup/helpers/rpc'
 import {
   getAreDefaultsChanged,
   getNetworkFieldError,
   getNetworkFormErrors,
   getRpcChainId,
+  getRpcUrlFormatError,
   handleErrors,
-  NO_RPC_URL_ERROR
+  NO_RPC_URL_ERROR,
+  RpcUrlFormatError
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
 import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
@@ -55,6 +57,8 @@ import getStyles from './styles'
 type RpcSelectorItemType = {
   index: number
   url: string
+  /** Shown above the address, e.g. who runs the RPC */
+  label?: string
   rpcUrlsLength: number
   forceLargeItems?: boolean
   selectedRpcUrl?: string
@@ -69,6 +73,7 @@ export const RpcSelectorItem = React.memo(
   ({
     index,
     url,
+    label,
     rpcUrlsLength,
     forceLargeItems,
     selectedRpcUrl,
@@ -102,7 +107,7 @@ export const RpcSelectorItem = React.memo(
         style={[
           styles.selectRpcItem,
           index !== rpcUrlsLength - 1 && styles.selectRpcItemBorder,
-          (rpcUrlsLength <= 2 || forceLargeItems) && { height: INPUT_WRAPPER_HEIGHT },
+          (rpcUrlsLength <= 2 || forceLargeItems) && { minHeight: INPUT_WRAPPER_HEIGHT },
           style,
           hovered && { backgroundColor: theme.secondaryBackground }
         ]}
@@ -118,14 +123,20 @@ export const RpcSelectorItem = React.memo(
           )}
         </View>
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
-          <Text
-            fontSize={14}
-            appearance={selectedRpcUrl === url ? 'primaryText' : 'secondaryText'}
-            numberOfLines={1}
-            style={flexbox.flex1}
-          >
-            {url}
-          </Text>
+          <View style={flexbox.flex1}>
+            {!!label && (
+              <Text fontSize={14} weight="medium" numberOfLines={1}>
+                {label}
+              </Text>
+            )}
+            <Text
+              fontSize={label ? 12 : 14}
+              appearance={selectedRpcUrl === url ? 'primaryText' : 'secondaryText'}
+              numberOfLines={1}
+            >
+              {url}
+            </Text>
+          </View>
           {isWeb && (
             <AnimatedPressable
               onPress={handleCopy}
@@ -190,6 +201,12 @@ const UNDIMMED_INPUT_WRAPPER_STYLE = { opacity: 1 }
 // While the form is checking an RPC URL itself there is no controller info to render yet,
 // and `initial` would show the "?" rows instead of spinners.
 const RPC_CHECK_IN_PROGRESS_FEATURES: NetworkFeature[] = getLoadingFeatures()
+
+const RPC_URL_FORMAT_ERROR_MESSAGES: Record<RpcUrlFormatError, string> = {
+  missingProtocol: 'RPC URLs must include the correct HTTP/HTTPS prefix',
+  invalid: 'Invalid RPC URL',
+  alreadyAdded: 'RPC URL already added'
+}
 
 /** How long a field waits after the last keystroke before it shows its error. */
 const FIELD_ERROR_DELAY_MS = 300
@@ -410,21 +427,12 @@ const NetworkForm = ({
       if (!rpcUrlToValidate) return fail()
       if (!rpcUrl && !chainId) return fail()
 
-      if (rpcUrl && !rpcUrl.startsWith('http')) {
+      const rpcUrlFormatError = rpcUrl ? getRpcUrlFormatError(rpcUrl, rpcUrls) : null
+      if (rpcUrlFormatError) {
         setError('rpcUrl', {
           type: 'custom-error',
-          message: 'RPC URLs must include the correct HTTP/HTTPS prefix'
+          message: RPC_URL_FORMAT_ERROR_MESSAGES[rpcUrlFormatError]
         })
-        return fail()
-      }
-
-      if (rpcUrl && !isValidURL(rpcUrl)) {
-        setError('rpcUrl', { type: 'custom-error', message: 'Invalid RPC URL' })
-        return fail()
-      }
-
-      if (rpcUrl && rpcUrls.includes(rpcUrl)) {
-        setError('rpcUrl', { type: 'custom-error', message: 'RPC URL already added' })
         return fail()
       }
 
@@ -595,7 +603,8 @@ const NetworkForm = ({
             args: [
               {
                 rpcUrls,
-                userRpcUrls: userRpcUrls.filter((rpcUrl) => rpcUrls.includes(rpcUrl)),
+                // The controller drops the ones no longer in `rpcUrls`
+                userRpcUrls,
                 selectedRpcUrl,
                 // An empty string asks the controller to remove the explorer
                 explorerUrl: networkFormValues.explorerUrl,
@@ -689,7 +698,7 @@ const NetworkForm = ({
             removeDisabledReason = 'There must be at least one RPC provider'
           } else if (url === selectedNetwork?.selectedRpcUrl) {
             removeDisabledReason = 'Cannot remove the selected RPC URL'
-          } else if (url.includes('invictus.ambire.com')) {
+          } else if (isAmbireRpcUrl(url)) {
             removeDisabledReason = 'Default RPC URL cannot be removed'
           }
 

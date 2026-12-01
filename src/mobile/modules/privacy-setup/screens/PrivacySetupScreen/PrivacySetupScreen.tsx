@@ -24,8 +24,7 @@ type Props = {
 const PrivacySetupScreen: FC<Props> = ({ isOnboarding }) => {
   const { t } = useTranslation()
   const { navigate, goBack } = useNavigation()
-  const { privacyMode, selectedTab, setSelectedTab, setMaxPrivacy, isSettingMaxPrivacy } =
-    usePrivacySetup()
+  const { selectedTab, setSelectedTab } = usePrivacySetup()
 
   const goToNetworkConnection = useCallback(
     () =>
@@ -38,9 +37,6 @@ const PrivacySetupScreen: FC<Props> = ({ isOnboarding }) => {
   const footer = (
     <PrivacySetupFooter
       selectedTab={selectedTab}
-      privacyMode={privacyMode}
-      isSettingMaxPrivacy={isSettingMaxPrivacy}
-      setMaxPrivacy={setMaxPrivacy}
       onConfirmCustom={isOnboarding ? goBack : undefined}
       onMaxPrivacyConfirmed={isOnboarding ? goBack : undefined}
     />

@@ -1,4 +1,9 @@
-import { defaultFeatureFlags, FeatureFlags } from '@ambire-common/consts/featureFlags'
+import {
+  areFeatureFlagsEqual,
+  defaultFeatureFlags,
+  FeatureFlags,
+  maxPrivacyFeatureFlags
+} from '@ambire-common/consts/featureFlags'
 import { ETHEREUM_CHAIN_ID } from '@ambire-common/consts/networks'
 import type { PrivacyMode } from '@common/modules/privacy-setup/types'
 
@@ -9,11 +14,6 @@ type PrivacyState = {
   disabledSwapProviderIds: string[]
   enabledChainIds: bigint[]
 }
-
-const areFlagsDefault = (flags: FeatureFlags) =>
-  (Object.keys(defaultFeatureFlags) as (keyof FeatureFlags)[]).every(
-    (flag) => flags[flag] === defaultFeatureFlags[flag]
-  )
 
 /**
  * Works out the privacy mode from what is on. Only max privacy is saved: the default and custom
@@ -28,13 +28,14 @@ export const getPrivacyMode = ({
   enabledChainIds
 }: PrivacyState): PrivacyMode => {
   if (!maxPrivacy) {
-    const isDefault = areFlagsDefault(flags) && !disabledSwapProviderIds.length
+    const isDefault =
+      areFeatureFlagsEqual(flags, defaultFeatureFlags) && !disabledSwapProviderIds.length
 
     return isDefault ? 'default' : 'custom'
   }
 
   const isMax =
-    Object.values(flags).every((isEnabled) => !isEnabled) &&
+    areFeatureFlagsEqual(flags, maxPrivacyFeatureFlags) &&
     swapProviderIds.every((id) => disabledSwapProviderIds.includes(id)) &&
     enabledChainIds.every((chainId) => chainId === ETHEREUM_CHAIN_ID)
 

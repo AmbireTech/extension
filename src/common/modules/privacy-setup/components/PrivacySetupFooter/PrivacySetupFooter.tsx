@@ -1,18 +1,17 @@
-import React, { FC, useCallback, useEffect, useState } from 'react'
+import React, { FC, useCallback, useEffect, useRef } from 'react'
 
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import { useTranslation } from '@common/config/localization'
+import usePrevious from '@common/hooks/usePrevious'
 import MaxPrivacyIsOnBottomSheet from '@common/modules/privacy-setup/components/MaxPrivacyIsOnBottomSheet'
 import PrivacyModeIsOnBadge from '@common/modules/privacy-setup/components/PrivacyModeIsOnBadge'
+import usePrivacyMode from '@common/modules/privacy-setup/hooks/usePrivacyMode'
+import useSetMaxPrivacy from '@common/modules/privacy-setup/hooks/useSetMaxPrivacy'
 import type { PrivacyMode } from '@common/modules/privacy-setup/types'
 
 type Props = {
   selectedTab: PrivacyMode
-  privacyMode: PrivacyMode
-  isSettingMaxPrivacy: boolean
-  /** Turning it off turns on the default privacy */
-  setMaxPrivacy: (isEnabled: boolean) => void
   /** The button of the custom tab, which turns nothing on, as each option applies right away */
   onConfirmCustom?: () => void
   /** Called once the user closes the confirmation that max privacy is on */
@@ -25,50 +24,42 @@ type Props = {
  */
 const PrivacySetupFooter: FC<Props> = ({
   selectedTab,
-  privacyMode,
-  isSettingMaxPrivacy,
-  setMaxPrivacy,
   onConfirmCustom,
   onMaxPrivacyConfirmed
 }) => {
   const { t } = useTranslation()
+  const privacyMode = usePrivacyMode()
+  const { setMaxPrivacy, isSettingMaxPrivacy } = useSetMaxPrivacy()
   const {
     ref: maxPrivacyIsOnSheetRef,
     open: openMaxPrivacyIsOnSheet,
     close: closeMaxPrivacyIsOnSheet
   } = useSheetRef()
 
-  // The confirmation opens once the controller says max privacy is on, not when it's asked for.
-  // `requested` until the controller starts, as the status is still the old one right after
-  // the dispatch, then `started` until it's done
-  const [maxPrivacyRequest, setMaxPrivacyRequest] = useState<'none' | 'requested' | 'started'>(
-    'none'
-  )
+  // The confirmation opens once the controller says max privacy is on, not when it's asked for
+  const isMaxPrivacyRequestedRef = useRef(false)
+  const wasSettingMaxPrivacy = usePrevious<boolean>(isSettingMaxPrivacy)
 
   useEffect(() => {
-    if (maxPrivacyRequest === 'none') return
+    if (!isMaxPrivacyRequestedRef.current) return
 
     if (privacyMode === 'max') {
-      setMaxPrivacyRequest('none')
+      isMaxPrivacyRequestedRef.current = false
       openMaxPrivacyIsOnSheet()
       return
     }
 
-    if (isSettingMaxPrivacy) {
-      setMaxPrivacyRequest('started')
-      return
-    }
-
-    // Done without turning it on: the controller shows why
-    if (maxPrivacyRequest === 'started') setMaxPrivacyRequest('none')
-  }, [isSettingMaxPrivacy, maxPrivacyRequest, openMaxPrivacyIsOnSheet, privacyMode])
+    // Done without turning it on: the controller shows why. Only once it was running, as the
+    // status is still the old one right after the dispatch
+    if (wasSettingMaxPrivacy && !isSettingMaxPrivacy) isMaxPrivacyRequestedRef.current = false
+  }, [isSettingMaxPrivacy, openMaxPrivacyIsOnSheet, privacyMode, wasSettingMaxPrivacy])
 
   const handleTurnOnDefault = useCallback(() => {
     setMaxPrivacy(false)
   }, [setMaxPrivacy])
 
   const handleTurnOnMaxPrivacy = useCallback(() => {
-    setMaxPrivacyRequest('requested')
+    isMaxPrivacyRequestedRef.current = true
     setMaxPrivacy(true)
   }, [setMaxPrivacy])
 
@@ -89,7 +80,7 @@ const PrivacySetupFooter: FC<Props> = ({
 
     if (selectedTab === 'default') {
       if (privacyMode === 'default')
-        return <PrivacyModeIsOnBadge text={t('Default is on')} isFullWidth />
+        return <PrivacyModeIsOnBadge text={t('Default is on')} />
 
       return (
         <Button
@@ -104,7 +95,7 @@ const PrivacySetupFooter: FC<Props> = ({
     }
 
     if (privacyMode === 'max')
-      return <PrivacyModeIsOnBadge text={t('Max privacy is on')} isFullWidth />
+      return <PrivacyModeIsOnBadge text={t('Max privacy is on')} />
 
     return (
       <Button

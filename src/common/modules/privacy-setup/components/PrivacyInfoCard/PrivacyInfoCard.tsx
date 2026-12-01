@@ -1,20 +1,20 @@
 import React, { FC, ReactNode } from 'react'
 import { View, ViewStyle } from 'react-native'
 
+import ItemPanel from '@common/components/ItemPanel'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
 
 /** A row of the card: what it is about and what it means for the user */
-export type PrivacyInfoItem = {
+type PrivacyInfoItem = {
   id: string
   title: string
   description: string
 }
 
 type Props = {
-  title?: string
+  title: string
   items?: PrivacyInfoItem[]
   /** Shown below the items, for a card with more than a list */
   children?: ReactNode
@@ -27,19 +27,10 @@ const PrivacyInfoCard: FC<Props> = ({ title, items, children, style }) => {
 
   return (
     <View style={style}>
-      {!!title && (
-        <Text fontSize={12} weight="medium" appearance="secondaryText" style={spacings.mbTy}>
-          {title}
-        </Text>
-      )}
-      <View
-        style={[
-          common.borderRadiusPrimary,
-          spacings.phSm,
-          spacings.pvTy,
-          { backgroundColor: theme.secondaryBackground }
-        ]}
-      >
+      <Text fontSize={12} weight="medium" appearance="secondaryText" style={spacings.mbTy}>
+        {title}
+      </Text>
+      <ItemPanel style={spacings.pvTy}>
         {items?.map(({ id, title: itemTitle, description }, index) => (
           <View
             key={id}
@@ -60,7 +51,7 @@ const PrivacyInfoCard: FC<Props> = ({ title, items, children, style }) => {
           </View>
         ))}
         {children}
-      </View>
+      </ItemPanel>
     </View>
   )
 }

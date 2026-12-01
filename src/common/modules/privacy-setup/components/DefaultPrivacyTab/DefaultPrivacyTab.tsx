@@ -1,14 +1,15 @@
 import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
+import CheckIcon2 from '@common/assets/svg/CheckIcon2'
+import Badge from '@common/components/Badge'
+import ItemPanel from '@common/components/ItemPanel'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import PrivacyInfoCard from '@common/modules/privacy-setup/components/PrivacyInfoCard'
-import PrivacyModeIsOnBadge from '@common/modules/privacy-setup/components/PrivacyModeIsOnBadge'
 import usePrivacyMode from '@common/modules/privacy-setup/hooks/usePrivacyMode'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** Explains the default privacy: every feature works, and who gets some of the data for it */
@@ -50,27 +51,23 @@ const DefaultPrivacyTab = () => {
 
   return (
     <View>
-      <View
-        style={[
-          common.borderRadiusPrimary,
-          spacings.phSm,
-          spacings.pvSm,
-          spacings.mbLg,
-          { backgroundColor: theme.secondaryBackground }
-        ]}
-      >
+      <ItemPanel style={spacings.mbLg}>
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
           <Text fontSize={14} weight="medium" style={flexbox.flex1}>
             {t('Every feature works')}
           </Text>
-          {privacyMode === 'default' && <PrivacyModeIsOnBadge text={t('On')} />}
+          {privacyMode === 'default' && (
+            <Badge text={t('On')} type="success" isIconLeading>
+              <CheckIcon2 width={14} height={14} color={theme.successDecorative} />
+            </Badge>
+          )}
         </View>
         <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
           {t(
             "All features are on, today's and new ones, for the best experience. In return, several services get some of your data."
           )}
         </Text>
-      </View>
+      </ItemPanel>
       <PrivacyInfoCard title={t('Who gets some of your data')} items={dataRecipients} />
       <Text fontSize={12} appearance="secondaryText" style={spacings.mtSm}>
         {t('To stop only some of these, pick Custom.')}

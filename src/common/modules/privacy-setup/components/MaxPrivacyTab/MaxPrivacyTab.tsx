@@ -2,25 +2,22 @@ import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
 import { ETHEREUM_CHAIN_ID } from '@ambire-common/consts/networks'
-import PrivacyIcon from '@common/assets/svg/PrivacyIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import NetworkRpcBottomSheet from '@common/modules/privacy-setup/components/NetworkRpcBottomSheet'
+import PrivacyIconCircle from '@common/modules/privacy-setup/components/PrivacyIconCircle'
 import PrivacyInfoCard from '@common/modules/privacy-setup/components/PrivacyInfoCard'
-import { getReadableRpcUrl, getRpcType } from '@common/modules/privacy-setup/helpers/rpc'
+import { getRpcConnectionLabel, getRpcType } from '@common/modules/privacy-setup/helpers/rpc'
 import useRpcTypeLabels from '@common/modules/privacy-setup/hooks/useRpcTypeLabels'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
-
-const ICON_WRAPPER_SIZE = 56
 
 const selectEthereum = (state: AllControllersMappingType['NetworksController']) =>
   state.allNetworks.find(({ chainId }) => chainId === ETHEREUM_CHAIN_ID)
@@ -31,7 +28,6 @@ const selectEthereum = (state: AllControllersMappingType['NetworksController']) 
  */
 const MaxPrivacyTab = () => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { state: ethereum } = useController('NetworksController', selectEthereum)
   const { ref: rpcSheetRef, open: openRpcSheet, close: closeRpcSheet } = useSheetRef()
 
@@ -40,7 +36,7 @@ const MaxPrivacyTab = () => {
 
   // Who can still see the user's data on Ethereum, by who runs its RPC
   const stillShared = useMemo(() => {
-    const rpcUrl = ethereum ? getReadableRpcUrl(ethereum.selectedRpcUrl) : ''
+    const connectionLabel = ethereum ? getRpcConnectionLabel(ethereum, rpcTypeLabels) : ''
     const byRpcType = {
       ambire: {
         connection: t('Through the Ambire RPC proxy'),
@@ -50,14 +46,14 @@ const MaxPrivacyTab = () => {
         buttonText: t('Use your own RPC')
       },
       public: {
-        connection: `${rpcTypeLabels.public} · ${rpcUrl}`,
+        connection: connectionLabel,
         description: t(
           'Whoever runs this public RPC can still see your IP address, accounts, balances and transactions. Use your own RPC to stop this.'
         ),
         buttonText: t('Use your own RPC')
       },
       own: {
-        connection: `${rpcTypeLabels.own} · ${rpcUrl}`,
+        connection: connectionLabel,
         description: t('Only your RPC sees your accounts, balances and transactions.'),
         buttonText: t('Change RPC')
       }
@@ -97,20 +93,7 @@ const MaxPrivacyTab = () => {
   return (
     <View>
       <View style={[flexbox.alignCenter, spacings.mbLg]}>
-        <View
-          style={[
-            flexbox.center,
-            spacings.mbSm,
-            {
-              width: ICON_WRAPPER_SIZE,
-              height: ICON_WRAPPER_SIZE,
-              borderRadius: ICON_WRAPPER_SIZE / 2,
-              backgroundColor: theme.secondaryBackground
-            }
-          ]}
-        >
-          <PrivacyIcon width={28} height={28} color={theme.primary} />
-        </View>
+        <PrivacyIconCircle />
         <Text fontSize={20} weight="semiBold" style={spacings.mbMi}>
           {t('Max privacy')}
         </Text>

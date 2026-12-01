@@ -1,47 +1,43 @@
-import React, { FC, useCallback, useMemo, useState } from 'react'
+import React, { FC, useCallback, useState } from 'react'
 import { View } from 'react-native'
 
 import type { Network } from '@ambire-common/interfaces/network'
 import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import HoverablePressable from '@common/components/HoverablePressable'
+import ItemPanel from '@common/components/ItemPanel'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import NetworkRpcBottomSheet from '@common/modules/privacy-setup/components/NetworkRpcBottomSheet'
-import {
-  getNetworkConnectionType,
-  getReadableRpcUrl
-} from '@common/modules/privacy-setup/helpers/rpc'
+import { getRpcConnectionLabel } from '@common/modules/privacy-setup/helpers/rpc'
 import useRpcTypeLabels from '@common/modules/privacy-setup/hooks/useRpcTypeLabels'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-const selectAllNetworks = (state: AllControllersMappingType['NetworksController']) =>
-  state.allNetworks
+const selectEnabledNetworks = (state: AllControllersMappingType['NetworksController']) =>
+  state.networks
+const selectDisabledNetworks = (state: AllControllersMappingType['NetworksController']) =>
+  state.disabledNetworks
+
+type NetworkPressHandler = (chainId: bigint) => void
 
 const NetworkConnectionRow: FC<{
   network: Network
   isLast: boolean
-  onPress: (chainId: bigint) => void
+  onPress: NetworkPressHandler
 }> = ({ network, isLast, onPress }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
 
   const rpcTypeLabels = useRpcTypeLabels()
-
-  const connectionLabel = useMemo(() => {
-    const connectionType = getNetworkConnectionType(network)
-    if (connectionType === 'disabled') return t('Disabled')
-    if (connectionType === 'ambire') return rpcTypeLabels.ambire
-
-    return `${rpcTypeLabels[connectionType]} · ${getReadableRpcUrl(network.selectedRpcUrl)}`
-  }, [network, rpcTypeLabels, t])
+  const connectionLabel = network.disabled
+    ? t('Disabled')
+    : getRpcConnectionLabel(network, rpcTypeLabels)
 
   return (
     <HoverablePressable
@@ -70,17 +66,32 @@ const NetworkConnectionRow: FC<{
 
 const MemoizedNetworkConnectionRow = React.memo(NetworkConnectionRow)
 
+const NetworkConnectionGroup: FC<{ networks: Network[]; onNetworkPress: NetworkPressHandler }> = ({
+  networks,
+  onNetworkPress
+}) => (
+  <ItemPanel style={spacings.pv0}>
+    {networks.map((network, index) => (
+      <MemoizedNetworkConnectionRow
+        key={network.chainId.toString()}
+        network={network}
+        isLast={index === networks.length - 1}
+        onPress={onNetworkPress}
+      />
+    ))}
+  </ItemPanel>
+)
+
+const MemoizedNetworkConnectionGroup = React.memo(NetworkConnectionGroup)
+
 /** Every network and how the wallet connects to it. A press opens the network's RPC sheet */
 const NetworkConnectionList = () => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
-  const { state: allNetworks } = useController('NetworksController', selectAllNetworks)
+  // Apart, as the wallet connects only to the enabled ones
+  const { state: enabledNetworks } = useController('NetworksController', selectEnabledNetworks)
+  const { state: disabledNetworks } = useController('NetworksController', selectDisabledNetworks)
   const { ref: rpcSheetRef, open: openRpcSheet, close: closeRpcSheet } = useSheetRef()
   const [selectedChainId, setSelectedChainId] = useState<bigint | null>(null)
-
-  // Apart, as the wallet connects only to the enabled ones
-  const enabledNetworks = useMemo(() => allNetworks.filter((n) => !n.disabled), [allNetworks])
-  const disabledNetworks = useMemo(() => allNetworks.filter((n) => n.disabled), [allNetworks])
 
   const handleNetworkPress = useCallback(
     (chainId: bigint) => {
@@ -90,25 +101,6 @@ const NetworkConnectionList = () => {
     [openRpcSheet]
   )
 
-  const renderNetworks = (networks: Network[]) => (
-    <View
-      style={[
-        common.borderRadiusPrimary,
-        spacings.phSm,
-        { backgroundColor: theme.secondaryBackground }
-      ]}
-    >
-      {networks.map((network, index) => (
-        <MemoizedNetworkConnectionRow
-          key={network.chainId.toString()}
-          network={network}
-          isLast={index === networks.length - 1}
-          onPress={handleNetworkPress}
-        />
-      ))}
-    </View>
-  )
-
   return (
     <View>
       <Text fontSize={14} appearance="secondaryText" style={spacings.mbSm}>
@@ -116,13 +108,19 @@ const NetworkConnectionList = () => {
           'By default, each network uses the Ambire RPC proxy. It passes your requests on to RPC providers.'
         )}
       </Text>
-      {renderNetworks(enabledNetworks)}
+      <MemoizedNetworkConnectionGroup
+        networks={enabledNetworks}
+        onNetworkPress={handleNetworkPress}
+      />
       {!!disabledNetworks.length && (
         <>
           <Text fontSize={14} weight="medium" style={[spacings.mtLg, spacings.mbTy]}>
             {t('Disabled networks')}
           </Text>
-          {renderNetworks(disabledNetworks)}
+          <MemoizedNetworkConnectionGroup
+            networks={disabledNetworks}
+            onNetworkPress={handleNetworkPress}
+          />
         </>
       )}
       <Text fontSize={12} appearance="secondaryText" style={spacings.mtSm}>

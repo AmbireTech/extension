@@ -3,11 +3,10 @@ import { useMemo } from 'react'
 import useController from '@common/hooks/useController'
 import { getPrivacyMode } from '@common/modules/privacy-setup/helpers/privacyMode'
 import type { PrivacyMode } from '@common/modules/privacy-setup/types'
+import { selectMaxPrivacy } from '@common/selectors/featureFlags'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-const selectMaxPrivacy = (state: AllControllersMappingType['FeatureFlagsController']) =>
-  state.maxPrivacy
 const selectFlags = (state: AllControllersMappingType['FeatureFlagsController']) => state.flags
 const selectSwapProviders = (state: AllControllersMappingType['SwapAndBridgeController']) =>
   state.swapProviders
