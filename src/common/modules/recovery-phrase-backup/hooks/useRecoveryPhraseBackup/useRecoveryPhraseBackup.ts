@@ -175,6 +175,7 @@ export default function useRecoveryPhraseBackup({
     if (!areSelectedWordsValid) return
 
     keystoreDispatch({ type: 'method', params: { method: 'markSeedAsBackedUp', args: [seedId] } })
+    playHaptic('success')
     onBackedUp()
   }, [areSelectedWordsValid, keystoreDispatch, onBackedUp, seedId])
 

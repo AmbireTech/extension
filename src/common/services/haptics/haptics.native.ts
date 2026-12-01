@@ -11,9 +11,10 @@ import type { HapticMoment } from './types'
 const HAPTICS_DISABLED_STORAGE_KEY = 'hapticsDisabled'
 
 // Missing on an app binary built before expo-haptics was added (an OTA bundle on an old build)
-const hapticsNativeModule = requireOptionalNativeModule<{ areAndroidHapticsSupported?: boolean }>(
-  'ExpoHaptics'
-)
+const hapticsNativeModule = requireOptionalNativeModule<{
+  areAndroidHapticsSupported?: boolean
+  isTouchFeedbackEnabledAsync?: () => Promise<boolean>
+}>('ExpoHaptics')
 const isNativeModuleAvailable = !!hapticsNativeModule
 
 let isEnabled = syncStorage.get(HAPTICS_DISABLED_STORAGE_KEY) !== 'true'
@@ -45,8 +46,8 @@ const PLAY_DEFAULT: Record<HapticMoment, () => Promise<void>> = {
   tap: () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
 }
 
-const PLAY =
-  isAndroid && hapticsNativeModule?.areAndroidHapticsSupported ? PLAY_ANDROID_SYSTEM : PLAY_DEFAULT
+const isAndroidSystemPlayer = isAndroid && !!hapticsNativeModule?.areAndroidHapticsSupported
+const PLAY = isAndroidSystemPlayer ? PLAY_ANDROID_SYSTEM : PLAY_DEFAULT
 
 // One go-ahead can pass through several steps (a completed hold, then the signing it starts),
 // and each of them plays `commit`. Within this window they play once.
@@ -68,6 +69,14 @@ const playHaptic = (moment: HapticMoment) => {
 
 const isHapticsEnabled = () => isEnabled
 
+// Only the Android system constants follow the phone's "Touch feedback" setting. The reader is
+// missing on a binary built before it was added, where nothing can be told
+const isPhoneTouchFeedbackOff = async () => {
+  if (!isAndroidSystemPlayer || !hapticsNativeModule?.isTouchFeedbackEnabledAsync) return false
+
+  return !(await hapticsNativeModule.isTouchFeedbackEnabledAsync())
+}
+
 const setHapticsEnabled = (shouldEnable: boolean) => {
   isEnabled = shouldEnable
   if (shouldEnable) {
@@ -77,5 +86,5 @@ const setHapticsEnabled = (shouldEnable: boolean) => {
   syncStorage.set(HAPTICS_DISABLED_STORAGE_KEY, 'true')
 }
 
-export { playHaptic, isHapticsEnabled, setHapticsEnabled }
+export { playHaptic, isHapticsEnabled, isPhoneTouchFeedbackOff, setHapticsEnabled }
 export type { HapticMoment }

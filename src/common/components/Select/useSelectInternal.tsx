@@ -61,13 +61,14 @@ const useSelectInternal = ({
   const handleOptionSelect = useCallback(
     (item: SelectValue) => {
       !!setValue && setValue(item)
-      playHaptic('selection')
+      // Like every other picker, only a change of the value ticks
+      if (item.value !== value?.value) playHaptic('selection')
       if (!closeMenuOnSelect) return
 
       setIsMenuOpen(false)
       setSearch('search', '')
     },
-    [setValue, closeMenuOnSelect, setIsMenuOpen, setSearch]
+    [setValue, value?.value, closeMenuOnSelect, setIsMenuOpen, setSearch]
   )
 
   const prevIsMenuOpen = usePrevious(isMenuOpen)

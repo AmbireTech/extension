@@ -1,6 +1,6 @@
 import { Signature, toBeHex, Transaction, TransactionLike } from 'ethers'
 
-import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
+import ExternalSignerError, { isRejectedOnDevice } from '@ambire-common/classes/ExternalSignerError'
 import { Hex } from '@ambire-common/interfaces/hex'
 import { HdExternalKey, KeystoreSignerInterface } from '@ambire-common/interfaces/keystore'
 import { addHexPrefix } from '@ambire-common/utils/addHexPrefix'
@@ -106,7 +106,8 @@ class LedgerSigner implements KeystoreSignerInterface {
         {
           // We don't want to send crash reports of expected errors. If the errors is
           // TypeError, RuntimeError, etc. - we want to send it.
-          sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true
+          sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true,
+          isRejectedOnDevice: isRejectedOnDevice(e)
         }
       )
     }
@@ -130,7 +131,8 @@ class LedgerSigner implements KeystoreSignerInterface {
         {
           // We don't want to send crash reports of expected errors. If the errors is
           // TypeError, RuntimeError, etc. - we want to send it.
-          sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true
+          sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true,
+          isRejectedOnDevice: isRejectedOnDevice(e)
         }
       )
     }
@@ -157,7 +159,8 @@ class LedgerSigner implements KeystoreSignerInterface {
         {
           // We don't want to send crash reports of expected errors. If the errors is
           // TypeError, RuntimeError, etc. - we want to send it.
-          sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true
+          sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true,
+          isRejectedOnDevice: isRejectedOnDevice(e)
         }
       )
     }
@@ -189,7 +192,8 @@ class LedgerSigner implements KeystoreSignerInterface {
         {
           // We don't want to send crash reports of expected errors. If the errors is
           // TypeError, RuntimeError, etc. - we want to send it.
-          sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true
+          sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true,
+          isRejectedOnDevice: isRejectedOnDevice(e)
         }
       )
     }
@@ -261,7 +265,8 @@ class LedgerSigner implements KeystoreSignerInterface {
         {
           // We don't want to send crash reports of expected errors. If the errors is
           // TypeError, RuntimeError, etc. - we want to send it.
-          sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true
+          sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true,
+          isRejectedOnDevice: isRejectedOnDevice(e)
         }
       )
     }

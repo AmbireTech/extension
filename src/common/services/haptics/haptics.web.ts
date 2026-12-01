@@ -5,7 +5,9 @@ const playHaptic: (moment: HapticMoment) => void = () => {}
 
 const isHapticsEnabled = () => false
 
+const isPhoneTouchFeedbackOff = async () => false
+
 const setHapticsEnabled: (shouldEnable: boolean) => void = () => {}
 
-export { playHaptic, isHapticsEnabled, setHapticsEnabled }
+export { playHaptic, isHapticsEnabled, isPhoneTouchFeedbackOff, setHapticsEnabled }
 export type { HapticMoment }

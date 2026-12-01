@@ -14,7 +14,8 @@ import { controllerStoreContextDefaults, ControllerStoreContextReturnType } from
 import type EventEmitter from '@ambire-common/controllers/eventEmitter/eventEmitter'
 
 // Most controller errors come from background work the user didn't start, so only failures
-// of the signing controllers vibrate (e.g. a transaction that couldn't be sent)
+// of the signing controllers vibrate (e.g. a transaction that couldn't be sent). A rejection on
+// a hardware wallet comes as `expected`, not `major`, as the user chose it
 const CONTROLLERS_WITH_ERROR_HAPTIC = ['SignAccountOpController', 'SignMessageController']
 
 export const ControllerStoreContext = createContext<ControllerStoreContextReturnType>(

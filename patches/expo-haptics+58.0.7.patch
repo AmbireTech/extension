@@ -1,8 +1,15 @@
 diff --git a/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt b/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
-index d70ddd2..46db4ae 100644
+index d70ddd2..6be018c 100644
 --- a/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
 +++ b/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
-@@ -11,6 +11,7 @@ import expo.modules.haptics.arguments.ImpactStyle
+@@ -5,12 +5,14 @@ import android.os.Build
+ import android.os.VibrationEffect
+ import android.os.Vibrator
+ import android.os.VibratorManager
++import android.provider.Settings
+ import android.view.View
+ import expo.modules.haptics.arguments.HapticType
+ import expo.modules.haptics.arguments.ImpactStyle
  import expo.modules.haptics.arguments.NotificationType
  import expo.modules.haptics.arguments.SelectionType
  import expo.modules.haptics.arguments.VibrationType
@@ -10,7 +17,7 @@ index d70ddd2..46db4ae 100644
  import io.github.expo.modules.v2.ExpoModule
  import io.github.expo.modules.v2.JS
  import io.github.expo.modules.v2.Module
-@@ -29,6 +30,19 @@ class HapticsModule : Module() {
+@@ -29,6 +31,30 @@ class HapticsModule : Module() {
        androidContext.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
      }
  
@@ -26,6 +33,17 @@ index d70ddd2..46db4ae 100644
 +        VibrationEffect.EFFECT_DOUBLE_CLICK,
 +        VibrationEffect.EFFECT_HEAVY_CLICK
 +      ) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
++
++  // Off in the phone's settings ("Touch feedback"), the system drops the haptic constants
++  // `performHapticsAsync` plays, without an error
++  @JS
++  suspend fun isTouchFeedbackEnabledAsync(): Boolean = withContext(Dispatchers.IO) {
++    Settings.System.getInt(
++      androidContext.contentResolver,
++      Settings.System.HAPTIC_FEEDBACK_ENABLED,
++      1
++    ) != 0
++  }
 +
    @JS
    suspend fun notificationAsync(type: NotificationType): Unit = vibrate(type.vibration)
