@@ -108,6 +108,7 @@ const CrashAnalyticsControlOption = () => {
         'Help us fix issues faster with anonymous error reports, no personal identifiable info collected.'
       )}
       isDescriptionBelow
+      forceDescriptionOnMobile
       renderIcon={<DevIcon color={theme.iconPrimary} />}
     >
       <FatToggle
