@@ -27,6 +27,17 @@ const CONTACT_SEARCH_FUSE_OPTIONS = {
   ]
 }
 
+/** Fuse options for the settings search, over the titles, keywords and descriptions of pages and rows */
+const SETTINGS_SEARCH_FUSE_OPTIONS = {
+  threshold: 0.3,
+  ignoreLocation: true,
+  keys: [
+    { name: 'title', weight: 0.6 },
+    { name: 'keywords', weight: 0.25 },
+    { name: 'description', weight: 0.15 }
+  ]
+}
+
 /**
  * How many characters at each end of an address the search looks in. As many as the longest
  * shortened address in the lists shows there, like `0x53289fa7Aa588...89B3EB9352db5C`, so a
@@ -227,6 +238,7 @@ const tokenOrCollectionSearch = <T extends PortfolioAsset>({
 export {
   TEXT_SEARCH_FUSE_OPTIONS,
   CONTACT_SEARCH_FUSE_OPTIONS,
+  SETTINGS_SEARCH_FUSE_OPTIONS,
   getAddressSearchMatch,
   searchByAddressAndText,
   tokenOrCollectionSearch,

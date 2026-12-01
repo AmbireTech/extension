@@ -1,8 +1,17 @@
+import { isAmbireNext, isDev } from '@common/config/env'
+import { ROUTES } from '@common/modules/router/constants/common'
 import {
   PlatformText,
   SettingsPageKey,
   SettingsPlatform
 } from '@common/modules/settings/constants/settingsPages'
+import { isSidePanelSupported } from '@common/modules/settings/utils/isSidePanelSupported'
+
+/** Device and wallet state that decides whether some settings rows show */
+export interface SettingsItemVisibilityState {
+  hasPasswordSecret: boolean
+  canEnableBiometrics: boolean
+}
 
 export interface SettingsItem {
   /** The settings page that shows the row */
@@ -10,11 +19,21 @@ export interface SettingsItem {
   title: string
   description?: PlatformText
   platforms: SettingsPlatform[]
+  /** Extra words the settings search matches, not shown */
+  keywords?: string[]
+  /** Where a search result opens on that platform, when not the page itself, like a link that opens a sheet */
+  searchPath?: Partial<Record<SettingsPlatform, string>>
+  /** Whether the row shows on that platform, for rows that hide themselves on some devices or wallets */
+  isVisible?: Partial<Record<SettingsPlatform, (state: SettingsItemVisibilityState) => boolean>>
 }
+
+// The networks screens show batching only in these builds
+const isBatchingVisible = () => isDev || isAmbireNext
 
 /** Text of each settings row, kept in one place so every screen that shows or finds a setting uses the same words */
 export const SETTINGS_ITEMS = {
   lockAmbire: {
+    keywords: ['lock'],
     pageKey: 'general',
     title: 'Lock Ambire',
     description:
@@ -22,39 +41,50 @@ export const SETTINGS_ITEMS = {
     platforms: ['web']
   },
   biometrics: {
+    keywords: ['fingerprint', 'face id', 'touch id', 'passkey'],
     pageKey: 'general',
     title: 'Biometrics unlock',
     description: {
       web: 'Use WebAuthn biometrics to unlock your wallet on this device.',
       mobile: 'Use biometrics to unlock your wallet.'
     },
-    platforms: ['web', 'mobile']
+    platforms: ['web', 'mobile'],
+    isVisible: {
+      web: ({ hasPasswordSecret, canEnableBiometrics }) => hasPasswordSecret && canEnableBiometrics,
+      mobile: ({ canEnableBiometrics }) => canEnableBiometrics
+    }
   },
   autoLock: {
+    keywords: ['timeout', 'lock timer'],
     pageKey: 'general',
     title: 'Auto-lock device',
     description: 'Set a timer, after which the Ambire Wallet will be automatically locked.',
     platforms: ['web']
   },
   sidePanel: {
+    keywords: ['popup'],
     pageKey: 'general',
     title: 'Side panel mode',
     description: 'Open the wallet in the browser side panel instead of a popup.',
-    platforms: ['web']
+    platforms: ['web'],
+    isVisible: { web: isSidePanelSupported }
   },
   theme: {
+    keywords: ['dark mode', 'light mode', 'appearance'],
     pageKey: 'general',
     title: 'Theme mode',
     description: 'Choose between light, dark or system mode.',
     platforms: ['web', 'mobile']
   },
   avatarType: {
+    keywords: ['avatar', 'identicon', 'blockies'],
     pageKey: 'general',
     title: 'Account icon',
     description: 'Choose from three unique icon styles to help you identify accounts at a glance.',
     platforms: ['web', 'mobile']
   },
   borrowedFunds: {
+    keywords: ['debt', 'loans', 'balance'],
     pageKey: 'general',
     title: 'Subtract loans from balance',
     description:
@@ -62,6 +92,7 @@ export const SETTINGS_ITEMS = {
     platforms: ['web', 'mobile']
   },
   logLevel: {
+    keywords: ['debug', 'console'],
     pageKey: 'general',
     title: 'Development logs',
     description: 'Expose technical details in your browser console only, never shared.',
@@ -125,12 +156,14 @@ export const SETTINGS_ITEMS = {
     platforms: ['web', 'mobile']
   },
   gasTank: {
+    keywords: ['fees', 'gas'],
     pageKey: 'opt-outs',
     title: 'Gas Tank',
     description: 'Pay network fees cross chain. Requires ERC-4337 smart account features.',
     platforms: ['web', 'mobile']
   },
   erc4337: {
+    keywords: ['paymaster', 'bundler'],
     pageKey: 'opt-outs',
     title: 'ERC-4337 smart account features',
     description:
@@ -138,6 +171,7 @@ export const SETTINGS_ITEMS = {
     platforms: ['web', 'mobile']
   },
   ambireAnalytics: {
+    keywords: ['telemetry', 'tracking'],
     pageKey: 'opt-outs',
     title: 'Anonymized analytics',
     description:
@@ -152,12 +186,14 @@ export const SETTINGS_ITEMS = {
     platforms: ['web']
   },
   eip7702: {
+    keywords: ['EIP-7702', 'delegation'],
     pageKey: 'opt-outs',
     title: 'ERC-7702 smart account features',
     description: `Do not upgrade standard EOA accounts to smart accounts (disabling this doesn't auto revoke any delegations you have set up on your accounts)`,
     platforms: ['web', 'mobile']
   },
   keepEnsProfilesUpToDate: {
+    keywords: ['ENS'],
     pageKey: 'opt-outs',
     title: 'Keep ENS profiles up to date',
     description:
@@ -165,6 +201,7 @@ export const SETTINGS_ITEMS = {
     platforms: ['web', 'mobile']
   },
   safeApi: {
+    keywords: ['Safe', 'multisig'],
     pageKey: 'opt-outs',
     title: 'Sync Safe accounts',
     description:
@@ -172,11 +209,13 @@ export const SETTINGS_ITEMS = {
     platforms: ['web', 'mobile']
   },
   swapProvider: {
+    keywords: ['swap', 'bridge'],
     pageKey: 'opt-outs',
     title: 'Swap & Bridge Providers',
     platforms: ['web', 'mobile']
   },
   crashAnalytics: {
+    keywords: ['sentry', 'error reports'],
     pageKey: 'opt-outs',
     title: 'Crash analytics',
     description:
@@ -184,17 +223,28 @@ export const SETTINGS_ITEMS = {
     platforms: ['web', 'mobile']
   },
   ledgerSigningReports: {
+    keywords: ['hardware wallet'],
     pageKey: 'opt-outs',
     title: 'Send signing reports to Ledger',
     description:
       'To protect your privacy, Ambire disables Ledger’s signing reports by default. The official Ledger integration otherwise sends Ledger a report every time you approve a transaction or signature, including the network, the address you interact with, your device model and software versions, and whether the details were shown in a readable way.',
     platforms: ['web', 'mobile']
   },
+  addNetwork: {
+    pageKey: 'networks',
+    title: 'Add network',
+    description: 'Add a custom network with its own RPC URL.',
+    keywords: ['custom network', 'chain', 'RPC'],
+    platforms: ['web', 'mobile'],
+    searchPath: { web: `${ROUTES.networksSettings}?addNetwork` }
+  },
   batching: {
+    keywords: ['RPC'],
     pageKey: 'networks',
     title: 'RPC Batching',
     description: 'Enable RPC batching on supported networks.',
-    platforms: ['web', 'mobile']
+    platforms: ['web', 'mobile'],
+    isVisible: { web: isBatchingVisible, mobile: isBatchingVisible }
   },
   termsOfService: {
     pageKey: 'about',
@@ -203,6 +253,7 @@ export const SETTINGS_ITEMS = {
     platforms: ['web', 'mobile']
   },
   newsletter: {
+    keywords: ['email'],
     pageKey: 'about',
     title: 'Newsletter subscription',
     description:

@@ -65,6 +65,8 @@ export interface SettingsPage {
   Icon: FC<SvgProps>
   iconSize?: number
   isExternal?: boolean
+  /** Extra words the settings search matches, not shown */
+  keywords?: string[]
   /** Hides the link on that platform when it returns false */
   isVisible?: Partial<Record<SettingsPlatform, (state: SettingsPageVisibilityState) => boolean>>
 }
@@ -72,41 +74,49 @@ export interface SettingsPage {
 /** Every settings page that a menu links to */
 export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
   general: {
+    keywords: ['preferences'],
     label: 'General',
     Icon: SettingsIcon,
     path: ROUTES.generalSettings
   },
   accounts: {
+    keywords: ['wallets', 'rename account', 'remove account', 'export private key'],
     label: 'Accounts',
     Icon: AccountsIcon,
     path: ROUTES.accountsSettings
   },
   'address-book': {
+    keywords: ['contacts', 'add contact', 'saved addresses'],
     label: { web: 'Address Book', mobile: 'Address book' },
     Icon: AddressBookIcon,
     path: ROUTES.addressBook
   },
   networks: {
+    keywords: ['chains', 'RPC', 'RPC URL', 'custom network', 'block explorer', 'bundler'],
     label: 'Networks',
     Icon: NetworksIcon,
     path: ROUTES.networksSettings
   },
   transactions: {
+    keywords: ['history', 'activity'],
     label: 'Transaction history',
     Icon: TransactionHistoryIcon,
     path: ROUTES.transactions
   },
   messages: {
+    keywords: ['signatures', 'signed messages'],
     label: 'Signed messages',
     Icon: SignedMessageIcon,
     path: ROUTES.signedMessages
   },
   'recovery-phrases': {
+    keywords: ['seed phrase', 'mnemonic', 'backup', 'secret phrase'],
     label: 'Recovery phrases',
     Icon: SidebarSecurityIcon,
     path: ROUTES.recoveryPhrasesSettings
   },
   'device-password-change': {
+    keywords: ['password', 'change password'],
     label: { web: 'Extension password', mobile: 'Change app password' },
     Icon: KeyStoreSettingsIcon,
     path: ROUTES.devicePasswordChange,
@@ -115,12 +125,14 @@ export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
   // If the KeyStore device password is not configured yet, link to the DevicePassword->Set route
   // instead of the DevicePassword->Change route.
   'device-password-set': {
+    keywords: ['password', 'set password'],
     label: 'Extension password',
     Icon: KeyStoreSettingsIcon,
     path: ROUTES.devicePasswordSet,
     isVisible: { web: ({ hasPasswordSecret }) => !hasPasswordSecret }
   },
   'device-password-recovery': {
+    keywords: ['forgot password', 'email', 'reset password'],
     label: 'Password recovery',
     Icon: PasswordRecoverySettingsIcon,
     path: ROUTES.devicePasswordRecovery,
@@ -129,16 +141,19 @@ export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
     }
   },
   'opt-outs': {
+    keywords: ['privacy', 'tracking', 'feature flags'],
     label: 'Privacy opt-outs',
     Icon: PrivacyIcon,
     path: ROUTES.optOuts
   },
   'manage-tokens': {
+    keywords: ['add token', 'custom token', 'hide token', 'NFT', 'collectibles'],
     label: 'Custom assets',
     Icon: CustomTokensIcon,
     path: ROUTES.manageTokens
   },
   about: {
+    keywords: ['version', 'terms'],
     label: { web: 'About Ambire', mobile: 'About' },
     Icon: AmbireLogoSquare,
     path: ROUTES.settingsAbout
@@ -151,12 +166,14 @@ export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
     isExternal: true
   },
   'help-center': {
+    keywords: ['support', 'FAQ'],
     label: 'Help center',
     Icon: HelpIcon,
     path: 'https://help.ambire.com/en',
     isExternal: true
   },
   'report-issue': {
+    keywords: ['bug', 'support'],
     label: 'Report an issue',
     Icon: BugIcon,
     path: 'https://help.ambire.com/en',
