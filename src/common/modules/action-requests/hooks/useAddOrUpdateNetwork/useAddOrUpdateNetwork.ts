@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AddNetworkRequestParams, Network, NetworkFeature } from '@ambire-common/interfaces/network'
@@ -39,6 +39,9 @@ const useAddOrUpdateNetwork = () => {
   const [isCloseButtonPressed, setIsCloseButtonPressed] = useState(false)
   // Checking the app's RPC contacts the app's server, so it's checked only once the user asks
   const [isRpcCheckRequested, setIsRpcCheckRequested] = useState(false)
+  // The RPC this screen last asked the controller to check, as `chainId:rpcUrl`. Cleared when the
+  // user asks for a check, so that it checks the RPC again instead of reusing what's left over
+  const requestedRpcCheckRef = useRef<string | undefined>(undefined)
   const [successStateText, setSuccessStateText] = useState<string>(
     t('already added to your wallet.')
   )
@@ -160,13 +163,18 @@ const useAddOrUpdateNetwork = () => {
     // app's RPC again while the rejected request is still on screen
     if (isActionButtonPressed) return
     // Already being checked. Without this, the update that the dispatch below causes would
-    // run this again and check the same RPC twice. It's dispatched again if the info is cleared
+    // run this again and check the same RPC twice. It's dispatched again if the info is cleared.
+    // What's left over for this RPC from before the user asked isn't reused, as it may be an
+    // RPC error that would otherwise block the request for good
+    const rpcCheckKey = `${networkDetails.chainId}:${networkDetails.selectedRpcUrl}`
     if (
+      requestedRpcCheckRef.current === rpcCheckKey &&
       networkToAddOrUpdate?.chainId === networkDetails.chainId &&
       networkToAddOrUpdate.rpcUrl === networkDetails.selectedRpcUrl
     )
       return
 
+    requestedRpcCheckRef.current = rpcCheckKey
     networksDispatch({
       type: 'method',
       params: {
@@ -186,9 +194,12 @@ const useAddOrUpdateNetwork = () => {
   ])
 
   // Only the info fetched for this request is used. What's there may be left over from
-  // another request or from the network settings, e.g. for another network or RPC
+  // another request or from the network settings, e.g. for another network or RPC. Info left
+  // over for this same RPC is used only once the user asks for the check - otherwise an RPC
+  // error from an earlier request would block the check button before the user pressed it
   const isNetworkInfoForThisRequest =
     shouldCheckRequestedRpc &&
+    isRpcCheckRequested &&
     !!networkDetails &&
     networkToAddOrUpdate?.chainId === networkDetails.chainId &&
     networkToAddOrUpdate.rpcUrl === networkDetails.selectedRpcUrl
@@ -219,7 +230,10 @@ const useAddOrUpdateNetwork = () => {
     return isNetworkInfoPending(networkInfo)
   }, [existingNetwork, shouldCheckRequestedRpc, isRpcCheckRequested, networkInfo])
 
-  const handleCheckRpc = useCallback(() => setIsRpcCheckRequested(true), [])
+  const handleCheckRpc = useCallback(() => {
+    requestedRpcCheckRef.current = undefined
+    setIsRpcCheckRequested(true)
+  }, [])
 
   useEffect(() => {
     if (!userRequest) return
@@ -379,10 +393,10 @@ const useAddOrUpdateNetwork = () => {
 
   const updateButtonText = useMemo(() => {
     if (isRpcCheckNeeded) return t('Check RPC')
-    if (isCheckingNetwork) return t('Checking RPC...')
+    if (shouldCheckRequestedRpc && isCheckingNetwork) return t('Checking RPC...')
 
     return t('Update network')
-  }, [isRpcCheckNeeded, isCheckingNetwork, t])
+  }, [isRpcCheckNeeded, shouldCheckRequestedRpc, isCheckingNetwork, t])
 
   const closeButtonText = useMemo(() => {
     if (!userRequest?.meta.hasNextRequest) return t('Close')
