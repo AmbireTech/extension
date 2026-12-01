@@ -131,7 +131,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     updateBackgroundState: (newAmount) => {
       transferDispatch({
         type: 'method',
-        params: { method: 'update', args: [{ amount: newAmount }] }
+        params: { method: 'update', args: [{ amount: newAmount, isAmountUpdateFromField: true }] }
       })
     },
     forceUpdateOnChangeList: [
