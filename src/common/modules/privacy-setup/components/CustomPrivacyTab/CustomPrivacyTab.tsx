@@ -7,6 +7,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import NewFeaturesControlOption from '@common/modules/privacy-setup/components/NewFeaturesControlOption'
 import { countNetworkConnectionTypes, RpcType } from '@common/modules/privacy-setup/helpers/rpc'
 import useRpcTypeLabels from '@common/modules/privacy-setup/hooks/useRpcTypeLabels'
 import PrivacyOptOutsList from '@common/modules/settings/components/PrivacyOptOuts/PrivacyOptOutsList'
@@ -21,6 +22,8 @@ const RPC_TYPES_IN_SUMMARY: RpcType[] = ['own', 'public', 'ambire']
 
 const selectAllNetworks = (state: AllControllersMappingType['NetworksController']) =>
   state.allNetworks
+const selectMaxPrivacy = (state: AllControllersMappingType['FeatureFlagsController']) =>
+  state.maxPrivacy
 
 type Props = {
   onNetworkConnectionPress: () => void
@@ -31,6 +34,7 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const { state: allNetworks } = useController('NetworksController', selectAllNetworks)
+  const { state: maxPrivacy } = useController('FeatureFlagsController', selectMaxPrivacy)
 
   const rpcTypeLabels = useRpcTypeLabels()
 
@@ -54,8 +58,11 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
   return (
     <View>
       <Text fontSize={12} appearance="secondaryText" style={spacings.mbSm}>
-        {t("Starts from Default. Turn off what you don't want.")}
+        {maxPrivacy
+          ? t('Starts from Max privacy. Turn on what you need.')
+          : t("Starts from Default. Turn off what you don't want.")}
       </Text>
+      <NewFeaturesControlOption />
       <HoverablePressable
         onPress={onNetworkConnectionPress}
         testID="privacy-network-connection-btn"
