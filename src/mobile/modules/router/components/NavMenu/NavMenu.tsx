@@ -60,19 +60,19 @@ const NavMenu = () => {
               <SettingsLink {...link} Icon={Icon} key={link.key} isActive={false} />
             ))}
           </View>
+          <View style={[spacings.ptSm]}>
+            {SOCIAL.map(({ Icon, ...link }) => (
+              <SettingsLink
+                {...link}
+                Icon={Icon}
+                key={link.url}
+                path={link.url}
+                isActive={false}
+                isExternal
+              />
+            ))}
+          </View>
         </SettingsSearch>
-        <View style={[spacings.ptSm]}>
-          {SOCIAL.map(({ Icon, ...link }) => (
-            <SettingsLink
-              {...link}
-              Icon={Icon}
-              key={link.url}
-              path={link.url}
-              isActive={false}
-              isExternal
-            />
-          ))}
-        </View>
       </MobileLayoutWrapperMainContent>
     </MobileLayoutContainer>
   )

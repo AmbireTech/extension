@@ -1,6 +1,6 @@
-import React, { FC, memo, useCallback, useMemo } from 'react'
+import React, { FC, memo, useCallback, useDeferredValue, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
-import { Keyboard, ScrollView, View } from 'react-native'
+import { Keyboard, View } from 'react-native'
 
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
@@ -10,7 +10,6 @@ import useTheme from '@common/hooks/useTheme'
 import useSettingsSearch, {
   SettingsSearchResult
 } from '@common/modules/settings/hooks/useSettingsSearch'
-import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import SettingsSearchResultLabel from './SettingsSearchResultLabel'
@@ -26,7 +25,8 @@ const SettingsSearchResultRow: FC<ResultRowProps> = ({ result, onPress }) => {
   const { theme, styles } = useTheme(getStyles)
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    // The same colors as the settings links that the results replace
+    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
   })
   const handlePress = useCallback(() => onPress(result), [onPress, result])
 
@@ -46,16 +46,18 @@ const SettingsSearchResultRow: FC<ResultRowProps> = ({ result, onPress }) => {
 const MemoizedSettingsSearchResultRow = memo(SettingsSearchResultRow)
 
 /**
- * A settings search input with a dropdown of the matching pages and rows over the `children`.
- * The app has no dropdown `Select` mode, so the dropdown is drawn here.
+ * A settings search input that shows the matching pages and rows in place of the `children`
+ * while the search has text, like the search in the phone settings.
  */
 const SettingsSearch: FC<SettingsSearchProps> = ({ children, style }) => {
   const { t } = useTranslation()
   const { styles } = useTheme(getStyles)
   const { control, watch, setValue } = useForm({ defaultValues: { search: '' } })
   const search = watch('search')
-  const { results, openResult } = useSettingsSearch(search)
-  const isDropdownOpen = !!search.trim()
+  // Builds the results at a low priority, so the input keeps up with fast typing
+  const deferredSearch = useDeferredValue(search)
+  const { results, openResult } = useSettingsSearch(deferredSearch)
+  const isSearching = !!deferredSearch.trim()
 
   const handleResultPress = useCallback(
     async (result: SettingsSearchResult) => {
@@ -86,7 +88,7 @@ const SettingsSearch: FC<SettingsSearchProps> = ({ children, style }) => {
   }, [results, styles.result, handleResultPress, t])
 
   return (
-    <View style={[styles.container, style]}>
+    <View style={style}>
       <Search
         control={control}
         placeholder={t('Search settings')}
@@ -94,21 +96,7 @@ const SettingsSearch: FC<SettingsSearchProps> = ({ children, style }) => {
         containerStyle={styles.input}
         testID="settings-search-input"
       />
-      {children}
-      {isDropdownOpen && (
-        <View style={styles.dropdown}>
-          <View style={styles.dropdownClip}>
-            <ScrollView
-              style={styles.dropdownScroll}
-              contentContainerStyle={spacings.pvMi}
-              keyboardShouldPersistTaps="handled"
-              nestedScrollEnabled
-            >
-              {resultRows}
-            </ScrollView>
-          </View>
-        </View>
-      )}
+      {isSearching ? resultRows : children}
     </View>
   )
 }
