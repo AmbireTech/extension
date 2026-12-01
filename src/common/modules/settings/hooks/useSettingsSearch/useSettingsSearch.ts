@@ -7,15 +7,12 @@ import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
 import useToast from '@common/hooks/useToast'
 import {
+  isSettingsItemVisible,
   SETTINGS_ITEMS,
   SettingsItem,
   SettingsItemId
 } from '@common/modules/settings/constants/settingsItems'
-import {
-  CURRENT_SETTINGS_PLATFORM,
-  getPlatformText,
-  SETTINGS_PAGES
-} from '@common/modules/settings/constants/settingsPages'
+import { getPlatformText, SETTINGS_PAGES } from '@common/modules/settings/constants/settingsPages'
 import useSettingsPages from '@common/modules/settings/hooks/useSettingsPages'
 import { openInTab } from '@common/utils/links'
 import { SETTINGS_SEARCH_FUSE_OPTIONS } from '@common/utils/search'
@@ -72,16 +69,14 @@ const useSettingsSearch = (search: string) => {
       (settingsItemId): SettingsSearchEntry[] => {
         const item: SettingsItem = SETTINGS_ITEMS[settingsItemId]
         const page = visiblePages.find(({ key }) => key === item.pageKey)
-        if (!page || !item.platforms.includes(CURRENT_SETTINGS_PLATFORM)) return []
-        const isVisible = item.isVisible?.[CURRENT_SETTINGS_PLATFORM]
-        if (isVisible && !isVisible(itemVisibilityState)) return []
+        if (!page || !isSettingsItemVisible(settingsItemId, itemVisibilityState)) return []
 
         return [
           {
             id: settingsItemId,
             title: t(item.title),
             pageLabel: t(page.label),
-            path: item.searchPath?.[CURRENT_SETTINGS_PLATFORM] ?? page.path,
+            path: item.searchPath ?? page.path,
             description: item.description ? t(getPlatformText(item.description)) : undefined,
             keywords: item.keywords,
             settingsItemId

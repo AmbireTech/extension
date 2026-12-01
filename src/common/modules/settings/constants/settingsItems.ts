@@ -1,6 +1,7 @@
 import { isAmbireNext, isDev } from '@common/config/env'
 import { ROUTES } from '@common/modules/router/constants/common'
 import {
+  CURRENT_SETTINGS_PLATFORM,
   PlatformText,
   SettingsPageKey,
   SettingsPlatform
@@ -21,14 +22,14 @@ export interface SettingsItem {
   platforms: SettingsPlatform[]
   /** Extra words the settings search matches, not shown */
   keywords?: string[]
-  /** Where a search result opens on that platform, when not the page itself, like a link that opens a sheet */
-  searchPath?: Partial<Record<SettingsPlatform, string>>
+  /** Where a search result opens, when not the page itself, like a link that opens a sheet */
+  searchPath?: string
   /** Whether the row shows on that platform, for rows that hide themselves on some devices or wallets */
   isVisible?: Partial<Record<SettingsPlatform, (state: SettingsItemVisibilityState) => boolean>>
 }
 
-// The networks screens show batching only in these builds
-const isBatchingVisible = () => isDev || isAmbireNext
+/** Whether the RPC batching option shows, only in development and Ambire Next builds */
+export const isBatchingVisible = () => isDev || isAmbireNext
 
 /** Text of each settings row, kept in one place so every screen that shows or finds a setting uses the same words */
 export const SETTINGS_ITEMS = {
@@ -236,7 +237,7 @@ export const SETTINGS_ITEMS = {
     description: 'Add a custom network with its own RPC URL.',
     keywords: ['custom network', 'chain', 'RPC'],
     platforms: ['web', 'mobile'],
-    searchPath: { web: `${ROUTES.networksSettings}?addNetwork` }
+    searchPath: `${ROUTES.networksSettings}?addNetwork`
   },
   batching: {
     keywords: ['RPC'],
@@ -263,3 +264,15 @@ export const SETTINGS_ITEMS = {
 } satisfies Record<string, SettingsItem>
 
 export type SettingsItemId = keyof typeof SETTINGS_ITEMS
+
+/** Whether the settings row shows on this platform, for the device and wallet state given */
+export const isSettingsItemVisible = (
+  settingsItemId: SettingsItemId,
+  state: SettingsItemVisibilityState
+) => {
+  const item: SettingsItem = SETTINGS_ITEMS[settingsItemId]
+  if (!item.platforms.includes(CURRENT_SETTINGS_PLATFORM)) return false
+  const isVisible = item.isVisible?.[CURRENT_SETTINGS_PLATFORM]
+
+  return !isVisible || isVisible(state)
+}

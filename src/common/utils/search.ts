@@ -27,9 +27,13 @@ const CONTACT_SEARCH_FUSE_OPTIONS = {
   ]
 }
 
-/** Fuse options for the settings search, over the titles, keywords and descriptions of pages and rows */
+/**
+ * Fuse options for the settings search, over the titles, keywords and descriptions of pages and
+ * rows. Stricter than the other searches, because a long description fuzzily matches almost any
+ * short word.
+ */
 const SETTINGS_SEARCH_FUSE_OPTIONS = {
-  threshold: 0.3,
+  threshold: 0.2,
   ignoreLocation: true,
   keys: [
     { name: 'title', weight: 0.6 },

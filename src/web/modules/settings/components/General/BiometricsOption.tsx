@@ -11,7 +11,10 @@ import useController from '@common/hooks/useController'
 import useExtraEntropy from '@common/hooks/useExtraEntropy'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
-import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
+import {
+  isSettingsItemVisible,
+  SETTINGS_ITEMS
+} from '@common/modules/settings/constants/settingsItems'
 import { getPlatformText } from '@common/modules/settings/constants/settingsPages'
 import BottomSheetPasswordConfirmation from '@web/modules/settings/components/BottomSheetPasswordConfirmation'
 
@@ -128,7 +131,7 @@ const BiometricsOption = () => {
     openConfirmPassword()
   }, [disabled, hasBiometricsSecret, keystoreDispatch, openConfirmPassword])
 
-  if (!hasPasswordSecret || !canEnableBiometrics) return null
+  if (!isSettingsItemVisible('biometrics', { hasPasswordSecret, canEnableBiometrics })) return null
 
   return (
     <>

@@ -13,11 +13,11 @@ import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
-import { isAmbireNext, isDev } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useRoute from '@common/hooks/useRoute'
 import { ROUTES } from '@common/modules/router/constants/common'
 import BatchingControlOption from '@common/modules/settings/components/BatchingControlOption'
+import { isBatchingVisible } from '@common/modules/settings/constants/settingsItems'
 import Network from '@common/modules/settings/components/Networks/Network'
 import NetworkForm from '@common/modules/settings/components/Networks/NetworkForm'
 import spacings from '@common/styles/spacings'
@@ -208,7 +208,7 @@ const NetworksSettings = () => {
                 chainId={selectedChainId}
               />
             )}
-            {(isDev || isAmbireNext) && (
+            {isBatchingVisible() && (
               <View style={spacings.mtXl}>
                 <BatchingControlOption />
               </View>

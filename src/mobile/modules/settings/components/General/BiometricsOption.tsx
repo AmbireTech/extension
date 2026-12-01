@@ -13,7 +13,10 @@ import useExtraEntropy from '@common/hooks/useExtraEntropy'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
+import {
+  isSettingsItemVisible,
+  SETTINGS_ITEMS
+} from '@common/modules/settings/constants/settingsItems'
 import { getPlatformText } from '@common/modules/settings/constants/settingsPages'
 
 const BiometricsOption = () => {
@@ -24,11 +27,11 @@ const BiometricsOption = () => {
   const { getExtraEntropy } = useExtraEntropy()
 
   const {
-    state: { hasBiometricsSecret, statuses },
+    state: { hasBiometricsSecret, hasPasswordSecret, statuses },
     dispatch: keystoreDispatch
   } = useController('KeystoreController')
 
-  if (!canEnableBiometrics) return null
+  if (!isSettingsItemVisible('biometrics', { hasPasswordSecret, canEnableBiometrics })) return null
 
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
