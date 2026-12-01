@@ -12,12 +12,16 @@ import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import SettingsLink from '@common/modules/settings/components/SettingsLink'
+import SettingsSearch from '@common/modules/settings/components/SettingsSearch'
 import useSettingsPages from '@common/modules/settings/hooks/useSettingsPages'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
+
+// Fills the rest of the sidebar, so the links below the search still scroll
+const SETTINGS_SEARCH_STYLE: ViewStyle = { ...flexbox.flex1, minHeight: 0 }
 
 const Sidebar = ({ activeLink }: { activeLink?: string }) => {
   const { theme, styles } = useTheme(getStyles)
@@ -81,37 +85,39 @@ const Sidebar = ({ activeLink }: { activeLink?: string }) => {
             </Pressable>
           )}
         </View>
-        <ScrollableWrapper>
-          {settingsLinks.map((link, i) => {
-            const isActive = activeLink === link.key
+        <SettingsSearch style={SETTINGS_SEARCH_STYLE}>
+          <ScrollableWrapper>
+            {settingsLinks.map((link, i) => {
+              const isActive = activeLink === link.key
 
-            return (
-              <SettingsLink
-                isSidebarLink
-                {...link}
-                key={link.key}
-                testID={`settings-nav-${link.key}`}
-                isActive={isActive}
-                style={i === settingsLinks.length - 1 ? spacings.mb0 : {}}
-              />
-            )
-          })}
-          <View style={spacings.mbXl} />
-          {otherLinks.map((link, i) => {
-            const isActive = activeLink === link.key
+              return (
+                <SettingsLink
+                  isSidebarLink
+                  {...link}
+                  key={link.key}
+                  testID={`settings-nav-${link.key}`}
+                  isActive={isActive}
+                  style={i === settingsLinks.length - 1 ? spacings.mb0 : {}}
+                />
+              )
+            })}
+            <View style={spacings.mbXl} />
+            {otherLinks.map((link, i) => {
+              const isActive = activeLink === link.key
 
-            return (
-              <SettingsLink
-                isSidebarLink
-                {...link}
-                key={link.key}
-                testID={`settings-nav-${link.key}`}
-                isActive={isActive}
-                style={i === otherLinks.length - 1 ? spacings.mb0 : {}}
-              />
-            )
-          })}
-        </ScrollableWrapper>
+              return (
+                <SettingsLink
+                  isSidebarLink
+                  {...link}
+                  key={link.key}
+                  testID={`settings-nav-${link.key}`}
+                  isActive={isActive}
+                  style={i === otherLinks.length - 1 ? spacings.mb0 : {}}
+                />
+              )
+            })}
+          </ScrollableWrapper>
+        </SettingsSearch>
       </GlassView>
     </View>
   )

@@ -8,6 +8,7 @@ import TwitterIcon from '@common/assets/svg/TwitterIcon'
 import { DISCORD_URL, TELEGRAM_URL, TWITTER_URL } from '@common/constants/social'
 import useTheme from '@common/hooks/useTheme'
 import SettingsLink from '@common/modules/settings/components/SettingsLink'
+import SettingsSearch from '@common/modules/settings/components/SettingsSearch'
 import useSettingsPages from '@common/modules/settings/hooks/useSettingsPages'
 import spacings from '@common/styles/spacings'
 import {
@@ -32,32 +33,34 @@ const NavMenu = () => {
   return (
     <MobileLayoutContainer>
       <MobileLayoutWrapperMainContent withScroll title={t('Menu')} withBackButton>
-        <View
-          style={[
-            spacings.pbSm,
-            {
-              borderBottomWidth: 1,
-              borderBottomColor: theme.primaryBorder
-            }
-          ]}
-        >
-          {settingsLinks.map(({ Icon, ...link }) => (
-            <SettingsLink {...link} Icon={Icon} key={link.key} isActive={false} />
-          ))}
-        </View>
-        <View
-          style={[
-            spacings.pvSm,
-            {
-              borderBottomWidth: 1,
-              borderBottomColor: theme.primaryBorder
-            }
-          ]}
-        >
-          {otherLinks.map(({ Icon, ...link }) => (
-            <SettingsLink {...link} Icon={Icon} key={link.key} isActive={false} />
-          ))}
-        </View>
+        <SettingsSearch>
+          <View
+            style={[
+              spacings.pbSm,
+              {
+                borderBottomWidth: 1,
+                borderBottomColor: theme.primaryBorder
+              }
+            ]}
+          >
+            {settingsLinks.map(({ Icon, ...link }) => (
+              <SettingsLink {...link} Icon={Icon} key={link.key} isActive={false} />
+            ))}
+          </View>
+          <View
+            style={[
+              spacings.pvSm,
+              {
+                borderBottomWidth: 1,
+                borderBottomColor: theme.primaryBorder
+              }
+            ]}
+          >
+            {otherLinks.map(({ Icon, ...link }) => (
+              <SettingsLink {...link} Icon={Icon} key={link.key} isActive={false} />
+            ))}
+          </View>
+        </SettingsSearch>
         <View style={[spacings.ptSm]}>
           {SOCIAL.map(({ Icon, ...link }) => (
             <SettingsLink
