@@ -1,5 +1,5 @@
 diff --git a/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt b/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
-index d70ddd2..6be018c 100644
+index d70ddd2..15c2d3d 100644
 --- a/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
 +++ b/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
 @@ -5,12 +5,14 @@ import android.os.Build
@@ -17,7 +17,7 @@ index d70ddd2..6be018c 100644
  import io.github.expo.modules.v2.ExpoModule
  import io.github.expo.modules.v2.JS
  import io.github.expo.modules.v2.Module
-@@ -29,6 +31,30 @@ class HapticsModule : Module() {
+@@ -29,6 +31,37 @@ class HapticsModule : Module() {
        androidContext.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
      }
  
@@ -34,16 +34,23 @@ index d70ddd2..6be018c 100644
 +        VibrationEffect.EFFECT_HEAVY_CLICK
 +      ) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
 +
-+  // Off in the phone's settings ("Touch feedback"), the system drops the haptic constants
-+  // `performHapticsAsync` plays, without an error
++  // Off in the phone's settings, the system drops the haptic constants `performHapticsAsync`
++  // plays, without an error. Phones turn it off with a switch ("Touch feedback") or with a slider
++  // at zero (Android 13+ touch intensity, Samsung's "System vibration")
 +  @JS
 +  suspend fun isTouchFeedbackEnabledAsync(): Boolean = withContext(Dispatchers.IO) {
-+    Settings.System.getInt(
-+      androidContext.contentResolver,
-+      Settings.System.HAPTIC_FEEDBACK_ENABLED,
-+      1
-+    ) != 0
++    readSystemSetting(Settings.System.HAPTIC_FEEDBACK_ENABLED) != 0 &&
++      readSystemSetting("haptic_feedback_intensity") != 0 &&
++      readSystemSetting("VIB_FEEDBACK_MAGNITUDE") != 0
 +  }
++
++  // A hidden or vendor setting can be missing or unreadable, which counts as on
++  private fun readSystemSetting(name: String): Int =
++    try {
++      Settings.System.getInt(androidContext.contentResolver, name, 1)
++    } catch (error: SecurityException) {
++      1
++    }
 +
    @JS
    suspend fun notificationAsync(type: NotificationType): Unit = vibrate(type.vibration)

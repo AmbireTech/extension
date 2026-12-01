@@ -1,19 +1,22 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { AppState } from 'react-native'
+import { AppState, View } from 'react-native'
 
 import Alert from '@common/components/Alert'
 import ControlOption from '@common/components/ControlOption'
 import FatToggle from '@common/components/FatToggle'
 import { useTranslation } from '@common/config/localization'
+import useTheme from '@common/hooks/useTheme'
 import {
   isHapticsEnabled,
   isPhoneTouchFeedbackOff,
   setHapticsEnabled
 } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
+import common from '@common/styles/utils/common'
 
 const HapticsOption = () => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const [isOn, setIsOn] = useState(isHapticsEnabled)
   const [isTouchFeedbackOff, setIsTouchFeedbackOff] = useState(false)
 
@@ -40,10 +43,16 @@ const HapticsOption = () => {
     return () => subscription.remove()
   }, [])
 
+  // The warning sits inside the same card as the toggle it is about
   return (
-    <>
+    <View
+      style={[
+        spacings.mbTy,
+        common.borderRadiusPrimary,
+        { backgroundColor: theme.secondaryBackground }
+      ]}
+    >
       <ControlOption
-        style={spacings.mbTy}
         title={t('Haptic feedback')}
         description={t('Short vibrations when you confirm, send, or pick something.')}
       >
@@ -53,13 +62,13 @@ const HapticsOption = () => {
         <Alert
           type="warning"
           size="sm"
-          style={spacings.mbTy}
+          style={[spacings.mh, spacings.mb]}
           title={t(
-            "Touch feedback is turned off in your phone's settings, so you won't feel most of these vibrations. You can turn it on in your phone's sound and vibration settings."
+            "Vibration for touches is turned off in your phone's settings, so you won't feel these vibrations. You can turn it on in your phone's vibration settings."
           )}
         />
       )}
-    </>
+    </View>
   )
 }
 

@@ -46,8 +46,8 @@ const PLAY_DEFAULT: Record<HapticMoment, () => Promise<void>> = {
   tap: () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
 }
 
-const isAndroidSystemPlayer = isAndroid && !!hapticsNativeModule?.areAndroidHapticsSupported
-const PLAY = isAndroidSystemPlayer ? PLAY_ANDROID_SYSTEM : PLAY_DEFAULT
+const PLAY =
+  isAndroid && hapticsNativeModule?.areAndroidHapticsSupported ? PLAY_ANDROID_SYSTEM : PLAY_DEFAULT
 
 // One go-ahead can pass through several steps (a completed hold, then the signing it starts),
 // and each of them plays `commit`. Within this window they play once.
@@ -69,10 +69,11 @@ const playHaptic = (moment: HapticMoment) => {
 
 const isHapticsEnabled = () => isEnabled
 
-// Only the Android system constants follow the phone's "Touch feedback" setting. The reader is
-// missing on a binary built before it was added, where nothing can be told
+// Both the Android system constants and our own vibrations count as touch feedback, so the phone
+// drops all of them when it's off. The reader is missing on a binary built before it was added,
+// where nothing can be told
 const isPhoneTouchFeedbackOff = async () => {
-  if (!isAndroidSystemPlayer || !hapticsNativeModule?.isTouchFeedbackEnabledAsync) return false
+  if (!isAndroid || !hapticsNativeModule?.isTouchFeedbackEnabledAsync) return false
 
   return !(await hapticsNativeModule.isTouchFeedbackEnabledAsync())
 }
