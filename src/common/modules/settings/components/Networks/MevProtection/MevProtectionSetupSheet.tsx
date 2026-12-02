@@ -272,7 +272,7 @@ const MevProtectionSetupSheet = ({
             {t("Things it doesn't change. ")}
           </Text>
           {t(
-            'Balances still load from your Default RPC URL. Smart Accounts are only covered when one of their keys pays the fee, otherwise they send through a separate service. Transactions can take a little longer to confirm.'
+            'Balances still load from your Default RPC URL. Smart Accounts are only covered when an EOA pays the fee, otherwise they send through a different service. Transactions can take a little longer to confirm.'
           )}
         </Text>
       </View>
