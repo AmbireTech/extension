@@ -28,6 +28,13 @@ interface AmbireLiveActivityModule {
 
 const LiveActivity = requireOptionalNativeModule<AmbireLiveActivityModule>('AmbireLiveActivity')
 
+/**
+ * Whether the user turned off Live Activities for Ambire in the iOS settings, or refused them
+ * when iOS first asked. Apps can't ask for them, only send the user to the settings.
+ */
+export const areLiveActivitiesTurnedOff = () =>
+  Platform.OS === 'ios' && !!LiveActivity && !LiveActivity.areEnabled()
+
 /** Run by the Android service that shows the bridge progress (BridgeProgressService.kt) */
 const BRIDGE_PROGRESS_TASK = 'AmbireBridgeProgress'
 

@@ -2,6 +2,7 @@ import React, { useCallback } from 'react'
 import { Linking } from 'react-native'
 
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
+import LiveActivitiesOffNotice from '@common/components/LiveActivitiesOffNotice'
 import Text from '@common/components/Text'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { useTranslation } from '@common/config/localization'
@@ -15,6 +16,7 @@ import {
 
 import NotificationPermissionSheet from '../../components/NotificationPermissionSheet'
 import NotificationToggleOption from '../../components/NotificationToggleOption'
+import useAreLiveActivitiesTurnedOff from '../../hooks/useAreLiveActivitiesTurnedOff'
 import useNotificationPermission from '../../hooks/useNotificationPermission'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -29,6 +31,7 @@ const NotificationsSettingsScreen = () => {
   const { state: settings, dispatch } = useController('NotificationsController', selectSettings)
   const { permission, request } = useNotificationPermission()
   const { ref: sheetRef, open: openSheet, close: closeSheet } = useSheetRef()
+  const areLiveActivitiesTurnedOff = useAreLiveActivitiesTurnedOff()
 
   const isOn = settings.isEnabled && permission === 'granted'
 
@@ -122,11 +125,12 @@ const NotificationsSettingsScreen = () => {
         />
         {isOn && (
           <>
+            <LiveActivitiesOffNotice />
             <Text
               fontSize={14}
               weight="medium"
               appearance="secondaryText"
-              style={[spacings.mtLg, spacings.mbSm]}
+              style={[areLiveActivitiesTurnedOff ? spacings.mtMd : spacings.mtLg, spacings.mbSm]}
             >
               {t('Notify me about')}
             </Text>
