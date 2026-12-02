@@ -14,7 +14,6 @@ import flexbox from '@common/styles/utils/flexbox'
 
 import MevProtectionSetupSheet, { MevProtectionSetupStep } from './MevProtectionSetupSheet'
 import MevProtectionServiceIcon from './MevProtectionServiceIcon'
-import useSaveMevProtectionRpcUrl from './useSaveMevProtectionRpcUrl'
 
 /**
  * Only the host is shown, as the rest of a personal URL may carry the user's own settings,
@@ -39,17 +38,29 @@ type Props = {
   networkName: string
   /** The saved MEV protection URL of the network, if any */
   mevProtectionRpcUrl?: string
+  /** True while the network is being saved */
+  isSaving: boolean
+  /**
+   * Saves the picked URL, or undefined to turn it off, right away. The Edit network form saves
+   * it together with its other unsaved edits
+   */
+  onSave: (mevProtectionRpcUrl: string | undefined) => void
 }
 
 /**
  * The "MEV protection" setting of a network. Turning it on walks the user through
- * how MEV protection works and which service to use. It saves right away, on its own.
+ * how MEV protection works and which service to use. It saves right away.
  */
-const MevProtectionCard = ({ chainId, networkName, mevProtectionRpcUrl }: Props) => {
+const MevProtectionCard = ({
+  chainId,
+  networkName,
+  mevProtectionRpcUrl,
+  isSaving,
+  onSave
+}: Props) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const [setupStep, setSetupStep] = useState<MevProtectionSetupStep | null>(null)
-  const { saveMevProtectionRpcUrl, isSaving } = useSaveMevProtectionRpcUrl(chainId)
   const isOn = !!mevProtectionRpcUrl
 
   const service = useMemo(
@@ -65,9 +76,9 @@ const MevProtectionCard = ({ chainId, networkName, mevProtectionRpcUrl }: Props)
         return
       }
 
-      saveMevProtectionRpcUrl(undefined)
+      onSave(undefined)
     },
-    [saveMevProtectionRpcUrl]
+    [onSave]
   )
 
   const handleSetupClosed = useCallback(() => setSetupStep(null), [])
@@ -144,7 +155,7 @@ const MevProtectionCard = ({ chainId, networkName, mevProtectionRpcUrl }: Props)
           networkName={networkName}
           initialStep={setupStep}
           currentRpcUrl={mevProtectionRpcUrl}
-          onConfirm={saveMevProtectionRpcUrl}
+          onConfirm={onSave}
           onClosed={handleSetupClosed}
         />
       )}

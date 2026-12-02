@@ -272,7 +272,7 @@ const MevProtectionSetupSheet = ({
             {t("Things it doesn't change. ")}
           </Text>
           {t(
-            "Balances still load from your Default RPC URL. Smart Accounts aren't covered, as they send through a separate service. Transactions can take a little longer to confirm."
+            'Balances still load from your Default RPC URL. Smart Accounts are only covered when one of their keys pays the fee, otherwise they send through a separate service. Transactions can take a little longer to confirm.'
           )}
         </Text>
       </View>
@@ -446,6 +446,8 @@ const MevProtectionSetupSheet = ({
             type="outline"
             text={t('Back')}
             onPress={() => setStep(1)}
+            // A check that ends after going back would still turn protection on
+            disabled={isChecking}
             hasBottomSpacing={false}
             style={[flexbox.flex1, spacings.mrTy]}
           />

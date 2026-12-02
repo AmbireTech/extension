@@ -1,16 +1,20 @@
 import { useCallback } from 'react'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 import useController from '@common/hooks/useController'
+
+const selectUpdateNetworkStatus = (state: AllControllersMappingType['NetworksController']) =>
+  state.statuses.updateNetwork
 
 /**
  * Saves the MEV protection URL of a network right away, e.g. once the user picks a service.
  * An open Edit network form closes once it's saved, as the form closes on any saved change.
  */
 const useSaveMevProtectionRpcUrl = (chainId: bigint) => {
-  const {
-    state: { statuses },
-    dispatch: networksDispatch
-  } = useController('NetworksController')
+  const { state: updateNetworkStatus, dispatch: networksDispatch } = useController(
+    'NetworksController',
+    selectUpdateNetworkStatus
+  )
 
   const saveMevProtectionRpcUrl = useCallback(
     (mevProtectionRpcUrl: string | undefined) => {
@@ -26,7 +30,7 @@ const useSaveMevProtectionRpcUrl = (chainId: bigint) => {
     [chainId, networksDispatch]
   )
 
-  return { saveMevProtectionRpcUrl, isSaving: statuses.updateNetwork !== 'INITIAL' }
+  return { saveMevProtectionRpcUrl, isSaving: updateNetworkStatus !== 'INITIAL' }
 }
 
 export default useSaveMevProtectionRpcUrl
