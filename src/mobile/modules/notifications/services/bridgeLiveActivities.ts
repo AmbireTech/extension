@@ -13,7 +13,8 @@ import {
 import type { MainController } from '@ambire-common/controllers/main/main'
 import type { SwapAndBridgeActiveRoute } from '@ambire-common/interfaces/swapAndBridge'
 
-type BridgeActivityStatus = 'progress' | 'success' | 'refunded' | 'failure'
+/** `unknown`: the app lost track of the bridge, so the card shows no result */
+type BridgeActivityStatus = 'progress' | 'success' | 'refunded' | 'failure' | 'unknown'
 
 export interface BridgeActivityState {
   status: BridgeActivityStatus
@@ -29,6 +30,8 @@ interface AmbireLiveActivityModule {
   areEnabled: () => boolean
   start: (routeId: string, path: string, state: BridgeActivityState) => Promise<void>
   end: (routeId: string, state: BridgeActivityState) => Promise<void>
+  /** iOS only: the bridges shown, also those started before the app restarted */
+  getRouteIds?: () => string[]
   /** Android only: shows the result in place of the progress. False when the bridge isn't shown */
   finish?: (routeId: string, state: BridgeActivityState) => Promise<boolean>
   /** Android only: sent while a bridge or a transaction runs, as the app's own timers may be paused */
@@ -121,6 +124,13 @@ export const getBridgeActivityState = (
   return { status, title: notification.title, detail: notification.body }
 }
 
+/** For a bridge the app no longer knows, so it can't tell how it went */
+const getUnknownBridgeState = (): BridgeActivityState => ({
+  status: 'unknown',
+  title: i18n.t('Check your bridge'),
+  detail: i18n.t("Ambire can't follow it anymore. You'll find how it went in Activity.")
+})
+
 /**
  * Shows each bridge from the moment it starts until it finishes: on iOS on the Lock Screen and
  * in the Dynamic Island, on Android as an ongoing progress notification. On iOS it is updated
@@ -207,6 +217,22 @@ export const startBridgeLiveActivities = ({
           mainCtrl.swapAndBridge.continuouslyUpdateActiveRoutes().catch(onError)
         })
       : null
+
+  // A card of a bridge the app no longer knows (e.g. one not restored after the app was closed)
+  // would stay on "Bridging" until iOS removes it hours later, so it ends once the routes loaded
+  const endUnknownBridges = async () => {
+    await mainCtrl.swapAndBridge.initialLoadPromise
+    const knownRouteIds = new Set(
+      mainCtrl.swapAndBridge.activeRoutes.map(({ activeRouteId }) => String(activeRouteId))
+    )
+    const unknownRouteIds = (liveActivity.getRouteIds?.() ?? []).filter(
+      (routeId) => !knownRouteIds.has(routeId)
+    )
+    await Promise.all(
+      unknownRouteIds.map((routeId) => liveActivity.end(routeId, getUnknownBridgeState()))
+    )
+  }
+  endUnknownBridges().catch(onError)
 
   showBridges()
   const unsubscribeFromRoutes = mainCtrl.swapAndBridge.onUpdate(showBridges)

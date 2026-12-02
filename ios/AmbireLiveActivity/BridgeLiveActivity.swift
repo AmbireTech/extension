@@ -15,6 +15,7 @@ private func statusStyle(_ status: String) -> StatusStyle {
   case "success": return StatusStyle(symbol: "checkmark.circle.fill", color: .green)
   case "refunded": return StatusStyle(symbol: "arrow.uturn.backward.circle.fill", color: .orange)
   case "failure": return StatusStyle(symbol: "xmark.circle.fill", color: .red)
+  case "unknown": return StatusStyle(symbol: "questionmark.circle.fill", color: .gray)
   default: return StatusStyle(symbol: "arrow.left.arrow.right.circle.fill", color: brandColor)
   }
 }

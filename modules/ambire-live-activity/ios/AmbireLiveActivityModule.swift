@@ -37,6 +37,14 @@ public class AmbireLiveActivityModule: Module {
       )
     }
 
+    /// The route ids of the bridges shown and not ended yet, also those started in an
+    /// earlier session of the app
+    Function("getRouteIds") {
+      Activity<BridgeActivityAttributes>.activities
+        .filter { $0.activityState == .active || $0.activityState == .stale }
+        .map { $0.attributes.routeId }
+    }
+
     /// Shows the final state and lets iOS keep it on the Lock Screen until the user
     /// removes it, for up to 4 hours
     AsyncFunction("end") { (routeId: String, state: BridgeActivityState) async in

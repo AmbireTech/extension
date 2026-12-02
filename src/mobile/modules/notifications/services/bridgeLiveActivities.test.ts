@@ -15,6 +15,7 @@ jest.mock('expo', () => {
     start: jest.fn(async () => {}),
     end: jest.fn(async () => {}),
     finish: jest.fn(async () => true),
+    getRouteIds: jest.fn((): string[] => []),
     tickListeners: [] as (() => void)[],
     addListener: jest.fn((_eventName: string, listener: () => void) => {
       liveActivity.tickListeners.push(listener)
@@ -70,6 +71,7 @@ const createMainCtrl = () => {
       ]
     },
     swapAndBridge: {
+      initialLoadPromise: undefined as Promise<void> | undefined,
       get activeRoutes() {
         return ctrl.routes
       },
@@ -270,6 +272,32 @@ describe('bridge Live Activities', () => {
     expect(mockLiveActivity.addListener).not.toHaveBeenCalled()
 
     mainCtrl.routes = [createRoute('completed', 42161, 'ios-1')]
+    mainCtrl.emit()
+  })
+
+  it('ends the card of a bridge the app no longer knows, once the routes loaded', async () => {
+    const mainCtrl = createMainCtrl()
+    let finishLoading = () => {}
+    mainCtrl.swapAndBridge.initialLoadPromise = new Promise<void>((resolve) => {
+      finishLoading = resolve
+    })
+    mockLiveActivity.getRouteIds.mockReturnValue(['lost-route', 'restored-route'])
+    start(mainCtrl)
+    await flush()
+    expect(mockLiveActivity.end).not.toHaveBeenCalled()
+
+    mainCtrl.routes = [createRoute('in-progress', 42161, 'restored-route')]
+    finishLoading()
+    await flush()
+
+    expect(mockLiveActivity.end).toHaveBeenCalledTimes(1)
+    expect(mockLiveActivity.end).toHaveBeenCalledWith('lost-route', {
+      status: 'unknown',
+      title: 'Check your bridge',
+      detail: "Ambire can't follow it anymore. You'll find how it went in Activity."
+    })
+    mockLiveActivity.getRouteIds.mockReturnValue([])
+    mainCtrl.routes = [createRoute('completed', 42161, 'restored-route')]
     mainCtrl.emit()
   })
 
