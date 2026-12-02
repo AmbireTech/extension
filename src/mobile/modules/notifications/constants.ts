@@ -37,6 +37,13 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
 }
 
 /**
+ * Set in the notifications storage when the user closes the dashboard banner that offers
+ * to turn notifications on. Removed whenever they are turned on, so the banner comes back
+ * if they are turned off again.
+ */
+export const IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY = 'isDashboardBannerDismissed'
+
+/**
  * Carried in every notification's `data`. A server push may set only one of `route` and
  * `url`, and both are validated before they are opened.
  */

@@ -1,5 +1,6 @@
 import { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 
+import { IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY } from '../../constants'
 import { NotificationsController, NotificationsKeyValueStore } from './NotificationsController'
 
 const createStore = (): NotificationsKeyValueStore & { data: Map<string, string> } => {
@@ -80,6 +81,19 @@ describe('NotificationsController', () => {
 
     expect(second.relayer.putDevice).not.toHaveBeenCalled()
     expect(second.controller.registrationStatus).toBe('registered')
+  })
+
+  it('forgets that the dashboard banner was closed once notifications are turned on', async () => {
+    const store = createStore()
+    store.set(IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY, 'true')
+    const { controller } = createController({ store })
+
+    controller.setEnabled(false)
+    expect(store.data.has(IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY)).toBe(true)
+
+    controller.setEnabled(true)
+    expect(store.data.has(IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY)).toBe(false)
+    await controller.waitForRegistrationSync()
   })
 
   it('removes the device from the relayer when the user turns the servers off', async () => {
