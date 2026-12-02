@@ -46,10 +46,10 @@ export const setUpNotificationPresentation = async () => {
         importance: CHANNEL_IMPORTANCE[category]
       })
     ),
-    // The ongoing notification of a running bridge (modules/ambire-live-activity), silent as it
-    // only shows progress. Its result comes in the `bridges` channel
+    // The ongoing notification of a running bridge or transaction (modules/ambire-live-activity),
+    // silent as it only shows progress. Results come in the `bridges` and `transactions` channels
     Notifications.setNotificationChannelAsync('bridge-progress', {
-      name: i18n.t('Bridge progress'),
+      name: i18n.t('Transactions and bridges in progress'),
       importance: Notifications.AndroidImportance.LOW
     })
   ])

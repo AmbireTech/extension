@@ -2,7 +2,8 @@ import {
   getBridgeActivityState,
   isBridgeResultShownByLiveActivity,
   startBridgeLiveActivities,
-  waitForBridgesToFinish
+  startTransactionProgress,
+  waitForProgressToFinish
 } from './bridgeLiveActivities'
 
 const mockAppState = { currentState: 'active' }
@@ -171,7 +172,7 @@ describe('bridge Live Activities', () => {
     mainCtrl.emit()
 
     let hasFinished = false
-    const task = waitForBridgesToFinish().then(() => {
+    const task = waitForProgressToFinish().then(() => {
       hasFinished = true
     })
     await Promise.resolve()
@@ -273,6 +274,139 @@ describe('bridge Live Activities', () => {
   })
 
   it('ends the Android service task at once when no bridge runs', async () => {
-    await expect(waitForBridgesToFinish()).resolves.toBeUndefined()
+    await expect(waitForProgressToFinish()).resolves.toBeUndefined()
+  })
+})
+
+describe('Android transaction progress', () => {
+  const createOp = (id: string, identifier = `txn-${id}`) => ({
+    id,
+    accountAddr: '0x1',
+    chainId: 8453n,
+    identifiedBy: { identifier }
+  })
+
+  const createTransactionCtrl = () => {
+    const listeners: (() => void)[] = []
+    const ctrl = {
+      pendingOps: [] as any[],
+      routes: [] as any[],
+      networks: { networks: [{ chainId: 8453n, name: 'Base' }] },
+      activity: {
+        get broadcastedButNotConfirmed() {
+          return { '0x1': ctrl.pendingOps }
+        },
+        onUpdate: (listener: () => void) => {
+          listeners.push(listener)
+          return () => {}
+        }
+      },
+      swapAndBridge: {
+        get activeRoutes() {
+          return ctrl.routes
+        }
+      },
+      updateAccountsOpsStatuses: jest.fn(async () => {}),
+      emit: () => listeners.forEach((listener) => listener())
+    }
+    return ctrl
+  }
+
+  const startProgress = (
+    mainCtrl: ReturnType<typeof createTransactionCtrl>,
+    isAllowed = () => true
+  ) => startTransactionProgress({ mainCtrl: mainCtrl as any, isAllowed, onError: jest.fn() })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockLiveActivity.tickListeners = []
+    mockAppState.currentState = 'active'
+    mockPlatform.OS = 'android'
+  })
+
+  it('shows a pending transaction once, with its network', () => {
+    const mainCtrl = createTransactionCtrl()
+    startProgress(mainCtrl)
+    mainCtrl.pendingOps = [createOp('op-1')]
+    mainCtrl.emit()
+    mainCtrl.emit()
+
+    expect(mockLiveActivity.start).toHaveBeenCalledTimes(1)
+    expect(mockLiveActivity.start).toHaveBeenCalledWith('transaction-op-1', 'On Base', {
+      status: 'progress',
+      title: 'Confirming your transaction',
+      detail: ''
+    })
+
+    mainCtrl.pendingOps = []
+    mainCtrl.emit()
+  })
+
+  it('removes the progress and ends the service task once the transaction is done', async () => {
+    const mainCtrl = createTransactionCtrl()
+    startProgress(mainCtrl)
+    mainCtrl.pendingOps = [createOp('op-2')]
+    mainCtrl.emit()
+    mockAppState.currentState = 'background'
+
+    const task = waitForProgressToFinish()
+    mainCtrl.pendingOps = []
+    mainCtrl.emit()
+    await task
+
+    expect(mockLiveActivity.end).toHaveBeenCalledWith('transaction-op-2', expect.anything())
+  })
+
+  it('checks the transactions on every tick of the service, only in the background', () => {
+    const mainCtrl = createTransactionCtrl()
+    startProgress(mainCtrl)
+    const [tick] = mockLiveActivity.tickListeners
+
+    mockAppState.currentState = 'background'
+    tick()
+    // Nothing pending, so nothing to check
+    expect(mainCtrl.updateAccountsOpsStatuses).not.toHaveBeenCalled()
+
+    mockAppState.currentState = 'active'
+    mainCtrl.pendingOps = [createOp('op-3')]
+    mainCtrl.emit()
+    tick()
+    expect(mainCtrl.updateAccountsOpsStatuses).not.toHaveBeenCalled()
+
+    mockAppState.currentState = 'background'
+    tick()
+    expect(mainCtrl.updateAccountsOpsStatuses).toHaveBeenCalledTimes(1)
+
+    mainCtrl.pendingOps = []
+    mainCtrl.emit()
+  })
+
+  it("starts nothing from the background, when they're off, or for a bridge's transaction", () => {
+    const mainCtrl = createTransactionCtrl()
+    let isAllowed = false
+    startProgress(mainCtrl, () => isAllowed)
+    mainCtrl.pendingOps = [createOp('op-4')]
+    mainCtrl.emit()
+
+    isAllowed = true
+    mockAppState.currentState = 'background'
+    mainCtrl.emit()
+
+    mockAppState.currentState = 'active'
+    mainCtrl.routes = [{ ...createRoute('in-progress'), identifiedBy: { identifier: 'txn-op-4' } }]
+    mainCtrl.emit()
+
+    expect(mockLiveActivity.start).not.toHaveBeenCalled()
+  })
+
+  it('does nothing on iOS, which has no transaction progress', () => {
+    mockPlatform.OS = 'ios'
+    const mainCtrl = createTransactionCtrl()
+    startProgress(mainCtrl)
+    mainCtrl.pendingOps = [createOp('op-5')]
+    mainCtrl.emit()
+
+    expect(mockLiveActivity.start).not.toHaveBeenCalled()
+    expect(mockLiveActivity.addListener).not.toHaveBeenCalled()
   })
 })

@@ -1,6 +1,9 @@
 package com.ambire.liveactivity
 
+import android.os.Handler
+import android.os.Looper
 import androidx.core.app.NotificationManagerCompat
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -15,21 +18,31 @@ class BridgeActivityState : Record {
 
 /**
  * The Android counterpart of the iOS Live Activity: an ongoing progress notification per
- * running bridge, kept up by a foreground service. Same JS interface as on iOS.
+ * running bridge, kept up by a foreground service. Same JS interface as on iOS. Android also
+ * shows pending transactions with it.
  */
 class AmbireLiveActivityModule : Module() {
   private val context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+  private val handler = Handler(Looper.getMainLooper())
 
   override fun definition() = ModuleDefinition {
     Name("AmbireLiveActivity")
 
-    /** Sent while a bridge runs, so the app checks it even when its own timers are paused */
+    /** Sent while a bridge or a transaction runs, as the app's own timers may be paused */
     Events("onBackgroundTick")
 
     OnCreate { BridgeProgress.onBackgroundTick = { sendEvent("onBackgroundTick") } }
 
     OnDestroy { BridgeProgress.onBackgroundTick = null }
+
+    /**
+     * Resolves after the delay, also in the background, where React Native fires no timers
+     * (they run on screen frames). Used by backgroundTimers.ts
+     */
+    AsyncFunction("delay") { delayMs: Double, promise: Promise ->
+      handler.postDelayed({ promise.resolve(null) }, delayMs.toLong())
+    }
 
     /** False when the user blocked Ambire's notifications in the system settings */
     Function("areEnabled") {

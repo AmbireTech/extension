@@ -43,7 +43,8 @@ import {
 import { syncBackgroundChecks } from '@mobile/modules/notifications/services/backgroundChecksRegistration'
 import {
   isBridgeResultShownByLiveActivity,
-  startBridgeLiveActivities
+  startBridgeLiveActivities,
+  startTransactionProgress
 } from '@mobile/modules/notifications/services/bridgeLiveActivities'
 import {
   getPushToken,
@@ -451,6 +452,14 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
       notify: postNotification,
       onError: (error) => {
         console.error('Notifications: updating the bridge on the Lock Screen failed', error)
+        reportControllerHostError(error, 'NotificationsController')
+      }
+    })
+    startTransactionProgress({
+      mainCtrl,
+      isAllowed: () => notifications.canPost('transactions'),
+      onError: (error) => {
+        console.error('Notifications: showing the transaction progress failed', error)
         reportControllerHostError(error, 'NotificationsController')
       }
     })

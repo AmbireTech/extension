@@ -11,14 +11,14 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.jstasks.HeadlessJsTaskConfig
 
 /**
- * Keeps the bridge progress notification up while a bridge runs. It also runs a headless JS
- * task, because React Native pauses the JS timers of a backgrounded app otherwise, and the
- * controllers need them to keep checking the bridge. The app finishes the task once no bridge
- * is left, which stops the service.
+ * Keeps the progress notification up while a bridge or a transaction runs. It also runs a
+ * headless JS task, because React Native pauses the JS timers of a backgrounded app otherwise,
+ * and the controllers need them to keep checking it. The app finishes the task once nothing is
+ * left, which stops the service.
  *
  * The task alone isn't enough: React Native fires JS timers on screen frames, which stop when
  * the screen is off and, on some phones (Samsung), as soon as the app is in the background.
- * So the service also ticks on its own and the app checks the bridge on every tick.
+ * So the service also ticks on its own and the app checks on every tick.
  */
 class BridgeProgressService : HeadlessJsTaskService() {
   private val handler = Handler(Looper.getMainLooper())

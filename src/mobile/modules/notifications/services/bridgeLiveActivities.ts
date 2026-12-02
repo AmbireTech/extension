@@ -6,6 +6,7 @@ import i18n from '@common/config/localization'
 import {
   ActivityNotification,
   createNetworkNameGetter,
+  getPendingOps,
   getRouteNotification
 } from './activityNotifications'
 
@@ -30,7 +31,7 @@ interface AmbireLiveActivityModule {
   end: (routeId: string, state: BridgeActivityState) => Promise<void>
   /** Android only: shows the result in place of the progress. False when the bridge isn't shown */
   finish?: (routeId: string, state: BridgeActivityState) => Promise<boolean>
-  /** Android only: sent while a bridge runs, as the app's own timers may be paused meanwhile */
+  /** Android only: sent while a bridge or a transaction runs, as the app's own timers may be paused */
   addListener: (eventName: 'onBackgroundTick', listener: () => void) => { remove: () => void }
 }
 
@@ -43,10 +44,11 @@ const LiveActivity = requireOptionalNativeModule<AmbireLiveActivityModule>('Ambi
 export const areLiveActivitiesTurnedOff = () =>
   Platform.OS === 'ios' && !!LiveActivity && !LiveActivity.areEnabled()
 
-/** Run by the Android service that shows the bridge progress (BridgeProgressService.kt) */
+/** Run by the Android service that shows the progress (BridgeProgressService.kt) */
 const BRIDGE_PROGRESS_TASK = 'AmbireBridgeProgress'
 
-const runningBridgeIds = new Set<string>()
+/** The bridges and the Android transactions the service shows, by route or progress id */
+const runningProgressIds = new Set<string>()
 /**
  * The Android bridges shown as a progress notification in this session. Their result replaces
  * the progress (or is posted from here when it can't), so the regular notification skips them
@@ -59,29 +61,29 @@ export const isBridgeResultShownByLiveActivity = (routeId: string) =>
 let finishBridgeProgressTask: (() => void) | null = null
 
 /**
- * The Android service's task. It lasts while a bridge runs, because React Native keeps the
- * JS timers of a backgrounded app running only during such a task, and the controllers need
- * them to keep checking the bridge. Its end stops the service.
+ * The Android service's task. It lasts while a bridge or a transaction runs, because React
+ * Native keeps the JS timers of a backgrounded app running only during such a task, and the
+ * controllers need them to keep checking it. Its end stops the service.
  */
-export const waitForBridgesToFinish = () =>
+export const waitForProgressToFinish = () =>
   new Promise<void>((resolve) => {
-    if (!runningBridgeIds.size) {
+    if (!runningProgressIds.size) {
       resolve()
       return
     }
     finishBridgeProgressTask = resolve
   })
 
-const markBridgeFinished = (routeId: string) => {
-  runningBridgeIds.delete(routeId)
-  if (runningBridgeIds.size) return
+const markProgressFinished = (progressId: string) => {
+  runningProgressIds.delete(progressId)
+  if (runningProgressIds.size) return
 
   finishBridgeProgressTask?.()
   finishBridgeProgressTask = null
 }
 
 if (Platform.OS === 'android')
-  AppRegistry.registerHeadlessTask(BRIDGE_PROGRESS_TASK, () => waitForBridgesToFinish)
+  AppRegistry.registerHeadlessTask(BRIDGE_PROGRESS_TASK, () => waitForProgressToFinish)
 
 const ACTIVITY_STATUS_BY_ROUTE_STATUS: Partial<
   Record<SwapAndBridgeActiveRoute['routeStatus'], BridgeActivityStatus>
@@ -155,7 +157,7 @@ export const startBridgeLiveActivities = ({
 
     if (state.status !== 'progress') {
       shownStatuses.set(routeId, state.status)
-      markBridgeFinished(routeId)
+      markProgressFinished(routeId)
       const shouldShowResult =
         androidProgressBridgeIds.has(routeId) && AppState.currentState !== 'active' && isAllowed()
       if (!shouldShowResult || !liveActivity.finish) {
@@ -178,12 +180,12 @@ export const startBridgeLiveActivities = ({
     if (AppState.currentState !== 'active' || !isAllowed() || !liveActivity.areEnabled()) return
 
     shownStatuses.set(routeId, state.status)
-    runningBridgeIds.add(routeId)
+    runningProgressIds.add(routeId)
     if (Platform.OS === 'android') androidProgressBridgeIds.add(routeId)
     const { fromChainId, toChainId } = route.route!
     const path = `${getNetworkName(BigInt(fromChainId))} → ${getNetworkName(BigInt(toChainId))}`
     liveActivity.start(routeId, path, state).catch((error) => {
-      markBridgeFinished(routeId)
+      markProgressFinished(routeId)
       onError(error)
     })
   }
@@ -212,5 +214,102 @@ export const startBridgeLiveActivities = ({
   return () => {
     tickSubscription?.remove()
     unsubscribeFromRoutes()
+  }
+}
+
+/** Tells a transaction apart from a bridge in the native module, which shows both */
+const TRANSACTION_PROGRESS_ID_PREFIX = 'transaction-'
+
+const getTransactionProgressState = (): BridgeActivityState => ({
+  status: 'progress',
+  title: i18n.t('Confirming your transaction'),
+  detail: ''
+})
+
+/** The pending transactions to show, by progress id. A bridge's own one shows as the bridge */
+const getTransactionsToShow = (mainCtrl: MainController) => {
+  const bridgeTxnIds = new Set(
+    mainCtrl.swapAndBridge.activeRoutes
+      .filter(isBridge)
+      .map((route) => route.identifiedBy?.identifier)
+      .filter(Boolean)
+  )
+
+  return new Map(
+    [...getPendingOps(mainCtrl.activity.broadcastedButNotConfirmed).values()]
+      .filter((op) => !bridgeTxnIds.has(op.identifier))
+      .map((op) => [TRANSACTION_PROGRESS_ID_PREFIX + op.id, op])
+  )
+}
+
+/**
+ * Android only: shows each pending transaction as an ongoing progress notification, kept up by
+ * the same service as the bridges. The app checks the transaction on every tick of the service,
+ * as React Native pauses the controllers' timers in the background. The progress goes away once
+ * the transaction is no longer pending, and activityNotifications.ts posts the result.
+ *
+ * Returns the function that stops it.
+ */
+export const startTransactionProgress = ({
+  mainCtrl,
+  isAllowed,
+  onError
+}: {
+  mainCtrl: MainController
+  isAllowed: () => boolean
+  onError: (error: unknown) => void
+}) => {
+  const liveActivity = LiveActivity
+  if (Platform.OS !== 'android' || !liveActivity) return () => {}
+
+  const getNetworkName = createNetworkNameGetter(mainCtrl)
+  const shownProgressIds = new Set<string>()
+
+  const removeFinished = (transactionsToShow: Map<string, unknown>) => {
+    shownProgressIds.forEach((progressId) => {
+      if (transactionsToShow.has(progressId)) return
+
+      shownProgressIds.delete(progressId)
+      markProgressFinished(progressId)
+      liveActivity.end(progressId, getTransactionProgressState()).catch(onError)
+    })
+  }
+
+  const showTransactions = () => {
+    try {
+      const transactionsToShow = getTransactionsToShow(mainCtrl)
+      removeFinished(transactionsToShow)
+      // Android starts the service only from the foreground. Tried again on the next update
+      if (AppState.currentState !== 'active' || !isAllowed() || !liveActivity.areEnabled()) return
+
+      transactionsToShow.forEach((op, progressId) => {
+        if (shownProgressIds.has(progressId)) return
+
+        shownProgressIds.add(progressId)
+        runningProgressIds.add(progressId)
+        const networkLabel = i18n.t('On {{network}}', { network: getNetworkName(op.chainId) })
+        liveActivity
+          .start(progressId, networkLabel, getTransactionProgressState())
+          .catch((error) => {
+            markProgressFinished(progressId)
+            onError(error)
+          })
+      })
+    } catch (error) {
+      onError(error)
+    }
+  }
+
+  const tickSubscription = liveActivity.addListener('onBackgroundTick', () => {
+    if (AppState.currentState === 'active' || !shownProgressIds.size) return
+    mainCtrl.updateAccountsOpsStatuses().catch(onError)
+  })
+
+  showTransactions()
+  const unsubscribeFromActivity = mainCtrl.activity.onUpdate(showTransactions)
+
+  return () => {
+    tickSubscription.remove()
+    unsubscribeFromActivity()
   }
 }

@@ -10,7 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
-/** The running bridges, shared by the module and the service that shows them */
+/** The running bridges and transactions, shared by the module and the service that shows them */
 internal object BridgeProgress {
   const val NOTIFICATION_ID = 6000
   /** Created by the app (nativeNotifications.ts), so its name is translated */
@@ -70,7 +70,7 @@ internal object BridgeProgress {
     bridges.clear()
   }
 
-  /** Shows the bridge started last. Null when there is none */
+  /** Shows the bridge or transaction started last. Null when there is none */
   @Synchronized
   fun buildNotification(context: Context): Notification? {
     val bridge = bridges.values.lastOrNull() ?: return null

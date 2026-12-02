@@ -8,7 +8,11 @@ import { initControllerHost, refreshInBackground } from '@mobile/services/contro
 import { CONTROLLER_HOST_CONFIG } from '@mobile/services/controllerHost/config'
 
 import { BACKGROUND_CHECK_TASK, WAKE_UP_PUSH_TASK } from './backgroundChecksRegistration'
+import { installBackgroundTimers } from './backgroundTimers'
 import { hasPendingActivity, hasSafesToCheck } from './pendingActivityFlag'
+
+// Before anything runs in the background, so its waits and network calls finish there
+installBackgroundTimers()
 
 // iOS gives a background run about 30 seconds and ends the app if it takes longer
 const BACKGROUND_CHECK_TIME_LIMIT_MS = 25_000
