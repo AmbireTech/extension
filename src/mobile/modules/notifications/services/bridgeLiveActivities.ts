@@ -1,3 +1,4 @@
+import { isHexString } from 'ethers'
 import { requireOptionalNativeModule } from 'expo'
 import { AppRegistry, AppState, Platform } from 'react-native'
 
@@ -12,6 +13,7 @@ import {
 
 import type { MainController } from '@ambire-common/controllers/main/main'
 import type { SwapAndBridgeActiveRoute } from '@ambire-common/interfaces/swapAndBridge'
+import type { LiveActivityRegistration, NotificationsRelayer } from './notificationsRelayer'
 
 /** `unknown`: the app lost track of the bridge, so the card shows no result */
 type BridgeActivityStatus = 'progress' | 'success' | 'refunded' | 'failure' | 'unknown'
@@ -28,14 +30,25 @@ export interface BridgeActivityState {
  */
 interface AmbireLiveActivityModule {
   areEnabled: () => boolean
-  start: (routeId: string, path: string, state: BridgeActivityState) => Promise<void>
+  /** `isUpdatedByPush`, iOS only: the relayer can end the card, see `onPushToken` */
+  start: (
+    routeId: string,
+    path: string,
+    state: BridgeActivityState,
+    isUpdatedByPush?: boolean
+  ) => Promise<void>
   end: (routeId: string, state: BridgeActivityState) => Promise<void>
   /** iOS only: the bridges shown, also those started before the app restarted */
   getRouteIds?: () => string[]
   /** Android only: shows the result in place of the progress. False when the bridge isn't shown */
   finish?: (routeId: string, state: BridgeActivityState) => Promise<boolean>
   /** Android only: sent while a bridge or a transaction runs, as the app's own timers may be paused */
-  addListener: (eventName: 'onBackgroundTick', listener: () => void) => { remove: () => void }
+  addListener(eventName: 'onBackgroundTick', listener: () => void): { remove: () => void }
+  /** iOS only: the push token of a card started with `isUpdatedByPush`, sent again when it changes */
+  addListener(
+    eventName: 'onPushToken',
+    listener: (event: { routeId: string; token: string }) => void
+  ): { remove: () => void }
 }
 
 const LiveActivity = requireOptionalNativeModule<AmbireLiveActivityModule>('AmbireLiveActivity')
@@ -124,6 +137,47 @@ export const getBridgeActivityState = (
   return { status, title: notification.title, detail: notification.body }
 }
 
+/** How the relayer finds the bridge at its provider. Null for a provider it can't ask */
+const getRelayerBridgeLookup = (route: SwapAndBridgeActiveRoute) => {
+  const bridgeName = route.route?.usedBridgeNames?.[0]
+  const quoteId = route.route?.routeId
+  if (route.route?.providerId === 'lifi' && bridgeName)
+    return { provider: 'lifi' as const, bridge: bridgeName }
+  if (route.route?.providerId === 'socketv3' && quoteId)
+    return { provider: 'bungee' as const, quoteId }
+
+  return null
+}
+
+/**
+ * What the relayer needs to end a bridge's card while the app is closed: how to find the bridge
+ * at its provider and the texts to end it with. Null for a bridge it can't follow
+ */
+export const getLiveActivityRegistration = (
+  route: SwapAndBridgeActiveRoute,
+  token: string,
+  getNetworkName: (chainId: bigint) => string
+): LiveActivityRegistration | null => {
+  const lookup = getRelayerBridgeLookup(route)
+  const txHash = route.userTxHash
+  if (!route.route || !lookup || !txHash || !isHexString(txHash, 32)) return null
+
+  const success = getBridgeActivityState({ ...route, routeStatus: 'completed' }, getNetworkName)
+  const refunded = getBridgeActivityState({ ...route, routeStatus: 'refunded' }, getNetworkName)
+  const failure = getBridgeActivityState({ ...route, routeStatus: 'failed' }, getNetworkName)
+  if (!success || !refunded || !failure) return null
+
+  return {
+    token,
+    ...lookup,
+    txHash,
+    fromChainId: route.route.fromChainId,
+    toChainId: route.route.toChainId,
+    // Only Bungee reports failed bridges, and a relayer before Bungee support refuses the key
+    endStates: lookup.provider === 'bungee' ? { success, refunded, failure } : { success, refunded }
+  }
+}
+
 /** For a bridge the app no longer knows, so it can't tell how it went */
 const getUnknownBridgeState = (): BridgeActivityState => ({
   status: 'unknown',
@@ -144,11 +198,16 @@ const getUnknownBridgeState = (): BridgeActivityState => ({
 export const startBridgeLiveActivities = ({
   mainCtrl,
   isAllowed,
+  canUseAmbireServers,
+  relayer,
   notify,
   onError
 }: {
   mainCtrl: MainController
   isAllowed: () => boolean
+  /** iOS: whether the relayer may end the cards while the app is closed */
+  canUseAmbireServers: () => boolean
+  relayer: Pick<NotificationsRelayer, 'postLiveActivity' | 'deleteLiveActivity'>
   /** Posts the result of a bridge whose progress the phone no longer shows */
   notify: (notification: ActivityNotification) => void
   onError: (error: unknown) => void
@@ -159,6 +218,32 @@ export const startBridgeLiveActivities = ({
   const getNetworkName = createNetworkNameGetter(mainCtrl)
   // The status each bridge's card was last given, so every change is sent once
   const shownStatuses = new Map<string, BridgeActivityStatus>()
+  // iOS: the push token of each card the relayer may end, and the transaction it follows
+  const pushTokens = new Map<string, string>()
+  const registeredTxHashes = new Map<string, string>()
+
+  // Registered again when the transaction changes, e.g. after a speed up
+  const registerForPushes = (route: SwapAndBridgeActiveRoute) => {
+    const routeId = String(route.activeRouteId)
+    const token = pushTokens.get(routeId)
+    if (!token || registeredTxHashes.get(routeId) === route.userTxHash) return
+
+    const registration = getLiveActivityRegistration(route, token, getNetworkName)
+    if (!registration) return
+    registeredTxHashes.set(routeId, registration.txHash)
+    relayer.postLiveActivity(registration).catch((error) => {
+      registeredTxHashes.delete(routeId)
+      onError(error)
+    })
+  }
+
+  // The app ended the card itself, so the relayer has nothing left to do
+  const unregisterFromPushes = (routeId: string) => {
+    const token = pushTokens.get(routeId)
+    pushTokens.delete(routeId)
+    if (!token || !registeredTxHashes.delete(routeId)) return
+    relayer.deleteLiveActivity(token).catch(onError)
+  }
 
   const showBridge = (route: SwapAndBridgeActiveRoute) => {
     const routeId = String(route.activeRouteId)
@@ -168,6 +253,7 @@ export const startBridgeLiveActivities = ({
     if (state.status !== 'progress') {
       shownStatuses.set(routeId, state.status)
       markProgressFinished(routeId)
+      unregisterFromPushes(routeId)
       const shouldShowResult =
         androidProgressBridgeIds.has(routeId) && AppState.currentState !== 'active' && isAllowed()
       if (!shouldShowResult || !liveActivity.finish) {
@@ -194,7 +280,11 @@ export const startBridgeLiveActivities = ({
     if (Platform.OS === 'android') androidProgressBridgeIds.add(routeId)
     const { fromChainId, toChainId } = route.route!
     const path = `${getNetworkName(BigInt(fromChainId))} → ${getNetworkName(BigInt(toChainId))}`
-    liveActivity.start(routeId, path, state).catch((error) => {
+    const started =
+      Platform.OS === 'ios'
+        ? liveActivity.start(routeId, path, state, canUseAmbireServers())
+        : liveActivity.start(routeId, path, state)
+    started.catch((error) => {
       markProgressFinished(routeId)
       onError(error)
     })
@@ -202,11 +292,26 @@ export const startBridgeLiveActivities = ({
 
   const showBridges = () => {
     try {
-      mainCtrl.swapAndBridge.activeRoutes.filter(isBridge).forEach(showBridge)
+      mainCtrl.swapAndBridge.activeRoutes.filter(isBridge).forEach((route) => {
+        showBridge(route)
+        if (route.routeStatus === 'in-progress') registerForPushes(route)
+      })
     } catch (error) {
       onError(error)
     }
   }
+
+  const pushTokenSubscription =
+    Platform.OS === 'ios'
+      ? liveActivity.addListener('onPushToken', ({ routeId, token }) => {
+          pushTokens.set(routeId, token)
+          registeredTxHashes.delete(routeId)
+          const route = mainCtrl.swapAndBridge.activeRoutes.find(
+            ({ activeRouteId }) => String(activeRouteId) === routeId
+          )
+          if (route?.routeStatus === 'in-progress') registerForPushes(route)
+        })
+      : null
 
   // The service ticks while a bridge runs. The controllers' own checks run only while the app
   // is open, as React Native pauses their timers in the background
@@ -239,6 +344,7 @@ export const startBridgeLiveActivities = ({
 
   return () => {
     tickSubscription?.remove()
+    pushTokenSubscription?.remove()
     unsubscribeFromRoutes()
   }
 }

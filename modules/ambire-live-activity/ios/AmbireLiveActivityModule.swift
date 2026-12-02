@@ -17,6 +17,10 @@ public class AmbireLiveActivityModule: Module {
   public func definition() -> ModuleDefinition {
     Name("AmbireLiveActivity")
 
+    /// The push token of a bridge's card, so the relayer can end it while the app is closed.
+    /// Sent for the cards started with `isUpdatedByPush`, and again when iOS changes the token
+    Events("onPushToken")
+
     /// False when the user turned Live Activities off for Ambire in the system settings
     Function("areEnabled") {
       ActivityAuthorizationInfo().areActivitiesEnabled
@@ -24,17 +28,19 @@ public class AmbireLiveActivityModule: Module {
 
     /// Shows the bridge, or updates it when it is already shown. iOS allows starting
     /// a Live Activity only while the app is in the foreground.
-    AsyncFunction("start") { (routeId: String, path: String, state: BridgeActivityState) async throws in
+    AsyncFunction("start") {
+      (routeId: String, path: String, state: BridgeActivityState, isUpdatedByPush: Bool?) async throws in
       if let activity = Self.findActivity(routeId) {
         await activity.update(ActivityContent(state: state.contentState, staleDate: nil))
         return
       }
 
-      _ = try Activity.request(
+      let activity = try Activity.request(
         attributes: BridgeActivityAttributes(routeId: routeId, path: path),
         content: ActivityContent(state: state.contentState, staleDate: nil),
-        pushType: nil
+        pushType: isUpdatedByPush == true ? .token : nil
       )
+      if isUpdatedByPush == true { self.sendPushTokens(of: activity) }
     }
 
     /// The route ids of the bridges shown and not ended yet, also those started in an
@@ -52,6 +58,16 @@ public class AmbireLiveActivityModule: Module {
         ActivityContent(state: state.contentState, staleDate: nil),
         dismissalPolicy: .default
       )
+    }
+  }
+
+  /// Lasts as long as the card: the updates end when the card does
+  private func sendPushTokens(of activity: Activity<BridgeActivityAttributes>) {
+    Task { [weak self] in
+      for await tokenData in activity.pushTokenUpdates {
+        let token = tokenData.map { String(format: "%02x", $0) }.joined()
+        self?.sendEvent("onPushToken", ["routeId": activity.attributes.routeId, "token": token])
+      }
     }
   }
 

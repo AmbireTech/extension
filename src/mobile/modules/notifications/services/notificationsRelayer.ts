@@ -18,12 +18,39 @@ export interface DeviceRegistration {
   categories: NotificationCategory[]
 }
 
+/** What a Live Activity shows, in the texts of the app's language */
+export interface LiveActivityContentState {
+  status: string
+  title: string
+  detail: string
+}
+
+/**
+ * One bridge's Live Activity, for the relayer to end while the app is closed. No device,
+ * installation or account goes with it, so it can't be tied to anything else. LI.FI finds the
+ * bridge by its transaction and bridge name, Bungee by its quote id
+ */
+export type LiveActivityRegistration = {
+  token: string
+  txHash: string
+  fromChainId: number
+  toChainId: number
+  endStates: {
+    success: LiveActivityContentState
+    refunded: LiveActivityContentState
+    /** Bungee only, as only Bungee reports failed bridges */
+    failure?: LiveActivityContentState
+  }
+} & ({ provider: 'lifi'; bridge: string } | { provider: 'bungee'; quoteId: string })
+
 export interface NotificationsRelayer {
   putDevice: (
     installation: NotificationsInstallation,
     registration: DeviceRegistration
   ) => Promise<void>
   deleteDevice: (installation: NotificationsInstallation) => Promise<void>
+  postLiveActivity: (registration: LiveActivityRegistration) => Promise<void>
+  deleteLiveActivity: (token: string) => Promise<void>
 }
 
 const throwIfNotOk = async (response: Response, action: string) => {
@@ -57,5 +84,17 @@ export const createNotificationsRelayer = (relayerUrl: string): NotificationsRel
     // Already gone counts as done
     if (response.status === 404) return
     await throwIfNotOk(response, 'removing the device')
+  },
+  postLiveActivity: async (registration) => {
+    const response = await fetch(`${relayerUrl}/live-activities`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(registration)
+    })
+    await throwIfNotOk(response, 'registering the Live Activity')
+  },
+  deleteLiveActivity: async (token) => {
+    const response = await fetch(`${relayerUrl}/live-activities/${token}`, { method: 'DELETE' })
+    await throwIfNotOk(response, 'removing the Live Activity')
   }
 })

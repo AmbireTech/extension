@@ -19,7 +19,9 @@ const createStore = (): NotificationsKeyValueStore & { data: Map<string, string>
 
 const createRelayer = () => ({
   putDevice: jest.fn().mockResolvedValue(undefined),
-  deleteDevice: jest.fn().mockResolvedValue(undefined)
+  deleteDevice: jest.fn().mockResolvedValue(undefined),
+  postLiveActivity: jest.fn().mockResolvedValue(undefined),
+  deleteLiveActivity: jest.fn().mockResolvedValue(undefined)
 })
 
 const createController = ({

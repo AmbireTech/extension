@@ -1,5 +1,6 @@
 import {
   getBridgeActivityState,
+  getLiveActivityRegistration,
   isBridgeResultShownByLiveActivity,
   startBridgeLiveActivities,
   startTransactionProgress,
@@ -17,8 +18,10 @@ jest.mock('expo', () => {
     finish: jest.fn(async () => true),
     getRouteIds: jest.fn((): string[] => []),
     tickListeners: [] as (() => void)[],
-    addListener: jest.fn((_eventName: string, listener: () => void) => {
-      liveActivity.tickListeners.push(listener)
+    pushTokenListeners: [] as ((event: { routeId: string; token: string }) => void)[],
+    addListener: jest.fn((eventName: string, listener: any) => {
+      if (eventName === 'onPushToken') liveActivity.pushTokenListeners.push(listener)
+      else liveActivity.tickListeners.push(listener)
       return { remove: () => {} }
     })
   }
@@ -51,13 +54,16 @@ jest.mock('@common/config/localization', () => ({
   }
 }))
 
+const TX_HASH = `0x${'ab'.repeat(32)}`
+
 const createRoute = (routeStatus: string, toChainId = 42161, activeRouteId = 'route-1') =>
   ({
     activeRouteId,
     routeStatus,
+    userTxHash: TX_HASH,
     fromAsset: { symbol: 'USDC' },
     toAsset: { symbol: 'USDC' },
-    route: { fromChainId: 8453, toChainId }
+    route: { fromChainId: 8453, toChainId, providerId: 'lifi', usedBridgeNames: ['across'] }
   }) as any
 
 const createMainCtrl = () => {
@@ -86,11 +92,25 @@ const createMainCtrl = () => {
   return ctrl
 }
 
+const mockRelayer = {
+  postLiveActivity: jest.fn(async () => {}),
+  deleteLiveActivity: jest.fn(async () => {})
+}
+
 const start = (
   mainCtrl: ReturnType<typeof createMainCtrl>,
   isAllowed = () => true,
-  notify = jest.fn()
-) => startBridgeLiveActivities({ mainCtrl: mainCtrl as any, isAllowed, notify, onError: jest.fn() })
+  notify = jest.fn(),
+  canUseAmbireServers = () => true
+) =>
+  startBridgeLiveActivities({
+    mainCtrl: mainCtrl as any,
+    isAllowed,
+    canUseAmbireServers,
+    relayer: mockRelayer,
+    notify,
+    onError: jest.fn()
+  })
 
 const flush = () => new Promise((resolve) => setImmediate(resolve))
 
@@ -98,6 +118,7 @@ describe('bridge Live Activities', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockLiveActivity.tickListeners = []
+    mockLiveActivity.pushTokenListeners = []
     mockAppState.currentState = 'active'
     mockPlatform.OS = 'ios'
   })
@@ -114,11 +135,16 @@ describe('bridge Live Activities', () => {
     mainCtrl.emit()
 
     expect(mockLiveActivity.start).toHaveBeenCalledTimes(1)
-    expect(mockLiveActivity.start).toHaveBeenCalledWith('route-1', 'Base → Arbitrum', {
-      status: 'progress',
-      title: 'Bridging USDC',
-      detail: 'This usually takes a few minutes. You can close Ambire meanwhile.'
-    })
+    expect(mockLiveActivity.start).toHaveBeenCalledWith(
+      'route-1',
+      'Base → Arbitrum',
+      {
+        status: 'progress',
+        title: 'Bridging USDC',
+        detail: 'This usually takes a few minutes. You can close Ambire meanwhile.'
+      },
+      true
+    )
   })
 
   it('ends the card with the result', () => {
@@ -269,7 +295,10 @@ describe('bridge Live Activities', () => {
     mainCtrl.emit()
 
     expect(isBridgeResultShownByLiveActivity('ios-1')).toBe(false)
-    expect(mockLiveActivity.addListener).not.toHaveBeenCalled()
+    expect(mockLiveActivity.addListener).not.toHaveBeenCalledWith(
+      'onBackgroundTick',
+      expect.anything()
+    )
 
     mainCtrl.routes = [createRoute('completed', 42161, 'ios-1')]
     mainCtrl.emit()
@@ -299,6 +328,138 @@ describe('bridge Live Activities', () => {
     mockLiveActivity.getRouteIds.mockReturnValue([])
     mainCtrl.routes = [createRoute('completed', 42161, 'restored-route')]
     mainCtrl.emit()
+  })
+
+  describe('ended by the relayer while the app is closed (iOS)', () => {
+    const startWithPushToken = (routeId: string, canUseAmbireServers = () => true) => {
+      const mainCtrl = createMainCtrl()
+      start(mainCtrl, () => true, jest.fn(), canUseAmbireServers)
+      mainCtrl.routes = [createRoute('in-progress', 42161, routeId)]
+      mainCtrl.emit()
+      mockLiveActivity.pushTokenListeners.forEach((listener: any) =>
+        listener({ routeId, token: 'f00d' })
+      )
+      return mainCtrl
+    }
+
+    it('starts the card to be updated by push and registers it with the relayer', () => {
+      const mainCtrl = startWithPushToken('push-1')
+
+      expect(mockLiveActivity.start).toHaveBeenCalledWith(
+        'push-1',
+        'Base → Arbitrum',
+        expect.objectContaining({ status: 'progress' }),
+        true
+      )
+      expect(mockRelayer.postLiveActivity).toHaveBeenCalledTimes(1)
+      expect(mockRelayer.postLiveActivity).toHaveBeenCalledWith({
+        token: 'f00d',
+        provider: 'lifi',
+        txHash: TX_HASH,
+        bridge: 'across',
+        fromChainId: 8453,
+        toChainId: 42161,
+        endStates: {
+          success: { status: 'success', title: 'Bridge done', detail: 'USDC arrived on Arbitrum.' },
+          refunded: {
+            status: 'refunded',
+            title: 'Bridge refunded',
+            detail: 'USDC went back to your account.'
+          }
+        }
+      })
+
+      mainCtrl.emit()
+      expect(mockRelayer.postLiveActivity).toHaveBeenCalledTimes(1)
+      mainCtrl.routes = [createRoute('completed', 42161, 'push-1')]
+      mainCtrl.emit()
+    })
+
+    it('registers it again when the transaction changes', () => {
+      const mainCtrl = startWithPushToken('push-2')
+      const newTxHash = `0x${'cd'.repeat(32)}`
+      mainCtrl.routes = [{ ...createRoute('in-progress', 42161, 'push-2'), userTxHash: newTxHash }]
+      mainCtrl.emit()
+
+      expect(mockRelayer.postLiveActivity).toHaveBeenCalledTimes(2)
+      expect(mockRelayer.postLiveActivity).toHaveBeenLastCalledWith(
+        expect.objectContaining({ txHash: newTxHash })
+      )
+      mainCtrl.routes = [createRoute('completed', 42161, 'push-2')]
+      mainCtrl.emit()
+    })
+
+    it('removes it from the relayer when the app ends the card itself', () => {
+      const mainCtrl = startWithPushToken('push-3')
+      mainCtrl.routes = [createRoute('completed', 42161, 'push-3')]
+      mainCtrl.emit()
+
+      expect(mockRelayer.deleteLiveActivity).toHaveBeenCalledWith('f00d')
+    })
+
+    it('leaves the card to the app when Use Ambire servers is off', () => {
+      const mainCtrl = createMainCtrl()
+      start(
+        mainCtrl,
+        () => true,
+        jest.fn(),
+        () => false
+      )
+      mainCtrl.routes = [createRoute('in-progress', 42161, 'push-4')]
+      mainCtrl.emit()
+
+      expect(mockLiveActivity.start).toHaveBeenCalledWith(
+        'push-4',
+        'Base → Arbitrum',
+        expect.anything(),
+        false
+      )
+      mainCtrl.routes = [createRoute('completed', 42161, 'push-4')]
+      mainCtrl.emit()
+    })
+
+    it('registers a Bungee bridge by its quote id', () => {
+      const route = createRoute('in-progress')
+      const bungeeRoute = {
+        ...route,
+        route: { ...route.route, providerId: 'socketv3', routeId: 'quote-1', usedBridgeNames: [] }
+      }
+
+      expect(getLiveActivityRegistration(bungeeRoute, 'f00d', () => 'Base')).toMatchObject({
+        provider: 'bungee',
+        quoteId: 'quote-1',
+        txHash: TX_HASH,
+        endStates: {
+          failure: {
+            status: 'failure',
+            title: 'Bridge failed',
+            detail: 'Open Ambire to see what to do.'
+          }
+        }
+      })
+    })
+
+    it('registers nothing for a bridge the relayer cannot follow', () => {
+      const route = createRoute('in-progress')
+      expect(getLiveActivityRegistration(route, 'f00d', () => 'Base')).not.toBeNull()
+      expect(
+        getLiveActivityRegistration(
+          { ...route, route: { ...route.route, providerId: 'socket' } },
+          'f00d',
+          () => 'Base'
+        )
+      ).toBeNull()
+      expect(
+        getLiveActivityRegistration({ ...route, userTxHash: '0x12' }, 'f00d', () => 'Base')
+      ).toBeNull()
+      expect(
+        getLiveActivityRegistration(
+          { ...route, route: { ...route.route, usedBridgeNames: [] } },
+          'f00d',
+          () => 'Base'
+        )
+      ).toBeNull()
+    })
   })
 
   it('ends the Android service task at once when no bridge runs', async () => {

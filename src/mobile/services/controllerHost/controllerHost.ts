@@ -396,10 +396,11 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     new AutoLockController(eventEmitterRegistry, () => mainCtrl!.lock(), storage)
     bootProfiler.endSpan(BOOT_MARK.rnAutoLockCtrlConstructed)
 
+    const notificationsRelayer = createNotificationsRelayer(config.RELAYER_URL)
     const notifications = new NotificationsController({
       eventEmitterRegistry,
       store: notificationsStorage,
-      relayer: createNotificationsRelayer(config.RELAYER_URL),
+      relayer: notificationsRelayer,
       getPushToken,
       getLanguage: () => i18n.language,
       platform: isAndroid ? 'android' : 'ios',
@@ -449,6 +450,8 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     startBridgeLiveActivities({
       mainCtrl,
       isAllowed: () => notifications.canPost('bridges'),
+      canUseAmbireServers: () => notifications.settings.useAmbireServers,
+      relayer: notificationsRelayer,
       notify: postNotification,
       onError: (error) => {
         console.error('Notifications: updating the bridge on the Lock Screen failed', error)
