@@ -37,6 +37,11 @@ const LAVAMOAT_UNSAFE_ENTRIES = new Set([
   'content-script-ethereum-injection'
 ])
 
+// addons-linter rejects (FILE_TOO_LARGE) a file it parses when the file is 5 MiB or larger
+const FIREFOX_MAX_PARSED_FILE_SIZE = 5 * 1024 * 1024
+// File types that addons-linter parses, so the size limit applies only to them
+const FIREFOX_PARSED_FILE_EXTENSIONS = ['.js', '.jsm', '.mjs', '.json', '.html', '.htm']
+
 // style.css output file for WEB_ENGINE: GECKO
 function processStyleGecko(content) {
   const style = content.toString()
@@ -583,6 +588,18 @@ module.exports = async function buildExtension(
           chunk.name !== 'privacy-pools-tree-worker' &&
           (!enableLavaMoat || chunk.name !== 'background')
         )
+      }
+    }
+
+    if (isGecko) {
+      // Fails the build when a file is emitted at or over the 5 MiB addons-linter limit,
+      // instead of shipping a file that AMO rejects with FILE_TOO_LARGE. The linter
+      // parses only these file types and fails on `size >= 5 MiB`, webpack on `size > limit`.
+      config.performance = {
+        hints: 'error',
+        maxAssetSize: FIREFOX_MAX_PARSED_FILE_SIZE - 1,
+        maxEntrypointSize: Infinity,
+        assetFilter: (assetName) => FIREFOX_PARSED_FILE_EXTENSIONS.includes(path.extname(assetName))
       }
     }
 
