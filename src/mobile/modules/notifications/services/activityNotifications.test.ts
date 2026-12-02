@@ -136,6 +136,7 @@ describe('activity notifications', () => {
     mainCtrl.allOps = [createOp('a', AccountOpStatus.BroadcastedButNotConfirmed)]
     startActivityNotifications({
       mainCtrl: mainCtrl as any,
+      isRouteNotifiedElsewhere: () => false,
       notify,
       onHasPendingChange: jest.fn(),
       onError: jest.fn()
@@ -154,6 +155,7 @@ describe('activity notifications', () => {
     mainCtrl.allOps = [createOp('a', AccountOpStatus.BroadcastedButNotConfirmed)]
     startActivityNotifications({
       mainCtrl: mainCtrl as any,
+      isRouteNotifiedElsewhere: () => false,
       notify,
       onHasPendingChange: jest.fn(),
       onError: jest.fn()
@@ -176,6 +178,7 @@ describe('activity notifications', () => {
     mainCtrl.activeRoutes = [createRoute('route-1', 'in-progress', '0xbridge')]
     startActivityNotifications({
       mainCtrl: mainCtrl as any,
+      isRouteNotifiedElsewhere: () => false,
       notify,
       onHasPendingChange: jest.fn(),
       onError: jest.fn()
@@ -192,12 +195,33 @@ describe('activity notifications', () => {
     expect(notify.mock.calls[0][0].title).toBe('Bridge done')
   })
 
+  it('posts nothing for a bridge whose result is shown in place of its progress', async () => {
+    const mainCtrl = createMainCtrl()
+    const notify = jest.fn()
+    mainCtrl.activeRoutes = [createRoute('route-1', 'in-progress', '0xbridge')]
+    startActivityNotifications({
+      mainCtrl: mainCtrl as any,
+      notify,
+      isRouteNotifiedElsewhere: (routeId) => routeId === 'route-1',
+      onHasPendingChange: jest.fn(),
+      onError: jest.fn()
+    })
+    setAppState('background')
+
+    mainCtrl.activeRoutes = [createRoute('route-1', 'completed', '0xbridge')]
+    mainCtrl.emitSwap()
+    await flush()
+
+    expect(notify).not.toHaveBeenCalled()
+  })
+
   it('reports whether anything is still pending, so a background wake-up can skip the boot', async () => {
     const mainCtrl = createMainCtrl()
     const onHasPendingChange = jest.fn()
     mainCtrl.allOps = [createOp('a', AccountOpStatus.BroadcastedButNotConfirmed)]
     startActivityNotifications({
       mainCtrl: mainCtrl as any,
+      isRouteNotifiedElsewhere: () => false,
       notify: jest.fn(),
       onHasPendingChange,
       onError: jest.fn()

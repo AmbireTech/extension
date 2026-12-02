@@ -1,5 +1,6 @@
 import {
   getBridgeActivityState,
+  isBridgeResultShownByLiveActivity,
   startBridgeLiveActivities,
   waitForBridgesToFinish
 } from './bridgeLiveActivities'
@@ -11,12 +12,20 @@ jest.mock('expo', () => {
   const liveActivity = {
     areEnabled: jest.fn(() => true),
     start: jest.fn(async () => {}),
-    end: jest.fn(async () => {})
+    end: jest.fn(async () => {}),
+    finish: jest.fn(async () => true),
+    tickListeners: [] as (() => void)[],
+    addListener: jest.fn((_eventName: string, listener: () => void) => {
+      liveActivity.tickListeners.push(listener)
+      return { remove: () => {} }
+    })
   }
   return { requireOptionalNativeModule: () => liveActivity }
 })
 
 const mockLiveActivity = jest.requireMock('expo').requireOptionalNativeModule()
+// Read when called, so a test can switch the platform
+const mockPlatform = jest.requireMock('react-native').Platform
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
@@ -40,9 +49,9 @@ jest.mock('@common/config/localization', () => ({
   }
 }))
 
-const createRoute = (routeStatus: string, toChainId = 42161) =>
+const createRoute = (routeStatus: string, toChainId = 42161, activeRouteId = 'route-1') =>
   ({
-    activeRouteId: 'route-1',
+    activeRouteId,
     routeStatus,
     fromAsset: { symbol: 'USDC' },
     toAsset: { symbol: 'USDC' },
@@ -66,20 +75,28 @@ const createMainCtrl = () => {
       onUpdate: (listener: () => void) => {
         listeners.push(listener)
         return () => {}
-      }
+      },
+      continuouslyUpdateActiveRoutes: jest.fn(async () => {})
     },
     emit: () => listeners.forEach((listener) => listener())
   }
   return ctrl
 }
 
-const start = (mainCtrl: ReturnType<typeof createMainCtrl>, isAllowed = () => true) =>
-  startBridgeLiveActivities({ mainCtrl: mainCtrl as any, isAllowed, onError: jest.fn() })
+const start = (
+  mainCtrl: ReturnType<typeof createMainCtrl>,
+  isAllowed = () => true,
+  notify = jest.fn()
+) => startBridgeLiveActivities({ mainCtrl: mainCtrl as any, isAllowed, notify, onError: jest.fn() })
+
+const flush = () => new Promise((resolve) => setImmediate(resolve))
 
 describe('bridge Live Activities', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockLiveActivity.tickListeners = []
     mockAppState.currentState = 'active'
+    mockPlatform.OS = 'ios'
   })
 
   it('shows nothing before the bridge has started', () => {
@@ -164,6 +181,95 @@ describe('bridge Live Activities', () => {
     mainCtrl.emit()
     await task
     expect(hasFinished).toBe(true)
+  })
+
+  describe('on Android', () => {
+    beforeEach(() => {
+      mockPlatform.OS = 'android'
+    })
+
+    // Started from the foreground, then the app goes to the background
+    const startInBackground = (routeId: string, notify = jest.fn()) => {
+      const mainCtrl = createMainCtrl()
+      start(mainCtrl, () => true, notify)
+      mainCtrl.routes = [createRoute('in-progress', 42161, routeId)]
+      mainCtrl.emit()
+      mockAppState.currentState = 'background'
+      return mainCtrl
+    }
+
+    it('turns the progress into the result when the bridge finishes in the background', async () => {
+      const notify = jest.fn()
+      const mainCtrl = startInBackground('android-1', notify)
+      expect(isBridgeResultShownByLiveActivity('android-1')).toBe(true)
+
+      mainCtrl.routes = [createRoute('completed', 42161, 'android-1')]
+      mainCtrl.emit()
+      await flush()
+
+      expect(mockLiveActivity.finish).toHaveBeenCalledWith('android-1', {
+        status: 'success',
+        title: 'Bridge done',
+        detail: 'USDC arrived on Arbitrum.'
+      })
+      expect(mockLiveActivity.end).not.toHaveBeenCalled()
+      expect(notify).not.toHaveBeenCalled()
+    })
+
+    it('posts the result itself when the phone no longer shows the progress', async () => {
+      mockLiveActivity.finish.mockResolvedValueOnce(false)
+      const notify = jest.fn()
+      const mainCtrl = startInBackground('android-2', notify)
+
+      mainCtrl.routes = [createRoute('refunded', 42161, 'android-2')]
+      mainCtrl.emit()
+      await flush()
+
+      expect(notify).toHaveBeenCalledWith({
+        category: 'bridges',
+        title: 'Bridge refunded',
+        body: 'USDC went back to your account.'
+      })
+    })
+
+    it('only removes the progress when the bridge finishes while the app is open', () => {
+      const mainCtrl = startInBackground('android-3')
+      mockAppState.currentState = 'active'
+
+      mainCtrl.routes = [createRoute('completed', 42161, 'android-3')]
+      mainCtrl.emit()
+
+      expect(mockLiveActivity.end).toHaveBeenCalledTimes(1)
+      expect(mockLiveActivity.finish).not.toHaveBeenCalled()
+    })
+
+    it('checks the bridges on every tick of the service, only in the background', () => {
+      const mainCtrl = startInBackground('android-4')
+      const [tick] = mockLiveActivity.tickListeners
+
+      tick()
+      expect(mainCtrl.swapAndBridge.continuouslyUpdateActiveRoutes).toHaveBeenCalledTimes(1)
+
+      mockAppState.currentState = 'active'
+      tick()
+      expect(mainCtrl.swapAndBridge.continuouslyUpdateActiveRoutes).toHaveBeenCalledTimes(1)
+
+      mainCtrl.routes = [createRoute('completed', 42161, 'android-4')]
+      mainCtrl.emit()
+    })
+  })
+
+  it('leaves the result of an iOS bridge to the regular notification', () => {
+    const mainCtrl = createMainCtrl()
+    start(mainCtrl)
+    mainCtrl.routes = [createRoute('in-progress', 42161, 'ios-1')]
+    mainCtrl.emit()
+
+    expect(isBridgeResultShownByLiveActivity('ios-1')).toBe(false)
+    expect(mockLiveActivity.addListener).not.toHaveBeenCalled()
+
+    mainCtrl.routes = [createRoute('completed', 42161, 'ios-1')]
+    mainCtrl.emit()
   })
 
   it('ends the Android service task at once when no bridge runs', async () => {

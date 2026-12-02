@@ -41,7 +41,10 @@ import {
   startActivityNotifications
 } from '@mobile/modules/notifications/services/activityNotifications'
 import { syncBackgroundChecks } from '@mobile/modules/notifications/services/backgroundChecksRegistration'
-import { startBridgeLiveActivities } from '@mobile/modules/notifications/services/bridgeLiveActivities'
+import {
+  isBridgeResultShownByLiveActivity,
+  startBridgeLiveActivities
+} from '@mobile/modules/notifications/services/bridgeLiveActivities'
 import {
   getPushToken,
   presentLocalNotification,
@@ -423,6 +426,7 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     startActivityNotifications({
       mainCtrl,
       notify: postNotification,
+      isRouteNotifiedElsewhere: isBridgeResultShownByLiveActivity,
       onHasPendingChange: setHasPendingActivity,
       onError: (error) => {
         console.error('Notifications: checking for finished transactions failed', error)
@@ -444,6 +448,7 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     startBridgeLiveActivities({
       mainCtrl,
       isAllowed: () => notifications.canPost('bridges'),
+      notify: postNotification,
       onError: (error) => {
         console.error('Notifications: updating the bridge on the Lock Screen failed', error)
         reportControllerHostError(error, 'NotificationsController')

@@ -24,6 +24,13 @@ class AmbireLiveActivityModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("AmbireLiveActivity")
 
+    /** Sent while a bridge runs, so the app checks it even when its own timers are paused */
+    Events("onBackgroundTick")
+
+    OnCreate { BridgeProgress.onBackgroundTick = { sendEvent("onBackgroundTick") } }
+
+    OnDestroy { BridgeProgress.onBackgroundTick = null }
+
     /** False when the user blocked Ambire's notifications in the system settings */
     Function("areEnabled") {
       NotificationManagerCompat.from(context).areNotificationsEnabled()
@@ -34,9 +41,17 @@ class AmbireLiveActivityModule : Module() {
       BridgeProgress.start(context, routeId, BridgeProgress.Bridge(state.title, path))
     }
 
-    /** The result is posted by the app as a regular notification, so this only removes it */
+    /** Removes the bridge. Used while the app is open, which shows the result itself */
     AsyncFunction("end") { routeId: String, _: BridgeActivityState ->
       BridgeProgress.end(context, routeId)
+    }
+
+    /**
+     * Shows the bridge's result in place of its progress. False when the bridge isn't shown,
+     * so the app posts the result itself. Android only
+     */
+    AsyncFunction("finish") { routeId: String, state: BridgeActivityState ->
+      BridgeProgress.finish(context, routeId, state.title, state.detail)
     }
   }
 }

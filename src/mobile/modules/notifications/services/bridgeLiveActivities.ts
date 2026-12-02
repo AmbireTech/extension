@@ -3,7 +3,11 @@ import { AppRegistry, AppState, Platform } from 'react-native'
 
 import i18n from '@common/config/localization'
 
-import { createNetworkNameGetter, getRouteNotification } from './activityNotifications'
+import {
+  ActivityNotification,
+  createNetworkNameGetter,
+  getRouteNotification
+} from './activityNotifications'
 
 import type { MainController } from '@ambire-common/controllers/main/main'
 import type { SwapAndBridgeActiveRoute } from '@ambire-common/interfaces/swapAndBridge'
@@ -24,6 +28,10 @@ interface AmbireLiveActivityModule {
   areEnabled: () => boolean
   start: (routeId: string, path: string, state: BridgeActivityState) => Promise<void>
   end: (routeId: string, state: BridgeActivityState) => Promise<void>
+  /** Android only: shows the result in place of the progress. False when the bridge isn't shown */
+  finish?: (routeId: string, state: BridgeActivityState) => Promise<boolean>
+  /** Android only: sent while a bridge runs, as the app's own timers may be paused meanwhile */
+  addListener: (eventName: 'onBackgroundTick', listener: () => void) => { remove: () => void }
 }
 
 const LiveActivity = requireOptionalNativeModule<AmbireLiveActivityModule>('AmbireLiveActivity')
@@ -39,6 +47,15 @@ export const areLiveActivitiesTurnedOff = () =>
 const BRIDGE_PROGRESS_TASK = 'AmbireBridgeProgress'
 
 const runningBridgeIds = new Set<string>()
+/**
+ * The Android bridges shown as a progress notification in this session. Their result replaces
+ * the progress (or is posted from here when it can't), so the regular notification skips them
+ */
+const androidProgressBridgeIds = new Set<string>()
+
+/** Whether the bridge's result is notified from here rather than as a regular notification */
+export const isBridgeResultShownByLiveActivity = (routeId: string) =>
+  androidProgressBridgeIds.has(routeId)
 let finishBridgeProgressTask: (() => void) | null = null
 
 /**
@@ -107,17 +124,21 @@ export const getBridgeActivityState = (
  * in the Dynamic Island, on Android as an ongoing progress notification. On iOS it is updated
  * from the device only, so while the app is suspended the card keeps its last state; it shows
  * the result the next time the app or a background check runs. On Android the app keeps
- * running while the bridge does, and the result is posted as a regular notification.
+ * running while the bridge does, checks it on every tick of the service, and the progress
+ * turns into the result, unless the app is open and shows the result itself.
  *
  * Returns the function that stops it.
  */
 export const startBridgeLiveActivities = ({
   mainCtrl,
   isAllowed,
+  notify,
   onError
 }: {
   mainCtrl: MainController
   isAllowed: () => boolean
+  /** Posts the result of a bridge whose progress the phone no longer shows */
+  notify: (notification: ActivityNotification) => void
   onError: (error: unknown) => void
 }) => {
   const liveActivity = LiveActivity
@@ -135,7 +156,21 @@ export const startBridgeLiveActivities = ({
     if (state.status !== 'progress') {
       shownStatuses.set(routeId, state.status)
       markBridgeFinished(routeId)
-      liveActivity.end(routeId, state).catch(onError)
+      const shouldShowResult =
+        androidProgressBridgeIds.has(routeId) && AppState.currentState !== 'active' && isAllowed()
+      if (!shouldShowResult || !liveActivity.finish) {
+        liveActivity.end(routeId, state).catch(onError)
+        return
+      }
+
+      liveActivity
+        .finish(routeId, state)
+        .then((isShown) => {
+          if (isShown) return
+          const notification = getRouteNotification(route, getNetworkName)
+          if (notification) notify(notification)
+        })
+        .catch(onError)
       return
     }
 
@@ -144,6 +179,7 @@ export const startBridgeLiveActivities = ({
 
     shownStatuses.set(routeId, state.status)
     runningBridgeIds.add(routeId)
+    if (Platform.OS === 'android') androidProgressBridgeIds.add(routeId)
     const { fromChainId, toChainId } = route.route!
     const path = `${getNetworkName(BigInt(fromChainId))} → ${getNetworkName(BigInt(toChainId))}`
     liveActivity.start(routeId, path, state).catch((error) => {
@@ -160,6 +196,21 @@ export const startBridgeLiveActivities = ({
     }
   }
 
+  // The service ticks while a bridge runs. The controllers' own checks run only while the app
+  // is open, as React Native pauses their timers in the background
+  const tickSubscription =
+    Platform.OS === 'android'
+      ? liveActivity.addListener('onBackgroundTick', () => {
+          if (AppState.currentState === 'active') return
+          mainCtrl.swapAndBridge.continuouslyUpdateActiveRoutes().catch(onError)
+        })
+      : null
+
   showBridges()
-  return mainCtrl.swapAndBridge.onUpdate(showBridges)
+  const unsubscribeFromRoutes = mainCtrl.swapAndBridge.onUpdate(showBridges)
+
+  return () => {
+    tickSubscription?.remove()
+    unsubscribeFromRoutes()
+  }
 }

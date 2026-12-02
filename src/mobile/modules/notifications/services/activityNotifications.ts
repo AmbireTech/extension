@@ -138,11 +138,14 @@ export const getRouteNotification = (
 export const startActivityNotifications = ({
   mainCtrl,
   notify,
+  isRouteNotifiedElsewhere,
   onHasPendingChange,
   onError
 }: {
   mainCtrl: MainController
   notify: (notification: ActivityNotification) => void
+  /** A route whose result is notified elsewhere, e.g. in place of its progress on Android */
+  isRouteNotifiedElsewhere: (routeId: string) => boolean
   /** Whether anything is still pending, reported while the app is in the background */
   onHasPendingChange: (hasPending: boolean) => void
   onError: (error: unknown) => void
@@ -208,7 +211,7 @@ export const startActivityNotifications = ({
         !!previousStatus &&
         previousStatus !== route.routeStatus &&
         FINISHED_ROUTE_STATUSES.includes(route.routeStatus)
-      if (!hasJustFinished) return
+      if (!hasJustFinished || isRouteNotifiedElsewhere(routeId)) return
 
       const notification = getRouteNotification(route, getNetworkName)
       if (notification) notify(notification)
