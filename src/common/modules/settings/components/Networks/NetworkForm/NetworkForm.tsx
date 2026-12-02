@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Portal } from '@gorhom/portal'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Image, ImageSourcePropType, Pressable, View, ViewStyle } from 'react-native'
 
 import { NetworkFeature } from '@ambire-common/interfaces/network'
+import { isMevProtectionSupported } from '@ambire-common/libs/mevProtection/mevProtection'
 import { isColibriProviderAvailable } from '@ambire-common/libs/networks/colibri'
 import {
   getFeatures,
@@ -37,6 +37,7 @@ import useController from '@common/hooks/useController'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import MevProtectionCard from '@common/modules/settings/components/Networks/MevProtection/MevProtectionCard'
 import {
   getAreDefaultsChanged,
   getNetworkFieldError,
@@ -44,11 +45,13 @@ import {
   handleErrors,
   NO_RPC_URL_ERROR
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
+import ScrollableWithMoreHint from '@common/modules/settings/components/Networks/NetworkForm/ScrollableWithMoreHint'
 import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { setStringAsync } from '@common/utils/clipboard'
+import { Portal } from '@gorhom/portal'
 
 import getStyles from './styles'
 
@@ -808,7 +811,8 @@ const NetworkForm = ({
         )}
         <View style={[isWeb && flexbox.directionRow, flexbox.flex1]}>
           <View style={flexbox.flex1}>
-            <ScrollableWrapper contentContainerStyle={{ flexGrow: 1 }}>
+            {/* The app hides scrollbars, so this shows when more fields are below */}
+            <ScrollableWithMoreHint backgroundColor={theme.primaryBackground as string}>
               <Controller
                 control={control}
                 render={({ field: { onChange, onBlur, value, ref } }) => (
@@ -973,6 +977,17 @@ const NetworkForm = ({
                   />
                 </View>
               )}
+              {/* Next to the RPC settings, as it changes where transactions are sent. It saves
+                  on its own, right when the user picks a service or turns it off */}
+              {!isAddingNetwork &&
+                !!selectedNetwork &&
+                isMevProtectionSupported(selectedNetwork.chainId) && (
+                  <MevProtectionCard
+                    chainId={selectedNetwork.chainId}
+                    networkName={selectedNetwork.name}
+                    mevProtectionRpcUrl={selectedNetwork.mevProtectionRpcUrl}
+                  />
+                )}
               {shouldShowColibriSettings && (
                 <Controller
                   control={control}
@@ -1115,7 +1130,7 @@ const NetworkForm = ({
                   name="customBundlerUrl"
                 />
               </View>
-            </ScrollableWrapper>
+            </ScrollableWithMoreHint>
           </View>
           <View style={[flexbox.flex1, isWeb && spacings.pl, isWeb && spacings.ml]}>
             {isWeb && (
