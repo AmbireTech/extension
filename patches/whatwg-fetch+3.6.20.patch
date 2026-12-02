@@ -1,0 +1,76 @@
+diff --git a/node_modules/whatwg-fetch/dist/fetch.umd.js b/node_modules/whatwg-fetch/dist/fetch.umd.js
+index 7a0d852..8de2b33 100644
+--- a/node_modules/whatwg-fetch/dist/fetch.umd.js
++++ b/node_modules/whatwg-fetch/dist/fetch.umd.js
+@@ -557,27 +557,21 @@
+         }
+         options.url = 'responseURL' in xhr ? xhr.responseURL : options.headers.get('X-Request-URL');
+         var body = 'response' in xhr ? xhr.response : xhr.responseText;
+-        setTimeout(function() {
+-          resolve(new Response(body, options));
+-        }, 0);
++        // Ambire: settled without a timer, as React Native pauses JS timers while the app
++        // is in the background, so a request made from a background task would never finish
++        resolve(new Response(body, options));
+       };
+ 
+       xhr.onerror = function() {
+-        setTimeout(function() {
+-          reject(new TypeError('Network request failed'));
+-        }, 0);
++        reject(new TypeError('Network request failed'));
+       };
+ 
+       xhr.ontimeout = function() {
+-        setTimeout(function() {
+-          reject(new TypeError('Network request timed out'));
+-        }, 0);
++        reject(new TypeError('Network request timed out'));
+       };
+ 
+       xhr.onabort = function() {
+-        setTimeout(function() {
+-          reject(new exports.DOMException('Aborted', 'AbortError'));
+-        }, 0);
++        reject(new exports.DOMException('Aborted', 'AbortError'));
+       };
+ 
+       function fixUrl(url) {
+diff --git a/node_modules/whatwg-fetch/fetch.js b/node_modules/whatwg-fetch/fetch.js
+index f39a983..375ca6f 100644
+--- a/node_modules/whatwg-fetch/fetch.js
++++ b/node_modules/whatwg-fetch/fetch.js
+@@ -551,27 +551,21 @@ export function fetch(input, init) {
+       }
+       options.url = 'responseURL' in xhr ? xhr.responseURL : options.headers.get('X-Request-URL')
+       var body = 'response' in xhr ? xhr.response : xhr.responseText
+-      setTimeout(function() {
+-        resolve(new Response(body, options))
+-      }, 0)
++      // Ambire: settled without a timer, as React Native pauses JS timers while the app
++      // is in the background, so a request made from a background task would never finish
++      resolve(new Response(body, options))
+     }
+ 
+     xhr.onerror = function() {
+-      setTimeout(function() {
+-        reject(new TypeError('Network request failed'))
+-      }, 0)
++      reject(new TypeError('Network request failed'))
+     }
+ 
+     xhr.ontimeout = function() {
+-      setTimeout(function() {
+-        reject(new TypeError('Network request timed out'))
+-      }, 0)
++      reject(new TypeError('Network request timed out'))
+     }
+ 
+     xhr.onabort = function() {
+-      setTimeout(function() {
+-        reject(new DOMException('Aborted', 'AbortError'))
+-      }, 0)
++      reject(new DOMException('Aborted', 'AbortError'))
+     }
+ 
+     function fixUrl(url) {
