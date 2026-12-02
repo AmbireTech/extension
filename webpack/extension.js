@@ -37,6 +37,11 @@ const LAVAMOAT_UNSAFE_ENTRIES = new Set([
   'content-script-ethereum-injection'
 ])
 
+// addons-linter rejects (FILE_TOO_LARGE) a file it parses when the file is 5 MiB or larger
+const FIREFOX_MAX_PARSED_FILE_SIZE = 5 * 1024 * 1024
+// File types that addons-linter parses, so the size limit applies only to them
+const FIREFOX_PARSED_FILE_EXTENSIONS = ['.js', '.jsm', '.mjs', '.json', '.html', '.htm']
+
 // style.css output file for WEB_ENGINE: GECKO
 function processStyleGecko(content) {
   const style = content.toString()
@@ -568,7 +573,10 @@ module.exports = async function buildExtension(
       // 'deterministic' and chunkFilename = '[id].js'.
       // Note: maxSize uses estimated sizes; keep some headroom so emitted
       // bundles stay under the linter's real per-file limit.
-      maxSize: isGecko ? 4.5 * 1024 * 1024 : undefined,
+      // The estimate is measured before webpack rewrites imports. With LavaMoat
+      // (no module concatenation) the emitted files are larger than the estimate,
+      // so 4.5 MiB of headroom was not enough.
+      maxSize: isGecko ? 4 * 1024 * 1024 : undefined,
       minSize: 0, // prevents merging small modules together automatically
       chunks(chunk) {
         // do not split into chunks the files that should be injected,
@@ -583,6 +591,18 @@ module.exports = async function buildExtension(
           chunk.name !== 'privacy-pools-tree-worker' &&
           (!enableLavaMoat || chunk.name !== 'background')
         )
+      }
+    }
+
+    if (isGecko) {
+      // Fails the build when a file is emitted at or over the 5 MiB addons-linter limit,
+      // instead of shipping a file that AMO rejects with FILE_TOO_LARGE. The linter
+      // parses only these file types and fails on `size >= 5 MiB`, webpack on `size > limit`.
+      config.performance = {
+        hints: 'error',
+        maxAssetSize: FIREFOX_MAX_PARSED_FILE_SIZE - 1,
+        maxEntrypointSize: Infinity,
+        assetFilter: (assetName) => FIREFOX_PARSED_FILE_EXTENSIONS.includes(path.extname(assetName))
       }
     }
 

@@ -1,10 +1,9 @@
 import { typeText } from 'common-helpers/typeText'
-import { KEYSTORE_PASS } from 'constants/env'
 import locators from 'constants/locators'
 import selectors, { SELECTORS } from 'constants/selectors'
 import { SpeculosDevice } from 'libs/speculos-device/device'
 
-import { expect } from '@playwright/test'
+import { expect, Locator } from '@playwright/test'
 
 import Token from '../interfaces/token'
 import { BasePage } from './basePage'
@@ -366,33 +365,34 @@ export class SwapAndBridgePage extends BasePage {
     expect(didReappear).toBe(true)
   }
 
-  async assertSelectedAggregator(routeName: string): Promise<void> {
-    await expect(this.page.getByText(routeName).last()).toBeVisible()
-    await expect(this.page.getByTestId('selected-route')).toBeVisible()
+  getRouteProviderName(route: Locator): Locator {
+    return route.getByTestId(selectors.swapAndBridge.routeStepProtocol).first()
   }
 
-  // TODO: improve method
   async clickOnSecondRoute(): Promise<void> {
-    const oneInchRoute = this.page.locator(selectors.swapAndBridge.oneInchSwapRoute)
-    const kyberRoute = this.page.locator(selectors.swapAndBridge.kyberSwapRoute)
+    const selectedRoute = this.page
+      .getByTestId(selectors.swapAndBridge.selectedRoute)
+      .filter({ visible: true })
+
+    const otherRoute = this.page
+      .getByTestId(selectors.swapAndBridge.unselectedRoute)
+      .filter({ visible: true })
+      .first()
 
     await this.click(selectors.selectRouteButton)
-    // The sheet renders its routes only as it opens, so they are counted once one is shown
-    await expect(oneInchRoute.or(kyberRoute).first())
-      .toBeVisible()
-      .catch(() => {})
-
-    if ((await oneInchRoute.count()) > 0) {
-      await this.page.locator(selectors.swapAndBridge.oneInchSwapRoute).first().click()
-      await this.click(selectors.selectRouteButton)
-      await this.assertSelectedAggregator('1Inch')
-    } else if ((await kyberRoute.count()) > 0) {
-      await kyberRoute.first().click()
-      await this.click(selectors.selectRouteButton)
-      await this.assertSelectedAggregator('Kyberswap')
-    } else {
-      throw new Error('No available routes found')
+    await expect(selectedRoute).toBeVisible()
+    if (!(await otherRoute.isVisible())) {
+      throw new Error(
+        'Expected at least 2 routes to choose from, but only the selected one came back'
+      )
     }
+
+    const otherProviderName = await this.getRouteProviderName(otherRoute).innerText()
+    await otherRoute.click()
+
+    // The sheet closes only after the new route is estimated, so reopen it to read the selection
+    await this.click(selectors.selectRouteButton)
+    await expect(this.getRouteProviderName(selectedRoute)).toHaveText(otherProviderName)
   }
 
   async prepareBridgeTransaction(
