@@ -20,6 +20,7 @@ const createStore = (): NotificationsKeyValueStore & { data: Map<string, string>
 const createRelayer = () => ({
   putDevice: jest.fn().mockResolvedValue(undefined),
   deleteDevice: jest.fn().mockResolvedValue(undefined),
+  putSafes: jest.fn().mockResolvedValue(undefined),
   postLiveActivity: jest.fn().mockResolvedValue(undefined),
   deleteLiveActivity: jest.fn().mockResolvedValue(undefined)
 })
@@ -158,5 +159,72 @@ describe('NotificationsController', () => {
       safe: true
     })
     expect(controller.settings.useAmbireServers).toBe(true)
+  })
+
+  describe('instant Safe notifications', () => {
+    const SAFES = {
+      safes: [{ chainId: 8453, address: '0x0000000000000000000000000000000000000001' }],
+      texts: {
+        title: 'Your Safe needs your signature',
+        body: 'A Safe you sign for has a new request.'
+      }
+    }
+
+    it('sends the Safes once the device is registered, and only when they change', async () => {
+      const { controller, relayer } = createController()
+      controller.setSafes(SAFES)
+      await controller.waitForRegistrationSync()
+      expect(relayer.putSafes).not.toHaveBeenCalled()
+
+      controller.setEnabled(true)
+      await controller.waitForRegistrationSync()
+      expect(relayer.putSafes).toHaveBeenCalledTimes(1)
+      expect(relayer.putSafes.mock.calls[0][1]).toEqual(SAFES)
+      expect(controller.areSafeRequestsNotifiedByRelayer).toBe(true)
+
+      controller.setSafes({ ...SAFES })
+      await controller.waitForRegistrationSync()
+      expect(relayer.putSafes).toHaveBeenCalledTimes(1)
+    })
+
+    it('sends no Safes while Safe signatures is off', async () => {
+      const { controller, relayer } = createController()
+      controller.setSafes(SAFES)
+      controller.setEnabled(true)
+      controller.setCategoryEnabled('safe', false)
+      await controller.waitForRegistrationSync()
+
+      expect(relayer.putSafes).toHaveBeenLastCalledWith(expect.anything(), { ...SAFES, safes: [] })
+      expect(controller.areSafeRequestsNotifiedByRelayer).toBe(false)
+    })
+
+    it('leaves the Safes to the phone when the servers are off, and sends them again after', async () => {
+      const { controller, relayer, store } = createController()
+      controller.setSafes(SAFES)
+      controller.setEnabled(true)
+      await controller.waitForRegistrationSync()
+
+      controller.setUseAmbireServers(false)
+      await controller.waitForRegistrationSync()
+      expect(relayer.deleteDevice).toHaveBeenCalledTimes(1)
+      expect(store.data.has('safes')).toBe(false)
+      expect(controller.areSafeRequestsNotifiedByRelayer).toBe(false)
+
+      controller.setUseAmbireServers(true)
+      await controller.waitForRegistrationSync()
+      expect(relayer.putSafes).toHaveBeenCalledTimes(2)
+    })
+
+    it('keeps the device registered when sending the Safes fails', async () => {
+      const relayer = createRelayer()
+      relayer.putSafes.mockRejectedValue(new Error('503'))
+      const { controller } = createController({ relayer })
+      controller.setSafes(SAFES)
+      controller.setEnabled(true)
+      await controller.waitForRegistrationSync()
+
+      expect(controller.registrationStatus).toBe('registered')
+      expect(controller.areSafeRequestsNotifiedByRelayer).toBe(false)
+    })
   })
 })

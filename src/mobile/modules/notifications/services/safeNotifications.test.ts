@@ -1,4 +1,9 @@
-import { getNewSafeRequests, mergeSafeCounts, startSafeNotifications } from './safeNotifications'
+import {
+  getNewSafeRequests,
+  getSignableSafes,
+  mergeSafeCounts,
+  startSafeNotifications
+} from './safeNotifications'
 
 const mockAppState = { currentState: 'active' }
 
@@ -154,5 +159,32 @@ describe('Safe notifications', () => {
     expect(
       start({ mainCtrl: createMainCtrl({ hasOwnerKey: false }) }).onHasSafesToCheckChange
     ).toHaveBeenLastCalledWith(false)
+  })
+})
+
+describe('getSignableSafes', () => {
+  const SAFE = '0x0000000000000000000000000000000000000001'
+  const createCtrl = ({ isSafeApiEnabled = true, hasOwnerKey = true } = {}) =>
+    ({
+      featureFlags: { isFeatureEnabled: () => isSafeApiEnabled },
+      keystore: { getAccountKeys: () => (hasOwnerKey ? [{}] : []) },
+      accounts: {
+        accounts: [
+          { addr: SAFE, safeCreation: {} },
+          { addr: '0x0000000000000000000000000000000000000002' }
+        ],
+        accountStates: {
+          [SAFE]: { '1': { isDeployed: false }, '8453': { isDeployed: true } }
+        }
+      }
+    }) as any
+
+  it('lists each Safe with an owner key, on the networks it is deployed on', () => {
+    expect(getSignableSafes(createCtrl())).toEqual([{ chainId: 8453, address: SAFE }])
+  })
+
+  it('lists nothing without an owner key, or when the Safe API is turned off', () => {
+    expect(getSignableSafes(createCtrl({ hasOwnerKey: false }))).toEqual([])
+    expect(getSignableSafes(createCtrl({ isSafeApiEnabled: false }))).toEqual([])
   })
 })

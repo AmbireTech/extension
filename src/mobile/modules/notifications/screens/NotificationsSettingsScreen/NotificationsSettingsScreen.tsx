@@ -150,9 +150,15 @@ const NotificationsSettingsScreen = () => {
             />
             <NotificationToggleOption
               title={t('Safe signatures')}
-              description={t(
-                'When a new transaction or message in one of your Safes needs signing.'
-              )}
+              description={
+                settings.useAmbireServers
+                  ? t(
+                      'Right away when a new transaction or message in one of your Safes needs signing.'
+                    )
+                  : t(
+                      'When a new transaction or message in one of your Safes needs signing. Without Ambire servers, it can take up to 30 minutes, or until you open the app.'
+                    )
+              }
               isOn={settings.categories.safe}
               onToggle={toggleSafe}
             />
@@ -181,7 +187,7 @@ const NotificationsSettingsScreen = () => {
             <NotificationToggleOption
               title={t('Use Ambire servers')}
               description={t(
-                'Needed for app news and offers. Ambire gets only a code to reach this phone, the platform, the app version and the language - never your accounts or balances.'
+                'Needed for app news and offers, and for Safe signatures right away. Ambire gets a code to reach this phone, the platform, the app version, the language and the Safes you sign for - never your other accounts or your balances.'
               )}
               isOn={settings.useAmbireServers}
               onToggle={toggleAmbireServers}

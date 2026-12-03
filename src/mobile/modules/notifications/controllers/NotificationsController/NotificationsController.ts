@@ -14,7 +14,8 @@ import {
 import type {
   DeviceRegistration,
   NotificationsInstallation,
-  NotificationsRelayer
+  NotificationsRelayer,
+  SafesRegistration
 } from '../../services/notificationsRelayer'
 
 /** The subset of MMKV the controller uses, so tests can pass an in-memory one */
@@ -36,7 +37,9 @@ const STORAGE_KEYS = {
   settings: 'settings',
   installation: 'installation',
   /** What the relayer was last sent, so an unchanged registration is not sent again */
-  registration: 'registration'
+  registration: 'registration',
+  /** The Safes the relayer was last sent, for the same reason */
+  safes: 'safes'
 }
 
 const createInstallation = (): NotificationsInstallation => ({
@@ -47,7 +50,8 @@ const createInstallation = (): NotificationsInstallation => ({
 /**
  * Keeps the notification settings and keeps the relayer's copy of this device in sync with
  * them. The relayer only ever learns the push token, the platform, the app version, the
- * language and the server-sent categories the user turned on.
+ * language, the server-sent categories the user turned on and, while Safe signatures is on,
+ * the Safes this phone can sign for.
  *
  * Mobile only. Created by the controllerHost.
  */
@@ -69,6 +73,9 @@ export class NotificationsController extends EventEmitter {
   #appVersion: string
 
   #pushToken: string | null = null
+
+  // The Safes to send while Safe signatures is on. Null until the controllerHost sets them
+  #safes: SafesRegistration | null = null
 
   // Serializes the relayer calls, so a quick on-off-on never lands out of order
   #registrationQueue: Promise<void> = Promise.resolve()
@@ -121,6 +128,27 @@ export class NotificationsController extends EventEmitter {
       ...this.settings,
       categories: { ...this.settings.categories, [category]: isEnabled }
     })
+  }
+
+  /**
+   * The Safes this phone can sign for. While Use Ambire servers and Safe signatures are on,
+   * the relayer watches them and notifies about their new requests right away
+   */
+  setSafes(safes: SafesRegistration) {
+    if (JSON.stringify(safes) === JSON.stringify(this.#safes)) return
+
+    this.#safes = safes
+    this.#queueRegistrationSync()
+  }
+
+  /** Whether the relayer notifies about new Safe requests, so the app doesn't post them too */
+  get areSafeRequestsNotifiedByRelayer() {
+    const sentSafes = this.#readJson<SafesRegistration>(STORAGE_KEYS.safes)
+    return (
+      this.registrationStatus === 'registered' &&
+      this.settings.categories.safe &&
+      !!sentSafes?.safes.length
+    )
   }
 
   onPushTokenChanged(token: string) {
@@ -201,6 +229,8 @@ export class NotificationsController extends EventEmitter {
       if (sentRegistration) {
         await this.#relayer.deleteDevice(this.#getInstallation())
         this.#store.remove(STORAGE_KEYS.registration)
+        // The relayer deleted the device's Safes with it
+        this.#store.remove(STORAGE_KEYS.safes)
       }
       this.#setRegistrationStatus('off')
       return
@@ -225,6 +255,30 @@ export class NotificationsController extends EventEmitter {
       this.#store.set(STORAGE_KEYS.registration, JSON.stringify(registration))
     }
     this.#setRegistrationStatus('registered')
+    await this.#syncSafes()
+  }
+
+  // A failure doesn't fail the registration: the device still gets its other notifications,
+  // and the phone keeps checking its Safes on its own until the next try
+  async #syncSafes() {
+    if (!this.#safes) return
+
+    const safes = this.settings.categories.safe ? this.#safes : { ...this.#safes, safes: [] }
+    const sentSafes = this.#readJson<SafesRegistration>(STORAGE_KEYS.safes)
+    if (JSON.stringify(safes) === JSON.stringify(sentSafes)) return
+
+    try {
+      await this.#relayer.putSafes(this.#getInstallation(), safes)
+      this.#store.set(STORAGE_KEYS.safes, JSON.stringify(safes))
+    } catch (error) {
+      this.#store.remove(STORAGE_KEYS.safes)
+      this.emitError({
+        level: 'silent',
+        message: "Couldn't turn on instant Safe notifications. We'll try again later.",
+        error: error instanceof Error ? error : new Error(String(error))
+      })
+    }
+    this.emitUpdate()
   }
 
   toJSON() {

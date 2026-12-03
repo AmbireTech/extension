@@ -76,6 +76,25 @@ export const getSafeNotification = (
         })
 })
 
+/**
+ * The Safes the user can sign for, meaning those with an owner key on this phone, on each
+ * network they are deployed on. None while the user opted out of the Safe API, as the relayer
+ * would ask it about them
+ */
+export const getSignableSafes = (mainCtrl: MainController) => {
+  if (!mainCtrl.featureFlags.isFeatureEnabled('safeApi')) return []
+
+  return mainCtrl.accounts.accounts
+    .filter(
+      (account) => !!account.safeCreation && !!mainCtrl.keystore.getAccountKeys(account).length
+    )
+    .flatMap((account) =>
+      Object.entries(mainCtrl.accounts.accountStates[account.addr] ?? {})
+        .filter(([, accountState]) => accountState.isDeployed)
+        .map(([chainId]) => ({ chainId: Number(chainId), address: account.addr }))
+    )
+}
+
 const readKnownCounts = (store: SafeCountsStore): SafePendingCounts => {
   const serialized = store.getString(KNOWN_SAFE_COUNTS_KEY)
   if (!serialized) return {}

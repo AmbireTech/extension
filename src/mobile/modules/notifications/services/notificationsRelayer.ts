@@ -43,12 +43,23 @@ export type LiveActivityRegistration = {
   }
 } & ({ provider: 'lifi'; bridge: string } | { provider: 'bungee'; quoteId: string })
 
+/**
+ * The Safes this phone can sign for, for the relayer to notify about their new requests right
+ * away, and the push's texts in the app's language. Only Safes, never the user's other accounts
+ */
+export interface SafesRegistration {
+  safes: { chainId: number; address: string }[]
+  texts: { title: string; body: string }
+}
+
 export interface NotificationsRelayer {
   putDevice: (
     installation: NotificationsInstallation,
     registration: DeviceRegistration
   ) => Promise<void>
   deleteDevice: (installation: NotificationsInstallation) => Promise<void>
+  /** Replaces the Safes of a registered device. An empty list stops their notifications */
+  putSafes: (installation: NotificationsInstallation, safes: SafesRegistration) => Promise<void>
   postLiveActivity: (registration: LiveActivityRegistration) => Promise<void>
   deleteLiveActivity: (token: string) => Promise<void>
 }
@@ -84,6 +95,17 @@ export const createNotificationsRelayer = (relayerUrl: string): NotificationsRel
     // Already gone counts as done
     if (response.status === 404) return
     await throwIfNotOk(response, 'removing the device')
+  },
+  putSafes: async (installation, safes) => {
+    const response = await fetch(`${relayerUrl}/notifications/devices/${installation.id}/safes`, {
+      method: 'PUT',
+      headers: {
+        'content-type': 'application/json',
+        'x-installation-secret': installation.secret
+      },
+      body: JSON.stringify(safes)
+    })
+    await throwIfNotOk(response, 'registering the Safes')
   },
   postLiveActivity: async (registration) => {
     const response = await fetch(`${relayerUrl}/live-activities`, {

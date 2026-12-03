@@ -58,7 +58,10 @@ import {
   setHasPendingActivity,
   setHasSafesToCheck
 } from '@mobile/modules/notifications/services/pendingActivityFlag'
-import { startSafeNotifications } from '@mobile/modules/notifications/services/safeNotifications'
+import {
+  getSignableSafes,
+  startSafeNotifications
+} from '@mobile/modules/notifications/services/safeNotifications'
 import { bootProfiler } from '@mobile/services/bootProfiler/bootProfiler'
 import { BOOT_MARK } from '@mobile/services/bootProfiler/constants'
 import ledgerTransportService from '@mobile/services/ledger/ledgerTransportService'
@@ -435,10 +438,27 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
         reportControllerHostError(error, 'NotificationsController')
       }
     })
+    // The relayer watches these Safes while Use Ambire servers is on, to notify right away
+    const controllers = mainCtrl
+    const sendSignableSafes = () => {
+      notifications.setSafes({
+        safes: getSignableSafes(controllers),
+        texts: {
+          title: i18n.t('Your Safe needs your signature'),
+          body: i18n.t('A Safe you sign for has a new request to sign.')
+        }
+      })
+    }
+    sendSignableSafes()
+    mainCtrl.accounts.onUpdate(sendSignableSafes)
+    mainCtrl.keystore.onUpdate(sendSignableSafes)
+    mainCtrl.featureFlags.onUpdate(sendSignableSafes)
     startSafeNotifications({
       mainCtrl,
       store: notificationsStorage,
-      isAllowed: () => notifications.canPost('safe'),
+      // Posted by the phone only when the relayer doesn't already notify about them
+      isAllowed: () =>
+        notifications.canPost('safe') && !notifications.areSafeRequestsNotifiedByRelayer,
       subscribeToSettings: (onChange) => notifications.onUpdate(onChange),
       notify: postNotification,
       onHasSafesToCheckChange: setHasSafesToCheck,
