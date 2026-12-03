@@ -525,7 +525,9 @@ export const refreshInBackground = async ({
 
   const checkActivity = async () => {
     await ctrl.updateAccountsOpsStatuses()
-    await ctrl.swapAndBridge.checkForActiveRoutesStatusUpdate()
+    // Not checkForActiveRoutesStatusUpdate, which drops the statuses of the routes that no
+    // continuous update has started for, as with the routes restored on a cold start
+    await ctrl.swapAndBridge.continuouslyUpdateActiveRoutes()
   }
 
   await Promise.all([
