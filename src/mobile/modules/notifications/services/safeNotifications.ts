@@ -191,11 +191,14 @@ export const startSafeNotifications = ({
   onAccountsUpdate()
   const unsubscribeFromSafe = mainCtrl.safe.onUpdate(onSafeUpdate)
   const unsubscribeFromAccounts = mainCtrl.accounts.onUpdate(onAccountsUpdate)
+  // Importing or removing an owner key updates only the keystore
+  const unsubscribeFromKeystore = mainCtrl.keystore.onUpdate(onAccountsUpdate)
   const unsubscribeFromSettings = subscribeToSettings(onAccountsUpdate)
 
   return () => {
     unsubscribeFromSafe()
     unsubscribeFromAccounts()
+    unsubscribeFromKeystore()
     unsubscribeFromSettings()
   }
 }

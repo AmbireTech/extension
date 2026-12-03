@@ -40,13 +40,21 @@ const createStore = () => {
 
 const createMainCtrl = ({ hasOwnerKey = true } = {}) => {
   const safeListeners: (() => void)[] = []
+  const keystoreListeners: (() => void)[] = []
+  let isOwnerKeyImported = hasOwnerKey
   const ctrl = {
     networks: { networks: [{ chainId: 1n, name: 'Ethereum' }] },
     accounts: {
       accounts: [{ addr: SAFE, safeCreation: {}, preferences: { label: 'Team Safe' } }],
       onUpdate: () => () => {}
     },
-    keystore: { getAccountKeys: () => (hasOwnerKey ? [{ addr: '0xowner' }] : []) },
+    keystore: {
+      getAccountKeys: () => (isOwnerKeyImported ? [{ addr: '0xowner' }] : []),
+      onUpdate: (listener: () => void) => {
+        keystoreListeners.push(listener)
+        return () => {}
+      }
+    },
     safe: {
       pendingCountBySafe: {} as Record<string, Record<string, number>>,
       onUpdate: (listener: () => void) => {
@@ -57,6 +65,10 @@ const createMainCtrl = ({ hasOwnerKey = true } = {}) => {
     setCounts: (counts: Record<string, number>) => {
       ctrl.safe.pendingCountBySafe = { [SAFE]: counts }
       safeListeners.forEach((listener) => listener())
+    },
+    importOwnerKey: () => {
+      isOwnerKeyImported = true
+      keystoreListeners.forEach((listener) => listener())
     }
   }
   return ctrl
@@ -159,6 +171,15 @@ describe('Safe notifications', () => {
     expect(
       start({ mainCtrl: createMainCtrl({ hasOwnerKey: false }) }).onHasSafesToCheckChange
     ).toHaveBeenLastCalledWith(false)
+  })
+
+  it('BUG: reports a Safe to check once an owner of it is imported later', () => {
+    const { mainCtrl, onHasSafesToCheckChange } = start({
+      mainCtrl: createMainCtrl({ hasOwnerKey: false })
+    })
+    mainCtrl.importOwnerKey()
+
+    expect(onHasSafesToCheckChange).toHaveBeenLastCalledWith(true)
   })
 })
 
