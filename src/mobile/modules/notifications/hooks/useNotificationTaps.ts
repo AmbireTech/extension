@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Linking } from 'react-native'
 
 import { captureException } from '@common/config/analytics/CrashAnalytics'
+import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
 import { ROUTES } from '@common/modules/router/constants/common'
 
@@ -12,7 +13,8 @@ import {
   subscribeToNotificationTaps
 } from '../services/nativeNotifications'
 
-type TapTarget = { tapId: string } & ({ route: string } | { url: string })
+/** `isSafeRequest`: a Safe got a new request, which the app may not have fetched yet */
+type TapTarget = { tapId: string; isSafeRequest: boolean } & ({ route: string } | { url: string })
 
 /** The screens a notification may open. Anything else in a push is ignored */
 const NOTIFICATION_ROUTES = new Set<string>([ROUTES.dashboard])
@@ -20,9 +22,16 @@ const NOTIFICATION_ROUTES = new Set<string>([ROUTES.dashboard])
 const getTapTarget = (tap: NotificationTap | null): TapTarget | null => {
   if (!tap?.data || typeof tap.data !== 'object') return null
 
-  const { route, url } = tap.data as { route?: unknown; url?: unknown }
-  if (typeof route === 'string' && NOTIFICATION_ROUTES.has(route)) return { tapId: tap.id, route }
-  if (typeof url === 'string' && url.startsWith('https://')) return { tapId: tap.id, url }
+  const { route, url, category } = tap.data as {
+    route?: unknown
+    url?: unknown
+    category?: unknown
+  }
+  const isSafeRequest = category === 'safe'
+  if (typeof route === 'string' && NOTIFICATION_ROUTES.has(route))
+    return { tapId: tap.id, isSafeRequest, route }
+  if (typeof url === 'string' && url.startsWith('https://'))
+    return { tapId: tap.id, isSafeRequest, url }
 
   return null
 }
@@ -33,6 +42,7 @@ const getTapTarget = (tap: NotificationTap | null): TapTarget | null => {
  */
 const useNotificationTaps = (isUnlocked: boolean) => {
   const { navigate } = useNavigation()
+  const { dispatch: mainDispatch } = useController('MainController')
   const [pendingTarget, setPendingTarget] = useState<TapTarget | null>(() =>
     getTapTarget(getLaunchNotificationTap())
   )
@@ -52,6 +62,10 @@ const useNotificationTaps = (isUnlocked: boolean) => {
     if (!pendingTarget || !isUnlocked || openedTapIdRef.current === pendingTarget.tapId) return
 
     openedTapIdRef.current = pendingTarget.tapId
+    // The Safe's requests are fetched again only after a few minutes, so a request that came
+    // in since the last fetch would be missing from the screen the tap opens
+    if (pendingTarget.isSafeRequest)
+      mainDispatch({ type: 'method', params: { method: 'refreshSafeTxns', args: [] } })
     if ('route' in pendingTarget) {
       navigate(pendingTarget.route)
       return
@@ -61,7 +75,7 @@ const useNotificationTaps = (isUnlocked: boolean) => {
       console.error('Notifications: opening the link failed', error)
       captureException(error)
     })
-  }, [pendingTarget, isUnlocked, navigate])
+  }, [pendingTarget, isUnlocked, navigate, mainDispatch])
 }
 
 export default useNotificationTaps
