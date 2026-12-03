@@ -49,7 +49,7 @@ describe('NotificationsController', () => {
     await controller.waitForRegistrationSync()
 
     expect(controller.settings.isEnabled).toBe(false)
-    expect(controller.settings.categories.news).toBe(true)
+    expect(controller.settings.categories.marketing).toBe(true)
     expect(controller.registrationStatus).toBe('off')
     expect(relayer.putDevice).not.toHaveBeenCalled()
   })
@@ -68,7 +68,7 @@ describe('NotificationsController', () => {
       appVersion: '7.0.0',
       language: 'en',
       // `transactions` is on too, but it never involves the relayer
-      categories: ['news']
+      categories: ['marketing']
     })
     expect(controller.registrationStatus).toBe('registered')
   })
@@ -148,11 +148,11 @@ describe('NotificationsController', () => {
 
   it('keeps the defaults for categories the stored settings do not have yet', () => {
     const store = createStore()
-    store.set('settings', JSON.stringify({ isEnabled: true, categories: { news: false } }))
+    store.set('settings', JSON.stringify({ isEnabled: true, categories: { marketing: false } }))
     const { controller } = createController({ store })
 
     expect(controller.settings.categories).toEqual({
-      news: false,
+      marketing: false,
       transactions: true,
       bridges: true,
       safe: true

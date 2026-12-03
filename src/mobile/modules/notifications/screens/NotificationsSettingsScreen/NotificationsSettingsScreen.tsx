@@ -148,7 +148,7 @@ const NotificationsSettingsScreen = () => {
     [dispatch, settings.categories]
   )
 
-  const toggleNews = useCallback(() => toggleCategory('news'), [toggleCategory])
+  const toggleMarketing = useCallback(() => toggleCategory('marketing'), [toggleCategory])
   const toggleTransactions = useCallback(() => toggleCategory('transactions'), [toggleCategory])
   const toggleBridges = useCallback(() => toggleCategory('bridges'), [toggleCategory])
   const toggleSafe = useCallback(() => toggleCategory('safe'), [toggleCategory])
@@ -232,8 +232,8 @@ const NotificationsSettingsScreen = () => {
             <NotificationToggleOption
               title={t('News and offers')}
               description={t('New versions, rewards, new features, votes and surveys from Ambire.')}
-              isOn={settings.categories.news}
-              onToggle={toggleNews}
+              isOn={settings.categories.marketing}
+              onToggle={toggleMarketing}
               disabled={!settings.useAmbireServers}
             />
             <Text

@@ -6,7 +6,7 @@ import { isAndroid } from '@common/config/env'
 import type { NotificationCategory, NotificationData } from '../constants'
 
 const getChannelName = (category: NotificationCategory) => {
-  if (category === 'news') return i18n.t('News and offers')
+  if (category === 'marketing') return i18n.t('News and offers')
   if (category === 'bridges') return i18n.t('Swaps and bridges')
   if (category === 'safe') return i18n.t('Safe signatures')
 
@@ -14,7 +14,7 @@ const getChannelName = (category: NotificationCategory) => {
 }
 
 const CHANNEL_IMPORTANCE: Record<NotificationCategory, Notifications.AndroidImportance> = {
-  news: Notifications.AndroidImportance.DEFAULT,
+  marketing: Notifications.AndroidImportance.DEFAULT,
   transactions: Notifications.AndroidImportance.HIGH,
   bridges: Notifications.AndroidImportance.HIGH,
   safe: Notifications.AndroidImportance.HIGH
