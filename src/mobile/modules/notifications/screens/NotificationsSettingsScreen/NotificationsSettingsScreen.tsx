@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react'
-import { Linking } from 'react-native'
+import { Linking, StyleSheet, View } from 'react-native'
 
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import LiveActivitiesOffNotice from '@common/components/LiveActivitiesOffNotice'
@@ -7,8 +7,10 @@ import Text from '@common/components/Text'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
+import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
   MobileLayoutWrapperMainContent
@@ -16,6 +18,7 @@ import {
 
 import NotificationPermissionSheet from '../../components/NotificationPermissionSheet'
 import NotificationToggleOption from '../../components/NotificationToggleOption'
+import StopAmbireServersSheet from '../../components/StopAmbireServersSheet'
 import useAreLiveActivitiesTurnedOff from '../../hooks/useAreLiveActivitiesTurnedOff'
 import useNotificationPermission from '../../hooks/useNotificationPermission'
 
@@ -25,12 +28,36 @@ import type { NotificationCategory } from '../../constants'
 const selectSettings = (state: AllControllersMappingType['NotificationsController']) =>
   state.settings
 
+const DOT_SIZE = 4
+
+const styles = StyleSheet.create({
+  dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 }
+})
+
+const SharedDetail = ({ text }: { text: string }) => {
+  const { theme } = useTheme()
+
+  return (
+    <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtTy]}>
+      <View style={[styles.dot, spacings.mrSm, { backgroundColor: theme.secondaryText }]} />
+      <Text fontSize={14} appearance="secondaryText" style={flexbox.flex1}>
+        {text}
+      </Text>
+    </View>
+  )
+}
+
 const NotificationsSettingsScreen = () => {
   const { t } = useTranslation()
   const { addToast } = useToast()
   const { state: settings, dispatch } = useController('NotificationsController', selectSettings)
   const { permission, request } = useNotificationPermission()
   const { ref: sheetRef, open: openSheet, close: closeSheet } = useSheetRef()
+  const {
+    ref: stopServersSheetRef,
+    open: openStopServersSheet,
+    close: closeStopServersSheet
+  } = useSheetRef()
   const areLiveActivitiesTurnedOff = useAreLiveActivitiesTurnedOff()
 
   const isOn = settings.isEnabled && permission === 'granted'
@@ -100,14 +127,28 @@ const NotificationsSettingsScreen = () => {
   const toggleBridges = useCallback(() => toggleCategory('bridges'), [toggleCategory])
   const toggleSafe = useCallback(() => toggleCategory('safe'), [toggleCategory])
 
-  const toggleAmbireServers = useCallback(
-    () =>
+  const setUseAmbireServers = useCallback(
+    (useAmbireServers: boolean) =>
       dispatch({
         type: 'method',
-        params: { method: 'setUseAmbireServers', args: [!settings.useAmbireServers] }
+        params: { method: 'setUseAmbireServers', args: [useAmbireServers] }
       }),
-    [dispatch, settings.useAmbireServers]
+    [dispatch]
   )
+
+  // Turning them off first says what stops working
+  const toggleAmbireServers = useCallback(() => {
+    if (settings.useAmbireServers) {
+      openStopServersSheet()
+      return
+    }
+    setUseAmbireServers(true)
+  }, [settings.useAmbireServers, openStopServersSheet, setUseAmbireServers])
+
+  const stopUsingAmbireServers = useCallback(() => {
+    closeStopServersSheet()
+    setUseAmbireServers(false)
+  }, [closeStopServersSheet, setUseAmbireServers])
 
   const masterDescription =
     permission === 'denied' && settings.isEnabled
@@ -179,12 +220,28 @@ const NotificationsSettingsScreen = () => {
             </Text>
             <NotificationToggleOption
               title={t('Use Ambire servers')}
-              description={t(
-                'Needed for app news and offers, and for Safe signatures right away. Ambire gets a code to reach this phone, the platform, the app version, the language and the Safes you sign for - never your other accounts or your balances.'
-              )}
+              description={t('For news and offers, and Safe signatures right away.')}
               isOn={settings.useAmbireServers}
               onToggle={toggleAmbireServers}
-            />
+            >
+              {settings.useAmbireServers && (
+                <>
+                  <Text fontSize={14} weight="semiBold">
+                    {t('What Ambire gets')}
+                  </Text>
+                  <SharedDetail text={t('A code to reach this phone')} />
+                  <SharedDetail text={t('Your phone type, app version and language')} />
+                  <SharedDetail
+                    text={t(
+                      'The Safes you sign for, stored encrypted, while Safe signatures is on'
+                    )}
+                  />
+                  <Text fontSize={14} appearance="secondaryText" style={spacings.mtSm}>
+                    {t('Never your other accounts or your balances.')}
+                  </Text>
+                </>
+              )}
+            </NotificationToggleOption>
           </>
         )}
       </MobileLayoutWrapperMainContent>
@@ -193,6 +250,11 @@ const NotificationsSettingsScreen = () => {
         closeBottomSheet={closeSheet}
         onAllow={handleAllow}
         isBlocked={permission === 'denied'}
+      />
+      <StopAmbireServersSheet
+        sheetRef={stopServersSheetRef}
+        closeBottomSheet={closeStopServersSheet}
+        onConfirm={stopUsingAmbireServers}
       />
     </MobileLayoutContainer>
   )
