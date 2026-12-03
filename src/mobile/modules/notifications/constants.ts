@@ -1,16 +1,16 @@
 /**
  * What a notification is about. Each one has its own switch in settings and, on Android,
  * its own channel, so it can also be muted from the system settings.
- * - `news` and `marketing` are the same for every user and come from the relayer
+ * - `news` (app news and offers) is the same for every user and comes from the relayer
  * - `transactions`, `bridges` and `safe` are posted by the app itself and never involve the relayer
  */
-export type NotificationCategory = 'news' | 'marketing' | 'transactions' | 'bridges' | 'safe'
+export type NotificationCategory = 'news' | 'transactions' | 'bridges' | 'safe'
 
 /**
  * The categories the relayer sends. Only these are shared with it when the device is
  * registered; what the user chose for the rest never leaves the phone.
  */
-export const SERVER_NOTIFICATION_CATEGORIES: NotificationCategory[] = ['news', 'marketing']
+export const SERVER_NOTIFICATION_CATEGORIES: NotificationCategory[] = ['news']
 
 export interface NotificationSettings {
   /** The in-app master switch. The system permission is checked separately */
@@ -27,9 +27,9 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   isEnabled: false,
   useAmbireServers: true,
   categories: {
+    // Includes offers, which need consent (App Store Review Guideline 4.5.4). Notifications are
+    // turned on only through NotificationPermissionSheet, which asks for news and offers too
     news: true,
-    // Promotional pushes need explicit consent (App Store Review Guideline 4.5.4)
-    marketing: false,
     transactions: true,
     bridges: true,
     safe: true

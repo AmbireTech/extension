@@ -44,12 +44,12 @@ const createController = ({
 }
 
 describe('NotificationsController', () => {
-  it('starts off, with marketing off until the user turns it on', async () => {
+  it('starts off, with news and offers on for when the user turns it on', async () => {
     const { controller, relayer } = createController()
     await controller.waitForRegistrationSync()
 
     expect(controller.settings.isEnabled).toBe(false)
-    expect(controller.settings.categories.marketing).toBe(false)
+    expect(controller.settings.categories.news).toBe(true)
     expect(controller.registrationStatus).toBe('off')
     expect(relayer.putDevice).not.toHaveBeenCalled()
   })
@@ -153,7 +153,6 @@ describe('NotificationsController', () => {
 
     expect(controller.settings.categories).toEqual({
       news: false,
-      marketing: false,
       transactions: true,
       bridges: true,
       safe: true

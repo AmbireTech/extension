@@ -4,11 +4,13 @@ import { useMMKVBoolean } from 'react-native-mmkv'
 
 import BellIcon from '@common/assets/svg/BellIcon'
 import Banner from '@common/components/Banner'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
+import NotificationPermissionSheet from '@mobile/modules/notifications/components/NotificationPermissionSheet'
 import { IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY } from '@mobile/modules/notifications/constants'
 import useNotificationPermission from '@mobile/modules/notifications/hooks/useNotificationPermission'
 import notificationsStorage from '@mobile/modules/notifications/services/notificationsStorage'
@@ -21,14 +23,16 @@ const selectIsEnabled = (state: AllControllersMappingType['NotificationsControll
 /**
  * Offers to turn on notifications, which are off until the user turns them on. Shown until
  * they are on or the user closes it. Turning them on forgets the close, so the banner comes
- * back if they are turned off again. The banner explains itself, so its button shows the
- * system prompt right away, or opens the phone's settings once the system won't ask again.
+ * back if they are turned off again. Its button opens NotificationPermissionSheet, which also
+ * asks for news and offers, then shows the system prompt, or opens the phone's settings once
+ * the system won't ask again.
  */
 const NotificationsBanner = () => {
   const { t } = useTranslation()
   const { addToast } = useToast()
   const { state: isEnabled, dispatch } = useController('NotificationsController', selectIsEnabled)
   const { permission, request } = useNotificationPermission()
+  const { ref: sheetRef, open: openSheet, close: closeSheet } = useSheetRef()
   const [isDismissed, setIsDismissed] = useMMKVBoolean(
     IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY,
     notificationsStorage
@@ -71,7 +75,8 @@ const NotificationsBanner = () => {
     }
   }, [enable, addToast, t])
 
-  const handleTurnOn = useCallback(async () => {
+  const handleAllow = useCallback(async () => {
+    closeSheet()
     // Allowed already (Android before 13 allows it on install), so only the app's switch is off
     if (permission === 'granted') {
       enableAndConfirm()
@@ -83,7 +88,7 @@ const NotificationsBanner = () => {
       return
     }
     await askForPermission()
-  }, [permission, enableAndConfirm, openPhoneSettings, askForPermission])
+  }, [closeSheet, permission, enableAndConfirm, openPhoneSettings, askForPermission])
 
   const handleDismiss = useCallback(() => setIsDismissed(true), [setIsDismissed])
 
@@ -94,19 +99,27 @@ const NotificationsBanner = () => {
   if (!isVisible) return null
 
   return (
-    <Banner
-      type="info"
-      isAccent
-      CustomIcon={BellIcon}
-      title={t('Notifications are off')}
-      // One line, as the dashboard lets a short page scroll as far as its banners are tall
-      singleRow
-      buttonText={t('Turn on')}
-      onPress={handleTurnOn}
-      onCloseIconPress={handleDismiss}
-      // The same as the top padding, so the single row sits in the middle
-      style={spacings.pbTy}
-    />
+    <>
+      <Banner
+        type="info"
+        isAccent
+        CustomIcon={BellIcon}
+        title={t('Notifications are off')}
+        // One line, as the dashboard lets a short page scroll as far as its banners are tall
+        singleRow
+        buttonText={t('Turn on')}
+        onPress={openSheet}
+        onCloseIconPress={handleDismiss}
+        // The same as the top padding, so the single row sits in the middle
+        style={spacings.pbTy}
+      />
+      <NotificationPermissionSheet
+        sheetRef={sheetRef}
+        closeBottomSheet={closeSheet}
+        onAllow={handleAllow}
+        isBlocked={permission === 'denied'}
+      />
+    </>
   )
 }
 

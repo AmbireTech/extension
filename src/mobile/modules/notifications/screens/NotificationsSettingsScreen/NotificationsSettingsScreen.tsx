@@ -41,37 +41,38 @@ const NotificationsSettingsScreen = () => {
     [dispatch]
   )
 
-  const handleMasterToggle = useCallback(async () => {
+  const handleMasterToggle = useCallback(() => {
     if (isOn) {
       setEnabled(false)
       return
     }
+    // Even when the system allows them already, as the sheet asks for news and offers too
+    openSheet()
+  }, [isOn, setEnabled, openSheet])
+
+  const handleAllow = useCallback(async () => {
+    closeSheet()
     if (permission === 'granted') {
       setEnabled(true)
       return
     }
-    if (permission === 'undetermined') {
-      openSheet()
+    if (permission === 'denied') {
+      // Blocked in the system settings: turned on here, so it works once they allow it there
+      setEnabled(true)
+      try {
+        await Linking.openSettings()
+      } catch (error) {
+        captureException(error)
+        addToast(
+          t("Couldn't open your phone's settings. Open them and allow notifications for Ambire."),
+          {
+            type: 'error'
+          }
+        )
+      }
       return
     }
 
-    // Blocked in the system settings: turned on here, so it works once they allow it there
-    setEnabled(true)
-    try {
-      await Linking.openSettings()
-    } catch (error) {
-      captureException(error)
-      addToast(
-        t("Couldn't open your phone's settings. Open them and allow notifications for Ambire."),
-        {
-          type: 'error'
-        }
-      )
-    }
-  }, [isOn, permission, setEnabled, openSheet, addToast, t])
-
-  const handleAllow = useCallback(async () => {
-    closeSheet()
     try {
       const nextPermission = await request()
       if (nextPermission === 'granted') setEnabled(true)
@@ -80,7 +81,7 @@ const NotificationsSettingsScreen = () => {
       captureException(error)
       addToast(t("Couldn't turn on notifications. Please try again."), { type: 'error' })
     }
-  }, [closeSheet, request, setEnabled, addToast, t])
+  }, [closeSheet, permission, request, setEnabled, addToast, t])
 
   const toggleCategory = useCallback(
     (category: NotificationCategory) =>
@@ -95,7 +96,6 @@ const NotificationsSettingsScreen = () => {
   )
 
   const toggleNews = useCallback(() => toggleCategory('news'), [toggleCategory])
-  const toggleMarketing = useCallback(() => toggleCategory('marketing'), [toggleCategory])
   const toggleTransactions = useCallback(() => toggleCategory('transactions'), [toggleCategory])
   const toggleBridges = useCallback(() => toggleCategory('bridges'), [toggleCategory])
   const toggleSafe = useCallback(() => toggleCategory('safe'), [toggleCategory])
@@ -163,17 +163,10 @@ const NotificationsSettingsScreen = () => {
               onToggle={toggleSafe}
             />
             <NotificationToggleOption
-              title={t('App news')}
-              description={t('New versions and important notices from Ambire.')}
+              title={t('News and offers')}
+              description={t('New versions, rewards, new features, votes and surveys from Ambire.')}
               isOn={settings.categories.news}
               onToggle={toggleNews}
-              disabled={!settings.useAmbireServers}
-            />
-            <NotificationToggleOption
-              title={t('Updates and offers')}
-              description={t('Rewards, new features, votes and surveys.')}
-              isOn={settings.categories.marketing}
-              onToggle={toggleMarketing}
               disabled={!settings.useAmbireServers}
             />
             <Text
@@ -199,6 +192,7 @@ const NotificationsSettingsScreen = () => {
         sheetRef={sheetRef}
         closeBottomSheet={closeSheet}
         onAllow={handleAllow}
+        isBlocked={permission === 'denied'}
       />
     </MobileLayoutContainer>
   )
