@@ -332,12 +332,6 @@ const AccountsSettingsScreen = () => {
     ),
     [isPrivacyPoolsFiltered, theme.secondaryBackground]
   )
-  // Adapts the draggable row renderer to the plain list shown while searching
-  const renderPrivacyPoolsSearchResult = useCallback(
-    ({ item, index }: { item: PrivacyPoolsAccountDisplay; index: number }) =>
-      renderPrivacyPoolsAccount(item, index, false, undefined, undefined),
-    [renderPrivacyPoolsAccount]
-  )
 
   const renderItem = useCallback(
     (
@@ -389,12 +383,6 @@ const AccountsSettingsScreen = () => {
       isFiltered,
       debouncedSearch
     ]
-  )
-  // Adapts the draggable row renderer to the plain list shown while searching
-  const renderSearchResult = useCallback(
-    ({ item, index }: { item: AccountInterface; index: number }) =>
-      renderItem(item, index, false, undefined, undefined),
-    [renderItem]
   )
   const { maxWidthSize } = useWindowSize()
   const isWidthS = maxWidthSize('s')
@@ -462,14 +450,13 @@ const AccountsSettingsScreen = () => {
         )}
         {isPrivateTabOpen ? (
           <ScrollableWrapper
-            // Search results are ordered by relevance, so there is no order to rearrange in them
-            type={
-              isPrivacyPoolsFiltered ? WRAPPER_TYPES.FLAT_LIST : WRAPPER_TYPES.DRAGGABLE_FLAT_LIST
-            }
+            type={WRAPPER_TYPES.DRAGGABLE_FLAT_LIST}
+            // Search results are ordered by relevance, so there is no order to rearrange in them.
+            // The same list stays mounted, so searching doesn't rebuild every row
+            dragEnabled={!isPrivacyPoolsFiltered}
             data={filteredPrivacyPoolsAccounts}
             keyExtractor={privacyPoolsAccountKeyExtractor}
             onDragEnd={handlePrivacyPoolsAccountDragEnd}
-            renderItem={renderPrivacyPoolsSearchResult}
             renderDraggableItem={renderPrivacyPoolsAccount}
             ListEmptyComponent={
               // Only without any Privacy Pools account - when the search hides them all, nothing was found
@@ -482,12 +469,13 @@ const AccountsSettingsScreen = () => {
           />
         ) : (
           <ScrollableWrapper
-            // Search results are ordered by relevance, so there is no order to rearrange in them
-            type={isFiltered ? WRAPPER_TYPES.FLAT_LIST : WRAPPER_TYPES.DRAGGABLE_FLAT_LIST}
+            type={WRAPPER_TYPES.DRAGGABLE_FLAT_LIST}
+            // Search results are ordered by relevance, so there is no order to rearrange in them.
+            // The same list stays mounted, so searching doesn't rebuild every row
+            dragEnabled={!isFiltered}
             data={displayedAccounts}
             keyExtractor={keyExtractor}
             onDragEnd={handleAccDragEnd}
-            renderItem={renderSearchResult}
             renderDraggableItem={renderItem}
             getItemLayout={getItemLayout}
             ListEmptyComponent={<Text>{t('No accounts found')}</Text>}

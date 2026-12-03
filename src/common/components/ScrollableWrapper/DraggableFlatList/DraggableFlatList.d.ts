@@ -15,7 +15,7 @@ export type DraggableFlatListProps<T> = {
   getItemLayout?: FlatListProps<T>['getItemLayout']
   /**
    * Set to false to keep the list mounted while nothing can be dragged, e.g. while showing
-   * search results. Native only - the web swaps to a plain list instead
+   * search results
    */
   dragEnabled?: boolean
   scrollableWrapperStyles?: ViewStyle

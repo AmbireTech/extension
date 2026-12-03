@@ -22,6 +22,8 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 
 import DraggableItem from './DraggableItem'
 
+const NO_SENSORS: ReturnType<typeof useSensors> = []
+
 type DraggableFlatListProps<T> = {
   data: T[]
   keyExtractor: (item: T) => string
@@ -34,6 +36,7 @@ type DraggableFlatListProps<T> = {
   ) => React.ReactNode
   onDragEnd: (fromIndex: number, toIndex: number) => void
   getItemLayout?: FlatListProps<T>['getItemLayout']
+  dragEnabled?: boolean
   scrollableWrapperStyles?: ViewStyle
   contentContainerStyle?: StyleProp<ViewStyle>
 
@@ -49,6 +52,7 @@ const DraggableFlatList = forwardRef(
       renderItem,
       onDragEnd,
       getItemLayout,
+      dragEnabled = true,
       scrollableWrapperStyles,
       contentContainerStyle,
       keyboardShouldPersistTaps,
@@ -59,7 +63,9 @@ const DraggableFlatList = forwardRef(
   ) => {
     const flatListRef = useRef<any>(null)
 
-    const sensors = useSensors(useSensor(PointerSensor))
+    const pointerSensors = useSensors(useSensor(PointerSensor))
+    // Without sensors no drag can start, while the list stays mounted
+    const sensors = dragEnabled ? pointerSensors : NO_SENSORS
 
     const handleDragEnd = useCallback(
       (event: any) => {
