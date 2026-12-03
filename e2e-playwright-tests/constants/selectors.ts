@@ -32,6 +32,7 @@ const selectors = {
     warningCheckbox: 'backup-warning-checkbox',
     addressEnsField: 'address-ens-field',
     showMoreBtn: 'show-more-btn',
+    moreImportMethods: 'more-import-methods',
     viewOnlyBtnImport: 'view-only-button-import',
     importBtn: 'import-button',
     openDashboardButton: 'onboarding-completed-open-dashboard-btn',

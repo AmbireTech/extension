@@ -36,10 +36,22 @@ export class AuthPage extends BasePage {
     await this.page.getByTestId(selectors.submitButton).click()
   }
 
+  /**
+   * Shows the import methods hidden under "More" and waits until they have finished sliding
+   * open. A click on a row while the list still grows can land on another row and do nothing.
+   */
+  async showMoreImportMethods(): Promise<void> {
+    await this.click(selectors.getStarted.showMoreBtn)
+    await expect(this.page.getByTestId(selectors.getStarted.moreImportMethods)).toHaveCSS(
+      'opacity',
+      '1'
+    )
+  }
+
   // TODO: add more assertions
   async importViewOnlyAccount(account: string): Promise<void> {
     await this.click(selectors.getStarted.importExistingAccBtn)
-    await this.click(selectors.getStarted.showMoreBtn)
+    await this.showMoreImportMethods()
     await this.click(selectors.getStarted.importMethodWatchAddress)
     await this.page.locator(locators.viewOnlyInputAddressField).fill(account)
     await this.click(selectors.getStarted.viewOnlyBtnImport)
@@ -140,7 +152,7 @@ export class AuthPage extends BasePage {
   // TODO: imporove method assertions
   async importCoupleOfViewOnlyAccount(account1: string, account2: string): Promise<void> {
     await this.click(selectors.getStarted.importExistingAccBtn)
-    await this.click(selectors.getStarted.showMoreBtn)
+    await this.showMoreImportMethods()
     await this.click(selectors.getStarted.importMethodWatchAddress)
     // add address 1
     await this.page.locator(locators.viewOnlyInputAddressField).fill(account1)
@@ -240,7 +252,7 @@ export class AuthPage extends BasePage {
     const jsonBuffer = Buffer.from(JSON.stringify(saAccounts))
 
     await this.click(selectors.getStarted.importExistingAccBtn)
-    await this.click(selectors.getStarted.showMoreBtn)
+    await this.showMoreImportMethods()
     await this.click(selectors.getStarted.importMethodJSON)
     const fileInput = this.page.locator('input[type="file"]')
     await fileInput.setInputFiles({
