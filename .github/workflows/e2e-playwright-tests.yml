@@ -211,10 +211,11 @@ jobs:
 
   # ============================================================
   # 3. Test suites (parallel) — share the reusable _e2e-suite.yml
-  #    definition, parameterized per suite. All gated by build + balance-check.
+  #    definition, parameterized per suite. All gated by build; the suites
+  #    that send real transactions (tx-*) are also gated by balance-check.
   # ============================================================
   non-hw:
-    needs: [build, balance-check]
+    needs: [build]
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
     strategy:
       # A failing or slow shard must not cancel the others — each uploads its own blob report.
@@ -229,19 +230,70 @@ jobs:
       timeout-minutes: 25
     secrets: inherit
 
-  ledger:
+  # The tests that send real transactions run in one job per account, one at a time. Each
+  # account has one queue across all runs of this workflow, and `queue: max` keeps every
+  # waiting job instead of cancelling all but one. The Ledger BA has the same address as the
+  # BA, so its transaction runs with the BA's. The queue does not cover every sender, so nonces
+  # can still clash with a branch that runs an older version of this workflow, with the
+  # Mobilewright workflow (e2e-mobilewright-android.yml) or with a local run.
+  tx-basic-account:
     needs: [build, balance-check]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: e2e-real-tx-basic-account
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      suite: tx-basic-account
+      command: yarn test:tx:basic-account
+      emulator: ledger
+      timeout-minutes: 30
+    secrets: inherit
+
+  tx-smart-account:
+    needs: [build, balance-check]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: e2e-real-tx-smart-account
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      suite: tx-smart-account
+      command: yarn test:tx:smart-account
+      timeout-minutes: 25
+    secrets: inherit
+
+  tx-ledger-smart-account:
+    needs: [build, balance-check]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: e2e-real-tx-ledger-smart-account
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      suite: tx-ledger-smart-account
+      command: yarn test:tx:ledger-smart-account
+      emulator: ledger
+      timeout-minutes: 15
+    secrets: inherit
+
+  # Sends no real transaction, so it needs no queue
+  ledger:
+    needs: [build]
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/_e2e-suite.yml
     with:
       suite: ledger
       command: yarn ledger:tests
       emulator: ledger
-      timeout-minutes: 30
+      timeout-minutes: 20
     secrets: inherit
 
   trezor:
-    needs: [build, balance-check]
+    needs: [build]
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/_e2e-suite.yml
     with:
@@ -254,14 +306,24 @@ jobs:
   # ============================================================
   # 4. Merge the per-suite/shard blob reports into a single HTML report.
   #    Runs even if a suite/shard failed, so one run still gives the full
-  #    picture across non-hw (all shards), ledger and trezor.
+  #    picture across non-hw (all shards), tx-*, ledger and trezor.
   #    It lists the broken jobs and the failed tests, and on v2 it comments on the merged PR.
   # ============================================================
   report:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     # The setup jobs are listed, so a run that fails before the tests still gets a summary
-    needs: [build, balance-check, non-hw, ledger, trezor]
+    needs:
+      [
+        build,
+        balance-check,
+        non-hw,
+        tx-basic-account,
+        tx-smart-account,
+        tx-ledger-smart-account,
+        ledger,
+        trezor
+      ]
     permissions:
       contents: read
       pull-requests: write

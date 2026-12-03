@@ -1,10 +1,218 @@
 import selectors from 'constants/selectors'
+import tokens from 'constants/tokens'
+import { JsonRpcProvider } from 'ethers'
 import BootstrapContext from 'interfaces/bootstrapContext'
 import Token from 'interfaces/token'
 
 import { BrowserContext, expect, Locator, Page, Request as PWRequest } from '@playwright/test'
 
+import { BroadcastMode, expectBroadcastMocked, startBroadcastMock } from '../utils/broadcastMock'
 import { categorizeRequests } from '../utils/requests'
+
+/** The highest fee, in USD, a test may pay. Above it the broadcast is mocked. */
+export const MAX_TEST_FEE_USD = 0.1
+
+/** The RPC the app uses. Add `/<chain name>` for a chain, e.g. `/base`. */
+export const AMBIRE_RPC_URL = 'https://invictus.ambire.com'
+
+/**
+ * Broadcast errors after which signing again cannot send the transaction twice. Each text must
+ * match the app message exactly (see the bundler broadcast in signAccountOp.ts). Errors about a
+ * pending transaction are left out on purpose, because that pending transaction can be the
+ * first attempt of the same test.
+ */
+export const RETRYABLE_BROADCAST_ERRORS = [
+  'Broadcast failed because bundler was down. Please try again'
+]
+
+/**
+ * Parts of the app messages for a broadcast refused because another transaction of the account
+ * holds the nonce (see the broadcast errors in signAccountOp.ts). The real transaction jobs wait
+ * in one queue per account, so this points to a sender outside that queue.
+ */
+const PENDING_TRANSACTION_ERRORS = [
+  'Another transaction from this account is still waiting to be confirmed',
+  'Pending transaction detected',
+  'because of a pending transaction'
+]
+
+const MAX_SIGN_ATTEMPTS = 3
+const MAX_ESTIMATION_RETRIES = 3
+const SIGN_BUTTON_READY_TIMEOUT_MS = 30000
+const SIGN_OUTCOME_TIMEOUT_MS = 30000
+// The app asks the user to wait a few seconds before trying again
+const BROADCAST_RETRY_DELAY_MS = 5000
+// Hold for the same required duration as TransferPage.holdToProceedForUnknownAddress
+const HOLD_TO_SIGN_DURATION_MS = 2000
+const BLOCKING_SHEET_TIMEOUT_MS = 5000
+const SIGN_CLICK_TIMEOUT_MS = 5000
+const TRANSACTION_LANDING_TIMEOUT_MS = 60000
+const REQUIRED_CONFIRMATIONS = 1
+const RECEIPT_STATUS_SUCCESS = 1
+const MENU_OPEN_ATTEMPT_TIMEOUT_MS = 5000
+const MENU_OPEN_TIMEOUT_MS = 30000
+
+type SignOutcome =
+  | { kind: 'sent' }
+  | { kind: 'gasFeeUpdated' }
+  | { kind: 'errorToast'; testId: string; message: string }
+
+/** Reads a USD amount shown in the app, like `$1,234.56`. */
+export const parseUsdAmount = (text: string) => Number.parseFloat(text.replace(/[^0-9.]/g, ''))
+
+const getChainName = (chainId: string): string => {
+  const chainName = Object.values(tokens)
+    .flatMap((tokenByNetwork) => Object.values(tokenByNetwork))
+    .find((token) => token?.chainId === chainId)?.chainName
+
+  if (!chainName) throw new Error(`No known chain name for chain ID ${chainId}`)
+
+  return chainName
+}
+
+/** Reads the query params of a benzin URL, both on the explorer and in the extension. */
+const getBenzinUrlParams = (pageUrl: string): URLSearchParams => {
+  const url = new URL(pageUrl)
+  if (url.search) return url.searchParams
+
+  // The extension routes with the URL hash, so its params follow the "?" inside the hash
+  const queryStart = url.hash.indexOf('?')
+  if (queryStart === -1) return new URLSearchParams()
+
+  return new URLSearchParams(url.hash.slice(queryStart + 1))
+}
+
+const createRpcProvider = (chainName: string, chainId: string) =>
+  new JsonRpcProvider(`${AMBIRE_RPC_URL}/${chainName}`, Number(chainId), { staticNetwork: true })
+
+const waitForSuccessfulReceipt = async (chainId: string, txnId: string) => {
+  const chainName = getChainName(chainId)
+  const provider = createRpcProvider(chainName, chainId)
+
+  try {
+    const receipt = await provider.waitForTransaction(
+      txnId,
+      REQUIRED_CONFIRMATIONS,
+      TRANSACTION_LANDING_TIMEOUT_MS
+    )
+    expect(receipt?.status, `Transaction ${txnId} on ${chainName} did not succeed`).toBe(
+      RECEIPT_STATUS_SUCCESS
+    )
+  } finally {
+    provider.destroy()
+  }
+}
+
+const expectSignButtonReady = async (signButton: Locator) => {
+  await expect(signButton).toBeVisible({ timeout: SIGN_BUTTON_READY_TIMEOUT_MS })
+  await expect(signButton).not.toHaveAttribute('aria-disabled', 'true', {
+    timeout: SIGN_BUTTON_READY_TIMEOUT_MS
+  })
+}
+
+const pressSignButton = async (signPage: Page, signButton: Locator, holdToSign: boolean) => {
+  if (holdToSign) {
+    await signButton.hover()
+    await signPage.mouse.down()
+    await signPage.waitForTimeout(HOLD_TO_SIGN_DURATION_MS)
+    await signPage.mouse.up()
+    return
+  }
+
+  // Clicking Sign can be intercepted by a transient BottomSheet/overlay (e.g. a warning
+  // or loading state) that briefly covers the button, silently swallowing the click.
+  // Retry the whole click-and-check cycle until it actually lands, instead of a single
+  // fixed-delay wait followed by one last attempt that can still fail the same way.
+  // A sheet that holds the Sign button itself is the sign screen, not an overlay. The button can
+  // sit in the sheet's footer, outside the content that carries the open sheet's test ID.
+  const blockingSheet = signPage
+    .locator(selectors.sheetRoot)
+    .filter({ has: signPage.getByTestId(selectors.bottomSheet) })
+    .filter({ hasNot: signButton })
+    .first()
+  await expect(async () => {
+    if (await blockingSheet.isVisible().catch(() => false)) {
+      await blockingSheet.waitFor({ state: 'hidden', timeout: BLOCKING_SHEET_TIMEOUT_MS })
+    }
+    await signButton.click({ timeout: SIGN_CLICK_TIMEOUT_MS })
+  }).toPass({ timeout: SIGN_BUTTON_READY_TIMEOUT_MS })
+}
+
+const retryFailedEstimation = async (signPage: Page, signButton: Locator) => {
+  const warning = signPage.getByTestId(selectors.transaction.bundlerWarning)
+  const retryButton = signPage.getByTestId(selectors.transaction.bundlerWarningRetryButton)
+
+  for (let attempt = 1; attempt <= MAX_ESTIMATION_RETRIES; attempt += 1) {
+    if (!(await retryButton.isVisible())) return
+
+    console.warn(
+      `⚠️ Estimation retry ${attempt}/${MAX_ESTIMATION_RETRIES}: ${await warning.innerText()}`
+    )
+    await retryButton.click()
+    await expectSignButtonReady(signButton)
+  }
+}
+
+const getNewErrorToast = (signPage: Page, handledToastTestIds: string[]) => {
+  const prefix = selectors.transaction.errorToastTestIdPrefix
+  const excludeHandled = handledToastTestIds.map((testId) => `:not([data-testid="${testId}"])`)
+
+  return signPage
+    .locator(`[data-testid^="${prefix}"]${excludeHandled.join('')}`)
+    .filter({ visible: true })
+    .first()
+}
+
+const waitForSignOutcome = async (
+  signPage: Page,
+  successLocator: Locator,
+  handledToastTestIds: string[]
+): Promise<SignOutcome> => {
+  const errorToast = getNewErrorToast(signPage, handledToastTestIds)
+  const visibleSuccess = successLocator.filter({ visible: true })
+  const visibleGasFeeUpdatedModal = signPage
+    .getByTestId(selectors.transaction.previousFeeAmountText)
+    .filter({ visible: true })
+
+  await expect(visibleSuccess.or(errorToast).or(visibleGasFeeUpdatedModal).first()).toBeVisible({
+    timeout: SIGN_OUTCOME_TIMEOUT_MS
+  })
+
+  if (await visibleSuccess.count()) return { kind: 'sent' }
+  if (await visibleGasFeeUpdatedModal.count()) return { kind: 'gasFeeUpdated' }
+
+  return {
+    kind: 'errorToast',
+    testId: (await errorToast.getAttribute('data-testid')) ?? '',
+    message: await errorToast.innerText()
+  }
+}
+
+/**
+ * Accepts the "Gas fee updated" dialog. Nothing was sent when it shows, so when the updated fee
+ * is above the test fee limit it starts the broadcast mock first. Returns the broadcast mode
+ * for the next attempt.
+ */
+const acceptUpdatedGasFee = async (
+  signPage: Page,
+  broadcastMode: BroadcastMode
+): Promise<BroadcastMode> => {
+  const updatedFee = parseUsdAmount(
+    await signPage.getByTestId(selectors.transaction.updatedFeeAmountText).innerText()
+  )
+  let nextBroadcastMode = broadcastMode
+
+  if (broadcastMode === 'real' && updatedFee > MAX_TEST_FEE_USD) {
+    await startBroadcastMock(
+      signPage.context(),
+      `The fee rose to $${updatedFee} while signing, above the $${MAX_TEST_FEE_USD} limit`
+    )
+    nextBroadcastMode = 'mocked'
+  }
+
+  await signPage.getByTestId(selectors.transaction.dualChoiceModalAcceptButton).click()
+  return nextBroadcastMode
+}
 
 export class BasePage {
   page: Page
@@ -51,7 +259,18 @@ export class BasePage {
       .click()
   }
 
-  async clickOnMenuToken(token: Token, menuSelector: string = selectors.tokensSelect) {
+  /** Waits until no sheet is open or still closing. */
+  async waitForSheetsClosed() {
+    // A sheet keeps its test ID until its close animation ends, and while it is there a search
+    // or a click goes to the closing sheet instead of the next one
+    await expect(this.page.getByTestId(selectors.bottomSheet)).toHaveCount(0)
+  }
+
+  /**
+   * Opens a token dropdown and waits for its search field. A click on a dropdown that is still
+   * disabled is ignored without a sign, so it clicks again until the sheet opens.
+   */
+  async openTokenMenu(menuSelector: string = selectors.tokensSelect) {
     // The dropdown trigger can still be disabled right after a preceding step (e.g. switching
     // networks reloads the token list), so a click that lands during that window is silently
     // ignored by the app and the menu never opens. We retry the click, but only while the
@@ -62,19 +281,25 @@ export class BasePage {
     // animation finishes.
     const bottomSheet = this.page.getByTestId(selectors.bottomSheet)
     const searchInput = this.page.getByTestId(selectors.searchInput).first()
+
+    await this.waitForSheetsClosed()
     await expect(async () => {
-      if ((await bottomSheet.count()) === 0) {
-        await this.click(menuSelector)
-      }
-      await expect(searchInput).toBeVisible({ timeout: 5000 })
-    }).toPass({ timeout: 30000 })
+      if ((await bottomSheet.count()) === 0) await this.click(menuSelector)
+      await expect(searchInput).toBeVisible({ timeout: MENU_OPEN_ATTEMPT_TIMEOUT_MS })
+    }).toPass({ timeout: MENU_OPEN_TIMEOUT_MS })
+  }
+
+  async clickOnMenuToken(token: Token, menuSelector: string = selectors.tokensSelect) {
+    await this.openTokenMenu(menuSelector)
 
     // If the token is outside the viewport, we ensure it becomes visible by searching for its symbol
-    await searchInput.fill(token.symbol)
+    await this.page.getByTestId(selectors.searchInput).first().fill(token.symbol)
 
     // Ensure we click the token inside the BottomSheet,
     // not the one rendered as the default in the Select menu.
-    const tokenLocator = bottomSheet.getByTestId(`option-${token.address}.${token.chainId}`)
+    const tokenLocator = this.page
+      .getByTestId(selectors.bottomSheet)
+      .getByTestId(`option-${token.address}.${token.chainId}`)
     await tokenLocator.click()
   }
 
@@ -282,10 +507,179 @@ export class BasePage {
       .catch(() => null)
 
     if (isHighPrice || isHighSlippage) {
-      // TODO: change methods once we have IDs
+      // TODO: change the checkbox selector once it has an ID
       await this.click(selectors.continueAnywayCheckboxSaB)
-      await this.page.locator(selectors.continueAnywayButton).click()
+      await this.page.getByTestId(selectors.transaction.dualChoiceModalAcceptButton).click()
     }
+  }
+
+  /**
+   * Starts the broadcast mock in this page's browser context, so the app's next broadcasts are
+   * answered without reaching a chain until the test ends. See `startBroadcastMock` for the
+   * covered broadcast paths. The reason is reported with the test.
+   */
+  async mockBroadcast(reason: string): Promise<void> {
+    await startBroadcastMock(this.context, reason)
+  }
+
+  /** The fee of the selected fee option on a sign screen, in USD. Throws when it cannot be read. */
+  async getSelectedFeeUsd(signPage: Page): Promise<number> {
+    const feeText = await signPage
+      .getByTestId(selectors.transaction.feeTokensSelectDropdown)
+      .locator(selectors.transaction.feeTokenInDollars)
+      .first()
+      .innerText()
+    const feeUsd = parseUsdAmount(feeText)
+
+    if (!Number.isFinite(feeUsd)) {
+      throw new Error(`Could not read the transaction fee (got "${feeText}")`)
+    }
+
+    return feeUsd
+  }
+
+  /**
+   * Decides how the transaction on a sign screen is sent, before Sign is clicked. It is mocked
+   * when the caller asks for it or when the selected fee is above `MAX_TEST_FEE_USD`, and then
+   * the broadcast mock starts here.
+   */
+  async chooseBroadcastMode(
+    signPage: Page,
+    requestedBroadcastMode: BroadcastMode = 'real'
+  ): Promise<BroadcastMode> {
+    const feeUsd = await this.getSelectedFeeUsd(signPage)
+
+    if (feeUsd > MAX_TEST_FEE_USD) {
+      await this.mockBroadcast(`The fee $${feeUsd} is above the $${MAX_TEST_FEE_USD} limit`)
+      return 'mocked'
+    }
+
+    if (requestedBroadcastMode === 'mocked') {
+      await this.mockBroadcast(`The test never sends a real transaction (fee $${feeUsd})`)
+      return 'mocked'
+    }
+
+    return 'real'
+  }
+
+  /**
+   * Signs on a sign screen and recovers only from errors after which the app confirms that
+   * nothing was sent: it retries a failed estimation, signs again after a known broadcast
+   * error and accepts a "Gas fee updated" dialog. Any other error fails the test, as the
+   * transaction may already be sent, and an error about another pending transaction of the
+   * account says so in the failure. When the updated fee is above the test fee limit, the
+   * broadcast is mocked from then on. Returns how the transaction was sent.
+   */
+  async signTransaction({
+    signPage,
+    signButton,
+    successLocator,
+    holdToSign = false,
+    broadcastMode = 'real',
+    beforeSignClick,
+    afterSignClick
+  }: {
+    signPage: Page
+    signButton: Locator
+    /** Shows once the transaction is sent, e.g. the progress text or the signed step */
+    successLocator: Locator
+    /** Holds the button instead of clicking it, for the hold-to-sign variant */
+    holdToSign?: boolean
+    /** How the transaction is sent, as `chooseBroadcastMode` returned it */
+    broadcastMode?: BroadcastMode
+    /** Runs before every click on Sign and every accepted fee update, e.g. to clear what a hardware device showed before */
+    beforeSignClick?: () => Promise<void>
+    /** Runs after every click on Sign and every accepted fee update, e.g. to sign on a hardware device */
+    afterSignClick?: () => Promise<void>
+  }): Promise<BroadcastMode> {
+    let currentBroadcastMode = broadcastMode
+
+    await retryFailedEstimation(signPage, signButton)
+    await expectSignButtonReady(signButton)
+
+    // Toasts shown before signing have nothing to do with this transaction
+    const handledToastTestIds = await signPage
+      .locator(`[data-testid^="${selectors.transaction.errorToastTestIdPrefix}"]`)
+      .evaluateAll((toasts) => toasts.map((toast) => toast.getAttribute('data-testid') ?? ''))
+
+    const sign = async () => {
+      await beforeSignClick?.()
+      await pressSignButton(signPage, signButton, holdToSign)
+      await afterSignClick?.()
+    }
+
+    await sign()
+
+    for (let attempt = 1; ; attempt += 1) {
+      const outcome = await waitForSignOutcome(signPage, successLocator, handledToastTestIds)
+
+      if (outcome.kind === 'sent') {
+        if (currentBroadcastMode === 'mocked') expectBroadcastMocked(signPage.context())
+        return currentBroadcastMode
+      }
+
+      const isGasFeeUpdated = outcome.kind === 'gasFeeUpdated'
+      const errorText = isGasFeeUpdated ? 'Gas fee updated' : outcome.message
+
+      if (PENDING_TRANSACTION_ERRORS.some((m) => errorText.includes(m))) {
+        throw new Error(
+          `Another transaction from this account was pending, probably from a run of another branch, the Mobilewright workflow or a local test: ${errorText}`
+        )
+      }
+
+      if (!isGasFeeUpdated && !RETRYABLE_BROADCAST_ERRORS.some((m) => errorText.includes(m))) {
+        throw new Error(
+          `Signing failed with an error that may have sent the transaction: ${errorText}`
+        )
+      }
+
+      if (attempt === MAX_SIGN_ATTEMPTS) {
+        throw new Error(`Signing failed after ${MAX_SIGN_ATTEMPTS} attempts: ${errorText}`)
+      }
+
+      console.warn(
+        `⚠️ Sign attempt ${attempt}/${MAX_SIGN_ATTEMPTS} failed and nothing was sent: ${errorText}`
+      )
+
+      if (isGasFeeUpdated) {
+        await beforeSignClick?.()
+        currentBroadcastMode = await acceptUpdatedGasFee(signPage, currentBroadcastMode)
+        await afterSignClick?.()
+      } else {
+        handledToastTestIds.push(outcome.testId)
+        await signPage.waitForTimeout(BROADCAST_RETRY_DELAY_MS)
+        await expectSignButtonReady(signButton)
+        await sign()
+      }
+    }
+  }
+
+  /**
+   * Waits until the transaction on a benzin screen (the request window after signing, or the
+   * explorer) is mined successfully, so the next test does not meet a pending nonce. When the
+   * URL has the transaction hash it polls the chain for the receipt. A user operation sent
+   * through a bundler has only its own hash at first, so then it waits for the screen to show
+   * the transaction as confirmed. A mocked transaction is never on a chain, so it waits for the
+   * screen too.
+   */
+  async waitForTransactionToLand(
+    benzinPage: Page,
+    broadcastMode: BroadcastMode = 'real'
+  ): Promise<void> {
+    await expect(benzinPage.getByTestId(selectors.transaction.explorer.txnSignedStep)).toBeVisible()
+
+    const params = getBenzinUrlParams(benzinPage.url())
+    const chainId = params.get('chainId')
+    const txnId = params.get('txnId')
+
+    if (broadcastMode === 'real' && chainId && txnId) {
+      await waitForSuccessfulReceipt(chainId, txnId)
+      return
+    }
+
+    await expect(benzinPage.getByTestId(selectors.txnConfirmed)).toBeVisible({
+      timeout: TRANSACTION_LANDING_TIMEOUT_MS
+    })
   }
 
   async longPressButton(selector: string, pressTime: number) {

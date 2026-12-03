@@ -60,6 +60,9 @@ test.describe('auth', { tag: '@auth' }, () => {
 
   for (const input of seedInputs) {
     test(`import recovery phrase using ${input.name}`, async ({ pages }) => {
+      // Imports a phrase, then reveals it and exports a key, which takes about a minute on CI
+      test.setTimeout(90000)
+
       const expectedAddress = HDNodeWallet.fromPhrase(seed, input.passphrase).address
 
       await pages.auth.importExistingAccountByRecoveryPhrase(input.seed, input.passphrase)

@@ -2,28 +2,41 @@ import selectors from 'constants/selectors'
 import tokens from 'constants/tokens'
 import { SpeculosDevice } from 'libs/speculos-device/device'
 
-import { expect, Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 import type Token from 'interfaces/token'
 import type { PageManager } from 'pages/utils/page_instances'
+import type { BroadcastMode } from 'utils/broadcastMock'
+
+const SIGN_SCREEN_READY_TIMEOUT_MS = 30000
+
 export async function runSimpleTransferFlow({
   pages,
   sendToken,
   recipientAddress,
   feeToken,
   payWithGasTank,
+  feePayerAddress,
   message,
   assertNoInitialTx = false,
-  ledgerSimulatorControls = undefined
+  expectFirstTimeRecipient = false,
+  holdProceedButton,
+  ledgerSimulatorControls = undefined,
+  broadcast = 'real'
 }: {
   pages: PageManager
   sendToken: Token
   recipientAddress: string
   feeToken: Token
   payWithGasTank: boolean
+  feePayerAddress?: string
   message: string
   assertNoInitialTx?: boolean
+  // Only for an unknown recipient with no earlier send, which asks for a hold to proceed
+  expectFirstTimeRecipient?: boolean
+  holdProceedButton?: boolean
   ledgerSimulatorControls?: SpeculosDevice
+  broadcast?: BroadcastMode
 }) {
   if (assertNoInitialTx) {
     await test.step('assert no transaction on Activity tab', async () => {
@@ -43,26 +56,33 @@ export async function runSimpleTransferFlow({
     await pages.transfer.fillRecipient(recipientAddress)
   })
 
-  let signed = false
+  if (expectFirstTimeRecipient) {
+    await test.step('assert first time recipient warning and hold to proceed', async () => {
+      await pages.transfer.expectFirstTimeRecipientHold()
+    })
+  }
+
+  let broadcastMode: BroadcastMode = 'real'
   await test.step('send transaction', async () => {
-    signed = await pages.transfer.signSlowSpeedTransaction({
+    broadcastMode = await pages.transfer.signSlowSpeedTransaction({
       feeToken,
       payWithGasTank,
+      feePayerAddress,
       sendToken,
       message,
-      ledgerSimulatorControls
+      ledgerSimulatorControls,
+      holdProceedButton,
+      broadcast
     })
   })
-
-  // When the fee is above the $0.10 test limit, `signSlowSpeedTransaction` skips signing on purpose.
-  // Nothing was broadcasted, so skip the test instead of failing the assertions below.
-  test.skip(!signed, 'Transaction fee exceeded the $0.10 limit; signing was skipped.')
 
   await test.step('assert new transaction on Activity tab', async () => {
     await pages.transfer.checkSendTransactionOnActivityTab()
   })
 
-  await test.step('assert funds sent to recipient address on explorer', async () => {
+  // A mocked transaction is not on any chain, so the explorer cannot show it
+  const explorerStep = broadcastMode === 'mocked' ? test.step.skip : test.step
+  await explorerStep('assert funds sent to recipient address on explorer', async () => {
     const viewTransactionLink = pages.basePage.page
       .getByTestId(selectors.dashboard.viewTransactionLink)
       .first()
@@ -87,15 +107,15 @@ export async function runBatchTransferFlow({
   pages,
   sendToken,
   recipientAddress,
-  ledgerSimulatorControls = undefined
+  ledgerSimulatorControls = undefined,
+  broadcast = 'real'
 }: {
   pages: PageManager
   sendToken: Token
   recipientAddress: string
   ledgerSimulatorControls?: SpeculosDevice | undefined
+  broadcast?: BroadcastMode
 }) {
-  const page = pages.transfer.page
-
   await test.step('start monitoring requests', async () => {
     await pages.transfer.monitorRequests()
   })
@@ -120,45 +140,41 @@ export async function runBatchTransferFlow({
     await pages.transfer.addToBatch()
   })
 
-  await test.step('go to dashboard', async () => {
-    await pages.transfer.click(selectors.goDashboardButton)
-  })
-
-  await test.step('open AccountOp screen and sign', async () => {
-    const context = page.context()
-    const actionWindowPromise = new Promise<Page>((resolve) => {
-      context.once('page', resolve)
-    })
-
-    await page.getByTestId(selectors.bannerButtonOpen).first().click()
-
-    const actionWindow = await actionWindowPromise
-    await page.waitForTimeout(10000) // wait for the AccountOp details to be displayed on the Ledger simulator
+  await test.step('go to dashboard, open AccountOp screen and sign', async () => {
+    const actionWindow = await pages.transfer.openBatchSignScreen()
 
     // A brand-new recipient address makes the app show a warning banner on this screen, which
     // turns the sign button into a hold-to-sign button (testID `proceed-btn`, see Footer.web.tsx)
-    // instead of the regular one-click button (testID `transaction-button-sign`). In CI this test
-    // runs after another test in the same suite already sent to `recipientAddress`, so the address
-    // is already known and the regular button shows up; running this test in isolation against a
-    // fresh recipient shows the hold-to-sign variant instead, so both need to be handled here.
-    await expect(async () => {
-      const holdToSignButton = actionWindow.getByTestId(selectors.transaction.proceedBtn)
-      if (await holdToSignButton.isVisible()) {
-        // Hold for the same required duration as TransferPage.holdToProceedForUnknownAddress
-        await holdToSignButton.hover()
-        await actionWindow.mouse.down()
-        await actionWindow.waitForTimeout(2000)
-        await actionWindow.mouse.up()
-      } else {
-        await expect(actionWindow.getByTestId(selectors.signTransactionButton)).toBeVisible()
-        await actionWindow.getByTestId(selectors.signTransactionButton).click()
-      }
-    }).toPass({ timeout: 30000 })
+    // instead of the regular one-click button (testID `transaction-button-sign`). Whether the app
+    // already knows `recipientAddress` depends on the account's history, so both are handled here.
+    // The banners are known once the transaction is checked, which is when the button is enabled.
+    const holdToSignButton = actionWindow.getByTestId(selectors.transaction.proceedBtn)
+    const regularSignButton = actionWindow.getByTestId(selectors.signTransactionButton)
+    const signButton = holdToSignButton.or(regularSignButton).first()
+    await expect(signButton).toBeVisible({ timeout: SIGN_SCREEN_READY_TIMEOUT_MS })
+    await expect(signButton).not.toHaveAttribute('aria-disabled', 'true', {
+      timeout: SIGN_SCREEN_READY_TIMEOUT_MS
+    })
+    const isHoldToSign = await holdToSignButton.isVisible()
 
-    if (ledgerSimulatorControls) {
-      await page.waitForTimeout(2000) // wait for the transaction details to be displayed on the Ledger simulator
-      await ledgerSimulatorControls.signSmartAccountTransaction()
-    }
+    const broadcastMode = await pages.transfer.chooseBroadcastMode(actionWindow, broadcast)
+
+    await pages.transfer.signTransaction({
+      signPage: actionWindow,
+      signButton: isHoldToSign ? holdToSignButton : regularSignButton,
+      holdToSign: isHoldToSign,
+      broadcastMode,
+      successLocator: actionWindow.getByTestId(selectors.transaction.explorer.txnSignedStep),
+      beforeSignClick: async () => {
+        await ledgerSimulatorControls?.resetEvents()
+      },
+      afterSignClick: async () => {
+        if (!ledgerSimulatorControls) return
+
+        // It waits for the transaction details to show on the Ledger simulator first
+        await ledgerSimulatorControls.signSmartAccountTransaction()
+      }
+    })
 
     await expect(actionWindow.getByTestId(selectors.txnConfirmed)).toBeVisible({
       timeout: 20000

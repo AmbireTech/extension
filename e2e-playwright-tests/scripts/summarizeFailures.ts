@@ -1,6 +1,13 @@
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'fs'
 
-import type { JSONReport, JSONReportSpec, JSONReportSuite } from '@playwright/test/reporter'
+import type {
+  JSONReport,
+  JSONReportSpec,
+  JSONReportSuite,
+  JSONReportTest
+} from '@playwright/test/reporter'
+
+import { MOCKED_BROADCAST_ANNOTATION } from '../utils/broadcastMock'
 
 // Usage: ts-node scripts/summarizeFailures.ts <merged JSON report> <markdown output>
 // NEEDS_JSON holds `toJSON(needs)` of the report job, so jobs that broke outside a test show too.
@@ -15,10 +22,15 @@ type JobResults = Record<string, { result: string }>
 const collectSpecs = (suites: JSONReportSuite[]): JSONReportSpec[] =>
   suites.flatMap((suite) => [...suite.specs, ...collectSpecs(suite.suites ?? [])])
 
-const getFailedTests = (report: JSONReport) =>
+const isMocked = (test: JSONReportTest) =>
+  test.results.some((result) =>
+    result.annotations.some(({ type }) => type === MOCKED_BROADCAST_ANNOTATION)
+  )
+
+const listTests = (report: JSONReport, isListed: (test: JSONReportTest) => boolean) =>
   collectSpecs(report.suites).flatMap((spec) =>
     spec.tests
-      .filter((test) => test.status === 'unexpected')
+      .filter(isListed)
       .map((test) => `- ${spec.title} (${test.projectName}), \`${spec.file}:${spec.line}\``)
   )
 
@@ -29,7 +41,8 @@ const getBrokenJobs = (jobResults: JobResults) =>
 
 const buildSummary = (report: JSONReport | null, jobResults: JobResults) => {
   const brokenJobs = getBrokenJobs(jobResults)
-  const failedTests = report ? getFailedTests(report) : []
+  const failedTests = report ? listTests(report, (test) => test.status === 'unexpected') : []
+  const mockedTests = report ? listTests(report, isMocked) : []
 
   const lines = ['## E2E failures', '']
 
@@ -44,6 +57,8 @@ const buildSummary = (report: JSONReport | null, jobResults: JobResults) => {
   } else {
     lines.push('No test failed.', '')
   }
+
+  if (mockedTests.length) lines.push('### Mocked broadcast', '', ...mockedTests, '')
 
   return lines.join('\n')
 }

@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test'
 
 import type Token from 'interfaces/token'
 import type { PageManager } from 'pages/utils/page_instances'
+import type { BroadcastMode } from 'utils/broadcastMock'
 
 export async function runSwapFlow({
   pages,
@@ -15,7 +16,8 @@ export async function runSwapFlow({
   message = 'Mission accomplished.',
   assertNoInitialTx = false,
   assertPortfolioRefreshScopedToSendNetwork = true,
-  ledgerSimulatorControls
+  ledgerSimulatorControls,
+  broadcast = 'real'
 }: {
   pages: PageManager
   sendToken: Token
@@ -27,6 +29,7 @@ export async function runSwapFlow({
   // post-broadcast guard unreliable (see signSlowSpeedTransaction for the full explanation).
   assertPortfolioRefreshScopedToSendNetwork?: boolean
   ledgerSimulatorControls?: SpeculosDevice
+  broadcast?: BroadcastMode
 }) {
   if (assertNoInitialTx) {
     await test.step('assert no transaction on Activity tab', async () => {
@@ -38,20 +41,16 @@ export async function runSwapFlow({
     await pages.swapAndBridge.prepareBridgeTransaction(bridgeAmount, sendToken, receiveToken)
   })
 
-  let signed = false
   await test.step('sign transaction', async () => {
-    signed = await pages.transfer.signSlowSpeedTransaction({
+    await pages.transfer.signSlowSpeedTransaction({
       sendToken,
       message,
       ledgerSimulatorControls,
       awaitConfirmation: false,
-      assertPortfolioRefreshScopedToSendNetwork
+      assertPortfolioRefreshScopedToSendNetwork,
+      broadcast
     })
   })
-
-  // When the fee is above the $0.10 test limit, `signSlowSpeedTransaction` skips signing on purpose.
-  // Nothing was broadcasted, so skip the test instead of failing the Activity tab assertion below.
-  test.skip(!signed, 'Transaction fee exceeded the $0.10 limit; signing was skipped.')
 
   await test.step('assert new transaction on Activity tab', async () => {
     // TODO: fix
@@ -63,12 +62,14 @@ export async function runSwapBatchFlow({
   pages,
   swapAmount,
   fromToken,
-  toToken
+  toToken,
+  broadcast = 'real'
 }: {
   pages: PageManager
   swapAmount: number
   fromToken: Token
   toToken: Token
+  broadcast?: BroadcastMode
 }) {
   await test.step('start monitoring requests', async () => {
     await pages.swapAndBridge.monitorRequests()
@@ -81,7 +82,7 @@ export async function runSwapBatchFlow({
 
   await test.step('add second swap + sign', async () => {
     await pages.swapAndBridge.prepareSwapAndBridge(swapAmount, fromToken, toToken)
-    await pages.swapAndBridge.batchActionWithSign()
+    await pages.swapAndBridge.batchActionWithSign(fromToken, broadcast)
   })
 
   await test.step('stop monitoring requests and expect no uncategorized requests', async () => {
@@ -100,7 +101,8 @@ export async function runSwapProceedFlow({
   toToken,
   sendAmount,
   assertNoInitialTx = false,
-  ledgerSimulatorControls
+  ledgerSimulatorControls,
+  broadcast = 'real'
 }: {
   pages: PageManager
   fromToken: Token
@@ -108,6 +110,7 @@ export async function runSwapProceedFlow({
   sendAmount: number
   assertNoInitialTx?: boolean
   ledgerSimulatorControls?: SpeculosDevice
+  broadcast?: BroadcastMode
 }) {
   if (assertNoInitialTx) {
     await test.step('assert no transaction on Activity tab', async () => {
@@ -120,14 +123,9 @@ export async function runSwapProceedFlow({
     await pages.swapAndBridge.prepareSwapAndBridge(sendAmount, fromToken, toToken)
   })
 
-  let signed = false
   await test.step('proceed and sign transaction', async () => {
-    signed = await pages.swapAndBridge.proceedTransaction(ledgerSimulatorControls)
+    await pages.swapAndBridge.proceedTransaction(ledgerSimulatorControls, broadcast)
   })
-
-  // When the fee is above the $0.10 test limit, `proceedTransaction` skips signing on purpose.
-  // Nothing was broadcasted, so skip the test instead of failing the Activity tab assertion below.
-  test.skip(!signed, 'Transaction fee exceeded the $0.10 limit; signing was skipped.')
 
   await test.step('assert new transaction on Activity tab', async () => {
     // TODO: fix

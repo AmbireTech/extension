@@ -51,6 +51,24 @@ npx playwright test --headed
 npx playwright test tests/example.spec.ts
 ```
 
+### Test groups and why some run one at a time
+
+CI (`.github/workflows/e2e-playwright-tests.yml`) runs each group below in its own job.
+
+- `test:tx:basic-account`, `test:tx:smart-account`, `test:tx:ledger-smart-account`: these are
+  the only tests that send real transactions. All tests in a job send from one account, so they
+  run with `--workers=1`. With two workers, the second test would meet the pending transaction of
+  the first one and fail. Each job also waits in its account's queue across all runs of the
+  workflow. The queue makes clashes rare, but it does not stop all of them. A branch that runs an
+  older version of the workflow, the Mobilewright workflow and a local run with the shared `.env`
+  can still send from the same account at the same time. The test then fails with a message that
+  another transaction from the account was pending.
+- `ledger:tests`: all tests share one Speculos device, so they run with `--workers=1`. Two
+  workers would press the device's buttons at the same time. With `mode: 'serial'`, one failure
+  skipped the rest of the file. With `--workers=1`, a failed test retries alone.
+- `test:all:non-hw`: everything else, in parallel. These tests never send a real transaction.
+  The ones that sign use the broadcast mock (`utils/broadcastMock.ts`).
+
 ## 🔐 Running the Ledger tests locally (Speculos emulator)
 
 The Ledger tests (`@ledgerTests`) drive a [Speculos](https://github.com/LedgerHQ/speculos)

@@ -27,8 +27,9 @@ const config: PlaywrightTestConfig = {
   timeout: 180 * 1000, // 3min
   reportSlowTests: null,
   snapshotPathTemplate: 'data/screenshots/{projectName}/{testFilePath}/{arg}/text',
-  // Increasing also increases the time it takes to run the tests!
-  retries: process.env.CI ? 2 : 0,
+  // A retry hides real bugs, so only the `@tx` tests that depend on live networks retry,
+  // through `mainConstants.txTestRetries`.
+  retries: 0,
   // CI runners are small; fewer workers avoids fighting Speculos + Docker for CPU/RAM.
   workers,
   fullyParallel: true,

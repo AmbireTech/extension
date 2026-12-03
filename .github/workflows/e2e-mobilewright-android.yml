@@ -17,6 +17,10 @@ permissions:
   actions: read
 
 jobs:
+  # Sends real transactions from the BA and the SA outside the per-account queues of
+  # e2e-playwright-tests.yml. A job can be in only one concurrency group, so it cannot wait in
+  # both. A real transaction test that runs at the same time can fail because of a nonce clash.
+  # TODO: Handle this
   android-tests:
     runs-on: ubuntu-latest
     environment: testing

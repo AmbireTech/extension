@@ -2,12 +2,14 @@ import locators from 'constants/locators'
 import selectors from 'constants/selectors'
 import BootstrapContext from 'interfaces/bootstrapContext'
 import Tabs from 'interfaces/tabs'
+import Token from 'interfaces/token'
 
 import { expect } from '@playwright/test'
 
-import { BasePage } from './basePage'
+import { BasePage, parseUsdAmount } from './basePage'
 
 const SELECT_ACCOUNT_TIMEOUT = 15000
+const PORTFOLIO_READY_TIMEOUT_MS = 60000
 
 export class DashboardPage extends BasePage {
   extensionURL: string
@@ -33,6 +35,51 @@ export class DashboardPage extends BasePage {
         timeout: SELECT_ACCOUNT_TIMEOUT
       })
       .toBe(accountAddr)
+  }
+
+  /** The USD value of a token on the dashboard, or 0 when it has no row there, like with no balance or a collapsed dust amount. */
+  async getTokenUsdValue(token: Token): Promise<number> {
+    const usdValue = this.page.getByTestId(
+      selectors.dashboard.tokenUsdValue(token.address, token.chainId)
+    )
+    if (!(await usdValue.count())) return 0
+
+    return parseUsdAmount(await usdValue.innerText())
+  }
+
+  /**
+   * Opens the dashboard and returns the token worth more in USD as `fromToken`. A swap or a
+   * bridge from it moves the funds toward the other token, so over many runs they flow back and
+   * forth instead of running out. Token amounts cannot be compared, as the prices differ.
+   */
+  async orderTokensByUsdValue(
+    tokenA: Token,
+    tokenB: Token
+  ): Promise<{ fromToken: Token; toToken: Token }> {
+    await this.navigateToDashboard()
+    // A token row may be missing only because its network has not loaded yet, so each token waits
+    // for its own row, or for every network to load when it has none. One slow network that
+    // holds no token of the two doesn't hold the test back
+    const tokensListFooter = this.page.getByTestId(selectors.dashboard.tokensListFooter)
+    await Promise.all(
+      [tokenA, tokenB].map((token) =>
+        expect(
+          this.page
+            .getByTestId(selectors.dashboard.tokenUsdValue(token.address, token.chainId))
+            .or(tokensListFooter)
+            .first()
+        ).toBeAttached({ timeout: PORTFOLIO_READY_TIMEOUT_MS })
+      )
+    )
+
+    const [usdValueA, usdValueB] = await Promise.all([
+      this.getTokenUsdValue(tokenA),
+      this.getTokenUsdValue(tokenB)
+    ])
+
+    if (usdValueA >= usdValueB) return { fromToken: tokenA, toToken: tokenB }
+
+    return { fromToken: tokenB, toToken: tokenA }
   }
 
   // TODO: should be refactored
@@ -105,24 +152,13 @@ export class DashboardPage extends BasePage {
 
     // enter search phrase
     await this.entertext(selectors.searchInput, 'SigTool')
-    await this.page.waitForTimeout(2000) // wait for search result
+    // wait for search result
+    await expect(this.page.getByTestId(selectors.sigtool.dappWrapper)).toHaveCount(1)
 
-    const wrapper = this.page.getByTestId(selectors.sigtool.dappWrapper)
     const button = this.page.getByTestId(selectors.sigtool.sigToolIconButton)
     const ethNetwork = this.page.locator(selectors.sigtool.sigToolNetworkEth)
     const baseNetwork = this.page.locator(selectors.sigtool.sigToolNetworkBase)
 
-    // define element box
-    const box = await wrapper.boundingBox()
-
-    // move mouse to the center of the elem
-    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await this.page.waitForTimeout(1000)
-    // move mouse outside of the element
-    await this.page.mouse.move(box.x + box.width + 50, box.y + box.height + 50)
-    await this.page.waitForTimeout(1000)
-    // return mouse to the center of the element
-    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await button.waitFor({ state: 'visible' })
     await button.waitFor({ state: 'attached' })
     await button.click()
@@ -138,24 +174,12 @@ export class DashboardPage extends BasePage {
 
     // enter search phrase
     await this.entertext(selectors.searchInput, 'SigTool')
-    await this.page.waitForTimeout(2000) // wait for search result
+    // wait for search result
+    await expect(this.page.getByTestId(selectors.sigtool.dappWrapper)).toHaveCount(1)
 
-    const wrapper = this.page.getByTestId(selectors.sigtool.dappWrapper)
     const button = this.page.getByTestId(selectors.sigtool.sigToolIconButton)
-    // A sheet's hidden copy, which it measures its height with, has the same text
-    const disconnect = this.page.locator(selectors.sigtool.disconnectDapp).filter({ visible: true })
+    const disconnect = this.page.locator(selectors.sigtool.disconnectDapp)
 
-    // define element box
-    const box = await wrapper.boundingBox()
-
-    // move mouse to the center of the elem
-    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await this.page.waitForTimeout(1000)
-    // move mouse outside of the element
-    await this.page.mouse.move(box.x + box.width + 50, box.y + box.height + 50)
-    await this.page.waitForTimeout(1000)
-    // return mouse to the center of the element
-    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await button.waitFor({ state: 'visible' })
     await button.waitFor({ state: 'attached' })
     await button.click()

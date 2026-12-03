@@ -1,8 +1,8 @@
 import { baParams, SA_ADDRESS } from 'constants/env'
+import mainConstants from 'constants/mainConstants'
 import selectors from 'constants/selectors'
 import tokens from 'constants/tokens'
 import { test } from 'fixtures/pageObjects'
-import { runSimpleTransferFlow } from 'flows/transferFlow'
 
 import { expect } from '@playwright/test'
 
@@ -10,7 +10,8 @@ import { expect } from '@playwright/test'
  * @description mock relayer is down
  */
 
-test.describe.skip('Mock Relayer down', { tag: '@relayer' }, () => {
+test.describe.skip('Mock Relayer down', { tag: ['@relayer', '@tx', '@txBasicAccount'] }, () => {
+  test.describe.configure({ retries: mainConstants.txTestRetries })
   const sendTokenUsdcOp = tokens.usdc.optimism
   const feeTokenEthOp = tokens.eth.optimism
   const recepientAddress = SA_ADDRESS

@@ -1,8 +1,8 @@
 name: E2E suite (reusable)
 
 # Runs ONE e2e suite against the prebuilt webkit extension (the `webkit-build` artifact
-# produced by the caller's `build` job in the same run). Parameterized so non-hw / ledger /
-# trezor share a single step definition.
+# produced by the caller's `build` job in the same run). Parameterized so non-hw / tx /
+# ledger / trezor share a single step definition.
 on:
   workflow_call:
     inputs:
@@ -25,7 +25,7 @@ on:
         type: number
 
 # Non-secret config (vars). Reusable workflows do NOT inherit the caller's env, so the shared
-# vars block is repeated here once for all three suite invocations. Resolves because the `run`
+# vars block is repeated here once for all suite invocations. Resolves because the `run`
 # job below declares `environment: testing`. Secrets are NOT allowed in workflow-level env and
 # live in the job's `env` instead.
 env:
