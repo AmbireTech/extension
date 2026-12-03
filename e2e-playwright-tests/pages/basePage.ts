@@ -271,14 +271,6 @@ export class BasePage {
     return categorizeRequests(this.collectedRequests)
   }
 
-  async getDashboardTokenBalance(token: Token) {
-    const balanceText = await this.getText(`token-balance-${token.address}.${token.chainId}`)
-    const parseText = balanceText.replace(/,/g, '')
-    const tokenBalance = parseFloat(parseText)
-
-    return tokenBalance
-  }
-
   // approve the high impact modal if appears
   async handlePriceWarningModals() {
     const isHighPrice = await this.page

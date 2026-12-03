@@ -2,7 +2,6 @@ import locators from 'constants/locators'
 import selectors from 'constants/selectors'
 import BootstrapContext from 'interfaces/bootstrapContext'
 import Tabs from 'interfaces/tabs'
-import Threshold, { ThresholdError } from 'interfaces/threshold'
 
 import { expect } from '@playwright/test'
 
@@ -80,93 +79,6 @@ export class DashboardPage extends BasePage {
     } else {
       throw new Error('Modal text not found')
     }
-  }
-
-  async getCurrentBalance() {
-    const amountText = await this.page.getByTestId(selectors.dashboardGasTankBalance).innerText()
-    const amountNumber = parseFloat(amountText.replace(/[^\d.]/g, ''))
-
-    return amountNumber
-  }
-
-  async #checkBalanceThresholds(params: { thresholds: Threshold[] }): Promise<{
-    errors: ThresholdError[]
-    warnings: ThresholdError[]
-  }> {
-    const { thresholds } = params
-
-    const errors: ThresholdError[] = []
-    const warnings: ThresholdError[] = []
-
-    // eslint-disable-next-line no-restricted-syntax
-    for (const [token, minBalance] of thresholds) {
-      let balance: number
-      let tokenName: string
-      let chainName: string
-
-      if (token === 'gas-token') {
-        // eslint-disable-next-line no-await-in-loop
-        balance = await this.getCurrentBalance()
-        tokenName = 'gas-token'
-        chainName = 'N/A'
-      } else {
-        // eslint-disable-next-line no-await-in-loop
-        balance = await this.getDashboardTokenBalance(token)
-        tokenName = token.symbol
-        chainName = token.chainName
-      }
-
-      const warnThreshold = minBalance * 1.5
-
-      if (balance < minBalance) {
-        errors.push({ tokenName, chainName, balance, minBalance })
-      } else if (balance < warnThreshold) {
-        warnings.push({ tokenName, chainName, balance, minBalance })
-      }
-    }
-
-    return { errors, warnings }
-  }
-
-  async checkBalances(params: { thresholds: Threshold[]; accountName: string }): Promise<void> {
-    const { thresholds, accountName } = params
-
-    const { errors, warnings } = await this.#checkBalanceThresholds({
-      thresholds
-    })
-
-    const formatTokens = (
-      items: { tokenName: string; chainName: string; balance: number; minBalance: number }[]
-    ) =>
-      items
-        .map(
-          (i) =>
-            `${i.tokenName} on ${i.chainName} (current: ${i.balance}, minimumRequired: ${i.minBalance})`
-        )
-        .join(', ')
-
-    let errorMessage: string | undefined
-    let warningMessage: string | undefined
-
-    if (warnings.length > 0) {
-      const warningTokens = formatTokens(warnings)
-      warningMessage = `💰 ${accountName} balance is getting low for: ${warningTokens}.`
-    }
-
-    if (errors.length > 0) {
-      const errorTokens = formatTokens(errors)
-      errorMessage = `${accountName} has insufficient balance for: ${errorTokens}.`
-    }
-
-    if (warningMessage) {
-      console.log(warningMessage)
-    }
-
-    if (errorMessage) {
-      throw new Error(errorMessage)
-    }
-
-    console.log(`✅ ${accountName} tokens and gas tank have sufficient balance.`)
   }
 
   async checkNoTransactionOnActivityTab() {

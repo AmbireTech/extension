@@ -105,6 +105,16 @@ After running tests, an HTML report is generated:
 npx playwright show-report
 ```
 
+On CI, the run summary lists every failed test with its error. When a run on `v2` fails, the merged PR gets a comment with the same list.
+
+The weekly pass rate of `v2` runs, without cancelled runs (review it once a month):
+
+```bash
+gh run list --workflow e2e-playwright-tests.yml --branch v2 --event push \
+  --created ">=$(date -d '7 days ago' +%F)" --limit 200 --json conclusion \
+  --jq '[.[] | select(.conclusion != "cancelled" and .conclusion != "")] | "\(map(select(.conclusion == "success")) | length) of \(length) runs passed"'
+```
+
 ## 🧪 Debug Mode
 
 To debug:
