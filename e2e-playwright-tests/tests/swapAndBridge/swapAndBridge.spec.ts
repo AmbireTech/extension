@@ -1,4 +1,4 @@
-import { saParams } from 'constants/env'
+import { SA_ADDRESS, saParams } from 'constants/env'
 import mainConstants from 'constants/mainConstants'
 import tokens from 'constants/tokens'
 import { test } from 'fixtures/pageObjects'
@@ -114,7 +114,10 @@ test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
         toToken,
         sendAmount: 0.01,
         assertNoInitialTx: true,
-        broadcast: 'real'
+        broadcast: 'real',
+        // The only real transaction that picks the Smart Account's own Gas Tank. The others take
+        // the app's default, which turns to ETH as soon as the account holds ETH on the chain
+        feeOption: { paidByAddress: SA_ADDRESS, token: tokens.usdc.ethereum, onGasTank: true }
       })
     })
 

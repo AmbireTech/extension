@@ -3,6 +3,7 @@ import { SpeculosDevice } from 'libs/speculos-device/device'
 import { expect, test } from '@playwright/test'
 
 import type Token from 'interfaces/token'
+import type { FeeOption } from 'pages/basePage'
 import type { PageManager } from 'pages/utils/page_instances'
 import type { BroadcastMode } from 'utils/broadcastMock'
 
@@ -102,7 +103,8 @@ export async function runSwapProceedFlow({
   sendAmount,
   assertNoInitialTx = false,
   ledgerSimulatorControls,
-  broadcast = 'real'
+  broadcast = 'real',
+  feeOption
 }: {
   pages: PageManager
   fromToken: Token
@@ -111,6 +113,7 @@ export async function runSwapProceedFlow({
   assertNoInitialTx?: boolean
   ledgerSimulatorControls?: SpeculosDevice
   broadcast?: BroadcastMode
+  feeOption?: FeeOption
 }) {
   if (assertNoInitialTx) {
     await test.step('assert no transaction on Activity tab', async () => {
@@ -124,7 +127,7 @@ export async function runSwapProceedFlow({
   })
 
   await test.step('proceed and sign transaction', async () => {
-    await pages.swapAndBridge.proceedTransaction(ledgerSimulatorControls, broadcast)
+    await pages.swapAndBridge.proceedTransaction(ledgerSimulatorControls, broadcast, feeOption)
   })
 
   await test.step('assert new transaction on Activity tab', async () => {

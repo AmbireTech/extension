@@ -95,6 +95,36 @@ test.describe('ledger', { tag: '@ledgerTests' }, () => {
   })
 
   // Smart Account with storage tests
+  // The Smart Account top-up sends for real, and the swap below signs a real Ledger SA transaction
+  test('ledger SA - top up Gas Tank on Base', async ({ pages }) => {
+    await test.step('init SA storage', async () => {
+      await pages.initWithStorage(ledgerSaParams)
+    })
+
+    await test.step('top up gas tank', async () => {
+      const ledgerSimulatorControls = new SpeculosDevice({
+        baseUrl: LEDGER_EMULATOR_HTTP_URL
+      })
+
+      const sendToken = tokens.usdc.base
+      const message = 'Top up ready!'
+      const topUpAmountUsd = await pages.gasTank.getTopUpAmountUsd()
+
+      await pages.gasTank.topUpGasTank(sendToken, topUpAmountUsd)
+
+      await pages.transfer.signSlowSpeedTransaction({
+        sendToken,
+        message,
+        ledgerSimulatorControls,
+        broadcast: 'mocked'
+      })
+    })
+
+    await test.step('assert transaction visible', async () => {
+      await pages.gasTank.checkSendTransactionOnActivityTab()
+    })
+  })
+
   test('ledger SA - should batch multiple transfer transactions', async ({ pages }) => {
     await test.step('init SA storage', async () => {
       await pages.initWithStorage(ledgerSaParams)
@@ -179,40 +209,6 @@ test.describe('ledger', { tag: '@ledgerTests' }, () => {
             ledgerSimulatorControls,
             broadcast: 'real'
           })
-        })
-      }
-    )
-
-    // Runs before the swap, which then meets no pending transaction
-    test(
-      'ledger SA - top up Gas Tank on Base',
-      { tag: '@txLedgerSmartAccount' },
-      async ({ pages }) => {
-        await test.step('init SA storage', async () => {
-          await pages.initWithStorage(ledgerSaParams)
-        })
-
-        await test.step('top up gas tank', async () => {
-          const ledgerSimulatorControls = new SpeculosDevice({
-            baseUrl: LEDGER_EMULATOR_HTTP_URL
-          })
-
-          const sendToken = tokens.usdc.base
-          const message = 'Top up ready!'
-          const topUpAmountUsd = await pages.gasTank.getTopUpAmountUsd()
-
-          await pages.gasTank.topUpGasTank(sendToken, topUpAmountUsd)
-
-          await pages.transfer.signSlowSpeedTransaction({
-            sendToken,
-            message,
-            ledgerSimulatorControls,
-            broadcast: 'real'
-          })
-        })
-
-        await test.step('assert transaction visible', async () => {
-          await pages.gasTank.checkSendTransactionOnActivityTab()
         })
       }
     )

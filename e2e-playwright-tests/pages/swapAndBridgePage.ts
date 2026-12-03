@@ -7,7 +7,7 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import Token from '../interfaces/token'
 import { BroadcastMode } from '../utils/broadcastMock'
-import { BasePage } from './basePage'
+import { BasePage, FeeOption } from './basePage'
 
 // The amount mode switch shows this until the app has priced the typed amount
 const EMPTY_FIAT_AMOUNT_LABEL = '$0'
@@ -220,7 +220,8 @@ export class SwapAndBridgePage extends BasePage {
 
   async proceedTransaction(
     ledgerSimulatorControls?: SpeculosDevice,
-    broadcast: BroadcastMode = 'real'
+    broadcast: BroadcastMode = 'real',
+    feeOption?: FeeOption
   ): Promise<BroadcastMode> {
     // "Select route" step may take more time to appear, as it depends on the Li.Fi response.
     await this.page.waitForSelector(locators.selectRouteButton, {
@@ -238,7 +239,7 @@ export class SwapAndBridgePage extends BasePage {
     await openTransactionButton.waitFor({ state: 'visible' })
 
     const newPage = await this.handleNewPage(openTransactionButton)
-    return this.signTransactionPage(newPage, ledgerSimulatorControls, broadcast)
+    return this.signTransactionPage(newPage, ledgerSimulatorControls, broadcast, feeOption)
   }
 
   /** Selects the slow fee speed on a sign screen and waits until the shown fee is the slow one. */
@@ -251,13 +252,20 @@ export class SwapAndBridgePage extends BasePage {
     await expect(feeSpeedSelect.getByTestId(selectors.transaction.feeSpeedSlow)).toBeVisible()
   }
 
-  /** Signs at slow speed and waits for the transaction to land. Returns how it was sent: mocked when asked or when the fee is above the test fee limit. */
+  /** Signs at slow speed, with the given fee option or else the app's default, and waits for the transaction to land. Returns how it was sent: mocked when asked or when the fee is above the test fee limit. */
   async signTransactionPage(
     page: Page,
     ledgerSimulatorControls?: SpeculosDevice,
-    broadcast: BroadcastMode = 'real'
+    broadcast: BroadcastMode = 'real',
+    feeOption?: FeeOption
   ): Promise<BroadcastMode> {
     const signButton = page.getByTestId(selectors.signTransactionButton)
+
+    // A new fee option resets the speed, so the speed is picked after it
+    if (feeOption) {
+      const { paidByAddress, token, onGasTank } = feeOption
+      await this.selectFeeToken(paidByAddress, token, onGasTank, page)
+    }
 
     await this.selectSlowFeeSpeed(page)
 

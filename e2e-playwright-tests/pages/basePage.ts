@@ -52,6 +52,13 @@ const RECEIPT_STATUS_SUCCESS = 1
 const MENU_OPEN_ATTEMPT_TIMEOUT_MS = 5000
 const MENU_OPEN_TIMEOUT_MS = 30000
 
+/** A fee option to pick on a sign screen instead of the app's default one. */
+export type FeeOption = {
+  paidByAddress: string
+  token: Token
+  onGasTank: boolean
+}
+
 type SignOutcome =
   | { kind: 'sent' }
   | { kind: 'gasFeeUpdated' }
@@ -303,11 +310,17 @@ export class BasePage {
     await tokenLocator.click()
   }
 
-  async selectFeeToken(paidByAddress: string, token: Token, onGasTank?: boolean) {
-    await this.click(selectors.transaction.feeTokensSelectDropdown)
+  /** Picks the fee option on a sign screen, by default the one in the current page. */
+  async selectFeeToken(
+    paidByAddress: string,
+    token: Token,
+    onGasTank?: boolean,
+    signPage: Page = this.page
+  ) {
+    await signPage.getByTestId(selectors.transaction.feeTokensSelectDropdown).first().click()
 
     // If the token is outside the viewport, we ensure it becomes visible by searching for its symbol
-    await this.entertext(selectors.searchInput, token.symbol)
+    await signPage.getByTestId(selectors.searchInput).first().fill(token.symbol)
 
     const paidBy = paidByAddress
     const tokenAddress = token.address
@@ -316,11 +329,11 @@ export class BasePage {
 
     // Ensure we click the token inside the SelectMenu,
     // not the one rendered as the default value.
-    const tokenLocator = this.page
+    const tokenLocator = signPage
       .getByTestId('select-menu')
       .getByTestId(`option-${paidBy + tokenAddress + tokenSymbol + gasTank}`)
     await tokenLocator.click()
-    await this.page.waitForTimeout(1000)
+    await signPage.waitForTimeout(1000)
   }
 
   async clearFieldInput(selector: string): Promise<void> {
