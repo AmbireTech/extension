@@ -1,11 +1,14 @@
-import React, { FC } from 'react'
+import React, { FC, useMemo } from 'react'
 
 import shortenAddress from '@ambire-common/utils/shortenAddress'
+import AddressSegments from '@common/components/AccountAddress/AddressSegments'
+import getSearchHighlightSegments from '@common/components/AccountAddress/getSearchHighlightSegments'
 import HighlightedPlainAddress from '@common/components/AccountAddress/HighlightedPlainAddress'
 import useShouldShowFullAddressOnWeb from '@common/components/AccountAddress/useShouldShowFullAddressOnWeb'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
+import { getAddressSearchMatch } from '@common/utils/search'
 
 interface Props {
   maxLength: number
@@ -21,6 +24,8 @@ interface Props {
     color: 'errorText'
     differingFrom?: string
   }
+  /** A list search, whose match at the start or the end of the address is shown in bold */
+  searchToHighlight?: string
 }
 
 const PlainAddress: FC<Props> = ({
@@ -31,10 +36,20 @@ const PlainAddress: FC<Props> = ({
   hideParentheses,
   fontSize = 12,
   withWrap = false,
-  highlight
+  highlight,
+  searchToHighlight
 }) => {
   const { shouldShowFullAddressOnWeb, isNarrowWebLayout, effectiveMaxLength } =
     useShouldShowFullAddressOnWeb(maxLength, containerWidth)
+  const shownAddress = shouldShowFullAddressOnWeb
+    ? address
+    : shortenAddress(address, effectiveMaxLength)
+
+  const searchHighlightSegments = useMemo(() => {
+    const searchMatch = searchToHighlight ? getAddressSearchMatch(address, searchToHighlight) : null
+
+    return searchMatch ? getSearchHighlightSegments(address, shownAddress, searchMatch) : null
+  }, [address, shownAddress, searchToHighlight])
 
   if (highlight) {
     return (
@@ -74,7 +89,15 @@ const PlainAddress: FC<Props> = ({
       ellipsizeMode={isMobile || isNarrowWebLayout ? 'middle' : undefined}
     >
       {hideParentheses ? '' : '('}
-      {shouldShowFullAddressOnWeb ? address : shortenAddress(address, effectiveMaxLength)}
+      {searchHighlightSegments ? (
+        <AddressSegments
+          segments={searchHighlightSegments}
+          fontSize={fontSize}
+          highlightAppearance="primaryText"
+        />
+      ) : (
+        shownAddress
+      )}
       {hideParentheses ? '' : ')'}
     </Text>
   )

@@ -56,8 +56,13 @@ const AddressBookSettingsScreen = () => {
   })
 
   const search = watch('search')
-  const { contacts, filteredContacts, walletAccountsSourcedContacts, manuallyAddedContacts } =
-    useContactsSearch(search)
+  const {
+    contacts,
+    debouncedSearch,
+    filteredContacts,
+    walletAccountsSourcedContacts,
+    manuallyAddedContacts
+  } = useContactsSearch(search)
 
   return (
     <MobileLayoutContainer
@@ -102,6 +107,7 @@ const AddressBookSettingsScreen = () => {
                     address={contact.address}
                     isManageable={!contact.isWalletAccount}
                     isEditable
+                    searchToHighlight={debouncedSearch}
                   />
                 </ContactWrapper>
               ))}
@@ -124,6 +130,7 @@ const AddressBookSettingsScreen = () => {
                     address={contact.address}
                     isManageable={!contact.isWalletAccount}
                     isEditable
+                    searchToHighlight={debouncedSearch}
                   />
                 </ContactWrapper>
               ))}

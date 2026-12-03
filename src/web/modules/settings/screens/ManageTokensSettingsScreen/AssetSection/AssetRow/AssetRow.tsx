@@ -21,6 +21,7 @@ import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const ICON_SIZE = 32
 
@@ -41,26 +42,30 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
     tokenId
   })
   const isCollection = standard === 'ERC721'
+  const tokenExplorerLink = useMemo(() => {
+    const network = networks.find(({ chainId: nChainId }) => nChainId === chainId)
+
+    return getExplorerLink(network?.explorerUrl, `token/${address}`)
+  }, [address, chainId, networks])
 
   const dropdownOptions = useMemo(() => {
+    if (!tokenExplorerLink) return []
+
     return [
       {
         label: 'View on block explorer',
         value: 'explorer'
       }
     ]
-  }, [])
+  }, [tokenExplorerLink])
 
   const onDropdownSelect = useCallback(
     async ({ value }: { value: string }) => {
-      if (value !== 'explorer') return
+      if (value !== 'explorer' || !tokenExplorerLink) return
 
-      const network = networks.find(({ chainId: nChainId }) => nChainId === chainId)
-      if (!network) return
-
-      await openInTab({ url: `${network.explorerUrl}/token/${address}` })
+      await openInTab({ url: tokenExplorerLink })
     },
-    [address, chainId, networks]
+    [tokenExplorerLink]
   )
 
   // The portfolio has no name for assets it can't discover
@@ -142,7 +147,9 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
           onPress={isHidden ? toggleHideAsset : removeCustomAsset}
           hasBottomSpacing={false}
         />
-        <Dropdown data={dropdownOptions} onSelect={onDropdownSelect} />
+        {!!dropdownOptions.length && (
+          <Dropdown data={dropdownOptions} onSelect={onDropdownSelect} />
+        )}
       </View>
     </View>
   )

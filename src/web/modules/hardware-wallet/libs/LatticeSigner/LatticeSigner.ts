@@ -7,12 +7,30 @@ import { addHexPrefix } from '@ambire-common/utils/addHexPrefix'
 import { getHDPathIndices } from '@ambire-common/utils/hdPath'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import { stripHexPrefix } from '@ambire-common/utils/stripHexPrefix'
-import wait from '@ambire-common/utils/wait'
 import { withTimeout } from '@ambire-common/utils/with-timeout'
 import LatticeController, {
   GridPlusSDKConstants,
   GridPlusSDKUtils
 } from '@web/modules/hardware-wallet/controllers/LatticeController'
+import {
+  isLatticeRequestFailure,
+  LATTICE_ERROR_MESSAGES
+} from '@web/modules/hardware-wallet/controllers/LatticeController/latticePairing'
+
+/**
+ * The error to show when a request to sign fails. One the Lattice1 didn't answer gets a plain
+ * message, others keep theirs.
+ */
+const toSigningError = (error: any, fallbackMessage: string) => {
+  if (isLatticeRequestFailure(error))
+    return new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
+
+  // An `error.err` message might come from the Lattice .sign() failure
+  const errorMessage = error?.message || error?.err
+  return new ExternalSignerError(errorMessage || fallbackMessage, {
+    sendCrashReport: !errorMessage
+  })
+}
 
 class LatticeSigner implements KeystoreSignerInterface {
   key: HdExternalKey & { isExternallyStored: boolean }
@@ -53,11 +71,8 @@ class LatticeSigner implements KeystoreSignerInterface {
         }
       )
 
-    // Wait a little bit before opening the Lattice Connector on purpose, so
-    // that user sees feedback (the "sending signing request" modal) that
-    // something is about to happen
-    await wait(1000)
-    await this.controller.unlock(this.key.meta.hdPathTemplate, this.key.addr)
+    // When the Lattice1 isn't connected, waits for the user to connect it in the signing window
+    await this.controller.unlock()
 
     if (!this.controller.walletSDK)
       throw new ExternalSignerError(
@@ -66,6 +81,11 @@ class LatticeSigner implements KeystoreSignerInterface {
           sendCrashReport: true
         }
       )
+  }
+
+  /** Stops a signature waiting for the Lattice1 to connect, e.g. when signing is aborted */
+  async signingCleanup() {
+    await this.controller?.signingCleanup()
   }
 
   #checkFirmwareFor1559Support = async () => {
@@ -215,15 +235,7 @@ class LatticeSigner implements KeystoreSignerInterface {
 
       return signedTxn.serialized
     } catch (error: any) {
-      const errorMessage = error?.message || error?.err
-
-      throw new ExternalSignerError(
-        // An `error.err` message might come from the Lattice .sign() failure
-        errorMessage || 'latticeSigner: singing failed for unknown reason',
-        {
-          sendCrashReport: !errorMessage
-        }
-      )
+      throw toSigningError(error, 'latticeSigner: singing failed for unknown reason')
     }
   }
 
@@ -260,7 +272,11 @@ class LatticeSigner implements KeystoreSignerInterface {
       }
     }
 
-    const res = await this.controller!.walletSDK!.sign(req)
+    const res = await this.controller!.walletSDK!.sign(req).catch((error: unknown) => {
+      throw isLatticeRequestFailure(error)
+        ? new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
+        : error
+    })
     if (!res.sig || typeof res.sig.v === 'undefined')
       throw new ExternalSignerError(
         'Required signature data was found missing. Please try again later or contact Ambire support.',
@@ -363,15 +379,7 @@ class LatticeSigner implements KeystoreSignerInterface {
 
       return signedTxn.serialized as Hex
     } catch (error: any) {
-      const errorMessage = error?.message || error?.err
-
-      throw new ExternalSignerError(
-        // An `error.err` message might come from the Lattice .sign() failure
-        errorMessage || 'latticeSigner: EIP-7702 signing failed for unknown reason',
-        {
-          sendCrashReport: !errorMessage
-        }
-      )
+      throw toSigningError(error, 'latticeSigner: EIP-7702 signing failed for unknown reason')
     }
   }
 }

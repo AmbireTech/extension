@@ -24,7 +24,7 @@ import {
 } from '@ambire-common/libs/accountOp/submittedAccountOp'
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
 import { getAccountsForDapp } from '@ambire-common/libs/dapps/helpers'
-import { networkChainIdToHex } from '@ambire-common/libs/networks/networks'
+import { isValidExplorerUrl, networkChainIdToHex } from '@ambire-common/libs/networks/networks'
 import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import { APP_VERSION } from '@common/config/env'
@@ -457,6 +457,15 @@ export class ProviderController {
       if (!chainParams.rpcUrls.every((url: any) => typeof url === 'string'))
         throw ethErrors.rpc.invalidParams("'rpcUrls' must be an array of strings")
 
+      // Optional, but every URL given must be safe to open as a link
+      const { blockExplorerUrls } = chainParams
+      if (
+        blockExplorerUrls !== undefined &&
+        blockExplorerUrls !== null &&
+        (!Array.isArray(blockExplorerUrls) || !blockExplorerUrls.every(isValidExplorerUrl))
+      )
+        throw ethErrors.rpc.invalidParams("'blockExplorerUrls' must be an array of https URLs")
+
       return false
     }
   ])
@@ -508,11 +517,6 @@ export class ProviderController {
       throw ethErrors.provider.unauthorized()
     }
 
-    const state = this.mainCtrl.accounts.accountStates[accountAddr]
-    if (!state) {
-      throw ethErrors.rpc.invalidParams(`account with address ${accountAddr} does not exist`)
-    }
-
     // PQ1 wallets batch atomically in one userOp, but `getBaseAccount` sees
     // them as EOAs — answer from the PQ1 module instead.
     if (isPq1Key(this.mainCtrl.keystore.keys, accountAddr)) {
@@ -523,7 +527,7 @@ export class ProviderController {
     const capabilities: any = {}
     const isErc4337Enabled = this.mainCtrl.featureFlags.isFeatureEnabled('erc4337')
     this.mainCtrl.networks.networks.forEach((network: Network) => {
-      const accountState = states[network.chainId.toString()]
+      const accountState = states?.[network.chainId.toString()]
 
       // if there's no account state for some reason (RPC not working atm),
       // we should play it safe and return false for everything

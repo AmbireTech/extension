@@ -6,16 +6,12 @@ export enum CardXpType {
 
 export enum CardActionType {
   'none',
+  // No longer handled: the rewards site never sends calls supplied by the relayer.
+  // Kept so that the numeric values of the other types still match the relayer's.
   'calls',
   'predefined',
   'link',
   'walletRoute'
-}
-
-export type CardActionCalls = {
-  type: CardActionType.calls
-  calls: [string, string, string][]
-  chainId?: number
 }
 
 export type CardActionPredefined = {
@@ -33,11 +29,7 @@ export type CardActionWalletRoute = {
   route: string
 }
 
-export type CardAction =
-  | CardActionCalls
-  | CardActionPredefined
-  | CardActionLink
-  | CardActionWalletRoute
+export type CardAction = CardActionPredefined | CardActionLink | CardActionWalletRoute
 
 export enum CardType {
   'oneTime',
