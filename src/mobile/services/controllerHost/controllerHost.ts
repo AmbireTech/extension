@@ -303,10 +303,15 @@ const buildUiManager = (): UiManager => ({
       if (AppState.currentState === 'active') return
       if (!notificationsCtrl?.canPost('transactions')) return
 
+      // Caught here, as the controllers await it right after broadcasting or signing, and a
+      // notification that fails to show must not fail them
       await presentLocalNotification({
         title,
         body: message,
         data: { category: 'transactions' }
+      }).catch((error) => {
+        console.error('Notifications: posting failed', error)
+        reportControllerHostError(error, 'NotificationsController')
       })
     }
   },
