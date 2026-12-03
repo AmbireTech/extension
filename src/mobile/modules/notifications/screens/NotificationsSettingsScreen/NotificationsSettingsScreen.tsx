@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react'
 import { Linking, StyleSheet, View } from 'react-native'
 
+import LockIcon from '@common/assets/svg/LockIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import LiveActivitiesOffNotice from '@common/components/LiveActivitiesOffNotice'
 import Text from '@common/components/Text'
@@ -31,7 +32,8 @@ const selectSettings = (state: AllControllersMappingType['NotificationsControlle
 const DOT_SIZE = 4
 
 const styles = StyleSheet.create({
-  dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 }
+  dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 },
+  neverShared: { borderRadius: 12 }
 })
 
 const SharedDetail = ({ text }: { text: string }) => {
@@ -41,6 +43,30 @@ const SharedDetail = ({ text }: { text: string }) => {
     <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtTy]}>
       <View style={[styles.dot, spacings.mrSm, { backgroundColor: theme.secondaryText }]} />
       <Text fontSize={14} appearance="secondaryText" style={flexbox.flex1}>
+        {text}
+      </Text>
+    </View>
+  )
+}
+
+// What never leaves the phone, set apart so it isn't read as one more shared detail
+const NeverSharedNotice = ({ text }: { text: string }) => {
+  const { theme } = useTheme()
+
+  return (
+    <View
+      style={[
+        styles.neverShared,
+        flexbox.directionRow,
+        flexbox.alignCenter,
+        spacings.phSm,
+        spacings.pvTy,
+        spacings.mtSm,
+        { backgroundColor: theme.primaryBackground }
+      ]}
+    >
+      <LockIcon width={20} height={20} color={theme.primaryText} />
+      <Text fontSize={14} weight="semiBold" style={[spacings.mlTy, flexbox.flex1]}>
         {text}
       </Text>
     </View>
@@ -236,9 +262,7 @@ const NotificationsSettingsScreen = () => {
                       'The Safes you sign for, stored encrypted, while Safe signatures is on'
                     )}
                   />
-                  <Text fontSize={14} appearance="secondaryText" style={spacings.mtSm}>
-                    {t('Never your other accounts or your balances.')}
-                  </Text>
+                  <NeverSharedNotice text={t('Never your other accounts or your balances')} />
                 </>
               )}
             </NotificationToggleOption>
