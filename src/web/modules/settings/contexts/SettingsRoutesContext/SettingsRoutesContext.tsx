@@ -40,7 +40,9 @@ const SettingsRoutesProvider = () => {
       pathname?.includes(ROUTES.recoveryPhrasesSettings) ||
       pathname?.includes(ROUTES.accountsSettings) ||
       pathname?.includes(ROUTES.networksSettings) ||
-      pathname?.includes(ROUTES.manageTokens)
+      pathname?.includes(ROUTES.manageTokens) ||
+      // Keeps the privacy tabs in view, above the content that scrolls
+      pathname?.includes(ROUTES.optOuts)
     )
   }, [pathname])
 

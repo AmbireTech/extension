@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import DevIcon from '@common/assets/svg/DevIcon/DevIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import Badge from '@common/components/Badge'
 import ControlOption from '@common/components/ControlOption'
@@ -15,6 +14,7 @@ import { isMobile } from '@common/config/env'
 import { CRASH_ANALYTICS_UNAVAILABLE_REASON } from '@common/constants/crashAnalytics'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -77,7 +77,7 @@ const CrashAnalyticsControlOption = () => {
     if (!crashAnalyticsEnabled || !crashReportId) return null
 
     return (
-      <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
+      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         <HoverablePressable onPress={handleCopyCrashReportId}>
           <Badge text={t('Copy report ID')} type="primaryAccent">
             <CopyIcon style={spacings.mlMi} width={14} height={14} color={theme.primaryAccent300} />
@@ -107,7 +107,9 @@ const CrashAnalyticsControlOption = () => {
       title={t(SETTINGS_ITEMS.crashAnalytics.title)}
       titleAccessory={crashReportIdAccessory}
       description={t(SETTINGS_ITEMS.crashAnalytics.description)}
-      renderIcon={<DevIcon color={theme.iconPrimary} />}
+      isDescriptionBelow
+      forceDescriptionOnMobile
+      renderIcon={<PrivacyItemIconTile type="bug" />}
     >
       <FatToggle
         isOn={crashAnalyticsEnabled}

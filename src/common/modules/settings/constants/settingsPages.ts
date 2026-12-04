@@ -142,7 +142,7 @@ export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
   },
   'opt-outs': {
     keywords: ['privacy', 'tracking', 'feature flags'],
-    label: 'Privacy opt-outs',
+    label: 'Privacy',
     Icon: PrivacyIcon,
     path: ROUTES.optOuts
   },

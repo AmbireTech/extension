@@ -1,0 +1,3 @@
+import OptOutsNetworkConnectionScreen from './OptOutsNetworkConnectionScreen'
+
+export default OptOutsNetworkConnectionScreen

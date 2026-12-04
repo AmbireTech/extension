@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo } from 'react'
+import { ViewStyle } from 'react-native'
 
 import LinkIcon from '@common/assets/svg/LinkIcon'
 import LockIcon from '@common/assets/svg/LockIcon'
@@ -51,6 +52,10 @@ interface Opts {
   action?: Action
   disableConfirmation?: DisableConfirmation
   settingsItemId?: SettingsItemId
+  /** Replaces the default bottom margin, e.g. for the last row of a card */
+  style?: ViewStyle
+  /** The options that depend on this one, shown inside it */
+  subOptions?: React.ReactNode
 }
 
 const OptOutControlOption = (opts: Opts) => {
@@ -68,7 +73,9 @@ const OptOutControlOption = (opts: Opts) => {
     requiredBy,
     action,
     disableConfirmation,
-    settingsItemId
+    settingsItemId,
+    style,
+    subOptions
   } = opts
   const isRequired = !!requiredBy && flags[flag] && flags[requiredBy.flag]
   const { ref: sheetRef, open: openSheet, close: closeSheet } = useSheetRef()
@@ -113,7 +120,6 @@ const OptOutControlOption = (opts: Opts) => {
           feature: requiredBy.title
         })}
         type="primaryAccent"
-        style={spacings.mlTy}
       >
         <LinkIcon width={14} height={14} color={theme.primaryAccent300} />
       </Badge>
@@ -123,13 +129,15 @@ const OptOutControlOption = (opts: Opts) => {
   return (
     <>
       <ControlOption
-        style={spacings.mbTy}
+        style={style ?? spacings.mbTy}
         title={title}
         titleAccessory={titleAccessory}
         description={description}
+        isDescriptionBelow
         forceDescriptionOnMobile
         renderIcon={icon}
         settingsItemId={settingsItemId}
+        subOptions={subOptions}
       >
         {action ? (
           <Button
