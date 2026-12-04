@@ -1,6 +1,6 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 
 import AddIcon from '@common/assets/svg/AddIcon'
 import ChainlistIcon from '@common/assets/svg/ChainlistIcon'
@@ -13,6 +13,7 @@ import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
+import { ScrollContainerContext } from '@common/contexts/scrollContainerContext'
 import useController from '@common/hooks/useController'
 import useRoute from '@common/hooks/useRoute'
 import { ROUTES } from '@common/modules/router/constants/common'
@@ -45,6 +46,7 @@ const NetworksSettings = () => {
   } = useController('ProvidersController')
 
   const { setCurrentSettingsPage } = useContext(SettingsRoutesContext)
+  const detailsScrollRef = useRef<ScrollView>(null)
   const [selectedChainId, setSelectedChainId] = useState(() => {
     const parsedSearchParams = new URLSearchParams(searchParams)
     if (parsedSearchParams.has('chainId'))
@@ -188,31 +190,33 @@ const NetworksSettings = () => {
         </View>
 
         <View style={[{ flex: 1.75 }, spacings.mlLg]}>
-          <ScrollableWrapper contentContainerStyle={{ flexGrow: 1 }}>
-            <View style={spacings.mb}>
-              <NetworkDetails
-                name={selectedNetwork?.name || '-'}
-                chainId={selectedNetwork?.chainId || '-'}
-                rpcUrls={selectedNetwork?.rpcUrls || ['-']}
-                selectedRpcUrl={selectedNetwork?.selectedRpcUrl || '-'}
-                nativeAssetSymbol={selectedNetwork?.nativeAssetSymbol || '-'}
-                nativeAssetName={selectedNetwork?.nativeAssetName || '-'}
-                explorerUrl={selectedNetwork?.explorerUrl || '-'}
-                batchMaxCount={selectedNetwork ? selectedNetworkProvider?.batchMaxCount : '-'}
-                allowRemoveNetwork
-              />
-            </View>
-            {!!selectedNetwork && !!selectedChainId && (
-              <NetworkAvailableFeatures
-                features={selectedNetwork.features}
-                chainId={selectedChainId}
-              />
-            )}
-            {isBatchingVisible() && (
-              <View style={spacings.mtXl}>
-                <BatchingControlOption />
+          <ScrollableWrapper wrapperRef={detailsScrollRef} contentContainerStyle={{ flexGrow: 1 }}>
+            <ScrollContainerContext.Provider value={detailsScrollRef}>
+              <View style={spacings.mb}>
+                <NetworkDetails
+                  name={selectedNetwork?.name || '-'}
+                  chainId={selectedNetwork?.chainId || '-'}
+                  rpcUrls={selectedNetwork?.rpcUrls || ['-']}
+                  selectedRpcUrl={selectedNetwork?.selectedRpcUrl || '-'}
+                  nativeAssetSymbol={selectedNetwork?.nativeAssetSymbol || '-'}
+                  nativeAssetName={selectedNetwork?.nativeAssetName || '-'}
+                  explorerUrl={selectedNetwork?.explorerUrl || '-'}
+                  batchMaxCount={selectedNetwork ? selectedNetworkProvider?.batchMaxCount : '-'}
+                  allowRemoveNetwork
+                />
               </View>
-            )}
+              {!!selectedNetwork && !!selectedChainId && (
+                <NetworkAvailableFeatures
+                  features={selectedNetwork.features}
+                  chainId={selectedChainId}
+                />
+              )}
+              {isBatchingVisible() && (
+                <View style={spacings.mtXl}>
+                  <BatchingControlOption />
+                </View>
+              )}
+            </ScrollContainerContext.Provider>
           </ScrollableWrapper>
         </View>
       </View>
