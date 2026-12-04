@@ -59,15 +59,16 @@ export async function runSwapFlow({
   })
 }
 
+/** Batches two swaps of `swapAmountUsd` each and signs them. */
 export async function runSwapBatchFlow({
   pages,
-  swapAmount,
+  swapAmountUsd,
   fromToken,
   toToken,
   broadcast = 'real'
 }: {
   pages: PageManager
-  swapAmount: number
+  swapAmountUsd: number
   fromToken: Token
   toToken: Token
   broadcast?: BroadcastMode
@@ -77,12 +78,12 @@ export async function runSwapBatchFlow({
   })
 
   await test.step('add first swap to batch', async () => {
-    await pages.swapAndBridge.prepareSwapAndBridge(swapAmount, fromToken, toToken)
+    await pages.swapAndBridge.prepareSwapAndBridge(swapAmountUsd, fromToken, toToken, 'fiat')
     await pages.swapAndBridge.batchAction()
   })
 
   await test.step('add second swap + sign', async () => {
-    await pages.swapAndBridge.prepareSwapAndBridge(swapAmount, fromToken, toToken)
+    await pages.swapAndBridge.prepareSwapAndBridge(swapAmountUsd, fromToken, toToken, 'fiat')
     await pages.swapAndBridge.batchActionWithSign(fromToken, broadcast)
   })
 
@@ -100,7 +101,7 @@ export async function runSwapProceedFlow({
   pages,
   fromToken,
   toToken,
-  sendAmount,
+  sendAmountUsd,
   assertNoInitialTx = false,
   ledgerSimulatorControls,
   broadcast = 'real',
@@ -109,7 +110,7 @@ export async function runSwapProceedFlow({
   pages: PageManager
   fromToken: Token
   toToken: Token
-  sendAmount: number
+  sendAmountUsd: number
   assertNoInitialTx?: boolean
   ledgerSimulatorControls?: SpeculosDevice
   broadcast?: BroadcastMode
@@ -123,7 +124,7 @@ export async function runSwapProceedFlow({
 
   await test.step('prepare swap & bridge route', async () => {
     await pages.swapAndBridge.openSwapAndBridge()
-    await pages.swapAndBridge.prepareSwapAndBridge(sendAmount, fromToken, toToken)
+    await pages.swapAndBridge.prepareSwapAndBridge(sendAmountUsd, fromToken, toToken, 'fiat')
   })
 
   await test.step('proceed and sign transaction', async () => {

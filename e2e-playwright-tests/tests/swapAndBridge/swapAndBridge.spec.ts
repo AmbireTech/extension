@@ -112,7 +112,7 @@ test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
         pages,
         fromToken,
         toToken,
-        sendAmount: 0.01,
+        sendAmountUsd: 0.01,
         assertNoInitialTx: true,
         broadcast: 'real',
         // The only real transaction that picks the Smart Account's own Gas Tank. The others take
@@ -149,7 +149,7 @@ test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
 
     await runSwapBatchFlow({
       pages,
-      swapAmount: 0.01,
+      swapAmountUsd: 0.01,
       fromToken,
       toToken,
       broadcast: 'mocked'

@@ -12,6 +12,9 @@ import { BasePage, FeeOption } from './basePage'
 // The amount mode switch shows this until the app has priced the typed amount
 const EMPTY_FIAT_AMOUNT_LABEL = '$0'
 
+/** The unit of the amount typed in the send field, named as in the app. */
+export type AmountFieldMode = 'token' | 'fiat'
+
 export class SwapAndBridgePage extends BasePage {
   // General function
   roundAmount(amount, place = 2) {
@@ -75,7 +78,13 @@ export class SwapAndBridgePage extends BasePage {
   }
 
   // TODO: refactor this method
-  async prepareSwapAndBridge(send_amount: number, fromToken: Token, toToken: Token) {
+  /** Fills the swap form. With `amountFieldMode` 'fiat', `send_amount` is in USD. */
+  async prepareSwapAndBridge(
+    send_amount: number,
+    fromToken: Token,
+    toToken: Token,
+    amountFieldMode: AmountFieldMode = 'token'
+  ) {
     await this.openSwapAndBridge()
     try {
       await this.selectSendToken(fromToken)
@@ -93,6 +102,8 @@ export class SwapAndBridgePage extends BasePage {
         throw new Error('send_amount" must be greater than 0')
       }
 
+      if (amountFieldMode === 'fiat') await this.switchSendAmountToFiat(fromToken)
+
       // Enter the amount
       await this.page.getByTestId(selectors.fromAmountInputSab).fill(send_amount.toString())
 
@@ -102,6 +113,23 @@ export class SwapAndBridgePage extends BasePage {
       console.error(`[ERROR] Prepare Swap & Bridge Page Failed: ${error.message}`)
       throw error
     }
+  }
+
+  /**
+   * Makes the send field take a USD amount. The app keeps the mode between swaps, so it switches
+   * only when the field is still in token mode.
+   */
+  async switchSendAmountToFiat(sendToken: Token) {
+    // The receive amount has the same test ID, and shows below the send one
+    const amountModeSwitch = this.page.getByTestId(selectors.switchCurrencySab).first()
+
+    // The switch shows once the send token has a price
+    await expect(amountModeSwitch).toBeVisible()
+    // In USD mode the switch shows the amount in the send token
+    if (!(await amountModeSwitch.innerText()).includes(sendToken.symbol)) {
+      await amountModeSwitch.click()
+    }
+    await expect(amountModeSwitch).toContainText(sendToken.symbol)
   }
 
   async selectSendToken(sendToken: Token) {
@@ -269,12 +297,10 @@ export class SwapAndBridgePage extends BasePage {
 
     await this.selectSlowFeeSpeed(page)
 
-    const initialBroadcastMode = await this.chooseBroadcastMode(page, broadcast)
-
     const broadcastMode = await this.signTransaction({
       signPage: page,
       signButton,
-      broadcastMode: initialBroadcastMode,
+      broadcastMode: broadcast,
       successLocator: page.getByTestId(selectors.transaction.explorer.txnSignedStep),
       beforeSignClick: async () => {
         await ledgerSimulatorControls?.resetEvents()
@@ -478,15 +504,9 @@ export class SwapAndBridgePage extends BasePage {
 
     await this.selectSlowFeeSpeed(page)
 
-    const initialBroadcastMode = await this.chooseBroadcastMode(page, broadcast)
-
     await expect(signButton).toBeVisible({ timeout: 5000 })
     await expect(signButton).toBeEnabled({ timeout: 5000 })
-    const broadcastMode = await this.verifyBatchTransactionDetails(
-      page,
-      fromToken,
-      initialBroadcastMode
-    )
+    const broadcastMode = await this.verifyBatchTransactionDetails(page, fromToken, broadcast)
     await this.waitForTransactionToLand(page, broadcastMode)
 
     return broadcastMode

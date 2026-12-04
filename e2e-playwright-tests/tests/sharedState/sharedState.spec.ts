@@ -14,8 +14,8 @@ let sharedPages: PageManager
 // nonces across several transactions. The tests run in file order in one worker. A failed test
 // retries alone, in a new worker that starts a new session in `beforeAll` and runs the rest there.
 // Activity holds the nonce of a mocked transaction for 60 s, so a real transaction right after a
-// mocked one on the same chain could use a nonce the chain never saw. The mocked batch swap is
-// therefore the last test on Base.
+// mocked one waits for that first (see `waitForMockedNoncesToSettle`). The mocked batch swap is
+// the last test on Base, so this wait doesn't slow the session down.
 test.describe('sharedState', { tag: ['@sharedState', '@tx', '@txBasicAccount'] }, () => {
   test.describe.configure({ mode: 'default', retries: mainConstants.txTestRetries })
 
@@ -109,7 +109,7 @@ test.describe('sharedState', { tag: ['@sharedState', '@tx', '@txBasicAccount'] }
         pages: sharedPages,
         fromToken,
         toToken,
-        sendAmount: 0.01,
+        sendAmountUsd: 0.01,
         broadcast: 'real'
       })
     })
@@ -141,7 +141,7 @@ test.describe('sharedState', { tag: ['@sharedState', '@tx', '@txBasicAccount'] }
 
       await runSwapBatchFlow({
         pages: sharedPages,
-        swapAmount: 0.01,
+        swapAmountUsd: 0.01,
         fromToken,
         toToken,
         broadcast: 'mocked'

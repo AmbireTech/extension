@@ -230,13 +230,13 @@ test.describe('ledger', { tag: '@ledgerTests' }, () => {
             tokens.usdc.base,
             tokens.wallet.base
           )
-          const sendAmount = 0.01
+          const sendAmountUsd = 0.01
 
           await runSwapProceedFlow({
             pages,
             fromToken,
             toToken,
-            sendAmount,
+            sendAmountUsd,
             assertNoInitialTx: true,
             ledgerSimulatorControls,
             broadcast: 'real'
