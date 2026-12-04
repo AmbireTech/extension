@@ -20,7 +20,7 @@ import useQrSigningFlow from '@common/modules/hardware-wallets/hooks/useQrSignin
 import { OneClickEstimationProps } from '@common/modules/sign-account-op/components/OneClick/Estimation/Estimation'
 import { getIsSignLoading } from '@web/modules/sign-account-op/utils/helpers'
 
-import type { SignAccountOpUpdateProps } from '@ambire-common/controllers/signAccountOp/signAccountOp'
+import type { SignAccountOpUpdateProps } from '@ambire-common/controllers/signAccountOp/types'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 type ButtonMode = OneClickEstimationProps['updateType'] | 'Sign' | 'HW' | 'Safe'
