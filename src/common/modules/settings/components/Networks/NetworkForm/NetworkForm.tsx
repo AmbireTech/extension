@@ -3,7 +3,8 @@ import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Image, ImageSourcePropType, Pressable, View, ViewStyle } from 'react-native'
 
-import { NetworkFeature } from '@ambire-common/interfaces/network'
+import { Network, NetworkFeature } from '@ambire-common/interfaces/network'
+import { isMevProtectionSupported } from '@ambire-common/libs/mevProtection/mevProtection'
 import { isColibriProviderAvailable } from '@ambire-common/libs/networks/colibri'
 import {
   getFeatures,
@@ -35,6 +36,7 @@ import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { isAmbireRpcUrl } from '@common/modules/privacy-setup/helpers/rpc'
+import MevProtectionCard from '@common/modules/settings/components/Networks/MevProtection/MevProtectionCard'
 import {
   getAreDefaultsChanged,
   getNetworkFieldError,
@@ -45,6 +47,7 @@ import {
   NO_RPC_URL_ERROR,
   RpcUrlFormatError
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
+import ScrollableWithMoreHint from '@common/modules/settings/components/Networks/NetworkForm/ScrollableWithMoreHint'
 import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -555,7 +558,11 @@ const NetworkForm = ({
     }
   }, [addToast, onSaved, selectedNetwork?.name, statuses.updateNetwork])
 
-  const handleSubmitButtonPress = () => {
+  /**
+   * Validates and saves the form. `extraUpdate` is saved together with the form's fields, e.g.
+   * the MEV protection URL, which is saved right when it's picked, with any unsaved edits
+   */
+  const submitNetworkForm = (extraUpdate?: Pick<Network, 'mevProtectionRpcUrl'>) => {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleSubmit(async (formFields: any) => {
       // The press can land inside a field's error delay, so validate everything now
@@ -609,7 +616,8 @@ const NetworkForm = ({
                 // An empty string asks the controller to remove the explorer
                 explorerUrl: networkFormValues.explorerUrl,
                 customBundlerUrl: networkFormValues.customBundlerUrl,
-                isColibriEnabled
+                isColibriEnabled,
+                ...extraUpdate
               },
               BigInt(networkFormValues.chainId)
             ]
@@ -618,6 +626,19 @@ const NetworkForm = ({
       }
     })()
   }
+
+  const handleSubmitButtonPress = () => submitNetworkForm()
+
+  // The latest submit, so the MEV protection card gets a stable callback while the form's
+  // fields keep changing
+  const submitNetworkFormRef = useRef(submitNetworkForm)
+  useEffect(() => {
+    submitNetworkFormRef.current = submitNetworkForm
+  })
+  const saveMevProtectionRpcUrl = useCallback((mevProtectionRpcUrl: string | undefined) => {
+    // An empty string turns it off. Undefined would be dropped on the way to the controller
+    submitNetworkFormRef.current({ mevProtectionRpcUrl: mevProtectionRpcUrl || '' })
+  }, [])
 
   const handleSelectRpcUrl = useCallback(
     (url: string) => {
@@ -806,7 +827,8 @@ const NetworkForm = ({
         )}
         <View style={[isWeb && flexbox.directionRow, flexbox.flex1]}>
           <View style={flexbox.flex1}>
-            <ScrollableWrapper contentContainerStyle={{ flexGrow: 1 }}>
+            {/* The app hides scrollbars, so this shows when more fields are below */}
+            <ScrollableWithMoreHint backgroundColor={theme.primaryBackground as string}>
               <Controller
                 control={control}
                 render={({ field: { onChange, onBlur, value, ref } }) => (
@@ -971,6 +993,20 @@ const NetworkForm = ({
                   />
                 </View>
               )}
+              {/* Next to the RPC settings, as it changes where transactions are sent. It saves
+                  with the form's other unsaved edits, right when the user picks a service or
+                  turns it off */}
+              {!isAddingNetwork &&
+                !!selectedNetwork &&
+                isMevProtectionSupported(selectedNetwork.chainId) && (
+                  <MevProtectionCard
+                    chainId={selectedNetwork.chainId}
+                    networkName={selectedNetwork.name}
+                    mevProtectionRpcUrl={selectedNetwork.mevProtectionRpcUrl}
+                    isSaving={statuses.updateNetwork !== 'INITIAL'}
+                    onSave={saveMevProtectionRpcUrl}
+                  />
+                )}
               {shouldShowColibriSettings && (
                 <Controller
                   control={control}
@@ -1113,7 +1149,7 @@ const NetworkForm = ({
                   name="customBundlerUrl"
                 />
               </View>
-            </ScrollableWrapper>
+            </ScrollableWithMoreHint>
           </View>
           <View style={[flexbox.flex1, isWeb && spacings.pl, isWeb && spacings.ml]}>
             {isWeb && (

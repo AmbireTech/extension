@@ -21,6 +21,7 @@ import SwapProviderControlOption from '@common/modules/settings/components/Priva
 import spacings from '@common/styles/spacings'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 
 const selectHasSafeAccounts = (state: AllControllersMappingType['AccountsController']) =>
   state.accounts.some((account) => !!account.safeCreation)
@@ -32,9 +33,12 @@ const PrivacyOptOutsList = () => {
   const { theme } = useTheme()
   const { t } = useTranslation()
   const { navigate } = useNavigation()
-  const erc4337RequiredBy = useMemo(() => ({ flag: 'gasTank' as const, title: t('Gas Tank') }), [t])
+  const erc4337RequiredBy = useMemo(
+    () => ({ flag: 'gasTank' as const, title: t(SETTINGS_ITEMS.gasTank.title) }),
+    [t]
+  )
   const ambireAnalyticsRequiredBy = useMemo(
-    () => ({ flag: 'emailVault' as const, title: t('Email Vault') }),
+    () => ({ flag: 'emailVault' as const, title: t(SETTINGS_ITEMS.emailVault.title) }),
     [t]
   )
   // Opting out of Email Vault would leave the recovery secret with Ambire, so email recovery
@@ -69,10 +73,9 @@ const PrivacyOptOutsList = () => {
   )
   const ambireAnalyticsOption = (
     <OptOutControlOption
-      title={t('Anonymized analytics')}
-      description={t(
-        "Share the app version, an anonymous ID of this installation and your account balance with Ambire's servers. Disables informational banners"
-      )}
+      settingsItemId="ambireAnalytics"
+      title={t(SETTINGS_ITEMS.ambireAnalytics.title)}
+      description={t(SETTINGS_ITEMS.ambireAnalytics.description)}
       icon={<TrendingIcon width={24} height={24} color={theme.iconPrimary} />}
       flag="ambireAnalytics"
       // Mobile has no Email Vault, so nothing there needs analytics
@@ -84,17 +87,17 @@ const PrivacyOptOutsList = () => {
     <View style={isWeb && spacings.mb2Xl}>
       <AmbireApiOptions />
       <OptOutControlOption
-        title={t('Gas Tank')}
-        description={t('Pay network fees cross chain. Requires ERC-4337 smart account features.')}
+        settingsItemId="gasTank"
+        title={t(SETTINGS_ITEMS.gasTank.title)}
+        description={t(SETTINGS_ITEMS.gasTank.description)}
         icon={<GasTankIcon width={24} height={24} color={theme.iconPrimary} />}
         flag="gasTank"
       />
       <View style={[spacings.mlLg, spacings.plTy]}>
         <OptOutControlOption
-          title={t('ERC-4337 smart account features')}
-          description={t(
-            'Use bundlers and paymasters for smart account gas estimation, Gas Tank, sponsored gas, and token fee payments.'
-          )}
+          settingsItemId="erc4337"
+          title={t(SETTINGS_ITEMS.erc4337.title)}
+          description={t(SETTINGS_ITEMS.erc4337.description)}
           icon={<LightningIcon width={24} height={24} color={theme.iconPrimary} />}
           flag="erc4337"
           requiredBy={erc4337RequiredBy}
@@ -105,10 +108,9 @@ const PrivacyOptOutsList = () => {
       ) : (
         <>
           <OptOutControlOption
-            title={t('Email Vault')}
-            description={t(
-              'Reset your extension password by email if you forget it. Requires anonymized analytics.'
-            )}
+            settingsItemId="emailVault"
+            title={t(SETTINGS_ITEMS.emailVault.title)}
+            description={t(SETTINGS_ITEMS.emailVault.description)}
             icon={<EmailVaultIcon width={24} height={24} color={theme.iconPrimary} />}
             flag="emailVault"
             action={emailVaultAction}
@@ -117,26 +119,23 @@ const PrivacyOptOutsList = () => {
         </>
       )}
       <OptOutControlOption
-        title={t('ERC-7702 smart account features')}
-        description={t(
-          `Do not upgrade standard EOA accounts to smart accounts (disabling this doesn't auto revoke any delegations you have set up on your accounts)`
-        )}
+        settingsItemId="eip7702"
+        title={t(SETTINGS_ITEMS.eip7702.title)}
+        description={t(SETTINGS_ITEMS.eip7702.description)}
         icon={<LightningIcon width={24} height={24} color={theme.iconPrimary} />}
         flag="eip7702"
       />
       <OptOutControlOption
-        title={t('Keep ENS profiles up to date')}
-        description={t(
-          'Automatically update ENS names and load profile pictures. This improves freshness, but may reduce privacy by linking your accounts together.'
-        )}
+        settingsItemId="keepEnsProfilesUpToDate"
+        title={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.title)}
+        description={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.description)}
         icon={<EnsIcon width={20} height={20} color={theme.iconPrimary} />}
         flag="keepEnsProfilesUpToDate"
       />
       <OptOutControlOption
-        title={t('Sync Safe accounts')}
-        description={t(
-          "Find Safe accounts to import and keep them in sync with the other owners and your other devices. This sends your Safe and owner addresses, what you sign, your signatures and the app that asked for them to Safe's servers."
-        )}
+        settingsItemId="safeApi"
+        title={t(SETTINGS_ITEMS.safeApi.title)}
+        description={t(SETTINGS_ITEMS.safeApi.description)}
         icon={<SafeIconGray width={24} height={24} />}
         flag="safeApi"
         disableConfirmation={safeApiDisableConfirmation}
@@ -144,10 +143,9 @@ const PrivacyOptOutsList = () => {
       <SwapProviderControlOption />
       <CrashAnalyticsControlOption />
       <OptOutControlOption
-        title={t('Send signing reports to Ledger')}
-        description={t(
-          'To protect your privacy, Ambire disables Ledger’s signing reports by default. The official Ledger integration otherwise sends Ledger a report every time you approve a transaction or signature, including the network, the address you interact with, your device model and software versions, and whether the details were shown in a readable way.'
-        )}
+        settingsItemId="ledgerSigningReports"
+        title={t(SETTINGS_ITEMS.ledgerSigningReports.title)}
+        description={t(SETTINGS_ITEMS.ledgerSigningReports.description)}
         icon={<LedgerLetterIcon width={24} height={24} color={theme.iconPrimary} />}
         flag="ledgerSigningReports"
       />

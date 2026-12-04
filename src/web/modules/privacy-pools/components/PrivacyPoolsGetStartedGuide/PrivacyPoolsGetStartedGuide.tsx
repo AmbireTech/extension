@@ -109,7 +109,7 @@ const PrivacyPoolsGetStartedGuide: FC<Props> = ({
         id: 'verification',
         title: t('Wait for a short check'),
         description: t(
-          'Usually under an hour (rarely up to 7 days). You can take your funds back anytime.'
+          'The protocol checks if your funds are not tied to any hacks or sanctions. Usually it takes less than an hour (rarely up to 7 days). You can take your funds back anytime.'
         ),
         illustration: <PrivacyPoolsGuideVerifyingToken />
       },

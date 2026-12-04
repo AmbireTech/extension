@@ -12,6 +12,7 @@ import FatToggle from '@common/components/FatToggle'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import { SettingsItemId } from '@common/modules/settings/constants/settingsItems'
 import spacings from '@common/styles/spacings'
 
 import getFeatureFlagUpdates from './getFeatureFlagUpdates'
@@ -49,6 +50,7 @@ interface Opts {
   requiredBy?: RequiredBy
   action?: Action
   disableConfirmation?: DisableConfirmation
+  settingsItemId?: SettingsItemId
 }
 
 const OptOutControlOption = (opts: Opts) => {
@@ -58,7 +60,16 @@ const OptOutControlOption = (opts: Opts) => {
   )
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const { title, description, icon, flag, requiredBy, action, disableConfirmation } = opts
+  const {
+    title,
+    description,
+    icon,
+    flag,
+    requiredBy,
+    action,
+    disableConfirmation,
+    settingsItemId
+  } = opts
   const isRequired = !!requiredBy && flags[flag] && flags[requiredBy.flag]
   const { ref: sheetRef, open: openSheet, close: closeSheet } = useSheetRef()
 
@@ -118,6 +129,7 @@ const OptOutControlOption = (opts: Opts) => {
         isDescriptionBelow
         forceDescriptionOnMobile
         renderIcon={icon}
+        settingsItemId={settingsItemId}
       >
         {action ? (
           <Button
