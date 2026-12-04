@@ -12,11 +12,29 @@ export const LEDGER_ETH_SCREENS = {
   },
   REVIEW: 'Review',
   HOME: 'app is ready',
+  // "Reject transaction", "Reject message", "Reject operation" and the like
   REJECT: 'Reject',
+  // The last item of a settings menu, and "Back to safety" on the blind signing warning
+  BACK: 'Back',
+  // The main menu pages after the home screen
+  MAIN_MENU: ['App settings', 'App info', 'Quit app'],
   ACCEPT: 'Accept',
   SIGN: 'Sign',
   BOTH_BUTTONS: 'both buttons'
 } as const
+
+/**
+ * The button that moves the device one step closer to the home screen from `screen`, without
+ * accepting anything. A request ends on its reject screen, a settings menu on "Back", and the
+ * main menu leads back to the home screen to the left.
+ */
+const getHomeScreenStep = (screen: string): Button => {
+  if (screen.includes(LEDGER_ETH_SCREENS.REJECT) || screen.includes(LEDGER_ETH_SCREENS.BACK))
+    return 'both'
+  if (LEDGER_ETH_SCREENS.MAIN_MENU.some((page) => screen.includes(page))) return 'left'
+
+  return 'right'
+}
 
 // resource: https://petstore.swagger.io/?url=https://raw.githubusercontent.com/LedgerHQ/speculos/master/speculos/api/static/swagger/swagger.json#/default/get_events
 export class SpeculosDevice {
@@ -147,9 +165,7 @@ export class SpeculosDevice {
       const screen = await this.getCurrentScreenText(true)
       if (screen.includes(LEDGER_ETH_SCREENS.HOME)) return
 
-      // A request's last screen rejects it, while the other screens lead to it
-      if (screen.includes(LEDGER_ETH_SCREENS.REJECT)) await this.pressBothButtons()
-      else await this.pressRightButton()
+      await this.pressButton(getHomeScreenStep(screen))
 
       await this.wait(400)
     }
