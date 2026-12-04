@@ -1,14 +1,16 @@
 import { installBackgroundTimers } from './backgroundTimers'
 
 const mockAppState = { currentState: 'background' }
-const mockDelays: { delayMs: number; resolve: () => void }[] = []
+const mockDelays: { delayId: string; delayMs: number; resolve: () => void }[] = []
+const mockCancelDelay = jest.fn()
 
 jest.mock('expo', () => ({
   requireOptionalNativeModule: () => ({
-    delay: (delayMs: number) =>
+    delay: (delayId: string, delayMs: number) =>
       new Promise<void>((resolve) => {
-        mockDelays.push({ delayMs, resolve })
-      })
+        mockDelays.push({ delayId, delayMs, resolve })
+      }),
+    cancelDelay: mockCancelDelay
   })
 }))
 
@@ -47,13 +49,16 @@ describe('background timers', () => {
     mockDelays.length = 0
     mockAppState.currentState = 'background'
     stalledSetTimeout.mockClear()
+    mockCancelDelay.mockClear()
   })
 
   it('runs a timeout set in the background once the native delay ends', async () => {
     const callback = jest.fn()
     setTimeout(callback, 10, 'arg')
 
-    expect(mockDelays).toEqual([{ delayMs: 10, resolve: expect.any(Function) }])
+    expect(mockDelays).toEqual([
+      { delayId: expect.any(String), delayMs: 10, resolve: expect.any(Function) }
+    ])
     mockDelays[0]!.resolve()
     await flush()
 
@@ -71,6 +76,8 @@ describe('background timers', () => {
     await flush()
 
     expect(callback).toHaveBeenCalledTimes(1)
+    // the native delay is no longer needed
+    expect(mockCancelDelay).toHaveBeenCalledWith(mockDelays[0]!.delayId)
   })
 
   it('skips a timeout cleared before the native delay ends', async () => {
@@ -82,6 +89,17 @@ describe('background timers', () => {
     await flush()
 
     expect(callback).not.toHaveBeenCalled()
+  })
+
+  it('BUG: cancels the native delay of a cleared timeout', () => {
+    setTimeout(jest.fn(), 10)
+    const timeoutId = setTimeout(jest.fn(), 20)
+    clearTimeout(timeoutId)
+    // already cleared, so there is nothing left to cancel
+    clearTimeout(timeoutId)
+
+    expect(mockCancelDelay.mock.calls).toEqual([[mockDelays[1]!.delayId]])
+    expect(mockDelays[0]!.delayId).not.toBe(mockDelays[1]!.delayId)
   })
 
   it('leaves the timeouts of the open app to React Native', () => {

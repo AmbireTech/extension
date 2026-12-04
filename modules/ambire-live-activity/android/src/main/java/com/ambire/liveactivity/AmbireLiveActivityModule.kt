@@ -9,6 +9,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
+import java.util.concurrent.ConcurrentHashMap
 
 class BridgeActivityState : Record {
   @Field var status: String = "progress"
@@ -25,6 +26,8 @@ class AmbireLiveActivityModule : Module() {
   private val context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
   private val handler = Handler(Looper.getMainLooper())
+  // The delays that haven't ended, by the id JS gave them, so a cleared timeout can cancel its own
+  private val pendingDelays = ConcurrentHashMap<String, Runnable>()
 
   override fun definition() = ModuleDefinition {
     Name("AmbireLiveActivity")
@@ -40,8 +43,21 @@ class AmbireLiveActivityModule : Module() {
      * Resolves after the delay, also in the background, where React Native fires no timers
      * (they run on screen frames). Used by backgroundTimers.ts
      */
-    AsyncFunction("delay") { delayMs: Double, promise: Promise ->
-      handler.postDelayed({ promise.resolve(null) }, delayMs.toLong())
+    AsyncFunction("delay") { delayId: String, delayMs: Double, promise: Promise ->
+      val end = Runnable {
+        pendingDelays.remove(delayId)
+        promise.resolve(null)
+      }
+      pendingDelays[delayId] = end
+      handler.postDelayed(end, delayMs.toLong())
+    }
+
+    /** Ends a delay right away, for a timeout cleared before it fired. A no-op once it ended */
+    Function("cancelDelay") { delayId: String ->
+      val end = pendingDelays.remove(delayId) ?: return@Function
+      handler.removeCallbacks(end)
+      // Resolved, so the JS promise doesn't stay pending. JS skips the timeout it belonged to
+      end.run()
     }
 
     /** False when the user blocked Ambire's notifications in the system settings */

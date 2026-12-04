@@ -5,7 +5,9 @@ import { captureException } from '@common/config/analytics/CrashAnalytics'
 
 /** The delay of modules/ambire-live-activity, Android only */
 interface NativeDelayModule {
-  delay?: (delayMs: number) => Promise<void>
+  // Builds before `cancelDelay` take no id, and OTA updates still reach them
+  delay?: (...args: [delayId: string, delayMs: number] | [delayMs: number]) => Promise<void>
+  cancelDelay?: (delayId: string) => void
 }
 
 type TimeoutCallback = (...args: unknown[]) => void
@@ -20,14 +22,22 @@ let isInstalled = false
  * first of the two to fire runs it. Android only, called once when the bundle loads.
  */
 export const installBackgroundTimers = () => {
-  const delay = requireOptionalNativeModule<NativeDelayModule>('AmbireLiveActivity')?.delay
+  const nativeModule = requireOptionalNativeModule<NativeDelayModule>('AmbireLiveActivity')
+  const delay = nativeModule?.delay
+  const cancelDelay = nativeModule?.cancelDelay
   if (isInstalled || Platform.OS !== 'android' || !delay) return
   isInstalled = true
 
   const originalSetTimeout = global.setTimeout
   const originalClearTimeout = global.clearTimeout
-  // The timeouts set in the background that haven't fired, with the function that fires each
-  const pendingTimeouts = new Map<unknown, () => void>()
+  // The timeouts set in the background that haven't fired, with the id of each one's native delay
+  const pendingTimeouts = new Map<unknown, string>()
+  let lastDelayId = 0
+
+  const cancelNativeDelay = (timeoutId: unknown) => {
+    const delayId = pendingTimeouts.get(timeoutId)
+    if (delayId !== undefined) cancelDelay?.(delayId)
+  }
 
   const setTimeoutWithNativeDelay = (
     callback: TimeoutCallback,
@@ -42,20 +52,25 @@ export const installBackgroundTimers = () => {
       originalClearTimeout(timeoutId)
       callback(...args)
     }
-    const timeoutId = originalSetTimeout(fire, delayMs)
-    pendingTimeouts.set(timeoutId, fire)
-    delay(delayMs)
-      .then(fire)
-      .catch((error) => {
-        console.error('Background timers: a timeout failed', error)
-        captureException(error)
-      })
+    const timeoutId = originalSetTimeout(() => {
+      cancelNativeDelay(timeoutId)
+      fire()
+    }, delayMs)
+    lastDelayId += 1
+    const delayId = String(lastDelayId)
+    pendingTimeouts.set(timeoutId, delayId)
+    const nativeDelay = cancelDelay ? delay(delayId, delayMs) : delay(delayMs)
+    nativeDelay.then(fire).catch((error) => {
+      console.error('Background timers: a timeout failed', error)
+      captureException(error)
+    })
 
     return timeoutId
   }
 
   global.setTimeout = setTimeoutWithNativeDelay as typeof global.setTimeout
   global.clearTimeout = ((timeoutId: Parameters<typeof originalClearTimeout>[0]) => {
+    cancelNativeDelay(timeoutId)
     pendingTimeouts.delete(timeoutId)
     originalClearTimeout(timeoutId)
   }) as typeof global.clearTimeout
