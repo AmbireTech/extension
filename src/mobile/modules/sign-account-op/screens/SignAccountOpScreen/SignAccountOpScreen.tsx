@@ -415,7 +415,7 @@ const SignAccountOpScreen = () => {
                     signed={signAccountOpState.accountOp.signed || []}
                     importedKeys={signAccountOpState.accountKeyStoreKeys}
                     smartAccountOwners={signAccountOpState.safeSmartAccountOwners}
-                    pendingApprovalOwners={signAccountOpState.pendingSafeOwnerApprovals}
+                    pendingApprovalOwners={signAccountOpState.safeOwnerApprovals.pendingOwners}
                     approvingOwnerAddr={approvingOwnerAddr}
                     onApprove={startApproval}
                     threshold={signAccountOpState.threshold}
