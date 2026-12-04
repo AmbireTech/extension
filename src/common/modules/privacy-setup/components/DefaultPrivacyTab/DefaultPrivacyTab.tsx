@@ -7,7 +7,9 @@ import ItemPanel from '@common/components/ItemPanel'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
-import PrivacyInfoCard from '@common/modules/privacy-setup/components/PrivacyInfoCard'
+import PrivacyInfoCard, {
+  PrivacyInfoItem
+} from '@common/modules/privacy-setup/components/PrivacyInfoCard'
 import usePrivacyMode from '@common/modules/privacy-setup/hooks/usePrivacyMode'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -18,30 +20,35 @@ const DefaultPrivacyTab = () => {
   const { theme } = useTheme()
   const privacyMode = usePrivacyMode()
 
-  const dataRecipients = useMemo(
+  const dataRecipients = useMemo<PrivacyInfoItem[]>(
     () => [
       {
         id: 'ambire-rpc',
+        icon: 'network',
         title: t('Ambire RPC proxy'),
         description: t('On every network: your IP address, accounts, balances and transactions')
       },
       {
         id: 'ambire-services',
+        icon: 'user',
         title: t('Ambire services'),
         description: t('Account addresses and the tokens you hold')
       },
       {
         id: 'swap-partners',
+        icon: 'swap',
         title: t('Swap partners'),
         description: t('Only when you ask for a price in Swap')
       },
       {
         id: 'fee-services',
+        icon: 'fuel',
         title: t('Fee services'),
         description: t('Only when you pay a fee with tokens')
       },
       {
         id: 'usage-data',
+        icon: 'chart',
         title: t('Usage data and crash reports'),
         description: t('Anonymous, without addresses or keys')
       }

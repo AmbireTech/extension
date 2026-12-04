@@ -13,7 +13,9 @@ import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import NetworkRpcBottomSheet from '@common/modules/privacy-setup/components/NetworkRpcBottomSheet'
 import PrivacyIconCircle from '@common/modules/privacy-setup/components/PrivacyIconCircle'
-import PrivacyInfoCard from '@common/modules/privacy-setup/components/PrivacyInfoCard'
+import PrivacyInfoCard, {
+  PrivacyInfoItem
+} from '@common/modules/privacy-setup/components/PrivacyInfoCard'
 import { getRpcConnectionLabel, getRpcType } from '@common/modules/privacy-setup/helpers/rpc'
 import useRpcTypeLabels from '@common/modules/privacy-setup/hooks/useRpcTypeLabels'
 import getMevProtectionUrlHost from '@common/modules/settings/components/Networks/MevProtection/getMevProtectionUrlHost'
@@ -87,27 +89,41 @@ const MaxPrivacyTab = () => {
     [theme.primaryBackground]
   )
 
-  const stoppedFeatures = useMemo(
+  const stoppedFeatures = useMemo<PrivacyInfoItem[]>(
     () => [
-      { id: 'networks', title: t('Other networks'), description: t('Only Ethereum is on') },
+      {
+        id: 'networks',
+        icon: 'network',
+        title: t('Other networks'),
+        description: t('Only Ethereum is on')
+      },
       {
         id: 'discovery',
+        icon: 'coins',
         title: t('Finding tokens, NFTs and DeFi'),
         description: t('You add tokens yourself')
       },
-      { id: 'prices', title: t('Some token prices'), description: t('Fewer tokens get a price') },
+      {
+        id: 'prices',
+        icon: 'chart',
+        title: t('Some token prices'),
+        description: t('Fewer tokens get a price')
+      },
       {
         id: 'swap',
+        icon: 'swap',
         title: t('Swap and Bridge'),
         description: t('All swap providers are off')
       },
       {
         id: 'fees',
+        icon: 'fuel',
         title: t('Gas Tank and fees in tokens'),
         description: t('You pay fees in ETH')
       },
       {
         id: 'safe',
+        icon: 'safe',
         title: t('Safe accounts'),
         description: t('No import or sync with other owners')
       }
