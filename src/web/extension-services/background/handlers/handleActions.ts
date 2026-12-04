@@ -183,7 +183,7 @@ export const handleActions = async (
 
       const stillConnected = mainCtrl.dapps.hasPermission(params.id)
       if (!stillConnected) {
-        await mainCtrl.autoLogin.revokeAllPoliciesForDomain(params.id, params.url)
+        await mainCtrl.autoLogin.revokeAllPoliciesForDomain(params.url)
       }
 
       dispatchDappTabFocusFromMainCtrl(mainCtrl, tabTargets)
@@ -208,7 +208,7 @@ export const handleActions = async (
       for (const dapp of disconnectedDapps) {
         const stillConnected = mainCtrl.dapps.hasPermission(dapp.id)
         if (!stillConnected) {
-          await mainCtrl.autoLogin.revokeAllPoliciesForDomain(dapp.id, dapp.url)
+          await mainCtrl.autoLogin.revokeAllPoliciesForDomain(dapp.url)
         }
       }
 
