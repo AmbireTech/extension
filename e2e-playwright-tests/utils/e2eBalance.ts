@@ -15,22 +15,6 @@ const ERC20_DECIMALS_BY_SYMBOL: Record<string, number> = {
   WALLET: 18
 }
 
-/**
- * A token below this percentage of its minimum set on the relayer (`minValue`) is reported
- * as getting close to the minimum, so that it can be topped up before the E2E runs start failing.
- */
-const DEFAULT_WARNING_PERCENT = 150n
-
-const getTokenKey = (chain: string, token: string) => `${chain}:${token.toLowerCase()}`
-
-/** Tokens that are spent faster by the tests, so they need a bigger safety margin */
-const WARNING_PERCENT_BY_TOKEN: Record<string, bigint> = {
-  [getTokenKey('base', tokens.usdc.base.address)]: 250n
-}
-
-const getWarningPercent = (chain: string, token: string) =>
-  WARNING_PERCENT_BY_TOKEN[getTokenKey(chain, token)] ?? DEFAULT_WARNING_PERCENT
-
 /** A single token entry, exactly as returned by the relayer `/v2/e2eBalance/:addr` endpoint. */
 export type RelayerTokenBalance = {
   chain: string
@@ -43,10 +27,9 @@ export type RelayerTokenBalance = {
 
 /**
  * - `ok` - enough funds
- * - `low` - still above the minimum set on the relayer, but getting close to it
  * - `insufficient` - below the minimum set on the relayer, the tests using this token are going to fail
  */
-export type BalanceStatus = 'ok' | 'low' | 'insufficient'
+export type BalanceStatus = 'ok' | 'insufficient'
 
 /** A relayer token entry, classified and formatted for humans. */
 export type TokenBalanceReport = {
@@ -98,18 +81,17 @@ const formatAmount = (raw: bigint, metadata?: TokenMetadata) => {
   return formatUnits(raw, metadata.decimals)
 }
 
-const getBalanceStatus = (current: bigint, min: bigint, warningLevel: bigint): BalanceStatus => {
+const getBalanceStatus = (current: bigint, min: bigint): BalanceStatus => {
   if (current < min) return 'insufficient'
-  if (current < warningLevel) return 'low'
 
   return 'ok'
 }
 
 /**
- * Classifies a relayer token entry as `ok`, `low` or `insufficient` and formats its amounts.
+ * Classifies a relayer token entry as `ok` or `insufficient` and formats its amounts.
  * The comparison is done here with BigInt on the raw values, instead of relying on
- * the relayer's `insufficient` flag, so that the relayer minimum and the warning level
- * are always evaluated the same way.
+ * the relayer's `insufficient` flag, so that the result doesn't depend on how
+ * the relayer compares the amounts.
  */
 export const buildTokenBalanceReport = ({
   chain,
@@ -119,12 +101,11 @@ export const buildTokenBalanceReport = ({
 }: RelayerTokenBalance): TokenBalanceReport => {
   const min = BigInt(minValue)
   const current = BigInt(currentBalance)
-  const warningLevel = (min * getWarningPercent(chain, token)) / 100n
   const metadata = getTokenMetadata(chain, token)
 
   return {
     label: getTokenLabel(chain, token, metadata),
-    status: getBalanceStatus(current, min, warningLevel),
+    status: getBalanceStatus(current, min),
     current: formatAmount(current, metadata),
     min: formatAmount(min, metadata)
   }
@@ -132,7 +113,6 @@ export const buildTokenBalanceReport = ({
 
 const STATUS_MESSAGES: Record<BalanceStatus, string> = {
   ok: '✅ {token} on {account} has enough funds',
-  low: '⚠️ {token} on {account} is getting close to the minimum required',
   insufficient: '🚨 {token} on {account} is BELOW the minimum required'
 }
 
@@ -142,7 +122,6 @@ const STATUS_ADVICE: Partial<Record<BalanceStatus, string>> = {
 
 /**
  * One line per token, e.g.
- * `⚠️ optimism USDC on Basic Account (0x...) is getting close to the minimum required: 2.19 left, minimum required is 2.0`
  * `🚨 optimism USDC on Basic Account (0x...) is BELOW the minimum required: 1.5 left, minimum required is 2.0 - Top it up as soon as possible!`
  */
 export const formatTokenBalanceReport = (
@@ -218,14 +197,12 @@ export const fetchE2eBalances = async (address: string): Promise<RelayerTokenBal
 
 const STATUS_LABELS: Record<BalanceStatus, string> = {
   ok: '✅ ok',
-  low: '⚠️ close to minimum',
   insufficient: '🚨 below minimum'
 }
 
 const GITHUB_ANNOTATION_BY_STATUS: Partial<
   Record<BalanceStatus, { level: string; title: string }>
 > = {
-  low: { level: 'warning', title: 'E2E token close to the minimum required' },
   insufficient: { level: 'error', title: 'E2E token below the minimum required' }
 }
 
@@ -273,21 +250,4 @@ export const publishBalanceReportsToGitHub = (
       )}`
     )
   })
-}
-
-/**
- * Appends the tokens of an account that are below the minimum required to the file set in
- * `E2E_BALANCE_ALERT_FILE`. The scheduled balance monitor workflow turns that file into
- * a GitHub issue (and a Slack message). Tokens that are only getting close to the minimum
- * are not included, they are reported only in the test output and the run summary.
- * Does nothing when the variable is not set or when no token is below the minimum.
- */
-export const appendBalanceAlert = (accountTitle: string, reports: TokenBalanceReport[]) => {
-  const alertFilePath = process.env.E2E_BALANCE_ALERT_FILE
-  if (!alertFilePath) return
-
-  const insufficientTokens = reports.filter(({ status }) => status === 'insufficient')
-  if (!insufficientTokens.length) return
-
-  appendFileSync(alertFilePath, buildMarkdownTable(accountTitle, insufficientTokens))
 }
