@@ -256,7 +256,7 @@ const RoutesModal = ({
             isSelected && styles.selectedItem,
             isEstimationLoading && !isEstimatingRoute && styles.otherItemLoading
           ]}
-          testID={isSelected ? 'selected-route' : ''}
+          testID={isSelected ? 'selected-route' : 'route'}
           onLayout={(event) => {
             routeCardHeightsRef.current[String(item.routeId)] = event.nativeEvent.layout.height
           }}
