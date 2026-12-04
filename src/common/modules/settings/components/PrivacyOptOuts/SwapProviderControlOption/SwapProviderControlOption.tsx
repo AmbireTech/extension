@@ -1,11 +1,11 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import SwapAndBridgeIcon from '@common/assets/svg/SwapAndBridgeIcon'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
+import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
 import { SwapProviderSettings } from '@common/modules/swap-and-bridge/components/ProviderSettingsBottomSheet'
 import SettingsSearchHighlight from '@common/modules/settings/components/SettingsSearchHighlight'
 import useSettingsSearchTarget from '@common/modules/settings/hooks/useSettingsSearchTarget'
@@ -31,11 +31,7 @@ const SwapProviderControlOption = () => {
       ]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
-        {isWeb && (
-          <View style={{ width: 24, ...flexbox.center }}>
-            <SwapAndBridgeIcon width={24} height={24} color={theme.iconPrimary} />
-          </View>
-        )}
+        {isWeb && <PrivacyItemIconTile type="swap" />}
         <Text fontSize={14} weight="medium" style={isWeb && spacings.ml}>
           {t(SETTINGS_ITEMS.swapProvider.title)}
         </Text>

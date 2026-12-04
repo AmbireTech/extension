@@ -1,10 +1,11 @@
 import React, { FC, ReactNode } from 'react'
 import { View, ViewStyle } from 'react-native'
 
-import PrivacyItemIcon, { PrivacyItemIconType } from '@common/assets/svg/PrivacyItemIcon'
+import { PrivacyItemIconType } from '@common/assets/svg/PrivacyItemIcon'
 import ItemPanel from '@common/components/ItemPanel'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
+import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -23,8 +24,6 @@ type Props = {
   children?: ReactNode
   style?: ViewStyle
 }
-
-const ICON_TILE_SIZE = 32
 
 /** A titled card that lists what a privacy mode turns off or shares, one item per row */
 const PrivacyInfoCard: FC<Props> = ({ title, items, children, style }) => {
@@ -49,20 +48,7 @@ const PrivacyInfoCard: FC<Props> = ({ title, items, children, style }) => {
               }
             ]}
           >
-            <View
-              style={[
-                flexbox.center,
-                spacings.mrSm,
-                {
-                  width: ICON_TILE_SIZE,
-                  height: ICON_TILE_SIZE,
-                  borderRadius: 10,
-                  backgroundColor: theme.primaryBackground
-                }
-              ]}
-            >
-              <PrivacyItemIcon type={icon} />
-            </View>
+            <PrivacyItemIconTile type={icon} style={spacings.mrSm} />
             <View style={flexbox.flex1}>
               <Text fontSize={14} weight="medium">
                 {itemTitle}

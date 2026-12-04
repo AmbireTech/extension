@@ -73,7 +73,7 @@ const ControlOption: FC<Props> = ({
 
   const isDescriptionShown = isWeb || !!forceDescriptionOnMobile
   const iconElement = isWeb && !!renderIcon && (
-    <View style={{ width: 24, ...flexbox.center }}>{renderIcon}</View>
+    <View style={{ minWidth: 24, ...flexbox.center }}>{renderIcon}</View>
   )
   const titleTextElement = (
     <Text fontSize={isDescriptionBelow ? 14 : 16} weight="medium">

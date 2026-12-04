@@ -1,18 +1,11 @@
 import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
-import EmailVaultIcon from '@common/assets/svg/EmailVaultIcon'
-import EnsIcon from '@common/assets/svg/EnsIcon'
-import GasTankIcon from '@common/assets/svg/GasTankIcon'
-import LedgerLetterIcon from '@common/assets/svg/LedgerLetterIcon'
-import LightningIcon from '@common/assets/svg/LightningIcon'
-import SafeIconGray from '@common/assets/svg/SafeIconGray'
-import TrendingIcon from '@common/assets/svg/TrendingIcon'
 import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
-import useTheme from '@common/hooks/useTheme'
+import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
 import { ROUTES } from '@common/modules/router/constants/common'
 import CrashAnalyticsControlOption from '@common/modules/settings/components/General/CrashAnalyticsControlOption'
 import AmbireApiOptions from '@common/modules/settings/components/PrivacyOptOuts/AmbireApiOptions'
@@ -30,7 +23,6 @@ const selectHasKeystoreRecovery = (state: AllControllersMappingType['EmailVaultC
   state.hasKeystoreRecovery
 
 const PrivacyOptOutsList = () => {
-  const { theme } = useTheme()
   const { t } = useTranslation()
   const { navigate } = useNavigation()
   const erc4337RequiredBy = useMemo(
@@ -76,7 +68,7 @@ const PrivacyOptOutsList = () => {
       settingsItemId="ambireAnalytics"
       title={t(SETTINGS_ITEMS.ambireAnalytics.title)}
       description={t(SETTINGS_ITEMS.ambireAnalytics.description)}
-      icon={<TrendingIcon width={24} height={24} color={theme.iconPrimary} />}
+      icon={<PrivacyItemIconTile type="trend" />}
       flag="ambireAnalytics"
       // Mobile has no Email Vault, so nothing there needs analytics
       requiredBy={isMobile ? undefined : ambireAnalyticsRequiredBy}
@@ -90,7 +82,7 @@ const PrivacyOptOutsList = () => {
         settingsItemId="gasTank"
         title={t(SETTINGS_ITEMS.gasTank.title)}
         description={t(SETTINGS_ITEMS.gasTank.description)}
-        icon={<GasTankIcon width={24} height={24} color={theme.iconPrimary} />}
+        icon={<PrivacyItemIconTile type="fuel" />}
         flag="gasTank"
       />
       <View style={[spacings.mlLg, spacings.plTy]}>
@@ -98,7 +90,7 @@ const PrivacyOptOutsList = () => {
           settingsItemId="erc4337"
           title={t(SETTINGS_ITEMS.erc4337.title)}
           description={t(SETTINGS_ITEMS.erc4337.description)}
-          icon={<LightningIcon width={24} height={24} color={theme.iconPrimary} />}
+          icon={<PrivacyItemIconTile type="lightning" />}
           flag="erc4337"
           requiredBy={erc4337RequiredBy}
         />
@@ -111,7 +103,7 @@ const PrivacyOptOutsList = () => {
             settingsItemId="emailVault"
             title={t(SETTINGS_ITEMS.emailVault.title)}
             description={t(SETTINGS_ITEMS.emailVault.description)}
-            icon={<EmailVaultIcon width={24} height={24} color={theme.iconPrimary} />}
+            icon={<PrivacyItemIconTile type="mail" />}
             flag="emailVault"
             action={emailVaultAction}
           />
@@ -122,21 +114,21 @@ const PrivacyOptOutsList = () => {
         settingsItemId="eip7702"
         title={t(SETTINGS_ITEMS.eip7702.title)}
         description={t(SETTINGS_ITEMS.eip7702.description)}
-        icon={<LightningIcon width={24} height={24} color={theme.iconPrimary} />}
+        icon={<PrivacyItemIconTile type="lightning" />}
         flag="eip7702"
       />
       <OptOutControlOption
         settingsItemId="keepEnsProfilesUpToDate"
         title={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.title)}
         description={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.description)}
-        icon={<EnsIcon width={20} height={20} color={theme.iconPrimary} />}
+        icon={<PrivacyItemIconTile type="tag" />}
         flag="keepEnsProfilesUpToDate"
       />
       <OptOutControlOption
         settingsItemId="safeApi"
         title={t(SETTINGS_ITEMS.safeApi.title)}
         description={t(SETTINGS_ITEMS.safeApi.description)}
-        icon={<SafeIconGray width={24} height={24} />}
+        icon={<PrivacyItemIconTile type="safe" />}
         flag="safeApi"
         disableConfirmation={safeApiDisableConfirmation}
       />
@@ -146,7 +138,7 @@ const PrivacyOptOutsList = () => {
         settingsItemId="ledgerSigningReports"
         title={t(SETTINGS_ITEMS.ledgerSigningReports.title)}
         description={t(SETTINGS_ITEMS.ledgerSigningReports.description)}
-        icon={<LedgerLetterIcon width={24} height={24} color={theme.iconPrimary} />}
+        icon={<PrivacyItemIconTile type="ledger" />}
         flag="ledgerSigningReports"
       />
     </View>

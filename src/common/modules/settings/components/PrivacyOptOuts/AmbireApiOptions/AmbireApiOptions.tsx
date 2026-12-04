@@ -1,18 +1,10 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import AccountsIcon from '@common/assets/svg/AccountsIcon'
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
-import NetworksIcon from '@common/assets/svg/NetworksIcon'
-import SearchIcon from '@common/assets/svg/SearchIcon'
-import SidebarSecurityIcon from '@common/assets/svg/SidebarSecurityIcon'
-import SwapAndBridgeIcon from '@common/assets/svg/SwapAndBridgeIcon'
-import UnstakeIcon from '@common/assets/svg/UnstakeIcon'
-import ValueIcon from '@common/assets/svg/ValueIcon'
 import ExpandableCard from '@common/components/ExpandableCard'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
-import useTheme from '@common/hooks/useTheme'
+import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
 import OptOutControlOption from '@common/modules/settings/components/PrivacyOptOuts/OptOutControlOption'
 import SettingsSearchHighlight from '@common/modules/settings/components/SettingsSearchHighlight'
 import useSettingsSearchTarget from '@common/modules/settings/hooks/useSettingsSearchTarget'
@@ -22,7 +14,6 @@ import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems
 
 const AmbireApiOptions = () => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { targetRef, isHighlighted, endHighlight } = useSettingsSearchTarget('ambireApi')
 
   return (
@@ -35,9 +26,7 @@ const AmbireApiOptions = () => {
           ref={targetRef}
           style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvMi, spacings.phTy]}
         >
-          <View style={spacings.mrTy}>
-            <AmbireLogoSquare width={24} height={24} />
-          </View>
+          <PrivacyItemIconTile type="ambire" style={spacings.mrTy} />
           <Text fontSize={14} weight="medium">
             {t(SETTINGS_ITEMS.ambireApi.title)}
           </Text>
@@ -50,56 +39,56 @@ const AmbireApiOptions = () => {
             settingsItemId="networkConfig"
             title={t(SETTINGS_ITEMS.networkConfig.title)}
             description={t(SETTINGS_ITEMS.networkConfig.description)}
-            icon={<NetworksIcon width={24} height={24} />}
+            icon={<PrivacyItemIconTile type="network" />}
             flag="networkConfig"
           />
           <OptOutControlOption
             settingsItemId="tokenAndDefiAutoDiscovery"
             title={t(SETTINGS_ITEMS.tokenAndDefiAutoDiscovery.title)}
             description={t(SETTINGS_ITEMS.tokenAndDefiAutoDiscovery.description)}
-            icon={<SearchIcon width={24} height={24} />}
+            icon={<PrivacyItemIconTile type="coins" />}
             flag="tokenAndDefiAutoDiscovery"
           />
           <OptOutControlOption
             settingsItemId="tokenPrices"
             title={t(SETTINGS_ITEMS.tokenPrices.title)}
             description={t(SETTINGS_ITEMS.tokenPrices.description)}
-            icon={<ValueIcon width={24} height={24} color={theme.iconPrimary} />}
+            icon={<PrivacyItemIconTile type="chart" />}
             flag="tokenPrices"
           />
           <OptOutControlOption
             settingsItemId="apiForFunctionSelectors"
             title={t(SETTINGS_ITEMS.apiForFunctionSelectors.title)}
             description={t(SETTINGS_ITEMS.apiForFunctionSelectors.description)}
-            icon={<SearchIcon width={24} height={24} />}
+            icon={<PrivacyItemIconTile type="search" />}
             flag="apiForFunctionSelectors"
           />
           <OptOutControlOption
             settingsItemId="ambireSmartAccounts"
             title={t(SETTINGS_ITEMS.ambireSmartAccounts.title)}
             description={t(SETTINGS_ITEMS.ambireSmartAccounts.description)}
-            icon={<AccountsIcon width={24} height={24} color={theme.iconPrimary} />}
+            icon={<PrivacyItemIconTile type="user" />}
             flag="ambireSmartAccounts"
           />
           <OptOutControlOption
             settingsItemId="scamAndPhishingChecker"
             title={t(SETTINGS_ITEMS.scamAndPhishingChecker.title)}
             description={t(SETTINGS_ITEMS.scamAndPhishingChecker.description)}
-            icon={<SidebarSecurityIcon width={24} height={24} color={theme.iconPrimary} />}
+            icon={<PrivacyItemIconTile type="shield" />}
             flag="scamAndPhishingChecker"
           />
           <OptOutControlOption
             settingsItemId="swapAndBridgeTokenInfo"
             title={t(SETTINGS_ITEMS.swapAndBridgeTokenInfo.title)}
             description={t(SETTINGS_ITEMS.swapAndBridgeTokenInfo.description)}
-            icon={<SwapAndBridgeIcon width={24} height={24} color={theme.iconPrimary} />}
+            icon={<PrivacyItemIconTile type="swap" />}
             flag="swapAndBridgeTokenInfo"
           />
           <OptOutControlOption
             settingsItemId="walletStakingWithdrawalsLookup"
             title={t(SETTINGS_ITEMS.walletStakingWithdrawalsLookup.title)}
             description={t(SETTINGS_ITEMS.walletStakingWithdrawalsLookup.description)}
-            icon={<UnstakeIcon width={24} height={24} color={theme.iconPrimary} />}
+            icon={<PrivacyItemIconTile type="withdraw" />}
             flag="walletStakingWithdrawalsLookup"
           />
         </View>

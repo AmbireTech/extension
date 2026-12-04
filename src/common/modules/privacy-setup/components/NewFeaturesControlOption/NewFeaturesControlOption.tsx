@@ -1,11 +1,10 @@
 import React, { useCallback } from 'react'
 
-import StarsIcon from '@common/assets/svg/StarsIcon'
 import ControlOption from '@common/components/ControlOption'
 import FatToggle from '@common/components/FatToggle'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
+import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
 import { selectMaxPrivacy } from '@common/selectors/featureFlags'
 import spacings from '@common/styles/spacings'
 
@@ -15,7 +14,6 @@ import spacings from '@common/styles/spacings'
  */
 const NewFeaturesControlOption = () => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { state: maxPrivacy, dispatch: featureFlagsDispatch } = useController(
     'FeatureFlagsController',
     selectMaxPrivacy
@@ -33,12 +31,10 @@ const NewFeaturesControlOption = () => {
     <ControlOption
       style={spacings.mbTy}
       title={t('Turn on new features automatically')}
-      description={t(
-        'When off, the features we add later start off until you turn them on.'
-      )}
+      description={t('When off, the features we add later start off until you turn them on.')}
       isDescriptionBelow
       forceDescriptionOnMobile
-      renderIcon={<StarsIcon width={20} height={20} color={theme.iconPrimary} />}
+      renderIcon={<PrivacyItemIconTile type="sparkles" />}
     >
       <FatToggle
         isOn={areNewFeaturesOn}
