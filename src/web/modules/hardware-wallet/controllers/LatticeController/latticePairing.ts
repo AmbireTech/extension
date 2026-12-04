@@ -94,6 +94,24 @@ export const getLatticeResponseCode = (error: unknown): number | null => {
   return typeof responseCode === 'number' ? responseCode : null
 }
 
+/** Response codes of a Lattice1 that answered, but takes no requests until the user acts on it */
+const UNAVAILABLE_RESPONSE_CODES: readonly number[] = [
+  LATTICE_RESPONSE_CODE.deviceBusy,
+  LATTICE_RESPONSE_CODE.gceTimeout,
+  LATTICE_RESPONSE_CODE.deviceLocked
+]
+
+/**
+ * Whether a request failed because the Lattice1 didn't answer or takes no requests right now
+ * (e.g. it's off, offline or showing another screen), which the user can fix on the device
+ */
+export const isLatticeUnavailable = (error: unknown) => {
+  if (error instanceof LatticeTimeoutError || isLatticeRequestFailure(error)) return true
+
+  const responseCode = getLatticeResponseCode(error)
+  return responseCode !== null && UNAVAILABLE_RESPONSE_CODES.includes(responseCode)
+}
+
 const MESSAGE_BY_RESPONSE_CODE: Record<number, string> = {
   [LATTICE_RESPONSE_CODE.deviceBusy]: LATTICE_ERROR_MESSAGES.busy,
   [LATTICE_RESPONSE_CODE.gceTimeout]: LATTICE_ERROR_MESSAGES.busy,

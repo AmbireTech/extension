@@ -39,6 +39,8 @@ type Props = {
   isAccountUpgradeTransaction?: boolean
   /** The calls as Ambire humanized them on the sign screen */
   humanization?: IrCall[]
+  /** Replaces "Sending signing request...", e.g. while waiting before the next request */
+  statusText?: string
 }
 
 const iconByKeyType = {
@@ -59,7 +61,8 @@ const HardwareWalletSigningModal = ({
   cancelReq,
   signingRequest,
   isAccountUpgradeTransaction,
-  humanization
+  humanization,
+  statusText
 }: Props) => {
   const { t } = useTranslation()
   const { ref, open, close } = useSheetRef()
@@ -126,19 +129,6 @@ const HardwareWalletSigningModal = ({
     >
       <ModalHeader title={title} style={flexbox.justifyCenter} />
       <View
-        style={[flexbox.directionRow, flexbox.alignSelfCenter, flexbox.alignCenter, spacings.mvXl]}
-      >
-        <DriveIcon style={spacings.mrLg} />
-        <View style={spacings.mrLg}>
-          <LeftPointerArrowIcon color={theme.successDecorative} />
-          <LeftPointerArrowIcon
-            color={theme.successDecorative}
-            style={[spacings.mtMi, { transform: [{ rotate: '180deg' }] }]}
-          />
-        </View>
-        <AmbireDevice />
-      </View>
-      <View
         style={[
           flexbox.alignSelfCenter,
           spacings.mbLg,
@@ -146,11 +136,33 @@ const HardwareWalletSigningModal = ({
           { width: '100%', maxWidth: 420 }
         ]}
       >
-        {/* Asks to connect the Lattice1 first, when signing waits for it */}
-        <LatticeSigningPairing keyType={keyType}>
+        {/* Asks to connect the Lattice1 first, or tells what to check, when signing waits for it */}
+        <LatticeSigningPairing
+          keyType={keyType}
+          illustration={
+            <View
+              style={[
+                flexbox.directionRow,
+                flexbox.alignSelfCenter,
+                flexbox.alignCenter,
+                spacings.mvXl
+              ]}
+            >
+              <DriveIcon style={spacings.mrLg} />
+              <View style={spacings.mrLg}>
+                <LeftPointerArrowIcon color={theme.successDecorative} />
+                <LeftPointerArrowIcon
+                  color={theme.successDecorative}
+                  style={[spacings.mtMi, { transform: [{ rotate: '180deg' }] }]}
+                />
+              </View>
+              <AmbireDevice />
+            </View>
+          }
+        >
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
             <Text weight="regular" fontSize={20}>
-              {t('Sending signing request...')}
+              {statusText ?? t('Sending signing request...')}
             </Text>
           </View>
           {children}
