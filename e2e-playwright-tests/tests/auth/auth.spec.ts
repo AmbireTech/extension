@@ -151,14 +151,11 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
   })
 
   test.afterEach(async ({ context }) => {
-    // The extension must release the device first, or wiping the emulator fails with "device
-    // disconnected during action"
-    await context.close()
-
-    // Cleanup emulator and dispose of resources
+    // Cleanup emulator and dispose of resources. No wipe: `setup` starts a wiped emulator for each
+    // test, and a wipe through the bridge resets the device and fails with "device disconnected
+    // during action"
     try {
       if (controller.ws && controller.ws.readyState === WebSocket.OPEN) {
-        await controller.api.wipeEmu()
         await controller.api.stopBridge()
         await controller.api.stopEmu()
       } else {
@@ -170,6 +167,7 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
       disposeTrezorConnect()
       controller.dispose()
     }
+    await context.close()
   })
 
   test('should successfully authenticate using Trezor and import existing accounts', async ({
