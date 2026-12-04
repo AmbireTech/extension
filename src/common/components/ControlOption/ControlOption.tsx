@@ -32,6 +32,11 @@ interface Props {
   readMoreLink?: string
   renderIcon?: React.ReactNode
   children?: React.ReactNode
+  /**
+   * The options that depend on this one, shown inside it, under its description and next to a
+   * vertical line. Only with `isDescriptionBelow`
+   */
+  subOptions?: React.ReactNode
   style?: ViewStyle
   onPress?: () => void
   /** The registry row this is, so a settings search result can scroll to it and highlight it */
@@ -47,6 +52,7 @@ const ControlOption: FC<Props> = ({
   isDescriptionBelow,
   readMoreLink,
   children,
+  subOptions,
   renderIcon,
   style,
   onPress,
@@ -140,6 +146,14 @@ const ControlOption: FC<Props> = ({
               </View>
             )}
             {descriptionElement}
+            {!!subOptions && (
+              <View style={[flexbox.directionRow, spacings.mtSm]}>
+                <View
+                  style={{ width: 2, borderRadius: 1, backgroundColor: theme.secondaryBorder }}
+                />
+                <View style={[flexbox.flex1, spacings.plSm]}>{subOptions}</View>
+              </View>
+            )}
           </View>
         </View>
       ) : (

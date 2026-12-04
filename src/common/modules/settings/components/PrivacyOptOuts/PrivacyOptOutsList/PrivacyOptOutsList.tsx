@@ -16,8 +16,8 @@ import spacings from '@common/styles/spacings'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 
-// Nested under the option above, with its icon under that option's title
-const NESTED_OPTION_STYLE = [spacings.mlXl, spacings.plTy]
+// Inside the option it depends on, which already has the padding and the background
+const SUB_OPTION_STYLE = { ...spacings.ph0, ...spacings.pv0, ...spacings.mb0 }
 
 const selectHasSafeAccounts = (state: AllControllersMappingType['AccountsController']) =>
   state.accounts.some((account) => !!account.safeCreation)
@@ -75,6 +75,7 @@ const PrivacyOptOutsList = () => {
       flag="ambireAnalytics"
       // Mobile has no Email Vault, so nothing there needs analytics
       requiredBy={isMobile ? undefined : ambireAnalyticsRequiredBy}
+      style={isMobile ? undefined : SUB_OPTION_STYLE}
     />
   )
 
@@ -87,31 +88,30 @@ const PrivacyOptOutsList = () => {
         description={t(SETTINGS_ITEMS.gasTank.description)}
         icon={<PrivacyItemIconTile type="fuel" />}
         flag="gasTank"
+        subOptions={
+          <OptOutControlOption
+            settingsItemId="erc4337"
+            title={t(SETTINGS_ITEMS.erc4337.title)}
+            description={t(SETTINGS_ITEMS.erc4337.description)}
+            icon={<PrivacyItemIconTile type="lightning" />}
+            flag="erc4337"
+            requiredBy={erc4337RequiredBy}
+            style={SUB_OPTION_STYLE}
+          />
+        }
       />
-      <View style={NESTED_OPTION_STYLE}>
-        <OptOutControlOption
-          settingsItemId="erc4337"
-          title={t(SETTINGS_ITEMS.erc4337.title)}
-          description={t(SETTINGS_ITEMS.erc4337.description)}
-          icon={<PrivacyItemIconTile type="lightning" />}
-          flag="erc4337"
-          requiredBy={erc4337RequiredBy}
-        />
-      </View>
       {isMobile ? (
         ambireAnalyticsOption
       ) : (
-        <>
-          <OptOutControlOption
-            settingsItemId="emailVault"
-            title={t(SETTINGS_ITEMS.emailVault.title)}
-            description={t(SETTINGS_ITEMS.emailVault.description)}
-            icon={<PrivacyItemIconTile type="mail" />}
-            flag="emailVault"
-            action={emailVaultAction}
-          />
-          <View style={NESTED_OPTION_STYLE}>{ambireAnalyticsOption}</View>
-        </>
+        <OptOutControlOption
+          settingsItemId="emailVault"
+          title={t(SETTINGS_ITEMS.emailVault.title)}
+          description={t(SETTINGS_ITEMS.emailVault.description)}
+          icon={<PrivacyItemIconTile type="mail" />}
+          flag="emailVault"
+          action={emailVaultAction}
+          subOptions={ambireAnalyticsOption}
+        />
       )}
       <OptOutControlOption
         settingsItemId="eip7702"

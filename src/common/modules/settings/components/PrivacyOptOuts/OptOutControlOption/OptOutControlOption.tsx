@@ -54,6 +54,8 @@ interface Opts {
   settingsItemId?: SettingsItemId
   /** Replaces the default bottom margin, e.g. for the last row of a card */
   style?: ViewStyle
+  /** The options that depend on this one, shown inside it */
+  subOptions?: React.ReactNode
 }
 
 const OptOutControlOption = (opts: Opts) => {
@@ -72,7 +74,8 @@ const OptOutControlOption = (opts: Opts) => {
     action,
     disableConfirmation,
     settingsItemId,
-    style
+    style,
+    subOptions
   } = opts
   const isRequired = !!requiredBy && flags[flag] && flags[requiredBy.flag]
   const { ref: sheetRef, open: openSheet, close: closeSheet } = useSheetRef()
@@ -134,6 +137,7 @@ const OptOutControlOption = (opts: Opts) => {
         forceDescriptionOnMobile
         renderIcon={icon}
         settingsItemId={settingsItemId}
+        subOptions={subOptions}
       >
         {action ? (
           <Button
