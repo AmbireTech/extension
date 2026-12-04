@@ -15,6 +15,7 @@ import { dirname, join } from 'path'
 import { BrowserContext, Request, Route, test, TestInfo } from '@playwright/test'
 
 import { CONFIRMED_NONCE_SETTLE_MS } from '../../src/ambire-common/src/consts/activity'
+import { MOCKED_BROADCAST_ANNOTATION } from '../constants/annotations'
 
 /** How a test sends its transaction: for real, or answered by the broadcast mock so nothing reaches a chain. */
 export type BroadcastMode = 'real' | 'mocked'
@@ -62,9 +63,6 @@ const MOCKED_GAS_LIMIT = 1_000_000n
 const MOCKED_BUNDLER_ADDRESS = ZeroAddress
 const PIMLICO_INCLUDED_STATUS = 'included'
 const BICONOMY_CONFIRMED_STATE = 'CONFIRMED'
-
-/** The annotation type that marks a test whose broadcast the mock answered. */
-export const MOCKED_BROADCAST_ANNOTATION = 'mocked broadcast'
 
 // Activity reads a mocked receipt a moment after the mock answers it, and holds the nonce from then
 const MOCKED_RECEIPT_READ_MARGIN_MS = 5000

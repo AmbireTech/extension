@@ -7,7 +7,7 @@ import type {
   JSONReportTest
 } from '@playwright/test/reporter'
 
-import { MOCKED_BROADCAST_ANNOTATION } from '../utils/broadcastMock'
+import { MOCKED_BROADCAST_ANNOTATION } from '../constants/annotations'
 
 // Usage: ts-node scripts/summarizeFailures.ts <merged JSON report> <markdown output>
 // NEEDS_JSON holds `toJSON(needs)` of the report job, so jobs that broke outside a test show too.
