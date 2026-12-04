@@ -49,14 +49,14 @@ const OptOutsScreen = () => {
             selectedTab={selectedTab}
             onNetworkConnectionPress={goToNetworkConnection}
           />
-          {/* Custom has nothing to turn on, and here no button to go back */}
-          {selectedTab !== 'custom' && (
-            <View style={spacings.mtLg}>
-              <PrivacySetupFooter selectedTab={selectedTab} />
-            </View>
-          )}
         </ScrollContainerContext.Provider>
       </ScrollableWrapper>
+      {/* Out of the scroll, so it stays in view. Custom has nothing to turn on here */}
+      {selectedTab !== 'custom' && (
+        <View style={spacings.ptSm}>
+          <PrivacySetupFooter selectedTab={selectedTab} />
+        </View>
+      )}
     </View>
   )
 }
