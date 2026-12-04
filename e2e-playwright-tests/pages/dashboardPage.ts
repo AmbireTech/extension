@@ -178,7 +178,7 @@ export class DashboardPage extends BasePage {
     await expect(this.page.getByTestId(selectors.sigtool.dappWrapper)).toHaveCount(1)
 
     const button = this.page.getByTestId(selectors.sigtool.sigToolIconButton)
-    const disconnect = this.page.locator(selectors.sigtool.disconnectDapp)
+    const disconnect = this.page.locator(selectors.sigtool.disconnectDapp).filter({ visible: true })
 
     await button.waitFor({ state: 'visible' })
     await button.waitFor({ state: 'attached' })

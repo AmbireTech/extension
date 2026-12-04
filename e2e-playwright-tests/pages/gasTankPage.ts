@@ -78,9 +78,9 @@ export class GasTankPage extends BasePage {
       .first()
     await firstTransaction.click()
 
-    await expect(this.page.locator(selectors.dashboard.fuelGasTankTransactionPill)).toContainText(
-      'Fuel gas tank with'
-    )
+    await expect(
+      this.page.locator(selectors.dashboard.fuelGasTankTransactionPill).filter({ visible: true })
+    ).toContainText('Fuel gas tank with')
     await expect(this.page.locator(selectors.dashboard.confirmedTransactionPill)).toContainText(
       'Confirmed'
     )

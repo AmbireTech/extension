@@ -222,11 +222,15 @@ export class SwapAndBridgePage extends BasePage {
     await this.openTokenMenu(selectors.swapAndBridge.receiveTokenDropdown)
 
     await this.page.getByTestId(selectors.searchInput).fill(receiveToken.symbol, { timeout: 5000 })
-    await expect(this.page.getByText('Not found. Try with token address?')).toBeVisible()
+    await expect(
+      this.page.getByText('Not found. Try with token address?').filter({ visible: true })
+    ).toBeVisible()
 
     await this.page.getByTestId(selectors.searchInput).fill(receiveToken.address, { timeout: 5000 })
     await expect(
-      this.page.getByText('Not found. Wrong receive network or unsupported token?')
+      this.page
+        .getByText('Not found. Wrong receive network or unsupported token?')
+        .filter({ visible: true })
     ).toBeVisible()
   }
 

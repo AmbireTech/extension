@@ -101,12 +101,12 @@ export class SettingsPage extends BasePage {
     await this.typeNetworkField('Add RPC URL', network.rpcUrl)
 
     // confirm adding rpc url
-    await this.page.locator(selectors.addRPCURLButton).click()
+    await this.page.locator(selectors.addRPCURLButton).filter({ visible: true }).click()
     await this.page.waitForTimeout(5000) // wait for adding rpc
     await this.typeNetworkField('Block Explorer URL (optional)', network.explorerUrl)
 
     // add network
-    await this.page.locator(selectors.addNetworkButton).click()
+    await this.page.locator(selectors.addNetworkButton).filter({ visible: true }).click()
 
     await expect(this.page.locator(selectors.networkSuccessfullyAddedSnackbar)).toContainText(
       'Network successfully added!'
@@ -118,7 +118,7 @@ export class SettingsPage extends BasePage {
     // The label text sits inside a row (label + optional tooltip icon), so the input is a sibling of that row
     const selector = `//div[text()="${field}"]/parent::div/following-sibling::div//input`
     await this.page.waitForSelector(selector, { state: 'visible', timeout: 5000 })
-    await this.page.locator(selector).fill(text)
+    await this.page.locator(selector).filter({ visible: true }).fill(text)
   }
 
   async addNetworkFromChainlist(networkSymbol: string) {

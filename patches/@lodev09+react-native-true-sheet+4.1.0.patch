@@ -2,7 +2,7 @@ diff --git a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewCont
 index 5041ef8..c39a38d 100644
 --- a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm
 +++ b/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm
-@@ -1044,6 +1044,20 @@ static BOOL TrueSheetIsPhoneIdiom(void) {
+@@ -1044,6 +1044,20 @@ - (void)viewWillDisappear:(BOOL)animated {
    // A swipe can still be cancelled, so emit once it commits on release. Any
    // other dismiss (programmatic, outside tap, navigation) is already committed.
    id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
@@ -37,136 +37,24 @@ index 8eb7036..96014bb 100644
      if (!needsMargins && !dropShadow) return undefined;
      const next = {};
 diff --git a/node_modules/@lodev09/react-native-true-sheet/lib/module/web/layout.js b/node_modules/@lodev09/react-native-true-sheet/lib/module/web/layout.js
-index b227994..4e16ec4 100644
+index b227994..1294a2d 100644
 --- a/node_modules/@lodev09/react-native-true-sheet/lib/module/web/layout.js
 +++ b/node_modules/@lodev09/react-native-true-sheet/lib/module/web/layout.js
-@@ -18,7 +18,6 @@ export function observeSheetLayout({
- }) {
-   let frame = 0;
-   let disposed = false;
--  let width = -1;
-   let height = -1;
-   let scroller = null;
-   let originalPadding = '';
-@@ -26,30 +25,52 @@ export function observeSheetLayout({
-   let appliedInset = 0;
-   const observed = new Set();
- 
--  // This tree has no viewport constraint or injected footer inset. Its resize
--  // observer catches intrinsic changes without observing the live flex layout.
--  const measurement = measureContent ? document.createElement('div') : null;
--  if (measurement) {
--    Object.assign(measurement.style, {
-+  // Scroll offsets inside the sheet, put back after measuring, as the browser clamps them
-+  // while the content is briefly laid out at its natural height
-+  const scrollOffsets = new Map();
-+  const trackScroll = (event) => {
-+    const target = event.target;
-+    if (target instanceof Element) scrollOffsets.set(target, [target.scrollTop, target.scrollLeft]);
-+  };
-+  layout.addEventListener('scroll', trackScroll, { capture: true, passive: true });
-+  const restoreScrollOffsets = () => {
-+    for (const [element, [top, left]] of scrollOffsets) {
-+      if (!element.isConnected) {
-+        scrollOffsets.delete(element);
-+        continue;
-+      }
-+      if (element.scrollTop !== top) element.scrollTop = top;
-+      if (element.scrollLeft !== left) element.scrollLeft = left;
-+    }
-+  };
-+
-+  // The live content is laid out for one synchronous read as it would fit with no viewport
-+  // constraint or injected footer inset, then put back before anything paints. A hidden copy
-+  // of it would double its text for queries and be rebuilt on every change.
-+  const measureNaturalHeight = (content) => {
-+    const { cssText } = content.style;
-+    Object.assign(content.style, {
-       position: 'absolute',
-       top: '0',
-       left: '0',
--      display: 'flex',
--      flexDirection: 'column',
--      visibility: 'hidden',
--      pointerEvents: 'none'
-+      right: '0',
-+      height: 'auto',
-+      maxHeight: 'none'
-     });
--    measurement.style.setProperty(FOOTER_INSET, '0px');
--    measurement.inert = true;
--    measurement.setAttribute('aria-hidden', 'true');
--    measurement.setAttribute('data-truesheet-measure', '');
--    drawer.appendChild(measurement);
--  }
-+    content.style.setProperty(FOOTER_INSET, '0px');
-+    const naturalHeight = content.offsetHeight;
-+    content.style.cssText = cssText;
-+    restoreScrollOffsets();
-+    // Drops the records of the style changes above, which would schedule another sync
-+    mutationObserver.takeRecords();
-+    return naturalHeight;
-+  };
-   const measure = () => {
--    if (!measurement?.isConnected) return;
-+    const content = measureContent ? getContent() : null;
-+    if (!content?.isConnected) return;
-     const headerHeight = absoluteHeader ? 0 : getHeader()?.offsetHeight ?? 0;
-     const footerHeight = !absoluteFooter || footerInsetAdjustment && scroller ? getFooter()?.offsetHeight ?? 0 : 0;
--    const next = measurement.offsetHeight + headerHeight + footerHeight;
-+    const next = measureNaturalHeight(content) + headerHeight + footerHeight;
-     if (height === next) return;
-     height = next;
-     onHeightChange(next);
-@@ -73,15 +94,9 @@ export function observeSheetLayout({
-     layout.style.setProperty(FOOTER_INSET, `${inset}px`);
-   };
-   const resizeObserver = new ResizeObserver(() => {
--    if (measurement && width !== layout.clientWidth) {
--      width = layout.clientWidth;
--      measurement.style.width = `${width}px`;
--    }
-     updateInset();
-     measure();
-   });
--  const measurementObserver = new ResizeObserver(measure);
--  if (measurement) measurementObserver.observe(measurement);
-   const restorePadding = () => {
-     if (scroller && scroller.style.paddingBottom === insetPadding) {
-       scroller.style.paddingBottom = originalPadding;
-@@ -104,7 +119,7 @@ export function observeSheetLayout({
-       insetPadding = scroller.style.paddingBottom;
-     }
-     const nodes = new Set([layout]);
--    for (const node of [getHeader(), getFooter(), scroller]) {
-+    for (const node of [getHeader(), getFooter(), scroller, measureContent ? content : null]) {
-       if (node) nodes.add(node);
-     }
-     for (const node of observed) {
-@@ -119,11 +134,6 @@ export function observeSheetLayout({
-         observed.add(node);
-       }
-     }
--    if (measurement && content) {
--      width = layout.clientWidth;
--      measurement.style.width = `${width}px`;
+@@ -122,7 +122,13 @@ export function observeSheetLayout({
+     if (measurement && content) {
+       width = layout.clientWidth;
+       measurement.style.width = `${width}px`;
 -      measurement.replaceChildren(content.cloneNode(true));
--    }
++      // Without the test ids and ids of the live content, so queries find only that
++      const clone = content.cloneNode(true);
++      for (const node of [clone, ...clone.querySelectorAll('[data-testid], [id]')]) {
++        node.removeAttribute('data-testid');
++        node.removeAttribute('id');
++      }
++      measurement.replaceChildren(clone);
+     }
      updateInset();
      measure();
-   };
-@@ -158,10 +168,9 @@ export function observeSheetLayout({
-       cancelAnimationFrame(frame);
-       mutationObserver.disconnect();
-       resizeObserver.disconnect();
--      measurementObserver.disconnect();
-+      layout.removeEventListener('scroll', trackScroll, { capture: true });
-       restorePadding();
-       layout.style.removeProperty(FOOTER_INSET);
--      measurement?.remove();
-     }
-   };
- }
 diff --git a/node_modules/@lodev09/react-native-true-sheet/src/TrueSheet.web.tsx b/node_modules/@lodev09/react-native-true-sheet/src/TrueSheet.web.tsx
 index ee26704..d6ee769 100644
 --- a/node_modules/@lodev09/react-native-true-sheet/src/TrueSheet.web.tsx
@@ -181,135 +69,21 @@ index ee26704..d6ee769 100644
        : undefined;
  
 diff --git a/node_modules/@lodev09/react-native-true-sheet/src/web/layout.ts b/node_modules/@lodev09/react-native-true-sheet/src/web/layout.ts
-index 5be61e3..290afe6 100644
+index 5be61e3..0a18d27 100644
 --- a/node_modules/@lodev09/react-native-true-sheet/src/web/layout.ts
 +++ b/node_modules/@lodev09/react-native-true-sheet/src/web/layout.ts
-@@ -31,7 +31,6 @@ export function observeSheetLayout({
- }: SheetLayoutOptions) {
-   let frame = 0;
-   let disposed = false;
--  let width = -1;
-   let height = -1;
-   let scroller: HTMLElement | null = null;
-   let originalPadding = '';
-@@ -39,32 +38,54 @@ export function observeSheetLayout({
-   let appliedInset = 0;
-   const observed = new Set<Element>();
- 
--  // This tree has no viewport constraint or injected footer inset. Its resize
--  // observer catches intrinsic changes without observing the live flex layout.
--  const measurement = measureContent ? document.createElement('div') : null;
--  if (measurement) {
--    Object.assign(measurement.style, {
-+  // Scroll offsets inside the sheet, put back after measuring, as the browser clamps them
-+  // while the content is briefly laid out at its natural height
-+  const scrollOffsets = new Map<Element, [number, number]>();
-+  const trackScroll = (event: Event) => {
-+    const target = event.target;
-+    if (target instanceof Element) scrollOffsets.set(target, [target.scrollTop, target.scrollLeft]);
-+  };
-+  layout.addEventListener('scroll', trackScroll, { capture: true, passive: true });
-+  const restoreScrollOffsets = () => {
-+    for (const [element, [top, left]] of scrollOffsets) {
-+      if (!element.isConnected) {
-+        scrollOffsets.delete(element);
-+        continue;
-+      }
-+      if (element.scrollTop !== top) element.scrollTop = top;
-+      if (element.scrollLeft !== left) element.scrollLeft = left;
-+    }
-+  };
-+
-+  // The live content is laid out for one synchronous read as it would fit with no viewport
-+  // constraint or injected footer inset, then put back before anything paints. A hidden copy
-+  // of it would double its text for queries and be rebuilt on every change.
-+  const measureNaturalHeight = (content: HTMLElement) => {
-+    const { cssText } = content.style;
-+    Object.assign(content.style, {
-       position: 'absolute',
-       top: '0',
-       left: '0',
--      display: 'flex',
--      flexDirection: 'column',
--      visibility: 'hidden',
--      pointerEvents: 'none',
-+      right: '0',
-+      height: 'auto',
-+      maxHeight: 'none',
-     });
--    measurement.style.setProperty(FOOTER_INSET, '0px');
--    measurement.inert = true;
--    measurement.setAttribute('aria-hidden', 'true');
--    measurement.setAttribute('data-truesheet-measure', '');
--    drawer.appendChild(measurement);
--  }
-+    content.style.setProperty(FOOTER_INSET, '0px');
-+    const naturalHeight = content.offsetHeight;
-+    content.style.cssText = cssText;
-+    restoreScrollOffsets();
-+    // Drops the records of the style changes above, which would schedule another sync
-+    mutationObserver.takeRecords();
-+    return naturalHeight;
-+  };
- 
-   const measure = () => {
--    if (!measurement?.isConnected) return;
-+    const content = measureContent ? getContent() : null;
-+    if (!content?.isConnected) return;
-     const headerHeight = absoluteHeader ? 0 : (getHeader()?.offsetHeight ?? 0);
-     const footerHeight =
-       !absoluteFooter || (footerInsetAdjustment && scroller) ? (getFooter()?.offsetHeight ?? 0) : 0;
--    const next = measurement.offsetHeight + headerHeight + footerHeight;
-+    const next = measureNaturalHeight(content) + headerHeight + footerHeight;
-     if (height === next) return;
-     height = next;
-     onHeightChange(next);
-@@ -93,15 +114,9 @@ export function observeSheetLayout({
-   };
- 
-   const resizeObserver = new ResizeObserver(() => {
--    if (measurement && width !== layout.clientWidth) {
--      width = layout.clientWidth;
--      measurement.style.width = `${width}px`;
--    }
-     updateInset();
-     measure();
-   });
--  const measurementObserver = new ResizeObserver(measure);
--  if (measurement) measurementObserver.observe(measurement);
- 
-   const restorePadding = () => {
-     if (scroller && scroller.style.paddingBottom === insetPadding) {
-@@ -131,7 +146,7 @@ export function observeSheetLayout({
-     }
- 
-     const nodes = new Set<Element>([layout]);
--    for (const node of [getHeader(), getFooter(), scroller]) {
-+    for (const node of [getHeader(), getFooter(), scroller, measureContent ? content : null]) {
-       if (node) nodes.add(node);
-     }
-     for (const node of observed) {
-@@ -147,11 +162,6 @@ export function observeSheetLayout({
-       }
-     }
- 
--    if (measurement && content) {
--      width = layout.clientWidth;
--      measurement.style.width = `${width}px`;
+@@ -150,7 +150,13 @@ export function observeSheetLayout({
+     if (measurement && content) {
+       width = layout.clientWidth;
+       measurement.style.width = `${width}px`;
 -      measurement.replaceChildren(content.cloneNode(true));
--    }
++      // Without the test ids and ids of the live content, so queries find only that
++      const clone = content.cloneNode(true) as HTMLElement;
++      for (const node of [clone, ...clone.querySelectorAll('[data-testid], [id]')]) {
++        node.removeAttribute('data-testid');
++        node.removeAttribute('id');
++      }
++      measurement.replaceChildren(clone);
+     }
      updateInset();
      measure();
-   };
-@@ -187,10 +197,9 @@ export function observeSheetLayout({
-       cancelAnimationFrame(frame);
-       mutationObserver.disconnect();
-       resizeObserver.disconnect();
--      measurementObserver.disconnect();
-+      layout.removeEventListener('scroll', trackScroll, { capture: true });
-       restorePadding();
-       layout.style.removeProperty(FOOTER_INSET);
--      measurement?.remove();
-     },
-   };
- }
