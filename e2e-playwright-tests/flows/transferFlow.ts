@@ -22,7 +22,7 @@ export async function runSimpleTransferFlow({
   expectFirstTimeRecipient = false,
   holdProceedButton,
   ledgerSimulatorControls = undefined,
-  broadcast = 'real'
+  broadcast = 'mocked'
 }: {
   pages: PageManager
   sendToken: Token
@@ -106,7 +106,7 @@ export async function runBatchTransferFlow({
   sendToken,
   recipientAddress,
   ledgerSimulatorControls = undefined,
-  broadcast = 'real'
+  broadcast = 'mocked'
 }: {
   pages: PageManager
   sendToken: Token

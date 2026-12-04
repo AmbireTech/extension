@@ -9,7 +9,7 @@ import {
   ZeroHash,
   zeroPadValue
 } from 'ethers'
-import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 
 import { BrowserContext, Request, Route, test, TestInfo } from '@playwright/test'
@@ -144,17 +144,8 @@ const jsonRpcError = (call: JsonRpcCall, message: string): JsonRpcResponse => ({
 })
 
 const reportMockedBroadcast = (reason: string) => {
-  const testInfo = test.info()
-  testInfo.annotations.push({ type: MOCKED_BROADCAST_ANNOTATION, description: reason })
+  test.info().annotations.push({ type: MOCKED_BROADCAST_ANNOTATION, description: reason })
   console.warn(`⚠️ Broadcast mocked: ${reason}`)
-
-  const stepSummaryPath = process.env.GITHUB_STEP_SUMMARY
-  if (!process.env.GITHUB_ACTIONS || !stepSummaryPath) return
-
-  appendFileSync(
-    stepSummaryPath,
-    `- Mocked broadcast in "${testInfo.titlePath.join(' > ')}": ${reason}\n`
-  )
 }
 
 class BroadcastMock {

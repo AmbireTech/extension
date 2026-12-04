@@ -3,7 +3,7 @@ import selectors from 'constants/selectors'
 import { expect } from '@playwright/test'
 
 import Token from '../interfaces/token'
-import { BasePage } from './basePage'
+import { BasePage, parseUsdAmount } from './basePage'
 
 /** A Gas Tank balance in USD at or below which a top-up refills it */
 const LOW_GAS_TANK_BALANCE_USD = 1
@@ -14,9 +14,8 @@ const MINIMAL_TOP_UP_USD = '0.00001'
 export class GasTankPage extends BasePage {
   async getCurrentBalance() {
     const amountText = await this.page.getByTestId(selectors.dashboardGasTankBalance).innerText()
-    const amountNumber = parseFloat(amountText.replace(/[^\d.]/g, ''))
 
-    return amountNumber
+    return parseUsdAmount(amountText)
   }
 
   /**

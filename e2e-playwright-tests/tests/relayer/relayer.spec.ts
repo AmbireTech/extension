@@ -3,8 +3,11 @@ import mainConstants from 'constants/mainConstants'
 import selectors from 'constants/selectors'
 import tokens from 'constants/tokens'
 import { test } from 'fixtures/pageObjects'
+import { longPressButton } from 'pages/basePage'
 
 import { expect } from '@playwright/test'
+
+const MS_PER_SECOND = 1000
 
 /**
  * @description mock relayer is down
@@ -46,7 +49,10 @@ test.describe.skip('Mock Relayer down', { tag: ['@relayer', '@tx', '@txBasicAcco
     await test.step('pay fee with gas tank should return error', async () => {
       // Proceed
       await pages.basePage.expectButtonEnabled(selectors.transaction.proceedBtn)
-      await pages.basePage.longPressButton(selectors.transaction.proceedBtn, 5)
+      await longPressButton(
+        pages.basePage.page.getByTestId(selectors.transaction.proceedBtn),
+        5 * MS_PER_SECOND
+      )
 
       // approve the high impact modal if appears
       await pages.basePage.handlePriceWarningModals()
@@ -82,7 +88,10 @@ test.describe.skip('Mock Relayer down', { tag: ['@relayer', '@tx', '@txBasicAcco
     await test.step('set to pay fee with ETH Native token', async () => {
       // Proceed
       await pages.basePage.expectButtonEnabled(selectors.transaction.proceedBtn)
-      await pages.basePage.longPressButton(selectors.transaction.proceedBtn, 2)
+      await longPressButton(
+        pages.basePage.page.getByTestId(selectors.transaction.proceedBtn),
+        2 * MS_PER_SECOND
+      )
 
       // approve the high impact modal if appears
       await pages.basePage.handlePriceWarningModals()
@@ -118,7 +127,10 @@ test.describe.skip('Mock Relayer down', { tag: ['@relayer', '@tx', '@txBasicAcco
     await test.step('send transaction with gas tank should return error', async () => {
       // Proceed
       await pages.basePage.expectButtonEnabled(selectors.transaction.proceedBtn)
-      await pages.basePage.longPressButton(selectors.transaction.proceedBtn, 5)
+      await longPressButton(
+        pages.basePage.page.getByTestId(selectors.transaction.proceedBtn),
+        5 * MS_PER_SECOND
+      )
 
       // approve the high impact modal if appears
       await pages.basePage.handlePriceWarningModals()
@@ -154,7 +166,10 @@ test.describe.skip('Mock Relayer down', { tag: ['@relayer', '@tx', '@txBasicAcco
     await test.step('set to pay fee with ETH Native token', async () => {
       // Proceed
       await pages.basePage.expectButtonEnabled(selectors.transaction.proceedBtn)
-      await pages.basePage.longPressButton(selectors.transaction.proceedBtn, 3)
+      await longPressButton(
+        pages.basePage.page.getByTestId(selectors.transaction.proceedBtn),
+        3 * MS_PER_SECOND
+      )
 
       // approve the high impact modal if appears
       await pages.basePage.handlePriceWarningModals()

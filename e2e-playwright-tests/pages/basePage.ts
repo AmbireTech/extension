@@ -1,10 +1,11 @@
+import mainConstants from 'constants/mainConstants'
 import selectors from 'constants/selectors'
 import tokens from 'constants/tokens'
 import { JsonRpcProvider } from 'ethers'
 import BootstrapContext from 'interfaces/bootstrapContext'
 import Token from 'interfaces/token'
 
-import { BrowserContext, expect, Locator, Page, Request as PWRequest } from '@playwright/test'
+import { BrowserContext, expect, Locator, Page, Request as PWRequest, test } from '@playwright/test'
 
 import {
   BroadcastMode,
@@ -49,8 +50,8 @@ const SIGN_BUTTON_READY_TIMEOUT_MS = 30000
 const SIGN_OUTCOME_TIMEOUT_MS = 30000
 // The app asks the user to wait a few seconds before trying again
 const BROADCAST_RETRY_DELAY_MS = 5000
-// Hold for the same required duration as TransferPage.holdToProceedForUnknownAddress
 const HOLD_TO_SIGN_DURATION_MS = 2000
+const MAX_UNKNOWN_ERROR_TOASTS = 5
 const BLOCKING_SHEET_TIMEOUT_MS = 5000
 const SIGN_CLICK_TIMEOUT_MS = 5000
 const TRANSACTION_LANDING_TIMEOUT_MS = 60000
@@ -124,12 +125,19 @@ const expectSignButtonReady = async (signButton: Locator) => {
   })
 }
 
+/** Holds the mouse down on a button for `durationMs`, for the hold-to-proceed and hold-to-sign buttons. */
+export const longPressButton = async (button: Locator, durationMs: number) => {
+  const page = button.page()
+
+  await button.hover()
+  await page.mouse.down()
+  await page.waitForTimeout(durationMs)
+  await page.mouse.up()
+}
+
 const pressSignButton = async (signPage: Page, signButton: Locator, holdToSign: boolean) => {
   if (holdToSign) {
-    await signButton.hover()
-    await signPage.mouse.down()
-    await signPage.waitForTimeout(HOLD_TO_SIGN_DURATION_MS)
-    await signPage.mouse.up()
+    await longPressButton(signButton, HOLD_TO_SIGN_DURATION_MS)
     return
   }
 
@@ -152,18 +160,30 @@ const pressSignButton = async (signPage: Page, signButton: Locator, holdToSign: 
   }).toPass({ timeout: SIGN_BUTTON_READY_TIMEOUT_MS })
 }
 
+/**
+ * Waits until the sign screen has an estimate, and presses the retry button of a bundler warning,
+ * up to `MAX_ESTIMATION_RETRIES` times. The warning can show next to a ready Sign button, as the
+ * app lets the user sign with fewer fee options. After the last retry it returns without waiting,
+ * and the caller waits for the Sign button.
+ */
 const retryFailedEstimation = async (signPage: Page, signButton: Locator) => {
   const warning = signPage.getByTestId(selectors.transaction.bundlerWarning)
   const retryButton = signPage.getByTestId(selectors.transaction.bundlerWarningRetryButton)
+  const enabled = signPage.locator(':not([aria-disabled="true"])')
+  // The app disables the retry button while it estimates again
+  const estimatingRetryButton = retryButton.and(signPage.locator('[aria-disabled="true"]'))
 
   for (let attempt = 1; attempt <= MAX_ESTIMATION_RETRIES; attempt += 1) {
-    if (!(await retryButton.isVisible())) return
+    await expect(signButton.and(enabled).or(retryButton).first()).toBeVisible({
+      timeout: SIGN_BUTTON_READY_TIMEOUT_MS
+    })
+    await expect(estimatingRetryButton).toBeHidden({ timeout: SIGN_BUTTON_READY_TIMEOUT_MS })
+    if (!(await retryButton.and(enabled).isVisible())) return
 
     console.warn(
       `⚠️ Estimation retry ${attempt}/${MAX_ESTIMATION_RETRIES}: ${await warning.innerText()}`
     )
     await retryButton.click()
-    await expectSignButtonReady(signButton)
   }
 }
 
@@ -546,6 +566,16 @@ export class BasePage {
     await startBroadcastMock(this.context, reason)
   }
 
+  /** Selects the slow fee speed on a sign screen and waits until the shown fee is the slow one. */
+  async selectSlowFeeSpeed(signPage: Page) {
+    const feeSpeedSelect = signPage.getByTestId(selectors.transaction.feeSpeedSelectDropdown)
+
+    await feeSpeedSelect.click()
+    await signPage.getByTestId(selectors.transaction.feeSpeedSlow).first().click()
+    // The speed and its fee come from the same state update, so the fee is read after this
+    await expect(feeSpeedSelect.getByTestId(selectors.transaction.feeSpeedSlow)).toBeVisible()
+  }
+
   /** The fee of the selected fee option on a sign screen, in USD. Throws when it cannot be read. */
   async getSelectedFeeUsd(signPage: Page): Promise<number> {
     const feeText = await signPage
@@ -597,16 +627,17 @@ export class BasePage {
    * nothing was sent. It retries a failed estimation, signs again after a known broadcast
    * error and accepts a "Gas fee updated" dialog. An error toast that leads to no result fails
    * the test, as the transaction may already be sent, and an error about another pending
-   * transaction of the account says so in the failure. Before each press it checks the fee
-   * limit, so the broadcast is mocked from then on when the fee rose above it. Returns how the
-   * transaction was sent.
+   * transaction of the account says so in the failure. Before each press it retries a failed
+   * estimation and checks the fee limit, so the broadcast is mocked from then on when the fee
+   * rose above it. Throws when it is asked to send a real transaction from a test without the
+   * `@tx` tag. Returns how the transaction was sent.
    */
   async signTransaction({
     signPage,
     signButton,
     successLocator,
     holdToSign = false,
-    broadcastMode = 'real',
+    broadcastMode = 'mocked',
     beforeSignClick,
     afterSignClick
   }: {
@@ -616,18 +647,20 @@ export class BasePage {
     successLocator: Locator
     /** Holds the button instead of clicking it, for the hold-to-sign variant */
     holdToSign?: boolean
-    /** 'mocked' answers the broadcast without reaching a chain, also when the fee is within the limit */
+    /** 'real' sends a real transaction, only in `@tx` tests. 'mocked' answers the broadcast without reaching a chain, also when the fee is within the limit */
     broadcastMode?: BroadcastMode
     /** Runs before every click on Sign and every accepted fee update, e.g. to clear what a hardware device showed before */
     beforeSignClick?: () => Promise<void>
     /** Runs after every click on Sign and every accepted fee update, e.g. to sign on a hardware device */
     afterSignClick?: () => Promise<void>
   }): Promise<BroadcastMode> {
-    // Decided before the screen is checked, as starting the mock can take a while
-    let currentBroadcastMode = await this.chooseBroadcastMode(signPage, broadcastMode)
+    if (broadcastMode === 'real' && !test.info().tags.includes(mainConstants.txTestTag)) {
+      throw new Error(
+        `Real transactions are only sent from ${mainConstants.txTestTag} tests, which run in a queued CI job. Tag the test with ${mainConstants.txTestTag} or sign with a mocked broadcast.`
+      )
+    }
 
-    await retryFailedEstimation(signPage, signButton)
-    await expectSignButtonReady(signButton)
+    let currentBroadcastMode = broadcastMode
 
     // Toasts shown before signing have nothing to do with this transaction
     const handledToastTestIds = await signPage
@@ -636,7 +669,8 @@ export class BasePage {
 
     const sign = async () => {
       if (currentBroadcastMode === 'real') await waitForMockedNoncesToSettle(signPage.context())
-      // The fee can change after an estimation retry or a failed attempt, so it is checked again
+      // The fee is read only after a failed estimation was retried, and again on every attempt as it can change
+      await retryFailedEstimation(signPage, signButton)
       currentBroadcastMode = await this.chooseBroadcastMode(signPage, currentBroadcastMode)
       if (currentBroadcastMode === 'real') recordRealBroadcast()
       // The app can estimate again while the steps above wait, and ignores a click until it is done
@@ -687,6 +721,13 @@ export class BasePage {
       if (!isGasFeeUpdated && !RETRYABLE_BROADCAST_ERRORS.some((m) => errorText.includes(m))) {
         console.warn(`⚠️ Error toast while signing, waiting for the result: ${errorText}`)
         unknownErrorTexts.push(errorText)
+
+        if (unknownErrorTexts.length >= MAX_UNKNOWN_ERROR_TOASTS) {
+          throw new Error(
+            `Signing failed with ${MAX_UNKNOWN_ERROR_TOASTS} errors that may have sent the transaction: ${unknownErrorTexts.join('; ')}`
+          )
+        }
+
         continue
       }
 
@@ -705,7 +746,6 @@ export class BasePage {
         await afterSignClick?.()
       } else {
         await signPage.waitForTimeout(BROADCAST_RETRY_DELAY_MS)
-        await expectSignButtonReady(signButton)
         await sign()
       }
     }
@@ -713,16 +753,13 @@ export class BasePage {
 
   /**
    * Waits until the transaction on a benzin screen (the request window after signing, or the
-   * explorer) is mined successfully, so the next test does not meet a pending nonce. When the
-   * URL has the transaction hash it polls the chain for the receipt. A user operation sent
-   * through a bundler has only its own hash at first, so then it waits for the screen to show
-   * the transaction as confirmed. A mocked transaction is never on a chain, so it waits for the
-   * screen too.
+   * explorer) is mined successfully, so the next test does not meet a pending nonce. Pass how the
+   * transaction was sent. When the URL has the transaction hash it polls the chain for the
+   * receipt. A user operation sent through a bundler has only its own hash at first, so then it
+   * waits for the screen to show the transaction as confirmed. A mocked transaction is never on a
+   * chain, so it waits for the screen too.
    */
-  async waitForTransactionToLand(
-    benzinPage: Page,
-    broadcastMode: BroadcastMode = 'real'
-  ): Promise<void> {
+  async waitForTransactionToLand(benzinPage: Page, broadcastMode: BroadcastMode): Promise<void> {
     await expect(benzinPage.getByTestId(selectors.transaction.explorer.txnSignedStep)).toBeVisible()
 
     const params = getBenzinUrlParams(benzinPage.url())
@@ -737,12 +774,5 @@ export class BasePage {
     await expect(benzinPage.getByTestId(selectors.txnConfirmed)).toBeVisible({
       timeout: TRANSACTION_LANDING_TIMEOUT_MS
     })
-  }
-
-  async longPressButton(selector: string, pressTime: number) {
-    await this.page.getByTestId(selector).hover()
-    await this.page.mouse.down()
-    await this.page.waitForTimeout(pressTime * 1000)
-    await this.page.mouse.up()
   }
 }

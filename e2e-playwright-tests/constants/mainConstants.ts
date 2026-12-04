@@ -18,6 +18,8 @@ const mainConstants = {
   dappErrorCodes: {
     userRejected: 4001
   },
+  /** The tag of the tests that may send a real transaction. They run in a queued CI job, one at a time per account. */
+  txTestTag: '@tx',
   /** Retries for tests that send a real transaction. Only these may fail for reasons outside the app, like a slow RPC, bundler or swap provider, so every other test runs once. */
   txTestRetries: process.env.CI ? 2 : 0,
   addresses: {

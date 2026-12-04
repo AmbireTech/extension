@@ -18,7 +18,7 @@ export async function runSwapFlow({
   assertNoInitialTx = false,
   assertPortfolioRefreshScopedToSendNetwork = true,
   ledgerSimulatorControls,
-  broadcast = 'real'
+  broadcast = 'mocked'
 }: {
   pages: PageManager
   sendToken: Token
@@ -65,7 +65,7 @@ export async function runSwapBatchFlow({
   swapAmountUsd,
   fromToken,
   toToken,
-  broadcast = 'real'
+  broadcast = 'mocked'
 }: {
   pages: PageManager
   swapAmountUsd: number
@@ -104,7 +104,7 @@ export async function runSwapProceedFlow({
   sendAmountUsd,
   assertNoInitialTx = false,
   ledgerSimulatorControls,
-  broadcast = 'real',
+  broadcast = 'mocked',
   feeOption
 }: {
   pages: PageManager

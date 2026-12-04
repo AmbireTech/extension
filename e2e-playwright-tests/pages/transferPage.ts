@@ -6,11 +6,12 @@ import { SpeculosDevice } from 'libs/speculos-device/device'
 import { expect, Page } from '@playwright/test'
 
 import { BroadcastMode } from '../utils/broadcastMock'
-import { AMBIRE_RPC_URL, BasePage } from './basePage'
+import { AMBIRE_RPC_URL, BasePage, longPressButton } from './basePage'
 
 const PORTFOLIO_REFRESH_WINDOW_MS = 5000
 const FIRST_TIME_RECIPIENT_WARNING = 'First time sending to this address.'
 const HOLD_TO_PROCEED_TEXT = 'Hold to proceed'
+const HOLD_TO_PROCEED_DURATION_MS = 5000
 
 export class TransferPage extends BasePage {
   async navigateToTransfer() {
@@ -42,18 +43,6 @@ export class TransferPage extends BasePage {
     await this.clearFieldInput(selectors.getStarted.addressEnsField)
     await this.entertext(selectors.getStarted.addressEnsField, address)
     await this.page.waitForTimeout(1000)
-  }
-
-  async holdToProceedForUnknownAddress() {
-    // For unknown addresses, the proceed button becomes a hold-to-proceed button
-    // We need to hold it for the required duration (1600ms) to agree and proceed
-    const holdButton = this.page.getByTestId('proceed-btn')
-
-    // Press and hold the button for the required duration
-    await holdButton.hover()
-    await this.page.mouse.down()
-    await this.page.waitForTimeout(2000) // Hold for 2 seconds to ensure completion
-    await this.page.mouse.up()
   }
 
   /** Checks that an unknown recipient with no earlier send shows the warning and asks for a hold. */
@@ -171,7 +160,7 @@ export class TransferPage extends BasePage {
     holdProceedButton = true,
     awaitConfirmation = true,
     assertPortfolioRefreshScopedToSendNetwork = true,
-    broadcast = 'real'
+    broadcast = 'mocked'
   }: {
     sendToken: Token
     feeToken?: Token
@@ -195,7 +184,10 @@ export class TransferPage extends BasePage {
     // Proceed
     await this.expectButtonEnabled(selectors.transaction.proceedBtn)
     if (holdProceedButton) {
-      await this.longPressButton(selectors.transaction.proceedBtn, 5)
+      await longPressButton(
+        this.page.getByTestId(selectors.transaction.proceedBtn),
+        HOLD_TO_PROCEED_DURATION_MS
+      )
     } else {
       await this.click(selectors.transaction.proceedBtn)
     }
@@ -204,8 +196,7 @@ export class TransferPage extends BasePage {
     await this.handlePriceWarningModals()
 
     // Select slow speed
-    await this.click(selectors.transaction.feeSpeedSelectDropdown)
-    await this.click(selectors.transaction.feeSpeedSlow)
+    await this.selectSlowFeeSpeed(this.page)
 
     // Select the fee token, from the Gas Tank when payWithGasTank is set. Without a fee token the
     // app's default fee option pays.

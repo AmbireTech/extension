@@ -37,14 +37,21 @@ export class DashboardPage extends BasePage {
       .toBe(accountAddr)
   }
 
-  /** The USD value of a token on the dashboard, or 0 when it has no row there, like with no balance or a collapsed dust amount. */
+  /** The USD value of a token on the dashboard, or 0 when it has no row there, like with no balance or a collapsed dust amount. Throws when the row shows no price. */
   async getTokenUsdValue(token: Token): Promise<number> {
     const usdValue = this.page.getByTestId(
       selectors.dashboard.tokenUsdValue(token.address, token.chainId)
     )
     if (!(await usdValue.count())) return 0
 
-    return parseUsdAmount(await usdValue.innerText())
+    const usdValueText = await usdValue.innerText()
+    const usdAmount = parseUsdAmount(usdValueText)
+
+    if (!Number.isFinite(usdAmount)) {
+      throw new Error(`Could not read the USD value of ${token.symbol} (got "${usdValueText}")`)
+    }
+
+    return usdAmount
   }
 
   /**
@@ -87,7 +94,7 @@ export class DashboardPage extends BasePage {
     await this.page.waitForSelector(locators.fullAmountDashboard)
     expect(this.page.url()).toContain('/dashboard')
     const amountText = await this.page.locator(locators.fullAmountDashboard).innerText()
-    const amountNumber = parseFloat(amountText.replace(/[^\d.]/g, ''))
+    const amountNumber = parseUsdAmount(amountText)
     expect(amountNumber).toBeGreaterThan(0)
   }
 

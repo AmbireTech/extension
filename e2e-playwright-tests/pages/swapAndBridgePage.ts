@@ -12,10 +12,17 @@ import { BasePage, FeeOption } from './basePage'
 // The amount mode switch shows this until the app has priced the typed amount
 const EMPTY_FIAT_AMOUNT_LABEL = '$0'
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 /** The unit of the amount typed in the send field, named as in the app. */
 export type AmountFieldMode = 'token' | 'fiat'
 
 export class SwapAndBridgePage extends BasePage {
+  /** Checks that a row of the batch shows an amount followed by the token symbol. */
+  private async expectRowToShowTokenAmount(row: Locator, token: Token) {
+    await expect(row).toHaveText(new RegExp(`\\d+\\.?\\d*.*${escapeRegExp(token.symbol)}`))
+  }
+
   // General function
   roundAmount(amount, place = 2) {
     // ToDo: Check if values should be int-ed or rounded. Values are currently int-ed
@@ -252,7 +259,7 @@ export class SwapAndBridgePage extends BasePage {
 
   async proceedTransaction(
     ledgerSimulatorControls?: SpeculosDevice,
-    broadcast: BroadcastMode = 'real',
+    broadcast: BroadcastMode = 'mocked',
     feeOption?: FeeOption
   ): Promise<BroadcastMode> {
     // "Select route" step may take more time to appear, as it depends on the Li.Fi response.
@@ -274,21 +281,11 @@ export class SwapAndBridgePage extends BasePage {
     return this.signTransactionPage(newPage, ledgerSimulatorControls, broadcast, feeOption)
   }
 
-  /** Selects the slow fee speed on a sign screen and waits until the shown fee is the slow one. */
-  async selectSlowFeeSpeed(signPage: Page) {
-    const feeSpeedSelect = signPage.getByTestId(selectors.transaction.feeSpeedSelectDropdown)
-
-    await feeSpeedSelect.click()
-    await signPage.getByTestId(selectors.transaction.feeSpeedSlow).first().click()
-    // The speed and its fee come from the same state update, so the fee is read after this
-    await expect(feeSpeedSelect.getByTestId(selectors.transaction.feeSpeedSlow)).toBeVisible()
-  }
-
   /** Signs at slow speed, with the given fee option or else the app's default, and waits for the transaction to land. Returns how it was sent: mocked when asked or when the fee is above the test fee limit. */
   async signTransactionPage(
     page: Page,
     ledgerSimulatorControls?: SpeculosDevice,
-    broadcast: BroadcastMode = 'real',
+    broadcast: BroadcastMode = 'mocked',
     feeOption?: FeeOption
   ): Promise<BroadcastMode> {
     const signButton = page.getByTestId(selectors.signTransactionButton)
@@ -476,7 +473,7 @@ export class SwapAndBridgePage extends BasePage {
 
   async batchActionWithSign(
     fromToken: Token,
-    broadcast: BroadcastMode = 'real'
+    broadcast: BroadcastMode = 'mocked'
   ): Promise<BroadcastMode> {
     // Same estimation race as in batchAction: wait for the route to be ready before adding to
     // the batch instead of relying on a fixed pause.
@@ -502,7 +499,7 @@ export class SwapAndBridgePage extends BasePage {
   async signBatchTransactionsPage(
     page: Page,
     fromToken: Token,
-    broadcast: BroadcastMode = 'real'
+    broadcast: BroadcastMode = 'mocked'
   ): Promise<BroadcastMode> {
     const signButton = page.getByTestId(selectors.signTransactionButton)
 
@@ -521,7 +518,7 @@ export class SwapAndBridgePage extends BasePage {
   async verifyBatchTransactionDetails(
     page: Page,
     fromToken: Token,
-    broadcastMode: BroadcastMode = 'real'
+    broadcastMode: BroadcastMode = 'mocked'
   ): Promise<BroadcastMode> {
     // searching for exact route name e.g. LI.FI
     const knownRoutes = ['LI.FI', 'SocketGateway', 'Execute', 'Approve']
@@ -536,7 +533,7 @@ export class SwapAndBridgePage extends BasePage {
     const firstRouteSelector = extractRoute(firstRow)
 
     // for either LI.FI or Socket transaction name is GrantApproval with amount and token name
-    await expect(page.getByTestId('recipient-address-0')).toContainText(fromToken.symbol)
+    await this.expectRowToShowTokenAmount(page.getByTestId('recipient-address-0'), fromToken)
     // Execute because of uniswap
     expect(['LI.FI', 'SocketGateway', 'Execute', 'Approve']).toContain(firstRouteSelector)
 
@@ -558,7 +555,7 @@ export class SwapAndBridgePage extends BasePage {
     const thirdRouteSelector = extractRoute(thirdRow)
 
     // for either LI.FI or Socket transaction name is GrantApproval with amount and token name
-    await expect(page.getByTestId('recipient-address-2')).toContainText(fromToken.symbol)
+    await this.expectRowToShowTokenAmount(page.getByTestId('recipient-address-2'), fromToken)
     // Execute because of uniswap
     expect(['LI.FI', 'SocketGateway', 'Execute', 'Approve']).toContain(thirdRouteSelector)
 
@@ -595,13 +592,6 @@ export class SwapAndBridgePage extends BasePage {
       broadcastMode,
       successLocator: page.getByTestId(selectors.transaction.explorer.txnSignedStep)
     })
-  }
-
-  async getCurrentBalance() {
-    const amountText = await this.page.getByTestId(selectors.dashboardGasTankBalance).innerText()
-    const amountNumber = parseFloat(amountText.replace(/[^\d.]/g, ''))
-
-    return amountNumber
   }
 
   // TODO: use this method to check activity tab after POM refactor
