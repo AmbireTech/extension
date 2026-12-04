@@ -32,6 +32,8 @@ const MultistateToggleButton = ({ style, states, activeIndex }: Props) => {
         <Text
           style={[styles.element, i === activeState && styles.activeElement]}
           onPress={() => switchState(callback, i)}
+          // iOS draws a grey box behind a pressed text; the active pill is the feedback here
+          suppressHighlighting
           key={text}
           fontSize={14}
           testID={testID}
