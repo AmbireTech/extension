@@ -2,6 +2,7 @@ import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
 import { ETHEREUM_CHAIN_ID } from '@ambire-common/consts/networks'
+import { findMevProtectionService } from '@ambire-common/libs/mevProtection/mevProtection'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import NetworkIcon from '@common/components/NetworkIcon'
@@ -15,6 +16,7 @@ import PrivacyIconCircle from '@common/modules/privacy-setup/components/PrivacyI
 import PrivacyInfoCard from '@common/modules/privacy-setup/components/PrivacyInfoCard'
 import { getRpcConnectionLabel, getRpcType } from '@common/modules/privacy-setup/helpers/rpc'
 import useRpcTypeLabels from '@common/modules/privacy-setup/hooks/useRpcTypeLabels'
+import getMevProtectionUrlHost from '@common/modules/settings/components/Networks/MevProtection/getMevProtectionUrlHost'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -26,7 +28,7 @@ const selectEthereum = (state: AllControllersMappingType['NetworksController']) 
 
 /**
  * Explains max privacy: what stops working, and that the RPC of Ethereum still sees the
- * user's data, unless they use their own
+ * user's data, unless they use their own. So does the MEV protection service, if one is on
  */
 const MaxPrivacyTab = () => {
   const { t } = useTranslation()
@@ -64,6 +66,17 @@ const MaxPrivacyTab = () => {
 
     return byRpcType[ethereumRpcType]
   }, [ethereum, ethereumRpcType, rpcTypeLabels, t])
+
+  // Empty means off. Only the host of a personal URL is shown, as the rest may carry their settings
+  const mevProtectionRpcUrl = ethereum?.mevProtectionRpcUrl
+  const mevProtectionServiceName = useMemo(() => {
+    if (!mevProtectionRpcUrl) return undefined
+
+    return (
+      findMevProtectionService(mevProtectionRpcUrl)?.name ??
+      getMevProtectionUrlHost(mevProtectionRpcUrl)
+    )
+  }, [mevProtectionRpcUrl])
 
   // A secondary button is the color of this card on mobile, so it gets the one it has on web
   const rpcButtonStyle = useMemo(
@@ -144,6 +157,24 @@ const MaxPrivacyTab = () => {
             testID="max-privacy-own-rpc-btn"
           />
         </View>
+        {!!mevProtectionServiceName && (
+          <>
+            <View style={{ height: 1, backgroundColor: theme.secondaryBorder }} />
+            <View style={spacings.pvTy}>
+              <Text fontSize={14} weight="medium">
+                {t('MEV protection')}
+              </Text>
+              <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+                {mevProtectionServiceName}
+              </Text>
+              <Text fontSize={12} appearance="secondaryText" style={spacings.mtTy}>
+                {t(
+                  "Your Ethereum transactions are sent through this service, so it can see them and your IP address. Turn off MEV protection in Ethereum's network settings to stop this."
+                )}
+              </Text>
+            </View>
+          </>
+        )}
       </PrivacyInfoCard>
       <Text fontSize={12} appearance="secondaryText" style={spacings.mtSm}>
         {t(
