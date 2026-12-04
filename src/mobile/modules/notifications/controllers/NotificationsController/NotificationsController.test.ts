@@ -225,5 +225,23 @@ describe('NotificationsController', () => {
       expect(controller.registrationStatus).toBe('registered')
       expect(controller.areSafeRequestsNotifiedByRelayer).toBe(false)
     })
+
+    it('BUG: leaves the Safes to the relayer on the next app start, before and after a failed update', async () => {
+      const store = createStore()
+      const first = createController({ store })
+      first.controller.setSafes(SAFES)
+      first.controller.setEnabled(true)
+      await first.controller.waitForRegistrationSync()
+
+      // a new token makes the next start update the device, which fails
+      const relayer = createRelayer()
+      relayer.putDevice.mockRejectedValue(new Error('503'))
+      const { controller } = createController({ store, relayer, pushToken: 'new-push-token' })
+      expect(controller.areSafeRequestsNotifiedByRelayer).toBe(true)
+
+      await controller.waitForRegistrationSync()
+      expect(controller.registrationStatus).toBe('failed')
+      expect(controller.areSafeRequestsNotifiedByRelayer).toBe(true)
+    })
   })
 })

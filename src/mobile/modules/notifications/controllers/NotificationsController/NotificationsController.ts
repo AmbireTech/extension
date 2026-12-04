@@ -141,11 +141,15 @@ export class NotificationsController extends EventEmitter {
     this.#queueRegistrationSync()
   }
 
-  /** Whether the relayer notifies about new Safe requests, so the app doesn't post them too */
+  /**
+   * Whether the relayer notifies about new Safe requests, so the app doesn't post them too.
+   * Read from what the relayer was last sent, not from `registrationStatus`, which is `off`
+   * until the first sync of an app start and `failed` while the relayer keeps the device.
+   */
   get areSafeRequestsNotifiedByRelayer() {
     const sentSafes = this.#readJson<SafesRegistration>(STORAGE_KEYS.safes)
     return (
-      this.registrationStatus === 'registered' &&
+      !!this.#store.getString(STORAGE_KEYS.registration) &&
       this.settings.categories.safe &&
       !!sentSafes?.safes.length
     )
