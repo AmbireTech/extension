@@ -7,6 +7,9 @@ import { isMobile, isWeb } from '@common/config/env'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { SettingsItemId } from '@common/modules/settings/constants/settingsItems'
+import SettingsSearchHighlight from '@common/modules/settings/components/SettingsSearchHighlight'
+import useSettingsSearchTarget from '@common/modules/settings/hooks/useSettingsSearchTarget'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -24,6 +27,8 @@ interface Props {
   children?: React.ReactNode
   style?: ViewStyle
   onPress?: () => void
+  /** The registry row this is, so a settings search result can scroll to it and highlight it */
+  settingsItemId?: SettingsItemId
 }
 
 const ControlOption: FC<Props> = ({
@@ -36,7 +41,8 @@ const ControlOption: FC<Props> = ({
   children,
   renderIcon,
   style,
-  onPress
+  onPress,
+  settingsItemId
 }) => {
   const { theme } = useTheme()
   const { addToast } = useToast()
@@ -46,6 +52,7 @@ const ControlOption: FC<Props> = ({
     values: { from: theme.secondaryBackground, to: theme.tertiaryBackground },
     duration: 200
   })
+  const { targetRef, isHighlighted, endHighlight } = useSettingsSearchTarget(settingsItemId)
 
   const ParentElement = onPress ? AnimatedPressable : View
 
@@ -57,6 +64,7 @@ const ControlOption: FC<Props> = ({
 
   return (
     <ParentElement
+      ref={targetRef}
       style={[
         isWeb && spacings.pv,
         isMobile && !!forceDescriptionOnMobile && spacings.pvSm,
@@ -109,6 +117,7 @@ const ControlOption: FC<Props> = ({
         </View>
       </View>
       {children}
+      {isHighlighted && <SettingsSearchHighlight onEnd={endHighlight} />}
     </ParentElement>
   )
 }
