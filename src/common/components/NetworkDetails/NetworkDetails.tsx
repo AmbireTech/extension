@@ -4,6 +4,7 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Image, ImageSourcePropType, Pressable, View, ViewStyle } from 'react-native'
 
+import { isMevProtectionSupported } from '@ambire-common/libs/mevProtection/mevProtection'
 import { isColibriProviderAvailable } from '@ambire-common/libs/networks/colibri'
 import colibriLogo from '@common/assets/images/colibri-logo.png'
 import CheckIcon from '@common/assets/svg/CheckIcon'
@@ -24,6 +25,7 @@ import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import NetworkForm from '@common/modules/settings/components/Networks/NetworkForm'
+import MevProtectionToggle from '@common/modules/settings/components/Networks/MevProtection/MevProtectionToggle'
 import spacings, { SPACING, SPACING_MD, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -136,6 +138,9 @@ const NetworkDetails = ({
       openDialog()
     }
   }, [networkData?.disabled, openDialog, updateNetworkDisabled, allowDisableWithoutConfirmation])
+
+  const shouldDisplayMevProtection =
+    isEditableRoute && !isEmpty && !!networkData && isMevProtectionSupported(networkData.chainId)
 
   const renderInfoItem = useCallback(
     (
@@ -408,6 +413,16 @@ const NetworkDetails = ({
         <View style={isWeb ? { flex: 1 } : {}}>
           {renderInfoItem(t('Network Name'), name)}
           {renderRpcUrlsItem()}
+          {shouldDisplayMevProtection &&
+            renderInfoItem(
+              t('MEV protection'),
+              <MevProtectionToggle
+                chainId={networkData.chainId}
+                networkName={networkData.name}
+                mevProtectionRpcUrl={networkData.mevProtectionRpcUrl}
+                fontSize={14 * responsiveSizeMultiplier}
+              />
+            )}
           {(isAmbireNext || isDev) &&
             renderInfoItem(t('Max batch size'), batchMaxCount?.toString() || 'Unlimited')}
           {renderInfoItem(t('Chain ID'), chainId.toString())}

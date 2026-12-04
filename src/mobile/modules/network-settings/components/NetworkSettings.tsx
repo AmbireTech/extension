@@ -200,7 +200,11 @@ const NetworksSettings = () => {
             nativeAssetSymbol={selectedNetwork?.nativeAssetSymbol || '-'}
             nativeAssetName={selectedNetwork?.nativeAssetName || '-'}
             explorerUrl={selectedNetwork?.explorerUrl || '-'}
-            batchMaxCount={selectedNetwork ? selectedNetworkProvider?.batchMaxCount : '-'}
+            batchMaxCount={
+              selectedNetwork && !selectedNetwork.disabled
+                ? selectedNetworkProvider?.batchMaxCount
+                : '-'
+            }
             allowRemoveNetwork
           />
         </View>

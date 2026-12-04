@@ -181,8 +181,9 @@ const selectors = {
     fromTokenDropdown: 'from-token-select',
     receiveTokenDropdown: 'to-token-select',
     receiveNetworkDropdown: 'to-network-select',
-    oneInchSwapRoute: '//div[contains(text(), "1Inch")]',
-    kyberSwapRoute: '//div[contains(text(), "Kyberswap")]',
+    selectedRoute: 'selected-route',
+    unselectedRoute: 'route',
+    routeStepProtocol: 'route-step-protocol',
     sushiSwapRoute: 'div:has-text("SushiSwap Aggregator")' // no route
   },
   searchInput: 'search-input',
