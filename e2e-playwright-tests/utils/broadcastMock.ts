@@ -9,9 +9,12 @@ import {
   ZeroHash,
   zeroPadValue
 } from 'ethers'
-import { appendFileSync } from 'fs'
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'fs'
+import { dirname, join } from 'path'
 
-import { BrowserContext, Request, Route, test } from '@playwright/test'
+import { BrowserContext, Request, Route, test, TestInfo } from '@playwright/test'
+
+import { CONFIRMED_NONCE_SETTLE_MS } from '../../src/ambire-common/src/consts/activity'
 
 /** How a test sends its transaction: for real, or answered by the broadcast mock so nothing reaches a chain. */
 export type BroadcastMode = 'real' | 'mocked'
@@ -62,6 +65,14 @@ const BICONOMY_CONFIRMED_STATE = 'CONFIRMED'
 
 /** The annotation type that marks a test whose broadcast the mock answered. */
 export const MOCKED_BROADCAST_ANNOTATION = 'mocked broadcast'
+
+// Activity reads a mocked receipt a moment after the mock answers it, and holds the nonce from then
+const MOCKED_RECEIPT_READ_MARGIN_MS = 5000
+// Playwright clears the output folder at the start of each run, so a marker lives for one run
+const REAL_BROADCAST_MARKERS_FOLDER = 'real-broadcasts'
+
+/** When the mock last confirmed a transaction in each context, so a later real one can wait for its nonce */
+const lastMockedConfirmationAt = new WeakMap<BrowserContext, number>()
 
 const JSON_HEADERS = { 'access-control-allow-origin': '*' }
 
@@ -356,12 +367,15 @@ class BroadcastMock {
 
         return {
           kind: 'answer',
-          getResult: async () => ({
-            status: PIMLICO_INCLUDED_STATUS,
-            state: BICONOMY_CONFIRMED_STATE,
-            entryPoint: ERC_4337_ENTRYPOINT,
-            transactionHash: transaction.hash
-          })
+          getResult: async () => {
+            lastMockedConfirmationAt.set(this.#context, Date.now())
+            return {
+              status: PIMLICO_INCLUDED_STATUS,
+              state: BICONOMY_CONFIRMED_STATE,
+              entryPoint: ERC_4337_ENTRYPOINT,
+              transactionHash: transaction.hash
+            }
+          }
         }
       }
 
@@ -466,6 +480,7 @@ class BroadcastMock {
   }
 
   async #getReceipt(transaction: MockedTransaction, route: Route) {
+    lastMockedConfirmationAt.set(this.#context, Date.now())
     const blockFields = {
       blockHash: ZeroHash,
       blockNumber: toQuantity(await this.#resolveBlockNumber(transaction, route)),
@@ -579,4 +594,44 @@ export const stopBroadcastMocks = async () => {
   if (blockedRequests.length) {
     throw new Error(`The broadcast mock blocked ${blockedRequests.join('; ')}`)
   }
+}
+
+/**
+ * Waits until the wallet in `context` stops holding the nonces of the transactions the mock
+ * confirmed. Activity holds them for `CONFIRMED_NONCE_SETTLE_MS` after the receipt, but the chain
+ * never counted them, so a real transaction sent earlier would skip a nonce and never be mined.
+ * Resolves at once when the mock confirmed nothing in `context`.
+ */
+export const waitForMockedNoncesToSettle = async (context: BrowserContext) => {
+  const confirmedAt = lastMockedConfirmationAt.get(context)
+  if (confirmedAt === undefined) return
+
+  const remainingMs =
+    confirmedAt + CONFIRMED_NONCE_SETTLE_MS + MOCKED_RECEIPT_READ_MARGIN_MS - Date.now()
+  if (remainingMs <= 0) return
+
+  console.warn(
+    `⚠️ Waiting ${Math.ceil(remainingMs / 1000)} s until the wallet stops holding the nonce of a mocked transaction`
+  )
+  await new Promise((resolve) => {
+    setTimeout(resolve, remainingMs)
+  })
+}
+
+const getRealBroadcastMarkerPath = (testInfo: TestInfo, retry: number) =>
+  join(testInfo.project.outputDir, REAL_BROADCAST_MARKERS_FOLDER, `${testInfo.testId}-${retry}`)
+
+/** Records that the current attempt of the test is about to send a real transaction, so its retries know it. */
+export const recordRealBroadcast = () => {
+  const testInfo = test.info()
+  const markerPath = getRealBroadcastMarkerPath(testInfo, testInfo.retry)
+  mkdirSync(dirname(markerPath), { recursive: true })
+  writeFileSync(markerPath, '')
+}
+
+/** Whether an earlier attempt of the current test may have sent a real transaction. */
+export const hasEarlierRealBroadcast = () => {
+  const testInfo = test.info()
+  const earlierRetries = Array.from({ length: testInfo.retry }, (_, retry) => retry)
+  return earlierRetries.some((retry) => existsSync(getRealBroadcastMarkerPath(testInfo, retry)))
 }

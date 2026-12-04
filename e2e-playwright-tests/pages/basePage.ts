@@ -6,7 +6,14 @@ import Token from 'interfaces/token'
 
 import { BrowserContext, expect, Locator, Page, Request as PWRequest } from '@playwright/test'
 
-import { BroadcastMode, expectBroadcastMocked, startBroadcastMock } from '../utils/broadcastMock'
+import {
+  BroadcastMode,
+  expectBroadcastMocked,
+  hasEarlierRealBroadcast,
+  recordRealBroadcast,
+  startBroadcastMock,
+  waitForMockedNoncesToSettle
+} from '../utils/broadcastMock'
 import { categorizeRequests } from '../utils/requests'
 
 /** The highest fee, in USD, a test may pay. Above it the broadcast is mocked. */
@@ -218,6 +225,10 @@ const acceptUpdatedGasFee = async (
   }
 
   await signPage.getByTestId(selectors.transaction.dualChoiceModalAcceptButton).click()
+  // The dialog stays visible while it closes, and would read as a second fee update
+  await expect(
+    signPage.getByTestId(selectors.transaction.previousFeeAmountText).filter({ visible: true })
+  ).toHaveCount(0)
   return nextBroadcastMode
 }
 
@@ -552,13 +563,14 @@ export class BasePage {
   }
 
   /**
-   * Decides how the transaction on a sign screen is sent, before Sign is clicked. It is mocked
-   * when the caller asks for it or when the selected fee is above `MAX_TEST_FEE_USD`, and then
-   * the broadcast mock starts here.
+   * Decides how the transaction on a sign screen is sent, right before Sign is pressed. It is
+   * mocked when the caller asks for it, when the selected fee is above `MAX_TEST_FEE_USD`, or when
+   * an earlier attempt of the test may have sent it already, and then the broadcast mock starts
+   * here.
    */
-  async chooseBroadcastMode(
+  private async chooseBroadcastMode(
     signPage: Page,
-    requestedBroadcastMode: BroadcastMode = 'real'
+    requestedBroadcastMode: BroadcastMode
   ): Promise<BroadcastMode> {
     const feeUsd = await this.getSelectedFeeUsd(signPage)
 
@@ -572,16 +584,22 @@ export class BasePage {
       return 'mocked'
     }
 
+    if (hasEarlierRealBroadcast()) {
+      await this.mockBroadcast('An earlier attempt of this test may have sent its transaction')
+      return 'mocked'
+    }
+
     return 'real'
   }
 
   /**
    * Signs on a sign screen and recovers only from errors after which the app confirms that
-   * nothing was sent: it retries a failed estimation, signs again after a known broadcast
-   * error and accepts a "Gas fee updated" dialog. Any other error fails the test, as the
-   * transaction may already be sent, and an error about another pending transaction of the
-   * account says so in the failure. When the updated fee is above the test fee limit, the
-   * broadcast is mocked from then on. Returns how the transaction was sent.
+   * nothing was sent. It retries a failed estimation, signs again after a known broadcast
+   * error and accepts a "Gas fee updated" dialog. An error toast that leads to no result fails
+   * the test, as the transaction may already be sent, and an error about another pending
+   * transaction of the account says so in the failure. Before each press it checks the fee
+   * limit, so the broadcast is mocked from then on when the fee rose above it. Returns how the
+   * transaction was sent.
    */
   async signTransaction({
     signPage,
@@ -598,14 +616,15 @@ export class BasePage {
     successLocator: Locator
     /** Holds the button instead of clicking it, for the hold-to-sign variant */
     holdToSign?: boolean
-    /** How the transaction is sent, as `chooseBroadcastMode` returned it */
+    /** 'mocked' answers the broadcast without reaching a chain, also when the fee is within the limit */
     broadcastMode?: BroadcastMode
     /** Runs before every click on Sign and every accepted fee update, e.g. to clear what a hardware device showed before */
     beforeSignClick?: () => Promise<void>
     /** Runs after every click on Sign and every accepted fee update, e.g. to sign on a hardware device */
     afterSignClick?: () => Promise<void>
   }): Promise<BroadcastMode> {
-    let currentBroadcastMode = broadcastMode
+    // Decided before the screen is checked, as starting the mock can take a while
+    let currentBroadcastMode = await this.chooseBroadcastMode(signPage, broadcastMode)
 
     await retryFailedEstimation(signPage, signButton)
     await expectSignButtonReady(signButton)
@@ -616,15 +635,38 @@ export class BasePage {
       .evaluateAll((toasts) => toasts.map((toast) => toast.getAttribute('data-testid') ?? ''))
 
     const sign = async () => {
+      if (currentBroadcastMode === 'real') await waitForMockedNoncesToSettle(signPage.context())
+      // The fee can change after an estimation retry or a failed attempt, so it is checked again
+      currentBroadcastMode = await this.chooseBroadcastMode(signPage, currentBroadcastMode)
+      if (currentBroadcastMode === 'real') recordRealBroadcast()
+      // The app can estimate again while the steps above wait, and ignores a click until it is done
+      await expectSignButtonReady(signButton)
+
       await beforeSignClick?.()
       await pressSignButton(signPage, signButton, holdToSign)
       await afterSignClick?.()
     }
 
+    // Any controller can show an error toast, so one with no known meaning only fails the test
+    // when signing shows no result after it
+    const unknownErrorTexts: string[] = []
+    const waitForOutcomeAfterUnknownErrors = async () => {
+      try {
+        return await waitForSignOutcome(signPage, successLocator, handledToastTestIds)
+      } catch (error) {
+        if (!unknownErrorTexts.length) throw error
+
+        throw new Error(
+          `Signing failed with an error that may have sent the transaction: ${unknownErrorTexts.join('; ')}`,
+          { cause: error }
+        )
+      }
+    }
+
     await sign()
 
-    for (let attempt = 1; ; attempt += 1) {
-      const outcome = await waitForSignOutcome(signPage, successLocator, handledToastTestIds)
+    for (let attempt = 1; ; ) {
+      const outcome = await waitForOutcomeAfterUnknownErrors()
 
       if (outcome.kind === 'sent') {
         if (currentBroadcastMode === 'mocked') expectBroadcastMocked(signPage.context())
@@ -640,10 +682,12 @@ export class BasePage {
         )
       }
 
+      if (outcome.kind === 'errorToast') handledToastTestIds.push(outcome.testId)
+
       if (!isGasFeeUpdated && !RETRYABLE_BROADCAST_ERRORS.some((m) => errorText.includes(m))) {
-        throw new Error(
-          `Signing failed with an error that may have sent the transaction: ${errorText}`
-        )
+        console.warn(`⚠️ Error toast while signing, waiting for the result: ${errorText}`)
+        unknownErrorTexts.push(errorText)
+        continue
       }
 
       if (attempt === MAX_SIGN_ATTEMPTS) {
@@ -654,12 +698,12 @@ export class BasePage {
         `⚠️ Sign attempt ${attempt}/${MAX_SIGN_ATTEMPTS} failed and nothing was sent: ${errorText}`
       )
 
+      attempt += 1
       if (isGasFeeUpdated) {
         await beforeSignClick?.()
         currentBroadcastMode = await acceptUpdatedGasFee(signPage, currentBroadcastMode)
         await afterSignClick?.()
       } else {
-        handledToastTestIds.push(outcome.testId)
         await signPage.waitForTimeout(BROADCAST_RETRY_DELAY_MS)
         await expectSignButtonReady(signButton)
         await sign()

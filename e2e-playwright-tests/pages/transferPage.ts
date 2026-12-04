@@ -213,8 +213,6 @@ export class TransferPage extends BasePage {
       await this.selectFeeToken(feePayerAddress, feeToken, payWithGasTank)
     }
 
-    const initialBroadcastMode = await this.chooseBroadcastMode(this.page, broadcast)
-
     // start monitoring requests
     await this.monitorRequests()
 
@@ -224,7 +222,7 @@ export class TransferPage extends BasePage {
     // confirm here.
     const broadcastMode = await this.signTransaction({
       signPage: this.page,
-      broadcastMode: initialBroadcastMode,
+      broadcastMode: broadcast,
       signButton: this.page.getByTestId(selectors.signButton),
       successLocator: this.page
         .getByTestId(selectors.transaction.confirmingYourTransactionText)

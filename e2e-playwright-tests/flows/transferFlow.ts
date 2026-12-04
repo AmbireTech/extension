@@ -62,9 +62,8 @@ export async function runSimpleTransferFlow({
     })
   }
 
-  let broadcastMode: BroadcastMode = 'real'
-  await test.step('send transaction', async () => {
-    broadcastMode = await pages.transfer.signSlowSpeedTransaction({
+  const broadcastMode = await test.step('send transaction', async () =>
+    pages.transfer.signSlowSpeedTransaction({
       feeToken,
       payWithGasTank,
       feePayerAddress,
@@ -73,8 +72,7 @@ export async function runSimpleTransferFlow({
       ledgerSimulatorControls,
       holdProceedButton,
       broadcast
-    })
-  })
+    }))
 
   await test.step('assert new transaction on Activity tab', async () => {
     await pages.transfer.checkSendTransactionOnActivityTab()
@@ -157,13 +155,11 @@ export async function runBatchTransferFlow({
     })
     const isHoldToSign = await holdToSignButton.isVisible()
 
-    const broadcastMode = await pages.transfer.chooseBroadcastMode(actionWindow, broadcast)
-
     await pages.transfer.signTransaction({
       signPage: actionWindow,
       signButton: isHoldToSign ? holdToSignButton : regularSignButton,
       holdToSign: isHoldToSign,
-      broadcastMode,
+      broadcastMode: broadcast,
       successLocator: actionWindow.getByTestId(selectors.transaction.explorer.txnSignedStep),
       beforeSignClick: async () => {
         await ledgerSimulatorControls?.resetEvents()
