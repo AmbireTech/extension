@@ -7,6 +7,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
 import NewFeaturesControlOption from '@common/modules/privacy-setup/components/NewFeaturesControlOption'
 import { countNetworkConnectionTypes, RpcType } from '@common/modules/privacy-setup/helpers/rpc'
 import useRpcTypeLabels from '@common/modules/privacy-setup/hooks/useRpcTypeLabels'
@@ -66,6 +67,7 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
         description={networkConnectionSummary}
         forceDescriptionOnMobile
         isDescriptionBelow
+        renderIcon={<PrivacyItemIconTile type="network" />}
         onPress={onNetworkConnectionPress}
         testID="privacy-network-connection-btn"
       >

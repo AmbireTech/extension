@@ -12,6 +12,9 @@ import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 
+// The same padding as the other rows, so the icons and the titles line up
+const HEADER_STYLE = { ...spacings.ph, ...spacings.pvSm }
+
 const AmbireApiOptions = () => {
   const { t } = useTranslation()
   const { targetRef, isHighlighted, endHighlight } = useSettingsSearchTarget('ambireApi')
@@ -21,11 +24,9 @@ const AmbireApiOptions = () => {
       isInitiallyExpanded
       arrowPosition="right"
       style={spacings.mbTy}
+      contentStyle={HEADER_STYLE}
       content={
-        <View
-          ref={targetRef}
-          style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvMi, spacings.phTy]}
-        >
+        <View ref={targetRef} style={[flexbox.directionRow, flexbox.alignCenter]}>
           <PrivacyItemIconTile type="ambire" style={spacings.mrTy} />
           <Text fontSize={14} weight="medium">
             {t(SETTINGS_ITEMS.ambireApi.title)}
@@ -34,7 +35,7 @@ const AmbireApiOptions = () => {
         </View>
       }
       expandedContent={
-        <View style={[spacings.plTy, spacings.pbTy]}>
+        <View>
           <OptOutControlOption
             settingsItemId="networkConfig"
             title={t(SETTINGS_ITEMS.networkConfig.title)}
@@ -90,6 +91,7 @@ const AmbireApiOptions = () => {
             description={t(SETTINGS_ITEMS.walletStakingWithdrawalsLookup.description)}
             icon={<PrivacyItemIconTile type="withdraw" />}
             flag="walletStakingWithdrawalsLookup"
+            style={spacings.mb0}
           />
         </View>
       }

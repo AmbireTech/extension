@@ -41,7 +41,7 @@ const OptOutsScreen = () => {
       <ScrollableWrapper
         wrapperRef={scrollRef}
         style={flexbox.flex1}
-        contentContainerStyle={spacings.pb2Xl}
+        contentContainerStyle={spacings.pbLg}
       >
         {/* The settings' own scroll view is off here, so a search result scrolls this one */}
         <ScrollContainerContext.Provider value={scrollRef}>
@@ -49,9 +49,12 @@ const OptOutsScreen = () => {
             selectedTab={selectedTab}
             onNetworkConnectionPress={goToNetworkConnection}
           />
-          <View style={spacings.mtLg}>
-            <PrivacySetupFooter selectedTab={selectedTab} />
-          </View>
+          {/* Custom has nothing to turn on, and here no button to go back */}
+          {selectedTab !== 'custom' && (
+            <View style={spacings.mtLg}>
+              <PrivacySetupFooter selectedTab={selectedTab} />
+            </View>
+          )}
         </ScrollContainerContext.Provider>
       </ScrollableWrapper>
     </View>

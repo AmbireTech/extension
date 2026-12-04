@@ -126,21 +126,22 @@ const ControlOption: FC<Props> = ({
       {...(onPress ? bindAnim : {})}
     >
       {isDescriptionBelow ? (
-        <>
-          <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            {iconElement}
-            <View style={[!!iconElement && spacings.mlTy, flexbox.flex1, spacings.prTy]}>
-              {titleTextElement}
+        // The accessory and the description start under the title, not under the icon
+        <View style={[flexbox.directionRow, flexbox.alignStart]}>
+          {iconElement}
+          <View style={[!!iconElement && spacings.mlTy, flexbox.flex1]}>
+            <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+              <View style={[flexbox.flex1, spacings.prTy]}>{titleTextElement}</View>
+              {children}
             </View>
-            {children}
+            {!!titleAccessory && (
+              <View style={[flexbox.directionRow, flexbox.alignSelfStart, spacings.mtTy]}>
+                {titleAccessory}
+              </View>
+            )}
+            {descriptionElement}
           </View>
-          {!!titleAccessory && (
-            <View style={[flexbox.directionRow, flexbox.alignSelfStart, spacings.mtTy]}>
-              {titleAccessory}
-            </View>
-          )}
-          {descriptionElement}
-        </>
+        </View>
       ) : (
         <>
           <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.pr]}>

@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo } from 'react'
+import { ViewStyle } from 'react-native'
 
 import LinkIcon from '@common/assets/svg/LinkIcon'
 import LockIcon from '@common/assets/svg/LockIcon'
@@ -51,6 +52,8 @@ interface Opts {
   action?: Action
   disableConfirmation?: DisableConfirmation
   settingsItemId?: SettingsItemId
+  /** Replaces the default bottom margin, e.g. for the last row of a card */
+  style?: ViewStyle
 }
 
 const OptOutControlOption = (opts: Opts) => {
@@ -68,7 +71,8 @@ const OptOutControlOption = (opts: Opts) => {
     requiredBy,
     action,
     disableConfirmation,
-    settingsItemId
+    settingsItemId,
+    style
   } = opts
   const isRequired = !!requiredBy && flags[flag] && flags[requiredBy.flag]
   const { ref: sheetRef, open: openSheet, close: closeSheet } = useSheetRef()
@@ -122,7 +126,7 @@ const OptOutControlOption = (opts: Opts) => {
   return (
     <>
       <ControlOption
-        style={spacings.mbTy}
+        style={style ?? spacings.mbTy}
         title={title}
         titleAccessory={titleAccessory}
         description={description}

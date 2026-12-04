@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
-import { isMobile, isWeb } from '@common/config/env'
+import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
@@ -15,6 +15,9 @@ import spacings from '@common/styles/spacings'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
+
+// Nested under the option above, with its icon under that option's title
+const NESTED_OPTION_STYLE = [spacings.mlXl, spacings.plTy]
 
 const selectHasSafeAccounts = (state: AllControllersMappingType['AccountsController']) =>
   state.accounts.some((account) => !!account.safeCreation)
@@ -76,7 +79,7 @@ const PrivacyOptOutsList = () => {
   )
 
   return (
-    <View style={isWeb && spacings.mb2Xl}>
+    <View>
       <AmbireApiOptions />
       <OptOutControlOption
         settingsItemId="gasTank"
@@ -85,7 +88,7 @@ const PrivacyOptOutsList = () => {
         icon={<PrivacyItemIconTile type="fuel" />}
         flag="gasTank"
       />
-      <View style={[spacings.mlLg, spacings.plTy]}>
+      <View style={NESTED_OPTION_STYLE}>
         <OptOutControlOption
           settingsItemId="erc4337"
           title={t(SETTINGS_ITEMS.erc4337.title)}
@@ -107,7 +110,7 @@ const PrivacyOptOutsList = () => {
             flag="emailVault"
             action={emailVaultAction}
           />
-          <View style={[spacings.mlLg, spacings.plTy]}>{ambireAnalyticsOption}</View>
+          <View style={NESTED_OPTION_STYLE}>{ambireAnalyticsOption}</View>
         </>
       )}
       <OptOutControlOption

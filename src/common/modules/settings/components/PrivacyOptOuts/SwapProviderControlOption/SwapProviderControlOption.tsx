@@ -25,14 +25,14 @@ const SwapProviderControlOption = () => {
       style={[
         spacings.mbTy,
         spacings.ph,
-        spacings.pv,
+        spacings.pvSm,
         common.borderRadiusPrimary,
         { backgroundColor: theme.secondaryBackground }
       ]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
         {isWeb && <PrivacyItemIconTile type="swap" />}
-        <Text fontSize={14} weight="medium" style={isWeb && spacings.ml}>
+        <Text fontSize={14} weight="medium" style={isWeb && spacings.mlTy}>
           {t(SETTINGS_ITEMS.swapProvider.title)}
         </Text>
       </View>
