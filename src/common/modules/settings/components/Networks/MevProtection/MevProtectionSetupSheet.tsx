@@ -391,7 +391,8 @@ const MevProtectionSetupSheet = ({
               <Input
                 value={customUrl}
                 onChangeText={handleCustomUrlChange}
-                placeholder="https://rpc.flashbots.net/fast?refund=…"
+                // A Flashbots example would fail its check where Flashbots doesn't run
+                placeholder={flashbots ? 'https://rpc.flashbots.net/fast?refund=…' : 'https://…'}
                 backgroundColor={theme.secondaryBackground}
                 containerStyle={{ ...spacings.mtTy, ...spacings.mb0 }}
                 autoCapitalize="none"
@@ -419,6 +420,14 @@ const MevProtectionSetupSheet = ({
       )}
     </>
   )
+
+  const getConfirmButtonText = () => {
+    if (isChecking) return t('Checking...')
+    // Protection is already on, so this only changes the service
+    if (currentRpcUrl) return t('Save')
+
+    return t('Turn on MEV protection')
+  }
 
   const renderButtons = () => (
     <View style={[flexbox.directionRow, spacings.mtLg]}>
@@ -453,7 +462,7 @@ const MevProtectionSetupSheet = ({
           />
           <ButtonWithLoader
             type="primary"
-            text={isChecking ? t('Checking...') : t('Turn on MEV protection')}
+            text={getConfirmButtonText()}
             onPress={handleConfirm}
             disabled={isChecking || !selectedRpcUrl}
             isLoading={isChecking}

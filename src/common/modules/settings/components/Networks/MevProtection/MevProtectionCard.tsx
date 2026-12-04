@@ -12,20 +12,9 @@ import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
+import getMevProtectionUrlHost from './getMevProtectionUrlHost'
 import MevProtectionSetupSheet, { MevProtectionSetupStep } from './MevProtectionSetupSheet'
 import MevProtectionServiceIcon from './MevProtectionServiceIcon'
-
-/**
- * Only the host is shown, as the rest of a personal URL may carry the user's own settings,
- * e.g. their refund address
- */
-const getUrlHost = (url: string): string => {
-  try {
-    return new URL(url).host
-  } catch {
-    return url
-  }
-}
 
 const ICON_WIDTH = 22
 /** The service's icon sits under the shield, so its name lines up with the title */
@@ -135,7 +124,7 @@ const MevProtectionCard = ({
               {service?.name ?? t('Your own address')}
             </Text>
             <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
-              {getUrlHost(mevProtectionRpcUrl)}
+              {getMevProtectionUrlHost(mevProtectionRpcUrl)}
             </Text>
           </View>
           <Button

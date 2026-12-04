@@ -8,6 +8,7 @@ import { useTranslation } from '@common/config/localization'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
+import getMevProtectionUrlHost from './getMevProtectionUrlHost'
 import MevProtectionServiceIcon from './MevProtectionServiceIcon'
 import MevProtectionSetupSheet from './MevProtectionSetupSheet'
 import useSaveMevProtectionRpcUrl from './useSaveMevProtectionRpcUrl'
@@ -46,8 +47,10 @@ const MevProtectionToggle = ({
 
   const statusLabel = useMemo(() => {
     if (!mevProtectionRpcUrl) return t('Off')
+    if (service) return service.name
 
-    return service?.name ?? t('Your own address')
+    // An address of an unknown service is shown by its host, as there's no name to show
+    return getMevProtectionUrlHost(mevProtectionRpcUrl)
   }, [mevProtectionRpcUrl, service, t])
 
   const handleToggle = useCallback(
@@ -65,7 +68,7 @@ const MevProtectionToggle = ({
   const handleSetupClosed = useCallback(() => setIsSetupOpen(false), [])
 
   return (
-    <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+    <View style={[flexbox.directionRow, flexbox.alignCenter, { flexShrink: 1 }]}>
       {!!service && (
         <View style={spacings.mrTy}>
           <MevProtectionServiceIcon serviceId={service.id} size={fontSize + 2} />
@@ -76,7 +79,8 @@ const MevProtectionToggle = ({
         appearance="secondaryText"
         weight="medium"
         numberOfLines={1}
-        style={spacings.mrSm}
+        // A long host is cut short instead of pushing the toggle out of the row
+        style={[spacings.mrSm, { flexShrink: 1 }]}
       >
         {statusLabel}
       </Text>
