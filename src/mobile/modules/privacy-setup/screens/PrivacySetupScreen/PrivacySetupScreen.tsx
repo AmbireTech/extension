@@ -1,7 +1,9 @@
-import React, { FC, useCallback } from 'react'
+import React, { FC, useCallback, useRef } from 'react'
+import { ScrollView } from 'react-native'
 
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import { useTranslation } from '@common/config/localization'
+import { ScrollContainerContext } from '@common/contexts/scrollContainerContext'
 import useNavigation from '@common/hooks/useNavigation'
 import PrivacySetupContent from '@common/modules/privacy-setup/components/PrivacySetupContent'
 import PrivacySetupFooter from '@common/modules/privacy-setup/components/PrivacySetupFooter'
@@ -25,6 +27,7 @@ const PrivacySetupScreen: FC<Props> = ({ isOnboarding }) => {
   const { t } = useTranslation()
   const { navigate, goBack } = useNavigation()
   const { selectedTab, setSelectedTab } = usePrivacySetup()
+  const scrollRef = useRef<ScrollView>(null)
 
   const goToNetworkConnection = useCallback(
     () =>
@@ -55,14 +58,18 @@ const PrivacySetupScreen: FC<Props> = ({ isOnboarding }) => {
           style={spacings.mbLg}
         />
         <ScrollableWrapper
+          wrapperRef={scrollRef}
           style={flexbox.flex1}
           contentContainerStyle={spacings.pbSm}
           showsVerticalScrollIndicator={false}
         >
-          <PrivacySetupContent
-            selectedTab={selectedTab}
-            onNetworkConnectionPress={goToNetworkConnection}
-          />
+          {/* The layout's own scroll is off here, so a search result scrolls this one */}
+          <ScrollContainerContext.Provider value={scrollRef}>
+            <PrivacySetupContent
+              selectedTab={selectedTab}
+              onNetworkConnectionPress={goToNetworkConnection}
+            />
+          </ScrollContainerContext.Provider>
         </ScrollableWrapper>
       </MobileLayoutWrapperMainContent>
     </MobileLayoutContainer>

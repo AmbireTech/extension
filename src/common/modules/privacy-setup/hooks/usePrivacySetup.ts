@@ -18,10 +18,11 @@ export const getPrivacySetupTabRoute = (route: string, tab: PrivacyMode) =>
 
 /**
  * The tab the privacy setup shows. It opens on the privacy mode, unless the route asks for
- * another one (when coming back from a sub-page).
+ * another one (when coming back from a sub-page), or a settings search result opened one of
+ * the opt-outs, which are only on the Custom tab.
  */
 const usePrivacySetup = () => {
-  const { search } = useRoute()
+  const { search, state } = useRoute()
   const privacyMode = usePrivacyMode()
 
   const tabFromRoute = useMemo(() => {
@@ -30,9 +31,11 @@ const usePrivacySetup = () => {
     return isPrivacyMode(tab) ? tab : undefined
   }, [search])
 
+  const searchTargetTab: PrivacyMode | undefined = state?.settingsItemId ? 'custom' : undefined
+
   const [pickedTab, setSelectedTab] = useState<PrivacyMode>()
   // Follows the privacy mode until the user picks a tab, e.g. when the mode loads after the screen
-  const selectedTab: PrivacyMode = pickedTab ?? tabFromRoute ?? privacyMode
+  const selectedTab: PrivacyMode = pickedTab ?? tabFromRoute ?? searchTargetTab ?? privacyMode
 
   return { selectedTab, setSelectedTab }
 }

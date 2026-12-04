@@ -1,7 +1,8 @@
-import React, { useCallback, useContext, useEffect } from 'react'
-import { View } from 'react-native'
+import React, { useCallback, useContext, useEffect, useRef } from 'react'
+import { ScrollView, View } from 'react-native'
 
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
+import { ScrollContainerContext } from '@common/contexts/scrollContainerContext'
 import useNavigation from '@common/hooks/useNavigation'
 import PrivacyModeTabs from '@common/modules/privacy-setup/components/PrivacyModeTabs'
 import PrivacySetupContent from '@common/modules/privacy-setup/components/PrivacySetupContent'
@@ -18,6 +19,7 @@ const OptOutsScreen = () => {
   const { setCurrentSettingsPage } = useContext(SettingsRoutesContext)
   const { navigate } = useNavigation()
   const { selectedTab, setSelectedTab } = usePrivacySetup()
+  const scrollRef = useRef<ScrollView>(null)
 
   useEffect(() => {
     setCurrentSettingsPage('opt-outs')
@@ -36,14 +38,21 @@ const OptOutsScreen = () => {
         onTabChange={setSelectedTab}
         style={spacings.mbLg}
       />
-      <ScrollableWrapper style={flexbox.flex1} contentContainerStyle={spacings.pb2Xl}>
-        <PrivacySetupContent
-          selectedTab={selectedTab}
-          onNetworkConnectionPress={goToNetworkConnection}
-        />
-        <View style={spacings.mtLg}>
-          <PrivacySetupFooter selectedTab={selectedTab} />
-        </View>
+      <ScrollableWrapper
+        wrapperRef={scrollRef}
+        style={flexbox.flex1}
+        contentContainerStyle={spacings.pb2Xl}
+      >
+        {/* The settings' own scroll view is off here, so a search result scrolls this one */}
+        <ScrollContainerContext.Provider value={scrollRef}>
+          <PrivacySetupContent
+            selectedTab={selectedTab}
+            onNetworkConnectionPress={goToNetworkConnection}
+          />
+          <View style={spacings.mtLg}>
+            <PrivacySetupFooter selectedTab={selectedTab} />
+          </View>
+        </ScrollContainerContext.Provider>
       </ScrollableWrapper>
     </View>
   )
