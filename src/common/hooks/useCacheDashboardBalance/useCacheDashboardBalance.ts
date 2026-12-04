@@ -59,7 +59,8 @@ export default function useCacheDashboardBalance() {
   useEffect(() => {
     const addr = account?.addr
 
-    if (!addr || !portfolio?.isReadyToVisualize) return
+    // Networks that reload outdated assets add nothing to the total until they load
+    if (!addr || !portfolio?.isReadyToVisualize || portfolio.isReloading) return
 
     const dataUpdatedAt = getPortfolioDataUpdatedAt(portfolio)
     if (!dataUpdatedAt) return
