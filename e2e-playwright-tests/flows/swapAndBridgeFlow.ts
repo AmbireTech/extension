@@ -45,6 +45,7 @@ export async function runSwapFlow({
   await test.step('sign transaction', async () => {
     await pages.transfer.signSlowSpeedTransaction({
       sendToken,
+      receiveToken,
       message,
       ledgerSimulatorControls,
       awaitConfirmation: false,

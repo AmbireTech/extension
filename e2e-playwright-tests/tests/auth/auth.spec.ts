@@ -151,6 +151,10 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
   })
 
   test.afterEach(async ({ context }) => {
+    // The extension must release the device first, or wiping the emulator fails with "device
+    // disconnected during action"
+    await context.close()
+
     // Cleanup emulator and dispose of resources
     try {
       if (controller.ws && controller.ws.readyState === WebSocket.OPEN) {
@@ -166,7 +170,6 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
       disposeTrezorConnect()
       controller.dispose()
     }
-    await context.close()
   })
 
   test('should successfully authenticate using Trezor and import existing accounts', async ({

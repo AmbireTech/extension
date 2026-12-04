@@ -152,6 +152,7 @@ export class TransferPage extends BasePage {
   // changing fee speed and checking fee amount, if above 0.1$ the broadcast is mocked
   async signSlowSpeedTransaction({
     sendToken,
+    receiveToken,
     feeToken,
     payWithGasTank = true, // a given fee token is paid from the Gas Tank by default
     feePayerAddress = baParams.envSelectedAccount,
@@ -163,6 +164,9 @@ export class TransferPage extends BasePage {
     broadcast = 'mocked'
   }: {
     sendToken: Token
+    // The token a swap or bridge receives. A fast bridge can complete inside the refresh window,
+    // and the app then refreshes the portfolio of its network too
+    receiveToken?: Token
     feeToken?: Token
     payWithGasTank?: boolean
     // The BA pays the fee also for other accounts, so the Ledger BA test covers paying from another account
@@ -243,16 +247,26 @@ export class TransferPage extends BasePage {
 
     this.stopMonitorRequests()
 
-    // Verify that portfolio updates run only for the send token network.
+    // Verify that portfolio updates run only for the send token network, and for the receive
+    // token network of a bridge.
     // A previous regression was triggering updates on all enabled networks after a broadcast,
     // which caused a significant performance downgrade.
     // Skipped in shared state (see assertPortfolioRefreshScopedToSendNetwork above): the
     // periodic all-network portfolio refresh can overlap the monitoring window there.
     if (assertPortfolioRefreshScopedToSendNetwork) {
+      const refreshedChainNames = [
+        ...new Set(
+          receiveToken ? [sendToken.chainName, receiveToken.chainName] : [sendToken.chainName]
+        )
+      ]
+      const refreshedRpcUrls = refreshedChainNames.map(
+        (chainName) => `${AMBIRE_RPC_URL}/${chainName}`
+      )
+
       expect(
-        rpc.every((req) => req === `${AMBIRE_RPC_URL}/${sendToken.chainName}`),
+        rpc.every((req) => refreshedRpcUrls.includes(req)),
         `Invalid portfolio update behavior detected.
-   After a broadcast, the portfolio must be refreshed only for *${sendToken.chainName}*.
+   After a broadcast, the portfolio must be refreshed only for *${refreshedChainNames.join(', ')}*.
    However, RPC requests were also made for other networks: ${rpc.toString()}`
       ).toEqual(true)
     }
