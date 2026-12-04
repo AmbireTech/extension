@@ -103,7 +103,7 @@ export class SettingsPage extends BasePage {
     // confirm adding rpc url (the sheet's hidden measuring copy has the same buttons)
     await this.page.locator(selectors.addRPCURLButton).filter({ visible: true }).click()
     await this.page.waitForTimeout(5000) // wait for adding rpc
-    await this.typeNetworkField('Block Explorer URL', network.explorerUrl)
+    await this.typeNetworkField('Block Explorer URL (optional)', network.explorerUrl)
 
     // add network
     await this.page.locator(selectors.addNetworkButton).filter({ visible: true }).click()
@@ -186,7 +186,7 @@ export class SettingsPage extends BasePage {
     // Select Edit, change 'Block Explorer URL' and close the sheet
     await this.page.locator(selectors.networkDetailEditButton).click()
     await expect(this.page.locator(selectors.editNetworkModalTitle)).toBeVisible()
-    await this.typeNetworkField('Block Explorer URL', '/')
+    await this.typeNetworkField('Block Explorer URL (optional)', '/')
     await this.page.locator(selectors.editNetworkCloseButton).click()
     await expect(this.page.locator(selectors.blockExplorerURL(network.explorerUrl))).toContainText(
       network.explorerUrl
@@ -195,7 +195,7 @@ export class SettingsPage extends BasePage {
     await this.page.waitForTimeout(1000)
     await this.page.locator(selectors.networkDetailEditButton).click()
     await expect(this.page.locator(selectors.editNetworkModalTitle)).toBeVisible()
-    await this.typeNetworkField('Block Explorer URL', `${network.explorerUrl}/test`)
+    await this.typeNetworkField('Block Explorer URL (optional)', `${network.explorerUrl}/test`)
     await this.page.locator(selectors.editNetworkSaveButton).click()
 
     // assert snackbar and new blockexplorer URL

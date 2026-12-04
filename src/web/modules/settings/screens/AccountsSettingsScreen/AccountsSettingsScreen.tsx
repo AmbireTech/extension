@@ -9,9 +9,9 @@ import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountKeysBottomSheet from '@common/components/AccountKeysBottomSheet'
 import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import { PanelTitle } from '@common/components/Panel/Panel'
 import SafeActivationBottomSheet from '@common/components/SafeActivationBottomSheet'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
@@ -167,6 +167,7 @@ const AccountsSettingsScreen = () => {
   const [activeTab, setActiveTab] = useState<AccountsTab>(
     privacyPoolsAccountId ? 'private' : 'public'
   )
+  const isPrivateTabOpen = isPrivacyPoolsSupported && activeTab === 'private'
   // The order a drag left the list in, shown until the controller sends the reordered accounts
   const [draggedOrder, setDraggedOrder] = useState<{
     from: AccountInterface[]
@@ -374,6 +375,7 @@ const AccountsSettingsScreen = () => {
               containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
               withReceive
               onExtraHeightChange={onAccountExtraHeightChange}
+              searchToHighlight={debouncedSearch}
             />
           </View>
         </View>
@@ -384,7 +386,8 @@ const AccountsSettingsScreen = () => {
       shortenAccountAddr,
       accountOptions,
       onAccountExtraHeightChange,
-      isFiltered
+      isFiltered,
+      debouncedSearch
     ]
   )
   // Adapts the draggable row renderer to the plain list shown while searching
@@ -443,7 +446,8 @@ const AccountsSettingsScreen = () => {
               textStyle={{ fontSize: 12 }}
               style={[spacings.phSm, { height: 40 }, !isHeaderRow && flexbox.flex1]}
               hasBottomSpacing={false}
-              onPress={openBottomSheet as any}
+              // The Private tab adds a Privacy Pools account right away
+              onPress={(isPrivateTabOpen ? openPrivacyPoolsBottomSheet : openBottomSheet) as any}
               submitOnEnter={false}
               childrenPosition="left"
             >
@@ -456,7 +460,7 @@ const AccountsSettingsScreen = () => {
         {isPrivacyPoolsSupported && (
           <AccountsTabs activeTab={activeTab} onTabChange={setActiveTab} />
         )}
-        {isPrivacyPoolsSupported && activeTab === 'private' ? (
+        {isPrivateTabOpen ? (
           <ScrollableWrapper
             // Search results are ordered by relevance, so there is no order to rearrange in them
             type={
@@ -598,7 +602,7 @@ const AccountsSettingsScreen = () => {
       {isPrivacyPoolsSupported && (
         <AddPrivacyPoolsAccountBottomSheet
           // The one nested in `AddAccount` is mounted too, and the ids must differ
-          id="accounts-empty-state-add-privacy-pools-account-bottom-sheet"
+          id="add-privacy-pools-account-sheet"
           sheetRef={privacyPoolsSheetRef}
           closeBottomSheet={closePrivacyPoolsBottomSheet}
           // Closes as the flow moves on to the personalize step

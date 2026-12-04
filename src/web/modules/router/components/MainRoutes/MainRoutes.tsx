@@ -2,7 +2,7 @@ import React, { Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Route, Routes, useLocation } from 'react-router-dom'
 
-import { isPrivacyPoolsSupported } from '@common/config/env'
+import { isAmbireIceEnabled, isPrivacyPoolsSupported } from '@common/config/env'
 import TrendingTokensScreen from '@common/modules/explore/screens/TrendingTokensScreen'
 import NoConnectionScreen from '@common/modules/no-connection/screens/NoConnectionScreen'
 import AuthenticatedRoute from '@common/modules/router/components/AuthenticatedRoute'
@@ -117,6 +117,12 @@ const MainRoutes = () => {
               path={WEB_ROUTES.oneKeyConnect}
               element={<AuthGroupScreen pick={(m) => m.OneKeyConnectScreen} />}
             />
+            {isAmbireIceEnabled && (
+              <Route
+                path={WEB_ROUTES.ambireIceConnect}
+                element={<AuthGroupScreen pick={(m) => m.AmbireIceConnectScreen} />}
+              />
+            )}
             <Route
               path={WEB_ROUTES.safeImportAddress}
               element={<AuthGroupScreen pick={(m) => m.SafeImportScreen} />}
@@ -136,6 +142,10 @@ const MainRoutes = () => {
             <Route
               path={WEB_ROUTES.pq1Connect}
               element={<AuthGroupScreen pick={(m) => m.PQ1ConnectScreen} />}
+            />
+            <Route
+              path={WEB_ROUTES.latticeConnect}
+              element={<AuthGroupScreen pick={(m) => m.LatticeConnectScreen} />}
             />
             <Route
               path={WEB_ROUTES.importPrivateKey}

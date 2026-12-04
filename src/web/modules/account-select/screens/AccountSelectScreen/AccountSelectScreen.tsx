@@ -6,6 +6,7 @@ import { Account as AccountType } from '@ambire-common/interfaces/account'
 import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
+import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
@@ -33,7 +34,6 @@ import { HeaderWithTitle } from '@common/modules/header/components/Header/Header
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
-import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import PrivacyPoolsAccountRow from '@web/modules/privacy-pools/components/PrivacyPoolsAccountRow'
 import PrivacyPoolsAccountsEmptyState from '@web/modules/privacy-pools/components/PrivacyPoolsAccountsEmptyState'
 
@@ -178,10 +178,17 @@ const AccountSelectScreen = () => {
           onExtraHeightChange={onAccountExtraHeightChange}
           withReceive
           containerStyle={getRowContainerStyle(index, accounts.length)}
+          searchToHighlight={debouncedSearch}
         />
       )
     },
-    [onAccountSelect, onAccountExtraHeightChange, getRowContainerStyle, accounts.length]
+    [
+      onAccountSelect,
+      onAccountExtraHeightChange,
+      getRowContainerStyle,
+      accounts.length,
+      debouncedSearch
+    ]
   )
 
   useEffect(() => {
@@ -235,7 +242,8 @@ const AccountSelectScreen = () => {
       text={t('Add account')}
       size="regular"
       hasBottomSpacing={false}
-      onPress={openBottomSheet as any}
+      // The Private tab adds a Privacy Pools account right away
+      onPress={(isPrivateTabOpen ? openPrivacyPoolsBottomSheet : openBottomSheet) as any}
       childrenPosition="left"
       style={isNarrowWebLayout ? { width: '100%' } : flexbox.flex1}
     >
@@ -353,7 +361,7 @@ const AccountSelectScreen = () => {
       {isPrivacyPoolsSupported && (
         <AddPrivacyPoolsAccountBottomSheet
           // The one nested in `AddAccount` is mounted too, and the ids must differ
-          id="accounts-empty-state-add-privacy-pools-account-bottom-sheet"
+          id="add-privacy-pools-account-sheet"
           sheetRef={privacyPoolsSheetRef}
           closeBottomSheet={closePrivacyPoolsBottomSheet}
           // Closes as the flow moves on to the personalize step

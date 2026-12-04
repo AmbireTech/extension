@@ -11,7 +11,7 @@ import {
   getLoadingFeatures,
   isNetworkInfoPending
 } from '@ambire-common/libs/networks/networks'
-import { getRpcProvider } from '@ambire-common/services/provider'
+import { fetchRpcChainId, getRpcProvider } from '@ambire-common/services/provider'
 import { isValidURL } from '@ambire-common/services/validations'
 import colibriLogo from '@common/assets/images/colibri-logo.png'
 import CopyIcon from '@common/assets/svg/CopyIcon'
@@ -39,8 +39,10 @@ import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import {
   getAreDefaultsChanged,
-  getEmptyRequiredNetworkFields,
-  handleErrors
+  getNetworkFieldError,
+  getNetworkFormErrors,
+  handleErrors,
+  NO_RPC_URL_ERROR
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
 import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
@@ -189,6 +191,9 @@ const UNDIMMED_INPUT_WRAPPER_STYLE = { opacity: 1 }
 // and `initial` would show the "?" rows instead of spinners.
 const RPC_CHECK_IN_PROGRESS_FEATURES: NetworkFeature[] = getLoadingFeatures()
 
+/** How long a field waits after the last keystroke before it shows its error. */
+const FIELD_ERROR_DELAY_MS = 300
+
 /**
  * Reads the chain id the RPC endpoint reports. Throws when the endpoint is unreachable
  * or is not a JSON-RPC node.
@@ -198,8 +203,9 @@ const getRpcChainId = async (rpcUrl: string, expectedChainId?: string | number) 
   const rpc = getRpcProvider([rpcUrl], expectedChainId ? Number(expectedChainId) : undefined)
 
   try {
-    const network = await rpc.getNetwork()
-    return network.chainId
+    // Asked explicitly: with an expected chain id the provider takes it for granted and never
+    // asks the RPC, so an RPC of another chain would pass
+    return await fetchRpcChainId(rpc)
   } finally {
     rpc.destroy()
   }
@@ -244,12 +250,19 @@ const NetworkForm = ({
   // The chain id the form filled in itself, so the `watch` subscription can tell it apart
   // from one the user typed and skip a redundant second check.
   const autoFilledChainIdRef = useRef<string | undefined>(undefined)
+  // One pending error timer per field, so typing in one field does not delay another
+  const fieldErrorTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
   const { styles, theme } = useTheme(getStyles)
   const colibriTooltipId = useId()
 
   const selectedNetwork = useMemo(
     () => allNetworks.find((network) => network.chainId.toString() === selectedChainId.toString()),
     [allNetworks, selectedChainId]
+  )
+  const isAddingNetwork = selectedChainId === 'add-custom-network'
+  const validationContext = useMemo(
+    () => ({ isAddingCustomNetwork: isAddingNetwork, networks: allNetworks }),
+    [isAddingNetwork, allNetworks]
   )
 
   const {
@@ -259,7 +272,8 @@ const NetworkForm = ({
     control,
     handleSubmit,
     setValue,
-    formState: { errors, touchedFields }
+    setFocus,
+    formState: { errors }
   } = useForm({
     mode: 'onSubmit',
     defaultValues: {
@@ -498,96 +512,41 @@ const NetworkForm = ({
     // and resetting the form doesn't wait for the validation to finish so we get an error
     // when resetting the form.
     const subscription = watch(async (value, { name }) => {
-      if (name && !value[name]) {
-        if (name !== 'rpcUrl' && name !== 'customBundlerUrl' && name !== 'isColibriEnabled') {
-          setError(name, { type: 'custom-error', message: 'Field is required' })
-          return
-        }
+      if (!name) return
+
+      clearTimeout(fieldErrorTimersRef.current[name])
+      delete fieldErrorTimersRef.current[name]
+      clearErrors(name)
+
+      const fieldError = getNetworkFieldError(name, value[name], validationContext)
+      if (fieldError) {
+        fieldErrorTimersRef.current[name] = setTimeout(() => {
+          delete fieldErrorTimersRef.current[name]
+          setError(name, { type: 'custom-error', message: fieldError })
+        }, FIELD_ERROR_DELAY_MS)
       }
 
-      if (name === 'name') {
-        if (
-          selectedChainId === 'add-custom-network' &&
-          allNetworks.some((n) => n.name.toLowerCase() === value.name?.toLowerCase())
-        ) {
-          setError('name', {
-            type: 'custom-error',
-            message: `Network with name: ${value.name} already added`
-          })
-          return
-        }
-        clearErrors('name')
+      if (name !== 'chainId') return
+      if (String(value.chainId) === autoFilledChainIdRef.current) {
+        autoFilledChainIdRef.current = undefined
+        return
       }
+      if (!value.chainId || fieldError) return
 
-      if (name === 'nativeAssetSymbol') {
-        clearErrors('nativeAssetSymbol')
-      }
-
-      if (name === 'nativeAssetName') {
-        clearErrors('nativeAssetName')
-      }
-
-      if (name === 'chainId') {
-        if (
-          selectedChainId === 'add-custom-network' &&
-          allNetworks.some((n) => Number(n.chainId) === Number(value.chainId))
-        ) {
-          setError('chainId', {
-            type: 'custom-error',
-            message: `Network with chainID: ${value.chainId} already added`
-          })
-          return
-        }
-        clearErrors('chainId')
-      }
-
-      if (name === 'chainId') {
-        if (String(value.chainId) === autoFilledChainIdRef.current) {
-          autoFilledChainIdRef.current = undefined
-        } else {
-          await validateRpcUrlAndRecalculateFeatures(undefined, value.chainId)
-        }
-      }
-
-      if (name === 'explorerUrl') {
-        if (!value.explorerUrl) {
-          setError('explorerUrl', { type: 'custom-error', message: 'URL cannot be empty' })
-          return
-        }
-
-        try {
-          const url = new URL(value.explorerUrl)
-          if (url.protocol !== 'https:') {
-            setError('explorerUrl', {
-              type: 'custom-error',
-              message: 'URL must start with https://'
-            })
-            return
-          }
-        } catch {
-          setError('explorerUrl', { type: 'custom-error', message: 'Invalid URL' })
-          return
-        }
-        clearErrors('explorerUrl')
-      }
-
-      if (name === 'rpcUrl') {
-        clearErrors('rpcUrl')
-      }
+      await validateRpcUrlAndRecalculateFeatures(undefined, value.chainId)
     })
 
     return () => {
       subscription?.unsubscribe()
     }
-  }, [
-    selectedChainId,
-    allNetworks,
-    touchedFields,
-    validateRpcUrlAndRecalculateFeatures,
-    clearErrors,
-    setError,
-    watch
-  ])
+  }, [validationContext, validateRpcUrlAndRecalculateFeatures, clearErrors, setError, watch])
+
+  const clearFieldErrorTimers = useCallback(() => {
+    Object.values(fieldErrorTimersRef.current).forEach(clearTimeout)
+    fieldErrorTimersRef.current = {}
+  }, [])
+
+  useEffect(() => clearFieldErrorTimers, [clearFieldErrorTimers])
 
   useEffect(() => {
     if (statuses.addNetwork === 'SUCCESS') {
@@ -606,26 +565,20 @@ const NetworkForm = ({
   const handleSubmitButtonPress = () => {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleSubmit(async (formFields: any) => {
-      const emptyFields = getEmptyRequiredNetworkFields(
-        formFields,
-        selectedChainId === 'add-custom-network'
-      )
-
-      if (!rpcUrls.length)
-        setError('rpcUrl', {
-          type: 'custom-error',
-          message: 'At least one RPC URL should be added'
-        })
-
-      emptyFields.forEach((k) => {
-        setError(k as any, { type: 'custom-error', message: 'Field is required' })
+      // The press can land inside a field's error delay, so validate everything now
+      clearFieldErrorTimers()
+      const formErrors = getNetworkFormErrors(formFields, rpcUrls.length, validationContext)
+      formErrors.forEach(({ fieldName, message }) => {
+        setError(fieldName, { type: 'custom-error', message })
       })
+      // Scrolls the first invalid field into view
+      if (formErrors[0]) setFocus(formErrors[0].fieldName)
 
-      if (emptyFields.length || !rpcUrls.length || !selectedRpcUrl) return
+      if (formErrors.length || !selectedRpcUrl) return
 
       const isColibriEnabled = !!networkFormValues.isColibriEnabled && shouldShowColibriSettings
 
-      if (selectedChainId === 'add-custom-network') {
+      if (isAddingNetwork) {
         networksDispatch({
           type: 'method',
           params: {
@@ -636,7 +589,7 @@ const NetworkForm = ({
                 name: networkFormValues.name,
                 nativeAssetSymbol: networkFormValues.nativeAssetSymbol,
                 nativeAssetName: networkFormValues.nativeAssetName,
-                explorerUrl: networkFormValues.explorerUrl,
+                explorerUrl: networkFormValues.explorerUrl || undefined,
                 rpcUrls,
                 selectedRpcUrl,
                 chainId: BigInt(networkFormValues.chainId),
@@ -656,6 +609,7 @@ const NetworkForm = ({
               {
                 rpcUrls,
                 selectedRpcUrl,
+                // An empty string asks the controller to remove the explorer
                 explorerUrl: networkFormValues.explorerUrl,
                 customBundlerUrl: networkFormValues.customBundlerUrl,
                 isColibriEnabled
@@ -717,16 +671,10 @@ const NetworkForm = ({
 
   const isSaveOrAddButtonDisabled = useMemo(
     () =>
+      // Only states the user can see disable the button. Empty fields and a missing
+      // RPC URL stay clickable, so the press can show what is missing.
       !!errorCount ||
-      // `errorCount` stays 0 until the first submit attempt (the form validates on
-      // submit), so check the required fields directly to keep the button from
-      // going clickable while one is still empty
-      getEmptyRequiredNetworkFields(networkFormValues, selectedChainId === 'add-custom-network')
-        .length > 0 ||
       !!pendingRpcCheckType ||
-      // Nothing to submit until an RPC URL is selected, which is also what
-      // `handleSubmitButtonPress` requires
-      !selectedRpcUrl ||
       features.some((f) => f.level === 'loading') ||
       // The features stream in one by one and are all resolved before `flagged` is known,
       // so they cannot answer whether the check is over
@@ -734,16 +682,7 @@ const NetworkForm = ({
       !!features.filter((f) => f.id === 'flagged')[0],
     // errorCount must be a dependency in order to re-calculate the value when
     // errors change. Using errors as a dependency doesn't work
-    [
-      errorCount,
-      networkFormValues,
-      selectedChainId,
-      features,
-      pendingRpcCheckType,
-      networkToAddOrUpdate?.info,
-      requestedNetworkInfo,
-      selectedRpcUrl
-    ]
+    [errorCount, features, pendingRpcCheckType, networkToAddOrUpdate?.info, requestedNetworkInfo]
   )
 
   const displayedRpcUrls = useMemo(
@@ -844,7 +783,6 @@ const NetworkForm = ({
     </View>
   )
 
-  const isAddingNetwork = selectedChainId === 'add-custom-network'
   const editedNetworkChainId = !isAddingNetwork ? selectedNetwork?.chainId.toString() : undefined
   const renderNetworkNameIcon = useCallback(
     () => (editedNetworkChainId ? <NetworkIcon id={editedNetworkChainId} size={24} /> : null),
@@ -873,7 +811,7 @@ const NetworkForm = ({
             <ScrollableWrapper contentContainerStyle={{ flexGrow: 1 }}>
               <Controller
                 control={control}
-                render={({ field: { onChange, onBlur, value } }) => (
+                render={({ field: { onChange, onBlur, value, ref } }) => (
                   <Input
                     backgroundColor={theme.secondaryBackground}
                     onBlur={onBlur}
@@ -882,6 +820,7 @@ const NetworkForm = ({
                     // Disabled when editing, but not dimmed, so the network's icon stays clear
                     inputWrapperStyle={UNDIMMED_INPUT_WRAPPER_STYLE}
                     containerStyle={{ ...spacings.mb, ...(isWeb ? spacings.mrMi : {}), flex: 1 }}
+                    setInputRef={ref}
                     label={t('Network name')}
                     // The edited network's icon, in its name
                     leftIcon={editedNetworkChainId ? renderNetworkNameIcon : undefined}
@@ -894,13 +833,14 @@ const NetworkForm = ({
               <View style={[flexbox.directionRow, flexbox.alignStart]}>
                 <Controller
                   control={control}
-                  render={({ field: { onChange, onBlur, value } }) => (
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
                       backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
                       containerStyle={{ ...spacings.mb, flex: 1 }}
+                      setInputRef={ref}
                       label={t('Currency Symbol')}
                       disabled={selectedChainId !== 'add-custom-network'}
                       error={handleErrors(errors.nativeAssetSymbol)}
@@ -910,13 +850,14 @@ const NetworkForm = ({
                 />
                 <Controller
                   control={control}
-                  render={({ field: { onChange, onBlur, value } }) => (
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
                       backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
                       containerStyle={{ ...spacings.mb, ...spacings.mlMi, flex: 1 }}
+                      setInputRef={ref}
                       label={t('Currency Name')}
                       disabled={selectedChainId !== 'add-custom-network'}
                       error={handleErrors(errors.nativeAssetName)}
@@ -928,7 +869,7 @@ const NetworkForm = ({
 
               <Controller
                 control={control}
-                render={({ field: { onChange, onBlur, value } }) => (
+                render={({ field: { onChange, onBlur, value, ref } }) => (
                   <View style={[flexbox.directionRow, flexbox.alignStart]}>
                     <Input
                       backgroundColor={theme.secondaryBackground}
@@ -936,6 +877,7 @@ const NetworkForm = ({
                       onChangeText={onChange}
                       value={value}
                       containerStyle={{ ...spacings.mb, ...spacings.mrTy, flex: 1 }}
+                      setInputRef={ref}
                       label={t('Add RPC URL')}
                       error={handleErrors(errors.rpcUrl)}
                     />
@@ -949,8 +891,7 @@ const NetworkForm = ({
                         type="gray"
                         disabled={
                           !value.length ||
-                          (!!errors.rpcUrl &&
-                            errors.rpcUrl.message !== 'At least one RPC URL should be added') ||
+                          (!!errors.rpcUrl && errors.rpcUrl.message !== NO_RPC_URL_ERROR) ||
                           !!pendingRpcCheckType
                         }
                         containerStyle={{ height: INPUT_WRAPPER_HEIGHT }}
@@ -1075,13 +1016,14 @@ const NetworkForm = ({
               <View style={[flexbox.directionRow, flexbox.alignStart]}>
                 <Controller
                   control={control}
-                  render={({ field: { onChange, onBlur, value } }) => (
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
                     <NumberInput
                       backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value as any}
                       containerStyle={{ ...(isWeb ? spacings.mrMi : {}), flex: 1 }}
+                      setInputRef={ref}
                       label={t('Chain ID')}
                       disabled={selectedChainId !== 'add-custom-network'}
                       error={handleErrors(errors.chainId)}
@@ -1091,14 +1033,15 @@ const NetworkForm = ({
                 />
                 <Controller
                   control={control}
-                  render={({ field: { onChange, onBlur, value } }) => (
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
                       backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
                       containerStyle={{ ...spacings.mlMi, flex: 2 }}
-                      label={t('Block Explorer URL')}
+                      setInputRef={ref}
+                      label={t('Block Explorer URL (optional)')}
                       error={handleErrors(errors.explorerUrl)}
                     />
                   )}

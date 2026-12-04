@@ -105,7 +105,7 @@ export default function useViewOnlyAccountAdder() {
       const { creation, initialPrivileges, associatedKeys } = identityDefaults
 
       const addr = getAddress(address)
-      const domainName = account.resolvedAddress ? account.fieldValue : null
+      const domainName = account.resolvedAddress ? account.fieldValue.trim() : null
       return {
         addr,
         associatedKeys,

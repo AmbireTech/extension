@@ -235,11 +235,13 @@ const OnboardingNavigationProvider = ({ children }: { children: React.ReactNode 
           importMethod(WEB_ROUTES.ledgerConnect),
           importMethod(WEB_ROUTES.trezorConnect),
           importMethod(WEB_ROUTES.oneKeyConnect),
+          importMethod(WEB_ROUTES.ambireIceConnect),
           importMethod(WEB_ROUTES.safeImportAddress),
           importMethod(WEB_ROUTES.safeImportByOwner),
           importMethod(WEB_ROUTES.safeCreate),
           importMethod(WEB_ROUTES.qrConnect),
           importMethod(WEB_ROUTES.pq1Connect),
+          importMethod(WEB_ROUTES.latticeConnect),
           importMethod(WEB_ROUTES.importSmartAccountJson),
           // "Already an Ambire user" - a sync from the other app
           importMethod(WEB_ROUTES.importFromMobile),

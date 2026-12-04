@@ -2,9 +2,10 @@ import { memo, ReactNode, useCallback } from 'react'
 import { View } from 'react-native'
 
 import Button, { Props as ButtonProps } from '@common/components/Button'
+import HoverablePressable from '@common/components/HoverablePressable'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING_MD, SPACING_MI } from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -13,6 +14,12 @@ const DOT_SIZE = 10
 const DOT_ACTIVE_WIDTH = 24
 /** The other steps' dots are the current one's color, faded, as in the design */
 const DOT_INACTIVE_OPACITY = 0.5
+/**
+ * Around every dot, so that it is easier to hit. Two of them make the gap between the dots, and
+ * the row is pulled up by one, so the dots stay where they were before they could be pressed.
+ */
+const DOT_MARGIN = SPACING_MI
+const DOTS_ROW_STYLE = { marginTop: -DOT_MARGIN, marginBottom: SPACING_MD - DOT_MARGIN }
 
 export interface StepsGuideStep {
   id: string
@@ -84,6 +91,42 @@ const StepsGuide = ({ steps, stepIndex, style, illustrationCardStyle }: Props) =
   )
 }
 
+interface StepDotProps {
+  index: number
+  isActive: boolean
+  onPress: (stepIndex: number) => void
+}
+
+/** A step's pagination dot, which opens that step */
+const StepDot = ({ index, isActive, onPress }: StepDotProps) => {
+  const { t } = useTranslation()
+  const { theme } = useTheme()
+
+  const handlePress = useCallback(() => onPress(index), [index, onPress])
+
+  return (
+    <HoverablePressable
+      onPress={handlePress}
+      disabled={isActive}
+      accessibilityRole="button"
+      accessibilityLabel={t('Go to step {{number}}', { number: index + 1 })}
+    >
+      <View
+        style={{
+          width: isActive ? DOT_ACTIVE_WIDTH : DOT_SIZE,
+          height: DOT_SIZE,
+          margin: DOT_MARGIN,
+          borderRadius: DOT_SIZE / 2,
+          backgroundColor: theme.tertiaryText,
+          opacity: isActive ? 1 : DOT_INACTIVE_OPACITY
+        }}
+      />
+    </HoverablePressable>
+  )
+}
+
+const MemoizedStepDot = memo(StepDot)
+
 /**
  * The pagination dots and the button that advances the steps. Separate from the steps
  * themselves, so a mobile screen can pin it to the bottom of the screen as a footer.
@@ -102,7 +145,6 @@ const StepsGuideFooter = ({
   style
 }: FooterProps) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
 
   const isLastStep = stepIndex === steps.length - 1
 
@@ -114,19 +156,13 @@ const StepsGuideFooter = ({
 
   return (
     <View style={style}>
-      <View
-        style={[flexbox.directionRow, flexbox.center, spacings.mbMd, { columnGap: SPACING_TY }]}
-      >
+      <View style={[flexbox.directionRow, flexbox.center, DOTS_ROW_STYLE]}>
         {steps.map(({ id }, index) => (
-          <View
+          <MemoizedStepDot
             key={id}
-            style={{
-              width: index === stepIndex ? DOT_ACTIVE_WIDTH : DOT_SIZE,
-              height: DOT_SIZE,
-              borderRadius: DOT_SIZE / 2,
-              backgroundColor: theme.tertiaryText,
-              opacity: index === stepIndex ? 1 : DOT_INACTIVE_OPACITY
-            }}
+            index={index}
+            isActive={index === stepIndex}
+            onPress={onStepIndexChange}
           />
         ))}
       </View>
