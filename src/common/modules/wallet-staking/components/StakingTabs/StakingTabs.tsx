@@ -5,6 +5,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 
 import getStyles from './styles'
 
@@ -19,8 +20,11 @@ interface TabProps {
 
 const StakingTab = ({ mode, activeMode, label, onSelect }: TabProps) => {
   const { styles } = useTheme(getStyles)
-  const handlePress = useCallback(() => onSelect(mode), [mode, onSelect])
   const isActive = mode === activeMode
+  const handlePress = useCallback(() => {
+    if (!isActive) playHaptic('selection')
+    onSelect(mode)
+  }, [isActive, mode, onSelect])
 
   return (
     <AnimatedPressable onPress={handlePress} style={[styles.tab, isActive && styles.activeTab]}>

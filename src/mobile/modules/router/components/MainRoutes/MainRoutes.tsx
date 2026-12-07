@@ -24,8 +24,8 @@ import LedgerConnectScreen from '@mobile/modules/hardware-wallet/screens/LedgerC
 import QrConnectScreen from '@mobile/modules/hardware-wallet/screens/QrConnectScreen'
 import TrezorConnectScreen from '@mobile/modules/hardware-wallet/screens/TrezorConnectScreen'
 import KeyStoreSetupScreen from '@mobile/modules/keystore/screens/KeyStoreSetupScreen'
-import NetworksConfiguration from '@mobile/modules/network-settings/screens'
-import PrivacyOptOutsConfiguration from '@mobile/modules/network-settings/screens/PrivacyOptOutsConfiguration'
+import PrivacyNetworkConnectionScreen from '@mobile/modules/privacy-setup/screens/PrivacyNetworkConnectionScreen'
+import PrivacySetupScreen from '@mobile/modules/privacy-setup/screens/PrivacySetupScreen'
 import NetworksScreen from '@mobile/modules/networks/screens'
 import QrReaderScreen from '@mobile/modules/qr-reader/screens/QrReaderScreen'
 import ReceiveScreen from '@mobile/modules/receive/screens/ReceiveScreen'
@@ -38,7 +38,6 @@ import ChangeAppPasswordScreen from '@mobile/modules/settings/screens/ChangeAppP
 import GeneralSettingsScreen from '@mobile/modules/settings/screens/GeneralSettingsScreen'
 import ManageTokensSettingsScreen from '@mobile/modules/settings/screens/ManageTokensSettingsScreen'
 import NetworksSettingsScreen from '@mobile/modules/settings/screens/NetworksSettingsScreen'
-import PrivacyOptOutsSettingsScreen from '@mobile/modules/settings/screens/PrivacyOptOutsSettingsScreen'
 import NotificationsSettingsScreen from '@mobile/modules/notifications/screens/NotificationsSettingsScreen'
 import RecoveryPhrasesSettingsScreen from '@mobile/modules/settings/screens/RecoveryPhrasesSettingsScreen'
 import TermsSettingsScreen from '@mobile/modules/settings/screens/TermsSettingsScreen'
@@ -58,10 +57,10 @@ const MainRoutes = () => {
       <Route element={<KeystoreUnlockedRoute />}>
         <Route path={ROUTES.getStarted} element={<GetStartedScreen />} />
         <Route path={ROUTES.migrationOnboarding} element={<MigrationOnboardingScreen />} />
-        <Route path={ROUTES.networksConfiguration} element={<NetworksConfiguration />} />
+        <Route path={ROUTES.privacySetup} element={<PrivacySetupScreen isOnboarding />} />
         <Route
-          path={ROUTES.privacyOptOutsConfiguration}
-          element={<PrivacyOptOutsConfiguration />}
+          path={ROUTES.privacySetupNetworkConnection}
+          element={<PrivacyNetworkConnectionScreen />}
         />
         <Route path={ROUTES.viewOnlyAccountAdder} element={<ViewOnlyAccountAdderScreen />} />
         <Route
@@ -105,7 +104,11 @@ const MainRoutes = () => {
             path={ROUTES.recoveryPhrasesSettings}
             element={<RecoveryPhrasesSettingsScreen />}
           />
-          <Route path={ROUTES.optOuts} element={<PrivacyOptOutsSettingsScreen />} />
+          <Route path={ROUTES.optOuts} element={<PrivacySetupScreen />} />
+          <Route
+            path={ROUTES.optOutsNetworkConnection}
+            element={<PrivacyNetworkConnectionScreen />}
+          />
           <Route path={ROUTES.notificationsSettings} element={<NotificationsSettingsScreen />} />
           <Route path={ROUTES.settingsAbout} element={<AboutSettingsScreen />} />
           <Route path={ROUTES.settingsTerms} element={<TermsSettingsScreen />} />

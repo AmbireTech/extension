@@ -20,6 +20,7 @@ import useNavigation from '@common/hooks/useNavigation'
 import useNetworks from '@common/hooks/useNetworks'
 import useSyncedState from '@common/hooks/useSyncedState'
 import { ROUTES } from '@common/modules/router/constants/common'
+import { playHaptic } from '@common/services/haptics'
 import { getTokenId } from '@common/utils/token'
 import { getUiType } from '@common/utils/uiType'
 
@@ -405,6 +406,7 @@ const useSwapAndBridgeForm = () => {
       if (highPriceImpactOrSlippageWarning) {
         setFrozenPriceImpactWarning(highPriceImpactOrSlippageWarning)
         openPriceImpactModal()
+        playHaptic('warning')
         return
       }
 

@@ -8,6 +8,7 @@ import {
   MobileLayoutWrapperMainContent
 } from '@mobile/components/MobileLayoutWrapper'
 import BiometricsOption from '@mobile/modules/settings/components/General/BiometricsOption'
+import HapticsOption from '@mobile/modules/settings/components/General/HapticsOption'
 
 const GeneralSettingsScreen = () => {
   return (
@@ -17,6 +18,7 @@ const GeneralSettingsScreen = () => {
         <ThemeControlOption />
         <AvatarTypeControlOption />
         <BorrowedFundsControlOption />
+        <HapticsOption />
       </MobileLayoutWrapperMainContent>
     </MobileLayoutContainer>
   )

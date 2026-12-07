@@ -7,6 +7,7 @@ import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -48,6 +49,10 @@ const SafeSignatureAdded: FC<Props> = ({ signedCount, threshold, closesAt, onExi
   useEffect(() => {
     onExitEndRef.current = onExitEnd
   }, [onExitEnd])
+
+  useEffect(() => {
+    playHaptic('success')
+  }, [])
 
   useEffect(() => {
     let isUnmounted = false

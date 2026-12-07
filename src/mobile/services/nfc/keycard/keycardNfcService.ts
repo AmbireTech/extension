@@ -19,6 +19,7 @@ import { NfcWalletType } from '@ambire-common/interfaces/keystore'
 import { addHexPrefix } from '@ambire-common/utils/addHexPrefix'
 import hexStringToUint8Array from '@ambire-common/utils/hexStringToUint8Array'
 import { NFC_CANCELLED_MESSAGE } from '@common/modules/hardware-wallets/nfc/consts'
+import { playHaptic } from '@common/services/haptics'
 import {
   NfcCardService,
   NfcExportedKey,
@@ -451,6 +452,9 @@ class KeycardNfcService implements NfcCardService {
           })
 
           if (isPinReusable) this.#sessionPin = pin
+          // Tells the user the card can be moved away. iOS does it with its own scan sheet, and the
+          // session state can't, as a failed session ends on the same step
+          if (Platform.OS === 'android') playHaptic('success')
           this.#setState({ step: 'idle', purpose: null, error: null, pinAttemptsLeft: null })
 
           return result

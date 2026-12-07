@@ -30,6 +30,11 @@ type Props = {
    * accident - e.g. when the scam checker flags the app behind it
    */
   holdToProceed?: Pick<HoldToProceedButtonProps, 'text' | 'completeText' | 'buttonType'>
+  /**
+   * Plays the commit haptic when resolving. Off when resolving starts a flow that plays its own,
+   * e.g. signing a message, which may first open a warning
+   */
+  hasResolveHaptic?: boolean
   children?: React.ReactNode
 }
 
