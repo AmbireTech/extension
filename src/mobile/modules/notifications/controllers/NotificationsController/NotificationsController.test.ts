@@ -1,6 +1,6 @@
 import { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 
-import { IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY } from '../../constants'
+import { IS_NOTIFICATIONS_BANNER_DISMISSED_STORAGE_KEY } from '../../constants'
 import { NotificationsController, NotificationsKeyValueStore } from './NotificationsController'
 
 const createStore = (): NotificationsKeyValueStore & { data: Map<string, string> } => {
@@ -88,14 +88,14 @@ describe('NotificationsController', () => {
 
   it('forgets that the dashboard banner was closed once notifications are turned on', async () => {
     const store = createStore()
-    store.set(IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY, 'true')
+    store.set(IS_NOTIFICATIONS_BANNER_DISMISSED_STORAGE_KEY, 'true')
     const { controller } = createController({ store })
 
     controller.setEnabled(false)
-    expect(store.data.has(IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY)).toBe(true)
+    expect(store.data.has(IS_NOTIFICATIONS_BANNER_DISMISSED_STORAGE_KEY)).toBe(true)
 
     controller.setEnabled(true)
-    expect(store.data.has(IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY)).toBe(false)
+    expect(store.data.has(IS_NOTIFICATIONS_BANNER_DISMISSED_STORAGE_KEY)).toBe(false)
     await controller.waitForRegistrationSync()
   })
 

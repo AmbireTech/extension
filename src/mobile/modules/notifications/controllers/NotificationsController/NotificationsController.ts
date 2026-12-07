@@ -5,7 +5,7 @@ import { IEventEmitterRegistryController } from '@ambire-common/interfaces/event
 
 import {
   DEFAULT_NOTIFICATION_SETTINGS,
-  IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY,
+  IS_NOTIFICATIONS_BANNER_DISMISSED_STORAGE_KEY,
   NotificationCategory,
   NotificationSettings,
   SERVER_NOTIFICATION_CATEGORIES
@@ -115,7 +115,7 @@ export class NotificationsController extends EventEmitter {
   }
 
   setEnabled(isEnabled: boolean) {
-    if (isEnabled) this.#store.remove(IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY)
+    if (isEnabled) this.#store.remove(IS_NOTIFICATIONS_BANNER_DISMISSED_STORAGE_KEY)
     this.#saveSettings({ ...this.settings, isEnabled })
   }
 

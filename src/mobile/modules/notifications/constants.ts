@@ -42,7 +42,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
  * to turn notifications on. Removed whenever they are turned on, so the banner comes back
  * if they are turned off again.
  */
-export const IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY = 'isDashboardBannerDismissed'
+export const IS_NOTIFICATIONS_BANNER_DISMISSED_STORAGE_KEY = 'isNotificationsBannerDismissed'
 
 /**
  * Carried in every notification's `data`. A server push may set only one of `route` and

@@ -11,7 +11,7 @@ import useController from '@common/hooks/useController'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
 import NotificationPermissionSheet from '@mobile/modules/notifications/components/NotificationPermissionSheet'
-import { IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY } from '@mobile/modules/notifications/constants'
+import { IS_NOTIFICATIONS_BANNER_DISMISSED_STORAGE_KEY } from '@mobile/modules/notifications/constants'
 import useNotificationPermission from '@mobile/modules/notifications/hooks/useNotificationPermission'
 import notificationsStorage from '@mobile/modules/notifications/services/notificationsStorage'
 
@@ -34,7 +34,7 @@ const NotificationsBanner = () => {
   const { permission, request } = useNotificationPermission()
   const { ref: sheetRef, open: openSheet, close: closeSheet } = useSheetRef()
   const [isDismissed, setIsDismissed] = useMMKVBoolean(
-    IS_DASHBOARD_BANNER_DISMISSED_STORAGE_KEY,
+    IS_NOTIFICATIONS_BANNER_DISMISSED_STORAGE_KEY,
     notificationsStorage
   )
 
