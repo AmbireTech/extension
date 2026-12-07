@@ -13,6 +13,7 @@ import useController from '@common/hooks/useController'
 import useToast from '@common/hooks/useToast'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
+import { playHaptic } from '@common/services/haptics'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -195,6 +196,7 @@ const useSafeCreate = () => {
     } catch (error) {
       console.error('Failed to prepare the new Safe account', error)
       captureException(error)
+      playHaptic('error')
       addToast(t("We couldn't create the Safe account. Please try again."), { type: 'error' })
     } finally {
       // Going back from the personalize step adds nothing, so the form is usable again

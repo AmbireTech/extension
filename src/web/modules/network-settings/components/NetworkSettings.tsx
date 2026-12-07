@@ -1,6 +1,6 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 
 import AddIcon from '@common/assets/svg/AddIcon'
 import ChainlistIcon from '@common/assets/svg/ChainlistIcon'
@@ -13,10 +13,11 @@ import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
-import { isAmbireNext, isDev } from '@common/config/env'
+import { ScrollContainerContext } from '@common/contexts/scrollContainerContext'
 import useController from '@common/hooks/useController'
 import useRoute from '@common/hooks/useRoute'
-import { ROUTES } from '@common/modules/router/constants/common'
+import BatchingControlOption from '@common/modules/settings/components/BatchingControlOption'
+import { isBatchingVisible } from '@common/modules/settings/constants/settingsItems'
 import Network from '@common/modules/settings/components/Networks/Network'
 import NetworkForm from '@common/modules/settings/components/Networks/NetworkForm'
 import spacings from '@common/styles/spacings'
@@ -25,8 +26,6 @@ import text from '@common/styles/utils/text'
 import { openInTab } from '@common/utils/links'
 import { PortalHost } from '@gorhom/portal'
 import { SettingsRoutesContext } from '@web/modules/settings/contexts/SettingsRoutesContext'
-
-import BatchingControlOption from './BatchingControlOption'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -37,7 +36,7 @@ const selectAllNetworks = (state: AllControllersMappingType['NetworksController'
 
 const NetworksSettings = () => {
   const { t } = useTranslation()
-  const { search: searchParams, pathname } = useRoute()
+  const { search: searchParams } = useRoute()
   const { control, watch } = useForm({ defaultValues: { search: '' } })
   const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const { state: allNetworks } = useController('NetworksController', selectAllNetworks)
@@ -46,6 +45,7 @@ const NetworksSettings = () => {
   } = useController('ProvidersController')
 
   const { setCurrentSettingsPage } = useContext(SettingsRoutesContext)
+  const detailsScrollRef = useRef<ScrollView>(null)
   const [selectedChainId, setSelectedChainId] = useState(() => {
     const parsedSearchParams = new URLSearchParams(searchParams)
     if (parsedSearchParams.has('chainId'))
@@ -72,11 +72,6 @@ const NetworksSettings = () => {
   }, [providers, selectedNetwork])
 
   const search = watch('search')
-
-  const isInitialConfig = useMemo(
-    () => pathname?.includes(ROUTES.networksConfiguration),
-    [pathname]
-  )
 
   useEffect(() => {
     setCurrentSettingsPage('networks')
@@ -160,19 +155,17 @@ const NetworksSettings = () => {
             )}
           </ScrollableWrapper>
           <View style={spacings.pt}>
-            {!isInitialConfig && (
-              <Button
-                type="primary"
-                size="small"
-                text={t('Add network from Chainlist')}
-                testID="add-network-from-chainlist"
-                onPress={navigateToChainlist}
-                style={{ height: 48, ...spacings.mbTy }}
-                childrenPosition="left"
-              >
-                <ChainlistIcon width={24} height={24} style={spacings.mrTy} />
-              </Button>
-            )}
+            <Button
+              type="primary"
+              size="small"
+              text={t('Add network from Chainlist')}
+              testID="add-network-from-chainlist"
+              onPress={navigateToChainlist}
+              style={{ height: 48, ...spacings.mbTy }}
+              childrenPosition="left"
+            >
+              <ChainlistIcon width={24} height={24} style={spacings.mrTy} />
+            </Button>
             <Button
               type="secondary"
               size="small"
@@ -189,35 +182,37 @@ const NetworksSettings = () => {
         </View>
 
         <View style={[{ flex: 1.75 }, spacings.mlLg]}>
-          <ScrollableWrapper contentContainerStyle={{ flexGrow: 1 }}>
-            <View style={spacings.mb}>
-              <NetworkDetails
-                name={selectedNetwork?.name || '-'}
-                chainId={selectedNetwork?.chainId || '-'}
-                rpcUrls={selectedNetwork?.rpcUrls || ['-']}
-                selectedRpcUrl={selectedNetwork?.selectedRpcUrl || '-'}
-                nativeAssetSymbol={selectedNetwork?.nativeAssetSymbol || '-'}
-                nativeAssetName={selectedNetwork?.nativeAssetName || '-'}
-                explorerUrl={selectedNetwork?.explorerUrl || '-'}
-                batchMaxCount={
-                  selectedNetwork && !selectedNetwork.disabled
-                    ? selectedNetworkProvider?.batchMaxCount
-                    : '-'
-                }
-                allowRemoveNetwork
-              />
-            </View>
-            {!!selectedNetwork && !!selectedChainId && (
-              <NetworkAvailableFeatures
-                features={selectedNetwork.features}
-                chainId={selectedChainId}
-              />
-            )}
-            {(isDev || isAmbireNext) && (
-              <View style={spacings.mtXl}>
-                <BatchingControlOption />
+          <ScrollableWrapper wrapperRef={detailsScrollRef} contentContainerStyle={{ flexGrow: 1 }}>
+            <ScrollContainerContext.Provider value={detailsScrollRef}>
+              <View style={spacings.mb}>
+                <NetworkDetails
+                  name={selectedNetwork?.name || '-'}
+                  chainId={selectedNetwork?.chainId || '-'}
+                  rpcUrls={selectedNetwork?.rpcUrls || ['-']}
+                  selectedRpcUrl={selectedNetwork?.selectedRpcUrl || '-'}
+                  nativeAssetSymbol={selectedNetwork?.nativeAssetSymbol || '-'}
+                  nativeAssetName={selectedNetwork?.nativeAssetName || '-'}
+                  explorerUrl={selectedNetwork?.explorerUrl || '-'}
+                  batchMaxCount={
+                    selectedNetwork && !selectedNetwork.disabled
+                      ? selectedNetworkProvider?.batchMaxCount
+                      : '-'
+                  }
+                  allowRemoveNetwork
+                />
               </View>
-            )}
+              {!!selectedNetwork && !!selectedChainId && (
+                <NetworkAvailableFeatures
+                  features={selectedNetwork.features}
+                  chainId={selectedChainId}
+                />
+              )}
+              {isBatchingVisible() && (
+                <View style={spacings.mtXl}>
+                  <BatchingControlOption />
+                </View>
+              )}
+            </ScrollContainerContext.Provider>
           </ScrollableWrapper>
         </View>
       </View>

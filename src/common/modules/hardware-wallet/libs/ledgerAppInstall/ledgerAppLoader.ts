@@ -93,6 +93,9 @@ const formatStatusWord = (statusCode: Uint8Array): string =>
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('')
 
+/** The install error when the user refuses the install on the Ledger itself. */
+export const INSTALL_REJECTED_MESSAGE = 'App installation was rejected on the Ledger device.'
+
 // Maps a known install failure status word to a user-facing message. The status
 // word values mirror Ledger's own manager error codes (as used by the DMK
 // `CommandUtils`, which is not part of the package's public API).
@@ -100,7 +103,7 @@ export const getInstallErrorMessage = (statusCode: Uint8Array): string => {
   const sw = formatStatusWord(statusCode)
 
   // Refused by the user on-device ("Back to safety").
-  if (sw === '5501' || sw === '6985') return 'App installation was rejected on the Ledger device.'
+  if (sw === '5501' || sw === '6985') return INSTALL_REJECTED_MESSAGE
 
   // An app with the same name is already installed. Most firmwares instead offer
   // to remove it on-device (that is our update path), so this is a rare fallback.

@@ -15,12 +15,6 @@ const ERC20_DECIMALS_BY_SYMBOL: Record<string, number> = {
   WALLET: 18
 }
 
-/**
- * A balance below `minValue * LOW_BALANCE_MULTIPLIER` is reported as running low.
- * It does not fail the run, it only gives us time to top up before the hard minimum is hit.
- */
-export const LOW_BALANCE_MULTIPLIER = 5n
-
 /** A single token entry, exactly as returned by the relayer `/v2/e2eBalance/:addr` endpoint. */
 export type RelayerTokenBalance = {
   chain: string
@@ -33,10 +27,9 @@ export type RelayerTokenBalance = {
 
 /**
  * - `ok` - enough funds
- * - `low` - above the hard minimum, but below the early-warning level
- * - `insufficient` - below the hard minimum, the tests using this token are going to fail
+ * - `insufficient` - below the minimum set on the relayer, the tests using this token are going to fail
  */
-export type BalanceStatus = 'ok' | 'low' | 'insufficient'
+export type BalanceStatus = 'ok' | 'insufficient'
 
 /** A relayer token entry, classified and formatted for humans. */
 export type TokenBalanceReport = {
@@ -44,11 +37,8 @@ export type TokenBalanceReport = {
   label: string
   status: BalanceStatus
   current: string
+  /** The minimum set on the relayer, the balance should always stay above it */
   min: string
-  /** The balance below which the token is reported as running low */
-  lowLevel: string
-  /** How much has to be sent to get back above the low level. `0` when the status is `ok` */
-  topUp: string
 }
 
 type TokenMetadata = { symbol: string; decimals: number }
@@ -91,18 +81,17 @@ const formatAmount = (raw: bigint, metadata?: TokenMetadata) => {
   return formatUnits(raw, metadata.decimals)
 }
 
-const getBalanceStatus = (current: bigint, min: bigint, lowLevel: bigint): BalanceStatus => {
+const getBalanceStatus = (current: bigint, min: bigint): BalanceStatus => {
   if (current < min) return 'insufficient'
-  if (current < lowLevel) return 'low'
 
   return 'ok'
 }
 
 /**
- * Classifies a relayer token entry as `ok`, `low` or `insufficient` and formats its amounts.
+ * Classifies a relayer token entry as `ok` or `insufficient` and formats its amounts.
  * The comparison is done here with BigInt on the raw values, instead of relying on
- * the relayer's `insufficient` flag, so that the hard minimum and the early-warning level
- * are always evaluated the same way.
+ * the relayer's `insufficient` flag, so that the result doesn't depend on how
+ * the relayer compares the amounts.
  */
 export const buildTokenBalanceReport = ({
   chain,
@@ -112,29 +101,43 @@ export const buildTokenBalanceReport = ({
 }: RelayerTokenBalance): TokenBalanceReport => {
   const min = BigInt(minValue)
   const current = BigInt(currentBalance)
-  const lowLevel = min * LOW_BALANCE_MULTIPLIER
   const metadata = getTokenMetadata(chain, token)
-  const topUp = current < lowLevel ? lowLevel - current : 0n
 
   return {
     label: getTokenLabel(chain, token, metadata),
-    status: getBalanceStatus(current, min, lowLevel),
+    status: getBalanceStatus(current, min),
     current: formatAmount(current, metadata),
-    min: formatAmount(min, metadata),
-    lowLevel: formatAmount(lowLevel, metadata),
-    topUp: formatAmount(topUp, metadata)
+    min: formatAmount(min, metadata)
   }
 }
 
-/** One line per token, e.g. `base USDC: has 2.28, minimum 2.0, top up 7.72 to reach 10.0` */
-export const formatTokenBalanceReport = ({
-  label,
-  current,
-  min,
-  lowLevel,
-  topUp
-}: TokenBalanceReport) =>
-  `${label}: has ${current}, minimum ${min}, top up ${topUp} to reach ${lowLevel}`
+const STATUS_MESSAGES: Record<BalanceStatus, string> = {
+  ok: '✅ {token} on {account} has enough funds',
+  insufficient: '🚨 {token} on {account} is BELOW the minimum required'
+}
+
+const STATUS_ADVICE: Partial<Record<BalanceStatus, string>> = {
+  insufficient: 'Top it up as soon as possible!'
+}
+
+/**
+ * One line per token, e.g.
+ * `🚨 optimism USDC on Basic Account (0x...) is BELOW the minimum required: 1.5 left, minimum required is 2.0 - Top it up as soon as possible!`
+ */
+export const formatTokenBalanceReport = (
+  accountTitle: string,
+  { label, status, current, min }: TokenBalanceReport
+) => {
+  const message = STATUS_MESSAGES[status]
+    .replace('{token}', label)
+    .replace('{account}', accountTitle)
+
+  const amounts = `${current} left, minimum required is ${min}`
+  const advice = STATUS_ADVICE[status]
+  if (!advice) return `${message}: ${amounts}`
+
+  return `${message}: ${amounts} - ${advice}`
+}
 
 const isUnsignedIntegerString = (value: unknown): value is string =>
   typeof value === 'string' &&
@@ -194,34 +197,26 @@ export const fetchE2eBalances = async (address: string): Promise<RelayerTokenBal
 
 const STATUS_LABELS: Record<BalanceStatus, string> = {
   ok: '✅ ok',
-  low: '⚠️ low',
-  insufficient: '❌ insufficient'
+  insufficient: '🚨 below minimum'
 }
 
 const GITHUB_ANNOTATION_BY_STATUS: Partial<
   Record<BalanceStatus, { level: string; title: string }>
 > = {
-  low: { level: 'warning', title: 'E2E funds running low' },
-  insufficient: { level: 'error', title: 'E2E funds insufficient' }
+  insufficient: { level: 'error', title: 'E2E token below the minimum required' }
 }
-
-/**
- * Written to the alert file when at least one token is below its hard minimum.
- * The balance monitor workflow looks for it to mark the alert as urgent.
- */
-export const INSUFFICIENT_BALANCE_ALERT_MARKER = '<!-- e2e-balance:insufficient -->'
 
 const buildMarkdownTable = (accountTitle: string, reports: TokenBalanceReport[]) => {
   const tableRows = reports.map(
-    ({ label, status, current, min, lowLevel, topUp }) =>
-      `| ${label} | ${STATUS_LABELS[status]} | ${current} | ${min} | ${lowLevel} | ${topUp} |`
+    ({ label, status, current, min }) =>
+      `| ${label} | ${STATUS_LABELS[status]} | ${current} | ${min} |`
   )
 
   return [
     `### ${accountTitle}`,
     '',
-    '| Token | Status | Balance | Minimum | Low level | Top up |',
-    '| --- | --- | --- | --- | --- | --- |',
+    '| Token | Status | Balance | Minimum required |',
+    '| --- | --- | --- | --- |',
     ...tableRows,
     '',
     ''
@@ -249,27 +244,10 @@ export const publishBalanceReportsToGitHub = (
 
     // GitHub picks up workflow commands printed on their own line in the job output
     console.log(
-      `::${annotation.level} title=${annotation.title}::${accountTitle} - ${formatTokenBalanceReport(
+      `::${annotation.level} title=${annotation.title}::${formatTokenBalanceReport(
+        accountTitle,
         report
       )}`
     )
   })
-}
-
-/**
- * Appends the tokens of an account that need a top-up to the file set in `E2E_BALANCE_ALERT_FILE`.
- * The scheduled balance monitor workflow turns that file into a GitHub issue (and a Slack message).
- * Does nothing when the variable is not set or when the account doesn't need a top-up.
- */
-export const appendBalanceAlert = (accountTitle: string, reports: TokenBalanceReport[]) => {
-  const alertFilePath = process.env.E2E_BALANCE_ALERT_FILE
-  if (!alertFilePath) return
-
-  const tokensToTopUp = reports.filter(({ status }) => status !== 'ok')
-  if (!tokensToTopUp.length) return
-
-  const hasInsufficientToken = tokensToTopUp.some(({ status }) => status === 'insufficient')
-  const marker = hasInsufficientToken ? `${INSUFFICIENT_BALANCE_ALERT_MARKER}\n` : ''
-
-  appendFileSync(alertFilePath, `${marker}${buildMarkdownTable(accountTitle, tokensToTopUp)}`)
 }

@@ -1,5 +1,7 @@
+import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
 import { getEIP712Hash } from '@ambire-common/libs/signMessage/signMessage'
 import { TypedMessageUserRequest } from '@ambire-common/interfaces/userRequest'
+import { NFC_CANCELLED_MESSAGE } from '@common/modules/hardware-wallets/nfc/consts'
 
 import NfcHardwareSigner from './NfcHardwareSigner'
 
@@ -105,5 +107,44 @@ describe('NfcHardwareSigner.getTypedDataHash', () => {
 
     expect(hash).toBe(getEIP712Hash(mixedTypedData))
     expect(hash).not.toBe(getEIP712Hash(honestDrainTypedData))
+  })
+})
+
+describe('NfcHardwareSigner signing errors', () => {
+  const createSigner = (signHashError: Error) => {
+    const signer = new NfcHardwareSigner({
+      addr: '0x0000000000000000000000000000000000000001',
+      type: 'nfc',
+      label: 'Keycard',
+      dedicatedToOneSA: false,
+      meta: {
+        deviceId: 'key-uid',
+        deviceModel: 'keycard',
+        hdPathTemplate: "m/44'/60'/0'/0/<account>",
+        index: 0,
+        nfcWalletType: 'keycard'
+      }
+    } as any)
+    // @ts-expect-error only signHash is used by the signer
+    signer.init({ signHash: jest.fn(async () => Promise.reject(signHashError)) })
+
+    return signer
+  }
+
+  it('marks the card session cancelled by the user as a rejection', async () => {
+    const signer = createSigner(new ExternalSignerError(NFC_CANCELLED_MESSAGE))
+
+    await expect(signer.signMessage('0x1234')).rejects.toMatchObject({
+      message: NFC_CANCELLED_MESSAGE,
+      isRejectedOnDevice: true
+    })
+  })
+
+  it('does not mark a failed card read as a rejection', async () => {
+    const signer = createSigner(new ExternalSignerError('Could not talk to your card.'))
+
+    await expect(signer.signMessage('0x1234')).rejects.toMatchObject({
+      isRejectedOnDevice: false
+    })
   })
 })

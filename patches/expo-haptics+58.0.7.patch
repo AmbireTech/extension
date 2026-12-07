@@ -1,0 +1,57 @@
+diff --git a/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt b/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
+index d70ddd2..15c2d3d 100644
+--- a/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
++++ b/node_modules/expo-haptics/android/src/main/java/expo/modules/haptics/HapticsModule.kt
+@@ -5,12 +5,14 @@ import android.os.Build
+ import android.os.VibrationEffect
+ import android.os.Vibrator
+ import android.os.VibratorManager
++import android.provider.Settings
+ import android.view.View
+ import expo.modules.haptics.arguments.HapticType
+ import expo.modules.haptics.arguments.ImpactStyle
+ import expo.modules.haptics.arguments.NotificationType
+ import expo.modules.haptics.arguments.SelectionType
+ import expo.modules.haptics.arguments.VibrationType
++import io.github.expo.modules.v2.Constant
+ import io.github.expo.modules.v2.ExpoModule
+ import io.github.expo.modules.v2.JS
+ import io.github.expo.modules.v2.Module
+@@ -29,6 +31,37 @@ class HapticsModule : Module() {
+       androidContext.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+     }
+ 
++  // Budget motors have none of the predefined effects the system haptic constants play,
++  // so `performHapticsAsync` is dropped there without an error
++  @JS
++  @Constant
++  val areAndroidHapticsSupported: Boolean
++    get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
++      vibrator.areAllEffectsSupported(
++        VibrationEffect.EFFECT_CLICK,
++        VibrationEffect.EFFECT_TICK,
++        VibrationEffect.EFFECT_DOUBLE_CLICK,
++        VibrationEffect.EFFECT_HEAVY_CLICK
++      ) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
++
++  // Off in the phone's settings, the system drops the haptic constants `performHapticsAsync`
++  // plays, without an error. Phones turn it off with a switch ("Touch feedback") or with a slider
++  // at zero (Android 13+ touch intensity, Samsung's "System vibration")
++  @JS
++  suspend fun isTouchFeedbackEnabledAsync(): Boolean = withContext(Dispatchers.IO) {
++    readSystemSetting(Settings.System.HAPTIC_FEEDBACK_ENABLED) != 0 &&
++      readSystemSetting("haptic_feedback_intensity") != 0 &&
++      readSystemSetting("VIB_FEEDBACK_MAGNITUDE") != 0
++  }
++
++  // A hidden or vendor setting can be missing or unreadable, which counts as on
++  private fun readSystemSetting(name: String): Int =
++    try {
++      Settings.System.getInt(androidContext.contentResolver, name, 1)
++    } catch (error: SecurityException) {
++      1
++    }
++
+   @JS
+   suspend fun notificationAsync(type: NotificationType): Unit = vibrate(type.vibration)
+ 
