@@ -21,6 +21,7 @@ import {
   getRpcChainId,
   getRpcUrlFormatError
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -102,6 +103,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
     const formatError = getRpcUrlFormatError(rpcUrl, rpcUrls)
     if (formatError) {
       setNewRpcUrlError(rpcUrlFormatErrorMessages[formatError])
+      playHaptic('error')
       return
     }
 
@@ -112,6 +114,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
         setNewRpcUrlError(
           t('This address is for another network, not {{name}}', { name: network.name })
         )
+        playHaptic('error')
         return
       }
 
@@ -123,6 +126,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
     } catch {
       // An unreachable address is the expected outcome here, not a defect
       setNewRpcUrlError(t("Couldn't connect to this address. Check it and try again."))
+      playHaptic('error')
     } finally {
       setIsAddingRpcUrl(false)
     }

@@ -9,6 +9,7 @@ import PrivacyModeIsOnBadge from '@common/modules/privacy-setup/components/Priva
 import usePrivacyMode from '@common/modules/privacy-setup/hooks/usePrivacyMode'
 import useSetMaxPrivacy from '@common/modules/privacy-setup/hooks/useSetMaxPrivacy'
 import type { PrivacyMode } from '@common/modules/privacy-setup/types'
+import { playHaptic } from '@common/services/haptics'
 
 type Props = {
   selectedTab: PrivacyMode
@@ -45,6 +46,7 @@ const PrivacySetupFooter: FC<Props> = ({
 
     if (privacyMode === 'max') {
       isMaxPrivacyRequestedRef.current = false
+      playHaptic('success')
       openMaxPrivacyIsOnSheet()
       return
     }
