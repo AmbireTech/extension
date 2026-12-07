@@ -12,6 +12,7 @@ import {
   NotificationTap,
   subscribeToNotificationTaps
 } from '../services/nativeNotifications'
+import { getOpenableNotificationUrl } from '../services/notificationLinks'
 
 /** `isSafeRequest`: a Safe got a new request, which the app may not have fetched yet */
 type TapTarget = { tapId: string; isSafeRequest: boolean } & ({ route: string } | { url: string })
@@ -30,8 +31,8 @@ const getTapTarget = (tap: NotificationTap | null): TapTarget | null => {
   const isSafeRequest = category === 'safe'
   if (typeof route === 'string' && NOTIFICATION_ROUTES.has(route))
     return { tapId: tap.id, isSafeRequest, route }
-  if (typeof url === 'string' && url.startsWith('https://'))
-    return { tapId: tap.id, isSafeRequest, url }
+  const openableUrl = getOpenableNotificationUrl(url)
+  if (openableUrl) return { tapId: tap.id, isSafeRequest, url: openableUrl }
 
   return null
 }
