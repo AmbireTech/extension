@@ -16,6 +16,7 @@ import HoldToProceedButton, {
 } from '@common/components/HoldToProceedButton'
 import useTheme from '@common/hooks/useTheme'
 import RejectRequestButton from '@common/modules/action-requests/components/RejectRequestButton'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -54,6 +55,11 @@ type Props = {
    * accident - e.g. when the scam checker flags the app behind it
    */
   holdToProceed?: Pick<HoldToProceedButtonProps, 'text' | 'completeText' | 'buttonType'>
+  /**
+   * Plays the commit haptic when resolving. Off when resolving starts a flow that plays its own,
+   * e.g. signing a message, which may first open a warning
+   */
+  hasResolveHaptic?: boolean
   children?: React.ReactNode
 }
 
@@ -72,6 +78,7 @@ const ActionFooter = ({
   rejectOptionText = '',
   resolveNode,
   holdToProceed,
+  hasResolveHaptic = true,
   children
 }: Props) => {
   const { t } = useTranslation()
@@ -79,6 +86,12 @@ const ActionFooter = ({
   const [doesResolveTextWrap, setDoesResolveTextWrap] = useState(false)
 
   const handleOnResolve = useCallback(() => onResolve(), [onResolve])
+
+  // The same commit tap as a completed hold, so every request resolves with the same feel
+  const handleResolvePress = useCallback(() => {
+    if (hasResolveHaptic) playHaptic('commit')
+    onResolve()
+  }, [hasResolveHaptic, onResolve])
 
   const handleResolveTextLayout = useCallback(
     (e: NativeSyntheticEvent<TextLayoutEventData>) =>
@@ -136,7 +149,7 @@ const ActionFooter = ({
               hasBottomSpacing={false}
               size="large"
               type={resolveType}
-              onPress={handleOnResolve}
+              onPress={handleResolvePress}
               disabled={resolveDisabled}
               text={
                 resolveButtonShortText && doesResolveTextWrap

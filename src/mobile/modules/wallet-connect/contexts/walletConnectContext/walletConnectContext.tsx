@@ -5,6 +5,7 @@ import { AppState, Linking } from 'react-native'
 import { ControllersMiddlewareContext } from '@common/contexts/controllersMiddlewareContext'
 import { ControllerStoreContext } from '@common/contexts/controllerStoreContext'
 import useToast from '@common/hooks/useToast'
+import { playHaptic } from '@common/services/haptics'
 import {
   getPendingRestoreSessions,
   getWalletKit,
@@ -118,6 +119,7 @@ export const WalletConnectProvider: React.FC<{ children: React.ReactNode }> = ({
         addToast('Could not connect to the app. Check your internet connection and try again.', {
           type: 'error'
         })
+        playHaptic('error')
       } finally {
         clearTimeout(pairTimeout)
       }

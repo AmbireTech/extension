@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -15,10 +15,27 @@ import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import PendingRequests from '@common/modules/action-requests/components/PendingRequests'
+import { HapticMoment, playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import common, { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
+
+import type { FinalizedStatusType } from '@benzin/screens/BenzinScreen/interfaces/steps'
+
+// Like the Swap and Transfer progress. Still fetching plays nothing. Not found isn't a failure:
+// a transaction stuck without a receipt may still be confirmed later
+const HAPTIC_BY_FINALIZED_STATUS: Record<
+  NonNullable<FinalizedStatusType>['status'],
+  HapticMoment | null
+> = {
+  fetching: null,
+  confirmed: 'success',
+  failed: 'error',
+  dropped: 'error',
+  rejected: 'error',
+  'not-found': 'warning'
+}
 
 const pendingRequestsTopContent = isMobile ? (
   <PendingRequests
@@ -68,6 +85,12 @@ const BenzinScreen = () => {
   )
 
   const state = useBenzin({ onOpenExplorer: () => {}, extensionAccOp, params: benzinParams })
+  const finalizedStatus = state?.stepsState.finalizedStatus?.status
+
+  useEffect(() => {
+    const moment = finalizedStatus && HAPTIC_BY_FINALIZED_STATUS[finalizedStatus]
+    if (moment) playHaptic(moment)
+  }, [finalizedStatus])
 
   const pendingRequests = useMemo(() => {
     if (!visibleUserRequests.length) return []

@@ -6,6 +6,7 @@ import useBiometrics from '@common/hooks/useBiometrics'
 import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useController from '@common/hooks/useController'
 import useRoute from '@common/hooks/useRoute'
+import { playHaptic } from '@common/services/haptics'
 import { openInternalPageInTab } from '@common/utils/links'
 import { getUiType } from '@common/utils/uiType'
 import { IS_FIREFOX } from '@web/constants/common'
@@ -186,6 +187,8 @@ const useSecretConfirmation = ({ onConfirmed, promptMessage }: Props) => {
 
   useEffect(() => {
     if (!isAwaitingResult.current) return
+    // Each attempt brings a new result, so every wrong password vibrates
+    if (result?.status === 'failed') playHaptic('error')
     if (result?.status !== 'success') return
 
     isAwaitingResult.current = false

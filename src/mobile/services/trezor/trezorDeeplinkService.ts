@@ -1,6 +1,9 @@
 import { Linking } from 'react-native'
 
-import { TREZOR_CONNECT_MANIFEST } from '@common/modules/hardware-wallet/constants/trezor'
+import {
+  TREZOR_CONNECT_MANIFEST,
+  TREZOR_SUITE_CANCELLED_MESSAGE
+} from '@common/modules/hardware-wallet/constants/trezor'
 import TrezorConnect from '@trezor/connect-mobile'
 
 // All Trezor communication on mobile happens HERE, in the React Native native
@@ -70,7 +73,7 @@ class TrezorDeeplinkService {
     const payload = res.payload || {}
     if (payload.code || payload.error || payload.message) return res
 
-    return { ...res, payload: { ...payload, error: 'The request was cancelled in Trezor Suite.' } }
+    return { ...res, payload: { ...payload, error: TREZOR_SUITE_CANCELLED_MESSAGE } }
   }
 
   /**

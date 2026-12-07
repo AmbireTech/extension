@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isMobile } from '@common/config/env'
 import usePrevious from '@common/hooks/usePrevious'
 import useSelect from '@common/hooks/useSelect'
+import { playHaptic } from '@common/services/haptics'
 
 import { DEFAULT_SELECT_SIZE, SELECT_SIZE_TO_HEIGHT } from './styles'
 import { SectionedSelectProps, SelectProps, SelectValue } from './types'
@@ -60,12 +61,14 @@ const useSelectInternal = ({
   const handleOptionSelect = useCallback(
     (item: SelectValue) => {
       !!setValue && setValue(item)
+      // Like every other picker, only a change of the value ticks
+      if (item.value !== value?.value) playHaptic('selection')
       if (!closeMenuOnSelect) return
 
       setIsMenuOpen(false)
       setSearch('search', '')
     },
-    [setValue, closeMenuOnSelect, setIsMenuOpen, setSearch]
+    [setValue, value?.value, closeMenuOnSelect, setIsMenuOpen, setSearch]
   )
 
   const prevIsMenuOpen = usePrevious(isMenuOpen)

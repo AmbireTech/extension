@@ -4,6 +4,7 @@ import { ErrorRef } from '@ambire-common/interfaces/eventEmitter'
 import { ToastOptions } from '@common/contexts/toastContext'
 import useToast from '@common/hooks/useToast'
 import eventBus from '@common/services/event/eventBus'
+import { playHaptic } from '@common/services/haptics'
 
 import { ControllerHelpersStore } from './controllerHelpersStore'
 import { ControllerStore } from './controllerStore'
@@ -11,6 +12,12 @@ import { SubscriptionManager } from './subscriptionManager'
 import { controllerStoreContextDefaults, ControllerStoreContextReturnType } from './types'
 
 import type EventEmitter from '@ambire-common/controllers/eventEmitter/eventEmitter'
+
+// Most controller errors come from background work the user didn't start, so only failures
+// of the signing controllers vibrate (e.g. a transaction that couldn't be sent). A rejection on
+// a hardware wallet comes as `expected`, not `major`, as the user chose it
+const CONTROLLERS_WITH_ERROR_HAPTIC = ['SignAccountOpController', 'SignMessageController']
+
 export const ControllerStoreContext = createContext<ControllerStoreContextReturnType>(
   controllerStoreContextDefaults
 )
@@ -87,6 +94,12 @@ export const ControllerStoreProvider: React.FC<{
             // Most of the errors incoming are descriptive and tend to be long,
             // so keep a longer timeout to give the user enough time to read them.
             addToast(lastError.message, { timeout: 12000, type: 'error' })
+            if (
+              lastError.level === 'major' &&
+              CONTROLLERS_WITH_ERROR_HAPTIC.includes(newState.controller)
+            ) {
+              playHaptic('error')
+            }
           }
 
         console.error(`Error in ${newState.controller} controller: ${lastError.message}`)
