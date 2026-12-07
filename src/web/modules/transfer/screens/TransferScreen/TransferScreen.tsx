@@ -40,6 +40,7 @@ import Buttons from '@common/modules/sign-account-op/components/OneClick/Buttons
 import Estimation from '@common/modules/sign-account-op/components/OneClick/Estimation'
 import useTrackAccountOp from '@common/modules/sign-account-op/hooks/OneClick/useTrackAccountOp'
 import GasTankInfoModal from '@common/modules/transfer/components/GasTankInfoModal'
+import PrivacyPoolsDepositAcknowledgement from '@common/modules/transfer/components/PrivacyPoolsDepositAcknowledgement'
 import SendForm from '@common/modules/transfer/components/SendForm/SendForm'
 import usePrivacyPoolsDepositFee from '@common/modules/transfer/hooks/usePrivacyPoolsDepositFee'
 import getTransferBuildRequest from '@common/modules/transfer/utils/getTransferBuildRequest'
@@ -124,6 +125,14 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
 
   const [showAddedToBatch, setShowAddedToBatch] = useState(false)
   const [latestBatchedNetwork, setLatestBatchedNetwork] = useState<bigint | undefined>()
+  const [isPrivacyPoolsDepositAcknowledged, setIsPrivacyPoolsDepositAcknowledged] = useState(false)
+  const [acknowledgementRecipient, setAcknowledgementRecipient] = useState(privacyPoolsRecipient)
+
+  // Acknowledged again for every recipient picked, even one acknowledged before
+  if (acknowledgementRecipient !== privacyPoolsRecipient) {
+    setAcknowledgementRecipient(privacyPoolsRecipient)
+    setIsPrivacyPoolsDepositAcknowledged(false)
+  }
 
   const controllerAmountFieldValue = amountFieldMode === 'token' ? controllerAmount : amountInFiat
   const [amountFieldValue, setAmountFieldValue] = useSyncedState<string>({
@@ -344,9 +353,15 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     !privacyPoolsDepositPrivacy.isLoading
 
   const isTransferFormValid = useMemo(() => {
-    // No address to validate, but the deposit calls and its privacy check take a while
+    // No address to validate, but the deposit calls and its privacy check take a while,
+    // and the recipient has to be acknowledged
     if (privacyPoolsRecipient)
-      return !!isFormValid && !isCheckingPrivacyPoolsDeposit && !privacyPoolsDepositError
+      return (
+        !!isFormValid &&
+        !isCheckingPrivacyPoolsDeposit &&
+        !privacyPoolsDepositError &&
+        isPrivacyPoolsDepositAcknowledged
+      )
 
     return !!(isTopUp
       ? isFormValid
@@ -357,7 +372,8 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     isTopUp,
     privacyPoolsRecipient,
     isCheckingPrivacyPoolsDeposit,
-    privacyPoolsDepositError
+    privacyPoolsDepositError,
+    isPrivacyPoolsDepositAcknowledged
   ])
 
   const resetTransferForm = useCallback(() => {
@@ -474,7 +490,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
   }, [account, selectedChainId, userRequests])
 
   const buttons = useMemo(() => {
-    return (
+    const proceedButtons = (
       <Buttons
         handleSubmitForm={(isOneClickMode) =>
           addTransaction(isOneClickMode ? 'open-request-window' : 'queue')
@@ -496,7 +512,24 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
         }
       />
     )
+
+    if (isTopUp || !privacyPoolsRecipient) return proceedButtons
+
+    // Right above the buttons it unlocks
+    return (
+      // Stretched, so the buttons keep their full width in the narrow (compact) footer
+      <View style={{ alignSelf: 'stretch' }}>
+        <PrivacyPoolsDepositAcknowledgement
+          isAcknowledged={isPrivacyPoolsDepositAcknowledged}
+          onAcknowledgedChange={setIsPrivacyPoolsDepositAcknowledged}
+          style={spacings.mbSm}
+        />
+        {proceedButtons}
+      </View>
+    )
   }, [
+    isTopUp,
+    isPrivacyPoolsDepositAcknowledged,
     submitButtonText,
     isSendingBatch,
     isSignAccountOpInProgress,
