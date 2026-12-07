@@ -1,5 +1,6 @@
 import { AppState } from 'react-native'
 
+import { isSafeWithImportedOwner } from '@ambire-common/libs/safe/safe'
 import i18n from '@common/config/localization'
 
 import { ActivityNotification, createNetworkNameGetter } from './activityNotifications'
@@ -94,8 +95,8 @@ export const getSignableSafes = (mainCtrl: MainController) => {
   if (isLoading) return null
   if (!featureFlags.isFeatureEnabled('safeApi')) return []
 
-  const signableSafes = accounts.accounts.filter(
-    (account) => !!account.safeCreation && !!keystore.getAccountKeys(account).length
+  const signableSafes = accounts.accounts.filter((account) =>
+    isSafeWithImportedOwner(account, keystore)
   )
   if (signableSafes.some((account) => !accounts.accountStates[account.addr])) return null
 
@@ -184,8 +185,8 @@ export const startSafeNotifications = ({
   const reportHasSafesToCheck = () => {
     const nextHasSafesToCheck =
       isAllowed() &&
-      mainCtrl.accounts.accounts.some(
-        (account) => !!account.safeCreation && !!mainCtrl.keystore.getAccountKeys(account).length
+      mainCtrl.accounts.accounts.some((account) =>
+        isSafeWithImportedOwner(account, mainCtrl.keystore)
       )
     if (nextHasSafesToCheck === hasSafesToCheck) return
 
