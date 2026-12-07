@@ -1,5 +1,6 @@
 import { AppState } from 'react-native'
 
+import { FINISHED_ROUTE_STATUSES } from '@ambire-common/controllers/swapAndBridge/swapAndBridge'
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
 import i18n from '@common/config/localization'
 
@@ -23,7 +24,6 @@ interface PendingOp {
 
 type RouteStatus = SwapAndBridgeActiveRoute['routeStatus']
 
-const FINISHED_ROUTE_STATUSES: RouteStatus[] = ['completed', 'refunded', 'failed']
 const RUNNING_ROUTE_STATUSES: RouteStatus[] = ['in-progress', 'waiting-approval-to-resolve']
 
 export const getPendingOps = (pendingOpsByAccount: Record<string, SubmittedAccountOp[]>) =>
