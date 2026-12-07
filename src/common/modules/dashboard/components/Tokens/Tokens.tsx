@@ -59,10 +59,13 @@ const hasAmount = (token: TokenResult) => {
     !token.flags.isHidden
   )
 }
-// if the token is on the gas tank and the network is not a relayer network (a custom network)
+// if the token is on the gas tank and the network has no paymaster to pay fees from the gas tank
 // we should not show it on dashboard
-const isGasTankTokenOnCustomNetwork = (token: TokenResult, networks: Network[]) => {
-  return token.flags.onGasTank && !networks.find((n) => n.chainId === token.chainId && n.hasRelayer)
+const isGasTankTokenOnNetworkWithoutPaymaster = (token: TokenResult, networks: Network[]) => {
+  return (
+    token.flags.onGasTank &&
+    !networks.find((n) => n.chainId === token.chainId && n.erc4337.hasPaymaster)
+  )
 }
 
 const HIGH_VALUE_TOKEN_USD = 1
@@ -223,7 +226,7 @@ const Tokens = ({ openTab, initTab, dashboardNetworkFilterName }: Props) => {
 
   const sortedTokens = useMemo(() => {
     const visible = tokens.filter((token) => {
-      if (isGasTankTokenOnCustomNetwork(token, networks)) return false
+      if (isGasTankTokenOnNetworkWithoutPaymaster(token, networks)) return false
       if (token?.flags.isHidden) return false
 
       const tokenKey = getTokenId(token)
