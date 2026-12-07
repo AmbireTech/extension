@@ -1,4 +1,3 @@
-import LockIcon from '@common/assets/svg/LockIcon'
 import NewsletterIcon from '@common/assets/svg/NewsletterIcon'
 import SignedMessageIcon from '@common/assets/svg/SignedMessageIcon'
 import SwapAndBridgeIcon from '@common/assets/svg/SwapAndBridgeIcon'
@@ -17,11 +16,6 @@ export const NEWS_ICON: NotificationInfoRowIcon = {
   Icon: NewsletterIcon,
   viewBox: { width: 25.5, height: 21.9 },
   drawingSize: 24
-}
-export const PRIVACY_ICON: NotificationInfoRowIcon = {
-  Icon: LockIcon,
-  viewBox: { width: 24, height: 24 },
-  drawingSize: 17
 }
 export const SAFE_SIGNATURES_ICON: NotificationInfoRowIcon = {
   Icon: SignedMessageIcon,

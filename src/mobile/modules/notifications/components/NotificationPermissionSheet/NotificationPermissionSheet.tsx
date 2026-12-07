@@ -12,7 +12,7 @@ import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import NotificationInfoRow from '../NotificationInfoRow'
-import { NEWS_ICON, PRIVACY_ICON, TRANSACTIONS_ICON } from '../NotificationInfoRow/rowIcons'
+import { NEWS_ICON, TRANSACTIONS_ICON } from '../NotificationInfoRow/rowIcons'
 
 interface Props {
   sheetRef: React.RefObject<any>
@@ -70,11 +70,6 @@ const NotificationPermissionSheet = ({ sheetRef, closeBottomSheet, onAllow, isBl
         description={t(
           'New versions, rewards and new features. You can turn off each kind in Settings.'
         )}
-      />
-      <NotificationInfoRow
-        icon={PRIVACY_ICON}
-        title={t('Private by design')}
-        description={t('Your accounts and balances stay on your phone.')}
       />
       <Button
         type="primary"
