@@ -2,6 +2,7 @@ import { isHexString } from 'ethers'
 import { requireOptionalNativeModule } from 'expo'
 import { AppRegistry, AppState, Platform } from 'react-native'
 
+import { getIsBridgeRoute } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import i18n from '@common/config/localization'
 
 import {
@@ -115,8 +116,7 @@ const ACTIVITY_STATUS_BY_ROUTE_STATUS: Partial<
   failed: 'failure'
 }
 
-export const isBridge = ({ route }: SwapAndBridgeActiveRoute) =>
-  !!route?.fromChainId && !!route?.toChainId && route.fromChainId !== route.toChainId
+export const isBridge = ({ route }: SwapAndBridgeActiveRoute) => !!route && getIsBridgeRoute(route)
 
 /** What the Live Activity of a bridge shows. Null while the bridge hasn't started */
 export const getBridgeActivityState = (

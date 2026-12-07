@@ -2,6 +2,7 @@ import { AppState } from 'react-native'
 
 import { FINISHED_ROUTE_STATUSES } from '@ambire-common/controllers/swapAndBridge/swapAndBridge'
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
+import { getIsBridgeRoute } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import i18n from '@common/config/localization'
 
 import type { MainController } from '@ambire-common/controllers/main/main'
@@ -93,9 +94,8 @@ export const getRouteNotification = (
   route: SwapAndBridgeActiveRoute,
   getNetworkName: (chainId: bigint) => string
 ): ActivityNotification | null => {
-  const fromChainId = route.route?.fromChainId
   const toChainId = route.route?.toChainId
-  const isSwap = !!fromChainId && fromChainId === toChainId
+  const isSwap = !!route.route && !getIsBridgeRoute(route.route)
 
   if (route.routeStatus === 'completed') {
     const toToken = route.toAsset?.symbol ?? i18n.t('Your tokens')
