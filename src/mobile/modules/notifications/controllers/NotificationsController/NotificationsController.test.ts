@@ -3,6 +3,8 @@ import { EventEmitterRegistryController } from '@ambire-common/controllers/event
 import { IS_NOTIFICATIONS_BANNER_DISMISSED_STORAGE_KEY } from '../../constants'
 import { NotificationsController, NotificationsKeyValueStore } from './NotificationsController'
 
+import type { NotificationPermission } from '../../services/nativeNotifications'
+
 const createStore = (): NotificationsKeyValueStore & { data: Map<string, string> } => {
   const data = new Map<string, string>()
   return {
@@ -28,19 +30,21 @@ const createRelayer = () => ({
 const createController = ({
   store = createStore(),
   relayer = createRelayer(),
-  pushToken = 'push-token' as string | null
+  pushToken = 'push-token' as string | null,
+  getPermission = jest.fn<Promise<NotificationPermission>, []>().mockResolvedValue('granted')
 } = {}) => {
   const controller = new NotificationsController({
     eventEmitterRegistry: new EventEmitterRegistryController(() => {}),
     store,
     relayer,
     getPushToken: async () => pushToken,
+    getPermission,
     getLanguage: () => 'en',
     platform: 'ios',
     appVersion: '7.0.0'
   })
 
-  return { controller, store, relayer }
+  return { controller, store, relayer, getPermission }
 }
 
 describe('NotificationsController', () => {
@@ -111,6 +115,85 @@ describe('NotificationsController', () => {
     expect(controller.registrationStatus).toBe('off')
     // Notifications from the app itself keep working
     expect(controller.canPost('transactions')).toBe(true)
+  })
+
+  describe('when the phone blocks notifications', () => {
+    const SAFES = {
+      safes: [{ chainId: 8453, address: '0x0000000000000000000000000000000000000001' }],
+      texts: {
+        title: 'Your Safe needs your signature',
+        body: 'A Safe you sign for has a new request.'
+      }
+    }
+
+    it('acts as off when the user turned them on but the phone blocks them', async () => {
+      const getPermission = jest.fn<Promise<NotificationPermission>, []>()
+      getPermission.mockResolvedValue('denied')
+      const { controller, relayer } = createController({ getPermission })
+      controller.setEnabled(true)
+      await controller.waitForRegistrationSync()
+
+      expect(controller.settings.isEnabled).toBe(true)
+      expect(controller.isOn).toBe(false)
+      expect(controller.canPost('transactions')).toBe(false)
+      expect(relayer.putDevice).not.toHaveBeenCalled()
+      expect(controller.registrationStatus).toBe('off')
+    })
+
+    it('removes the device and its Safes once blocked, and registers again once allowed', async () => {
+      const getPermission = jest.fn<Promise<NotificationPermission>, []>()
+      getPermission.mockResolvedValue('granted')
+      const { controller, relayer, store } = createController({ getPermission })
+      controller.setSafes(SAFES)
+      controller.setEnabled(true)
+      await controller.waitForRegistrationSync()
+      expect(controller.areSafeRequestsNotifiedByRelayer).toBe(true)
+
+      getPermission.mockResolvedValue('denied')
+      await controller.refreshPermission()
+      await controller.waitForRegistrationSync()
+      expect(relayer.deleteDevice).toHaveBeenCalledTimes(1)
+      expect(store.data.has('registration')).toBe(false)
+      expect(store.data.has('safes')).toBe(false)
+      expect(controller.areSafeRequestsNotifiedByRelayer).toBe(false)
+      expect(controller.registrationStatus).toBe('off')
+
+      getPermission.mockResolvedValue('granted')
+      await controller.refreshPermission()
+      await controller.waitForRegistrationSync()
+      expect(relayer.putDevice).toHaveBeenCalledTimes(2)
+      expect(relayer.putSafes).toHaveBeenCalledTimes(2)
+      expect(controller.registrationStatus).toBe('registered')
+    })
+
+    it('calls the relayer only when the permission changes', async () => {
+      const { controller, relayer } = createController()
+      controller.setEnabled(true)
+      await controller.waitForRegistrationSync()
+      await controller.refreshPermission()
+      await controller.waitForRegistrationSync()
+
+      expect(relayer.putDevice).toHaveBeenCalledTimes(1)
+      expect(relayer.deleteDevice).not.toHaveBeenCalled()
+    })
+
+    it('keeps the device when the permission cannot be read on the next app start', async () => {
+      const store = createStore()
+      const first = createController({ store })
+      first.controller.setEnabled(true)
+      await first.controller.waitForRegistrationSync()
+
+      const getPermission = jest.fn<Promise<NotificationPermission>, []>()
+      getPermission.mockRejectedValue(new Error('unavailable'))
+      jest.spyOn(console, 'log').mockImplementation(() => {})
+      const { controller, relayer } = createController({ store, getPermission })
+      await controller.waitForRegistrationSync()
+
+      expect(controller.permission).toBeNull()
+      expect(relayer.deleteDevice).not.toHaveBeenCalled()
+      expect(store.data.has('registration')).toBe(true)
+      expect(controller.emittedErrors.at(-1)?.level).toBe('silent')
+    })
   })
 
   it('reports no-token and calls nothing when the platform gives no push token', async () => {

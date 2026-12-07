@@ -1,45 +1,26 @@
-import { useCallback, useEffect, useState } from 'react'
-import { AppState } from 'react-native'
+import { useCallback } from 'react'
 
-import { captureException } from '@common/config/analytics/CrashAnalytics'
+import useController from '@common/hooks/useController'
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-import {
-  getNotificationPermission,
-  NotificationPermission,
-  requestNotificationPermission
-} from '../services/nativeNotifications'
+import { requestNotificationPermission } from '../services/nativeNotifications'
+
+const selectPermission = (state: AllControllersMappingType['NotificationsController']) =>
+  state.permission
 
 /**
- * The system permission for notifications. Read again whenever the app comes back to the
- * foreground, because the user may have changed it in the system settings meanwhile.
- * Null until it is known.
+ * The system permission for notifications, as the NotificationsController last read it. It
+ * reads it again whenever the app comes back to the foreground, because the user may have
+ * changed it in the system settings meanwhile. Null until it is known.
  */
 const useNotificationPermission = () => {
-  const [permission, setPermission] = useState<NotificationPermission | null>(null)
-
-  const refresh = useCallback(() => {
-    getNotificationPermission()
-      .then(setPermission)
-      .catch((error) => {
-        console.error('Notifications: reading the permission failed', error)
-        captureException(error)
-      })
-  }, [])
-
-  useEffect(() => {
-    refresh()
-    const subscription = AppState.addEventListener('change', (nextState) => {
-      if (nextState === 'active') refresh()
-    })
-
-    return () => subscription.remove()
-  }, [refresh])
+  const { state: permission, dispatch } = useController('NotificationsController', selectPermission)
 
   const request = useCallback(async () => {
     const nextPermission = await requestNotificationPermission()
-    setPermission(nextPermission)
+    dispatch({ type: 'method', params: { method: 'refreshPermission', args: [] } })
     return nextPermission
-  }, [])
+  }, [dispatch])
 
   return { permission, request }
 }

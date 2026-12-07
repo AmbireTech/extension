@@ -11,6 +11,7 @@ import {
   SERVER_NOTIFICATION_CATEGORIES
 } from '../../constants'
 
+import type { NotificationPermission } from '../../services/nativeNotifications'
 import type {
   DeviceRegistration,
   NotificationsInstallation,
@@ -26,7 +27,8 @@ export interface NotificationsKeyValueStore {
 }
 
 /**
- * - `off`: the device is not registered, by the user's choice
+ * - `off`: the device is not registered, by the user's choice or because the phone's settings
+ *   block notifications
  * - `no-token`: registration is wanted, but the platform gave no push token
  * - `registered`: the relayer has the device as it is now
  * - `failed`: the last call to the relayer failed. Retried on the next change or app start
@@ -60,11 +62,16 @@ export class NotificationsController extends EventEmitter {
 
   registrationStatus: NotificationsRegistrationStatus = 'off'
 
+  /** The phone's permission for notifications. Null until it is read */
+  permission: NotificationPermission | null = null
+
   #store: NotificationsKeyValueStore
 
   #relayer: NotificationsRelayer
 
   #getPushToken: () => Promise<string | null>
+
+  #getPermission: () => Promise<NotificationPermission>
 
   #getLanguage: () => string
 
@@ -85,6 +92,7 @@ export class NotificationsController extends EventEmitter {
     store,
     relayer,
     getPushToken,
+    getPermission,
     getLanguage,
     platform,
     appVersion
@@ -93,6 +101,7 @@ export class NotificationsController extends EventEmitter {
     store: NotificationsKeyValueStore
     relayer: NotificationsRelayer
     getPushToken: () => Promise<string | null>
+    getPermission: () => Promise<NotificationPermission>
     getLanguage: () => string
     platform: DeviceRegistration['platform']
     appVersion: string
@@ -101,17 +110,38 @@ export class NotificationsController extends EventEmitter {
     this.#store = store
     this.#relayer = relayer
     this.#getPushToken = getPushToken
+    this.#getPermission = getPermission
     this.#getLanguage = getLanguage
     this.#platform = platform
     this.#appVersion = appVersion
     this.settings = this.#readSettings()
 
+    // The first sync waits for the permission, so an unknown one doesn't remove the device
+    this.#registrationQueue = this.#readPermission()
     this.#queueRegistrationSync()
   }
 
-  /** Whether a notification of this category may be posted, as far as the user's settings go */
+  /**
+   * Whether notifications are on: the user turned them on and the phone's settings don't block
+   * them. While blocked, nothing could be seen, so the app acts as if they are off
+   */
+  get isOn() {
+    return this.settings.isEnabled && this.permission === 'granted'
+  }
+
+  /** Whether a notification of this category may be posted */
   canPost(category: NotificationCategory) {
-    return this.settings.isEnabled && this.settings.categories[category]
+    return this.isOn && this.settings.categories[category]
+  }
+
+  /**
+   * Reads the phone's permission again, as the user may have changed it in the phone's settings
+   * or answered the system prompt
+   */
+  async refreshPermission() {
+    const previousPermission = this.permission
+    await this.#readPermission()
+    if (this.permission !== previousPermission) this.#queueRegistrationSync()
   }
 
   setEnabled(isEnabled: boolean) {
@@ -163,6 +193,22 @@ export class NotificationsController extends EventEmitter {
   /** Resolves once every queued relayer call has finished. For tests */
   async waitForRegistrationSync() {
     await this.#registrationQueue
+  }
+
+  async #readPermission() {
+    try {
+      const permission = await this.#getPermission()
+      if (permission === this.permission) return
+
+      this.permission = permission
+      this.emitUpdate()
+    } catch (error) {
+      this.emitError({
+        level: 'silent',
+        message: "Couldn't check whether your phone allows notifications.",
+        error: error instanceof Error ? error : new Error(String(error))
+      })
+    }
   }
 
   #readJson<T>(key: string): T | null {
@@ -226,10 +272,13 @@ export class NotificationsController extends EventEmitter {
   }
 
   async #syncRegistration() {
-    const sentRegistration = this.#readJson<DeviceRegistration>(STORAGE_KEYS.registration)
-    const { isEnabled, useAmbireServers, categories } = this.settings
+    // Unknown until read, and removing the device because of that would stop its notifications
+    if (this.permission === null) return
 
-    if (!isEnabled || !useAmbireServers) {
+    const sentRegistration = this.#readJson<DeviceRegistration>(STORAGE_KEYS.registration)
+    const { useAmbireServers, categories } = this.settings
+
+    if (!this.isOn || !useAmbireServers) {
       if (sentRegistration) {
         await this.#relayer.deleteDevice(this.#getInstallation())
         this.#store.remove(STORAGE_KEYS.registration)
@@ -290,7 +339,8 @@ export class NotificationsController extends EventEmitter {
       ...this,
       ...super.toJSON(),
       settings: this.settings,
-      registrationStatus: this.registrationStatus
+      registrationStatus: this.registrationStatus,
+      permission: this.permission
     }
   }
 }

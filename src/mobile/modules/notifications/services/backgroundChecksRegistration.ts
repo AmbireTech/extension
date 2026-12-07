@@ -12,16 +12,16 @@ export const WAKE_UP_PUSH_TASK = 'ambire-notifications-wake-up-push'
 // The system's minimum on both platforms
 const BACKGROUND_CHECK_INTERVAL_MINUTES = 15
 
-const shouldCheckInBackground = ({ isEnabled, categories }: NotificationSettings) =>
-  isEnabled && (categories.transactions || categories.bridges || categories.safe)
+const shouldCheckInBackground = (isOn: boolean, { categories }: NotificationSettings) =>
+  isOn && (categories.transactions || categories.bridges || categories.safe)
 
 /**
- * Registers the background checks while the user wants notifications about their own
- * transactions, swaps, bridges or Safes, and removes them otherwise. Safe to call on every
- * settings change.
+ * Registers the background checks while notifications are on (see `NotificationsController.isOn`)
+ * and the user wants them about their own transactions, swaps, bridges or Safes, and removes
+ * them otherwise. Safe to call on every settings change.
  */
-export const syncBackgroundChecks = async (settings: NotificationSettings) => {
-  const shouldRun = shouldCheckInBackground(settings)
+export const syncBackgroundChecks = async (isOn: boolean, settings: NotificationSettings) => {
+  const shouldRun = shouldCheckInBackground(isOn, settings)
   const [isCheckRegistered, isWakeUpRegistered] = await Promise.all([
     TaskManager.isTaskRegisteredAsync(BACKGROUND_CHECK_TASK),
     TaskManager.isTaskRegisteredAsync(WAKE_UP_PUSH_TASK)

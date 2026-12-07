@@ -47,6 +47,7 @@ import {
   startTransactionProgress
 } from '@mobile/modules/notifications/services/bridgeLiveActivities'
 import {
+  getNotificationPermission,
   getPushToken,
   presentLocalNotification,
   getPresentedSafeNotificationIds,
@@ -412,6 +413,7 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
       store: notificationsStorage,
       relayer: notificationsRelayer,
       getPushToken,
+      getPermission: getNotificationPermission,
       getLanguage: () => i18n.language,
       platform: isAndroid ? 'android' : 'ios',
       appVersion: config.APP_VERSION
@@ -419,6 +421,11 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     notificationsCtrl = notifications
     // Lives as long as the app, like the controllers
     subscribeToPushTokenChanges((token) => notifications.onPushTokenChanged(token))
+    // The user may have allowed or blocked notifications in the phone's settings meanwhile
+    AppState.addEventListener('change', (appState) => {
+      // Never rejects, as it reports its own errors
+      if (appState === 'active') void notifications.refreshPermission()
+    })
     setUpNotificationPresentation().catch((error) => {
       console.error('Notifications: setting up how they are shown failed', error)
       reportControllerHostError(error, 'NotificationsController')
@@ -550,7 +557,10 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
       }
     })
     const syncBackgroundChecksWithSettings = () => {
-      syncBackgroundChecks(notifications.settings).catch((error) => {
+      // Unknown until read, and removing the checks only to add them back would reset them
+      if (notifications.permission === null) return
+
+      syncBackgroundChecks(notifications.isOn, notifications.settings).catch((error) => {
         console.error('Notifications: scheduling the background checks failed', error)
         reportControllerHostError(error, 'NotificationsController')
       })
