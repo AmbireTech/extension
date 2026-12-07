@@ -588,20 +588,10 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
   )
 
   // A visualization with no rows (what most humanizer modules give) is one line of parts that
-  // wraps where it does not fit, the same as in the transaction summary title
+  // wraps where it does not fit. The parts go directly into the wrapping row of the parent,
+  // because one more row around them makes mobile wrap them too early
   if (mode === 'summary' && !isTransactionSummaryLayout && !item.fields.length) {
-    return (
-      <View
-        style={[
-          flexbox.directionRow,
-          flexbox.alignCenter,
-          flexbox.wrap,
-          { minWidth: 0, flexShrink: 1 }
-        ]}
-      >
-        {item.intent.map((part) => renderValue(part, textSize, true))}
-      </View>
-    )
+    return <>{item.intent.map((part) => renderValue(part, textSize, true))}</>
   }
 
   if (mode === 'summary') {
