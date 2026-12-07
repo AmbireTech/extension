@@ -25,7 +25,11 @@ import useDappsControllerHelpers from '@mobile/hooks/useDappsControllerHelpers'
 import useRequestsControllerHelpers from '@mobile/hooks/useRequestsControllerHelpers'
 import useSelectedAccountControllerHelpers from '@mobile/hooks/useSelectedAccountControllerHelpers'
 import { WebViewWorker, WebViewWorkerRef } from '@mobile/modules/webview/services/WebViewWorker'
-import { dispatchToControllers, initControllerHost } from '@mobile/services/controllerHost'
+import {
+  addAppView,
+  dispatchToControllers,
+  initControllerHost
+} from '@mobile/services/controllerHost'
 import { CONTROLLER_HOST_CONFIG } from '@mobile/services/controllerHost/config'
 import { shouldShowMigrationOnboarding } from '@mobile/services/legacyMigration/legacyMigration'
 
@@ -114,6 +118,7 @@ export const ControllersMiddlewareProvider: React.FC<{
 
   useEffect(() => {
     const ctrlsNames = initControllerHost(CONTROLLER_HOST_CONFIG)
+    addAppView()
 
     // Webview has no controllers now
     // void webviewRef.current?.init(CONTROLLER_HOST_CONFIG)

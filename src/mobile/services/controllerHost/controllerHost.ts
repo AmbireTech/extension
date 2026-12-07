@@ -31,6 +31,7 @@ import {
   isAmbireApiUrl
 } from '@common/utils/analytics'
 import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeaders'
+import { MOBILE_VIEW_ID } from '@mobile/constants/ui'
 import { handleActions } from '@mobile/handlers/handleActions'
 import LedgerController from '@mobile/modules/hardware-wallet/controllers/LedgerController'
 import NfcController from '@mobile/modules/hardware-wallet/controllers/NfcController'
@@ -577,8 +578,6 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     syncBackgroundChecksWithSettings()
     notifications.onUpdate(syncBackgroundChecksWithSettings)
 
-    mainCtrl.ui.addView({ id: 'default-mobile-app-view', type: 'mobile' })
-
     const allControllerNames = eventEmitterRegistry.values().map((c) => c.name)
     bootProfiler.mark(BOOT_MARK.rnControllersReady, { count: allControllerNames.length })
 
@@ -588,6 +587,15 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     reportControllerHostError(e, 'Init')
     return []
   }
+}
+
+/**
+ * Tells the controllers the app's screen is open, so they refresh as for an open wallet (e.g.
+ * the portfolio). Called by the UI only, as a background wake-up builds the controllers too.
+ * A no-op until initControllerHost has built them, and once the view is added.
+ */
+export const addAppView = () => {
+  mainCtrl?.ui.addView({ id: MOBILE_VIEW_ID, type: 'mobile' })
 }
 
 /**
