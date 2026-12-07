@@ -10,6 +10,7 @@ import {
   getPendingOps,
   getRouteNotification
 } from './activityNotifications'
+import { keepTimersRunningDuring } from './backgroundTimers'
 
 import type { MainController } from '@ambire-common/controllers/main/main'
 import type { SwapAndBridgeActiveRoute } from '@ambire-common/interfaces/swapAndBridge'
@@ -99,7 +100,10 @@ const markProgressFinished = (progressId: string) => {
 }
 
 if (Platform.OS === 'android')
-  AppRegistry.registerHeadlessTask(BRIDGE_PROGRESS_TASK, () => waitForProgressToFinish)
+  AppRegistry.registerHeadlessTask(
+    BRIDGE_PROGRESS_TASK,
+    () => () => keepTimersRunningDuring(waitForProgressToFinish)
+  )
 
 const ACTIVITY_STATUS_BY_ROUTE_STATUS: Partial<
   Record<SwapAndBridgeActiveRoute['routeStatus'], BridgeActivityStatus>

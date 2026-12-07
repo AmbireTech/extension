@@ -8,7 +8,7 @@ import { initControllerHost, refreshInBackground } from '@mobile/services/contro
 import { CONTROLLER_HOST_CONFIG } from '@mobile/services/controllerHost/config'
 
 import { BACKGROUND_CHECK_TASK, WAKE_UP_PUSH_TASK } from './backgroundChecksRegistration'
-import { installBackgroundTimers } from './backgroundTimers'
+import { installBackgroundTimers, keepTimersRunningDuring } from './backgroundTimers'
 import { hasPendingActivity, hasSafesToCheck } from './pendingActivityFlag'
 
 // Before anything runs in the background, so its waits and network calls finish there
@@ -32,16 +32,18 @@ const runBackgroundCheck = async () => {
   initControllerHost(CONTROLLER_HOST_CONFIG)
 
   let timeout: ReturnType<typeof setTimeout> | undefined
-  try {
-    await Promise.race([
-      refreshInBackground({ shouldCheckActivity, shouldCheckSafes }),
-      new Promise<void>((resolve) => {
-        timeout = setTimeout(resolve, BACKGROUND_CHECK_TIME_LIMIT_MS)
-      })
-    ])
-  } finally {
-    clearTimeout(timeout)
-  }
+  await keepTimersRunningDuring(async () => {
+    try {
+      await Promise.race([
+        refreshInBackground({ shouldCheckActivity, shouldCheckSafes }),
+        new Promise<void>((resolve) => {
+          timeout = setTimeout(resolve, BACKGROUND_CHECK_TIME_LIMIT_MS)
+        })
+      ])
+    } finally {
+      clearTimeout(timeout)
+    }
+  })
 
   return true
 }

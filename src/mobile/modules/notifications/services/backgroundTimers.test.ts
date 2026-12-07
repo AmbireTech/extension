@@ -1,4 +1,4 @@
-import { installBackgroundTimers } from './backgroundTimers'
+import { installBackgroundTimers, keepTimersRunningDuring } from './backgroundTimers'
 
 const mockAppState = { currentState: 'background' }
 const mockDelays: { delayId: string; delayMs: number; resolve: () => void }[] = []
@@ -45,11 +45,25 @@ describe('background timers', () => {
     global.clearTimeout = realClearTimeout
   })
 
+  let endBackgroundRun = () => {}
+  let backgroundRun: Promise<void>
+
   beforeEach(() => {
     mockDelays.length = 0
     mockAppState.currentState = 'background'
     stalledSetTimeout.mockClear()
     mockCancelDelay.mockClear()
+    backgroundRun = keepTimersRunningDuring(
+      () =>
+        new Promise<void>((resolve) => {
+          endBackgroundRun = resolve
+        })
+    )
+  })
+
+  afterEach(async () => {
+    endBackgroundRun()
+    await backgroundRun
   })
 
   it('runs a timeout set in the background once the native delay ends', async () => {
@@ -100,6 +114,15 @@ describe('background timers', () => {
 
     expect(mockCancelDelay.mock.calls).toEqual([[mockDelays[1]!.delayId]])
     expect(mockDelays[0]!.delayId).not.toBe(mockDelays[1]!.delayId)
+  })
+
+  it('leaves the timeouts set in the background outside of a background run to React Native', async () => {
+    endBackgroundRun()
+    await backgroundRun
+    setTimeout(jest.fn(), 10)
+
+    expect(mockDelays).toHaveLength(0)
+    expect(stalledSetTimeout).toHaveBeenCalledTimes(1)
   })
 
   it('leaves the timeouts of the open app to React Native', () => {

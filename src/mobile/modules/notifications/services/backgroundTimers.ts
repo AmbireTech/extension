@@ -13,13 +13,30 @@ interface NativeDelayModule {
 type TimeoutCallback = (...args: unknown[]) => void
 
 let isInstalled = false
+// How many background runs that need their timeouts to fire are going on
+let backgroundRunsCount = 0
+
+/**
+ * Lets the timeouts set in the background fire there while `run` lasts, see
+ * `installBackgroundTimers`. Outside of it they stop in the background as before, so the
+ * controllers' recurring updates don't keep running there.
+ */
+export const keepTimersRunningDuring = async <T>(run: () => Promise<T>) => {
+  backgroundRunsCount += 1
+  try {
+    return await run()
+  } finally {
+    backgroundRunsCount -= 1
+  }
+}
 
 /**
  * React Native fires timers on screen frames, which Android stops in the background (on some
  * phones as soon as the app leaves the screen, on all with the screen off), even while a
  * foreground service keeps the app running. Then a wait or a batched RPC call never finishes.
- * So while the app is in the background, each new timeout also gets a native one, and the
- * first of the two to fire runs it. Android only, called once when the bundle loads.
+ * So while the app is in the background and a run wrapped in `keepTimersRunningDuring` lasts,
+ * each new timeout also gets a native one, and the first of the two to fire runs it. Android
+ * only, called once when the bundle loads.
  */
 export const installBackgroundTimers = () => {
   const nativeModule = requireOptionalNativeModule<NativeDelayModule>('AmbireLiveActivity')
@@ -44,7 +61,8 @@ export const installBackgroundTimers = () => {
     delayMs = 0,
     ...args: unknown[]
   ) => {
-    if (AppState.currentState === 'active') return originalSetTimeout(callback, delayMs, ...args)
+    if (AppState.currentState === 'active' || !backgroundRunsCount)
+      return originalSetTimeout(callback, delayMs, ...args)
 
     const fire = () => {
       if (!pendingTimeouts.delete(timeoutId)) return

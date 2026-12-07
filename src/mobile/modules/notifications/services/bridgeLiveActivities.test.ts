@@ -43,6 +43,8 @@ jest.mock('react-native', () => ({
   }
 }))
 
+jest.mock('@common/config/analytics/CrashAnalytics', () => ({ captureException: jest.fn() }))
+
 jest.mock('@common/config/localization', () => ({
   __esModule: true,
   default: {
