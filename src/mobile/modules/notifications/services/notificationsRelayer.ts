@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from '@ambire-common/utils/fetch'
+
 import type { NotificationCategory } from '../constants'
 
 /**
@@ -70,14 +72,20 @@ const throwIfNotOk = async (response: Response, action: string) => {
   throw new Error(`Notifications relayer: ${action} failed with status ${response.status}`)
 }
 
+// The registration syncs run one after another, so a hung request would block every later one
+const RELAYER_REQUEST_TIMEOUT_MS = 15_000
+
 /**
  * Calls the relayer with the plain global fetch on purpose: the controllers' fetch adds
  * the analytics headers to Ambire API calls, which would link the push token to the
  * analytics instance id.
  */
+const callRelayer = (url: string, options: RequestInit): Promise<Response> =>
+  fetchWithTimeout(fetch, url, options, RELAYER_REQUEST_TIMEOUT_MS)
+
 export const createNotificationsRelayer = (relayerUrl: string): NotificationsRelayer => ({
   putDevice: async (installation, registration) => {
-    const response = await fetch(`${relayerUrl}/notifications/devices/${installation.id}`, {
+    const response = await callRelayer(`${relayerUrl}/notifications/devices/${installation.id}`, {
       method: 'PUT',
       headers: {
         'content-type': 'application/json',
@@ -88,7 +96,7 @@ export const createNotificationsRelayer = (relayerUrl: string): NotificationsRel
     await throwIfNotOk(response, 'registering the device')
   },
   deleteDevice: async (installation) => {
-    const response = await fetch(`${relayerUrl}/notifications/devices/${installation.id}`, {
+    const response = await callRelayer(`${relayerUrl}/notifications/devices/${installation.id}`, {
       method: 'DELETE',
       headers: { 'x-installation-secret': installation.secret }
     })
@@ -97,18 +105,21 @@ export const createNotificationsRelayer = (relayerUrl: string): NotificationsRel
     await throwIfNotOk(response, 'removing the device')
   },
   putSafes: async (installation, safes) => {
-    const response = await fetch(`${relayerUrl}/notifications/devices/${installation.id}/safes`, {
-      method: 'PUT',
-      headers: {
-        'content-type': 'application/json',
-        'x-installation-secret': installation.secret
-      },
-      body: JSON.stringify(safes)
-    })
+    const response = await callRelayer(
+      `${relayerUrl}/notifications/devices/${installation.id}/safes`,
+      {
+        method: 'PUT',
+        headers: {
+          'content-type': 'application/json',
+          'x-installation-secret': installation.secret
+        },
+        body: JSON.stringify(safes)
+      }
+    )
     await throwIfNotOk(response, 'registering the Safes')
   },
   postLiveActivity: async (registration) => {
-    const response = await fetch(`${relayerUrl}/live-activities`, {
+    const response = await callRelayer(`${relayerUrl}/live-activities`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(registration)
@@ -116,7 +127,9 @@ export const createNotificationsRelayer = (relayerUrl: string): NotificationsRel
     await throwIfNotOk(response, 'registering the Live Activity')
   },
   deleteLiveActivity: async (token) => {
-    const response = await fetch(`${relayerUrl}/live-activities/${token}`, { method: 'DELETE' })
+    const response = await callRelayer(`${relayerUrl}/live-activities/${token}`, {
+      method: 'DELETE'
+    })
     await throwIfNotOk(response, 'removing the Live Activity')
   }
 })
