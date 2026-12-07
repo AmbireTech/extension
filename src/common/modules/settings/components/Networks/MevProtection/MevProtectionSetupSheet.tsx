@@ -23,6 +23,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -138,12 +139,16 @@ const MevProtectionSetupSheet = ({
     return services.find((service) => service.id === selectedOption)?.rpcUrl ?? ''
   }, [customUrl, selectedOption, services])
 
-  const handleSelectOption = useCallback((option: SelectedOption) => {
-    checkIdRef.current += 1
-    setIsChecking(false)
-    setCheckFailure(null)
-    setSelectedOption(option)
-  }, [])
+  const handleSelectOption = useCallback(
+    (option: SelectedOption) => {
+      if (option !== selectedOption) playHaptic('selection')
+      checkIdRef.current += 1
+      setIsChecking(false)
+      setCheckFailure(null)
+      setSelectedOption(option)
+    },
+    [selectedOption]
+  )
 
   const handleCustomUrlChange = useCallback((url: string) => {
     checkIdRef.current += 1
@@ -155,6 +160,7 @@ const MevProtectionSetupSheet = ({
   const handleConfirm = useCallback(async () => {
     if (!isHttpsUrl(selectedRpcUrl)) {
       setCheckFailure('invalidUrl')
+      playHaptic('error')
       return
     }
 
@@ -170,9 +176,11 @@ const MevProtectionSetupSheet = ({
 
     if (result !== 'ready') {
       setCheckFailure(result)
+      playHaptic('error')
       return
     }
 
+    playHaptic('success')
     onConfirm(selectedRpcUrl)
     close()
   }, [chainId, close, onConfirm, selectedRpcUrl])

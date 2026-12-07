@@ -1,9 +1,10 @@
-import React, { ReactNode } from 'react'
+import React, { ReactNode, useCallback } from 'react'
 import { View, ViewStyle } from 'react-native'
 import ToggleSwitch from 'toggle-switch-react-native'
 
 import Text, { Props as TextProps } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -20,12 +21,21 @@ interface Props extends Omit<ToggleProps, 'toggleStyle' | 'trackStyle'> {
 const Toggle = ({ isOn, onToggle, label, style, disabled, trackStyle, toggleStyle }: Props) => {
   const { theme } = useTheme()
 
+  // After onToggle, so turning the haptics setting on ticks and turning it off stays silent
+  const handleToggle = useCallback(
+    (nextIsOn: boolean) => {
+      onToggle(nextIsOn)
+      playHaptic('selection')
+    },
+    [onToggle]
+  )
+
   return (
     <View style={[flexbox.alignCenter, flexbox.directionRow, { flexShrink: 0 }, style]}>
       <ToggleSwitch
         isOn={isOn}
         disabled={disabled}
-        onToggle={onToggle}
+        onToggle={handleToggle}
         thumbOnStyle={{
           width: 16,
           height: 16,

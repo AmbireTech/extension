@@ -26,6 +26,7 @@ import useReverseLookup from '@common/hooks/useReverseLookup'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import useWindowSize from '@common/hooks/useWindowSize'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
 import common from '@common/styles/utils/common'
@@ -103,7 +104,9 @@ const Account = ({
     [account, onDeselect, onSelect]
   )
 
+  // Only the row press: the toggle inside it plays its own haptic and doesn't reach the row
   const handlePress = useCallback(() => {
+    playHaptic('selection')
     handleSelectionChange(!isSelected)
   }, [handleSelectionChange, isSelected])
 
