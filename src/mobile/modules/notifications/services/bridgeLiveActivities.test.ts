@@ -212,6 +212,44 @@ describe('bridge Live Activities', () => {
     expect(hasFinished).toBe(true)
   })
 
+  it('ends the card and the Android service task of a bridge dismissed while it runs', async () => {
+    const mainCtrl = createMainCtrl()
+    start(mainCtrl)
+    mainCtrl.routes = [createRoute('in-progress', 42161, 'dismissed-1')]
+    mainCtrl.emit()
+    const task = waitForProgressToFinish()
+
+    mainCtrl.routes = []
+    mainCtrl.emit()
+    mainCtrl.emit()
+
+    await task
+    expect(mockLiveActivity.end).toHaveBeenCalledTimes(1)
+    expect(mockLiveActivity.end).toHaveBeenCalledWith('dismissed-1', {
+      status: 'unknown',
+      title: 'Check your bridge',
+      detail: "Ambire can't follow it anymore. You'll find how it went in Activity."
+    })
+  })
+
+  it("doesn't end a finished bridge's card again when its route is removed", () => {
+    const mainCtrl = createMainCtrl()
+    start(mainCtrl)
+    mainCtrl.routes = [createRoute('in-progress', 42161, 'removed-1')]
+    mainCtrl.emit()
+    mainCtrl.routes = [createRoute('completed', 42161, 'removed-1')]
+    mainCtrl.emit()
+
+    mainCtrl.routes = []
+    mainCtrl.emit()
+
+    expect(mockLiveActivity.end).toHaveBeenCalledTimes(1)
+    expect(mockLiveActivity.end).toHaveBeenCalledWith(
+      'removed-1',
+      expect.objectContaining({ status: 'success' })
+    )
+  })
+
   describe('on Android', () => {
     beforeEach(() => {
       mockPlatform.OS = 'android'
@@ -392,6 +430,14 @@ describe('bridge Live Activities', () => {
     it('removes it from the relayer when the app ends the card itself', () => {
       const mainCtrl = startWithPushToken('push-3')
       mainCtrl.routes = [createRoute('completed', 42161, 'push-3')]
+      mainCtrl.emit()
+
+      expect(mockRelayer.deleteLiveActivity).toHaveBeenCalledWith('f00d')
+    })
+
+    it('removes it from the relayer when the bridge is dismissed', () => {
+      const mainCtrl = startWithPushToken('push-5')
+      mainCtrl.routes = []
       mainCtrl.emit()
 
       expect(mockRelayer.deleteLiveActivity).toHaveBeenCalledWith('f00d')

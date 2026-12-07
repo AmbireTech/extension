@@ -290,9 +290,28 @@ export const startBridgeLiveActivities = ({
     })
   }
 
+  // A bridge dismissed from its banner is no longer followed, so a card still on "Bridging"
+  // would stay up (and keep the Android service running) until the system removes it
+  const endRemovedBridges = (activeRoutes: SwapAndBridgeActiveRoute[]) => {
+    const activeRouteIds = new Set(activeRoutes.map(({ activeRouteId }) => String(activeRouteId)))
+    shownStatuses.forEach((status, routeId) => {
+      if (activeRouteIds.has(routeId)) return
+
+      shownStatuses.delete(routeId)
+      androidProgressBridgeIds.delete(routeId)
+      if (status !== 'progress') return
+
+      markProgressFinished(routeId)
+      unregisterFromPushes(routeId)
+      liveActivity.end(routeId, getUnknownBridgeState()).catch(onError)
+    })
+  }
+
   const showBridges = () => {
     try {
-      mainCtrl.swapAndBridge.activeRoutes.filter(isBridge).forEach((route) => {
+      const { activeRoutes } = mainCtrl.swapAndBridge
+      endRemovedBridges(activeRoutes)
+      activeRoutes.filter(isBridge).forEach((route) => {
         showBridge(route)
         if (route.routeStatus === 'in-progress') registerForPushes(route)
       })
