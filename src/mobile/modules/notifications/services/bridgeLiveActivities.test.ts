@@ -405,6 +405,11 @@ describe('bridge Live Activities', () => {
             status: 'refunded',
             title: 'Bridge refunded',
             detail: 'USDC went back to your account.'
+          },
+          failure: {
+            status: 'failure',
+            title: 'Bridge failed',
+            detail: 'Open Ambire to see what to do.'
           }
         }
       })

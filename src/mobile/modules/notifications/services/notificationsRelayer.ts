@@ -40,8 +40,8 @@ export type LiveActivityRegistration = {
   endStates: {
     success: LiveActivityContentState
     refunded: LiveActivityContentState
-    /** Bungee only, as only Bungee reports failed bridges */
-    failure?: LiveActivityContentState
+    /** Used for Bungee bridges only, as LI.FI doesn't report failed ones */
+    failure: LiveActivityContentState
   }
 } & ({ provider: 'lifi'; bridge: string } | { provider: 'bungee'; quoteId: string })
 

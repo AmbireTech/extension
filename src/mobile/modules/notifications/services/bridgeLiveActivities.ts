@@ -177,8 +177,7 @@ export const getLiveActivityRegistration = (
     txHash,
     fromChainId: route.route.fromChainId,
     toChainId: route.route.toChainId,
-    // Only Bungee reports failed bridges, and a relayer before Bungee support refuses the key
-    endStates: lookup.provider === 'bungee' ? { success, refunded, failure } : { success, refunded }
+    endStates: { success, refunded, failure }
   }
 }
 
