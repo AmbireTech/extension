@@ -5,6 +5,7 @@ import useControllerState from '@common/hooks/useControllerState'
 import { isBalanceMaybeInaccurate } from '@common/modules/dashboard/helpers/balanceWarnings'
 import {
   CACHE_REFRESH_INTERVAL_MS,
+  getPortfolioDataUpdatedAt,
   setCachedDashboardBalance
 } from '@common/modules/dashboard/helpers/dashboardBalanceCache'
 
@@ -58,7 +59,11 @@ export default function useCacheDashboardBalance() {
   useEffect(() => {
     const addr = account?.addr
 
-    if (!addr || !portfolio?.isReadyToVisualize) return
+    // Networks that reload outdated assets add nothing to the total until they load
+    if (!addr || !portfolio?.isReadyToVisualize || portfolio.isReloading) return
+
+    const dataUpdatedAt = getPortfolioDataUpdatedAt(portfolio)
+    if (!dataUpdatedAt) return
 
     // Same predicate the dashboard uses to color the balance. Persisted so the shell
     // shows a skeleton instead of the cached value when the balance may be inaccurate
@@ -77,7 +82,7 @@ export default function useCacheDashboardBalance() {
     // storage. It can only skip what the cache helper would skip anyway - the helper
     // owns the refresh interval, because these refs are gone on the next popup open.
     const now = Date.now()
-    const signature = `${addr.toLowerCase()}:${totalBalance}:${hasBalanceAffectingErrors}`
+    const signature = `${addr.toLowerCase()}:${totalBalance}:${hasBalanceAffectingErrors}:${dataUpdatedAt}`
     const isUnchanged = lastCacheSignatureRef.current === signature
 
     if (isUnchanged && now - lastCacheAttemptAtRef.current < CACHE_REFRESH_INTERVAL_MS) return
@@ -85,7 +90,7 @@ export default function useCacheDashboardBalance() {
     lastCacheSignatureRef.current = signature
     lastCacheAttemptAtRef.current = now
 
-    setCachedDashboardBalance({ addr, totalBalance, hasBalanceAffectingErrors }, now)
+    setCachedDashboardBalance({ addr, totalBalance, hasBalanceAffectingErrors, dataUpdatedAt }, now)
   }, [
     account,
     portfolio,
