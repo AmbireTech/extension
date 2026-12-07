@@ -11,10 +11,30 @@ export const LEDGER_ETH_SCREENS = {
     CONFIRM: 'Confirm parameter'
   },
   REVIEW: 'Review',
+  HOME: 'app is ready',
+  // "Reject transaction", "Reject message", "Reject operation" and the like
+  REJECT: 'Reject',
+  // The last item of a settings menu, and "Back to safety" on the blind signing warning
+  BACK: 'Back',
+  // The main menu pages after the home screen
+  MAIN_MENU: ['App settings', 'App info', 'Quit app'],
   ACCEPT: 'Accept',
   SIGN: 'Sign',
   BOTH_BUTTONS: 'both buttons'
 } as const
+
+/**
+ * The button that moves the device one step closer to the home screen from `screen`, without
+ * accepting anything. A request ends on its reject screen, a settings menu on "Back", and the
+ * main menu leads back to the home screen to the left.
+ */
+const getHomeScreenStep = (screen: string): Button => {
+  if (screen.includes(LEDGER_ETH_SCREENS.REJECT) || screen.includes(LEDGER_ETH_SCREENS.BACK))
+    return 'both'
+  if (LEDGER_ETH_SCREENS.MAIN_MENU.some((page) => screen.includes(page))) return 'left'
+
+  return 'right'
+}
 
 // resource: https://petstore.swagger.io/?url=https://raw.githubusercontent.com/LedgerHQ/speculos/master/speculos/api/static/swagger/swagger.json#/default/get_events
 export class SpeculosDevice {
@@ -44,8 +64,10 @@ export class SpeculosDevice {
     return this.pressButton('both')
   }
 
-  async getEvents() {
-    return this.client.getJson<{ events: SpeculosEvent[] }>('/events')
+  /** The screen events since the last reset, or with `currentScreenOnly` the ones of the screen shown now */
+  async getEvents(currentScreenOnly = false) {
+    const query = currentScreenOnly ? '?currentscreenonly=true' : ''
+    return this.client.getJson<{ events: SpeculosEvent[] }>(`/events${query}`)
   }
 
   async resetEvents(): Promise<void> {
@@ -123,13 +145,32 @@ export class SpeculosDevice {
     throw new Error('Timeout waiting for Accept/Sign screen')
   }
 
-  private async getCurrentScreenText() {
-    const { events } = await this.getEvents()
+  private async getCurrentScreenText(currentScreenOnly = false) {
+    const { events } = await this.getEvents(currentScreenOnly)
 
     return events
       .map((e) => e.text)
       .filter(Boolean)
       .join(' ')
+  }
+
+  /**
+   * Brings the device back to the home screen, rejecting a signing request that a failed test
+   * left on it. It never accepts anything. Throws when the home screen doesn't show in time.
+   */
+  async goToHomeScreen(timeout = 30000) {
+    const start = Date.now()
+
+    while (Date.now() - start < timeout) {
+      const screen = await this.getCurrentScreenText(true)
+      if (screen.includes(LEDGER_ETH_SCREENS.HOME)) return
+
+      await this.pressButton(getHomeScreenStep(screen))
+
+      await this.wait(400)
+    }
+
+    throw new Error(`Timeout waiting for text: ${LEDGER_ETH_SCREENS.HOME}`)
   }
 
   /**
@@ -143,10 +184,13 @@ export class SpeculosDevice {
     * 4. Go back to the main screen.
    *
    * Note: Make sure to enable Blind signing before running tests that involve signing transactions with Ledger, otherwise the transactions won't be signed.
+   * Safe to call again: when the settings are already enabled it only goes back to the main screen.
    */
   async enableBlindSigning() {
-    // Go to Settings (usually first screen after app open)
-    await this.waitForText('app is ready')
+    // Go to Settings (usually first screen after app open). The events are cleared after it, so
+    // the texts of an earlier call can't match the screens below
+    await this.goToHomeScreen()
+    await this.resetEvents()
     await this.pressRightButton() // navigate to Settings
     await this.waitForText('App settings')
     await this.pressBothButtons() // enter Settings
@@ -157,13 +201,10 @@ export class SpeculosDevice {
     await this.waitForText('Blind signing')
 
     const screen = await this.getCurrentScreenText()
+    // An earlier call enabled both settings, so they are not toggled off again
+    const isAlreadyEnabled = screen.includes('Enabled')
 
-    // If already enabled return
-    if (screen.includes('Enabled')) {
-      return
-    }
-
-    await this.pressBothButtons()
+    if (!isAlreadyEnabled) await this.pressBothButtons()
 
     // Display nonce in transaction
     await this.pressRightButton()
@@ -174,7 +215,7 @@ export class SpeculosDevice {
     // NOTE: THIS SHOULD BE ENABLED FOR TESTING SIGNING TRANSACTIONS WITH LEDGER, OTHERWISE TRANSACTIONS WON'T BE SIGNED
     // Display contract data details
     await this.pressRightButton()
-    await this.pressBothButtons()
+    if (!isAlreadyEnabled) await this.pressBothButtons()
 
     // Enable EIP-7702 authorization
     await this.pressRightButton()

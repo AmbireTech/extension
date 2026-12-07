@@ -12,9 +12,11 @@ on:
       - main
   workflow_dispatch:
 
+# A new push to a PR cancels its old run. Every other run gets a group of its own commit, because
+# each merge commit needs its own result and a shared group keeps only one waiting run.
 concurrency:
-  group: e2e-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  group: e2e-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Non-secret config shared by every job. `vars` is permitted in workflow-level env and
 # resolves correctly because every consuming job declares `environment: testing` — env
@@ -54,7 +56,6 @@ env:
   DEFAULT_INVITATION_CODE_DEV: ${{ vars.DEFAULT_INVITATION_CODE_DEV }}
   SHOULD_RUN_TREZOR_TESTS: 'true'
   PLAYWRIGHT_SKIP_GIT_METADATA: '1'
-  PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS: '1'
   IS_LEDGER_EMULATOR: ${{ vars.IS_LEDGER_EMULATOR }}
   LEDGER_BA_SELECTED_ACCOUNT: ${{ vars.LEDGER_BA_SELECTED_ACCOUNT }}
   LEDGER_BA_ACCOUNTS: ${{ vars.LEDGER_BA_ACCOUNTS }}
@@ -76,7 +77,10 @@ jobs:
   # ============================================================
   build:
     name: build-and-lavamoat-validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    # Each job's timeout is about twice its p95 duration, so a hung job fails fast instead of
+    # running until the 6-hour default.
+    timeout-minutes: 20
     environment: testing
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
 
@@ -114,8 +118,17 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'yarn'
 
+      # Keyed on everything `yarn setup:ci` reads, so a hit already holds the patched packages
+      - name: Cache root node_modules
+        id: node-modules-cache
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock', 'patches/**') }}
+
       - name: Install root dependencies
-        run: yarn setup:ci
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
+        run: bash ./scripts/retry.sh yarn setup:ci
 
       - name: Build webkit extension and generate LavaMoat policy
         run: yarn build:web:webkit:generate-policy
@@ -158,7 +171,8 @@ jobs:
   # 2. Balance Check (fast gate)
   # ============================================================
   balance-check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     environment: testing
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
 
@@ -188,31 +202,8 @@ jobs:
       - name: Git submodules
         run: git submodule update --init --recursive --depth 1
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'yarn'
-
-      - name: Install e2e test dependencies
-        working-directory: ./e2e-playwright-tests
-        run: yarn install --frozen-lockfile && yarn postinstall
-
-      - name: Get Playwright version
-        working-directory: ./e2e-playwright-tests
-        run: echo "PLAYWRIGHT_VERSION=$(node -p 'require(\"./node_modules/@playwright/test/package.json\").version')" >> $GITHUB_ENV
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
-
-      - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        working-directory: ./e2e-playwright-tests
-        run: yarn playwright install --with-deps chromium
+      - name: Set up e2e tests
+        uses: ./.github/composite-actions/setup-e2e
 
       - name: Run Balance Check for SA and BA
         working-directory: ./e2e-playwright-tests
@@ -220,10 +211,11 @@ jobs:
 
   # ============================================================
   # 3. Test suites (parallel) — share the reusable _e2e-suite.yml
-  #    definition, parameterized per suite. All gated by build + balance-check.
+  #    definition, parameterized per suite. All gated by build; the suites
+  #    that send real transactions (tx-*) are also gated by balance-check.
   # ============================================================
   non-hw:
-    needs: [build, balance-check]
+    needs: [build]
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
     strategy:
       # A failing or slow shard must not cancel the others — each uploads its own blob report.
@@ -235,36 +227,106 @@ jobs:
       # `suite` is unique per shard so the uploaded blob-report-* artifact names never collide.
       suite: non-hw-${{ matrix.shard }}
       command: yarn test:all:non-hw --shard=${{ matrix.shard }}/5
+      timeout-minutes: 25
     secrets: inherit
 
-  ledger:
+  # The tests that send real transactions run in one job per account, one at a time. Each
+  # account has one queue across all runs of this workflow, and `queue: max` keeps every
+  # waiting job instead of cancelling all but one. The Ledger BA has the same address as the
+  # BA, so its transaction runs with the BA's. The queue does not cover every sender, so nonces
+  # can still clash with a branch that runs an older version of this workflow, with the
+  # Mobilewright workflow (e2e-mobilewright-android.yml) or with a local run.
+  tx-basic-account:
     needs: [build, balance-check]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: e2e-real-tx-basic-account
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      suite: tx-basic-account
+      command: yarn test:tx:basic-account
+      emulator: ledger
+      timeout-minutes: 30
+    secrets: inherit
+
+  tx-smart-account:
+    needs: [build, balance-check]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: e2e-real-tx-smart-account
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      suite: tx-smart-account
+      command: yarn test:tx:smart-account
+      timeout-minutes: 25
+    secrets: inherit
+
+  tx-ledger-smart-account:
+    needs: [build, balance-check]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: e2e-real-tx-ledger-smart-account
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      suite: tx-ledger-smart-account
+      command: yarn test:tx:ledger-smart-account
+      emulator: ledger
+      timeout-minutes: 15
+    secrets: inherit
+
+  # Sends no real transaction, so it needs no queue
+  ledger:
+    needs: [build]
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/_e2e-suite.yml
     with:
       suite: ledger
       command: yarn ledger:tests
       emulator: ledger
+      timeout-minutes: 20
     secrets: inherit
 
   trezor:
-    needs: [build, balance-check]
+    needs: [build]
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/_e2e-suite.yml
     with:
       suite: trezor
       command: yarn trezor:test
       emulator: trezor
+      timeout-minutes: 10
     secrets: inherit
 
   # ============================================================
   # 4. Merge the per-suite/shard blob reports into a single HTML report.
   #    Runs even if a suite/shard failed, so one run still gives the full
-  #    picture across non-hw (all shards), ledger and trezor.
+  #    picture across non-hw (all shards), tx-*, ledger and trezor.
+  #    It lists the broken jobs and the failed tests, and on v2 it comments on the merged PR.
   # ============================================================
   report:
-    runs-on: ubuntu-latest
-    needs: [non-hw, ledger, trezor]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # The setup jobs are listed, so a run that fails before the tests still gets a summary
+    needs:
+      [
+        build,
+        balance-check,
+        non-hw,
+        tx-basic-account,
+        tx-smart-account,
+        tx-ledger-smart-account,
+        ledger,
+        trezor
+      ]
+    permissions:
+      contents: read
+      pull-requests: write
     if: ${{ always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch') }}
     steps:
       - name: Checkout
@@ -272,26 +334,71 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Set up e2e tests
+        uses: ./.github/composite-actions/setup-e2e
         with:
-          node-version-file: '.nvmrc'
-          cache: 'yarn'
+          install-browser: 'false'
 
-      - name: Install e2e test dependencies
-        working-directory: ./e2e-playwright-tests
-        run: yarn install --frozen-lockfile
-
+      # Downloads sometimes fail with a 403 from the artifact storage. The action retries only
+      # the same signed URL, which keeps failing, so a second step asks for a new one
       - name: Download all blob reports
+        id: download-blob-reports
+        continue-on-error: true
         uses: actions/download-artifact@v7
         with:
           pattern: blob-report-*
           path: ./e2e-playwright-tests/all-blob-reports
           merge-multiple: true
 
-      - name: Merge blob reports into one HTML report
+      - name: Retry downloading all blob reports
+        if: steps.download-blob-reports.outcome == 'failure'
+        uses: actions/download-artifact@v7
+        with:
+          pattern: blob-report-*
+          path: ./e2e-playwright-tests/all-blob-reports
+          merge-multiple: true
+
+      - name: Merge blob reports into one HTML and one JSON report
         working-directory: ./e2e-playwright-tests
-        run: yarn playwright merge-reports --reporter html ./all-blob-reports
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
+        run: yarn playwright merge-reports --reporter html,json ./all-blob-reports
+
+      - name: Summarize failures
+        if: always()
+        working-directory: ./e2e-playwright-tests
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: yarn exec ts-node ./scripts/summarizeFailures.ts results.json failure-summary.md
+
+      # E2E is optional, so a merge can break it. The comment shows the break to the PR's author.
+      # A job that hits its timeout ends as cancelled, so cancelled counts as a break too
+      - name: Comment on the merged PR
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/v2' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs')
+            const summary = fs.readFileSync('./e2e-playwright-tests/failure-summary.md', 'utf8')
+            const { owner, repo } = context.repo
+            const { data: pulls } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+              owner,
+              repo,
+              commit_sha: context.sha
+            })
+            const mergedPull = pulls.find((pull) => pull.merge_commit_sha === context.sha)
+            if (!mergedPull) {
+              core.notice(`No PR was merged as ${context.sha}, so no PR gets a comment`)
+              return
+            }
+
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: mergedPull.number,
+              body: `@${mergedPull.user.login} the e2e tests failed on \`v2\` after this PR was merged. See the [run](${runUrl}).\n\n${summary}`
+            })
 
       - name: Upload merged Playwright report
         if: always()

@@ -55,7 +55,7 @@ const FeeValue = React.memo(({ fee, token }: FeeValueProps) => {
         <Text fontSize={14} weight="semiBold">
           {formatDecimals(Number(fee.amountFormatted), 'amount')} {token.symbol}
         </Text>
-        <Text appearance="secondaryText" fontSize={12} weight="medium">
+        <Text appearance="secondaryText" fontSize={12} weight="medium" testID="fee-amount-usd">
           {formatDecimals(Number(fee.amountUsd), 'value')}
         </Text>
       </View>
