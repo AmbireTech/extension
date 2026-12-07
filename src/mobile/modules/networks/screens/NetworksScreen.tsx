@@ -22,6 +22,7 @@ import NetworkBottomSheet, {
 } from '@common/modules/networks/components/NetworkBottomSheet'
 import Networks from '@common/modules/networks/components/Networks'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
@@ -71,13 +72,14 @@ const NetworksScreen = () => {
 
   const handleChangeNetwork = useCallback(
     (chainId: bigint | string | null) => {
+      if (chainId !== dashboardNetworkFilter) playHaptic('selection')
       selectedAccountDispatch({
         type: 'method',
         params: { method: 'setDashboardNetworkFilter', args: [chainId] }
       })
       setChangedNetwork(chainId)
     },
-    [selectedAccountDispatch, setChangedNetwork]
+    [dashboardNetworkFilter, selectedAccountDispatch, setChangedNetwork]
   )
 
   const handleOpenSettingsBottomSheet = useCallback(

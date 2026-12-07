@@ -9,6 +9,7 @@ import BottomSheet from '@common/components/BottomSheet'
 import Checkbox from '@common/components/Checkbox'
 import DualChoiceWarningModal from '@common/components/DualChoiceWarningModal'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
@@ -110,7 +111,9 @@ const PriceImpactWarningModal: FC<Props> = ({
     resetModalState()
   }, [closeBottomSheet, resetModalState])
 
+  // Agreeing to lose money is a commitment, so it gets the same tap as signing
   const acknowledgeWarningWrapped = useCallback(() => {
+    playHaptic('commit')
     acknowledgeHighPriceImpact()
     resetModalState()
   }, [acknowledgeHighPriceImpact, resetModalState])

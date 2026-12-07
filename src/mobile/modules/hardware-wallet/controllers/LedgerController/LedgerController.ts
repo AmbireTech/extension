@@ -2,10 +2,9 @@ import { hexlify } from 'ethers'
 
 import { Hex } from '@ambire-common/interfaces/hex'
 
-import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
 import { ExternalSignerController } from '@ambire-common/interfaces/keystore'
 import { TypedMessageUserRequest } from '@ambire-common/interfaces/userRequest'
-import { normalizeLedgerMessage } from '@ambire-common/libs/ledger/ledger'
+import { getLedgerSignerError } from '@ambire-common/libs/ledger/ledger'
 import { getHdPathFromTemplate } from '@ambire-common/utils/hdPath'
 import { stripHexPrefix } from '@ambire-common/utils/stripHexPrefix'
 import {
@@ -75,7 +74,7 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
 
       return wasAlreadyUnlocked ? 'ALREADY_UNLOCKED' : 'JUST_UNLOCKED'
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
     }
   }
 
@@ -89,7 +88,7 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
       }
       return addresses
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
     }
   }
 
@@ -100,7 +99,7 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
         stripHexPrefix(messageHex)
       )
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
     }
   }
 
@@ -111,7 +110,7 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
         stripHexPrefix(hexlify(transaction))
       )
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
     }
   }
 
@@ -122,7 +121,7 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
         stripHexPrefix(hexlify(transaction))
       )
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
     }
   }
 
@@ -141,7 +140,7 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
         primaryType
       } as any)
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
     }
   }
 
@@ -149,7 +148,7 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
     try {
       return await ledgerTransportService.sign7702(derivationPath, chainId, delegationAddr, nonce)
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
     }
   }
 

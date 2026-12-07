@@ -110,6 +110,7 @@ const SignMessageScreen = () => {
             <ActionFooter
               onReject={handleReject}
               onResolve={signWithDefaultSignerIfPossible}
+              hasResolveHaptic={false}
               resolveButtonText={resolveButtonText}
               resolveDisabled={isResolveActionDisabled}
               resolveButtonTestID="button-sign"

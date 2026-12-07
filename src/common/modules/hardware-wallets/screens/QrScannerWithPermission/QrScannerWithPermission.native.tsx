@@ -13,6 +13,7 @@ import {
   QR_SCAN_FEEDBACK_INTERVAL
 } from '@common/modules/hardware-wallets/qr/utils/qrScanFeedback'
 import { UrFragmentDecoder } from '@common/modules/hardware-wallets/qr/utils/UrFragmentDecoder'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import CameraScanner from '@mobile/components/CameraScanner'
@@ -103,13 +104,16 @@ const QrScannerWithPermission = ({
 
           if (!decoderRef.current.isComplete()) return
 
+          // Only once the last part is read, never per part, and after `onComplete` accepted it
           isCompletedRef.current = true
           onComplete(decoderRef.current.result())
+          playHaptic('success')
           return
         }
 
         isCompletedRef.current = true
         onComplete(new Uint8Array(Buffer.from(fragment, 'utf-8')))
+        playHaptic('success')
       } catch (error: any) {
         isCompletedRef.current = false
         decoderRef.current.reset()
@@ -131,6 +135,10 @@ const QrScannerWithPermission = ({
   }, [onExternalRetry])
 
   const errorMessage = externalError || decodeError
+
+  useEffect(() => {
+    if (errorMessage) playHaptic('error')
+  }, [errorMessage])
 
   // `useCameraPermissions` returns null until the status resolves. Render nothing
   // meanwhile so the "grant access" prompt doesn't flash before an already-granted
