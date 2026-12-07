@@ -1,18 +1,16 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Portal } from '@gorhom/portal'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Image, ImageSourcePropType, Pressable, View, ViewStyle } from 'react-native'
 
-import { NetworkFeature } from '@ambire-common/interfaces/network'
+import { Network, NetworkFeature } from '@ambire-common/interfaces/network'
+import { isMevProtectionSupported } from '@ambire-common/libs/mevProtection/mevProtection'
 import { isColibriProviderAvailable } from '@ambire-common/libs/networks/colibri'
 import {
   getFeatures,
   getLoadingFeatures,
   isNetworkInfoPending
 } from '@ambire-common/libs/networks/networks'
-import { getRpcProvider } from '@ambire-common/services/provider'
-import { isValidURL } from '@ambire-common/services/validations'
 import colibriLogo from '@common/assets/images/colibri-logo.png'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
@@ -37,24 +35,33 @@ import useController from '@common/hooks/useController'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { isAmbireRpcUrl } from '@common/modules/privacy-setup/helpers/rpc'
+import MevProtectionCard from '@common/modules/settings/components/Networks/MevProtection/MevProtectionCard'
 import {
   getAreDefaultsChanged,
   getNetworkFieldError,
   getNetworkFormErrors,
+  getRpcChainId,
+  getRpcUrlFormatError,
   handleErrors,
-  NO_RPC_URL_ERROR
+  NO_RPC_URL_ERROR,
+  RpcUrlFormatError
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
+import ScrollableWithMoreHint from '@common/modules/settings/components/Networks/NetworkForm/ScrollableWithMoreHint'
 import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { setStringAsync } from '@common/utils/clipboard'
+import { Portal } from '@gorhom/portal'
 
 import getStyles from './styles'
 
 type RpcSelectorItemType = {
   index: number
   url: string
+  /** Shown above the address, e.g. who runs the RPC */
+  label?: string
   rpcUrlsLength: number
   forceLargeItems?: boolean
   selectedRpcUrl?: string
@@ -69,6 +76,7 @@ export const RpcSelectorItem = React.memo(
   ({
     index,
     url,
+    label,
     rpcUrlsLength,
     forceLargeItems,
     selectedRpcUrl,
@@ -102,7 +110,7 @@ export const RpcSelectorItem = React.memo(
         style={[
           styles.selectRpcItem,
           index !== rpcUrlsLength - 1 && styles.selectRpcItemBorder,
-          (rpcUrlsLength <= 2 || forceLargeItems) && { height: INPUT_WRAPPER_HEIGHT },
+          (rpcUrlsLength <= 2 || forceLargeItems) && { minHeight: INPUT_WRAPPER_HEIGHT },
           style,
           hovered && { backgroundColor: theme.secondaryBackground }
         ]}
@@ -118,14 +126,20 @@ export const RpcSelectorItem = React.memo(
           )}
         </View>
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
-          <Text
-            fontSize={14}
-            appearance={selectedRpcUrl === url ? 'primaryText' : 'secondaryText'}
-            numberOfLines={1}
-            style={flexbox.flex1}
-          >
-            {url}
-          </Text>
+          <View style={flexbox.flex1}>
+            {!!label && (
+              <Text fontSize={14} weight="medium" numberOfLines={1}>
+                {label}
+              </Text>
+            )}
+            <Text
+              fontSize={label ? 12 : 14}
+              appearance={selectedRpcUrl === url ? 'primaryText' : 'secondaryText'}
+              numberOfLines={1}
+            >
+              {url}
+            </Text>
+          </View>
           {isWeb && (
             <AnimatedPressable
               onPress={handleCopy}
@@ -191,24 +205,14 @@ const UNDIMMED_INPUT_WRAPPER_STYLE = { opacity: 1 }
 // and `initial` would show the "?" rows instead of spinners.
 const RPC_CHECK_IN_PROGRESS_FEATURES: NetworkFeature[] = getLoadingFeatures()
 
+const RPC_URL_FORMAT_ERROR_MESSAGES: Record<RpcUrlFormatError, string> = {
+  missingProtocol: 'RPC URLs must include the correct HTTP/HTTPS prefix',
+  invalid: 'Invalid RPC URL',
+  alreadyAdded: 'RPC URL already added'
+}
+
 /** How long a field waits after the last keystroke before it shows its error. */
 const FIELD_ERROR_DELAY_MS = 300
-
-/**
- * Reads the chain id the RPC endpoint reports. Throws when the endpoint is unreachable
- * or is not a JSON-RPC node.
- */
-const getRpcChainId = async (rpcUrl: string, expectedChainId?: string | number) => {
-  // no need to call the global provider from ambire-common
-  const rpc = getRpcProvider([rpcUrl], expectedChainId ? Number(expectedChainId) : undefined)
-
-  try {
-    const network = await rpc.getNetwork()
-    return network.chainId
-  } finally {
-    rpc.destroy()
-  }
-}
 
 const NetworkForm = ({
   selectedChainId = 'add-custom-network',
@@ -301,6 +305,8 @@ const NetworkForm = ({
     }
   })
   const [rpcUrls, setRpcUrls] = useState(selectedNetwork?.rpcUrls || [])
+  // The RPCs the user added, kept apart from the ones that came with the network's config
+  const [userRpcUrls, setUserRpcUrls] = useState(selectedNetwork?.userRpcUrls || [])
   const [selectedRpcUrl, setSelectedRpcUrl] = useState(selectedNetwork?.selectedRpcUrl)
   const [showAllRpcUrls, setShowAllRpcUrls] = useState(false)
   const networkFormValues = watch()
@@ -424,21 +430,12 @@ const NetworkForm = ({
       if (!rpcUrlToValidate) return fail()
       if (!rpcUrl && !chainId) return fail()
 
-      if (rpcUrl && !rpcUrl.startsWith('http')) {
+      const rpcUrlFormatError = rpcUrl ? getRpcUrlFormatError(rpcUrl, rpcUrls) : null
+      if (rpcUrlFormatError) {
         setError('rpcUrl', {
           type: 'custom-error',
-          message: 'RPC URLs must include the correct HTTP/HTTPS prefix'
+          message: RPC_URL_FORMAT_ERROR_MESSAGES[rpcUrlFormatError]
         })
-        return fail()
-      }
-
-      if (rpcUrl && !isValidURL(rpcUrl)) {
-        setError('rpcUrl', { type: 'custom-error', message: 'Invalid RPC URL' })
-        return fail()
-      }
-
-      if (rpcUrl && rpcUrls.includes(rpcUrl)) {
-        setError('rpcUrl', { type: 'custom-error', message: 'RPC URL already added' })
         return fail()
       }
 
@@ -561,7 +558,11 @@ const NetworkForm = ({
     }
   }, [addToast, onSaved, selectedNetwork?.name, statuses.updateNetwork])
 
-  const handleSubmitButtonPress = () => {
+  /**
+   * Validates and saves the form. `extraUpdate` is saved together with the form's fields, e.g.
+   * the MEV protection URL, which is saved right when it's picked, with any unsaved edits
+   */
+  const submitNetworkForm = (extraUpdate?: Pick<Network, 'mevProtectionRpcUrl'>) => {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleSubmit(async (formFields: any) => {
       // The press can land inside a field's error delay, so validate everything now
@@ -590,6 +591,8 @@ const NetworkForm = ({
                 nativeAssetName: networkFormValues.nativeAssetName,
                 explorerUrl: networkFormValues.explorerUrl || undefined,
                 rpcUrls,
+                // Added by hand, so every RPC of it is the user's
+                userRpcUrls: rpcUrls,
                 selectedRpcUrl,
                 chainId: BigInt(networkFormValues.chainId),
                 iconUrls: [],
@@ -607,11 +610,14 @@ const NetworkForm = ({
             args: [
               {
                 rpcUrls,
+                // The controller drops the ones no longer in `rpcUrls`
+                userRpcUrls,
                 selectedRpcUrl,
                 // An empty string asks the controller to remove the explorer
                 explorerUrl: networkFormValues.explorerUrl,
                 customBundlerUrl: networkFormValues.customBundlerUrl,
-                isColibriEnabled
+                isColibriEnabled,
+                ...extraUpdate
               },
               BigInt(networkFormValues.chainId)
             ]
@@ -620,6 +626,19 @@ const NetworkForm = ({
       }
     })()
   }
+
+  const handleSubmitButtonPress = () => submitNetworkForm()
+
+  // The latest submit, so the MEV protection card gets a stable callback while the form's
+  // fields keep changing
+  const submitNetworkFormRef = useRef(submitNetworkForm)
+  useEffect(() => {
+    submitNetworkFormRef.current = submitNetworkForm
+  })
+  const saveMevProtectionRpcUrl = useCallback((mevProtectionRpcUrl: string | undefined) => {
+    // An empty string turns it off. Undefined would be dropped on the way to the controller
+    submitNetworkFormRef.current({ mevProtectionRpcUrl: mevProtectionRpcUrl || '' })
+  }, [])
 
   const handleSelectRpcUrl = useCallback(
     (url: string) => {
@@ -661,6 +680,7 @@ const NetworkForm = ({
       if (!isValid) return
 
       setRpcUrls((p) => [trimmedVal, ...p])
+      setUserRpcUrls((p) => [trimmedVal, ...p])
       if (!rpcUrls.length) {
         handleSelectRpcUrl(trimmedVal)
       }
@@ -699,7 +719,7 @@ const NetworkForm = ({
             removeDisabledReason = 'There must be at least one RPC provider'
           } else if (url === selectedNetwork?.selectedRpcUrl) {
             removeDisabledReason = 'Cannot remove the selected RPC URL'
-          } else if (url.includes('invictus.ambire.com')) {
+          } else if (isAmbireRpcUrl(url)) {
             removeDisabledReason = 'Default RPC URL cannot be removed'
           }
 
@@ -807,7 +827,8 @@ const NetworkForm = ({
         )}
         <View style={[isWeb && flexbox.directionRow, flexbox.flex1]}>
           <View style={flexbox.flex1}>
-            <ScrollableWrapper contentContainerStyle={{ flexGrow: 1 }}>
+            {/* The app hides scrollbars, so this shows when more fields are below */}
+            <ScrollableWithMoreHint backgroundColor={theme.primaryBackground as string}>
               <Controller
                 control={control}
                 render={({ field: { onChange, onBlur, value, ref } }) => (
@@ -972,6 +993,20 @@ const NetworkForm = ({
                   />
                 </View>
               )}
+              {/* Next to the RPC settings, as it changes where transactions are sent. It saves
+                  with the form's other unsaved edits, right when the user picks a service or
+                  turns it off */}
+              {!isAddingNetwork &&
+                !!selectedNetwork &&
+                isMevProtectionSupported(selectedNetwork.chainId) && (
+                  <MevProtectionCard
+                    chainId={selectedNetwork.chainId}
+                    networkName={selectedNetwork.name}
+                    mevProtectionRpcUrl={selectedNetwork.mevProtectionRpcUrl}
+                    isSaving={statuses.updateNetwork !== 'INITIAL'}
+                    onSave={saveMevProtectionRpcUrl}
+                  />
+                )}
               {shouldShowColibriSettings && (
                 <Controller
                   control={control}
@@ -1114,7 +1149,7 @@ const NetworkForm = ({
                   name="customBundlerUrl"
                 />
               </View>
-            </ScrollableWrapper>
+            </ScrollableWithMoreHint>
           </View>
           <View style={[flexbox.flex1, isWeb && spacings.pl, isWeb && spacings.ml]}>
             {isWeb && (

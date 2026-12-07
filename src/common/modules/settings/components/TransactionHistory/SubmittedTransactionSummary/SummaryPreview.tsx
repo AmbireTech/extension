@@ -63,11 +63,11 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
                 style={[
                   styles.dappInteractionRow,
                   index < dappInteractions.length - 1 ? spacings.mbTy : undefined,
-                  isNarrowWebLayout && { minWidth: 0, maxWidth: '100%' }
+                  { minWidth: 0, maxWidth: '100%' }
                 ]}
               >
                 <DappInteractionIcon interaction={interaction} />
-                <View style={isNarrowWebLayout ? { flexShrink: 1, minWidth: 0 } : undefined}>
+                <View style={{ flexShrink: 1, minWidth: 0 }}>
                   <Text
                     fontSize={14}
                     weight="semiBold"
@@ -82,7 +82,7 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
                           : interaction.name}
                   </Text>
                   {interaction.nonce !== undefined && (
-                    <Text fontSize={12} appearance="secondaryText">
+                    <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
                       {t('transaction with nonce {{nonce}}', {
                         nonce: interaction.nonce.toString()
                       })}

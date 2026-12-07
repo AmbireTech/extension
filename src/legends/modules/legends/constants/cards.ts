@@ -2,7 +2,6 @@ const CARD_PREDEFINED_ID = {
   linkX: 'linkX',
   staking: 'staking',
   feedback: 'feedback',
-  claimRewards: 'claim-rewards',
   migrateToStk: 'migrate-to-stk',
   bitrefill: 'bitrefill',
   nft: 'nft',

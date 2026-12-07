@@ -115,6 +115,11 @@ interface TabLayoutWrapperMainContentProps extends WrapperProps {
   children: ReactNode
   withScroll?: boolean
   wrapperRef?: any
+  /**
+   * Lays the content out like the onboarding steps, for a screen that looks like one without
+   * being a step of the flow. Defaults to whether the route is an onboarding step.
+   */
+  isOnboardingLayout?: boolean
 }
 
 export const TabLayoutWrapperMainContent: React.FC<TabLayoutWrapperMainContentProps> = ({
@@ -122,13 +127,15 @@ export const TabLayoutWrapperMainContent: React.FC<TabLayoutWrapperMainContentPr
   wrapperRef,
   contentContainerStyle = {},
   withScroll = true,
+  isOnboardingLayout: isOnboardingLayoutProp,
   ...rest
 }: TabLayoutWrapperMainContentProps) => {
   const { styles } = useTheme(getStyles)
   const { isOnboardingRoute } = useOnboardingNavigation()
   const { minHeightSize } = useWindowSize()
+  const isOnboardingLayout = isOnboardingLayoutProp ?? isOnboardingRoute
 
-  if (withScroll && !isOnboardingRoute) {
+  if (withScroll && !isOnboardingLayout) {
     return (
       <ScrollableWrapper
         contentContainerStyle={[
@@ -150,7 +157,7 @@ export const TabLayoutWrapperMainContent: React.FC<TabLayoutWrapperMainContentPr
       ref={wrapperRef}
       style={[
         styles.contentContainer,
-        isOnboardingRoute && (minHeightSize('xl') ? spacings.pv : spacings.pt2Xl),
+        isOnboardingLayout && (minHeightSize('xl') ? spacings.pv : spacings.pt2Xl),
         isTab && minHeightSize('m') && spacings.mt0,
         contentContainerStyle
       ]}

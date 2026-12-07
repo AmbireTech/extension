@@ -1,6 +1,5 @@
 import FUNDING_ACCOUNTS from 'constants/fundingAccounts'
 import {
-  appendBalanceAlert,
   buildTokenBalanceReport,
   fetchE2eBalances,
   formatTokenBalanceReport,
@@ -14,28 +13,38 @@ import { expect, test } from '@playwright/test'
 // The relayer checks the funding addresses against a predefined set of tokens
 // and minimum balances, and returns the current balance of each one. This lets us
 // verify the e2e funding accounts without booting up the extension. A token below
-// its minimum fails the run, a token that is only getting close to it is reported
-// as a warning, so that it can be topped up before it starts failing runs.
+// its minimum fails the run.
+//
+// Minimum required per token, as set on the relayer (checked on 2026-11-20).
+// The relayer config is the source of truth, this is only a snapshot for reference.
+//
+// | Account             | Token         | Minimum required |
+// | ------------------- | ------------- | ---------------- |
+// | Basic Account       | Gas Tank      | 1.0              |
+// | Basic Account       | base WALLET   | 1.0              |
+// | Basic Account       | base USDC     | 2.0              |
+// | Basic Account       | optimism USDC | 2.0              |
+// | Basic Account       | optimism ETH  | 0.000025         |
+// | Smart Account       | Gas Tank      | 1.0              |
+// | Smart Account       | base WALLET   | 1.0              |
+// | Smart Account       | base USDC     | 2.0              |
+// | Smart Account       | optimism USDC | 2.0              |
+// | Smart Account       | optimism DAI  | 1.0              |
+// | Ledger SA e2e tests | Gas Tank      | 0.5              |
+// | Ledger SA e2e tests | base USDC     | 2.0              |
 
 const RELAYER_RETRY_INTERVALS_MS = [2 * 1000, 5 * 1000, 10 * 1000]
 const RELAYER_RETRY_TIMEOUT_MS = 60 * 1000
 
-const formatReportList = (reports: TokenBalanceReport[]) =>
-  reports.map((report) => `  - ${formatTokenBalanceReport(report)}`).join('\n')
+const formatReportList = (accountTitle: string, reports: TokenBalanceReport[]) =>
+  reports.map((report) => formatTokenBalanceReport(accountTitle, report)).join('\n')
 
-const getVerdict = (
-  accountName: string,
-  lowTokens: TokenBalanceReport[],
-  insufficientTokens: TokenBalanceReport[]
-) => {
+const getVerdict = (accountName: string, insufficientTokens: TokenBalanceReport[]) => {
   if (insufficientTokens.length) {
-    return `${accountName} has insufficient balance for ${insufficientTokens.length} token(s)`
-  }
-  if (lowTokens.length) {
-    return `${accountName} has sufficient balance at the moment, but ${lowTokens.length} token(s) are running low`
+    return `${accountName} has ${insufficientTokens.length} token(s) below the minimum required`
   }
 
-  return `${accountName} has sufficient balance at the moment`
+  return `${accountName} has enough funds at the moment`
 }
 
 test.describe('Tokens balance check', { tag: '@balanceCheck' }, () => {
@@ -55,30 +64,19 @@ test.describe('Tokens balance check', { tag: '@balanceCheck' }, () => {
       })
 
       const reports = balances.map(buildTokenBalanceReport)
-      const lowTokens = reports.filter(({ status }) => status === 'low')
       const insufficientTokens = reports.filter(({ status }) => status === 'insufficient')
 
       publishBalanceReportsToGitHub(accountTitle, reports)
-      appendBalanceAlert(accountTitle, reports)
-
-      if (lowTokens.length) {
-        const warning = `${accountTitle} is running low on funds, top up soon:\n${formatReportList(
-          lowTokens
-        )}`
-        console.warn(`⚠️ ${warning}`)
-        // Shown in the HTML report
-        test.info().annotations.push({ type: 'low balance', description: warning })
-      }
 
       // The step title is the verdict shown in the HTML report. The failure is thrown instead of
       // asserted with `expect`, because the report lists every `expect` as a step named after
-      // its message, so a passing run would show "has insufficient balance"
-      await test.step(getVerdict(name, lowTokens, insufficientTokens), async () => {
+      // its message, so a passing run would show "below the minimum required"
+      await test.step(getVerdict(name, insufficientTokens), async () => {
         if (!insufficientTokens.length) return
 
-        throw new Error(
-          `${accountTitle} has insufficient balance:\n${formatReportList(insufficientTokens)}`
-        )
+        const error = formatReportList(accountTitle, insufficientTokens)
+        console.error(error)
+        throw new Error(error)
       })
     })
   }

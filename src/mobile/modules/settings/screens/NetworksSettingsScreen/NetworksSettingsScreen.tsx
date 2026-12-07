@@ -23,7 +23,7 @@ const FOOTER_HOST_NAME = 'add-new-network-footer'
 
 const NetworksSettingsScreen = () => {
   const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
-  const { search: searchParams, pathname } = useRoute()
+  const { search: searchParams } = useRoute()
   const { t } = useTranslation()
   const { navigate } = useNavigation()
 
@@ -33,11 +33,6 @@ const NetworksSettingsScreen = () => {
     return parsedSearchParams.has('addNetwork')
   }, [searchParams])
 
-  const isInitialConfig = useMemo(
-    () => pathname?.includes(ROUTES.networksConfiguration),
-    [pathname]
-  )
-
   const navigateToChainlist = useCallback(async () => {
     navigate(ROUTES.dappWebView, { state: { url: 'https://chainlist.org/', showBackButton: true } })
   }, [navigate])
@@ -46,19 +41,17 @@ const NetworksSettingsScreen = () => {
     <MobileLayoutContainer
       footer={
         <>
-          {!isInitialConfig && (
-            <Button
-              type="primary"
-              size="small"
-              text={t('Add network from Chainlist')}
-              testID="add-network-from-chainlist"
-              onPress={navigateToChainlist}
-              style={{ height: 48, ...spacings.mbTy }}
-              childrenPosition="left"
-            >
-              <ChainlistIcon width={24} height={24} style={spacings.mrTy} />
-            </Button>
-          )}
+          <Button
+            type="primary"
+            size="small"
+            text={t('Add network from Chainlist')}
+            testID="add-network-from-chainlist"
+            onPress={navigateToChainlist}
+            style={{ height: 48, ...spacings.mbTy }}
+            childrenPosition="left"
+          >
+            <ChainlistIcon width={24} height={24} style={spacings.mrTy} />
+          </Button>
           <Button
             type="secondary"
             size="small"
