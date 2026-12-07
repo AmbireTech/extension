@@ -32,14 +32,22 @@ class BridgeProgressService : HeadlessJsTaskService() {
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     val notification = BridgeProgress.buildNotification(this)
+    // Started with startForegroundService, so Android ends the app unless the service goes to the
+    // foreground, even to stop right away. None is left when the last bridge or transaction
+    // ended before this ran (e.g. a transaction on a fast network)
+    val serviceType =
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0
+    ServiceCompat.startForeground(
+      this,
+      BridgeProgress.NOTIFICATION_ID,
+      notification ?: BridgeProgress.buildPlaceholderNotification(this),
+      serviceType
+    )
     if (notification == null) {
       stopSelf()
       return START_NOT_STICKY
     }
 
-    val serviceType =
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0
-    ServiceCompat.startForeground(this, BridgeProgress.NOTIFICATION_ID, notification, serviceType)
     super.onStartCommand(intent, flags, startId)
     // Started again when the service is, so there is never more than one
     handler.removeCallbacks(tick)

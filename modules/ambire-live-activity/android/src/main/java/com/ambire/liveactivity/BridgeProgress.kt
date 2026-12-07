@@ -90,6 +90,14 @@ internal object BridgeProgress {
       .build()
   }
 
+  /** Shown by the service only for the moment it takes to stop, when nothing is left to show */
+  fun buildPlaceholderNotification(context: Context): Notification =
+    NotificationCompat.Builder(context, CHANNEL_ID)
+      .setSmallIcon(getSmallIcon(context))
+      .setColor(BRAND_COLOR)
+      .setSilent(true)
+      .build()
+
   private fun buildResultNotification(context: Context, title: String, detail: String) =
     NotificationCompat.Builder(context, RESULT_CHANNEL_ID)
       .setSmallIcon(getSmallIcon(context))
