@@ -1,85 +1,48 @@
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'fs'
-import { stripVTControlCharacters } from 'util'
 
-import type {
-  JSONReport,
-  JSONReportSpec,
-  JSONReportSuite,
-  JSONReportTest
-} from '@playwright/test/reporter'
+import type { JSONReport, JSONReportSpec, JSONReportSuite } from '@playwright/test/reporter'
 
 // Usage: ts-node scripts/summarizeFailures.ts <merged JSON report> <markdown output>
-// NEEDS_JSON holds `toJSON(needs)` of the report job, so failed jobs without test results show too.
+// NEEDS_JSON holds `toJSON(needs)` of the report job, so jobs that broke outside a test show too.
 // The report is missing when no job uploaded test results, for example after a failed build.
+// Only names are listed, because error messages can hold typed values like the keystore password.
 
-const MAX_ERROR_LENGTH = 1000
-// Four backticks, so a code block inside an error message cannot close the fence
-const CODE_FENCE = '````'
-const FAILED_JOB_RESULT = 'failure'
-/** Jobs that fail before any test runs, so the report has no test result for them */
-const SETUP_JOBS = ['build', 'balance-check']
+/** Job results that mean the job broke. A job that hits its timeout ends as `cancelled` */
+const BROKEN_JOB_RESULTS = ['failure', 'cancelled']
 
 type JobResults = Record<string, { result: string }>
-
-type SpecTest = { spec: JSONReportSpec; test: JSONReportTest }
 
 const collectSpecs = (suites: JSONReportSuite[]): JSONReportSpec[] =>
   suites.flatMap((suite) => [...suite.specs, ...collectSpecs(suite.suites ?? [])])
 
-const getErrorText = (test: JSONReportTest) => {
-  const failedResult = test.results.find((result) => result.errors.length > 0)
-  if (!failedResult) return ''
+const getFailedTests = (report: JSONReport) =>
+  collectSpecs(report.suites).flatMap((spec) =>
+    spec.tests
+      .filter((test) => test.status === 'unexpected')
+      .map((test) => `- ${spec.title} (${test.projectName}), \`${spec.file}:${spec.line}\``)
+  )
 
-  const errorText = stripVTControlCharacters(
-    failedResult.errors.map((error) => error.message).join('\n')
-  ).trim()
-  if (errorText.length <= MAX_ERROR_LENGTH) return errorText
-
-  return `${errorText.slice(0, MAX_ERROR_LENGTH)}…`
-}
-
-const formatTestTitle = ({ spec, test }: SpecTest) =>
-  `${spec.title} (${test.projectName}), \`${spec.file}:${spec.line}\``
-
-const formatTestError = (specTest: SpecTest) => [
-  `- ${formatTestTitle(specTest)}`,
-  '',
-  CODE_FENCE,
-  getErrorText(specTest.test),
-  CODE_FENCE,
-  ''
-]
-
-const getFailedSetupJobs = (jobResults: JobResults) =>
-  SETUP_JOBS.filter((job) => jobResults[job]?.result === FAILED_JOB_RESULT)
+const getBrokenJobs = (jobResults: JobResults) =>
+  Object.entries(jobResults)
+    .filter(([, { result }]) => BROKEN_JOB_RESULTS.includes(result))
+    .map(([job, { result }]) => `- \`${job}\`: ${result}`)
 
 const buildSummary = (report: JSONReport | null, jobResults: JobResults) => {
-  const specTests: SpecTest[] = collectSpecs(report?.suites ?? []).flatMap((spec) =>
-    spec.tests.map((test) => ({ spec, test }))
-  )
-  const failed = specTests.filter(({ test }) => test.status === 'unexpected')
-  const flaky = specTests.filter(({ test }) => test.status === 'flaky')
-  const failedSetupJobs = getFailedSetupJobs(jobResults)
+  const brokenJobs = getBrokenJobs(jobResults)
+  const failedTests = report ? getFailedTests(report) : []
 
   const lines = ['## E2E failures', '']
 
-  if (failedSetupJobs.length) {
-    lines.push('Failed before the tests, see the job log:', '')
-    failedSetupJobs.forEach((job) => lines.push(`- \`${job}\``))
-    lines.push('')
-  }
+  if (brokenJobs.length) lines.push('Jobs that did not pass:', '', ...brokenJobs, '')
 
   if (!report) {
     lines.push('No test results were found.', '')
-  } else if (failed.length) {
-    lines.push(...failed.flatMap(formatTestError))
+  } else if (failedTests.length) {
+    lines.push('Failed tests:', '', ...failedTests, '')
+  } else if (brokenJobs.length) {
+    lines.push('No test failed, so the jobs above broke outside a test. See their logs.', '')
   } else {
     lines.push('No test failed.', '')
-  }
-
-  if (flaky.length) {
-    lines.push('### Passed on a retry', '')
-    lines.push(...flaky.flatMap(formatTestError))
   }
 
   return lines.join('\n')

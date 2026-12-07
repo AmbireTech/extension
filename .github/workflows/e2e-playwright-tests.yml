@@ -12,10 +12,10 @@ on:
       - main
   workflow_dispatch:
 
-# A new push to a PR cancels its old run. Pushes to v2 and main are never cancelled, because
-# each merge commit needs its own result.
+# A new push to a PR cancels its old run. Every other run gets a group of its own commit, because
+# each merge commit needs its own result and a shared group keeps only one waiting run.
 concurrency:
-  group: e2e-${{ github.head_ref || github.ref }}
+  group: e2e-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Non-secret config shared by every job. `vars` is permitted in workflow-level env and
@@ -255,7 +255,7 @@ jobs:
   # 4. Merge the per-suite/shard blob reports into a single HTML report.
   #    Runs even if a suite/shard failed, so one run still gives the full
   #    picture across non-hw (all shards), ledger and trezor.
-  #    It lists every failure with its error, and on v2 it comments on the merged PR.
+  #    It lists the broken jobs and the failed tests, and on v2 it comments on the merged PR.
   # ============================================================
   report:
     runs-on: ubuntu-24.04
@@ -309,9 +309,10 @@ jobs:
           NEEDS_JSON: ${{ toJSON(needs) }}
         run: yarn exec ts-node ./scripts/summarizeFailures.ts results.json failure-summary.md
 
-      # E2E is optional, so a merge can break it. The comment shows the break to the PR's author
+      # E2E is optional, so a merge can break it. The comment shows the break to the PR's author.
+      # A job that hits its timeout ends as cancelled, so cancelled counts as a break too
       - name: Comment on the merged PR
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/v2' && contains(needs.*.result, 'failure')
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/v2' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
         uses: actions/github-script@v7
         with:
           script: |
