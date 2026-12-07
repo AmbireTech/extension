@@ -11,7 +11,6 @@ import { KeystoreSigner } from '@ambire-common/libs/keystoreSigner/keystoreSigne
 import { captureControllerException } from '@common/config/analytics/CrashAnalytics'
 import { reportControllerError } from '@common/config/analytics/crashReportHelpers'
 import { APP_VERSION, isAndroid, isDev } from '@common/config/env'
-import i18n from '@common/config/localization'
 import { AutoLockController } from '@common/controllers/auto-lock'
 import { WalletStateController } from '@common/controllers/wallet-state'
 import LedgerSigner from '@common/modules/hardware-wallet/libs/LedgerSigner'
@@ -20,7 +19,6 @@ import QrHardwareController from '@common/modules/hardware-wallets/controllers/Q
 import UrQrProtocolAdapter from '@common/modules/hardware-wallets/qr/protocol/UrQrProtocolAdapter'
 import NfcHardwareSigner from '@common/modules/hardware-wallets/signers/NfcHardwareSigner'
 import QrHardwareSigner from '@common/modules/hardware-wallets/signers/QrHardwareSigner'
-import { ROUTES } from '@common/modules/router/constants/common'
 import { resolveViewRoute } from '@common/modules/router/helpers'
 import { storage } from '@common/services/storage'
 import { Action, MethodAction } from '@common/types/actions'
@@ -36,36 +34,9 @@ import { handleActions } from '@mobile/handlers/handleActions'
 import LedgerController from '@mobile/modules/hardware-wallet/controllers/LedgerController'
 import NfcController from '@mobile/modules/hardware-wallet/controllers/NfcController'
 import TrezorController from '@mobile/modules/hardware-wallet/controllers/TrezorController'
-import NotificationsController from '@mobile/modules/notifications/controllers/NotificationsController'
-import {
-  ActivityNotification,
-  startActivityNotifications
-} from '@mobile/modules/notifications/services/activityNotifications'
-import { syncBackgroundChecks } from '@mobile/modules/notifications/services/backgroundChecksRegistration'
-import {
-  isBridgeResultShownByLiveActivity,
-  startBridgeLiveActivities,
-  startTransactionProgress
-} from '@mobile/modules/notifications/services/bridgeLiveActivities'
-import {
-  getNotificationPermission,
-  getPushToken,
-  presentLocalNotification,
-  getPresentedSafeNotificationIds,
-  setUpNotificationPresentation,
-  subscribeToPushTokenChanges,
-  subscribeToSafeRequestPushes
-} from '@mobile/modules/notifications/services/nativeNotifications'
-import { createNotificationsRelayer } from '@mobile/modules/notifications/services/notificationsRelayer'
-import notificationsStorage from '@mobile/modules/notifications/services/notificationsStorage'
-import {
-  setHasPendingActivity,
-  setHasSafesToCheck
-} from '@mobile/modules/notifications/services/pendingActivityFlag'
-import {
-  getSignableSafes,
-  startSafeNotifications
-} from '@mobile/modules/notifications/services/safeNotifications'
+import type NotificationsController from '@mobile/modules/notifications/controllers/NotificationsController'
+import { presentLocalNotification } from '@mobile/modules/notifications/services/nativeNotifications'
+import { startNotifications } from '@mobile/modules/notifications/services/startNotifications'
 import { bootProfiler } from '@mobile/services/bootProfiler/bootProfiler'
 import { BOOT_MARK } from '@mobile/services/bootProfiler/constants'
 import ledgerTransportService from '@mobile/services/ledger/ledgerTransportService'
@@ -408,175 +379,14 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     new AutoLockController(eventEmitterRegistry, () => mainCtrl!.lock(), storage)
     bootProfiler.endSpan(BOOT_MARK.rnAutoLockCtrlConstructed)
 
-    const notificationsRelayer = createNotificationsRelayer(config.RELAYER_URL)
-    const notifications = new NotificationsController({
+    bootProfiler.startSpan(BOOT_MARK.rnNotificationsStarted)
+    notificationsCtrl = startNotifications({
+      mainCtrl,
       eventEmitterRegistry,
-      store: notificationsStorage,
-      relayer: notificationsRelayer,
-      getPushToken,
-      getPermission: getNotificationPermission,
-      getLanguage: () => i18n.language,
-      platform: isAndroid ? 'android' : 'ios',
+      relayerUrl: config.RELAYER_URL,
       appVersion: config.APP_VERSION
     })
-    notificationsCtrl = notifications
-    // Lives as long as the app, like the controllers
-    subscribeToPushTokenChanges((token) => notifications.onPushTokenChanged(token))
-    // The user may have allowed or blocked notifications in the phone's settings meanwhile
-    AppState.addEventListener('change', (appState) => {
-      // Never rejects, as it reports its own errors
-      if (appState === 'active') void notifications.refreshPermission()
-    })
-    setUpNotificationPresentation().catch((error) => {
-      console.error('Notifications: setting up how they are shown failed', error)
-      reportControllerHostError(error, 'NotificationsController')
-    })
-    const postNotification = ({ category, title, body }: ActivityNotification) => {
-      if (!notifications.canPost(category)) return
-
-      presentLocalNotification({
-        title,
-        body,
-        data: { category, route: ROUTES.dashboard }
-      }).catch((error) => {
-        console.error('Notifications: posting failed', error)
-        reportControllerHostError(error, 'NotificationsController')
-      })
-    }
-    startActivityNotifications({
-      mainCtrl,
-      notify: postNotification,
-      isRouteNotifiedElsewhere: isBridgeResultShownByLiveActivity,
-      onHasPendingChange: setHasPendingActivity,
-      onError: (error) => {
-        console.error('Notifications: checking for finished transactions failed', error)
-        reportControllerHostError(error, 'NotificationsController')
-      }
-    })
-    // The relayer watches these Safes while Use Ambire servers is on, to notify right away
-    const controllers = mainCtrl
-    const sendSignableSafes = () => {
-      const signableSafes = getSignableSafes(controllers)
-      if (!signableSafes) return
-
-      notifications.setSafes({
-        safes: signableSafes,
-        texts: {
-          title: i18n.t('Your Safe needs your signature'),
-          body: i18n.t('A Safe you sign for has a new request to sign.')
-        }
-      })
-    }
-    // Their last update may come before they finish loading, so this sends the first list.
-    // Settled, as a failed load clears its promise too, so this never rejects
-    void Promise.allSettled([
-      mainCtrl.featureFlags.initialLoadPromise,
-      mainCtrl.accounts.initialLoadPromise,
-      mainCtrl.keystore.initialLoadPromise
-    ]).then(sendSignableSafes)
-    mainCtrl.accounts.onUpdate(sendSignableSafes)
-    mainCtrl.keystore.onUpdate(sendSignableSafes)
-    mainCtrl.featureFlags.onUpdate(sendSignableSafes)
-    // The Safe's requests are fetched again only after a few minutes, so the screen would keep
-    // showing the old ones. The fetch also lets startSafeNotifications post what this device
-    // has to sign, as the push itself is hidden. Fetches only when the selected account is a Safe
-    let isRefreshingAfterSafePush = false
-    subscribeToSafeRequestPushes(() => {
-      isRefreshingAfterSafePush = true
-      controllers
-        .refreshSafeTxns()
-        .catch((error) => {
-          console.error('Notifications: refreshing the Safe requests after a push failed', error)
-          reportControllerHostError(error, 'MainController')
-        })
-        .finally(() => {
-          isRefreshingAfterSafePush = false
-        })
-    })
-    // A push that arrives while the app is in the background or closed doesn't reach the app,
-    // and the fetch on returning to it is skipped when the last one was recent. So the Safe
-    // notifications in the system's list are checked instead, once the wallet is unlocked
-    const handledSafeNotificationIds = new Set<string>()
-    const refreshForSafeNotificationsWhileAway = async () => {
-      if (!controllers.keystore.isUnlocked) return
-
-      const presentedIds = await getPresentedSafeNotificationIds()
-      handledSafeNotificationIds.forEach((id) => {
-        if (!presentedIds.includes(id)) handledSafeNotificationIds.delete(id)
-      })
-      const newIds = presentedIds.filter((id) => !handledSafeNotificationIds.has(id))
-      if (!newIds.length) return
-
-      newIds.forEach((id) => handledSafeNotificationIds.add(id))
-      await controllers.refreshSafeTxns()
-    }
-    const checkSafeNotificationsWhileAway = () => {
-      refreshForSafeNotificationsWhileAway().catch((error) => {
-        console.error('Notifications: refreshing the Safe requests on return failed', error)
-        reportControllerHostError(error, 'MainController')
-      })
-    }
-    let wasUnlocked = controllers.keystore.isUnlocked
-    controllers.keystore.onUpdate(() => {
-      const { isUnlocked } = controllers.keystore
-      if (isUnlocked && !wasUnlocked) checkSafeNotificationsWhileAway()
-      wasUnlocked = isUnlocked
-    })
-    // Lives as long as the app, like the controllers
-    AppState.addEventListener('change', (appState) => {
-      if (appState === 'active') checkSafeNotificationsWhileAway()
-    })
-    checkSafeNotificationsWhileAway()
-    startSafeNotifications({
-      mainCtrl,
-      store: notificationsStorage,
-      // Posted by the phone only when the relayer doesn't already notify about them
-      isAllowed: () =>
-        notifications.canPost('safe') && !notifications.areSafeRequestsNotifiedByRelayer,
-      // While the app is open, the relayer's pushes are hidden, as they can't tell the device
-      // that proposed a txn from the others, so the phone posts them itself. Only for the fetch
-      // a push started, as a later fetch may find what the relayer pushed while the app was closed
-      isAllowedWhileOpen: () =>
-        notifications.canPost('safe') &&
-        (isRefreshingAfterSafePush || !notifications.areSafeRequestsNotifiedByRelayer),
-      subscribeToSettings: (onChange) => notifications.onUpdate(onChange),
-      notify: postNotification,
-      onHasSafesToCheckChange: setHasSafesToCheck,
-      onError: (error) => {
-        console.error('Notifications: checking for new Safe requests failed', error)
-        reportControllerHostError(error, 'NotificationsController')
-      }
-    })
-    startBridgeLiveActivities({
-      mainCtrl,
-      isAllowed: () => notifications.canPost('bridges'),
-      canUseAmbireServers: () => notifications.settings.useAmbireServers,
-      relayer: notificationsRelayer,
-      notify: postNotification,
-      onError: (error) => {
-        console.error('Notifications: updating the bridge on the Lock Screen failed', error)
-        reportControllerHostError(error, 'NotificationsController')
-      }
-    })
-    startTransactionProgress({
-      mainCtrl,
-      isAllowed: () => notifications.canPost('transactions'),
-      onError: (error) => {
-        console.error('Notifications: showing the transaction progress failed', error)
-        reportControllerHostError(error, 'NotificationsController')
-      }
-    })
-    const syncBackgroundChecksWithSettings = () => {
-      // Unknown until read, and removing the checks only to add them back would reset them
-      if (notifications.permission === null) return
-
-      syncBackgroundChecks(notifications.isOn, notifications.settings).catch((error) => {
-        console.error('Notifications: scheduling the background checks failed', error)
-        reportControllerHostError(error, 'NotificationsController')
-      })
-    }
-    syncBackgroundChecksWithSettings()
-    notifications.onUpdate(syncBackgroundChecksWithSettings)
+    bootProfiler.endSpan(BOOT_MARK.rnNotificationsStarted)
 
     const allControllerNames = eventEmitterRegistry.values().map((c) => c.name)
     bootProfiler.mark(BOOT_MARK.rnControllersReady, { count: allControllerNames.length })
