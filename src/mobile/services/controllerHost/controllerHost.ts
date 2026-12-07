@@ -455,15 +455,24 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     // The relayer watches these Safes while Use Ambire servers is on, to notify right away
     const controllers = mainCtrl
     const sendSignableSafes = () => {
+      const signableSafes = getSignableSafes(controllers)
+      if (!signableSafes) return
+
       notifications.setSafes({
-        safes: getSignableSafes(controllers),
+        safes: signableSafes,
         texts: {
           title: i18n.t('Your Safe needs your signature'),
           body: i18n.t('A Safe you sign for has a new request to sign.')
         }
       })
     }
-    sendSignableSafes()
+    // Their last update may come before they finish loading, so this sends the first list.
+    // Settled, as a failed load clears its promise too, so this never rejects
+    void Promise.allSettled([
+      mainCtrl.featureFlags.initialLoadPromise,
+      mainCtrl.accounts.initialLoadPromise,
+      mainCtrl.keystore.initialLoadPromise
+    ]).then(sendSignableSafes)
     mainCtrl.accounts.onUpdate(sendSignableSafes)
     mainCtrl.keystore.onUpdate(sendSignableSafes)
     mainCtrl.featureFlags.onUpdate(sendSignableSafes)

@@ -202,18 +202,28 @@ describe('Safe notifications', () => {
 
 describe('getSignableSafes', () => {
   const SAFE = '0x0000000000000000000000000000000000000001'
-  const createCtrl = ({ isSafeApiEnabled = true, hasOwnerKey = true } = {}) =>
+  const createCtrl = ({
+    isSafeApiEnabled = true,
+    hasOwnerKey = true,
+    isLoaded = true,
+    areAccountStatesLoading = false,
+    hasSafeState = true
+  } = {}) =>
     ({
-      featureFlags: { isFeatureEnabled: () => isSafeApiEnabled },
+      featureFlags: {
+        initialLoadPromise: isLoaded ? undefined : Promise.resolve(),
+        isFeatureEnabled: () => isSafeApiEnabled
+      },
       keystore: { getAccountKeys: () => (hasOwnerKey ? [{}] : []) },
       accounts: {
+        areAccountStatesLoading,
         accounts: [
           { addr: SAFE, safeCreation: {} },
           { addr: '0x0000000000000000000000000000000000000002' }
         ],
-        accountStates: {
-          [SAFE]: { '1': { isDeployed: false }, '8453': { isDeployed: true } }
-        }
+        accountStates: hasSafeState
+          ? { [SAFE]: { '1': { isDeployed: false }, '8453': { isDeployed: true } } }
+          : {}
       }
     }) as any
 
@@ -224,5 +234,16 @@ describe('getSignableSafes', () => {
   it('lists nothing without an owner key, or when the Safe API is turned off', () => {
     expect(getSignableSafes(createCtrl({ hasOwnerKey: false }))).toEqual([])
     expect(getSignableSafes(createCtrl({ isSafeApiEnabled: false }))).toEqual([])
+  })
+
+  it("doesn't know the Safes while the controllers or the account states load", () => {
+    expect(getSignableSafes(createCtrl({ isLoaded: false }))).toBeNull()
+    expect(getSignableSafes(createCtrl({ areAccountStatesLoading: true }))).toBeNull()
+  })
+
+  it("doesn't know the Safes before the networks of each one are known", () => {
+    expect(getSignableSafes(createCtrl({ hasSafeState: false }))).toBeNull()
+    // A Safe without an owner key here doesn't need its networks
+    expect(getSignableSafes(createCtrl({ hasSafeState: false, hasOwnerKey: false }))).toEqual([])
   })
 })

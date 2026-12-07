@@ -79,20 +79,31 @@ export const getSafeNotification = (
 /**
  * The Safes the user can sign for, meaning those with an owner key on this phone, on each
  * network they are deployed on. None while the user opted out of the Safe API, as the relayer
- * would ask it about them
+ * would ask it about them. Null while the list may be incomplete, so the relayer doesn't drop
+ * the Safes it watches: before the controllers load, while account states load (one network
+ * at a time), or before a Safe's networks are known, as only the selected account's state is
+ * loaded at start and the others come with the Safe controller's refresh
  */
 export const getSignableSafes = (mainCtrl: MainController) => {
-  if (!mainCtrl.featureFlags.isFeatureEnabled('safeApi')) return []
+  const { featureFlags, accounts, keystore } = mainCtrl
+  const isLoading =
+    !!featureFlags.initialLoadPromise ||
+    !!accounts.initialLoadPromise ||
+    !!keystore.initialLoadPromise ||
+    accounts.areAccountStatesLoading
+  if (isLoading) return null
+  if (!featureFlags.isFeatureEnabled('safeApi')) return []
 
-  return mainCtrl.accounts.accounts
-    .filter(
-      (account) => !!account.safeCreation && !!mainCtrl.keystore.getAccountKeys(account).length
-    )
-    .flatMap((account) =>
-      Object.entries(mainCtrl.accounts.accountStates[account.addr] ?? {})
-        .filter(([, accountState]) => accountState.isDeployed)
-        .map(([chainId]) => ({ chainId: Number(chainId), address: account.addr }))
-    )
+  const signableSafes = accounts.accounts.filter(
+    (account) => !!account.safeCreation && !!keystore.getAccountKeys(account).length
+  )
+  if (signableSafes.some((account) => !accounts.accountStates[account.addr])) return null
+
+  return signableSafes.flatMap((account) =>
+    Object.entries(accounts.accountStates[account.addr] ?? {})
+      .filter(([, accountState]) => accountState.isDeployed)
+      .map(([chainId]) => ({ chainId: Number(chainId), address: account.addr }))
+  )
 }
 
 const readKnownCounts = (store: SafeCountsStore): SafePendingCounts => {
