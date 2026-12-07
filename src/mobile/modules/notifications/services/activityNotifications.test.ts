@@ -59,6 +59,7 @@ const createRoute = (activeRouteId: string, routeStatus: string, identifier?: st
 const createMainCtrl = () => {
   const activityListeners: (() => void)[] = []
   const swapListeners: (() => void)[] = []
+  const finishedOpsListeners: ((ops: any[]) => void)[] = []
   const ctrl = {
     allOps: [] as any[],
     activeRoutes: [] as any[],
@@ -76,7 +77,6 @@ const createMainCtrl = () => {
           )
         }
       },
-      getInternalAccountOps: async () => ctrl.allOps,
       onUpdate: (listener: () => void) => {
         activityListeners.push(listener)
         return () => {}
@@ -91,7 +91,18 @@ const createMainCtrl = () => {
         return () => {}
       }
     },
+    onAccountOpsFinalized: (listener: (ops: any[]) => void) => {
+      finishedOpsListeners.push(listener)
+      return () => {}
+    },
     emitActivity: () => activityListeners.forEach((listener) => listener()),
+    // As MainController does once activity has the final status of the ops
+    finishOps: (ops: any[]) => {
+      const finishedIds = new Set(ops.map(({ id }) => id))
+      ctrl.allOps = [...ctrl.allOps.filter(({ id }) => !finishedIds.has(id)), ...ops]
+      activityListeners.forEach((listener) => listener())
+      finishedOpsListeners.forEach((listener) => listener(ops))
+    },
     emitSwap: () => swapListeners.forEach((listener) => listener())
   }
   return ctrl
@@ -142,14 +153,13 @@ describe('activity notifications', () => {
       onError: jest.fn()
     })
 
-    mainCtrl.allOps = [createOp('a', AccountOpStatus.Success)]
-    mainCtrl.emitActivity()
+    mainCtrl.finishOps([createOp('a', AccountOpStatus.Success)])
     await flush()
 
     expect(notify).not.toHaveBeenCalled()
   })
 
-  it('posts once for a transaction that confirms after the app went to the background', async () => {
+  it('posts for a transaction that finishes after the app went to the background', async () => {
     const mainCtrl = createMainCtrl()
     const notify = jest.fn()
     mainCtrl.allOps = [createOp('a', AccountOpStatus.BroadcastedButNotConfirmed)]
@@ -162,8 +172,7 @@ describe('activity notifications', () => {
     })
     setAppState('background')
 
-    mainCtrl.allOps = [createOp('a', AccountOpStatus.Success)]
-    mainCtrl.emitActivity()
+    mainCtrl.finishOps([createOp('a', AccountOpStatus.Success)])
     mainCtrl.emitActivity()
     await flush()
 
@@ -185,8 +194,7 @@ describe('activity notifications', () => {
     })
     setAppState('background')
 
-    mainCtrl.allOps = [createOp('a', AccountOpStatus.Success, '0xbridge')]
-    mainCtrl.emitActivity()
+    mainCtrl.finishOps([createOp('a', AccountOpStatus.Success, '0xbridge')])
     mainCtrl.activeRoutes = [createRoute('route-1', 'completed', '0xbridge')]
     mainCtrl.emitSwap()
     await flush()
@@ -229,8 +237,7 @@ describe('activity notifications', () => {
     setAppState('background')
     expect(onHasPendingChange).toHaveBeenLastCalledWith(true)
 
-    mainCtrl.allOps = [createOp('a', AccountOpStatus.Success)]
-    mainCtrl.emitActivity()
+    mainCtrl.finishOps([createOp('a', AccountOpStatus.Success)])
     await flush()
     expect(onHasPendingChange).toHaveBeenLastCalledWith(false)
     expect(onHasPendingChange).toHaveBeenCalledTimes(2)

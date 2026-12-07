@@ -151,13 +151,12 @@ export const startActivityNotifications = ({
   onError: (error: unknown) => void
 }) => {
   let isWatching = false
-  let pendingOps = new Map<string, PendingOp>()
   let routeStatuses = new Map<string, RouteStatus>()
   let hasPending: boolean | null = null
 
   const reportHasPending = () => {
     const nextHasPending =
-      pendingOps.size > 0 ||
+      Object.values(mainCtrl.activity.broadcastedButNotConfirmed).some((ops) => ops.length > 0) ||
       [...routeStatuses.values()].some((status) => RUNNING_ROUTE_STATUSES.includes(status))
     if (nextHasPending === hasPending) return
 
@@ -168,18 +167,11 @@ export const startActivityNotifications = ({
   const getNetworkName = createNetworkNameGetter(mainCtrl)
 
   const takeSnapshot = () => {
-    pendingOps = getPendingOps(mainCtrl.activity.broadcastedButNotConfirmed)
     routeStatuses = getRouteStatuses(mainCtrl.swapAndBridge.activeRoutes)
     reportHasPending()
   }
 
-  const notifyFinishedTransactions = async () => {
-    const nextPendingOps = getPendingOps(mainCtrl.activity.broadcastedButNotConfirmed)
-    const finishedOps = [...pendingOps.values()].filter((op) => !nextPendingOps.has(op.id))
-    pendingOps = nextPendingOps
-    reportHasPending()
-    if (!finishedOps.length) return
-
+  const notifyFinishedTransactions = (finishedOps: SubmittedAccountOp[]) => {
     // A swap or a bridge gets its own notification once it finishes, not one per transaction
     const routeTxnIds = new Set(
       mainCtrl.swapAndBridge.activeRoutes
@@ -187,19 +179,12 @@ export const startActivityNotifications = ({
         .filter(Boolean)
     )
 
-    await Promise.all(
-      finishedOps
-        .filter((op) => !routeTxnIds.has(op.identifier))
-        .map(async (op) => {
-          const ops = await mainCtrl.activity.getInternalAccountOps(op.accountAddr, op.chainId)
-          const finishedOp = ops.find(({ id }) => id === op.id)
-          const notification = getTransactionNotification(
-            finishedOp?.status,
-            getNetworkName(op.chainId)
-          )
-          if (notification) notify(notification)
-        })
-    )
+    finishedOps
+      .filter((op) => !routeTxnIds.has(op.identifiedBy.identifier))
+      .forEach((op) => {
+        const notification = getTransactionNotification(op.status, getNetworkName(op.chainId))
+        if (notification) notify(notification)
+      })
   }
 
   const notifyFinishedRoutes = () => {
@@ -228,7 +213,15 @@ export const startActivityNotifications = ({
   startOrStopWatching(AppState.currentState)
   const appStateSubscription = AppState.addEventListener('change', startOrStopWatching)
   const unsubscribeFromActivity = mainCtrl.activity.onUpdate(() => {
-    if (isWatching) notifyFinishedTransactions().catch(onError)
+    if (isWatching) reportHasPending()
+  })
+  const unsubscribeFromFinishedOps = mainCtrl.onAccountOpsFinalized((finishedOps) => {
+    if (!isWatching) return
+    try {
+      notifyFinishedTransactions(finishedOps)
+    } catch (error) {
+      onError(error)
+    }
   })
   const unsubscribeFromRoutes = mainCtrl.swapAndBridge.onUpdate(() => {
     if (!isWatching) return
@@ -242,6 +235,7 @@ export const startActivityNotifications = ({
   return () => {
     appStateSubscription.remove()
     unsubscribeFromActivity()
+    unsubscribeFromFinishedOps()
     unsubscribeFromRoutes()
   }
 }
