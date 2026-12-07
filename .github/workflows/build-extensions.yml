@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Add SSH key to checkout a private repo
-        uses: webfactory/ssh-agent@v0.9.1
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.DEPLOY_KEY }}
 
@@ -315,7 +315,7 @@ jobs:
       TAG: ${{ github.event.release.tag_name }}
     steps:
       - name: Download the built extension .zips 📥
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v7
         with:
           path: assets
           merge-multiple: true
@@ -326,7 +326,7 @@ jobs:
       # Kept out of the public release, but attached to this repo's one, because
       # CI artifacts expire after 90 days while release assets don't.
       - name: Download the source maps 📥
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v7
         with:
           path: sourcemaps
           merge-multiple: true
