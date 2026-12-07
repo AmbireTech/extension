@@ -336,8 +336,8 @@ export const startBridgeLiveActivities = ({
         })
       : null
 
-  // The service ticks while a bridge runs. The controllers' own checks run only while the app
-  // is open, as React Native pauses their timers in the background
+  // The service ticks while a bridge runs. The controllers' own checks wait on timers set while
+  // the app was open, which stop in the background (only later ones fire, see backgroundTimers.ts)
   const tickSubscription =
     Platform.OS === 'android'
       ? liveActivity.addListener('onBackgroundTick', () => {
@@ -400,8 +400,9 @@ const getTransactionsToShow = (mainCtrl: MainController) => {
 /**
  * Android only: shows each pending transaction as an ongoing progress notification, kept up by
  * the same service as the bridges. The app checks the transaction on every tick of the service,
- * as React Native pauses the controllers' timers in the background. The progress goes away once
- * the transaction is no longer pending, and activityNotifications.ts posts the result.
+ * as the controllers' own checks wait on timers set while the app was open, which stop in the
+ * background (only the timeouts set there fire, see backgroundTimers.ts). The progress goes away
+ * once the transaction is no longer pending, and activityNotifications.ts posts the result.
  *
  * Returns the function that stops it.
  */
