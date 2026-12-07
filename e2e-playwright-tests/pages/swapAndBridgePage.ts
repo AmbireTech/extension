@@ -229,6 +229,7 @@ export class SwapAndBridgePage extends BasePage {
     await this.openTokenMenu(selectors.swapAndBridge.receiveTokenDropdown)
 
     await this.page.getByTestId(selectors.searchInput).fill(receiveToken.symbol, { timeout: 5000 })
+    // A sheet's hidden copy, which it measures its height with, has the same text
     await expect(
       this.page.getByText('Not found. Try with token address?').filter({ visible: true })
     ).toBeVisible()

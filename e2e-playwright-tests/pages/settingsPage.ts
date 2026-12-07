@@ -100,7 +100,7 @@ export class SettingsPage extends BasePage {
     await this.typeNetworkField('Currency Name', network.ccyName)
     await this.typeNetworkField('Add RPC URL', network.rpcUrl)
 
-    // confirm adding rpc url
+    // confirm adding rpc url (the sheet's hidden measuring copy has the same buttons)
     await this.page.locator(selectors.addRPCURLButton).filter({ visible: true }).click()
     await this.page.waitForTimeout(5000) // wait for adding rpc
     await this.typeNetworkField('Block Explorer URL (optional)', network.explorerUrl)
@@ -118,6 +118,7 @@ export class SettingsPage extends BasePage {
     // The label text sits inside a row (label + optional tooltip icon), so the input is a sibling of that row
     const selector = `//div[text()="${field}"]/parent::div/following-sibling::div//input`
     await this.page.waitForSelector(selector, { state: 'visible', timeout: 5000 })
+    // A sheet's hidden copy, which it measures its height with, has the same label and input
     await this.page.locator(selector).filter({ visible: true }).fill(text)
   }
 

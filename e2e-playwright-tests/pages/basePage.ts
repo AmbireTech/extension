@@ -75,6 +75,15 @@ type SignOutcome =
 /** Reads a USD amount shown in the app, like `$1,234.56`. */
 export const parseUsdAmount = (text: string) => Number.parseFloat(text.replace(/[^0-9.]/g, ''))
 
+/** Reads the USD amount in `locator`. Throws when it is not a number, so a fee check never passes on a value it could not read. */
+const readUsdAmount = async (locator: Locator, label: string) => {
+  const text = await locator.innerText()
+  const amount = parseUsdAmount(text)
+  if (!Number.isFinite(amount)) throw new Error(`Could not read ${label} (got "${text}")`)
+
+  return amount
+}
+
 const getChainName = (chainId: string): string => {
   const chainName = Object.values(tokens)
     .flatMap((tokenByNetwork) => Object.values(tokenByNetwork))
@@ -231,8 +240,11 @@ const acceptUpdatedGasFee = async (
   signPage: Page,
   broadcastMode: BroadcastMode
 ): Promise<BroadcastMode> => {
-  const updatedFee = parseUsdAmount(
-    await signPage.getByTestId(selectors.transaction.updatedFeeAmountText).innerText()
+  const updatedFee = await readUsdAmount(
+    signPage
+      .getByTestId(selectors.transaction.updatedFeeAmountText)
+      .getByTestId(selectors.transaction.feeAmountUsdText),
+    'the updated fee'
   )
   let nextBroadcastMode = broadcastMode
 
@@ -578,18 +590,13 @@ export class BasePage {
 
   /** The fee of the selected fee option on a sign screen, in USD. Throws when it cannot be read. */
   async getSelectedFeeUsd(signPage: Page): Promise<number> {
-    const feeText = await signPage
-      .getByTestId(selectors.transaction.feeTokensSelectDropdown)
-      .locator(selectors.transaction.feeTokenInDollars)
-      .first()
-      .innerText()
-    const feeUsd = parseUsdAmount(feeText)
-
-    if (!Number.isFinite(feeUsd)) {
-      throw new Error(`Could not read the transaction fee (got "${feeText}")`)
-    }
-
-    return feeUsd
+    return readUsdAmount(
+      signPage
+        .getByTestId(selectors.transaction.feeTokensSelectDropdown)
+        .locator(selectors.transaction.feeTokenInDollars)
+        .first(),
+      'the transaction fee'
+    )
   }
 
   /**
@@ -672,11 +679,13 @@ export class BasePage {
       // The fee is read only after a failed estimation was retried, and again on every attempt as it can change
       await retryFailedEstimation(signPage, signButton)
       currentBroadcastMode = await this.chooseBroadcastMode(signPage, currentBroadcastMode)
-      if (currentBroadcastMode === 'real') recordRealBroadcast()
       // The app can estimate again while the steps above wait, and ignores a click until it is done
       await expectSignButtonReady(signButton)
 
       await beforeSignClick?.()
+      // Recorded right before the press, so an attempt that failed earlier sent nothing and its
+      // retry may still send for real
+      if (currentBroadcastMode === 'real') recordRealBroadcast()
       await pressSignButton(signPage, signButton, holdToSign)
       await afterSignClick?.()
     }

@@ -77,6 +77,7 @@ export class GasTankPage extends BasePage {
       .first()
     await firstTransaction.click()
 
+    // assert, on the sheet itself and not on the hidden copy it measures its height with
     await expect(
       this.page.locator(selectors.dashboard.fuelGasTankTransactionPill).filter({ visible: true })
     ).toContainText('Fuel gas tank with')

@@ -185,6 +185,7 @@ export class DashboardPage extends BasePage {
     await expect(this.page.getByTestId(selectors.sigtool.dappWrapper)).toHaveCount(1)
 
     const button = this.page.getByTestId(selectors.sigtool.sigToolIconButton)
+    // A sheet's hidden copy, which it measures its height with, has the same text
     const disconnect = this.page.locator(selectors.sigtool.disconnectDapp).filter({ visible: true })
 
     await button.waitFor({ state: 'visible' })

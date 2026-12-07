@@ -208,9 +208,6 @@ export class TransferPage extends BasePage {
       await this.selectFeeToken(feePayerAddress, feeToken, payWithGasTank)
     }
 
-    // start monitoring requests
-    await this.monitorRequests()
-
     // Sign & Broadcast
     // The signing authentication (password/biometrics re-confirmation) modal is mobile-only -
     // on web the keystore signs directly once signButton is clicked, with nothing further to
@@ -223,6 +220,8 @@ export class TransferPage extends BasePage {
         .getByTestId(selectors.transaction.confirmingYourTransactionText)
         .or(this.page.getByTestId(selectors.txnStatus)),
       beforeSignClick: async () => {
+        // Starts at the first press, so a slow signing step can't catch the periodic refresh
+        await this.monitorRequests()
         await ledgerSimulatorControls?.resetEvents()
       },
       afterSignClick: async () => {

@@ -159,6 +159,7 @@ const selectors = {
     dualChoiceModalTitle: 'dual-choice-modal-title-text',
     previousFeeAmountText: 'previous-fee-amount',
     updatedFeeAmountText: 'updated-fee-amount',
+    feeAmountUsdText: 'fee-amount-usd',
     signPassAuthField: 'signing-auth-password-field',
     signConfirmButton: 'signing-auth-confirm-button',
     bundlerWarning: 'bundler-warning',

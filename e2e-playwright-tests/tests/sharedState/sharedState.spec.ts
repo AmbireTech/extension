@@ -17,7 +17,7 @@ let sharedPages: PageManager
 // mocked one waits for that first (see `waitForMockedNoncesToSettle`). The mocked batch swap is
 // the last test on Base, so this wait doesn't slow the session down.
 test.describe('sharedState', { tag: ['@sharedState', '@tx', '@txBasicAccount'] }, () => {
-  test.describe.configure({ mode: 'default', retries: mainConstants.txTestRetries })
+  test.describe.configure({ mode: 'default' })
 
   test.beforeAll(async ({ pages }) => {
     await pages.initWithStorage(baParams)
@@ -25,6 +25,8 @@ test.describe('sharedState', { tag: ['@sharedState', '@tx', '@txBasicAccount'] }
   })
 
   test.describe('Transfer', () => {
+    test.describe.configure({ retries: mainConstants.txTestRetries })
+
     test.beforeEach(async () => {
       await sharedPages.dashboard.navigateToDashboard()
     })
@@ -95,6 +97,8 @@ test.describe('sharedState', { tag: ['@sharedState', '@tx', '@txBasicAccount'] }
   })
 
   test.describe('Swap & Bridge', () => {
+    test.describe.configure({ retries: mainConstants.txTestRetries })
+
     test.beforeEach(async () => {
       await sharedPages.dashboard.navigateToDashboard()
     })

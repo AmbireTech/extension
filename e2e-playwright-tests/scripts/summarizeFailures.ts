@@ -8,6 +8,7 @@ import type {
 } from '@playwright/test/reporter'
 
 import { MOCKED_BROADCAST_ANNOTATION } from '../constants/annotations'
+import mainConstants from '../constants/mainConstants'
 
 // Usage: ts-node scripts/summarizeFailures.ts <merged JSON report> <markdown output>
 // NEEDS_JSON holds `toJSON(needs)` of the report job, so jobs that broke outside a test show too.
@@ -17,22 +18,41 @@ import { MOCKED_BROADCAST_ANNOTATION } from '../constants/annotations'
 /** Job results that mean the job broke. A job that hits its timeout ends as `cancelled` */
 const BROKEN_JOB_RESULTS = ['failure', 'cancelled']
 
+// The JSON report drops the leading @ of a tag
+const TX_TEST_TAG = mainConstants.txTestTag.replace('@', '')
+
 type JobResults = Record<string, { result: string }>
+
+type ReportTest = { spec: JSONReportSpec; test: JSONReportTest }
 
 const collectSpecs = (suites: JSONReportSuite[]): JSONReportSpec[] =>
   suites.flatMap((suite) => [...suite.specs, ...collectSpecs(suite.suites ?? [])])
 
-const isMocked = (test: JSONReportTest) =>
-  test.results.some((result) =>
-    result.annotations.some(({ type }) => type === MOCKED_BROADCAST_ANNOTATION)
-  )
+const collectTests = (report: JSONReport): ReportTest[] =>
+  collectSpecs(report.suites).flatMap((spec) => spec.tests.map((test) => ({ spec, test })))
 
-const listTests = (report: JSONReport, isListed: (test: JSONReportTest) => boolean) =>
-  collectSpecs(report.suites).flatMap((spec) =>
-    spec.tests
-      .filter(isListed)
-      .map((test) => `- ${spec.title} (${test.projectName}), \`${spec.file}:${spec.line}\``)
+const formatTest = ({ spec, test }: ReportTest) =>
+  `- ${spec.title} (${test.projectName}), \`${spec.file}:${spec.line}\``
+
+/** Why the mock answered the broadcasts of `test`, once per reason. Empty when nothing was mocked. */
+const getMockedBroadcastReasons = (test: JSONReportTest) => [
+  ...new Set(
+    test.results.flatMap((result) =>
+      result.annotations
+        .filter(({ type }) => type === MOCKED_BROADCAST_ANNOTATION)
+        .map(({ description }) => description ?? '')
+    )
   )
+]
+
+// Only the `@tx` tests, as they are the ones a mock keeps from sending their real transaction
+const getMockedTxTests = (tests: ReportTest[]) =>
+  tests.flatMap((reportTest) => {
+    const reasons = getMockedBroadcastReasons(reportTest.test)
+    if (!reportTest.spec.tags.includes(TX_TEST_TAG) || !reasons.length) return []
+
+    return [`${formatTest(reportTest)}: ${reasons.join('; ')}`]
+  })
 
 const getBrokenJobs = (jobResults: JobResults) =>
   Object.entries(jobResults)
@@ -41,8 +61,9 @@ const getBrokenJobs = (jobResults: JobResults) =>
 
 const buildSummary = (report: JSONReport | null, jobResults: JobResults) => {
   const brokenJobs = getBrokenJobs(jobResults)
-  const failedTests = report ? listTests(report, (test) => test.status === 'unexpected') : []
-  const mockedTests = report ? listTests(report, isMocked) : []
+  const tests = report ? collectTests(report) : []
+  const failedTests = tests.filter(({ test }) => test.status === 'unexpected').map(formatTest)
+  const mockedTxTests = getMockedTxTests(tests)
 
   const lines = ['## E2E failures', '']
 
@@ -58,7 +79,9 @@ const buildSummary = (report: JSONReport | null, jobResults: JobResults) => {
     lines.push('No test failed.', '')
   }
 
-  if (mockedTests.length) lines.push('### Mocked broadcast', '', ...mockedTests, '')
+  if (mockedTxTests.length) {
+    lines.push('### `@tx` tests with a mocked broadcast', '', ...mockedTxTests, '')
+  }
 
   return lines.join('\n')
 }
