@@ -44,6 +44,7 @@ const AddOrUpdateNetworkScreen = () => {
     handlePrimaryButtonPress,
     handleRetryWithDifferentRpcUrl,
     resolveButtonText,
+    updateButtonText,
     dappSafetyBanners,
     holdToProceed,
     view
@@ -67,7 +68,7 @@ const AddOrUpdateNetworkScreen = () => {
             onReject={handleDenyButtonPress}
             onResolve={handleUpdateNetwork}
             holdToProceed={holdToProceed}
-            resolveButtonText={t('Update network')}
+            resolveButtonText={updateButtonText}
             rejectButtonText={t('Reject')}
             resolveDisabled={
               !areParamsValid ||

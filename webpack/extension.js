@@ -160,9 +160,9 @@ function processManifest(content, mode) {
   return manifestJSON
 }
 
-// The LavaMoat plugin set, enabled only for production webkit builds: the
+// The LavaMoat plugin set, enabled only for production builds: the
 // LavaMoatPlugin itself, a verifier for ignored modules, and a plugin that
-// always emits the SES lockdown source as a standalone asset. See the inline
+// emits the SES lockdown source as a standalone lockdown.js asset. See the inline
 // comments and README.MD for the policy-generation workflow.
 function createLavaMoatPlugins() {
   return [
@@ -170,15 +170,18 @@ function createLavaMoatPlugins() {
       generatePolicy: process.env.LAVAMOAT_GENERATE_POLICY === 'true',
       // Where policy.json and policy-override.json live
       policyLocation: path.resolve(ROOT_DIR, 'lavamoat/webpack'),
-      // Inline the SES lockdown shim directly into the background and main UI chunks.
+      // Webkit: inline the SES lockdown shim directly into background.js.
       // This is critical for MV3 service workers where we can't control
-      // script load order via <script> tags and ensures that popup/tab UIs
-      // run under SES lockdown.
-      // Note: Chunk files (e.g. 738.js in build/webpack-prod) do NOT need inline SES:
-      // they are always loaded by the webpack runtime inside background.js or
-      // main.js (including background-*.js / main-*.js variants) and execute
+      // script load order via <script> tags. The background entry is never split
+      // on webkit (see splitChunks below), so exactly one file gets SES.
+      // Note: lazy chunk files (e.g. 738.js in build/webpack-prod) do NOT need inline SES:
+      // they are always loaded by the webpack runtime inside background.js and execute
       // in the same realm, which is already locked down.
-      inlineLockdown: /^(background)(-.*)?\.js$/,
+      // Gecko: the background is an HTML page split into <5MB chunks (AMO limit).
+      // Inlining SES into each `background-*.js` part would evaluate it several times
+      // in the same realm, so instead background.html loads `./lockdown.js` once,
+      // the same way the UI pages (index.html, tab.html, etc.) do.
+      inlineLockdown: isWebkit ? /^background\.js$/ : undefined,
       lockdown: {
         errorTaming: 'unsafe-debug',
         stackFiltering: 'verbose',
@@ -193,9 +196,10 @@ function createLavaMoatPlugins() {
       // to reduce bundle size. Same policy works for both gecko and webkit builds.
       readableResourceIds: process.env.LAVAMOAT_GENERATE_POLICY === 'true',
       // HtmlWebpackPluginInterop is only used when inlineLockdown is NOT set.
-      // Since we use inlineLockdown (required for MV3 service workers), this
-      // is a no-op. SES is prepended directly into background.js, which works
-      // for both MV3 (service worker) and Gecko (loaded via <script> tag).
+      // On webkit we use inlineLockdown (required for MV3 service workers), so this
+      // is a no-op there. On gecko it would inject <script src="./lockdown">, but all our
+      // HTML templates already include <script src="./lockdown.js"> (see EmitLockdownFilePlugin),
+      // so the automatic injection stays off to avoid loading SES twice.
       HtmlWebpackPluginInterop: false,
       // Policy validation checks. Disable during initial policy generation to
       // avoid CodeGenerationError issues. Re-enable once policy.json is stable
@@ -233,11 +237,14 @@ function createLavaMoatPlugins() {
     // original LavaMoat warning message.
     new LavamoatIgnoredModulesVerifyPlugin(),
     // LavaMoat's inlineLockdown and HtmlWebpackPluginInterop are mutually exclusive.
-    // When inlineLockdown is enabled, no standalone lockdown file is emitted,
+    // When inlineLockdown is enabled (webkit), no standalone lockdown file is emitted,
     // but we need it in our HTML files (tab.html, request-window.html, index.html)
-    // as <script src="./lockdown">, which requires the file to exist.
-    // This plugin bridges the gap by always emitting the SES source as
-    // a standalone lockdown asset alongside the inlined background.js.
+    // as <script src="./lockdown.js">, which requires the file to exist.
+    // This plugin bridges the gap by emitting the SES source as
+    // a standalone lockdown.js asset alongside the inlined background.js.
+    // The `.js` extension is required on gecko: Firefox serves extension files by their
+    // extension and refuses to run a <script> without a JavaScript MIME type, which leaves
+    // the LavaMoat runtime without SES (`Compartment is not defined`).
     {
       apply(compiler) {
         compiler.hooks.thisCompilation.tap('EmitLockdownFilePlugin', (compilation) => {
@@ -249,7 +256,21 @@ function createLavaMoatPlugins() {
             () => {
               const { readFileSync } = require('fs')
               const lockdownSource = readFileSync(require.resolve('ses'), 'utf-8')
-              compilation.emitAsset('lockdown', new webpack.sources.RawSource(lockdownSource))
+              // `minimized: true` keeps Terser away: SES must not be optimized or minified
+              compilation.emitAsset('lockdown.js', new webpack.sources.RawSource(lockdownSource), {
+                minimized: true
+              })
+            }
+          )
+          // Without inlineLockdown (gecko) LavaMoat also emits its own extensionless
+          // `lockdown` asset. Nothing references it, so drop it from the build.
+          compilation.hooks.processAssets.tap(
+            {
+              name: 'EmitLockdownFilePlugin',
+              stage: webpack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE
+            },
+            () => {
+              if (compilation.getAsset('lockdown')) compilation.deleteAsset('lockdown')
             }
           )
         })
@@ -414,9 +435,6 @@ module.exports = async function buildExtension(
     // it runs before optimization/minification plugins.
     // See README.MD for policy generation workflow and when to regenerate policies.
     // Only enabled in production builds to avoid HMR conflicts in development.
-    // TODO: Enable for Gecko soon as well.
-    // Gecko currently has a conflict with inlineLockdown because main.js and background.js are split into chunks there,
-    // and ses lockdown is initialized multiple times in the same realm.
     ...(enableLavaMoat ? createLavaMoatPlugins() : []),
     new NodePolyfillPlugin(),
     new webpack.ProvidePlugin({ Buffer: ['buffer', 'Buffer'], process: 'process' }),
@@ -582,6 +600,8 @@ module.exports = async function buildExtension(
         // do not split into chunks the files that should be injected,
         // and background.ts as well, because on WebKit LavaMoat is injected only once in background.ts,
         // and cannot be split into chunks (since there's no corresponding html file as for the other entries main, request-window, tab).
+        // On Gecko the background is loaded via background.html, which loads lockdown once,
+        // so it can (and must, because of the 5MB AMO limit) be split.
         return (
           chunk.name !== 'ambire-inpage' &&
           chunk.name !== 'ethereum-inpage' &&
@@ -589,7 +609,7 @@ module.exports = async function buildExtension(
           chunk.name !== 'onekey-offscreen' &&
           // A worker cannot load other chunks
           chunk.name !== 'privacy-pools-tree-worker' &&
-          (!enableLavaMoat || chunk.name !== 'background')
+          (isGecko || chunk.name !== 'background')
         )
       }
     }

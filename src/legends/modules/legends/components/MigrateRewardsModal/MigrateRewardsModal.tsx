@@ -2,6 +2,7 @@ import { Contract, formatEther, formatUnits, Interface, JsonRpcProvider } from '
 import React, { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { STK_WALLET, WALLET_STAKING_ADDR } from '@ambire-common/consts/addresses'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import CloseIcon from '@legends/components/CloseIcon'
 import { ERROR_MESSAGES } from '@legends/constants/errors/messages'
@@ -17,17 +18,13 @@ import useToast from '@legends/hooks/useToast'
 import { humanizeError } from '@legends/modules/legends/utils/errors/humanizeError'
 import { getRewardsButtonText } from '@legends/utils/getRewardsButtonText'
 
-import { CardAction, CardActionCalls, CardActionPredefined, CardFromResponse } from '../../types'
+import { CardFromResponse } from '../../types'
 import CardActionButton from '../Card/CardAction/actions/CardActionButton'
 import styles from './MigrateRewardsModal.module.scss'
 
-type Action = CardActionPredefined & {
-  calls: CardActionCalls['calls']
-}
 interface MigrateRewardsModalProps {
   isOpen: boolean
   handleClose: () => void
-  action: Action | CardAction | undefined
   meta: CardFromResponse['meta'] | undefined
   card: CardFromResponse['card'] | undefined
 }
@@ -38,14 +35,9 @@ const xWalletIface = new Interface([
   'function lockedShares(address) view returns (uint256)'
 ])
 
-const X_WALLET_TOKEN = '0x47Cd7E91C3CBaAF266369fe8518345fc4FC12935'
+const stkWalletIface = new Interface(['function wrap(uint256)'])
 
-const MigrateRewardsModal: React.FC<MigrateRewardsModalProps> = ({
-  isOpen,
-  handleClose,
-  action,
-  meta
-}) => {
+const MigrateRewardsModal: React.FC<MigrateRewardsModalProps> = ({ isOpen, handleClose, meta }) => {
   const { xWalletClaimableBalance } = usePortfolio()
   const { sendCalls, getCallsStatus } = useErc5792()
   const { onLegendComplete } = useLegendsContext()
@@ -71,7 +63,7 @@ const MigrateRewardsModal: React.FC<MigrateRewardsModalProps> = ({
   const getXWalletBalance = useCallback(async () => {
     if (!connectedAccount) return
     const ethereumProvider = new JsonRpcProvider('https://invictus.ambire.com/ethereum')
-    const walletContract = new Contract(X_WALLET_TOKEN, xWalletIface, ethereumProvider)
+    const walletContract = new Contract(WALLET_STAKING_ADDR, xWalletIface, ethereumProvider)
     Promise.all([
       walletContract.balanceOf!(connectedAccount),
       walletContract.lockedShares!(connectedAccount)
@@ -95,8 +87,7 @@ const MigrateRewardsModal: React.FC<MigrateRewardsModalProps> = ({
   useEscModal(isOpen, closeModal)
 
   const onButtonClick = useCallback(async () => {
-    if (!browserProvider) return
-    if (!action || !('calls' in action) || !action.calls) return
+    if (!browserProvider || !migratableXWalletBalance) return
     // as of feb 2026 this is not needed for latest v's of the extension, because the wallet_sendCalls method handles the chainId
     // but we are not removing it for now, becaus there are many users right now who have not yet updated their extension to latest
     // same applies for most other such cases in rewards
@@ -105,16 +96,27 @@ const MigrateRewardsModal: React.FC<MigrateRewardsModalProps> = ({
     try {
       const signer = await browserProvider.getSigner()
 
-      const formattedCalls = action.calls.map(([to, value, data]) => {
-        return { to, value, data }
-      })
+      // Built here rather than taken from the relayer's card, so that a compromised
+      // relayer can't make this button send arbitrary calls
+      const migrateCalls = [
+        {
+          to: WALLET_STAKING_ADDR,
+          value: '0',
+          data: xWalletIface.encodeFunctionData('approve', [STK_WALLET, migratableXWalletBalance])
+        },
+        {
+          to: STK_WALLET,
+          value: '0',
+          data: stkWalletIface.encodeFunctionData('wrap', [migratableXWalletBalance])
+        }
+      ]
 
       setIsSigning(true)
 
       const sendCallsIdentifier = await sendCalls(
         BigInt(ETHEREUM_CHAIN_ID),
         await signer.getAddress(),
-        formattedCalls,
+        migrateCalls,
         false
       )
 
@@ -136,7 +138,7 @@ const MigrateRewardsModal: React.FC<MigrateRewardsModalProps> = ({
   }, [
     browserProvider,
     switchNetwork,
-    action,
+    migratableXWalletBalance,
     getCallsStatus,
     onLegendComplete,
     sendCalls,

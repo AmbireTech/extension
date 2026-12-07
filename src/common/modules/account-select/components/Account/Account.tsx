@@ -77,7 +77,8 @@ const Account = ({
   withBadges = true,
   withAccountStatus = true,
   badgeKeys,
-  onExtraHeightChange
+  onExtraHeightChange,
+  searchToHighlight
 }: {
   account: AccountInterface
   onSelect?: (addr: string) => void
@@ -134,6 +135,8 @@ const Account = ({
    * row is never shorter, so the rows the list has not rendered yet are where it expects them.
    */
   onExtraHeightChange?: (addr: string, extraHeight: number) => void
+  /** The accounts list search, whose match at the start or the end of the address is shown in bold */
+  searchToHighlight?: string
 }) => {
   const { addr, preferences } = account
   const { t } = useTranslation()
@@ -359,6 +362,7 @@ const Account = ({
         withCopy={isWeb && withCopy}
         withReceive={false}
         withUpdateEnsInTooltip={isSelectable}
+        searchToHighlight={searchToHighlight}
       />
     </View>
   )
