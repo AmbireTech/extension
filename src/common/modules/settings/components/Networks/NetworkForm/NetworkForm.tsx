@@ -49,6 +49,7 @@ import {
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
 import ScrollableWithMoreHint from '@common/modules/settings/components/Networks/NetworkForm/ScrollableWithMoreHint'
 import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -115,7 +116,9 @@ export const RpcSelectorItem = React.memo(
           hovered && { backgroundColor: theme.secondaryBackground }
         ]}
         onPress={() => {
-          if (url !== selectedRpcUrl) onPress(url)
+          if (url === selectedRpcUrl) return
+          playHaptic('selection')
+          onPress(url)
         }}
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}

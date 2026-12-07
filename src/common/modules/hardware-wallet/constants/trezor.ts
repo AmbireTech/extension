@@ -7,3 +7,9 @@ export const TREZOR_CONNECT_MANIFEST = {
   appName: 'Ambire',
   appIcon: 'https://www.ambire.com/ambire-trezor-connect-icon-light.png'
 }
+
+/**
+ * What a request cancelled in Trezor Suite fails with on mobile. Suite reports it without a
+ * code or message, so the deep-link service stamps this one on it
+ */
+export const TREZOR_SUITE_CANCELLED_MESSAGE = 'The request was cancelled in Trezor Suite.'

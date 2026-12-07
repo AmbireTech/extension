@@ -7,6 +7,7 @@ import { getEIP712Hash } from '@ambire-common/libs/signMessage/signMessage'
 import { addHexPrefix } from '@ambire-common/utils/addHexPrefix'
 import { getHdPathFromTemplate } from '@ambire-common/utils/hdPath'
 import { stripHexPrefix } from '@ambire-common/utils/stripHexPrefix'
+import { NFC_CANCELLED_MESSAGE } from '@common/modules/hardware-wallets/nfc/consts'
 import { NfcControllerInterface } from '@common/modules/hardware-wallets/nfc/interfaces/nfcController'
 import { NfcSignature } from '@common/modules/hardware-wallets/nfc/types'
 
@@ -81,7 +82,8 @@ class NfcHardwareSigner implements KeystoreSignerInterface {
       return this.#normalizeSignature(signature)
     } catch (e: any) {
       throw new ExternalSignerError(e?.message || 'Signing the message with the card failed.', {
-        sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true
+        sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true,
+        isRejectedOnDevice: e?.message === NFC_CANCELLED_MESSAGE
       })
     }
   }
@@ -94,7 +96,10 @@ class NfcHardwareSigner implements KeystoreSignerInterface {
     } catch (e: any) {
       throw new ExternalSignerError(
         e?.message || 'Signing the typed data message with the card failed.',
-        { sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true }
+        {
+          sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true,
+          isRejectedOnDevice: e?.message === NFC_CANCELLED_MESSAGE
+        }
       )
     }
   }
@@ -127,7 +132,8 @@ class NfcHardwareSigner implements KeystoreSignerInterface {
       return Transaction.from({ ...unsignedTxn, signature }).serialized
     } catch (e: any) {
       throw new ExternalSignerError(e?.message || 'Signing the transaction with the card failed.', {
-        sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true
+        sendCrashReport: e instanceof ExternalSignerError ? e.sendCrashReport : true,
+        isRejectedOnDevice: e?.message === NFC_CANCELLED_MESSAGE
       })
     }
   }

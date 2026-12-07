@@ -20,6 +20,7 @@ import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { ACCOUNT_AVATAR_SIZE } from '@common/modules/account-select/components/Account/styles'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -146,6 +147,7 @@ const RemoveKey: FC<Props> = ({
   )
 
   const handleRemove = useCallback(async () => {
+    playHaptic('commit')
     setIsRemoving(true)
     setPreviewBeforeRemoval({ storedKey: liveStoredKey, affectedAccounts: liveAffectedAccounts })
     try {
