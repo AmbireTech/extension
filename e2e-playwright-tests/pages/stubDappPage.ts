@@ -3,6 +3,7 @@ import selectors from 'constants/selectors'
 
 import { expect, Page } from '@playwright/test'
 
+import { clickAndWaitForWindowClose } from '../utils/requestWindow'
 import { BasePage } from './basePage'
 
 /** What the app was told when one of its requests settled. */
@@ -68,10 +69,7 @@ export class StubDappPage extends BasePage {
     await expect(connectButton).not.toHaveAttribute('aria-disabled', 'true', {
       timeout: DAPP_SECURITY_CHECK_TIMEOUT
     })
-    // Listened for before the click, as the window can close before the click call returns
-    const closePromise = connectWindow.waitForEvent('close', { timeout: REQUEST_WINDOW_TIMEOUT })
-    await connectButton.click()
-    await closePromise
+    await clickAndWaitForWindowClose(connectButton)
 
     const connectOutcome = await this.getRequestOutcome(CONNECT_REQUEST_ID)
     expect(connectOutcome.status, `connecting the app: ${JSON.stringify(connectOutcome)}`).toBe(

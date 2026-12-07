@@ -326,6 +326,7 @@ const ImportExistingAccountSelectorScreen = () => {
               {buttons.slice(0, VISIBLE_BUTTONS_COUNT).map(renderImportMethod)}
               <Animated.View
                 style={{ height: animatedHeight, opacity: animatedOpacity, overflow: 'hidden' }}
+                testID="more-import-methods"
               >
                 <View onLayout={handleMoreMethodsLayout}>
                   {buttons.slice(VISIBLE_BUTTONS_COUNT).map(renderImportMethod)}
