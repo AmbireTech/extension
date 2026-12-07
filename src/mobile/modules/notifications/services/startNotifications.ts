@@ -26,6 +26,7 @@ import { createNotificationsRelayer } from './notificationsRelayer'
 import notificationsStorage from './notificationsStorage'
 import { setHasPendingActivity, setHasSafesToCheck } from './pendingActivityFlag'
 import { getSignableSafes, startSafeNotifications } from './safeNotifications'
+import { tagSafes } from './safeTags'
 
 import type { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 import type { MainController } from '@ambire-common/controllers/main/main'
@@ -74,13 +75,13 @@ export const startNotifications = ({
     if (appState === 'active') void notifications.refreshPermission()
   })
   setUpNotificationPresentation().catch(reportFailure('setting up how they are shown'))
-  const postNotification = ({ category, title, body }: ActivityNotification) => {
+  const postNotification = ({ category, title, body, accountAddr }: ActivityNotification) => {
     if (!notifications.canPost(category)) return
 
     presentLocalNotification({
       title,
       body,
-      data: { category, route: ROUTES.dashboard }
+      data: { category, route: ROUTES.dashboard, accountAddr }
     }).catch(reportFailure('posting'))
   }
   startActivityNotifications({
@@ -96,7 +97,7 @@ export const startNotifications = ({
     if (!signableSafes) return
 
     notifications.setSafes({
-      safes: signableSafes,
+      safes: tagSafes(signableSafes),
       texts: {
         title: i18n.t('Your Safe needs your signature'),
         body: i18n.t('A Safe you sign for has a new request to sign.')

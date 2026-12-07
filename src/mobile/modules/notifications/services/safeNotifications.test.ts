@@ -127,6 +127,7 @@ describe('Safe notifications', () => {
     expect(notify).toHaveBeenCalledTimes(1)
     expect(notify).toHaveBeenCalledWith({
       category: 'safe',
+      accountAddr: SAFE,
       title: 'Your Safe needs your signature',
       body: 'Team Safe has 2 new requests to sign on Ethereum.'
     })

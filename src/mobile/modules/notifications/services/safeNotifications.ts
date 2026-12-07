@@ -58,11 +58,12 @@ export const mergeSafeCounts = (
 }
 
 export const getSafeNotification = (
-  { count }: NewSafeRequests,
+  { count, safeAddr }: NewSafeRequests,
   safeName: string,
   networkName: string
 ): ActivityNotification => ({
   category: 'safe',
+  accountAddr: safeAddr,
   title: i18n.t('Your Safe needs your signature'),
   body:
     count === 1

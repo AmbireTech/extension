@@ -14,6 +14,8 @@ export interface ActivityNotification {
   category: NotificationCategory
   title: string
   body: string
+  /** The account it is about, which a tap selects */
+  accountAddr?: string
 }
 
 interface PendingOp {

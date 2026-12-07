@@ -50,7 +50,8 @@ export type LiveActivityRegistration = {
  * away, and the push's texts in the app's language. Only Safes, never the user's other accounts
  */
 export interface SafesRegistration {
-  safes: { chainId: number; address: string }[]
+  /** `tag`: random, put in the Safe's push instead of the Safe, see safeTags.ts */
+  safes: { chainId: number; address: string; tag: string }[]
   texts: { title: string; body: string }
 }
 

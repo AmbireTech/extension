@@ -119,7 +119,13 @@ describe('NotificationsController', () => {
 
   describe('when the phone blocks notifications', () => {
     const SAFES = {
-      safes: [{ chainId: 8453, address: '0x0000000000000000000000000000000000000001' }],
+      safes: [
+        {
+          chainId: 8453,
+          address: '0x0000000000000000000000000000000000000001',
+          tag: 'ab'.repeat(16)
+        }
+      ],
       texts: {
         title: 'Your Safe needs your signature',
         body: 'A Safe you sign for has a new request.'
@@ -245,7 +251,13 @@ describe('NotificationsController', () => {
 
   describe('instant Safe notifications', () => {
     const SAFES = {
-      safes: [{ chainId: 8453, address: '0x0000000000000000000000000000000000000001' }],
+      safes: [
+        {
+          chainId: 8453,
+          address: '0x0000000000000000000000000000000000000001',
+          tag: 'ab'.repeat(16)
+        }
+      ],
       texts: {
         title: 'Your Safe needs your signature',
         body: 'A Safe you sign for has a new request.'

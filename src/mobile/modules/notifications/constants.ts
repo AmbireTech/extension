@@ -55,4 +55,8 @@ export type NotificationData = {
   category?: NotificationCategory
   route?: string
   url?: string
+  /** A Safe notification the app posted: the Safe it is about */
+  accountAddr?: string
+  /** A Safe push from the relayer: the tag that stands for the Safe, see safeTags.ts */
+  safeTag?: string
 }
