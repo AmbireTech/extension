@@ -22,7 +22,10 @@ test.describe('Benzin', { tag: '@benzin' }, () => {
     await expect(page.getByText(FINISHED_MAINNET_TXN_SENDER, { exact: true })).toBeVisible()
     await expect(page.getByText('Send', { exact: true })).toBeVisible()
     await expect(page.getByText('0.042', { exact: true })).toBeVisible()
-    await expect(page.getByText('-0.042 ETH', { exact: true })).toBeVisible()
+    // The amount and the token symbol are rendered as separate elements
+    const balanceChangesStep = page.getByTestId(selectors.transaction.explorer.balanceChangesStep)
+    await expect(balanceChangesStep.getByText('-0.042', { exact: true })).toBeVisible()
+    await expect(balanceChangesStep.getByText('ETH', { exact: true })).toBeVisible()
     await expect(page.getByText('confirmed', { exact: true })).toBeVisible()
     await expect(page.getByText(FINISHED_MAINNET_TXN_BLOCK, { exact: true })).toBeVisible()
     await expect(page.getByText('Open explorer')).toBeVisible()

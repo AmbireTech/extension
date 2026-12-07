@@ -75,20 +75,13 @@ jobs:
         working-directory: ./e2e-playwright-tests
         run: yarn benzin
 
-      - name: Setup SSH agent
-        uses: webfactory/ssh-agent@v0.9.1
-        with:
-          ssh-private-key: ${{ secrets.BENZIN_DEPLOY_KEY }}
+      - name: Add deploy date 📅
+        run: date > build/benzin-prod/deployDate
 
-      - name: Deploy to Ambire Explorer Repo gh-pages 🚀🌕
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git clone git@github.com:AmbireTech/benzin-prod-gh-pages.git benzin-prod-gh-pages
-          cd benzin-prod-gh-pages
-          git checkout gh-pages
-          cp -R ../build/benzin-prod/* .
-          date > deployDate
-          git add .
-          git commit -m "Automated deploy from ambire-app"
-          git push origin gh-pages --force
+      - name: Deploy to ambire-app gh-pages 🚀🌕
+        uses: JamesIves/github-pages-deploy-action@v4.7.3
+        with:
+          branch: gh-pages
+          folder: build/benzin-prod
+          cname: explorer.ambire.com
+          commit-message: Automated deploy from ambire-app
