@@ -5,9 +5,8 @@ import { captureException } from '@common/config/analytics/CrashAnalytics'
 
 /** The delay of modules/ambire-live-activity, Android only */
 interface NativeDelayModule {
-  // Builds before `cancelDelay` take no id, and OTA updates still reach them
-  delay?: (...args: [delayId: string, delayMs: number] | [delayMs: number]) => Promise<void>
-  cancelDelay?: (delayId: string) => void
+  delay: (delayId: string, delayMs: number) => Promise<void>
+  cancelDelay: (delayId: string) => void
 }
 
 type TimeoutCallback = (...args: unknown[]) => void
@@ -39,11 +38,11 @@ export const keepTimersRunningDuring = async <T>(run: () => Promise<T>) => {
  * only, called once when the bundle loads.
  */
 export const installBackgroundTimers = () => {
+  if (isInstalled || Platform.OS !== 'android') return
   const nativeModule = requireOptionalNativeModule<NativeDelayModule>('AmbireLiveActivity')
-  const delay = nativeModule?.delay
-  const cancelDelay = nativeModule?.cancelDelay
-  if (isInstalled || Platform.OS !== 'android' || !delay) return
+  if (!nativeModule) return
   isInstalled = true
+  const { delay, cancelDelay } = nativeModule
 
   const originalSetTimeout = global.setTimeout
   const originalClearTimeout = global.clearTimeout
@@ -53,7 +52,7 @@ export const installBackgroundTimers = () => {
 
   const cancelNativeDelay = (timeoutId: unknown) => {
     const delayId = pendingTimeouts.get(timeoutId)
-    if (delayId !== undefined) cancelDelay?.(delayId)
+    if (delayId !== undefined) cancelDelay(delayId)
   }
 
   const setTimeoutWithNativeDelay = (
@@ -77,11 +76,12 @@ export const installBackgroundTimers = () => {
     lastDelayId += 1
     const delayId = String(lastDelayId)
     pendingTimeouts.set(timeoutId, delayId)
-    const nativeDelay = cancelDelay ? delay(delayId, delayMs) : delay(delayMs)
-    nativeDelay.then(fire).catch((error) => {
-      console.error('Background timers: a timeout failed', error)
-      captureException(error)
-    })
+    delay(delayId, delayMs)
+      .then(fire)
+      .catch((error) => {
+        console.error('Background timers: a timeout failed', error)
+        captureException(error)
+      })
 
     return timeoutId
   }
