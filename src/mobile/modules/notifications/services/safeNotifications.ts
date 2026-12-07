@@ -6,7 +6,7 @@ import { ActivityNotification, createNetworkNameGetter } from './activityNotific
 
 import type { MainController } from '@ambire-common/controllers/main/main'
 
-/** How many txns and messages wait for signatures, per Safe and chain id */
+/** How many txns and messages wait for a signature from this device, per Safe and chain id */
 export type SafePendingCounts = Record<string, Record<string, number>>
 
 export interface NewSafeRequests {
@@ -22,7 +22,7 @@ interface SafeCountsStore {
 }
 
 /** The counts the user was last told about or saw, so a new app start doesn't repeat them */
-const KNOWN_SAFE_COUNTS_KEY = 'knownSafePendingCounts'
+const KNOWN_SAFE_COUNTS_KEY = 'knownSafeUnsignedCounts'
 
 /**
  * What is pending now that was not before. A Safe and chain seen for the first time counts as
@@ -108,9 +108,11 @@ const readKnownCounts = (store: SafeCountsStore): SafePendingCounts => {
 }
 
 /**
- * Posts a notification when a Safe gets new txns or messages to sign while the app is in the
- * background. The counts come from the Safe controller, which a background check refreshes
- * even while the wallet is locked.
+ * Posts a notification when a Safe gets new txns or messages to sign, also while the app is
+ * open, as the user may be on a screen without the Safe banners. Only what no owner key on this
+ * device has signed counts, so the device that proposed a txn is not told about it. The counts
+ * come from the Safe controller, which a background check refreshes even while the wallet is
+ * locked.
  *
  * Also reports whether the user has a Safe to check, so a background wake-up starts the
  * controllers for it. Returns the function that stops it.
@@ -119,6 +121,7 @@ export const startSafeNotifications = ({
   mainCtrl,
   store,
   isAllowed,
+  isAllowedWhileOpen,
   subscribeToSettings,
   notify,
   onHasSafesToCheckChange,
@@ -127,6 +130,8 @@ export const startSafeNotifications = ({
   mainCtrl: MainController
   store: SafeCountsStore
   isAllowed: () => boolean
+  /** Replaces `isAllowed` for posting while the app is open */
+  isAllowedWhileOpen: () => boolean
   /** Called back when the notification settings change, as they decide `isAllowed` */
   subscribeToSettings: (onChange: () => void) => () => void
   notify: (notification: ActivityNotification) => void
@@ -143,9 +148,9 @@ export const startSafeNotifications = ({
     ''
 
   const notifyNewRequests = () => {
-    const currentCounts = mainCtrl.safe.pendingCountBySafe
-    // While the app is open, the Safe banners already show what is pending
-    if (AppState.currentState !== 'active' && isAllowed()) {
+    const currentCounts = mainCtrl.safe.unsignedCountBySafe
+    const canPost = AppState.currentState === 'active' ? isAllowedWhileOpen() : isAllowed()
+    if (canPost) {
       getNewSafeRequests(knownCounts, currentCounts).forEach((newRequests) =>
         notify(
           getSafeNotification(

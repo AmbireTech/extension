@@ -49,8 +49,10 @@ import {
 import {
   getPushToken,
   presentLocalNotification,
+  getPresentedSafeNotificationIds,
   setUpNotificationPresentation,
-  subscribeToPushTokenChanges
+  subscribeToPushTokenChanges,
+  subscribeToSafeRequestPushes
 } from '@mobile/modules/notifications/services/nativeNotifications'
 import { createNotificationsRelayer } from '@mobile/modules/notifications/services/notificationsRelayer'
 import notificationsStorage from '@mobile/modules/notifications/services/notificationsStorage'
@@ -458,12 +460,68 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     mainCtrl.accounts.onUpdate(sendSignableSafes)
     mainCtrl.keystore.onUpdate(sendSignableSafes)
     mainCtrl.featureFlags.onUpdate(sendSignableSafes)
+    // The Safe's requests are fetched again only after a few minutes, so the screen would keep
+    // showing the old ones. The fetch also lets startSafeNotifications post what this device
+    // has to sign, as the push itself is hidden. Fetches only when the selected account is a Safe
+    let isRefreshingAfterSafePush = false
+    subscribeToSafeRequestPushes(() => {
+      isRefreshingAfterSafePush = true
+      controllers
+        .refreshSafeTxns()
+        .catch((error) => {
+          console.error('Notifications: refreshing the Safe requests after a push failed', error)
+          reportControllerHostError(error, 'MainController')
+        })
+        .finally(() => {
+          isRefreshingAfterSafePush = false
+        })
+    })
+    // A push that arrives while the app is in the background or closed doesn't reach the app,
+    // and the fetch on returning to it is skipped when the last one was recent. So the Safe
+    // notifications in the system's list are checked instead, once the wallet is unlocked
+    const handledSafeNotificationIds = new Set<string>()
+    const refreshForSafeNotificationsWhileAway = async () => {
+      if (!controllers.keystore.isUnlocked) return
+
+      const presentedIds = await getPresentedSafeNotificationIds()
+      handledSafeNotificationIds.forEach((id) => {
+        if (!presentedIds.includes(id)) handledSafeNotificationIds.delete(id)
+      })
+      const newIds = presentedIds.filter((id) => !handledSafeNotificationIds.has(id))
+      if (!newIds.length) return
+
+      newIds.forEach((id) => handledSafeNotificationIds.add(id))
+      await controllers.refreshSafeTxns()
+    }
+    const checkSafeNotificationsWhileAway = () => {
+      refreshForSafeNotificationsWhileAway().catch((error) => {
+        console.error('Notifications: refreshing the Safe requests on return failed', error)
+        reportControllerHostError(error, 'MainController')
+      })
+    }
+    let wasUnlocked = controllers.keystore.isUnlocked
+    controllers.keystore.onUpdate(() => {
+      const { isUnlocked } = controllers.keystore
+      if (isUnlocked && !wasUnlocked) checkSafeNotificationsWhileAway()
+      wasUnlocked = isUnlocked
+    })
+    // Lives as long as the app, like the controllers
+    AppState.addEventListener('change', (appState) => {
+      if (appState === 'active') checkSafeNotificationsWhileAway()
+    })
+    checkSafeNotificationsWhileAway()
     startSafeNotifications({
       mainCtrl,
       store: notificationsStorage,
       // Posted by the phone only when the relayer doesn't already notify about them
       isAllowed: () =>
         notifications.canPost('safe') && !notifications.areSafeRequestsNotifiedByRelayer,
+      // While the app is open, the relayer's pushes are hidden, as they can't tell the device
+      // that proposed a txn from the others, so the phone posts them itself. Only for the fetch
+      // a push started, as a later fetch may find what the relayer pushed while the app was closed
+      isAllowedWhileOpen: () =>
+        notifications.canPost('safe') &&
+        (isRefreshingAfterSafePush || !notifications.areSafeRequestsNotifiedByRelayer),
       subscribeToSettings: (onChange) => notifications.onUpdate(onChange),
       notify: postNotification,
       onHasSafesToCheckChange: setHasSafesToCheck,

@@ -56,14 +56,14 @@ const createMainCtrl = ({ hasOwnerKey = true } = {}) => {
       }
     },
     safe: {
-      pendingCountBySafe: {} as Record<string, Record<string, number>>,
+      unsignedCountBySafe: {} as Record<string, Record<string, number>>,
       onUpdate: (listener: () => void) => {
         safeListeners.push(listener)
         return () => {}
       }
     },
     setCounts: (counts: Record<string, number>) => {
-      ctrl.safe.pendingCountBySafe = { [SAFE]: counts }
+      ctrl.safe.unsignedCountBySafe = { [SAFE]: counts }
       safeListeners.forEach((listener) => listener())
     },
     importOwnerKey: () => {
@@ -77,11 +77,13 @@ const createMainCtrl = ({ hasOwnerKey = true } = {}) => {
 const start = ({
   mainCtrl = createMainCtrl(),
   store = createStore(),
-  isAllowed = () => true
+  isAllowed = () => true,
+  isAllowedWhileOpen = () => true
 }: {
   mainCtrl?: ReturnType<typeof createMainCtrl>
   store?: ReturnType<typeof createStore>
   isAllowed?: () => boolean
+  isAllowedWhileOpen?: () => boolean
 } = {}) => {
   const notify = jest.fn()
   const onHasSafesToCheckChange = jest.fn()
@@ -89,6 +91,7 @@ const start = ({
     mainCtrl: mainCtrl as any,
     store,
     isAllowed,
+    isAllowedWhileOpen,
     subscribeToSettings: () => () => {},
     notify,
     onHasSafesToCheckChange,
@@ -116,19 +119,9 @@ describe('Safe notifications', () => {
     ).toEqual({ [SAFE]: { '1': 1, '10': 2 }, [other]: { '1': 4 } })
   })
 
-  it('posts nothing while the app is open, but remembers what it saw', () => {
+  it('posts the new requests, also while the app is open, and remembers what it saw', () => {
     const { mainCtrl, notify, store } = start()
     mainCtrl.setCounts({ '1': 1 })
-    mainCtrl.setCounts({ '1': 2 })
-
-    expect(notify).not.toHaveBeenCalled()
-    expect(JSON.parse(store.data.get('knownSafePendingCounts')!)).toEqual({ [SAFE]: { '1': 2 } })
-  })
-
-  it('posts the new requests that arrive while the app is in the background', () => {
-    const { mainCtrl, notify } = start()
-    mainCtrl.setCounts({ '1': 1 })
-    mockAppState.currentState = 'background'
     mainCtrl.setCounts({ '1': 3 })
 
     expect(notify).toHaveBeenCalledTimes(1)
@@ -137,14 +130,14 @@ describe('Safe notifications', () => {
       title: 'Your Safe needs your signature',
       body: 'Team Safe has 2 new requests to sign on Ethereum.'
     })
+    expect(JSON.parse(store.data.get('knownSafeUnsignedCounts')!)).toEqual({ [SAFE]: { '1': 3 } })
   })
 
-  it('does not repeat what was known before a new app start in the background', () => {
+  it('does not repeat what was known before a new app start', () => {
     const store = createStore()
     const first = start({ store })
     first.mainCtrl.setCounts({ '1': 2 })
 
-    mockAppState.currentState = 'background'
     const second = start({ store })
     second.mainCtrl.setCounts({ '1': 2 })
     expect(second.notify).not.toHaveBeenCalled()
@@ -156,10 +149,34 @@ describe('Safe notifications', () => {
     )
   })
 
-  it('posts nothing when the user turned Safe notifications off, and reports no Safes to check', () => {
-    const { mainCtrl, notify, onHasSafesToCheckChange } = start({ isAllowed: () => false })
+  it('posts while the app is open even when the relayer notifies, but not in the background', () => {
+    const { mainCtrl, notify } = start({ isAllowed: () => false })
     mainCtrl.setCounts({ '1': 1 })
+    mainCtrl.setCounts({ '1': 2 })
+    expect(notify).toHaveBeenCalledTimes(1)
+
     mockAppState.currentState = 'background'
+    mainCtrl.setCounts({ '1': 3 })
+    expect(notify).toHaveBeenCalledTimes(1)
+  })
+
+  it('posts in the background when the relayer does not notify', () => {
+    const { mainCtrl, notify } = start({ isAllowedWhileOpen: () => false })
+    mainCtrl.setCounts({ '1': 1 })
+    mainCtrl.setCounts({ '1': 2 })
+    expect(notify).not.toHaveBeenCalled()
+
+    mockAppState.currentState = 'background'
+    mainCtrl.setCounts({ '1': 3 })
+    expect(notify).toHaveBeenCalledTimes(1)
+  })
+
+  it('posts nothing when the user turned Safe notifications off, and reports no Safes to check', () => {
+    const { mainCtrl, notify, onHasSafesToCheckChange } = start({
+      isAllowed: () => false,
+      isAllowedWhileOpen: () => false
+    })
+    mainCtrl.setCounts({ '1': 1 })
     mainCtrl.setCounts({ '1': 2 })
 
     expect(notify).not.toHaveBeenCalled()

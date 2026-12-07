@@ -20,19 +20,27 @@ const CHANNEL_IMPORTANCE: Record<NotificationCategory, Notifications.AndroidImpo
   safe: Notifications.AndroidImportance.HIGH
 }
 
+const isServerPush = ({ trigger }: Notifications.NotificationRequest) =>
+  !!trigger && 'type' in trigger && trigger.type === 'push'
+
 /**
- * Shows nothing while the app is open, because the screen already does, and creates one
- * Android channel per category so each can be muted from the system settings. Called
- * once at startup.
+ * While the app is open, shows only the Safe requests the app posts itself, as the screen
+ * already shows the rest. The relayer's Safe pushes are hidden then, as they also reach the
+ * device that proposed the txn, and the app posts the requests for this device instead.
+ * Also creates one Android channel per category so each can be muted from the system
+ * settings. Called once at startup.
  */
 export const setUpNotificationPresentation = async () => {
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: false,
-      shouldShowList: false,
-      shouldPlaySound: false,
-      shouldSetBadge: false
-    })
+    handleNotification: async ({ request }) => {
+      const isSafeRequest = !isServerPush(request) && request.content.data?.category === 'safe'
+      return {
+        shouldShowBanner: isSafeRequest,
+        shouldShowList: isSafeRequest,
+        shouldPlaySound: isSafeRequest,
+        shouldSetBadge: false
+      }
+    }
   })
 
   if (!isAndroid) return
@@ -108,6 +116,24 @@ export const presentLocalNotification = async ({
     trigger: isAndroid ? { channelId: data.category } : null
   })
 }
+
+/**
+ * Calls back when a server push about a Safe request arrives while the app is open. The
+ * Safe notifications the app posts itself are skipped, as they come right after a fetch.
+ */
+export const subscribeToSafeRequestPushes = (onPush: () => void) => {
+  const subscription = Notifications.addNotificationReceivedListener(({ request }) => {
+    if (isServerPush(request) && request.content.data?.category === 'safe') onPush()
+  })
+
+  return () => subscription.remove()
+}
+
+/** The ids of the Safe notifications in the system's notification list */
+export const getPresentedSafeNotificationIds = async () =>
+  (await Notifications.getPresentedNotificationsAsync())
+    .filter(({ request }) => request.content.data?.category === 'safe')
+    .map(({ request }) => request.identifier)
 
 export interface NotificationTap {
   /** The notification's id, the same for every report of the same tap */
