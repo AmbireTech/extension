@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { AppState } from 'react-native'
 
 import { NavigateOptions } from '@ambire-common/interfaces/ui'
 import { ControllersMiddlewareContext } from '@common/contexts/controllersMiddlewareContext'
@@ -118,7 +119,6 @@ export const ControllersMiddlewareProvider: React.FC<{
 
   useEffect(() => {
     const ctrlsNames = initControllerHost(CONTROLLER_HOST_CONFIG)
-    addAppView()
 
     // Webview has no controllers now
     // void webviewRef.current?.init(CONTROLLER_HOST_CONFIG)
@@ -133,6 +133,22 @@ export const ControllersMiddlewareProvider: React.FC<{
     )
     setIsWorkerReady(true)
   }, [controllerStore, dispatch])
+
+  // Not in initControllerHost, as a background wake-up builds the controllers without showing
+  // the app. iOS mounts the screen even then, so the view is added once the app is shown
+  useEffect(() => {
+    if (AppState.currentState === 'active') {
+      addAppView()
+      return
+    }
+
+    const subscription = AppState.addEventListener('change', (appState) => {
+      if (appState !== 'active') return
+      subscription.remove()
+      addAppView()
+    })
+    return () => subscription.remove()
+  }, [])
 
   // Ask again while there is still nothing on screen, in case the navigation sent when the view
   // registered never arrived. Only once the worker is up, because it drops anything dispatched
