@@ -3,13 +3,16 @@
  * its own channel, so it can also be muted from the system settings.
  * - `marketing` (app news and offers, "News and offers" in the app) is the same for every user
  *   and comes from the relayer
- * - `transactions`, `bridges` and `safe` are posted by the app itself and never involve the relayer
+ * - `transactions` and `bridges` are posted by the app itself. While Use Ambire servers is on,
+ *   the relayer ends a bridge's Live Activity on iOS when the app is closed
+ * - `safe` is posted by the app, and while Use Ambire servers is on, also pushed right away by
+ *   the relayer, which watches the Safes this phone signs for
  */
 export type NotificationCategory = 'marketing' | 'transactions' | 'bridges' | 'safe'
 
 /**
- * The categories the relayer sends. Only these are shared with it when the device is
- * registered; what the user chose for the rest never leaves the phone.
+ * The categories the relayer sends to every user. Only these are shared with it when the device
+ * is registered. The Safe ones are turned off by sending it no Safes, see `setSafes`.
  */
 export const SERVER_NOTIFICATION_CATEGORIES: NotificationCategory[] = ['marketing']
 
