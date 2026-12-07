@@ -1,4 +1,4 @@
-import { HumanizerErc7730Visualization } from '@ambire-common/libs/humanizer/interfaces'
+import { HumanizerStructuredVisualization } from '@ambire-common/libs/humanizer/interfaces'
 
 import type { TextWeight } from '@common/components/Text'
 
@@ -9,14 +9,14 @@ export type EditApprovalCallInfo = {
   callId?: string
 }
 
-export interface Erc7730StructuredAddressProps {
+export interface StructuredAddressProps {
   address: string
   chainId: bigint
   textSize: number
 }
 
-export interface Erc7730StructuredVisualizationProps {
-  item: HumanizerErc7730Visualization & { id: number }
+export interface StructuredVisualizationProps {
+  item: HumanizerStructuredVisualization
   chainId: bigint
   sizeMultiplierSize: number
   textSize: number
@@ -46,6 +46,8 @@ export interface Erc7730StructuredVisualizationProps {
    * transaction unreadable.
    */
   nestingDepth?: number
+  /** Where the visualization is shown. A deadline is shown only when signing (`default`). */
+  type?: 'history' | 'benzin' | 'default'
+  /** The size of an image part (e.g. an NFT). */
+  imageSize?: number
 }
-
-export type Erc7730Row = HumanizerErc7730Visualization['fields'][number]

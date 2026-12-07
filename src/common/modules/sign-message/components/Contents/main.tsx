@@ -23,11 +23,10 @@ import { QrSigningStep } from '@common/modules/hardware-wallets/qr/types'
 import QrSigningFlowScreen from '@common/modules/hardware-wallets/screens/QrSigningFlowScreen'
 import SafeEip712Data from '@common/modules/sign-account-op/components/SafeEip712Data'
 import SafetyChecksBanner from '@common/modules/sign-account-op/components/SafetyChecksBanner'
-import Erc7730TypedMessageContent from '@common/modules/sign-message/components/Contents/Erc7730TypedMessageContent'
+import StructuredTypedMessageContent from '@common/modules/sign-message/components/Contents/StructuredTypedMessageContent'
 import MessageContentLayout from '@common/modules/sign-message/components/Contents/MessageContentLayout'
 import FallbackVisualization from '@common/modules/sign-message/components/FallbackVisualization'
 import Info from '@common/modules/sign-message/components/Info'
-import isErc7730Visualization from '@common/modules/sign-message/utils/isErc7730Visualization'
 import spacings, { SPACING_LG, SPACING_MD, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -122,19 +121,20 @@ const Main = ({
   const visualizeHumanized = useMemo(
     () =>
       !!(
-        humanizedMessage?.fullVisualization?.length &&
+        humanizedMessage?.fullVisualization &&
         network &&
         signMessageState.messageToSign?.content.kind
       ),
     [network, humanizedMessage, signMessageState.messageToSign?.content?.kind]
   )
-  const typedMessageErc7730Visualizations = useMemo(
-    () => humanizedMessage?.fullVisualization?.filter(isErc7730Visualization) || [],
-    [humanizedMessage?.fullVisualization]
-  )
-  const shouldUseErc7730TypedMessageCard =
+  // A typed message visualization with rows (from an ERC-7730 descriptor or a humanizer module)
+  // gets the card with its own parsed and raw tabs
+  const typedMessageVisualizationWithRows = humanizedMessage?.fullVisualization?.fields.length
+    ? humanizedMessage.fullVisualization
+    : undefined
+  const shouldUseTypedMessageCard =
     signMessageState.messageToSign?.content.kind === 'typedMessage' &&
-    typedMessageErc7730Visualizations.length > 0
+    !!typedMessageVisualizationWithRows
   const messageVisualizationMode = isHumanizing
     ? 'humanizing'
     : visualizeHumanized
@@ -184,7 +184,7 @@ const Main = ({
 
   return (
     <Container
-      withScroll={shouldUseErc7730TypedMessageCard || isMobile}
+      withScroll={shouldUseTypedMessageCard || isMobile}
       nativeScrollViewProps={nativeScrollViewProps}
     >
       {isNarrowWebLayout ? (
@@ -290,9 +290,9 @@ const Main = ({
         <View style={flexbox.flex1}>
           <ExpandableCard
             key={messageVisualizationKey}
-            enableToggleExpand={visualizeHumanized && !shouldUseErc7730TypedMessageCard}
+            enableToggleExpand={visualizeHumanized && !shouldUseTypedMessageCard}
             hasArrow={
-              shouldUseErc7730TypedMessageCard
+              shouldUseTypedMessageCard
                 ? false
                 : !humanizedMessage?.canHideDropdownArrow && visualizeHumanized
             }
@@ -309,9 +309,9 @@ const Main = ({
                 <View style={flexbox.flex1}>
                   <Spinner />
                 </View>
-              ) : shouldUseErc7730TypedMessageCard ? (
-                <Erc7730TypedMessageContent
-                  data={typedMessageErc7730Visualizations}
+              ) : shouldUseTypedMessageCard && typedMessageVisualizationWithRows ? (
+                <StructuredTypedMessageContent
+                  data={typedMessageVisualizationWithRows}
                   chainId={network?.chainId || signMessageState.messageToSign?.chainId || 1n}
                   responsiveSizeMultiplier={responsiveSizeMultiplier}
                   messageContent={signMessageState.messageToSign?.content}
@@ -357,7 +357,7 @@ const Main = ({
               )
             }
             expandedContent={
-              shouldUseErc7730TypedMessageCard ? undefined : (
+              shouldUseTypedMessageCard ? undefined : (
                 <FallbackVisualization
                   setHasReachedBottom={isMobile ? noopSetHasReachedBottom : setHasReachedBottom}
                   hasReachedBottom={!!hasReachedBottom}
@@ -375,7 +375,7 @@ const Main = ({
               )
             }
           >
-            {!shouldUseErc7730TypedMessageCard &&
+            {!shouldUseTypedMessageCard &&
               humanizedMessage?.warnings?.map((warning) => {
                 return (
                   <Label

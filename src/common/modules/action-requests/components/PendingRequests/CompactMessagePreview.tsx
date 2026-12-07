@@ -3,7 +3,7 @@ import { StyleProp, View, ViewStyle } from 'react-native'
 
 import { toPersonalSignHex } from '@ambire-common/libs/signMessage/utils'
 import HumanizedVisualization, {
-  shouldUseErc7730DetailedLayout
+  shouldUseDetailedLayout
 } from '@common/components/HumanizedVisualization'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -52,12 +52,10 @@ const CompactMessagePreview = ({ request, humanizedMessage, style }: Props) => {
   }, [request])
   const visualization =
     humanizedMessage?.fromRequestId === request.id ? humanizedMessage.fullVisualization : undefined
-  const shouldUseDetailedErc7730Layout = useMemo(
-    () =>
-      visualization?.some(
-        (item) => item?.type === 'erc7730' && shouldUseErc7730DetailedLayout(item)
-      ) || false,
-    [visualization]
+  const hasRows = !!visualization?.fields.length
+  const isDetailedLayout = useMemo(
+    () => !!visualization && hasRows && shouldUseDetailedLayout(visualization),
+    [hasRows, visualization]
   )
 
   if (request.kind === 'message') {
@@ -70,7 +68,7 @@ const CompactMessagePreview = ({ request, humanizedMessage, style }: Props) => {
     )
   }
 
-  if (!visualization?.length) {
+  if (!visualization) {
     return (
       <View style={style}>
         <FallbackVisualization
@@ -98,9 +96,9 @@ const CompactMessagePreview = ({ request, humanizedMessage, style }: Props) => {
         textSize={12}
         imageSize={12}
         hasPadding={false}
-        erc7730Mode={shouldUseDetailedErc7730Layout ? 'description' : 'summary'}
-        showErc7730DescriptionTitle={shouldUseDetailedErc7730Layout}
-        isErc7730TransactionSummaryLayout={!shouldUseDetailedErc7730Layout}
+        mode={isDetailedLayout ? 'description' : 'summary'}
+        showDescriptionTitle={isDetailedLayout}
+        isTransactionSummaryLayout={hasRows && !isDetailedLayout}
         disableFlex
         style={visualizationStyle}
       />

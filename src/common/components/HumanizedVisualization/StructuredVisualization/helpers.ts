@@ -1,11 +1,10 @@
 import type {
-  HumanizerErc7730Visualization,
+  HumanizerRow,
+  HumanizerStructuredVisualization,
   HumanizerVisualization
 } from '@ambire-common/libs/humanizer/interfaces'
-import { getErc7730RowLabel, getErc7730RowValues } from '@ambire-common/libs/humanizer/utils'
+import { getRowCall, getRowLabel, getRowValues } from '@ambire-common/libs/humanizer/utils'
 import { zeroAddress } from 'viem'
-
-type Erc7730Row = HumanizerErc7730Visualization['fields'][number]
 
 // The plain-text form of the rendered intent (e.g. "Swap"), for label
 // comparisons/heuristics/non-rich surfaces. The leading part is an `action` for
@@ -13,10 +12,10 @@ type Erc7730Row = HumanizerErc7730Visualization['fields'][number]
 // which covers the templates seen in practice - but a template that opens with a
 // placeholder ("{amount} swapped for...") leads with a token/address part
 // instead, and there is no text to read, so callers must handle `undefined`.
-export const getErc7730IntentText = (item: HumanizerErc7730Visualization) => item.intent[0]?.content
+export const getIntentText = (item: HumanizerStructuredVisualization) => item.intent[0]?.content
 
-/** Keeps ERC-7730 text compact in layouts shared by mobile and the side panel. */
-export const MOBILE_ERC7730_TEXT_SIZE = 14
+/** Keeps the visualization text compact in layouts shared by mobile and the side panel. */
+export const MOBILE_VISUALIZATION_TEXT_SIZE = 14
 
 const labelIncludes = (label: string, needles: string[]) => {
   const normalizedLabel = label.trim().toLowerCase()
@@ -24,8 +23,8 @@ const labelIncludes = (label: string, needles: string[]) => {
   return needles.some((needle) => normalizedLabel.includes(needle))
 }
 
-const isSpenderRow = (row: Erc7730Row) => {
-  const label = getErc7730RowLabel(row).trim().toLowerCase()
+const isSpenderRow = (row: HumanizerRow) => {
+  const label = getRowLabel(row).trim().toLowerCase()
 
   return (
     ['spender', 'recipient', 'receiver', 'operator'].some((needle) => label.includes(needle)) ||
@@ -33,47 +32,47 @@ const isSpenderRow = (row: Erc7730Row) => {
   )
 }
 
-const isExpirationRow = (row: Erc7730Row) =>
-  labelIncludes(getErc7730RowLabel(row), ['expires', 'expiration', 'deadline', 'valid', 'until'])
+const isExpirationRow = (row: HumanizerRow) =>
+  labelIncludes(getRowLabel(row), ['expires', 'expiration', 'deadline', 'valid', 'until'])
 
-const isZeroAddressBeneficiaryRow = (row: Erc7730Row) =>
-  labelIncludes(getErc7730RowLabel(row), ['beneficiary']) &&
-  getErc7730RowValues(row).some(
+const isZeroAddressBeneficiaryRow = (row: HumanizerRow) =>
+  labelIncludes(getRowLabel(row), ['beneficiary']) &&
+  getRowValues(row).some(
     (value) => value.type === 'address' && value.address?.toLowerCase() === zeroAddress
   )
 
 // Every field, regardless of what's already shown inline in the intent - for
 // heuristics (spender/recipient detection, swap pairing, layout complexity,
 // nested-call structure) that need full context.
-export const getVisibleErc7730Rows = (item: HumanizerErc7730Visualization) =>
+export const getVisibleRows = (item: HumanizerStructuredVisualization) =>
   item.fields.filter((row) => !isZeroAddressBeneficiaryRow(row))
 
 // The rows to actually render below the intent: `fields` minus whatever the
 // intent already shows inline (`excludedFieldPaths`).
-export const getVisibleErc7730RowsExcludingIntentFields = (item: HumanizerErc7730Visualization) => {
+export const getVisibleRowsExcludingIntentFields = (item: HumanizerStructuredVisualization) => {
   const excludedPaths = new Set(item.excludedFieldPaths)
-  return getVisibleErc7730Rows(item).filter((row) => !excludedPaths.has(row.path ?? ''))
+  return getVisibleRows(item).filter((row) => !excludedPaths.has(row.path ?? ''))
 }
 
 /** A row's values for a single-line layout, where a `break` has nothing to separate. */
-export const getErc7730RowInlineValues = (row: Erc7730Row) =>
-  getErc7730RowValues(row).filter((value) => value.type !== 'break')
+export const getRowInlineValues = (row: HumanizerRow) =>
+  getRowValues(row).filter((value) => value.type !== 'break')
 
-export const hasTokenValue = (row: Erc7730Row) =>
-  getErc7730RowValues(row).some((value) => value.type === 'token')
+export const hasTokenValue = (row: HumanizerRow) =>
+  getRowValues(row).some((value) => value.type === 'token')
 
-export const hasErc7730NativeValueRow = (item: HumanizerErc7730Visualization) =>
-  getVisibleErc7730Rows(item).some(
+export const hasNativeValueRow = (item: HumanizerStructuredVisualization) =>
+  getVisibleRows(item).some(
     (row) =>
-      getErc7730RowLabel(row).trim().toLowerCase() === 'send' &&
-      getErc7730RowValues(row).some(
+      getRowLabel(row).trim().toLowerCase() === 'send' &&
+      getRowValues(row).some(
         (value) =>
           value.type === 'token' && value.address.toLowerCase() === zeroAddress && value.value > 0n
       )
   )
 
-const isOutgoingTokenRow = (row: Erc7730Row) =>
-  labelIncludes(getErc7730RowLabel(row), [
+const isOutgoingTokenRow = (row: HumanizerRow) =>
+  labelIncludes(getRowLabel(row), [
     'send',
     'spend',
     'pay',
@@ -83,8 +82,8 @@ const isOutgoingTokenRow = (row: Erc7730Row) =>
     'amount to send'
   ])
 
-const isIncomingTokenRow = (row: Erc7730Row) =>
-  labelIncludes(getErc7730RowLabel(row), [
+const isIncomingTokenRow = (row: HumanizerRow) =>
+  labelIncludes(getRowLabel(row), [
     'receive',
     'get',
     'buy',
@@ -100,37 +99,44 @@ const isSwapLikeTitle = (title?: string) =>
 // A `call` row is a whole embedded call, which is what made the old descriptor-authored "Action"/
 // "Call" labels worth the detailed layout - the row type now says so directly. Labels are still
 // matched for descriptors that name an ordinary field this way.
-const isComplexActionRow = (row: Erc7730Row) =>
-  row.type === 'call' ||
-  labelIncludes(getErc7730RowLabel(row), ['action', 'call', 'operation', 'method'])
+const isComplexActionRow = (row: HumanizerRow) =>
+  row.content.type === 'call' ||
+  labelIncludes(getRowLabel(row), ['action', 'call', 'operation', 'method'])
 
 const isActionValue = (value: HumanizerVisualization) => value.type === 'action' && !!value.content
 
-export const isNestedErc7730Value = (
-  value: HumanizerVisualization
-): value is HumanizerVisualization & HumanizerErc7730Visualization => value.type === 'erc7730'
+/**
+ * The visualization of the embedded call of a `call` row, when it has rows of its own and so is
+ * shown as a nested block. A call that is only a line of parts is shown inline, as its row values.
+ */
+export const getNestedCallVisualization = (
+  row: HumanizerRow
+): HumanizerStructuredVisualization | undefined => {
+  const call = getRowCall(row)
 
-export const isNestedErc7730Row = (row: Erc7730Row) =>
-  getErc7730RowValues(row).length > 0 && getErc7730RowValues(row).every(isNestedErc7730Value)
+  return call?.fields.length ? call : undefined
+}
 
-export const getDetailedRows = (item: HumanizerErc7730Visualization) => getVisibleErc7730Rows(item)
+export const isNestedCallRow = (row: HumanizerRow) => !!getNestedCallVisualization(row)
+
+export const getDetailedRows = (item: HumanizerStructuredVisualization) => getVisibleRows(item)
 
 const isToLabelValue = (value: HumanizerVisualization) =>
   value.type === 'label' && value.content?.trim().toLowerCase() === 'to'
 
-export const getDetailedActionParts = (row: Erc7730Row) => {
-  const action = getErc7730RowValues(row).find(isActionValue)
+export const getDetailedActionParts = (row: HumanizerRow) => {
+  const action = getRowValues(row).find(isActionValue)
   if (!action) return null
 
-  const recipientLabelIndex = getErc7730RowValues(row).findIndex(
+  const recipientLabelIndex = getRowValues(row).findIndex(
     (value, valueIndex, values) =>
       isToLabelValue(value) && values[valueIndex + 1]?.type === 'address'
   )
   const recipientValues =
     recipientLabelIndex >= 0
-      ? getErc7730RowValues(row).slice(recipientLabelIndex, recipientLabelIndex + 2)
+      ? getRowValues(row).slice(recipientLabelIndex, recipientLabelIndex + 2)
       : []
-  const rightValues = getErc7730RowValues(row).filter(
+  const rightValues = getRowValues(row).filter(
     (value, valueIndex) =>
       value.id !== action.id &&
       valueIndex !== recipientLabelIndex &&
@@ -176,53 +182,53 @@ export const getDetailedValueLines = (values: HumanizerVisualization[]) =>
     )
     .filter((line) => line.length)
 
-export const getErc7730SpenderRow = (item: HumanizerErc7730Visualization) =>
-  getVisibleErc7730Rows(item).find((row) => isSpenderRow(row))
+export const getSpenderRow = (item: HumanizerStructuredVisualization) =>
+  getVisibleRows(item).find((row) => isSpenderRow(row))
 
-export const shouldShowErc7730SpenderRowInSummary = (item: HumanizerErc7730Visualization) =>
-  !isSwapLikeTitle(getErc7730IntentText(item))
+export const shouldShowSpenderRowInSummary = (item: HumanizerStructuredVisualization) =>
+  !isSwapLikeTitle(getIntentText(item))
 
-const getErc7730SwapSummaryRows = (item: HumanizerErc7730Visualization) => {
-  const tokenRows = getVisibleErc7730Rows(item).filter((row) => hasTokenValue(row))
+const getSwapSummaryRows = (item: HumanizerStructuredVisualization) => {
+  const tokenRows = getVisibleRows(item).filter((row) => hasTokenValue(row))
   if (tokenRows.length < 2) return null
 
   const outgoingRow = tokenRows.find((row) => isOutgoingTokenRow(row))
   const incomingRow = tokenRows.find((row) => isIncomingTokenRow(row))
   const hasDirectionalPair = !!outgoingRow && !!incomingRow && outgoingRow !== incomingRow
 
-  if (!hasDirectionalPair && !isSwapLikeTitle(getErc7730IntentText(item))) return null
+  if (!hasDirectionalPair && !isSwapLikeTitle(getIntentText(item))) return null
 
   if (hasDirectionalPair) return [outgoingRow, incomingRow]
 
   return tokenRows.slice(0, 2)
 }
 
-export const getErc7730SummaryRows = (item: HumanizerErc7730Visualization) => {
-  const swapRows = getErc7730SwapSummaryRows(item)
+export const getSummaryRows = (item: HumanizerStructuredVisualization) => {
+  const swapRows = getSwapSummaryRows(item)
   if (swapRows) return swapRows
 
-  const visibleRows = getVisibleErc7730Rows(item)
+  const visibleRows = getVisibleRows(item)
   const amountRow = visibleRows.find((row) => hasTokenValue(row))
   if (amountRow) return [amountRow]
 
   return visibleRows.filter((row) => !isSpenderRow(row) && !isExpirationRow(row)).slice(0, 2)
 }
 
-export const shouldShowErc7730SummaryRowLabel = (
-  item: HumanizerErc7730Visualization,
-  row: Erc7730Row
+export const shouldShowSummaryRowLabel = (
+  item: HumanizerStructuredVisualization,
+  row: HumanizerRow
 ) => {
-  const rowLabel = getErc7730RowLabel(row).trim()
+  const rowLabel = getRowLabel(row).trim()
   if (!rowLabel) return false
 
-  return rowLabel !== getErc7730IntentText(item)?.trim()
+  return rowLabel !== getIntentText(item)?.trim()
 }
 
-export const shouldUseErc7730DetailedLayout = (item: HumanizerErc7730Visualization) => {
-  if (labelIncludes(getErc7730IntentText(item) || '', ['multicall', 'batch', 'bundle'])) return true
-  if (getVisibleErc7730Rows(item).some(isNestedErc7730Row)) return true
+export const shouldUseDetailedLayout = (item: HumanizerStructuredVisualization) => {
+  if (labelIncludes(getIntentText(item) || '', ['multicall', 'batch', 'bundle'])) return true
+  if (getVisibleRows(item).some(isNestedCallRow)) return true
 
-  const summaryRows = getErc7730SummaryRows(item)
+  const summaryRows = getSummaryRows(item)
   if (summaryRows.some(hasTokenValue)) return false
 
   const complexActionRows = summaryRows.filter(isComplexActionRow)

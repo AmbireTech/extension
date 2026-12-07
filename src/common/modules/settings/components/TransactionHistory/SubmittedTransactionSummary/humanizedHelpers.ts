@@ -9,7 +9,10 @@ import { flattenHumanizerVisualizations } from '@ambire-common/libs/humanizer/ut
 
 import { DappInteraction, SubmittedAccountOpLike } from './types'
 
-import type { HumanizerVisualization, IrCall } from '@ambire-common/libs/humanizer/interfaces'
+import type {
+  HumanizerStructuredVisualization,
+  IrCall
+} from '@ambire-common/libs/humanizer/interfaces'
 const WALLET_STAKING_ACTIVITY_MATCHES = [
   {
     action: 'Wrap',
@@ -55,7 +58,7 @@ const getWalletStakingInteraction = (humanizedCalls: IrCall[]): DappInteraction 
 export const getHumanizedCalls = (submittedAccountOp: SubmittedAccountOpLike): IrCall[] => {
   const accountOp = submittedAccountOpToAccountOp(submittedAccountOp)
 
-  return humanizeAccountOp(accountOp).map((call, index) => ({
+  return humanizeAccountOp(accountOp).calls.map((call, index) => ({
     ...call,
     id: call.id || String(index)
   }))
@@ -66,11 +69,8 @@ export const getHumanizedCalls = (submittedAccountOp: SubmittedAccountOpLike): I
 // own verb rather than with the descriptor's plain `intent`.
 const SEND_INTENT_WORDS = ['send', 'transfer']
 
-const isSendVisualization = (visualization?: HumanizerVisualization): boolean => {
-  if (!visualization) return false
-
-  const intentText =
-    visualization.type === 'erc7730' ? visualization.intent[0]?.content : visualization.content
+const isSendVisualization = (visualization?: HumanizerStructuredVisualization): boolean => {
+  const intentText = visualization?.intent[0]?.content
 
   return !!intentText && SEND_INTENT_WORDS.includes(intentText.trim().toLowerCase())
 }
@@ -138,7 +138,7 @@ export const getDappInteractionsFromHumanizedCalls = (
   const sendAddresses = Array.from(
     new Set(
       humanizedCalls.flatMap((call) => {
-        if (!isSendVisualization(call.fullVisualization?.[0])) return []
+        if (!isSendVisualization(call.fullVisualization)) return []
 
         return flattenHumanizerVisualizations(call.fullVisualization).flatMap((item) =>
           item.type === 'address' && item.address ? [item.address] : []
@@ -178,10 +178,10 @@ export const getDappInteractionsFromHumanizedCalls = (
   }
 
   const gasTankHumanization = humanizedCalls.find(
-    (call) => call.fullVisualization?.[0]?.content === 'Fuel gas tank with'
+    (call) => call.fullVisualization?.intent[0]?.content === 'Fuel gas tank with'
   )
   if (gasTankHumanization) {
-    const gasTankToken = gasTankHumanization.fullVisualization?.[1]
+    const gasTankToken = gasTankHumanization.fullVisualization?.intent[1]
 
     addInteraction({
       id: 'fallback:gasTank',
@@ -195,7 +195,7 @@ export const getDappInteractionsFromHumanizedCalls = (
 
   // e.g. a smart account owner of a Safe approving its transaction, as it can't sign it
   const isSafeApproval = humanizedCalls.some((call) => {
-    const firstVisualization = call.fullVisualization?.[0]
+    const firstVisualization = call.fullVisualization?.intent[0]
     return (
       firstVisualization?.type === 'action' &&
       firstVisualization.content === SAFE_APPROVE_HASH_ACTION
