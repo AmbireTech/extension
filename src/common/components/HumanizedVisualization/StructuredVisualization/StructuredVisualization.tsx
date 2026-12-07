@@ -75,6 +75,12 @@ const getTextPartColor = (
   return theme.primaryText
 }
 
+const getTextPartWeight = (part: HumanizerVisualization, isLinePart: boolean) => {
+  if (part.isBold || part.type === 'action') return 'semiBold'
+
+  return isLinePart ? 'regular' : 'medium'
+}
+
 const StructuredVisualization: FC<StructuredVisualizationProps> = ({
   item,
   chainId,
@@ -145,8 +151,15 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
   // values already rendered as part of the interpolated intent (item.intent).
   const visibleRows = useMemo(() => getVisibleRowsExcludingIntentFields(item), [item])
   const renderValue = useCallback(
-    (valueItem: HumanizerVisualization, overrideTextSize = textSize): React.ReactNode => {
+    (
+      valueItem: HumanizerVisualization,
+      overrideTextSize = textSize,
+      // A part of a one-line visualization, which keeps the logos and each part its own spacing
+      isLinePart = false
+    ): React.ReactNode => {
       if (!valueItem || ('isHidden' in valueItem && valueItem.isHidden)) return null
+
+      const lineSpacing = isLinePart ? { marginRight: SPACING_TY * sizeMultiplierSize } : undefined
 
       if (valueItem.type === 'token') {
         const tokenChainId = valueItem.chainId || chainId
@@ -169,6 +182,31 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
         const shouldShowEditApproval =
           !!editApprovalCallInfo &&
           valueItem.address.toLowerCase() === editApprovalCallInfo.token.toLowerCase()
+
+        if (isLinePart) {
+          return (
+            <React.Fragment key={valueItem.id}>
+              <TokenOrNft
+                sizeMultiplierSize={sizeMultiplierSize}
+                value={valueItem.value}
+                address={valueItem.address}
+                textSize={overrideTextSize}
+                chainId={tokenChainId}
+                knownTokenInfo={valueItem.tokenInfo}
+              />
+              {usdValue}
+              {shouldShowEditApproval && (
+                <EditApproval
+                  editCall={editApprovalCallInfo.setter}
+                  token={editApprovalCallInfo.token}
+                  value={editApprovalCallInfo.amount}
+                  chainId={tokenChainId}
+                  id={editApprovalCallInfo.callId}
+                />
+              )}
+            </React.Fragment>
+          )
+        }
 
         if (mode === 'summary') {
           return (
@@ -251,6 +289,21 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
       }
 
       if (valueItem.type === 'address' && valueItem.address) {
+        if (isLinePart) {
+          return (
+            <View key={valueItem.id} style={[{ flexShrink: 1 }, lineSpacing]}>
+              <HumanizerAddress
+                address={valueItem.address}
+                chainId={valueItem.chainId || chainId}
+                fontSize={overrideTextSize}
+                actionsMode="inline"
+                isLocalLabelOnly={valueItem.isLocalLabelOnly}
+                verification={valueItem.verification}
+              />
+            </View>
+          )
+        }
+
         return (
           <HumanizerAddress
             key={valueItem.id}
@@ -271,7 +324,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
           <ChainVisualization
             chainId={valueItem.chainId}
             key={valueItem.id}
-            marginRight={0}
+            marginRight={lineSpacing?.marginRight ?? 0}
             textSize={overrideTextSize}
           />
         )
@@ -283,7 +336,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
             key={valueItem.id}
             deadline={valueItem.value}
             textSize={overrideTextSize}
-            marginRight={0}
+            marginRight={lineSpacing?.marginRight ?? 0}
           />
         )
       }
@@ -334,14 +387,19 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
 
         if (isMobile) {
           return (
-            <View key={valueItem.id} style={{ maxWidth: '100%' }}>
+            <View key={valueItem.id} style={[{ maxWidth: '100%' }, lineSpacing]}>
               {linkText}
             </View>
           )
         }
 
         return (
-          <a key={valueItem.id} onClick={stopPropagation} style={{ maxWidth: '100%' }} href={url}>
+          <a
+            key={valueItem.id}
+            onClick={stopPropagation}
+            style={{ maxWidth: '100%', ...lineSpacing }}
+            href={url}
+          >
             {linkText}
           </a>
         )
@@ -358,10 +416,13 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
           <Text
             key={valueItem.id}
             fontSize={overrideTextSize}
-            weight={valueItem.isBold || valueItem.type === 'action' ? 'semiBold' : 'medium'}
+            weight={getTextPartWeight(valueItem, isLinePart)}
             color={getTextPartColor(valueItem, theme)}
             style={[
-              { textAlign: 'right', flexShrink: 1, minWidth: 0 },
+              isLinePart
+                ? { maxWidth: '100%' }
+                : { textAlign: 'right', flexShrink: 1, minWidth: 0 },
+              lineSpacing,
               valueItem.mlMi && spacings.mlMi
             ]}
           >
@@ -535,10 +596,10 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.wrap,
-          { minWidth: 0, flexShrink: 1, gap: SPACING_TY * sizeMultiplierSize }
+          { minWidth: 0, flexShrink: 1 }
         ]}
       >
-        {item.intent.map((part) => renderValue(part))}
+        {item.intent.map((part) => renderValue(part, textSize, true))}
       </View>
     )
   }

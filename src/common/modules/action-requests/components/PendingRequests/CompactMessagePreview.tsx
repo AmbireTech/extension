@@ -50,8 +50,10 @@ const CompactMessagePreview = ({ request, humanizedMessage, style }: Props) => {
       signature: null
     }
   }, [request])
-  const visualization =
-    humanizedMessage?.fromRequestId === request.id ? humanizedMessage.fullVisualization : undefined
+  // The sign message controller holds one humanization, which must not be shown for other requests
+  const ownHumanizedMessage =
+    humanizedMessage?.fromRequestId === request.id ? humanizedMessage : undefined
+  const visualization = ownHumanizedMessage?.fullVisualization
   const hasRows = !!visualization?.fields.length
   const isDetailedLayout = useMemo(
     () => !!visualization && hasRows && shouldUseDetailedLayout(visualization),
@@ -73,7 +75,7 @@ const CompactMessagePreview = ({ request, humanizedMessage, style }: Props) => {
       <View style={style}>
         <FallbackVisualization
           messageToSign={typedMessageToSign}
-          humanizedMessage={humanizedMessage}
+          humanizedMessage={ownHumanizedMessage}
           setHasReachedBottom={markPreviewAsRead}
           hasReachedBottom
           scrollEnabled={false}
