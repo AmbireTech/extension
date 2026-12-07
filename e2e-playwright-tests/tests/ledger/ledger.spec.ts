@@ -13,9 +13,12 @@ import { SpeculosDevice } from '../../libs/speculos-device/device'
 const LEDGER_EMULATOR_HTTP_URL = process.env.LEDGER_EMULATOR_HTTP_URL
 
 test.describe('ledger', { tag: '@ledgerTests' }, () => {
-  test.describe.configure({ mode: 'serial' })
-
   test.setTimeout(600000)
+
+  // The emulator keeps its settings for the whole run, and any test may run first or alone
+  test.beforeAll(async () => {
+    await new SpeculosDevice({ baseUrl: LEDGER_EMULATOR_HTTP_URL }).enableBlindSigning()
+  })
 
   test.afterEach(async ({ context }) => {
     await context.close()
@@ -91,39 +94,9 @@ test.describe('ledger', { tag: '@ledgerTests' }, () => {
     })
   })
 
-  test('ledger BA - send transaction with native token', async ({ pages }) => {
-    await test.step('init BA storage', async () => {
-      await pages.initWithStorage(ledgerBaParams)
-    })
-
-    await test.step('send transaction and pay with native token', async () => {
-      const ledgerSimulatorControls = new SpeculosDevice({ baseUrl: LEDGER_EMULATOR_HTTP_URL })
-
-      // Enable blind signing in Ledger settings, otherwise the transaction won't be signed
-      // It should only once for all tests, but enabling it in each test
-      // to make sure it's enabled when running tests separately with test.only
-      await ledgerSimulatorControls.enableBlindSigning()
-
-      const sendToken = tokens.usdc.optimism
-      const feeToken = tokens.eth.optimism
-      const recipientAddress = SA_ADDRESS
-      const message = 'Transfer done!'
-
-      await runSimpleTransferFlow({
-        pages,
-        sendToken,
-        recipientAddress,
-        feeToken,
-        payWithGasTank: false,
-        message,
-        assertNoInitialTx: true,
-        ledgerSimulatorControls
-      })
-    })
-  })
-
   // Smart Account with storage tests
-  test('ledger SA - top up Gas Tank with 0.1$ on Base', async ({ pages }) => {
+  // The Smart Account top-up sends for real, and the swap below signs a real Ledger SA transaction
+  test('ledger SA - top up Gas Tank on Base', async ({ pages }) => {
     await test.step('init SA storage', async () => {
       await pages.initWithStorage(ledgerSaParams)
     })
@@ -133,20 +106,17 @@ test.describe('ledger', { tag: '@ledgerTests' }, () => {
         baseUrl: LEDGER_EMULATOR_HTTP_URL
       })
 
-      // It should be enabled only when running the exact test with (test.only) locally,
-      // Otherwise, the simulator will not be able to sign blind transactions.
-      // await ledgerSimulatorControls.enableBlindSigning()
-
       const sendToken = tokens.usdc.base
       const message = 'Top up ready!'
-      const topUpAmount = '0.03'
+      const topUpAmountUsd = await pages.gasTank.getTopUpAmountUsd()
 
-      await pages.gasTank.topUpGasTank(sendToken, topUpAmount)
+      await pages.gasTank.topUpGasTank(sendToken, topUpAmountUsd)
 
       await pages.transfer.signSlowSpeedTransaction({
         sendToken,
         message,
-        ledgerSimulatorControls
+        ledgerSimulatorControls,
+        broadcast: 'mocked'
       })
     })
 
@@ -165,10 +135,6 @@ test.describe('ledger', { tag: '@ledgerTests' }, () => {
         baseUrl: LEDGER_EMULATOR_HTTP_URL
       })
 
-      // It should be enabled only when running the exact test with (test.only) locally,
-      // Otherwise, the simulator will not be able to sign blind transactions.
-      // await ledgerSimulatorControls.enableBlindSigning()
-
       const sendToken = tokens.usdc.base
       const recipientAddress = SA_ADDRESS
 
@@ -176,38 +142,8 @@ test.describe('ledger', { tag: '@ledgerTests' }, () => {
         pages,
         sendToken,
         recipientAddress,
-        ledgerSimulatorControls
-      })
-    })
-  })
-
-  test('ledger SA - should "proceed" Swap from the Pending Route component with a Smart Account', async ({
-    pages
-  }) => {
-    await test.step('init SA storage', async () => {
-      await pages.initWithStorage(ledgerSaParams)
-    })
-
-    await test.step('proceed Swap from the Pending Route component with a Smart Account', async () => {
-      const ledgerSimulatorControls = new SpeculosDevice({
-        baseUrl: LEDGER_EMULATOR_HTTP_URL
-      })
-
-      // It should be enabled only when running the exact test with (test.only) locally,
-      // Otherwise, the simulator will not be able to sign blind transactions.
-      // await ledgerSimulatorControls.enableBlindSigning()
-
-      const fromToken = tokens.usdc.base
-      const toToken = tokens.wallet.base
-      const sendAmount = 0.01
-
-      await runSwapProceedFlow({
-        pages,
-        fromToken,
-        toToken,
-        sendAmount,
-        assertNoInitialTx: true,
-        ledgerSimulatorControls
+        ledgerSimulatorControls,
+        broadcast: 'mocked'
       })
     })
   })
@@ -224,10 +160,8 @@ test.describe('ledger', { tag: '@ledgerTests' }, () => {
         baseUrl: LEDGER_EMULATOR_HTTP_URL
       })
 
-      // It should be enabled only when running the exact test with (test.only) locally,
-      // Otherwise, the simulator will not be able to sign blind transactions.
-      // await ledgerSimulatorControls.enableBlindSigning()
-
+      // The account is deployed on Base, so one signature is enough, while on a network without it
+      // the device signs twice. The broadcast is mocked, so the Base balance is never spent
       const sendToken = tokens.usdc.base
       const receiveToken = tokens.usdc.optimism
       const bridgeAmount = 0.01
@@ -238,8 +172,77 @@ test.describe('ledger', { tag: '@ledgerTests' }, () => {
         receiveToken,
         bridgeAmount,
         assertNoInitialTx: true,
-        ledgerSimulatorControls
+        ledgerSimulatorControls,
+        broadcast: 'mocked'
       })
     })
+  })
+
+  test.describe('sends a transaction', { tag: '@tx' }, () => {
+    test.describe.configure({ retries: mainConstants.txTestRetries })
+
+    // The Ledger BA has the same address as the BA, so it shares the BA's nonces
+    test(
+      'ledger BA - send transaction with native token',
+      { tag: '@txBasicAccount' },
+      async ({ pages }) => {
+        await test.step('init BA storage', async () => {
+          await pages.initWithStorage(ledgerBaParams)
+        })
+
+        await test.step('send transaction and pay with native token', async () => {
+          const ledgerSimulatorControls = new SpeculosDevice({ baseUrl: LEDGER_EMULATOR_HTTP_URL })
+
+          const sendToken = tokens.usdc.optimism
+          const feeToken = tokens.eth.optimism
+          const recipientAddress = SA_ADDRESS
+          const message = 'Transfer done!'
+
+          await runSimpleTransferFlow({
+            pages,
+            sendToken,
+            recipientAddress,
+            feeToken,
+            payWithGasTank: false,
+            message,
+            assertNoInitialTx: true,
+            ledgerSimulatorControls,
+            broadcast: 'real'
+          })
+        })
+      }
+    )
+
+    test(
+      'ledger SA - should "proceed" Swap from the Pending Route component with a Smart Account',
+      { tag: '@txLedgerSmartAccount' },
+      async ({ pages }) => {
+        await test.step('init SA storage', async () => {
+          await pages.initWithStorage(ledgerSaParams)
+        })
+
+        await test.step('proceed Swap from the Pending Route component with a Smart Account', async () => {
+          const ledgerSimulatorControls = new SpeculosDevice({
+            baseUrl: LEDGER_EMULATOR_HTTP_URL
+          })
+
+          const { fromToken, toToken } = await pages.dashboard.orderTokensByUsdValue(
+            tokens.usdc.base,
+            tokens.wallet.base
+          )
+          const sendAmountUsd = 0.01
+
+          await runSwapProceedFlow({
+            pages,
+            fromToken,
+            toToken,
+            sendAmountUsd,
+            assertNoInitialTx: true,
+            ledgerSimulatorControls,
+            broadcast: 'real'
+          })
+        })
+      }
+    )
   })
 })

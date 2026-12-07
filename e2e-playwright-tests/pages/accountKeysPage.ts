@@ -46,10 +46,14 @@ export class AccountKeysPage extends BasePage {
     await this.entertext(selectors.searchInput, accountAddr)
 
     // The search is debounced, and once it applies the list is swapped for a non-draggable one,
-    // which remounts the rows and closes an options menu opened before that. A full address
-    // matches exactly one account, so a single row means the search has applied.
+    // which remounts the rows and closes an options menu opened before that. A profile can hold
+    // just this one account, so a single row doesn't prove the search has applied, but rows
+    // without a drag handle do.
     const accountRows = this.page.getByTestId('account')
     await expect(accountRows).toHaveCount(1, { timeout: PRESENCE_TIMEOUT })
+    await expect(this.page.locator('[aria-roledescription="sortable"]')).toHaveCount(0, {
+      timeout: PRESENCE_TIMEOUT
+    })
 
     const optionsBtn = this.page.getByTestId(selectors.settings.accountOptionsButton(accountAddr))
     await optionsBtn.waitFor({ state: 'visible', timeout: PRESENCE_TIMEOUT })

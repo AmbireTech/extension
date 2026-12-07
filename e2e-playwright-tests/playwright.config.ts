@@ -2,11 +2,6 @@ import 'dotenv/config'
 
 import { PlaywrightTestConfig } from '@playwright/test'
 
-// Without this, Playwright routes requests made by pages but not by the extension's service
-// worker, so the crash-analytics spec could never intercept a report sent from the background.
-// (we already do it in CI, this is for local runs)
-process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1'
-
 const workersFromEnv = process.env.PLAYWRIGHT_WORKERS
   ? Number.parseInt(process.env.PLAYWRIGHT_WORKERS, 10)
   : NaN
@@ -32,8 +27,9 @@ const config: PlaywrightTestConfig = {
   timeout: 180 * 1000, // 3min
   reportSlowTests: null,
   snapshotPathTemplate: 'data/screenshots/{projectName}/{testFilePath}/{arg}/text',
-  // Increasing also increases the time it takes to run the tests!
-  retries: process.env.CI ? 2 : 0,
+  // A retry hides real bugs, so only the `@tx` tests that depend on live networks retry,
+  // through `mainConstants.txTestRetries`.
+  retries: 0,
   // CI runners are small; fewer workers avoids fighting Speculos + Docker for CPU/RAM.
   workers,
   fullyParallel: true,
@@ -41,7 +37,7 @@ const config: PlaywrightTestConfig = {
     viewport: { width: 1920, height: 1080 },
     baseURL: process.env.APP_URL || '',
     headless: true,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     /**
      * We are starting the extension with `chromium.launchPersistentContext`,
      * not the default Playwright way, because of the extension setup.
