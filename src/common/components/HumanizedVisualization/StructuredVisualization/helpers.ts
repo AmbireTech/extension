@@ -14,6 +14,10 @@ import { zeroAddress } from 'viem'
 // instead, and there is no text to read, so callers must handle `undefined`.
 export const getIntentText = (item: HumanizerStructuredVisualization) => item.intent[0]?.content
 
+/** A visualization without intent parts and rows has nothing to show, so a fallback is needed */
+export const hasVisualizationContent = (item?: HumanizerStructuredVisualization) =>
+  !!item && (!!item.intent.length || !!item.fields.length)
+
 /** Keeps the visualization text compact in layouts shared by mobile and the side panel. */
 export const MOBILE_VISUALIZATION_TEXT_SIZE = 14
 

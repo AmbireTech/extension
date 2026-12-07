@@ -4,6 +4,7 @@ import StructuredVisualization from './StructuredVisualization/StructuredVisuali
 export {
   getIntentText,
   getVisibleRowsExcludingIntentFields,
+  hasVisualizationContent,
   MOBILE_VISUALIZATION_TEXT_SIZE,
   shouldUseDetailedLayout
 } from './StructuredVisualization/helpers'

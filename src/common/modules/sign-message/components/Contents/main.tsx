@@ -7,7 +7,9 @@ import { IrMessage } from '@ambire-common/libs/humanizer/interfaces'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import Alert from '@common/components/Alert'
 import ExpandableCard from '@common/components/ExpandableCard'
-import HumanizedVisualization from '@common/components/HumanizedVisualization'
+import HumanizedVisualization, {
+  hasVisualizationContent
+} from '@common/components/HumanizedVisualization'
 import Label from '@common/components/Label'
 import NetworkBadge from '@common/components/NetworkBadge'
 import Spinner from '@common/components/Spinner'
@@ -121,7 +123,7 @@ const Main = ({
   const visualizeHumanized = useMemo(
     () =>
       !!(
-        humanizedMessage?.fullVisualization &&
+        hasVisualizationContent(humanizedMessage?.fullVisualization) &&
         network &&
         signMessageState.messageToSign?.content.kind
       ),

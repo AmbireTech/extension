@@ -346,6 +346,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
           <ManifestImage
             key={valueItem.id}
             uri={valueItem.content}
+            containerStyle={isLinePart ? spacings.mrSm : undefined}
             size={imageSize}
             skeletonAppearance="primaryBackground"
             fallback={() => (

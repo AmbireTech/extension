@@ -3,6 +3,7 @@ import { StyleProp, View, ViewStyle } from 'react-native'
 
 import { toPersonalSignHex } from '@ambire-common/libs/signMessage/utils'
 import HumanizedVisualization, {
+  hasVisualizationContent,
   shouldUseDetailedLayout
 } from '@common/components/HumanizedVisualization'
 import Text from '@common/components/Text'
@@ -70,7 +71,7 @@ const CompactMessagePreview = ({ request, humanizedMessage, style }: Props) => {
     )
   }
 
-  if (!visualization) {
+  if (!visualization || !hasVisualizationContent(visualization)) {
     return (
       <View style={style}>
         <FallbackVisualization
