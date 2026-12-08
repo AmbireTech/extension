@@ -18,7 +18,7 @@ export class TransferPage extends BasePageMobile {
 
   // For unknown addresses the Proceed button becomes a hold-to-proceed button. mobilewright
   // exposes a native long-press gesture, unlike desktop which has to fake it with
-  // hover + mouse down/up (see desktop TransferPage.holdToProceedForUnknownAddress).
+  // hover + mouse down/up (see `longPressButton` in the desktop basePage.ts).
   async holdToProceed(durationMs: number = 1700): Promise<void> {
     await this.screen.getByTestId(selectors.transaction.proceedBtn).longPress({
       duration: durationMs

@@ -76,15 +76,9 @@ const GasTankInfoModal = ({
               </Text>
               {t(' on your Gas Tank.')}
             </Text>
-            <Text style={spacings.mbTy} appearance="secondaryText">
-              {t(
-                'You can top up and use your Gas Tank balance to pay for future transactions on any Ambire-supported network, benefiting from lower fees and the convenience of unified fee management.'
-              )}
-            </Text>
-
             <Text appearance="secondaryText">
               {t(
-                'Additionally, when using a Smart Account, cashback gets credited to your Gas Tank. Cashback comes from transaction savings and fee optimizations processed through the Ambire Relayer.'
+                'You can top up and use your Gas Tank balance to pay for future transactions on any Ambire-supported network, benefiting from lower fees and the convenience of unified fee management.'
               )}
               <Pressable
                 onPress={async () => {

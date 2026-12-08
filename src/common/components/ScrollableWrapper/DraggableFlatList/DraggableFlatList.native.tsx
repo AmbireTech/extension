@@ -2,6 +2,8 @@ import React, { forwardRef, useCallback } from 'react'
 import { ListRenderItemInfo } from 'react-native'
 import ReorderableList, { ReorderableListReorderEvent } from 'react-native-reorderable-list'
 
+import { playHaptic } from '@common/services/haptics'
+
 import { DraggableFlatListProps } from './DraggableFlatList.d'
 import DraggableItem from './DraggableItem.native'
 
@@ -25,7 +27,11 @@ const DraggableFlatList = forwardRef(
     ref: any
   ) => {
     const handleReorder = useCallback(
-      ({ from, to }: ReorderableListReorderEvent) => onDragEnd(from, to),
+      // Called only when the row was dropped in a new place
+      ({ from, to }: ReorderableListReorderEvent) => {
+        playHaptic('selection')
+        onDragEnd(from, to)
+      },
       [onDragEnd]
     )
 

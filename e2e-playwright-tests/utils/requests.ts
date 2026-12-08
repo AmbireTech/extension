@@ -47,6 +47,8 @@ function categorizeRequests(requests: string[]) {
     'rpc.mainnet.citrea.xyz',
     'crypto-assets-service.api.ledger.com',
     'nft.api.live.ledger.com',
+    // Token and contract details the Ledger signing kit loads for the device before it signs
+    'global.api.prd.ledger.com',
     'challenges.cloudflare.com',
     'optimistic.etherscan.io',
     'strapi.jumper.xyz',

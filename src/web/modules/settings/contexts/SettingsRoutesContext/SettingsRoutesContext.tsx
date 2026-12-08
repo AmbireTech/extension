@@ -1,7 +1,8 @@
-import React, { createContext, Fragment, useMemo, useState } from 'react'
+import React, { createContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { Outlet } from 'react-router-dom'
 
+import { ScrollContainerContext } from '@common/contexts/scrollContainerContext'
 import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
@@ -29,6 +30,7 @@ const SettingsRoutesProvider = () => {
   const isScreenXl = maxWidthSize('xl')
   const { pathname } = useRoute()
   const [currentSettingsPage, setCurrentSettingsPage] = useState<string | undefined>()
+  const scrollRef = useRef<ScrollView>(null)
 
   const withScrollView = useMemo(() => {
     return !(
@@ -38,8 +40,15 @@ const SettingsRoutesProvider = () => {
       pathname?.includes(ROUTES.recoveryPhrasesSettings) ||
       pathname?.includes(ROUTES.accountsSettings) ||
       pathname?.includes(ROUTES.networksSettings) ||
-      pathname?.includes(ROUTES.manageTokens)
+      pathname?.includes(ROUTES.manageTokens) ||
+      // Keeps the privacy tabs in view, above the content that scrolls
+      pathname?.includes(ROUTES.optOuts)
     )
+  }, [pathname])
+
+  // All settings pages share this scroll view, so each page must open at the top
+  useLayoutEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false })
   }, [pathname])
 
   const leftMargin = useMemo(() => {
@@ -48,8 +57,6 @@ const SettingsRoutesProvider = () => {
 
     return SPACING_2XL
   }, [isScreenXl, isScreenXxl])
-
-  const Wrapper = withScrollView ? ScrollView : Fragment
 
   return (
     <SettingsRoutesContext.Provider
@@ -72,9 +79,15 @@ const SettingsRoutesProvider = () => {
                 withScrollView ? { ...spacings.ph0, ...spacings.pv0 } : {}
               ]}
             >
-              <Wrapper>
+              {withScrollView ? (
+                <ScrollView ref={scrollRef}>
+                  <ScrollContainerContext.Provider value={scrollRef}>
+                    <Outlet />
+                  </ScrollContainerContext.Provider>
+                </ScrollView>
+              ) : (
                 <Outlet />
-              </Wrapper>
+              )}
             </View>
           </View>
           {isScreenXxl ? (

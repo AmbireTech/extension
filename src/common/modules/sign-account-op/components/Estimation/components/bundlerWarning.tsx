@@ -38,7 +38,9 @@ const BundlerWarning = ({
       style={{ ...spacings.mbSm, ...(hasMarginTop ? spacings.mtSm : {}) }}
       text={bundlerNonceDiscrepancy.text || ''}
       isButtonTopRight
+      testID="bundler-warning"
       buttonProps={{
+        testID: 'bundler-warning-retry-button',
         size: 'tiny',
         type: 'warning',
         text: t('Retry'),

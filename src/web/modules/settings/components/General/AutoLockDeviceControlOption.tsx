@@ -8,6 +8,7 @@ import { AUTO_LOCK_OPTIONS } from '@common/constants/autoLock'
 import { AUTO_LOCK_TIMES } from '@common/controllers/auto-lock'
 import useController from '@common/hooks/useController'
 import spacings from '@common/styles/spacings'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 
 const AutoLockDeviceControlOption = () => {
   const { t } = useTranslation()
@@ -23,8 +24,9 @@ const AutoLockDeviceControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
-      title={t('Auto-lock device')}
-      description={t('Set a timer, after which the Ambire Wallet will be automatically locked.')}
+      settingsItemId="autoLock"
+      title={t(SETTINGS_ITEMS.autoLock.title)}
+      description={t(SETTINGS_ITEMS.autoLock.description)}
       readMoreLink="https://help.ambire.com/en/articles/13714131-locking-the-ambire-wallet-extension"
       renderIcon={<LockWithTimerIcon />}
     >

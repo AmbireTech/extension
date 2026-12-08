@@ -89,6 +89,30 @@ module.exports = [
       ]
     }
   },
+  // Haptics go through `@common/services/haptics`, so every moment keeps one meaning
+  // and the user's "Haptic feedback" setting applies everywhere. Copying goes through
+  // `@common/utils/clipboard`, which plays the copy haptic.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/common/services/haptics/haptics.native.ts', 'src/common/utils/clipboard.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'expo-haptics',
+              message: 'Use `playHaptic` from `@common/services/haptics` instead.'
+            },
+            {
+              name: 'expo-clipboard',
+              message: 'Use `@common/utils/clipboard` instead.'
+            }
+          ]
+        }
+      ]
+    }
+  },
   // After ambire-common spread so root rule overrides stay; disables formatting rules vs Prettier.
   require('eslint-config-prettier')
 ]

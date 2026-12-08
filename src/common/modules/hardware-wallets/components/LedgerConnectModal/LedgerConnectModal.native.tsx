@@ -15,6 +15,7 @@ import { isAndroid } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import useLedgerDeviceDiscovery, {
@@ -85,6 +86,7 @@ const LedgerConnectModal = ({
         addToast(t('Ledger connected'), { type: 'success' })
         if (handleOnConnect) handleOnConnect()
       } catch (e: any) {
+        playHaptic('error')
         addToast(normalizeLedgerMessage(e?.message), { type: 'error' })
       } finally {
         setIsConnecting(false)

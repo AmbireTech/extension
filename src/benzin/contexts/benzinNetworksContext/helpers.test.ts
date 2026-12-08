@@ -55,7 +55,6 @@ const BNB_CHAIN: RelayerNetwork = {
   feeOptions: { is1559: true },
   has7702: true,
   smartAccounts: {
-    hasRelayer: true,
     erc4337: {
       enabled: false,
       hasPaymaster: true,
@@ -179,7 +178,6 @@ describe('getBuildTimeNetworks', () => {
   it('maps the smart account settings benzin needs to resolve a user operation', () => {
     const bnbChain = mapOne(BNB_CHAIN)
 
-    expect(bnbChain.hasRelayer).toBe(true)
     expect(bnbChain.isSAEnabled).toBe(true)
     expect(bnbChain.has7702).toBe(true)
     expect(bnbChain.erc4337).toEqual({
