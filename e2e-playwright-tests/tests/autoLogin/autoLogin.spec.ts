@@ -5,6 +5,8 @@ import { createSiweMessage } from 'viem/siwe'
 
 import { expect, Page } from '@playwright/test'
 
+import { clickAndWaitForWindowClose, clickButtonThatClosesWindow } from '../../utils/requestWindow'
+
 // Connect the wallet on sigtool. After (re)loading sigtool the dapp is often still connected (the
 // authorization persists in the extension across reloads), in which case sigtool renders the
 // "Disconnect Wallet" button and no "Connect Wallet" button - so there's nothing to connect.
@@ -76,11 +78,9 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await expect(dappConnectButton).not.toHaveAttribute('aria-disabled', 'true', {
         timeout: 30000
       })
-      await dappConnectButton.click()
-
       // The connect request window closes once the connection is authorized. Wait for that
       // instead of a blind timeout, so the test proceeds only after the wallet is connected.
-      await ambireAppConnectWindow.waitForEvent('close', { timeout: 15000 })
+      await clickAndWaitForWindowClose(dappConnectButton)
     })
   })
 
@@ -107,7 +107,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
         .locator(selectors.sigtool.autoLoginSwitch)
         .first()
         .click({ force: true })
-      await signMessageWindow.getByTestId(selectors.signMessageButton).click()
+      await clickButtonThatClosesWindow(signMessageWindow.getByTestId(selectors.signMessageButton))
 
       // The signing authentication (password/biometrics re-confirmation) modal is mobile-only -
       // on web the keystore signs directly once signMessageButton is clicked, with nothing
@@ -148,7 +148,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await expect(
         signMessageWindow.locator(selectors.sigtool.autoLoginSwitch).first()
       ).toBeEnabled()
-      await signMessageWindow.getByTestId(selectors.signMessageButton).click()
+      await clickButtonThatClosesWindow(signMessageWindow.getByTestId(selectors.signMessageButton))
 
       // The signing authentication (password/biometrics re-confirmation) modal is mobile-only -
       // on web the keystore signs directly once signMessageButton is clicked, with nothing
@@ -233,7 +233,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await appConnectWindow.waitForLoadState()
       // confirm connect request
       await expect(appConnectWindow.getByTestId(selectors.dappConnectButton)).toBeVisible()
-      await appConnectWindow.getByTestId(selectors.dappConnectButton).click()
+      await clickButtonThatClosesWindow(appConnectWindow.getByTestId(selectors.dappConnectButton))
     })
 
     await test.step('enter message', async () => {

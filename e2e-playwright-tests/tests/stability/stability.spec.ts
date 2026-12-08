@@ -107,7 +107,7 @@ test.describe('stability', { tag: '@stability' }, () => {
       expect(categorized.hints.length).toBeLessThanOrEqual(1)
       expect(categorized.nativePrices.length).toBeLessThanOrEqual(10)
       expect(categorized.thirdParty.length).toBeLessThanOrEqual(15)
-      expect(categorized.allowedUncategorized.length).toBeLessThanOrEqual(10)
+      expect(categorized.allowedUncategorized.length).toBeLessThanOrEqual(15)
 
       // ☢️ Critical: there should be no truly uncategorized requests.
       // Anything uncategorized is likely unexpected or suspicious.

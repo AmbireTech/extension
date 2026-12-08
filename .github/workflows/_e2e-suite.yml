@@ -1,8 +1,8 @@
 name: E2E suite (reusable)
 
 # Runs ONE e2e suite against the prebuilt webkit extension (the `webkit-build` artifact
-# produced by the caller's `build` job in the same run). Parameterized so non-hw / ledger /
-# trezor share a single step definition.
+# produced by the caller's `build` job in the same run). Parameterized so non-hw / tx /
+# ledger / trezor share a single step definition.
 on:
   workflow_call:
     inputs:
@@ -19,9 +19,13 @@ on:
         required: false
         default: 'none'
         type: string
+      timeout-minutes:
+        description: 'Job timeout, about twice the p95 duration of the suite'
+        required: true
+        type: number
 
 # Non-secret config (vars). Reusable workflows do NOT inherit the caller's env, so the shared
-# vars block is repeated here once for all three suite invocations. Resolves because the `run`
+# vars block is repeated here once for all suite invocations. Resolves because the `run`
 # job below declares `environment: testing`. Secrets are NOT allowed in workflow-level env and
 # live in the job's `env` instead.
 env:
@@ -54,7 +58,6 @@ env:
   DEFAULT_INVITATION_CODE_DEV: ${{ vars.DEFAULT_INVITATION_CODE_DEV }}
   SHOULD_RUN_TREZOR_TESTS: 'true'
   PLAYWRIGHT_SKIP_GIT_METADATA: '1'
-  PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS: '1'
   IS_LEDGER_EMULATOR: ${{ vars.IS_LEDGER_EMULATOR }}
   LEDGER_BA_SELECTED_ACCOUNT: ${{ vars.LEDGER_BA_SELECTED_ACCOUNT }}
   LEDGER_BA_ACCOUNTS: ${{ vars.LEDGER_BA_ACCOUNTS }}
@@ -72,7 +75,8 @@ env:
 
 jobs:
   run:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     environment: testing
     env:
       # Unique blob-report filename per suite/shard. The `report` job downloads every
@@ -105,37 +109,25 @@ jobs:
       - name: Git submodules
         run: git submodule update --init --recursive --depth 1
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'yarn'
+      - name: Set up e2e tests
+        uses: ./.github/composite-actions/setup-e2e
 
+      # Downloads sometimes fail with a 403 from the artifact storage. The action retries only
+      # the same signed URL, which keeps failing, so a second step asks for a new one
       - name: Download webkit build
+        id: download-webkit-build
+        continue-on-error: true
         uses: actions/download-artifact@v6
         with:
           name: webkit-build
           path: ./build/webkit-prod/
 
-      - name: Install e2e test dependencies
-        working-directory: ./e2e-playwright-tests
-        run: yarn install --frozen-lockfile && yarn postinstall
-
-      - name: Get Playwright version
-        working-directory: ./e2e-playwright-tests
-        run: echo "PLAYWRIGHT_VERSION=$(node -p 'require(\"./node_modules/@playwright/test/package.json\").version')" >> $GITHUB_ENV
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v4
+      - name: Retry downloading webkit build
+        if: steps.download-webkit-build.outcome == 'failure'
+        uses: actions/download-artifact@v6
         with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
-
-      - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        working-directory: ./e2e-playwright-tests
-        run: yarn playwright install --with-deps chromium
+          name: webkit-build
+          path: ./build/webkit-prod/
 
       - name: Start ledger emulator
         if: ${{ inputs.emulator == 'ledger' }}
@@ -148,10 +140,12 @@ jobs:
         run: yarn exec ts-node ./ledger-emulator/ledger-emulator-health-check.ts
 
       # Same stack the Trezor e2e flow was validated against (do not switch compose files lightly).
+      # The images are pulled first, because Docker does not retry a dropped connection to the
+      # registry and `up` cannot be run again safely.
       - name: Start trezor-emulator container
         if: ${{ inputs.emulator == 'trezor' }}
         run: |
-          docker pull ghcr.io/trezor/trezor-user-env
+          bash ./scripts/retry.sh docker compose -f ./docker-compose-mac.yml pull
           docker compose -f ./docker-compose-mac.yml up --force-recreate -d
 
       - name: Run Playwright tests (${{ inputs.suite }})

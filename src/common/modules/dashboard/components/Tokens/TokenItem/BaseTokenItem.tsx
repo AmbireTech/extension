@@ -312,6 +312,7 @@ const BaseTokenItem = ({
               weight="number_bold"
               color={textColor}
               style={{ lineHeight: 22 }}
+              testID={`token-usd-value-${tokenId}`}
             >
               {privateValue(
                 isPending ? pendingBalanceUSDFormatted : balanceUSDFormatted,
