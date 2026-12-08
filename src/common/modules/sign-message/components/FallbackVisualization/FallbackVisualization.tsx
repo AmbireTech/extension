@@ -27,7 +27,6 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import AnimatedDownArrow from '@common/modules/account-picker/components/AccountsOnPageList/AnimatedDownArrow'
-import isErc7730Visualization from '@common/modules/sign-message/utils/isErc7730Visualization'
 import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getMessageAsText, simplifyTypedMessage } from '@common/utils/messageToString'
@@ -198,10 +197,9 @@ const FallbackVisualization: FC<{
   // that case as well to avoid overlapping text.
   const withStackedParsedRows =
     !withTwoColumnDataRow && (withCompactDataRow || isNarrowWebLayout || maxWidthSize('m'))
-  const erc7730Visualizations = useMemo(
-    () => humanizedMessage?.fullVisualization?.filter(isErc7730Visualization) || [],
-    [humanizedMessage?.fullVisualization]
-  )
+  const visualizationWithRows = humanizedMessage?.fullVisualization?.fields.length
+    ? humanizedMessage.fullVisualization
+    : undefined
   const parsedRows = useParsedMessageRows(
     content?.kind === 'typedMessage' ? content.message : null,
     chainId,
@@ -361,14 +359,14 @@ const FallbackVisualization: FC<{
         {isTypedMessage &&
           !rawOnly &&
           activeTab === 'parsed' &&
-          (erc7730Visualizations.length ? (
+          (visualizationWithRows ? (
             <HumanizedVisualization
-              data={erc7730Visualizations}
+              data={visualizationWithRows}
               chainId={chainId}
               sizeMultiplierSize={responsiveSizeMultiplier}
               textSize={14}
               hasPadding={false}
-              erc7730Mode="description"
+              mode="description"
             />
           ) : (
             <View>

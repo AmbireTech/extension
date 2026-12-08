@@ -1,11 +1,18 @@
 import { StyleSheet } from 'react-native'
 
+import { CARET_ROOM } from '@common/components/AmountInput/styles'
 import { isWeb } from '@common/config/env'
 import { SWITCH_TOKENS_BUTTON_OVERHANG } from '@common/modules/swap-and-bridge/components/SwitchTokensButton/styles'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+
+/** The height of the note under the amount: one 12px line (see `SendToken`). */
+const AMOUNT_NOTE_HEIGHT = 18
+/** How far the note reaches up into the amount row, into the empty room under the amount, which
+ * is centred in the taller select beside it. */
+const AMOUNT_NOTE_OVERLAP = 8
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create({
@@ -77,6 +84,11 @@ const getStyles = (theme: ThemeProps) =>
     tokenRowEven: {
       columnGap: SPACING_SM
     },
+    // Above the slider row, whose top padding the note runs over and would otherwise take its hover
+    // and presses (the tooltip)
+    tokenRowWithAmountNote: {
+      zIndex: 1
+    },
     // The select ends on the right edge of the switch tokens button, which sits half its width past
     // the middle of the panel. This column gives up exactly that much through a negative margin, so
     // the select's column - a plain flex1 taking whatever is left of the row - reaches it. A select
@@ -104,6 +116,18 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.alignCenter
     },
     amountAccessory: { ...spacings.mlSm },
+    // Right under the amount, partly in the room the taller select leaves under it. As wide as the
+    // amount column at most (see `amountColumn` and `nativeAmountColumn`), so a long note
+    // ellipsizes instead of running under the select. Ends where the amount does, which on the web
+    // leaves room for the caret after it
+    amountNote: {
+      position: 'absolute',
+      top: '100%',
+      right: isWeb ? CARET_ROOM : 0,
+      marginTop: -AMOUNT_NOTE_OVERLAP,
+      maxWidth: isWeb ? '50%' : '40%',
+      ...flexbox.alignEnd
+    },
     // The mirror of the above, for a column that hangs off the right edge of the row: it starts on
     // the same line the select column ends on. Padding is enough here, because it shrinks a
     // `width: 100%` select rather than having to grow one.
@@ -115,6 +139,10 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
       ...spacings.ptSm
+    },
+    // The usual gap plus the part of the note that sticks out of the amount row (see `amountNote`)
+    sliderRowUnderAmountNote: {
+      paddingTop: SPACING_SM + AMOUNT_NOTE_HEIGHT - AMOUNT_NOTE_OVERLAP
     },
     maxButton: { ...spacings.mlSm }
   })

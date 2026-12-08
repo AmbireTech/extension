@@ -3,14 +3,18 @@ import React, { FC, memo, useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 
 import { MAX_DISPLAYED_NESTED_CALLDATA_DEPTH } from '@ambire-common/libs/humanizer/erc7730/consts'
-import { HumanizerVisualization } from '@ambire-common/libs/humanizer/interfaces'
-import { getErc7730RowLabel, getErc7730RowValues } from '@ambire-common/libs/humanizer/utils'
+import {
+  HumanizerStructuredVisualization,
+  HumanizerVisualization
+} from '@ambire-common/libs/humanizer/interfaces'
+import { getRowLabel, getRowValues } from '@ambire-common/libs/humanizer/utils'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import useNetworksContext from '@benzin/hooks/useBenzinNetworksContext'
 import ChainVisualization from '@common/components/HumanizedVisualization/ChainVisualization'
+import DeadlineItem from '@common/components/HumanizedVisualization/DeadlineItem'
 import EditApproval from '@common/components/HumanizedVisualization/EditApproval'
-import { Erc7730StructuredVisualizationProps } from '@common/components/HumanizedVisualization/Erc7730/interfaces'
-import MobileErc7730SummaryVisualization from '@common/components/HumanizedVisualization/Erc7730/MobileErc7730SummaryVisualization'
+import { StructuredVisualizationProps } from '@common/components/HumanizedVisualization/StructuredVisualization/interfaces'
+import MobileSummaryVisualization from '@common/components/HumanizedVisualization/StructuredVisualization/MobileSummaryVisualization'
 import HumanizerAddress from '@common/components/HumanizerAddress'
 import ManifestImage from '@common/components/ManifestImage'
 import Text from '@common/components/Text'
@@ -21,24 +25,29 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+import { openInTab } from '@common/utils/links'
+import ImageIcon from '@web/assets/svg/ImageIcon'
+
+import { COLLECTIBLE_SIZE } from '../../Collectible/styles'
 
 import {
   getDetailedActionParts,
   getDetailedRows,
   getDetailedValueLines,
-  getErc7730IntentText,
-  getErc7730RowInlineValues,
-  getErc7730SpenderRow,
-  getErc7730SummaryRows,
-  getVisibleErc7730RowsExcludingIntentFields,
-  hasErc7730NativeValueRow,
+  getIntentText,
+  getRowInlineValues,
+  getSpenderRow,
+  getSummaryRows,
+  getNestedCallVisualization,
+  getVisibleRowsExcludingIntentFields,
+  hasNativeValueRow,
   hasTokenValue,
-  isNestedErc7730Row,
-  isNestedErc7730Value,
-  MOBILE_ERC7730_TEXT_SIZE,
-  shouldShowErc7730SpenderRowInSummary,
-  shouldShowErc7730SummaryRowLabel
+  isNestedCallRow,
+  MOBILE_VISUALIZATION_TEXT_SIZE,
+  shouldShowSpenderRowInSummary,
+  shouldShowSummaryRowLabel
 } from './helpers'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -50,7 +59,29 @@ const selectNetworks = (state: AllControllersMappingType['NetworksController']) 
 // arrow, then its content.
 const NESTED_CONNECTOR_WIDTH = 18
 
-const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = ({
+const stopPropagation = (event: React.MouseEvent) => {
+  event.stopPropagation()
+}
+
+/** The color of a text part: a warning stands out, a label is quiet and an action is the accent. */
+const getTextPartColor = (
+  part: HumanizerVisualization,
+  theme: ReturnType<typeof useTheme>['theme']
+) => {
+  if (part.warning) return theme.warningText
+  if (part.type === 'label') return theme.secondaryText
+  if (part.type === 'action') return theme.secondaryAccent400
+
+  return theme.primaryText
+}
+
+const getTextPartWeight = (part: HumanizerVisualization, isLinePart: boolean) => {
+  if (part.isBold || part.type === 'action') return 'semiBold'
+
+  return isLinePart ? 'regular' : 'medium'
+}
+
+const StructuredVisualization: FC<StructuredVisualizationProps> = ({
   item,
   chainId,
   sizeMultiplierSize,
@@ -67,7 +98,9 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
   titleTextSize = textSize,
   labelTextSize = textSize,
   labelWeight,
-  nestingDepth = 0
+  nestingDepth = 0,
+  type = 'default',
+  imageSize = 36
 }) => {
   const { isCompactLayout: withMobileLayout, isNarrowWebLayout } = useCompactLayout()
   const nestedRowIndent = isNarrowWebLayout ? 0 : SPACING_SM
@@ -90,10 +123,10 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
     () => networks.find((network) => network.chainId === chainId)?.nativeAssetSymbol,
     [chainId, networks]
   )
-  const hasNativeValueRow = useMemo(() => hasErc7730NativeValueRow(item), [item])
+  const hasNativeValueRowInItem = useMemo(() => hasNativeValueRow(item), [item])
   const getTransactionSummaryRowLabel = useCallback(
     (label: string) => {
-      if (!hasNativeValueRow) return label
+      if (!hasNativeValueRowInItem) return label
 
       // better presentation labels for approvals with native
       if (label === 'Amount') return t('Token Amount')
@@ -103,23 +136,30 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
 
       return label
     },
-    [hasNativeValueRow, nativeAssetSymbol, t]
+    [hasNativeValueRowInItem, nativeAssetSymbol, t]
   )
   const detailedRows = useMemo(
-    () => getDetailedRows(item).filter((row) => !hideNestedRows || !isNestedErc7730Row(row)),
+    () => getDetailedRows(item).filter((row) => !hideNestedRows || !isNestedCallRow(row)),
     [hideNestedRows, item]
   )
-  const intentText = getErc7730IntentText(item)
+  const intentText = getIntentText(item)
   const shouldShowDescriptionTitle =
     showDescriptionTitle &&
     !!intentText?.trim() &&
-    (detailedRows[0] ? getErc7730RowLabel(detailedRows[0]).trim() : '') !== intentText.trim()
+    (detailedRows[0] ? getRowLabel(detailedRows[0]).trim() : '') !== intentText.trim()
   // Rows shown directly under the transaction-summary title/intent should not repeat
   // values already rendered as part of the interpolated intent (item.intent).
-  const visibleRows = useMemo(() => getVisibleErc7730RowsExcludingIntentFields(item), [item])
+  const visibleRows = useMemo(() => getVisibleRowsExcludingIntentFields(item), [item])
   const renderValue = useCallback(
-    (valueItem: HumanizerVisualization, overrideTextSize = textSize): React.ReactNode => {
+    (
+      valueItem: HumanizerVisualization,
+      overrideTextSize = textSize,
+      // A part of a one-line visualization, which keeps the logos and each part its own spacing
+      isLinePart = false
+    ): React.ReactNode => {
       if (!valueItem || ('isHidden' in valueItem && valueItem.isHidden)) return null
+
+      const lineSpacing = isLinePart ? { marginRight: SPACING_TY * sizeMultiplierSize } : undefined
 
       if (valueItem.type === 'token') {
         const tokenChainId = valueItem.chainId || chainId
@@ -142,6 +182,31 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
         const shouldShowEditApproval =
           !!editApprovalCallInfo &&
           valueItem.address.toLowerCase() === editApprovalCallInfo.token.toLowerCase()
+
+        if (isLinePart) {
+          return (
+            <React.Fragment key={valueItem.id}>
+              <TokenOrNft
+                sizeMultiplierSize={sizeMultiplierSize}
+                value={valueItem.value}
+                address={valueItem.address}
+                textSize={overrideTextSize}
+                chainId={tokenChainId}
+                knownTokenInfo={valueItem.tokenInfo}
+              />
+              {usdValue}
+              {shouldShowEditApproval && (
+                <EditApproval
+                  editCall={editApprovalCallInfo.setter}
+                  token={editApprovalCallInfo.token}
+                  value={editApprovalCallInfo.amount}
+                  chainId={tokenChainId}
+                  id={editApprovalCallInfo.callId}
+                />
+              )}
+            </React.Fragment>
+          )
+        }
 
         if (mode === 'summary') {
           return (
@@ -224,6 +289,21 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
       }
 
       if (valueItem.type === 'address' && valueItem.address) {
+        if (isLinePart) {
+          return (
+            <View key={valueItem.id} style={[{ flexShrink: 1 }, lineSpacing]}>
+              <HumanizerAddress
+                address={valueItem.address}
+                chainId={valueItem.chainId || chainId}
+                fontSize={overrideTextSize}
+                actionsMode="inline"
+                isLocalLabelOnly={valueItem.isLocalLabelOnly}
+                verification={valueItem.verification}
+              />
+            </View>
+          )
+        }
+
         return (
           <HumanizerAddress
             key={valueItem.id}
@@ -234,6 +314,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
             shouldWrapInlineActions={false}
             hideLogo
             isLocalLabelOnly={valueItem.isLocalLabelOnly}
+            verification={valueItem.verification}
           />
         )
       }
@@ -243,42 +324,92 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
           <ChainVisualization
             chainId={valueItem.chainId}
             key={valueItem.id}
-            marginRight={0}
+            marginRight={lineSpacing?.marginRight ?? 0}
             textSize={overrideTextSize}
           />
         )
       }
 
-      if (valueItem.type === 'erc7730') {
-        // The humanizer decodes all the levels of calls hidden in other calls, but showing
-        // all of them makes the transaction unreadable, so the deepest ones are replaced
-        // with a short note.
-        if (nestingDepth >= MAX_DISPLAYED_NESTED_CALLDATA_DEPTH) {
+      if (valueItem.type === 'deadline' && valueItem.value && type === 'default') {
+        return (
+          <DeadlineItem
+            key={valueItem.id}
+            deadline={valueItem.value}
+            textSize={overrideTextSize}
+            marginRight={lineSpacing?.marginRight ?? 0}
+          />
+        )
+      }
+
+      if (valueItem.type === 'image' && valueItem.content) {
+        return (
+          <ManifestImage
+            key={valueItem.id}
+            uri={valueItem.content}
+            containerStyle={isLinePart ? spacings.mrSm : undefined}
+            size={imageSize}
+            skeletonAppearance="primaryBackground"
+            fallback={() => (
+              <View
+                style={[
+                  flexbox.flex1,
+                  flexbox.center,
+                  { backgroundColor: theme.primaryBackground, width: '100%' }
+                ]}
+              >
+                <ImageIcon
+                  color={theme.secondaryText}
+                  width={COLLECTIBLE_SIZE / 2}
+                  height={COLLECTIBLE_SIZE / 2}
+                />
+              </View>
+            )}
+            imageStyle={{
+              borderRadius: BORDER_RADIUS_PRIMARY,
+              backgroundColor: 'transparent',
+              marginRight: 0
+            }}
+          />
+        )
+      }
+
+      if (valueItem.type === 'link' && valueItem.url) {
+        const { url } = valueItem
+        const linkText = (
+          <Text
+            fontSize={overrideTextSize}
+            weight="semiBold"
+            appearance="successText"
+            onPress={isMobile ? () => openInTab({ url }) : undefined}
+          >
+            {valueItem.content}
+          </Text>
+        )
+
+        if (isMobile) {
           return (
-            <Text
-              key={valueItem.id}
-              fontSize={overrideTextSize}
-              weight="medium"
-              color={theme.secondaryText}
-              style={{ textAlign: 'right', flexShrink: 1 }}
-            >
-              {t('More transactions are hidden inside this one')}
-            </Text>
+            <View key={valueItem.id} style={[{ maxWidth: '100%' }, lineSpacing]}>
+              {linkText}
+            </View>
           )
         }
 
         return (
-          <Erc7730StructuredVisualization
+          <a
             key={valueItem.id}
-            item={valueItem}
-            chainId={chainId}
-            sizeMultiplierSize={sizeMultiplierSize}
-            textSize={overrideTextSize}
-            mode="description"
-            dappIconSize={dappIconSize}
-            nestingDepth={nestingDepth + 1}
-          />
+            onClick={stopPropagation}
+            style={{ maxWidth: '100%', ...lineSpacing }}
+            href={url}
+          >
+            {linkText}
+          </a>
         )
+      }
+
+      // Where the humanizer wanted the line to end. In a wrapping line of parts it takes the
+      // whole width, so the parts after it start a new line
+      if (valueItem.type === 'break') {
+        return <View key={valueItem.id} style={{ flexBasis: '100%', height: 0 }} />
       }
 
       if (valueItem.content) {
@@ -286,18 +417,13 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
           <Text
             key={valueItem.id}
             fontSize={overrideTextSize}
-            weight={valueItem.isBold || valueItem.type === 'action' ? 'semiBold' : 'medium'}
-            color={
-              valueItem.warning
-                ? theme.warningText
-                : valueItem.type === 'label'
-                  ? theme.secondaryText
-                  : valueItem.type === 'action'
-                    ? theme.secondaryAccent400
-                    : theme.primaryText
-            }
+            weight={getTextPartWeight(valueItem, isLinePart)}
+            color={getTextPartColor(valueItem, theme)}
             style={[
-              { textAlign: 'right', flexShrink: 1, minWidth: 0 },
+              isLinePart
+                ? { maxWidth: '100%' }
+                : { textAlign: 'right', flexShrink: 1, minWidth: 0 },
+              lineSpacing,
               valueItem.mlMi && spacings.mlMi
             ]}
           >
@@ -308,17 +434,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
 
       return null
     },
-    [
-      chainId,
-      dappIconSize,
-      editApprovalCallInfo,
-      mode,
-      nestingDepth,
-      sizeMultiplierSize,
-      t,
-      textSize,
-      theme
-    ]
+    [chainId, editApprovalCallInfo, imageSize, mode, sizeMultiplierSize, textSize, theme, type]
   )
 
   // Renders `item.intent` (e.g. "Swap {amount} for at least {amount}")
@@ -377,8 +493,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
     [renderValue]
   )
   const renderNestedVisualization = useCallback(
-    (nestedVisualization: HumanizerVisualization, nestedIndex: number) => {
-      if (!isNestedErc7730Value(nestedVisualization)) return null
+    (nestedVisualization: HumanizerStructuredVisualization, nestedIndex: number) => {
       // The humanizer decodes all the levels of calls hidden in other calls, but showing
       // all of them makes the transaction unreadable, so the deepest ones are replaced
       // with a short note.
@@ -396,9 +511,9 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
         )
       }
 
-      const nestedTitle = getErc7730IntentText(nestedVisualization)?.trim()
+      const nestedTitle = getIntentText(nestedVisualization)?.trim()
       const shouldShowNestedConnector = getDetailedRows(nestedVisualization).some(
-        (row) => !nestedTitle || getErc7730RowLabel(row).trim() !== nestedTitle
+        (row) => !nestedTitle || getRowLabel(row).trim() !== nestedTitle
       )
 
       return (
@@ -442,11 +557,13 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
             )}
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Erc7730StructuredVisualization
+            <StructuredVisualization
               item={nestedVisualization}
               chainId={chainId}
               sizeMultiplierSize={sizeMultiplierSize}
               textSize={textSize}
+              type={type}
+              imageSize={imageSize}
               mode="description"
               dappIconSize={dappIconSize}
               showDescriptionTitle
@@ -460,7 +577,9 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
       chainId,
       nestedRowIndent,
       dappIconSize,
+      imageSize,
       nestingDepth,
+      type,
       sizeMultiplierSize,
       t,
       textSize,
@@ -469,10 +588,17 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
     ]
   )
 
+  // A visualization with no rows (what most humanizer modules give) is one line of parts that
+  // wraps where it does not fit. The parts go directly into the wrapping row of the parent,
+  // because one more row around them makes mobile wrap them too early
+  if (mode === 'summary' && !isTransactionSummaryLayout && !item.fields.length) {
+    return <>{item.intent.map((part) => renderValue(part, textSize, true))}</>
+  }
+
   if (mode === 'summary') {
     if (isTransactionSummaryLayout) {
-      const titleTextSize = withMobileLayout ? MOBILE_ERC7730_TEXT_SIZE : textSize + 2
-      const valueTextSize = withMobileLayout ? MOBILE_ERC7730_TEXT_SIZE : textSize
+      const titleTextSize = withMobileLayout ? MOBILE_VISUALIZATION_TEXT_SIZE : textSize + 2
+      const valueTextSize = withMobileLayout ? MOBILE_VISUALIZATION_TEXT_SIZE : textSize
 
       return (
         <View style={{ width: '100%', minWidth: 0 }}>
@@ -516,9 +642,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
             >
               {visibleRows.map((row) => (
                 <React.Fragment
-                  key={`${item.id}-transaction-summary-${getErc7730RowLabel(row)}-${getErc7730RowValues(
-                    row
-                  )
+                  key={`${item.id}-transaction-summary-${getRowLabel(row)}-${getRowValues(row)
                     .map((value) => value.id)
                     .join('-')}`}
                 >
@@ -542,14 +666,14 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
                       { width: '100%', minWidth: 0 }
                     ]}
                   >
-                    {!!getErc7730RowLabel(row).trim() && (
+                    {!!getRowLabel(row).trim() && (
                       <Text
                         fontSize={12}
                         weight={labelWeight ?? 'regular'}
                         appearance="secondaryText"
                         style={[spacings.mrSm, { flexShrink: 1 }]}
                       >
-                        {getTransactionSummaryRowLabel(getErc7730RowLabel(row))}
+                        {getTransactionSummaryRowLabel(getRowLabel(row))}
                       </Text>
                     )}
                     <View
@@ -561,17 +685,17 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
                         { minWidth: 0, flexShrink: 1 }
                       ]}
                     >
-                      {row.type === 'single-value' && !!row.valuePrefix && (
+                      {row.content.type === 'single' && !!row.content.valuePrefix && (
                         <Text
                           fontSize={valueTextSize}
                           weight="medium"
                           appearance="primaryText"
                           style={spacings.mrTy}
                         >
-                          {t(row.valuePrefix)}
+                          {t(row.content.valuePrefix)}
                         </Text>
                       )}
-                      {getErc7730RowInlineValues(row).map((value, valueIndex) => (
+                      {getRowInlineValues(row).map((value, valueIndex) => (
                         // `flexShrink`/`minWidth` let the wrapper shrink below the value's
                         // content width. Without them a long unbreakable value (e.g. a
                         // non-EVM recipient hash) keeps its full width and, because the
@@ -593,16 +717,14 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
       )
     }
 
-    const summaryRows = getErc7730SummaryRows(item)
+    const summaryRows = getSummaryRows(item)
     const shouldStackSummaryRows = summaryRows.length > 1 && summaryRows.every(hasTokenValue)
-    const spenderRow = shouldShowErc7730SpenderRowInSummary(item)
-      ? getErc7730SpenderRow(item)
-      : undefined
+    const spenderRow = shouldShowSpenderRowInSummary(item) ? getSpenderRow(item) : undefined
     const subtitleTextSize = Math.max(textSize - 3, 11)
 
     if (withMobileSummaryLayout) {
       return (
-        <MobileErc7730SummaryVisualization
+        <MobileSummaryVisualization
           item={item}
           summaryRows={summaryRows}
           spenderRow={spenderRow}
@@ -677,7 +799,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
                   numberOfLines={1}
                   style={spacings.mrTy}
                 >
-                  {getErc7730RowLabel(spenderRow)}
+                  {getRowLabel(spenderRow)}
                 </Text>
                 <View
                   style={[
@@ -689,9 +811,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
                     }
                   ]}
                 >
-                  {getErc7730RowValues(spenderRow).map((value) =>
-                    renderValue(value, subtitleTextSize)
-                  )}
+                  {getRowValues(spenderRow).map((value) => renderValue(value, subtitleTextSize))}
                 </View>
               </View>
             )}
@@ -711,7 +831,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
         >
           {summaryRows.map((row, index) => (
             <View
-              key={`${item.id}-summary-${getErc7730RowLabel(row)}-${getErc7730RowValues(row)
+              key={`${item.id}-summary-${getRowLabel(row)}-${getRowValues(row)
                 .map((value) => value.id)
                 .join('-')}`}
               style={[
@@ -726,7 +846,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
                 }
               ]}
             >
-              {shouldShowErc7730SummaryRowLabel(item, row) &&
+              {shouldShowSummaryRowLabel(item, row) &&
                 (!hasTokenValue(row) || shouldStackSummaryRows) && (
                   <Text
                     fontSize={Math.max(textSize - 4, 10)}
@@ -740,7 +860,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
                       }
                     ]}
                   >
-                    {getErc7730RowLabel(row)}
+                    {getRowLabel(row)}
                   </Text>
                 )}
               <View
@@ -754,7 +874,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
                   }
                 ]}
               >
-                {getErc7730RowInlineValues(row).map((value) => renderValue(value))}
+                {getRowInlineValues(row).map((value) => renderValue(value))}
               </View>
             </View>
           ))}
@@ -772,28 +892,27 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
       )}
       {detailedRows.map((row) => {
         const actionParts = getDetailedActionParts(row)
-        const isFlatCallRow = row.type === 'call' && !isNestedErc7730Row(row)
-        const rowKey = `${item.id}-${getErc7730RowLabel(row)}-${getErc7730RowValues(row)
+        const isFlatCallRow = row.content.type === 'call' && !isNestedCallRow(row)
+        const rowKey = `${item.id}-${getRowLabel(row)}-${getRowValues(row)
           .map((value) => value.id)
           .join('-')}`
 
-        if (isNestedErc7730Row(row)) {
-          const nestedVisualizations = getErc7730RowValues(row).filter(isNestedErc7730Value)
-
+        const nestedCallVisualization = getNestedCallVisualization(row)
+        if (nestedCallVisualization) {
           return (
             <View key={rowKey} style={{ width: '100%', paddingVertical: SPACING_TY }}>
-              {!!getErc7730RowLabel(row).trim() && (
+              {!!getRowLabel(row).trim() && (
                 <Text
                   fontSize={labelTextSize}
                   weight={labelWeight}
                   appearance="secondaryText"
                   style={spacings.mbTy}
                 >
-                  {getErc7730RowLabel(row)}
+                  {getRowLabel(row)}
                 </Text>
               )}
               <View style={{ width: '100%' }}>
-                {nestedVisualizations.map(renderNestedVisualization)}
+                {renderNestedVisualization(nestedCallVisualization, 0)}
               </View>
             </View>
           )
@@ -871,7 +990,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
               appearance="secondaryText"
               style={{ flex: 1, minWidth: withMobileLayout ? 0 : 120, marginRight: SPACING_SM }}
             >
-              {getErc7730RowLabel(row)}
+              {getRowLabel(row)}
             </Text>
             <View
               style={[
@@ -883,7 +1002,7 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
                 }
               ]}
             >
-              {getDetailedValueLines(getErc7730RowValues(row)).map((line) =>
+              {getDetailedValueLines(getRowValues(row)).map((line) =>
                 renderDetailedValueLine(line)
               )}
             </View>
@@ -894,4 +1013,4 @@ const Erc7730StructuredVisualization: FC<Erc7730StructuredVisualizationProps> = 
   )
 }
 
-export default memo(Erc7730StructuredVisualization)
+export default memo(StructuredVisualization)

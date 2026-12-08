@@ -33,7 +33,7 @@ export const useHumanizedCalls = (submittedAccountOp: SubmittedAccountOpLike): I
         if (isStale || !erc7730Descriptors || !Object.keys(erc7730Descriptors).length) return
 
         setErc7730Calls(
-          humanizeAccountOp(accountOp, { erc7730Descriptors }).map((call, index) => ({
+          humanizeAccountOp(accountOp, { erc7730Descriptors }).calls.map((call, index) => ({
             ...call,
             id: call.id || String(index)
           }))

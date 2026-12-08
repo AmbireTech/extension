@@ -152,9 +152,10 @@ const parseHumanizer = (humanizedCalls: IrCall[]): IrCall[] => {
   // remove deadlines from humanizer
   const finalParsedCalls = humanizedCalls.map((call) => {
     const localCall: IrCall = { ...call }
-    localCall.fullVisualization = call.fullVisualization?.filter(
-      (visual) => visual.type !== 'deadline'
-    )
+    localCall.fullVisualization = call.fullVisualization && {
+      ...call.fullVisualization,
+      intent: call.fullVisualization.intent.filter((visual) => visual.type !== 'deadline')
+    }
     localCall.warnings = call.warnings?.filter((warn) => warn.content !== 'Unknown address')
     return localCall
   })
@@ -1172,7 +1173,7 @@ const useSteps = ({
         .then((erc7730Descriptors) => {
           if (isStale || !erc7730Descriptors || !Object.keys(erc7730Descriptors).length) return
 
-          setCalls(parseHumanizer(humanizeAccountOp(accountOp, { erc7730Descriptors })))
+          setCalls(parseHumanizer(humanizeAccountOp(accountOp, { erc7730Descriptors }).calls))
         })
         .catch(() => null)
     }
@@ -1180,7 +1181,7 @@ const useSteps = ({
     // if we have the extension account op passed, we do not need to
     // wait to show the calls
     if (extensionAccOp) {
-      const humanizedCalls = humanizeAccountOp(extensionAccOp)
+      const humanizedCalls = humanizeAccountOp(extensionAccOp).calls
       setCalls(parseHumanizer(humanizedCalls))
       setFrom(extensionAccOp.accountAddr)
       setFeeCall(extensionAccOp.feeCall || null)
@@ -1194,7 +1195,7 @@ const useSteps = ({
     // directly instead of falling all the way to reproducing calls from the raw txn/userOp receipt.
     if (submittedAccountOp) {
       const accountOp = submittedAccountOpToAccountOp(submittedAccountOp)
-      const humanizedCalls = humanizeAccountOp(accountOp)
+      const humanizedCalls = humanizeAccountOp(accountOp).calls
       setCalls(parseHumanizer(humanizedCalls))
       setFrom(submittedAccountOp.accountAddr)
       setFeeCall(submittedAccountOp.feeCall || null)
@@ -1235,7 +1236,7 @@ const useSteps = ({
         signature: '0x', // irrelevant
         gasFeePayment: null
       }
-      const humanizedCalls = humanizeAccountOp(accountOp)
+      const humanizedCalls = humanizeAccountOp(accountOp).calls
       setCalls(parseHumanizer(humanizedCalls))
       setFrom(accountOp.accountAddr)
       enhanceWithErc7730(accountOp)
