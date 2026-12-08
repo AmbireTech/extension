@@ -45,6 +45,11 @@ type Props = {
   disabled?: boolean
   /** Shown right of the amount, e.g. how much of the balance it takes. */
   amountAccessory?: ReactNode
+  /** Shown under the amount, right-aligned, e.g. a note that the max amount was adjusted. */
+  amountNote?: ReactNode
+  /** Keeps room for `amountNote` above the slider even while there is none, so nothing moves
+   * when it shows. */
+  isAmountNoteSpaceReserved?: boolean
   /** Splits the token row evenly instead of giving the token the wider part of it. */
   isTokenRowSplitEvenly?: boolean
   slider: Pick<
@@ -82,6 +87,8 @@ const TokenAndAmountSelector: FC<Props> = ({
   precision,
   disabled,
   amountAccessory,
+  amountNote,
+  isAmountNoteSpaceReserved,
   isTokenRowSplitEvenly,
   slider,
   amountPresets,
@@ -175,7 +182,13 @@ const TokenAndAmountSelector: FC<Props> = ({
               <View />
             )}
           </View>
-          <View style={[styles.tokenRow, isTokenRowSplitEvenly && styles.tokenRowEven]}>
+          <View
+            style={[
+              styles.tokenRow,
+              isTokenRowSplitEvenly && styles.tokenRowEven,
+              !!amountNote && styles.tokenRowWithAmountNote
+            ]}
+          >
             <View style={flexbox.flex1}>{token}</View>
             <View
               style={amountColumnStyle}
@@ -197,8 +210,22 @@ const TokenAndAmountSelector: FC<Props> = ({
                 {!!amountAccessory && <View style={styles.amountAccessory}>{amountAccessory}</View>}
               </View>
             </View>
+            {!!amountNote && (
+              // Laid over the room under the amount rather than in the layout, so nothing moves when
+              // it shows. Placed by the row rather than the amount column: the row is as tall as the
+              // select on every platform, while the column is only as tall as the amount on native
+              <View style={styles.amountNote} pointerEvents="box-none">
+                {amountNote}
+              </View>
+            )}
           </View>
-          <View style={[styles.sliderRow, sliderStyle]}>
+          <View
+            style={[
+              styles.sliderRow,
+              isAmountNoteSpaceReserved && styles.sliderRowUnderAmountNote,
+              sliderStyle
+            ]}
+          >
             <View style={flexbox.flex1}>
               {amountPresets || (
                 <AmountSlider
