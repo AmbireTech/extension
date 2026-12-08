@@ -32,8 +32,6 @@ import type { AllControllersMappingType } from '@common/constants/controllersMap
 
 interface Props {
   keyToRemove: { addr: Key['addr']; type: Key['type'] }
-  /** Opened from a Safe's owners, which is what its keys are called there */
-  isSafeOwner?: boolean
   onCancel: () => void
   onRemoved: () => void
   onExportPress: () => void
@@ -72,7 +70,6 @@ type RemovalPreview = {
 /** Asks the user to confirm removing a key from every account it signs for. */
 const RemoveKey: FC<Props> = ({
   keyToRemove,
-  isSafeOwner = false,
   onCancel,
   onRemoved,
   onExportPress
@@ -186,7 +183,7 @@ const RemoveKey: FC<Props> = ({
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg]}>
         {isWeb && <PanelBackButton onPress={onCancel} style={spacings.mrSm} />}
         <PanelTitle
-          title={isSafeOwner ? t('Remove this owner?') : t('Remove this key?')}
+          title={t('Remove this key?')}
           style={isWeb ? text.left : text.center}
         />
       </View>
@@ -302,7 +299,7 @@ const RemoveKey: FC<Props> = ({
           <Button
             type="secondary"
             size="small"
-            text={isSafeOwner ? t('Export owner') : t('Export key')}
+            text={t('Export key')}
             onPress={onExportPress}
             hasBottomSpacing={false}
             style={[spacings.mtSm, { alignSelf: 'flex-start', height: 32 }]}

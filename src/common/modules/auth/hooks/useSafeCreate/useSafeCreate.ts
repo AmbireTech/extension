@@ -24,7 +24,8 @@ export type SafeCreateFormValues = {
 
 const MIN_REQUIRED_CONFIRMATIONS = 1
 
-const getOwnerFieldValue = (fieldValue: string): AddressState => ({
+/** The value of an owner field holding the given text, before any name in it is resolved */
+export const getOwnerFieldValue =(fieldValue: string): AddressState => ({
   fieldValue,
   resolvedAddress: '',
   resolvedAddressType: null,
@@ -36,7 +37,7 @@ const getOwnerFieldValue = (fieldValue: string): AddressState => ({
  * Addresses are compared case-insensitively. Empty fields and incomplete addresses are
  * never duplicates.
  */
-const getDuplicateOwnerIndexes = (ownerFieldAddresses: string[]) => {
+export const getDuplicateOwnerIndexes = (ownerFieldAddresses: string[]) => {
   const normalizedAddresses = ownerFieldAddresses.map((address) =>
     isAddress(address) ? address.toLowerCase() : ''
   )

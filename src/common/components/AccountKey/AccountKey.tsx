@@ -75,6 +75,8 @@ type Props = AccountKeyType & {
   name?: string
   /** The wallet account at the key's address, if there is one, with `withNameAndAddress` */
   ownerAccount?: Account
+  /** Whether the row opens to show the key's details. On by default */
+  withDetails?: boolean
 }
 
 const MENU_VALUES = { export: 'export', remove: 'remove' } as const
@@ -124,7 +126,8 @@ const AccountKey: React.FC<Props> = ({
   isSupported = true,
   withNameAndAddress = false,
   name,
-  ownerAccount
+  ownerAccount,
+  withDetails = true
 }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
@@ -177,18 +180,15 @@ const AccountKey: React.FC<Props> = ({
   }, [])
 
   // Hardware wallet keys never leave the device, so only private keys can be exported.
-  // A Safe's keys are its owners, so they are named so in its menu
+  // A Safe's keys are its owners, which are changed onchain from the owners edit screen. Its
+  // owners' keys are exported or removed from the owner accounts themselves, so it has no menu
   const menuItems = useMemo(() => {
-    const isSafeOwner = !!account.safeCreation
     const items: { label: string; value: string; style?: { color: string } }[] = []
-    if (canExportKey)
-      items.push({
-        label: isSafeOwner ? t('Export owner') : t('Export key'),
-        value: MENU_VALUES.export
-      })
+    if (account.safeCreation) return items
+    if (canExportKey) items.push({ label: t('Export key'), value: MENU_VALUES.export })
     if (onRemoveKeyPress)
       items.push({
-        label: isSafeOwner ? t('Remove owner') : t('Remove key'),
+        label: t('Remove key'),
         value: MENU_VALUES.remove,
         style: { color: theme.errorDecorative as string }
       })
@@ -218,7 +218,7 @@ const AccountKey: React.FC<Props> = ({
   const actionsSpacing = !!showExportImport && !isKeyAmbireV1 && spacings.mrSm
   // The owners of a Safe have details even when they are not imported, e.g. its networks
   const safeAccount = account.safeCreation ? account : undefined
-  const hasDetails = !!canExportOrImportKey && (isImported || !!safeAccount)
+  const hasDetails = withDetails && !!canExportOrImportKey && (isImported || !!safeAccount)
   // First in the row, like the expand arrow of the calls on the sign transaction screen
   const detailsToggle = (
     <AnimatedPressable

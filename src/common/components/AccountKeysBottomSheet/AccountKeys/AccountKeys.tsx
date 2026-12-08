@@ -6,12 +6,15 @@ import { AMBIRE_V1_QUICK_ACC_MANAGER } from '@ambire-common/consts/addresses'
 import { Account } from '@ambire-common/interfaces/account'
 import { Key } from '@ambire-common/interfaces/keystore'
 import { isAmbireV1LinkedAccount } from '@ambire-common/libs/account/account'
+import { getSafeOwnerGroups, SafeOwnerGroup } from '@ambire-common/libs/safe/ownerChanges'
 import AccountKey, {
   ACCOUNT_KEY_ITEM_HEIGHT,
   AccountKeyMenuTarget,
   AccountKeyType
 } from '@common/components/AccountKey/AccountKey'
 import RemoveKey from '@common/components/AccountKeysBottomSheet/RemoveKey'
+import SafeOwnerGroups from '@common/components/AccountKeysBottomSheet/SafeOwnerGroups'
+import SafeOwnersEdit from '@common/components/AccountKeysBottomSheet/SafeOwnersEdit'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
@@ -19,6 +22,7 @@ import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import ExportKey from '@common/components/ExportKey'
 import { PanelTitle } from '@common/components/Panel/Panel'
 import SkeletonLoader from '@common/components/SkeletonLoader'
+import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
@@ -61,6 +65,9 @@ const REMOVE_KEY_SHEET_STYLE = {
   ...spacings.pvLg,
   ...(isPopup ? {} : { maxWidth: 432 })
 }
+
+/** An owner in a group of Safe owners: a row of the group's card, not a card of its own */
+const SAFE_OWNER_GROUP_ROW_STYLE = { borderRadius: 0 }
 
 /** Which imported keys can be removed from the keys list, see `AccountKeys` */
 export type RemovableKeys = 'all' | 'unsupported'
@@ -115,6 +122,12 @@ const AccountKeys: FC<Props> = ({
     label?: string
   } | null>(null)
   const { ref: sheetRefExportKey, open: openExportKey, close: closeExportKey } = useSheetRef()
+  const [safeOwnerGroupToEdit, setSafeOwnerGroupToEdit] = useState<SafeOwnerGroup | null>(null)
+  const {
+    ref: sheetRefSafeOwnersEdit,
+    open: openSafeOwnersEdit,
+    close: closeSafeOwnersEdit
+  } = useSheetRef()
   const [keyToRemove, setKeyToRemove] = useState<{ addr: string; type: Key['type'] } | null>(null)
   const { ref: sheetRefRemoveKey, open: openRemoveKey, close: closeRemoveKey } = useSheetRef()
 
@@ -198,6 +211,26 @@ const AccountKeys: FC<Props> = ({
       )
     ]
   }, [accountState, usedNetworks])
+
+  /**
+   * The owners of a Safe, grouped by the networks where they are the same. Only outside of
+   * signing (no `chainId`), where all of the Safe's networks are shown and can be edited
+   */
+  const safeOwnerGroups: SafeOwnerGroup[] | null = useMemo(() => {
+    if (!account.safeCreation || chainId || !accountState) return null
+
+    return getSafeOwnerGroups(
+      usedNetworks.map((n) => {
+        const networkState = accountState[n.chainId.toString()]
+        return {
+          chainId: n.chainId,
+          isDeployed: !!networkState?.isDeployed,
+          owners: networkState?.associatedKeys ?? [],
+          threshold: networkState?.threshold ?? 0
+        }
+      })
+    )
+  }, [account.safeCreation, chainId, accountState, usedNetworks])
 
   const accountKeys: AccountKeyType[] = useMemo(() => {
     const associatedKeysSet = new Set(associatedKeys.map((addr) => addr.toLowerCase()))
@@ -290,6 +323,80 @@ const AccountKeys: FC<Props> = ({
     handleExportKeyPress({ addr: keyToRemove.addr, label })
   }, [closeRemoveKey, handleExportKeyPress, keyToRemove, keys])
 
+  const renderAccountKey = useCallback(
+    (accountKey: AccountKeyType, isLast: boolean, isSafeOwnerGroupRow = false) => {
+      const { type, addr, isImported, meta, dedicatedToOneSA, label } = accountKey
+      const accountKeyProps = { addr, type, isLast, isImported }
+      const ownerAccount = accountsByAddr.get(addr.toLowerCase())
+      // The key label ("Key 2") tells the least, so it is shown only when there is no other name
+      const name =
+        contactNamesByAddr.get(addr.toLowerCase()) || ownerAccount?.preferences.label || label
+
+      return (
+        <AccountKey
+          key={addr + type}
+          meta={meta}
+          dedicatedToOneSA={dedicatedToOneSA}
+          showCopyAddr={!dedicatedToOneSA}
+          {...accountKeyProps}
+          account={account}
+          openAddAccountBottomSheet={openAddAccountBottomSheet}
+          keyIconColor={keyIconColor}
+          showExportImport={showExportImport}
+          onExportKeyPress={handleExportKeyPress}
+          onRemoveKeyPress={
+            isKeyRemovable(accountKey, removableKeys) ? handleRemoveKeyPress : undefined
+          }
+          isSupported={accountKey.isSupported}
+          // A group of owners shows its networks once, above its owners
+          onChains={isSafeOwnerGroupRow ? undefined : safeOwnersByNetwork[addr]}
+          // The group is the card, so its owners are rows in it
+          containerStyle={isSafeOwnerGroupRow ? SAFE_OWNER_GROUP_ROW_STYLE : undefined}
+          withDetails={!isSafeOwnerGroupRow}
+          // The owners of a Safe are often accounts of their own, so they are shown like
+          // the account list. Any other account's keys keep the compact rows
+          withNameAndAddress={!!account.safeCreation}
+          name={name}
+          ownerAccount={ownerAccount}
+        />
+      )
+    },
+    [
+      accountsByAddr,
+      contactNamesByAddr,
+      account,
+      openAddAccountBottomSheet,
+      keyIconColor,
+      showExportImport,
+      handleExportKeyPress,
+      removableKeys,
+      handleRemoveKeyPress,
+      safeOwnersByNetwork
+    ]
+  )
+
+  // The same owner can be imported with more than one key type, which are all listed
+  const renderSafeOwner = useCallback(
+    (ownerAddr: string) =>
+      accountKeys
+        .filter(({ addr }) => addr.toLowerCase() === ownerAddr.toLowerCase())
+        // Rows of a card, so none has a gap under it
+        .map((ownerKey) => renderAccountKey(ownerKey, true, true)),
+    [accountKeys, renderAccountKey]
+  )
+
+  const handleEditSafeOwnersPress = useCallback(
+    (group: SafeOwnerGroup) => {
+      setSafeOwnerGroupToEdit(group)
+      openSafeOwnersEdit()
+    },
+    [openSafeOwnersEdit]
+  )
+
+  const handleSafeOwnersEditClosed = useCallback(() => {
+    setSafeOwnerGroupToEdit(null)
+  }, [])
+
   return (
     // In a full width web sheet, the sheet takes the height of this view rather than filling
     // a fixed one, see `AccountKeysBottomSheet`
@@ -321,40 +428,22 @@ const AccountKeys: FC<Props> = ({
               style={index === placeholderKeyAddrs.length - 1 ? spacings.mb0 : spacings.mbTy}
             />
           ))}
-        {accountKeys.map((accountKey, index) => {
-          const { type, addr, isImported, meta, dedicatedToOneSA, label } = accountKey
-          const isLast = index === accountKeys.length - 1
-          const accountKeyProps = { addr, type, isLast, isImported }
-          const ownerAccount = accountsByAddr.get(addr.toLowerCase())
-          // The key label ("Key 2") tells the least, so it is shown only when there is no other name
-          const name =
-            contactNamesByAddr.get(addr.toLowerCase()) || ownerAccount?.preferences.label || label
-
-          return (
-            <AccountKey
-              key={addr + type}
-              meta={meta}
-              dedicatedToOneSA={dedicatedToOneSA}
-              showCopyAddr={!dedicatedToOneSA}
-              {...accountKeyProps}
-              account={account}
-              openAddAccountBottomSheet={openAddAccountBottomSheet}
-              keyIconColor={keyIconColor}
-              showExportImport={showExportImport}
-              onExportKeyPress={handleExportKeyPress}
-              onRemoveKeyPress={
-                isKeyRemovable(accountKey, removableKeys) ? handleRemoveKeyPress : undefined
-              }
-              isSupported={accountKey.isSupported}
-              onChains={safeOwnersByNetwork[addr]}
-              // The owners of a Safe are often accounts of their own, so they are shown like
-              // the account list. Any other account's keys keep the compact rows
-              withNameAndAddress={!!account.safeCreation}
-              name={name}
-              ownerAccount={ownerAccount}
-            />
+        {safeOwnerGroups && !safeOwnerGroups.length && !!accountState && (
+          <Text fontSize={14} appearance="secondaryText" style={text.center}>
+            {t("This Safe account isn't active on any network yet.")}
+          </Text>
+        )}
+        {safeOwnerGroups ? (
+          <SafeOwnerGroups
+            groups={safeOwnerGroups}
+            renderOwner={renderSafeOwner}
+            onEditPress={handleEditSafeOwnersPress}
+          />
+        ) : (
+          accountKeys.map((accountKey, index) =>
+            renderAccountKey(accountKey, index === accountKeys.length - 1)
           )
-        })}
+        )}
       </ScrollView>
       {!!withAlert && (
         <Alert
@@ -397,11 +486,22 @@ const AccountKeys: FC<Props> = ({
         {!!keyToRemove && (
           <RemoveKey
             keyToRemove={keyToRemove}
-            isSafeOwner={!!account.safeCreation}
             onCancel={closeRemoveKey}
             onRemoved={closeRemoveKey}
             onExportPress={handleExportFromRemoveKey}
           />
+        )}
+      </BottomSheet>
+      <BottomSheet
+        sheetRef={sheetRefSafeOwnersEdit}
+        id="safe-owners-edit-bottom-sheet"
+        type={isWeb ? 'modal' : 'bottom-sheet'}
+        closeBottomSheet={closeSafeOwnersEdit}
+        style={isCompactLayout ? undefined : REMOVE_KEY_SHEET_STYLE}
+        onClosed={handleSafeOwnersEditClosed}
+      >
+        {!!safeOwnerGroupToEdit && (
+          <SafeOwnersEdit account={account} group={safeOwnerGroupToEdit} />
         )}
       </BottomSheet>
     </View>
