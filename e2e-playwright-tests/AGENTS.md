@@ -17,9 +17,6 @@ lose funds, make the user sign something other than what the screen shows, or le
 that only proves that a screen renders, or that repeats a unit test, costs minutes and catches
 nothing.
 
-The team must trust a red run. If people can say "it's just flaky" and merge, the suite is worth
-nothing. Every rule below protects that trust:
-
 - **Every check can fail.** Check with web-first `expect(locator)` matchers. `isVisible()`,
   `count()` and `innerText()` return a value; they check nothing until an `expect` reads it.
   `BasePage.isVisible` is not an assertion.
@@ -79,8 +76,8 @@ keeps the same text.
 - A text or XPath locator inside a sheet finds two elements and fails in strict mode. Add
   `.filter({ visible: true })`, or scope it inside a test ID first.
 
-This is expected. Don't change the TrueSheet patch to fix a locator. The copy is how the library
-sizes sheets, and a change there changes how every modal behaves.
+Don't change the TrueSheet patch to fix a locator, because the copy is how the library sizes every
+sheet.
 
 ## Tags and CI jobs
 

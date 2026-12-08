@@ -1,7 +1,6 @@
 # Debugging a failure
 
-Read `../AGENTS.md` first. A red test is right until you prove otherwise. Find the cause before
-you change anything, and fix the cause, not the symptom.
+Find the cause before you change anything.
 
 ## 1. Get the evidence
 
@@ -9,9 +8,6 @@ you change anything, and fix the cause, not the symptom.
   `playwright-report` artifact of the run holds the merged report with a trace for every failed
   test. Get it with `gh run download <run id> -n playwright-report -D <folder>` and open it with
   `npx playwright show-report <folder>`.
-- **Trace.** The trace has a DOM snapshot before and after each action, the network requests,
-  and the console of the page. Find the last action that did what you expected, and look at the
-  screen right after it.
 - **Background.** The console of the extension's service worker is printed in the test output
   with the `[service-worker]` prefix. Controller errors are there, not in the page console.
 
@@ -33,8 +29,6 @@ you change anything, and fix the cause, not the symptom.
 | "Another transaction from this account is still waiting to be confirmed", or another nonce error, in a `@tx` test | Another run, the mobile e2e workflow or a local run sent from the same test account at the same time | Not an app bug if it passes alone. Never run `@tx` tests locally while CI runs them |
 | The balance check fails                                                                                           | A test account is low on funds                                                                       | Top up the account. It is not a test bug                                            |
 | "The broadcast mock blocked ..."                                                                                  | The app sent a transaction on a path the mock does not know, such as a new bundler or provider       | Teach `utils/broadcastMock.ts` the path. Never let it through                       |
-| A request count or a value from an outside service changed                                                        | The test depends on outside data                                                                     | Return that data with `context.route`, or check our logic instead of the value      |
-| A timeout while it waits for an element                                                                           | Something earlier went wrong                                                                         | Find in the trace what the app showed instead. Do not raise the timeout             |
 
 ## 4. Fix it
 
@@ -45,5 +39,5 @@ you change anything, and fix the cause, not the symptom.
   outage, so the red run is correct.
 
 Do not make a run green with a retry, a fixed wait, a longer timeout, a `.catch`, a skip or a
-weaker assertion. Each of these hides the next real bug as well. When you cannot find the cause,
+weaker assertion. When you cannot find the cause,
 report what you found and ask, instead of guessing.

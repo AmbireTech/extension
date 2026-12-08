@@ -1,7 +1,5 @@
 # Writing a test
 
-Read `../AGENTS.md` first. This file is the order of work for a new check or a changed test.
-
 ## 1. Name the bug the check would catch
 
 Before you write code, write down in one sentence the bug that would turn the check red, and why
@@ -20,7 +18,7 @@ against the app, and add a step a real user takes that the list misses.
 
 Search `tests/` and `flows/` for a test that already reaches the screen and the state you need,
 with the same account type. Add your check to it when it fits the story of that test: one more
-`test.step`, or one more `expect` in a step. This saves an extension start and keeps the diff short.
+`test.step`, or one more `expect` in a step.
 
 Write a new test only when no test reaches the state, or when the check needs a state that would
 break the story of the existing test. Checks that leave no state behind can share one session with
@@ -59,11 +57,10 @@ break the story of the existing test. Checks that leave no state behind can shar
 2. Run the whole file with the default workers, so you know the test does not depend on the order
    or on another test.
 3. Make it fail once on purpose: break the condition it checks (change the expected value, or
-   undo the fix it guards) and see the failure message. A test that you never saw fail is not
-   proven. Check that the message tells a reader what went wrong without opening the code.
+   undo the fix it guards) and see the failure message. Check that the message tells a reader what
+   went wrong without opening the code.
 4. Run `yarn type:check` and lint the changed files.
-5. Read your diff. Remove fixed waits, new timeouts, `console.log` lines and helpers that nothing
-   uses.
+5. Read your diff. Remove `console.log` lines and helpers that nothing uses.
 
 When a step fails because of the app, the test did its job. Report the bug. Do not change the test
 to pass on the wrong behavior.

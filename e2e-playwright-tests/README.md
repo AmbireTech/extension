@@ -2,7 +2,7 @@
 
 End-to-end tests for the Ambire browser extension, written with [Playwright](https://playwright.dev/).
 They load the built extension into Chromium and use it as a user would. The rules for writing and
-debugging tests are in `AGENTS.md` and `docs/`, for people and AI agents alike.
+debugging tests are in `AGENTS.md` and `docs/`.
 
 The mobile app tests in `e2e-mobile-tests/` are a separate project.
 
@@ -91,8 +91,7 @@ that put a test in a group are in `AGENTS.md`.
   can still send from the same account at the same time. The test then fails with a message that
   another transaction from the account was pending.
 - `ledger:tests`: all tests share one Speculos device, so they run with `--workers=1`. Two
-  workers would press the device's buttons at the same time. With `mode: 'serial'`, one failure
-  skipped the rest of the file. With `--workers=1`, a failed test retries alone.
+  workers would press the device's buttons at the same time.
 - `test:all:non-hw`: everything else, in parallel. These tests never send a real transaction.
   The ones that sign use the broadcast mock (`utils/broadcastMock.ts`).
 
