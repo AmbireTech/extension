@@ -11,7 +11,7 @@ description: >
 
 The user starts a release with one line, like "make the hotfix". From there, you find the case from the live state, do all reversible work yourself, watch every run, and stop only at gates. The user never has to push you to the next step or ask what is next.
 
-The ambire-app wiki owns the release process: where a fix goes, the hotfix and warmfix steps, the commit, PR and release formats, the merge order, what each action starts, the store and OTA steps, and the announcements. This skill adds only how you run it: the gates, the state file, the run watching and the commands. When the wiki and this file disagree, follow the wiki and tell the user.
+The ambire-app wiki owns the release process: where a fix goes, the hotfix and warmfix steps, the green rule, the hotfix merge order, what each action starts, the store and OTA steps, and the announcements. This skill adds how you run it: the gates, the formats, the state file, the run watching and the commands. When the wiki and this file disagree, follow the wiki and tell the user.
 
 ## Gates
 
@@ -77,6 +77,7 @@ If the clone fails, stop and tell the user. Each page is `<Title-with-dashes>.md
 ## Working rules
 
 - **Worktree.** Work in this worktree when both repos are clean, on whatever branch they are. Switch each repo to the branch the step needs, and stage only the files the step changes. When there are uncommitted changes, stop and ask: other agents may work in the same repo.
+- **Formats.** Copy the commit messages, release titles, and PR titles, bodies and labels from the last 2 releases of the same type (hotfix or weekly) in each repo. Open the ambire-common PR first, so the app PR can link to it. Open PRs ready for review and assigned to `@me`.
 - **Up to date with the remote.** Before you branch from, merge into, commit to, tag or push a branch, fetch and compare the local branch with its remote, in both repos. Fast-forward a branch that is only behind. Stop and report a branch that is ahead with commits you did not make, or that has diverged.
 - **Green before a tag.** Before you create a tag or a release, check that the release PR's head is the commit you tag, and read its checks. For the app, read the ambire-common release PR's checks too. Post the status in the chat as one line per PR: the PR, the commit, and the count of passed, failed and pending checks, with the name and link of each failed or pending one. Create the tag only when every check is green, or when the wiki's green rule lets the commit keep the last green result. When a check is red or pending, stop and report.
 - **Flake or real.** A flake is a network or timeout error outside the change (`fetch failed`, `ProviderError`, a live swap route timing out), or a failure on a commit that is green on another branch. Offer to re-run only the failed jobs. Treat anything else as real: stop and report the failing test with your reading.
