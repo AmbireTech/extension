@@ -68,12 +68,7 @@ type RemovalPreview = {
 }
 
 /** Asks the user to confirm removing a key from every account it signs for. */
-const RemoveKey: FC<Props> = ({
-  keyToRemove,
-  onCancel,
-  onRemoved,
-  onExportPress
-}) => {
+const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const { addToast } = useToast()
@@ -182,10 +177,7 @@ const RemoveKey: FC<Props> = ({
     <View>
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg]}>
         {isWeb && <PanelBackButton onPress={onCancel} style={spacings.mrSm} />}
-        <PanelTitle
-          title={t('Remove this key?')}
-          style={isWeb ? text.left : text.center}
-        />
+        <PanelTitle title={t('Remove this key?')} style={isWeb ? text.left : text.center} />
       </View>
 
       <View

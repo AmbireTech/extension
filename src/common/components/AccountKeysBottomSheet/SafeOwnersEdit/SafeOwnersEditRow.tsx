@@ -26,7 +26,13 @@ type Props = {
  * A current owner of the Safe on the owners edit screen, with a button to remove it. A removed
  * owner stays in the list, faded, with a button to keep it after all.
  */
-const SafeOwnersEditRow = ({ owner, withTopDivider, isRemoved, canRemove, onToggleRemoval }: Props) => {
+const SafeOwnersEditRow = ({
+  owner,
+  withTopDivider,
+  isRemoved,
+  canRemove,
+  onToggleRemoval
+}: Props) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
   const isRemoveDisabled = !isRemoved && !canRemove

@@ -32,16 +32,16 @@ type Params = {
   account: Account
   /** The networks being edited, with the owners and approvals needed they had when opened */
   group: SafeOwnerGroup
+  /** Called once the requests for the chosen networks are sent to be added */
+  onRequestsAdded: () => void
 }
 
 /**
  * The state of the owners edit screen of a Safe: the owners to remove and to add, the
  * approvals needed and the networks to change, for one group of networks that share the
- * same owners. Adds a request for each chosen network that changes the Safe there. The screen
- * stays open with its changes after that, so the user can follow the requests, and come back
- * to try again after rejecting them.
+ * same owners. Adds a request for each chosen network that changes the Safe there.
  */
-const useSafeOwnersEdit = ({ account, group }: Params) => {
+const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
   const { t } = useTranslation()
   const { addToast } = useToast()
   const getOwnerDetails = useSafeOwnerDetails()
@@ -158,7 +158,9 @@ const useSafeOwnersEdit = ({ account, group }: Params) => {
   const toggleOwnerRemoval = useCallback(
     (owner: string) => {
       if (isOwnerRemoved(owner)) {
-        setRemovedOwners((prev) => prev.filter((removedOwner) => !isSameAddress(removedOwner, owner)))
+        setRemovedOwners((prev) =>
+          prev.filter((removedOwner) => !isSameAddress(removedOwner, owner))
+        )
         return
       }
       if (!canRemoveOwner) return
@@ -194,7 +196,8 @@ const useSafeOwnersEdit = ({ account, group }: Params) => {
   }, [])
   // In the order of the group, whatever order the user picked them in
   const chainIdsToChange = useMemo(
-    () => (isWholeGroup ? group.chainIds : group.chainIds.filter((id) => selectedChainIds.includes(id))),
+    () =>
+      isWholeGroup ? group.chainIds : group.chainIds.filter((id) => selectedChainIds.includes(id)),
     [isWholeGroup, group.chainIds, selectedChainIds]
   )
   const leftOutNetworksCount = group.chainIds.length - chainIdsToChange.length
@@ -211,7 +214,9 @@ const useSafeOwnersEdit = ({ account, group }: Params) => {
     currentOwnersWhoCanSignCount < group.threshold
 
   const hasChanges =
-    !!removedOwners.length || !!newOwnerAddresses.length || requiredConfirmations !== group.threshold
+    !!removedOwners.length ||
+    !!newOwnerAddresses.length ||
+    requiredConfirmations !== group.threshold
   const isReviewDisabled =
     !hasChanges ||
     !chainIdsToChange.length ||
@@ -242,12 +247,16 @@ const useSafeOwnersEdit = ({ account, group }: Params) => {
         return { chainId, calls }
       })
 
+      // The Safe may already be as requested there, e.g. changed from another device
+      const changesByNetwork = callsByNetwork.filter(({ calls }) => !!calls.length)
+      if (!changesByNetwork.length) {
+        addToast(t('These networks already have these owners and approvals.'))
+        return
+      }
+
       // In order, so if the Safe isn't selected the first request asks to switch to it and the
       // others wait for that same switch, see the RequestsController
-      callsByNetwork.forEach(({ chainId, calls }) => {
-        // The Safe may already be as requested there, e.g. changed from another device
-        if (!calls.length) return
-
+      changesByNetwork.forEach(({ chainId, calls }) => {
         requestsDispatch({
           type: 'method',
           params: {
@@ -266,6 +275,7 @@ const useSafeOwnersEdit = ({ account, group }: Params) => {
       })
 
       playHaptic('commit')
+      onRequestsAdded()
     } catch (error) {
       console.error('Failed to prepare the Safe owner changes', error)
       captureException(error)
@@ -281,6 +291,7 @@ const useSafeOwnersEdit = ({ account, group }: Params) => {
     safeStates,
     account.addr,
     requestsDispatch,
+    onRequestsAdded,
     addToast,
     t
   ])

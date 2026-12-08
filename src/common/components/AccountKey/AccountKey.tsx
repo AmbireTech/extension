@@ -75,8 +75,11 @@ type Props = AccountKeyType & {
   name?: string
   /** The wallet account at the key's address, if there is one, with `withNameAndAddress` */
   ownerAccount?: Account
-  /** Whether the row opens to show the key's details. On by default */
-  withDetails?: boolean
+  /**
+   * Whether the arrow that opens the key's details is shown. Without it, pressing the row still
+   * opens them. On by default
+   */
+  withDetailsToggle?: boolean
 }
 
 const MENU_VALUES = { export: 'export', remove: 'remove' } as const
@@ -127,7 +130,7 @@ const AccountKey: React.FC<Props> = ({
   withNameAndAddress = false,
   name,
   ownerAccount,
-  withDetails = true
+  withDetailsToggle = true
 }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
@@ -218,7 +221,8 @@ const AccountKey: React.FC<Props> = ({
   const actionsSpacing = !!showExportImport && !isKeyAmbireV1 && spacings.mrSm
   // The owners of a Safe have details even when they are not imported, e.g. its networks
   const safeAccount = account.safeCreation ? account : undefined
-  const hasDetails = withDetails && !!canExportOrImportKey && (isImported || !!safeAccount)
+  const hasDetails = !!canExportOrImportKey && (isImported || !!safeAccount)
+  const hasDetailsToggle = hasDetails && withDetailsToggle
   // First in the row, like the expand arrow of the calls on the sign transaction screen
   const detailsToggle = (
     <AnimatedPressable
@@ -329,7 +333,7 @@ const AccountKey: React.FC<Props> = ({
           // Pressing anywhere on the row opens the details, not only on the arrow
           isSelectable={hasDetails}
           onSelect={hasDetails ? handleToggleDetails : undefined}
-          renderLeftChildren={hasDetails ? renderDetailsToggle : undefined}
+          renderLeftChildren={hasDetailsToggle ? renderDetailsToggle : undefined}
           switchAccountOnPress={false}
           withBalance={false}
           maxAccountAddrLength={
@@ -364,7 +368,7 @@ const AccountKey: React.FC<Props> = ({
               actionsSpacing
             ]}
           >
-            {hasDetails && detailsToggle}
+            {hasDetailsToggle && detailsToggle}
             {!!isImported && (
               <View style={spacings.mrMi}>
                 <AccountKeyIcon iconSize={24} type={type || 'internal'} color={keyIconColor} />

@@ -36,6 +36,8 @@ import type { TFunction } from 'i18next'
 type Props = {
   account: Account
   group: SafeOwnerGroup
+  /** Goes back to the owners once the requests are added */
+  onRequestsAdded: () => void
 }
 
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) =>
@@ -71,7 +73,7 @@ const getReviewButtonText = (t: TFunction, requestsCount: number) => {
  * networks where the Safe has the same owners. Every change here happens onchain: the user
  * reviews and signs one request per network.
  */
-const SafeOwnersEdit = ({ account, group }: Props) => {
+const SafeOwnersEdit = ({ account, group, onRequestsAdded }: Props) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
   const getOwnerDetails = useSafeOwnerDetails()
@@ -104,7 +106,7 @@ const SafeOwnersEdit = ({ account, group }: Props) => {
     shouldShowSyncOffAlert,
     isReviewDisabled,
     handleReview
-  } = useSafeOwnersEdit({ account, group })
+  } = useSafeOwnersEdit({ account, group, onRequestsAdded })
 
   const groupNetworks = useMemo(
     () =>

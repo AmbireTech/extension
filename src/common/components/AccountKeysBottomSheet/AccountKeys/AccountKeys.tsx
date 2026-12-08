@@ -352,7 +352,8 @@ const AccountKeys: FC<Props> = ({
           onChains={isSafeOwnerGroupRow ? undefined : safeOwnersByNetwork[addr]}
           // The group is the card, so its owners are rows in it
           containerStyle={isSafeOwnerGroupRow ? SAFE_OWNER_GROUP_ROW_STYLE : undefined}
-          withDetails={!isSafeOwnerGroupRow}
+          // The rows of a group open their details when pressed, without an arrow of their own
+          withDetailsToggle={!isSafeOwnerGroupRow}
           // The owners of a Safe are often accounts of their own, so they are shown like
           // the account list. Any other account's keys keep the compact rows
           withNameAndAddress={!!account.safeCreation}
@@ -428,12 +429,15 @@ const AccountKeys: FC<Props> = ({
               style={index === placeholderKeyAddrs.length - 1 ? spacings.mb0 : spacings.mbTy}
             />
           ))}
-        {safeOwnerGroups && !safeOwnerGroups.length && !!accountState && (
-          <Text fontSize={14} appearance="secondaryText" style={text.center}>
-            {t("This Safe account isn't active on any network yet.")}
+        {!!safeOwnerGroups && !safeOwnerGroups.length && (
+          <Text fontSize={14} appearance="secondaryText" style={[text.center, spacings.mbSm]}>
+            {t(
+              "This Safe account isn't active on any network yet, so its owners can't be changed."
+            )}
           </Text>
         )}
-        {safeOwnerGroups ? (
+        {/* A Safe that isn't active anywhere has no groups to edit, but its owners are listed */}
+        {safeOwnerGroups?.length ? (
           <SafeOwnerGroups
             groups={safeOwnerGroups}
             renderOwner={renderSafeOwner}
@@ -501,7 +505,11 @@ const AccountKeys: FC<Props> = ({
         onClosed={handleSafeOwnersEditClosed}
       >
         {!!safeOwnerGroupToEdit && (
-          <SafeOwnersEdit account={account} group={safeOwnerGroupToEdit} />
+          <SafeOwnersEdit
+            account={account}
+            group={safeOwnerGroupToEdit}
+            onRequestsAdded={closeSafeOwnersEdit}
+          />
         )}
       </BottomSheet>
     </View>

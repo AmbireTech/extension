@@ -25,7 +25,7 @@ export type SafeCreateFormValues = {
 const MIN_REQUIRED_CONFIRMATIONS = 1
 
 /** The value of an owner field holding the given text, before any name in it is resolved */
-export const getOwnerFieldValue =(fieldValue: string): AddressState => ({
+export const getOwnerFieldValue = (fieldValue: string): AddressState => ({
   fieldValue,
   resolvedAddress: '',
   resolvedAddressType: null,
