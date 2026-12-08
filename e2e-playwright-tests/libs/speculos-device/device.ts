@@ -23,6 +23,11 @@ export const LEDGER_ETH_SCREENS = {
   BOTH_BUTTONS: 'both buttons'
 } as const
 
+/** How often the screen of the device is read again while a text is awaited. */
+const SCREEN_POLL_INTERVAL_MS = 300
+/** How long the device gets to draw its next screen after a button press, before it is read again. */
+const SCREEN_REDRAW_AFTER_PRESS_MS = 400
+
 /**
  * The button that moves the device one step closer to the home screen from `screen`, without
  * accepting anything. A request ends on its reject screen, a settings menu on "Back", and the
@@ -86,7 +91,7 @@ export class SpeculosDevice {
         return text
       }
 
-      await new Promise((r) => setTimeout(r, 300))
+      await this.wait(SCREEN_POLL_INTERVAL_MS)
     }
 
     throw new Error(`Timeout waiting for text: ${text}`)
@@ -105,7 +110,7 @@ export class SpeculosDevice {
       }
 
       await this.pressRightButton()
-      await new Promise((r) => setTimeout(r, 300))
+      await this.wait(SCREEN_POLL_INTERVAL_MS)
     }
 
     throw new Error(`Timeout waiting for text: ${text}`)
@@ -139,7 +144,7 @@ export class SpeculosDevice {
       }
 
       await this.pressRightButton()
-      await this.wait(400)
+      await this.wait(SCREEN_REDRAW_AFTER_PRESS_MS)
     }
 
     throw new Error('Timeout waiting for Accept/Sign screen')
@@ -167,7 +172,7 @@ export class SpeculosDevice {
 
       await this.pressButton(getHomeScreenStep(screen))
 
-      await this.wait(400)
+      await this.wait(SCREEN_REDRAW_AFTER_PRESS_MS)
     }
 
     throw new Error(`Timeout waiting for text: ${LEDGER_ETH_SCREENS.HOME}`)

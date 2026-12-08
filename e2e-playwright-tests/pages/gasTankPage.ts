@@ -51,22 +51,6 @@ export class GasTankPage extends BasePage {
     await this.page.waitForTimeout(1000)
   }
 
-  async refreshUntilNewBalanceIsVisible(balance: number) {
-    let retries = 15
-    const oldBalance = balance
-    let newBalance = await this.getCurrentBalance()
-
-    while (newBalance <= oldBalance && retries > 0) {
-      await this.page.getByTestId(selectors.refreshButton).click()
-      await this.page.waitForTimeout(5000)
-
-      newBalance = await this.getCurrentBalance()
-
-      retries--
-    }
-    return newBalance
-  }
-
   // TODO: move to dashboard page once POM is refactored
   async checkSendTransactionOnActivityTab() {
     await this.click(selectors.dashboard.activityTabButton)

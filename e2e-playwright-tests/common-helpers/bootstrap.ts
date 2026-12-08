@@ -12,6 +12,8 @@ const buildDir = process.env.BUILD_DIR || path.resolve(__dirname, '../../build')
 const extensionPath = path.join(buildDir, process.env.WEBPACK_BUILD_OUTPUT_PATH || 'webkit-prod')
 const USER_DATA_DIR = '' // you can set a temp dir if needed
 const DEFAULT_SLOW_MO = 10
+// How often the extension's service worker is checked again while it starts
+const SERVICE_WORKER_POLL_INTERVAL_MS = 100
 
 // Launching a persistent context ignores `use.headless` from the config, so watching a run
 // locally is opted into here instead
@@ -105,7 +107,7 @@ async function initBrowser(namespace: string): Promise<{
       .find((sw) => sw.url().startsWith('chrome-extension://'))
     if (serviceWorker) break
     // eslint-disable-next-line no-await-in-loop
-    await new Promise((res) => setTimeout(res, 100))
+    await new Promise((res) => setTimeout(res, SERVICE_WORKER_POLL_INTERVAL_MS))
   }
 
   if (!serviceWorker) {
@@ -157,7 +159,7 @@ async function waitForStorage(serviceWorker) {
     }
 
     await new Promise((res) => {
-      setTimeout(res, 100)
+      setTimeout(res, SERVICE_WORKER_POLL_INTERVAL_MS)
     })
   }
   /* eslint-enable no-await-in-loop */

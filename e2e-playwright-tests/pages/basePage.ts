@@ -59,6 +59,8 @@ const REQUIRED_CONFIRMATIONS = 1
 const RECEIPT_STATUS_SUCCESS = 1
 const MENU_OPEN_ATTEMPT_TIMEOUT_MS = 5000
 const MENU_OPEN_TIMEOUT_MS = 30000
+// How often the open tabs are checked again for the extension's own onboarding tab
+const STRAY_TAB_POLL_INTERVAL_MS = 200
 
 /** A fee option to pick on a sign screen instead of the app's default one. */
 export type FeeOption = {
@@ -441,7 +443,7 @@ export class BasePage {
         return
       }
 
-      await new Promise((res) => setTimeout(res, 200))
+      await new Promise((res) => setTimeout(res, STRAY_TAB_POLL_INTERVAL_MS))
     }
   }
 
