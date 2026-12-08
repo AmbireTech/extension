@@ -1,0 +1,49 @@
+diff --git a/node_modules/react-native/Libraries/Pressability/Pressability.js b/node_modules/react-native/Libraries/Pressability/Pressability.js
+index 0be465b..43cf4b6 100644
+--- a/node_modules/react-native/Libraries/Pressability/Pressability.js
++++ b/node_modules/react-native/Libraries/Pressability/Pressability.js
+@@ -384,6 +384,8 @@ export default class Pressability {
+     right: number,
+     top: number,
+   }> = null;
++  // Where the touch that started the press was, to tell a stale measured region apart
++  _responderGrantTouch: ?GestureResponderEvent['nativeEvent'] = null;
+   _touchActivatePosition: ?Readonly<{
+     pageX: number,
+     pageY: number,
+@@ -456,6 +458,9 @@ export default class Pressability {
+         this._cancelPressOutDelayTimeout();
+ 
+         this._responderID = event.currentTarget;
++        this._responderGrantTouch = getTouchFromPressEvent(event);
++        // Measured again below, and a region of a previous press may be stale
++        this._responderRegion = null;
+         this._touchState = 'NOT_RESPONDER';
+         this._receiveSignal('RESPONDER_GRANT', event);
+ 
+@@ -820,12 +825,24 @@ export default class Pressability {
+     if (!left && !top && !width && !height && !pageX && !pageY) {
+       return;
+     }
+-    this._responderRegion = {
++    const responderRegion = {
+       bottom: pageY + height,
+       left: pageX,
+       right: pageX + width,
+       top: pageY,
+     };
++    // Native hit testing put the touch that started the press on this view, so a region
++    // without it is stale, e.g. the view is moved by a native driven transform the shadow
++    // tree doesn't have. The press is then not cancelled by where the finger moves
++    const grantTouch = this._responderGrantTouch;
++    if (
++      grantTouch != null &&
++      !this._isTouchWithinResponderRegion(grantTouch, responderRegion)
++    ) {
++      this._responderRegion = null;
++      return;
++    }
++    this._responderRegion = responderRegion;
+   };
+ 
+   _isTouchWithinResponderRegion(
