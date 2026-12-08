@@ -32,6 +32,7 @@ const selectors = {
     warningCheckbox: 'backup-warning-checkbox',
     addressEnsField: 'address-ens-field',
     showMoreBtn: 'show-more-btn',
+    moreImportMethods: 'more-import-methods',
     viewOnlyBtnImport: 'view-only-button-import',
     importBtn: 'import-button',
     openDashboardButton: 'onboarding-completed-open-dashboard-btn',
@@ -80,6 +81,10 @@ const selectors = {
     defiNetworkDropdownButton: 'networks-dropdown-defi',
     activityNetworkDropdownButton: 'networks-dropdown-activity',
     tokenBalance: '[data-testid^="token-balance"]',
+    // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
+    tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,
+    // Renders only once every network of the portfolio has loaded
+    tokensListFooter: 'tokens-list-footer',
     networkBase: '//div[text()="Base"]',
     nftTitle: 'collection-item',
     nftsTitle: '[data-testid^="collection-item"]',
@@ -143,6 +148,7 @@ const selectors = {
     explorer: {
       txnSignedStep: 'signed-step',
       txnProgressStep: 'txn-progress-step',
+      balanceChangesStep: 'balance-changes-step',
       txnConfirmedStep: 'finalized-rows',
       recepientAddressBlock: 'recipient-address-undefined'
     },
@@ -154,8 +160,13 @@ const selectors = {
     dualChoiceModalTitle: 'dual-choice-modal-title-text',
     previousFeeAmountText: 'previous-fee-amount',
     updatedFeeAmountText: 'updated-fee-amount',
+    feeAmountUsdText: 'fee-amount-usd',
     signPassAuthField: 'signing-auth-password-field',
-    signConfirmButton: 'signing-auth-confirm-button'
+    signConfirmButton: 'signing-auth-confirm-button',
+    bundlerWarning: 'bundler-warning',
+    bundlerWarningRetryButton: 'bundler-warning-retry-button',
+    // Error toasts get the test ID `error-<toast id>`
+    errorToastTestIdPrefix: 'error-'
   },
   sigtool: {
     connectWalletButton: '.button-connect',
@@ -239,6 +250,8 @@ const selectors = {
   repeatNewPassField: 'repeat-new-pass-field',
   changeDevicePassButton: 'change-device-pass-button',
   bottomSheet: 'bottom-sheet',
+  /** The root of a sheet, which holds its content and its footer (the `bottomSheet` ID is on the content only) */
+  sheetRoot: '[data-vaul-detached-wrapper]',
   devicePassSuccessModal: 'device-pass-success-modal',
   lockExtensionButton: 'lock-extension-button',
   passphraseField: 'passphrase-field',
@@ -251,7 +264,6 @@ const selectors = {
   collectibleRow: 'collectible-row',
   addressBookMyWalletContactDyn: 'address-book-my-wallet-contact',
   continueAnywayCheckboxSaB: 'checkbox',
-  continueAnywayButton: '//div[contains(text(),"Continue anyway")]',
   transferButtonConfirm: 'transfer-button-confirm',
   addAccountField: 'add-account-field',
   importExistingSeedBtn: 'import-existing-seed-btn',

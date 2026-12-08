@@ -8,6 +8,11 @@ import { expect } from '@playwright/test'
 import mainConstants from '../constants/mainConstants'
 import { BasePage } from './basePage'
 
+// Every account row on the account picker, basic and smart
+const ACCOUNT_PICKER_ROW = 'div[data-testid^="add-account-"]'
+const SMART_ACCOUNTS_LOADING_TEXT = 'Loading smart accounts'
+const LINKED_ACCOUNTS_LOADING_TEXT = 'Looking for linked'
+
 export class AuthPage extends BasePage {
   extensionURL: string
 
@@ -31,10 +36,22 @@ export class AuthPage extends BasePage {
     await this.page.getByTestId(selectors.submitButton).click()
   }
 
+  /**
+   * Shows the import methods hidden under "More" and waits until they have finished sliding
+   * open. A click on a row while the list still grows can land on another row and do nothing.
+   */
+  async showMoreImportMethods(): Promise<void> {
+    await this.click(selectors.getStarted.showMoreBtn)
+    await expect(this.page.getByTestId(selectors.getStarted.moreImportMethods)).toHaveCSS(
+      'opacity',
+      '1'
+    )
+  }
+
   // TODO: add more assertions
   async importViewOnlyAccount(account: string): Promise<void> {
     await this.click(selectors.getStarted.importExistingAccBtn)
-    await this.click(selectors.getStarted.showMoreBtn)
+    await this.showMoreImportMethods()
     await this.click(selectors.getStarted.importMethodWatchAddress)
     await this.page.locator(locators.viewOnlyInputAddressField).fill(account)
     await this.click(selectors.getStarted.viewOnlyBtnImport)
@@ -135,7 +152,7 @@ export class AuthPage extends BasePage {
   // TODO: imporove method assertions
   async importCoupleOfViewOnlyAccount(account1: string, account2: string): Promise<void> {
     await this.click(selectors.getStarted.importExistingAccBtn)
-    await this.click(selectors.getStarted.showMoreBtn)
+    await this.showMoreImportMethods()
     await this.click(selectors.getStarted.importMethodWatchAddress)
     // add address 1
     await this.page.locator(locators.viewOnlyInputAddressField).fill(account1)
@@ -177,25 +194,34 @@ export class AuthPage extends BasePage {
     await this.click(selectors.getStarted.openDashboardButton)
   }
 
+  /** Waits until the account picker shows the accounts of its page and has stopped looking for smart and linked ones. */
+  async waitForAccountPickerAccounts(): Promise<void> {
+    await expect(this.page.locator(ACCOUNT_PICKER_ROW).first()).toBeVisible()
+    await expect(this.page.getByText(SMART_ACCOUNTS_LOADING_TEXT)).toBeHidden()
+    await expect(this.page.getByText(LINKED_ACCOUNTS_LOADING_TEXT)).toBeHidden()
+  }
+
   async selectHDPath(path: string): Promise<void> {
-    await this.page.waitForTimeout(3000)
+    // A path change while the first page is still derived would race with that derivation
+    await this.waitForAccountPickerAccounts()
     await this.expectButtonEnabled(selectors.getStarted.changeHDPathButton)
     await this.click(selectors.getStarted.changeHDPathButton)
     await this.isVisible(path)
     await this.click(path)
     await this.click(selectors.getStarted.hdPathConfirmButton)
     // The accounts on the new path are derived after the confirm - a click right away lands on
-    // the previous path's list and is ignored, leaving nothing selected
-    await this.page.waitForTimeout(3000)
+    // the previous path's list and is ignored, leaving nothing selected. The confirm sends the
+    // path before the sheet starts to close, so once the sheet is gone the old list is too
+    await expect(this.page.getByTestId(selectors.bottomSheet)).toHaveCount(0)
+    await this.waitForAccountPickerAccounts()
   }
 
   async createAccountAndImportFromDifferentHDPath(): Promise<void> {
     await this.click(selectors.getStarted.createNewAccountButton)
     await this.setExtensionPassword()
-    await this.page.waitForTimeout(1000)
+    await this.expectElementVisible(selectors.getStarted.addMoreAccountsButton)
     await this.expectButtonEnabled(selectors.getStarted.addMoreAccountsButton)
     await this.click(selectors.getStarted.addMoreAccountsButton)
-    await this.page.waitForTimeout(3000)
     await this.selectHDPath(selectors.getStarted.hdPathLegerLive)
     await this.page.locator(locators.smartAccountPicker).click()
     // await this.click(selectors.getStarted.smartAccountPicker, 5) // TODO: not working
@@ -205,7 +231,6 @@ export class AuthPage extends BasePage {
     // The page lists a single smart account (the prepared one), so a basic one is added instead
     await this.expectButtonEnabled(selectors.getStarted.addMoreAccountsButton)
     await this.click(selectors.getStarted.addMoreAccountsButton)
-    await this.page.waitForTimeout(3000)
     await this.selectHDPath(selectors.getStarted.hdPathLegerLive)
     await this.page.locator(locators.secondBasicAccountPicker).click()
     // await this.click(selectors.getStarted.smartAccountPicker, 5) // TODO: not working
@@ -227,7 +252,7 @@ export class AuthPage extends BasePage {
     const jsonBuffer = Buffer.from(JSON.stringify(saAccounts))
 
     await this.click(selectors.getStarted.importExistingAccBtn)
-    await this.click(selectors.getStarted.showMoreBtn)
+    await this.showMoreImportMethods()
     await this.click(selectors.getStarted.importMethodJSON)
     const fileInput = this.page.locator('input[type="file"]')
     await fileInput.setInputFiles({
