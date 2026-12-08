@@ -76,7 +76,7 @@ jobs:
         shell: bash
 
       - name: Add SSH key to checkout a private repo
-        uses: webfactory/ssh-agent@v0.9.1
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.DEPLOY_KEY }}
 

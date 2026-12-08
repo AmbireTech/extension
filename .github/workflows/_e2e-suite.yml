@@ -102,7 +102,7 @@ jobs:
           fetch-depth: 1
 
       - name: Add SSH key
-        uses: webfactory/ssh-agent@v0.9.1
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.DEPLOY_KEY }}
 
@@ -117,14 +117,14 @@ jobs:
       - name: Download webkit build
         id: download-webkit-build
         continue-on-error: true
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v7
         with:
           name: webkit-build
           path: ./build/webkit-prod/
 
       - name: Retry downloading webkit build
         if: steps.download-webkit-build.outcome == 'failure'
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v7
         with:
           name: webkit-build
           path: ./build/webkit-prod/
