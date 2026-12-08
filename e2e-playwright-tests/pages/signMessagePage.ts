@@ -7,6 +7,8 @@ import { expect } from '@playwright/test'
 import { clickAndWaitForWindowClose, clickButtonThatClosesWindow } from '../utils/requestWindow'
 import { BasePage } from './basePage'
 
+const LEDGER_CONNECTION_DETECTION_MS = 5000
+
 export class SignMessagePage extends BasePage {
   async signMessage(
     message: string,
@@ -77,8 +79,11 @@ export class SignMessagePage extends BasePage {
     await expect(signMessageButton).toBeVisible({ timeout: 30000 })
 
     // Fixes flakiness caused by the emulator
+    // The app finds out that a Ledger is connected a moment after the window opens, and a press
+    // on Sign before that opens the "connect your Ledger" dialog instead of signing. Nothing in
+    // the window shows that the app found the device, so the wait is fixed.
     if (ledgerSimulatorControls) {
-      await ledgerSimulatorControls.wait(5000)
+      await ledgerSimulatorControls.wait(LEDGER_CONNECTION_DETECTION_MS)
     }
 
     await clickButtonThatClosesWindow(signMessageButton)

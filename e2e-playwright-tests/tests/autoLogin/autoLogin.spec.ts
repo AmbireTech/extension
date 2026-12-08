@@ -232,8 +232,15 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       // wait for new window
       await appConnectWindow.waitForLoadState()
       // confirm connect request
-      await expect(appConnectWindow.getByTestId(selectors.dappConnectButton)).toBeVisible()
-      await clickButtonThatClosesWindow(appConnectWindow.getByTestId(selectors.dappConnectButton))
+      const dappConnectButton = appConnectWindow.getByTestId(selectors.dappConnectButton)
+      await expect(dappConnectButton).toBeVisible()
+      // The connect button stays disabled while the dapp security check is loading
+      await expect(dappConnectButton).not.toHaveAttribute('aria-disabled', 'true', {
+        timeout: 30000
+      })
+      // The app shows the next request in a request window that is still open, so the sign
+      // request below opens a new window only once this one is closed
+      await clickAndWaitForWindowClose(dappConnectButton)
     })
 
     await test.step('enter message', async () => {
@@ -241,7 +248,6 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
     })
 
     await test.step('sing action opens SIWE page', async () => {
-      await pages.basePage.page.waitForTimeout(2000)
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
       await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible({
         timeout: 5000
