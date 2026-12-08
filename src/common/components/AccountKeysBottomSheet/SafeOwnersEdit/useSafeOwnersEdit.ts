@@ -4,7 +4,7 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { Hex } from '@ambire-common/interfaces/hex'
-import { getSafeOwnerChangeCalls, SafeOwnerGroup } from '@ambire-common/libs/safe/ownerChanges'
+import { SafeOwnerGroup } from '@ambire-common/libs/safe/ownerChanges'
 import { isAllowedSafeOwner } from '@ambire-common/libs/safe/safe'
 import { Validation } from '@ambire-common/services/validations'
 import { getAddressFromAddressState } from '@ambire-common/utils/domains'
@@ -21,6 +21,9 @@ import {
 } from '@common/modules/auth/hooks/useSafeCreate/useSafeCreate'
 import { playHaptic } from '@common/services/haptics'
 
+import { getSafeOwnerChanges, SentSafeOwnerChange } from './helpers'
+import useAddSafeOwnerChangeRequests from './useAddSafeOwnerChangeRequests'
+
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const MIN_REQUIRED_CONFIRMATIONS = 1
@@ -32,8 +35,8 @@ type Params = {
   account: Account
   /** The networks being edited, with the owners and approvals needed they had when opened */
   group: SafeOwnerGroup
-  /** Called once the requests for the chosen networks are sent to be added */
-  onRequestsAdded: () => void
+  /** Called once the requests for the chosen networks are sent to be added, with what they change */
+  onRequestsAdded: (change: SentSafeOwnerChange) => void
 }
 
 /**
@@ -52,7 +55,7 @@ const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
     [account.addr]
   )
   const { state: safeStates } = useController('AccountsController', selectSafeStates)
-  const { dispatch: requestsDispatch } = useController('RequestsController')
+  const addRequests = useAddSafeOwnerChangeRequests(account.addr)
   const [removedOwners, setRemovedOwners] = useState<string[]>([])
   const [selectedRequiredConfirmations, setSelectedRequiredConfirmations] = useState(
     group.threshold
@@ -228,54 +231,29 @@ const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
     if (isReviewDisabled) return
 
     try {
-      const nextOwnerSetup = {
+      const target = {
         owners: [...keptOwners, ...newOwnerAddresses],
         threshold: requiredConfirmations
       }
-      // From each network's own state: the owners of a group are the same, but their order in
-      // the Safe, which removing an owner depends on, can differ between networks
-      const callsByNetwork = chainIdsToChange.map((chainId) => {
-        const networkState = safeStates?.[chainId.toString()]
-        if (!networkState?.isDeployed)
-          throw new Error(`Safe owners edit: no state of the Safe on chain ${chainId}`)
-
-        const calls = getSafeOwnerChangeCalls({
-          safeAddr: account.addr,
-          current: { owners: networkState.associatedKeys, threshold: networkState.threshold },
-          next: nextOwnerSetup
-        })
-        return { chainId, calls }
+      // The Safe may already be as requested on some networks, e.g. changed from another device
+      const changes = getSafeOwnerChanges({
+        safeAddr: account.addr,
+        safeStates,
+        chainIds: chainIdsToChange,
+        target
       })
-
-      // The Safe may already be as requested there, e.g. changed from another device
-      const changesByNetwork = callsByNetwork.filter(({ calls }) => !!calls.length)
-      if (!changesByNetwork.length) {
+      if (!changes.length) {
         addToast(t('These networks already have these owners and approvals.'))
         return
       }
 
-      // In order, so if the Safe isn't selected the first request asks to switch to it and the
-      // others wait for that same switch, see the RequestsController
-      changesByNetwork.forEach(({ chainId, calls }) => {
-        requestsDispatch({
-          type: 'method',
-          params: {
-            method: 'build',
-            args: [
-              {
-                type: 'calls',
-                params: {
-                  allowAccountSwitch: true,
-                  userRequestParams: { calls, meta: { chainId, accountAddr: account.addr } }
-                }
-              }
-            ]
-          }
-        })
-      })
-
+      addRequests(changes)
       playHaptic('commit')
-      onRequestsAdded()
+      onRequestsAdded({
+        previous: { owners: group.owners, threshold: group.threshold },
+        target,
+        changes
+      })
     } catch (error) {
       console.error('Failed to prepare the Safe owner changes', error)
       captureException(error)
@@ -290,7 +268,9 @@ const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
     chainIdsToChange,
     safeStates,
     account.addr,
-    requestsDispatch,
+    group.owners,
+    group.threshold,
+    addRequests,
     onRequestsAdded,
     addToast,
     t

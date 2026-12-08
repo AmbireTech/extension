@@ -508,7 +508,7 @@ const AccountKeys: FC<Props> = ({
           <SafeOwnersEdit
             account={account}
             group={safeOwnerGroupToEdit}
-            onRequestsAdded={closeSafeOwnersEdit}
+            onClose={closeSafeOwnersEdit}
           />
         )}
       </BottomSheet>

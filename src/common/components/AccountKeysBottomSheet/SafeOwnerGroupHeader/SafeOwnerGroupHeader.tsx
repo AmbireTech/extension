@@ -16,6 +16,7 @@ type Props = {
   style?: StyleProp<ViewStyle>
 }
 
+/** How many of a Safe's owners must approve each transaction, e.g. "2 of 3 must approve" */
 const getApprovalsText = (t: TFunction, { owners, threshold }: SafeOwnerGroup) => {
   if (owners.length === 1) return t('Only owner approves')
 

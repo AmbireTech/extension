@@ -237,7 +237,9 @@ const AccountKey: React.FC<Props> = ({
       </Animated.View>
     </AnimatedPressable>
   )
-  const keyActions = !!canExportOrImportKey && (
+  // A Safe in the wallet that owns another Safe has no key of its own, so there is none to import
+  const isOwnerSafeAccount = !isImported && !!ownerAccount?.safeCreation
+  const keyActions = !!canExportOrImportKey && !isOwnerSafeAccount && (
     <View>
       {isImported ? (
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -337,7 +339,10 @@ const AccountKey: React.FC<Props> = ({
           switchAccountOnPress={false}
           withBalance={false}
           maxAccountAddrLength={
-            isImported ? KEY_ADDRESS_MAX_LENGTH : NOT_IMPORTED_KEY_ADDRESS_MAX_LENGTH
+            // Without the Import button next to it, there is room for the whole address
+            isImported || isOwnerSafeAccount
+              ? KEY_ADDRESS_MAX_LENGTH
+              : NOT_IMPORTED_KEY_ADDRESS_MAX_LENGTH
           }
           renderRightChildren={renderKeyActions}
           // On mobile the copy button would sit next to the key's menu, so the menu is left alone

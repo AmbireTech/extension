@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
 
 import { Account } from '@ambire-common/interfaces/account'
@@ -25,6 +25,8 @@ import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
+import { SentSafeOwnerChange } from './helpers'
+import SafeOwnerChangeProgress from './SafeOwnerChangeProgress'
 import SafeOwnersEditNetworkRow from './SafeOwnersEditNetworkRow'
 import SafeOwnersEditRow from './SafeOwnersEditRow'
 import getStyles from './styles'
@@ -36,8 +38,8 @@ import type { TFunction } from 'i18next'
 type Props = {
   account: Account
   group: SafeOwnerGroup
-  /** Goes back to the owners once the requests are added */
-  onRequestsAdded: () => void
+  /** Goes back to the owners of the Safe */
+  onClose: () => void
 }
 
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) =>
@@ -73,11 +75,13 @@ const getReviewButtonText = (t: TFunction, requestsCount: number) => {
  * networks where the Safe has the same owners. Every change here happens onchain: the user
  * reviews and signs one request per network.
  */
-const SafeOwnersEdit = ({ account, group, onRequestsAdded }: Props) => {
+const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
   const getOwnerDetails = useSafeOwnerDetails()
   const { state: networks } = useController('NetworksController', selectNetworks)
+  // Once its requests are added, the change is followed on each network instead of edited
+  const [sentChange, setSentChange] = useState<SentSafeOwnerChange | null>(null)
   const {
     control,
     setValue,
@@ -106,7 +110,7 @@ const SafeOwnersEdit = ({ account, group, onRequestsAdded }: Props) => {
     shouldShowSyncOffAlert,
     isReviewDisabled,
     handleReview
-  } = useSafeOwnersEdit({ account, group, onRequestsAdded })
+  } = useSafeOwnersEdit({ account, group, onRequestsAdded: setSentChange })
 
   const groupNetworks = useMemo(
     () =>
@@ -129,6 +133,17 @@ const SafeOwnersEdit = ({ account, group, onRequestsAdded }: Props) => {
     count: group.chainIds.length
   })
   const reviewButtonText = getReviewButtonText(t, chainIdsToChange.length)
+
+  if (sentChange)
+    return (
+      <SafeOwnerChangeProgress
+        account={account}
+        previous={sentChange.previous}
+        target={sentChange.target}
+        changes={sentChange.changes}
+        onClose={onClose}
+      />
+    )
 
   return (
     <View>

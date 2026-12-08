@@ -12,11 +12,14 @@ interface Style {
   removeOwnerButton: ViewStyle
   addOwnerIcon: ViewStyle
   disabled: ViewStyle
+  progressTrack: ViewStyle
+  progressFill: ViewStyle
 }
 
 const ADD_OWNER_ICON_SIZE = 32
 /** As big as the remove button of a new owner field, see `SafeCreateOwnerField` */
 const REMOVE_OWNER_BUTTON_SIZE = 32
+const PROGRESS_HEIGHT = 6
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
@@ -52,6 +55,17 @@ const getStyles = (theme: ThemeProps) =>
     },
     disabled: {
       opacity: 0.4
+    },
+    progressTrack: {
+      height: PROGRESS_HEIGHT,
+      borderRadius: PROGRESS_HEIGHT / 2,
+      overflow: 'hidden',
+      backgroundColor: theme.secondaryBackground
+    },
+    progressFill: {
+      height: PROGRESS_HEIGHT,
+      borderRadius: PROGRESS_HEIGHT / 2,
+      backgroundColor: theme.successDecorative
     }
   })
 
