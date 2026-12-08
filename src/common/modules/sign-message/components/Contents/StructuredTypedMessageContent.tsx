@@ -3,19 +3,19 @@ import { useTranslation } from 'react-i18next'
 import { GestureResponderEvent, Pressable, View } from 'react-native'
 
 import type { ISignMessageController } from '@ambire-common/interfaces/signMessage'
-import type { HumanizerWarning } from '@ambire-common/libs/humanizer/interfaces'
+import type {
+  HumanizerStructuredVisualization,
+  HumanizerWarning
+} from '@ambire-common/libs/humanizer/interfaces'
 import { stringify } from '@ambire-common/libs/richJson/richJson'
 import CopyText from '@common/components/CopyText'
-import HumanizedVisualization, {
-  getErc7730IntentText
-} from '@common/components/HumanizedVisualization'
+import HumanizedVisualization, { getIntentText } from '@common/components/HumanizedVisualization'
 import HumanizerAddress from '@common/components/HumanizerAddress'
 import Label from '@common/components/Label'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
-import { Erc7730Visualization } from '@common/modules/sign-message/utils/isErc7730Visualization'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import getStyles from './styles'
@@ -23,14 +23,14 @@ import getStyles from './styles'
 type ActiveTab = 'parsed' | 'raw'
 
 type Props = {
-  data: Erc7730Visualization[]
+  data: HumanizerStructuredVisualization
   chainId: bigint
   responsiveSizeMultiplier: number
   messageContent?: NonNullable<ISignMessageController['messageToSign']>['content']
   warnings?: HumanizerWarning[]
 }
 
-const Erc7730TypedMessageContent = ({
+const StructuredTypedMessageContent = ({
   data,
   chainId,
   responsiveSizeMultiplier,
@@ -41,10 +41,7 @@ const Erc7730TypedMessageContent = ({
   const { styles, theme } = useTheme(getStyles)
   const { maxWidthSize } = useWindowSize()
   const [activeTab, setActiveTab] = useState<ActiveTab>('parsed')
-  const title = useMemo(
-    () => data.map((item) => getErc7730IntentText(item)).find((text) => !!text),
-    [data]
-  )
+  const title = getIntentText(data)
   const rawMessageContent = useMemo(
     () => (messageContent ? stringify(messageContent, { pretty: true }) : ''),
     [messageContent]
@@ -99,18 +96,18 @@ const Erc7730TypedMessageContent = ({
           ))}
         </View>
       )}
-      <View style={styles.erc7730TypedMessageTitleRow}>
+      <View style={styles.typedMessageTitleRow}>
         <Text
           fontSize={16 * responsiveSizeMultiplier}
           weight="medium"
           color={theme.secondaryAccent400}
           numberOfLines={1}
-          style={styles.erc7730TypedMessageTitle}
+          style={styles.typedMessageTitle}
         >
           {title || t('Message details')}
         </Text>
       </View>
-      <View style={[styles.erc7730TypedMessageTabHeader, spacings.mtTy]}>
+      <View style={[styles.typedMessageTabHeader, spacings.mtTy]}>
         {tabs.map(([tab, label]) => {
           const isActive = activeTab === tab
 
@@ -119,7 +116,7 @@ const Erc7730TypedMessageContent = ({
               key={tab}
               onPress={(event) => handlePressTab(event, tab)}
               style={[
-                styles.erc7730TypedMessageTabButton,
+                styles.typedMessageTabButton,
                 {
                   borderBottomColor: isActive ? theme.secondaryAccent400 : 'transparent'
                 }
@@ -143,11 +140,11 @@ const Erc7730TypedMessageContent = ({
           sizeMultiplierSize={responsiveSizeMultiplier}
           textSize={14}
           hasPadding={false}
-          erc7730Mode="description"
+          mode="description"
         />
       ) : (
-        <View style={styles.erc7730TypedMessageRawContainer}>
-          <View style={styles.erc7730TypedMessageRawActions}>
+        <View style={styles.typedMessageRawContainer}>
+          <View style={styles.typedMessageRawActions}>
             <CopyText
               text={rawMessageContent}
               iconColor={theme.secondaryText}
@@ -160,7 +157,7 @@ const Erc7730TypedMessageContent = ({
             weight="regular"
             fontSize={(maxWidthSize('xl') ? 14 : 12) * responsiveSizeMultiplier}
             appearance="secondaryText"
-            style={styles.erc7730TypedMessageRawText}
+            style={styles.typedMessageRawText}
           >
             {rawMessageContent}
           </Text>
@@ -170,4 +167,4 @@ const Erc7730TypedMessageContent = ({
   )
 }
 
-export default memo(Erc7730TypedMessageContent)
+export default memo(StructuredTypedMessageContent)

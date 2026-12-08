@@ -15,7 +15,12 @@ import { AMBIRE_PAYMASTER, ERC_4337_ENTRYPOINT } from '@ambire-common/consts/dep
 import { Network } from '@ambire-common/interfaces/network'
 import { Call } from '@ambire-common/libs/accountOp/types'
 import { IrCall } from '@ambire-common/libs/humanizer/interfaces'
-import { getAddressVisualization, getLabel, getLink } from '@ambire-common/libs/humanizer/utils'
+import {
+  getAddressVisualization,
+  getLabel,
+  getLink,
+  getStructuredVisualization
+} from '@ambire-common/libs/humanizer/utils'
 import {
   deployAndCallInterface,
   deployAndExecuteInterface,
@@ -227,11 +232,11 @@ export const entryPointTxnSplit: {
         to: sender,
         data: '0x',
         value: 0n,
-        fullVisualization: [
+        fullVisualization: getStructuredVisualization([
           getLink(url, '4337 operation'),
           getLabel('from'),
           getAddressVisualization(sender)
-        ]
+        ])
       }
     })
   },
@@ -299,11 +304,11 @@ export const entryPointTxnSplit: {
         to: sender,
         data: '0x',
         value: 0n,
-        fullVisualization: [
+        fullVisualization: getStructuredVisualization([
           getLink(url, '4337 operation'),
           getLabel('from'),
           getAddressVisualization(sender)
-        ]
+        ])
       }
     })
   }

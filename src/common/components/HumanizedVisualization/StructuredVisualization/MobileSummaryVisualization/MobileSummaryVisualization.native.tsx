@@ -3,20 +3,20 @@ import { Image, View } from 'react-native'
 import { SvgUri } from 'react-native-svg'
 
 import { HumanizerVisualization } from '@ambire-common/libs/humanizer/interfaces'
-import { getErc7730RowLabel, getErc7730RowValues } from '@ambire-common/libs/humanizer/utils'
+import { getRowLabel, getRowValues } from '@ambire-common/libs/humanizer/utils'
 import {
-  getErc7730RowInlineValues,
-  MOBILE_ERC7730_TEXT_SIZE,
-  shouldShowErc7730SummaryRowLabel
-} from '@common/components/HumanizedVisualization/Erc7730/helpers'
+  getRowInlineValues,
+  MOBILE_VISUALIZATION_TEXT_SIZE,
+  shouldShowSummaryRowLabel
+} from '@common/components/HumanizedVisualization/StructuredVisualization/helpers'
 import Text from '@common/components/Text'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-import { Props } from './MobileErc7730SummaryVisualization'
+import { Props } from './MobileSummaryVisualization'
 
-const MobileErc7730SummaryVisualization = ({
+const MobileSummaryVisualization = ({
   item,
   summaryRows,
   spenderRow,
@@ -61,7 +61,7 @@ const MobileErc7730SummaryVisualization = ({
     ),
     [renderValue]
   )
-  // Same reasoning as the desktop Erc7730StructuredVisualization: render
+  // Same reasoning as the desktop StructuredVisualization: render
   // `item.intent` via the shared `renderValue`, so a `type: 'token'`
   // part gets a live decimals/symbol lookup - covers both the plain `[action]`
   // form and the richer interpolated breakdown through the same path.
@@ -97,7 +97,9 @@ const MobileErc7730SummaryVisualization = ({
               )}
             </View>
           )}
-          <View style={{ flex: 1, minWidth: 0 }}>{renderTitleParts(MOBILE_ERC7730_TEXT_SIZE)}</View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            {renderTitleParts(MOBILE_VISUALIZATION_TEXT_SIZE)}
+          </View>
         </View>
       )}
       {spenderRow && (
@@ -117,15 +119,15 @@ const MobileErc7730SummaryVisualization = ({
               numberOfLines={1}
               style={[spacings.mrTy, { flexShrink: 0 }]}
             >
-              {getErc7730RowLabel(spenderRow)}
+              {getRowLabel(spenderRow)}
             </Text>
           </View>
-          {renderValues(getErc7730RowInlineValues(spenderRow), MOBILE_ERC7730_TEXT_SIZE)}
+          {renderValues(getRowInlineValues(spenderRow), MOBILE_VISUALIZATION_TEXT_SIZE)}
         </View>
       )}
       {summaryRows.map((row) => (
         <View
-          key={`${item.id}-mobile-summary-${getErc7730RowLabel(row)}-${getErc7730RowValues(row)
+          key={`${item.id}-mobile-summary-${getRowLabel(row)}-${getRowValues(row)
             .map((value) => value.id)
             .join('-')}`}
           style={[
@@ -136,21 +138,21 @@ const MobileErc7730SummaryVisualization = ({
             spacings.mtTy
           ]}
         >
-          {shouldShowErc7730SummaryRowLabel(item, row) && (
+          {shouldShowSummaryRowLabel(item, row) && (
             <Text
               fontSize={Math.max(textSize - 4, 10)}
               appearance="secondaryText"
               numberOfLines={1}
               style={[spacings.mrTy, { flexShrink: 0 }]}
             >
-              {getErc7730RowLabel(row)}
+              {getRowLabel(row)}
             </Text>
           )}
-          {renderValues(getErc7730RowInlineValues(row), MOBILE_ERC7730_TEXT_SIZE)}
+          {renderValues(getRowInlineValues(row), MOBILE_VISUALIZATION_TEXT_SIZE)}
         </View>
       ))}
     </View>
   )
 }
 
-export default memo(MobileErc7730SummaryVisualization)
+export default memo(MobileSummaryVisualization)
