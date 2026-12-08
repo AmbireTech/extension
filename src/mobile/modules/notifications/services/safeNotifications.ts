@@ -108,6 +108,24 @@ export const getSignableSafes = (mainCtrl: MainController) => {
   )
 }
 
+/**
+ * Whether the signing screen of a request of this Safe on this chain is open, as then this is
+ * the device signing it, and the new request is likely the one being signed
+ */
+const isBeingSignedOnThisDevice = (
+  mainCtrl: MainController,
+  { safeAddr, chainId }: NewSafeRequests
+) => {
+  const { requestWindow, currentUserRequest } = mainCtrl.requests
+  if (!requestWindow.windowProps || !currentUserRequest) return false
+
+  const { accountAddr, chainId: requestChainId } = currentUserRequest.meta
+  return (
+    accountAddr === safeAddr &&
+    (requestChainId === undefined || requestChainId.toString() === chainId)
+  )
+}
+
 const readKnownCounts = (store: SafeCountsStore): SafePendingCounts => {
   const serialized = store.getString(KNOWN_SAFE_COUNTS_KEY)
   if (!serialized) return {}
@@ -122,8 +140,10 @@ const readKnownCounts = (store: SafeCountsStore): SafePendingCounts => {
 
 /**
  * Posts a notification when a Safe gets new txns or messages to sign, also while the app is
- * open, as the user may be on a screen without the Safe banners. Only what no owner key on this
- * device has signed counts, so the device that proposed a txn is not told about it. The counts
+ * open, as the user may be on a screen without the Safe banners. Only what an owner key on this
+ * device can still sign counts, so the device that proposed a txn with its only owner key is not
+ * told about it, and nothing is posted about a Safe while its signing screen is open, as that
+ * device is the one signing. The counts
  * come from the Safe controller, which a background check refreshes even while the wallet is
  * locked.
  *
@@ -164,15 +184,17 @@ export const startSafeNotifications = ({
     const currentCounts = mainCtrl.safe.unsignedCountBySafe
     const canPost = AppState.currentState === 'active' ? isAllowedWhileOpen() : isAllowed()
     if (canPost) {
-      getNewSafeRequests(knownCounts, currentCounts).forEach((newRequests) =>
-        notify(
-          getSafeNotification(
-            newRequests,
-            getSafeName(newRequests.safeAddr),
-            getNetworkName(BigInt(newRequests.chainId))
+      getNewSafeRequests(knownCounts, currentCounts)
+        .filter((newRequests) => !isBeingSignedOnThisDevice(mainCtrl, newRequests))
+        .forEach((newRequests) =>
+          notify(
+            getSafeNotification(
+              newRequests,
+              getSafeName(newRequests.safeAddr),
+              getNetworkName(BigInt(newRequests.chainId))
+            )
           )
         )
-      )
     }
 
     const mergedCounts = mergeSafeCounts(knownCounts, currentCounts)

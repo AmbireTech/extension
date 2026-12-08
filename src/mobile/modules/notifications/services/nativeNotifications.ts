@@ -118,12 +118,16 @@ export const presentLocalNotification = async ({
 }
 
 /**
- * Calls back when a server push about a Safe request arrives while the app is open. The
- * Safe notifications the app posts itself are skipped, as they come right after a fetch.
+ * Calls back when a server push about a Safe request arrives while the app is open, with the
+ * tag of the Safe it is about (see `tagSafes`), if any. The Safe notifications the app posts
+ * itself are skipped, as they come right after a fetch.
  */
-export const subscribeToSafeRequestPushes = (onPush: () => void) => {
+export const subscribeToSafeRequestPushes = (onPush: (safeTag: string | null) => void) => {
   const subscription = Notifications.addNotificationReceivedListener(({ request }) => {
-    if (isServerPush(request) && request.content.data?.category === 'safe') onPush()
+    const data = request.content.data
+    if (!isServerPush(request) || data?.category !== 'safe') return
+
+    onPush(typeof data.safeTag === 'string' ? data.safeTag : null)
   })
 
   return () => subscription.remove()

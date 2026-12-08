@@ -55,6 +55,10 @@ const createMainCtrl = ({ hasOwnerKey = true } = {}) => {
         return () => {}
       }
     },
+    requests: {
+      requestWindow: { windowProps: null as { id: number } | null },
+      currentUserRequest: null as { meta: { accountAddr: string; chainId?: bigint } } | null
+    },
     safe: {
       unsignedCountBySafe: {} as Record<string, Record<string, number>>,
       onUpdate: (listener: () => void) => {
@@ -65,6 +69,10 @@ const createMainCtrl = ({ hasOwnerKey = true } = {}) => {
     setCounts: (counts: Record<string, number>) => {
       ctrl.safe.unsignedCountBySafe = { [SAFE]: counts }
       safeListeners.forEach((listener) => listener())
+    },
+    openRequest: (meta: { accountAddr: string; chainId?: bigint } | null) => {
+      ctrl.requests.requestWindow.windowProps = meta ? { id: 1 } : null
+      ctrl.requests.currentUserRequest = meta && { meta }
     },
     importOwnerKey: () => {
       isOwnerKeyImported = true
@@ -132,6 +140,41 @@ describe('Safe notifications', () => {
       body: 'Team Safe has 2 new requests to sign on Ethereum.'
     })
     expect(JSON.parse(store.data.get('knownSafeUnsignedCounts')!)).toEqual({ [SAFE]: { '1': 3 } })
+  })
+
+  it("posts nothing about a Safe while its request is open on this device, as it's the one signing", () => {
+    const { mainCtrl, notify, store } = start()
+    mainCtrl.setCounts({ '1': 1 })
+    mainCtrl.openRequest({ accountAddr: SAFE, chainId: 1n })
+
+    mainCtrl.setCounts({ '1': 2 })
+
+    expect(notify).not.toHaveBeenCalled()
+    // known, so closing the request doesn't bring it back
+    expect(JSON.parse(store.data.get('knownSafeUnsignedCounts')!)).toEqual({ [SAFE]: { '1': 2 } })
+  })
+
+  it('posts about a Safe while a request of another account or chain is open', () => {
+    const { mainCtrl, notify } = start()
+    mainCtrl.setCounts({ '1': 1 })
+
+    mainCtrl.openRequest({ accountAddr: '0x0000000000000000000000000000000000000002', chainId: 1n })
+    mainCtrl.setCounts({ '1': 2 })
+    mainCtrl.openRequest({ accountAddr: SAFE, chainId: 10n })
+    mainCtrl.setCounts({ '1': 3 })
+
+    expect(notify).toHaveBeenCalledTimes(2)
+  })
+
+  it('posts once the request window is closed, even if a request is still current', () => {
+    const { mainCtrl, notify } = start()
+    mainCtrl.setCounts({ '1': 1 })
+    mainCtrl.openRequest({ accountAddr: SAFE, chainId: 1n })
+    mainCtrl.requests.requestWindow.windowProps = null
+
+    mainCtrl.setCounts({ '1': 2 })
+
+    expect(notify).toHaveBeenCalledTimes(1)
   })
 
   it('does not repeat what was known before a new app start', () => {

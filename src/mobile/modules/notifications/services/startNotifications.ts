@@ -26,7 +26,7 @@ import { createNotificationsRelayer } from './notificationsRelayer'
 import notificationsStorage from './notificationsStorage'
 import { setHasPendingActivity, setHasSafesToCheck } from './pendingActivityFlag'
 import { getSignableSafes, startSafeNotifications } from './safeNotifications'
-import { tagSafes } from './safeTags'
+import { getSafeAddressByTag, tagSafes } from './safeTags'
 
 import type { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 import type { MainController } from '@ambire-common/controllers/main/main'
@@ -116,16 +116,28 @@ export const startNotifications = ({
   mainCtrl.featureFlags.onUpdate(sendSignableSafes)
   // The Safe's requests are fetched again only after a few minutes, so the screen would keep
   // showing the old ones. The fetch also lets startSafeNotifications post what this device
-  // has to sign, as the push itself is hidden. Fetches only when the selected account is a Safe
-  let isRefreshingAfterSafePush = false
-  subscribeToSafeRequestPushes(() => {
-    isRefreshingAfterSafePush = true
-    mainCtrl
-      .refreshSafeTxns()
-      .catch(reportFailure('refreshing the Safe requests after a push', 'MainController'))
-      .finally(() => {
-        isRefreshingAfterSafePush = false
-      })
+  // has to sign, as the push itself is hidden. That fetch covers only the selected Safe while
+  // the wallet is unlocked, so for another Safe, or while locked, the pushed Safe's counts are
+  // refreshed too. Counted, as another push may come while one is being handled
+  let safePushRefreshesRunning = 0
+  subscribeToSafeRequestPushes((safeTag) => {
+    const pushedSafeAddr = safeTag ? getSafeAddressByTag(safeTag) : null
+    const isFetchedAsSelected =
+      mainCtrl.keystore.isUnlocked && mainCtrl.selectedAccount.account?.addr === pushedSafeAddr
+    safePushRefreshesRunning++
+    // Never rejects, as each refresh reports its own errors
+    void Promise.all([
+      mainCtrl
+        .refreshSafeTxns()
+        .catch(reportFailure('refreshing the Safe requests after a push', 'MainController')),
+      !!pushedSafeAddr &&
+        !isFetchedAsSelected &&
+        mainCtrl.safe
+          .refreshSafePendingCounts(pushedSafeAddr)
+          .catch(reportFailure('refreshing the pushed Safe after a push', 'SafeController'))
+    ]).finally(() => {
+      safePushRefreshesRunning--
+    })
   })
   // A push that arrives while the app is in the background or closed doesn't reach the app,
   // and the fetch on returning to it is skipped when the last one was recent. So the Safe
@@ -171,7 +183,7 @@ export const startNotifications = ({
     // a push started, as a later fetch may find what the relayer pushed while the app was closed
     isAllowedWhileOpen: () =>
       notifications.canPost('safe') &&
-      (isRefreshingAfterSafePush || !notifications.areSafeRequestsNotifiedByRelayer),
+      (safePushRefreshesRunning > 0 || !notifications.areSafeRequestsNotifiedByRelayer),
     subscribeToSettings: (onChange) => notifications.onUpdate(onChange),
     notify: postNotification,
     onHasSafesToCheckChange: setHasSafesToCheck,
