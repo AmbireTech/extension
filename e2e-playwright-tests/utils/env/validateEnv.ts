@@ -22,7 +22,7 @@ const REQUIRED_ENV_VARIABLES = [
   'SA_ACCOUNT_JSON'
 ]
 
-const validateEnv = (envVariables) => {
+const validateEnv = (envVariables: Record<string, string | undefined>) => {
   REQUIRED_ENV_VARIABLES.forEach((variable) => {
     if (!Object.hasOwn(envVariables, variable) || envVariables[variable] === undefined) {
       throw new Error(`Missing required environment variable: ${variable}`)

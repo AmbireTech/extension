@@ -388,7 +388,9 @@ type SelectorKey = keyof typeof selectors
 type Selectors = { [K in SelectorKey]?: string }
 
 export const SELECTORS: Selectors = Object.fromEntries(
-  Object.entries(selectors).map(([key, value]) => [key, buildSelector(value)])
+  Object.entries(selectors)
+    .filter((entry): entry is [SelectorKey, string] => typeof entry[1] === 'string')
+    .map(([key, value]) => [key, buildSelector(value)])
 )
 
 export default selectors

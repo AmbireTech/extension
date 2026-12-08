@@ -50,7 +50,10 @@ const knownErc20Tokens = Object.values(tokens).flatMap((tokenByNetwork) =>
 const getNativeTokenMetadata = (chain: string): TokenMetadata => {
   if (chain === GAS_TANK_CHAIN) return { symbol: '', decimals: GAS_TANK_DECIMALS }
 
-  return { symbol: tokens.eth[chain]?.symbol ?? NATIVE_TOKEN, decimals: NATIVE_TOKEN_DECIMALS }
+  return {
+    symbol: tokens.eth[chain as keyof typeof tokens.eth]?.symbol ?? NATIVE_TOKEN,
+    decimals: NATIVE_TOKEN_DECIMALS
+  }
 }
 
 const getTokenMetadata = (chain: string, token: string): TokenMetadata | undefined => {
