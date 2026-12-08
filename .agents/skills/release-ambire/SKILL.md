@@ -11,7 +11,7 @@ description: >
 
 The user starts a release with one line, like "make the hotfix". From there, you find the case from the live state, do all reversible work yourself, watch every run, and stop only at gates. The user never has to push you to the next step or ask what is next.
 
-The ambire-app wiki owns the release process: where a fix goes, the hotfix and warmfix steps, the green rule, the hotfix merge order, what each action starts, the store and OTA steps, and the announcements. This skill adds how you run it: the gates, the formats, the state file, the run watching and the commands. When the wiki and this file disagree, follow the wiki and tell the user.
+The ambire-app wiki owns the release process: where a fix goes, the hotfix and warmfix steps, the green rule, the hotfix merge order, the store and OTA steps, and the announcements. This skill adds how you run it: the gates, the formats, the state file, the run watching and the commands. When the wiki and this file disagree, follow the wiki and tell the user.
 
 ## Gates
 
@@ -25,7 +25,7 @@ A gate is an action that leaves this machine or is hard to undo:
 
 Everything else runs without approval: fetching and reading, local branches, merges, commits and bumps, changelog drafts, watching runs, reading logs and scratch files.
 
-Group the gates that follow each other into a **batch**. Before a batch, show a numbered list with, for each step, the exact command, what it changes and what it starts (the wiki's "What each action starts" table). One "go" covers the whole batch. Make each batch as large as the plan allows, up to the next wait: a CI run, a store review or a user decision.
+Group the gates that follow each other into a **batch**. Before a batch, show a numbered list with, for each step, the exact command, what it changes and which workflows it starts (read them from `.github/workflows` on `main`). One "go" covers the whole batch. Make each batch as large as the plan allows, up to the next wait: a CI run, a store review or a user decision.
 
 Inside a batch, stop and report when the live state leaves the plan: a conflict outside the wiki's rules, a red check, an unexpected diff or a missing run.
 
