@@ -208,8 +208,10 @@ const useWalletStakingForm = () => {
   const shouldShowPendingWithdrawalLoader = mode === 'unstake' && isLoadingPendingWithdrawal
   // The staking contract holds shares for a withdrawal we can't describe: the leave event reaches
   // us through the relayer's logs, which lag the transaction, and the cached copy is gone
-  // (another device, or cleared storage). When the user opted out of the relayer lookup, the
-  // unstake transaction wasn't made from this device either, so the user can enter its ID. The unstake form stays locked either way - those shares
+  // (another device, or cleared storage). The user can enter the ID of the unstake transaction -
+  // also when the relayer lookup is on, because the relayer can miss the leave event or fail.
+  // When the user opted out of the relayer lookup, the unstake transaction wasn't made from this
+  // device either. The unstake form stays locked either way - those shares
   // are committed - so the screen says the details are missing instead of showing an amount and a
   // timer it doesn't have.
   const isMissingWithdrawalDetails =

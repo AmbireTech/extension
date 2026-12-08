@@ -14,6 +14,7 @@ import useIsAppFocused from '@common/hooks/useIsAppFocused'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { getDeviceSupportedAuthTypesLabel } from '@common/services/device'
+import { playHaptic } from '@common/services/haptics'
 import { secureStorage } from '@common/services/storage'
 import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -128,6 +129,7 @@ const BiometricsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return success
     } catch (e) {
       addToast(t('Authentication attempt failed.') as string, { type: 'error' })
+      playHaptic('error')
       return false
     }
   }, [addToast, t])

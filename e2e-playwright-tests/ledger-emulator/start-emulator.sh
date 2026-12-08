@@ -14,7 +14,10 @@ if [ "${CI:-}" = "true" ]; then
   SPECULOS_DOCKER_RUN_OPTS=(--memory=768m --cpus=1)
 fi
 
-docker pull ghcr.io/ledgerhq/speculos:0.25.13 && \
+# The registry sometimes drops a connection, and Docker does not retry it, so the pull is tried again
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+bash "$REPO_ROOT/scripts/retry.sh" docker pull ghcr.io/ledgerhq/speculos:0.25.13 || exit 1
+
 docker image tag ghcr.io/ledgerhq/speculos:0.25.13 speculos && \
 docker run --rm -d \
   "${SPECULOS_DOCKER_RUN_OPTS[@]}" \

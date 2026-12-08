@@ -34,10 +34,10 @@
     tap-spec "^5.0.0"
     tape "^5.5.3"
 
-"@ambire/token-and-network-icons@1.0.0":
-  version "1.0.0"
-  resolved "https://registry.yarnpkg.com/@ambire/token-and-network-icons/-/token-and-network-icons-1.0.0.tgz#ee9ec373d7e3b8cd6c435f7765da81faf6ce7dd2"
-  integrity sha512-iHXV/acwvd2h5KxZEn9H9hz7sMX2V+eHFkNawKa19WdlDKWj7TldQJ0XHF2cFoCrKcBjMyQje0bgIWlxTMfZLg==
+"@ambire/token-and-network-icons@1.0.1":
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/@ambire/token-and-network-icons/-/token-and-network-icons-1.0.1.tgz#5c47ea9f7919b67b85d3d2796b9fa42c58225d89"
+  integrity sha512-XpH+XYHrLVM21SLUg85sISmWguv/+BS418YubfOxlN5ii8i4udm5CYJ/q0/kR8rmgZ1wmHXol+0WhBSDBSY1Sg==
 
 "@anon-rpc/browser-harness@^0.3.0":
   version "0.3.2"
@@ -10594,6 +10594,11 @@ expo-glass-effect@58.0.5:
   version "58.0.5"
   resolved "https://registry.yarnpkg.com/expo-glass-effect/-/expo-glass-effect-58.0.5.tgz#dfc73c5c2b580dfb2656194184cced9d7b044228"
   integrity sha512-PkL1X/r0cTs6NG47Xp3TxRvtqSeRmPYhPOHp3GDmZB2oOxpjXge6qLi/bSSv0asFWqf+MLOlXZ+hq2Imuh0Z1g==
+
+expo-haptics@58.0.7:
+  version "58.0.7"
+  resolved "https://registry.yarnpkg.com/expo-haptics/-/expo-haptics-58.0.7.tgz#88f72bd09f1d93248138e4bb2c91a286e102bd6f"
+  integrity sha512-mAY3rbng6EuYysq9wnJKhKwYYlDjqnPYcS5OXe3zj4TlAaOFMl/EfiSOuAMawc2nsXCAnwJ5U0E11nq5zQO0mg==
 
 expo-image-loader@~58.0.3:
   version "58.0.3"

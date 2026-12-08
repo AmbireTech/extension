@@ -19,6 +19,7 @@ import getStyles from '@common/modules/dashboard/screens/styles' // Keeping styl
 import { SPACING_MI, SPACING_SM, SPACING_XL } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
+import StatusBannerHaptics from '@mobile/modules/dashboard/components/StatusBannerHaptics'
 
 const DashboardScreen = () => {
   const { styles } = useTheme(getStyles)
@@ -85,6 +86,7 @@ const DashboardScreen = () => {
                 account={account}
               />
               <PendingActionWindowModal />
+              <StatusBannerHaptics />
               {/* Rendered before the pager, which has to be drawn over it */}
               <View
                 style={[styles.overviewOverlay, { paddingTop: overviewPaddingTop }]}

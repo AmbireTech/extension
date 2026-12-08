@@ -77,12 +77,12 @@ const MainRoutes = () => {
           <Route element={<KeystoreUnlockedRoute />}>
             {/* Open during the first setup, but once set up, a locked wallet's settings stay locked */}
             <Route
-              path={WEB_ROUTES.networksConfiguration}
-              element={<SettingsGroupScreen pick={(m) => m.NetworksConfiguration} />}
+              path={WEB_ROUTES.privacySetup}
+              element={<SettingsGroupScreen pick={(m) => m.PrivacySetupScreen} />}
             />
             <Route
-              path={WEB_ROUTES.privacyOptOutsConfiguration}
-              element={<SettingsGroupScreen pick={(m) => m.PrivacyOptOutsConfiguration} />}
+              path={WEB_ROUTES.privacySetupNetworkConnection}
+              element={<SettingsGroupScreen pick={(m) => m.PrivacyNetworkConnectionScreen} />}
             />
             <Route
               path={WEB_ROUTES.getStarted}
@@ -236,6 +236,10 @@ const MainRoutes = () => {
                 <Route
                   path={WEB_ROUTES.optOuts}
                   element={<SettingsGroupScreen pick={(m) => m.OptOutsScreen} />}
+                />
+                <Route
+                  path={WEB_ROUTES.optOutsNetworkConnection}
+                  element={<SettingsGroupScreen pick={(m) => m.OptOutsNetworkConnectionScreen} />}
                 />
                 <Route
                   path={WEB_ROUTES.addressBook}

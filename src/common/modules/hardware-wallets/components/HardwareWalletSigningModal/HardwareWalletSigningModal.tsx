@@ -39,6 +39,8 @@ type Props = {
   isAccountUpgradeTransaction?: boolean
   /** The calls as Ambire humanized them on the sign screen */
   humanization?: IrCall[]
+  /** Replaces "Sending signing request...", e.g. while waiting before the next request */
+  statusText?: string
 }
 
 const iconByKeyType = {
@@ -59,7 +61,8 @@ const HardwareWalletSigningModal = ({
   cancelReq,
   signingRequest,
   isAccountUpgradeTransaction,
-  humanization
+  humanization,
+  statusText
 }: Props) => {
   const { t } = useTranslation()
   const { ref, open, close } = useSheetRef()
@@ -159,7 +162,7 @@ const HardwareWalletSigningModal = ({
         >
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
             <Text weight="regular" fontSize={20}>
-              {t('Sending signing request...')}
+              {statusText ?? t('Sending signing request...')}
             </Text>
           </View>
           {children}

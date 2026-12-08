@@ -14,7 +14,7 @@ const useCurrentActionSideEffects = () => {
   const { authStatus } = useAuth()
   const keystoreState = useController('KeystoreController').state
   const {
-    state: { currentUserRequest },
+    state: { currentUserRequest, hasPendingUserRequest },
     dispatch: requestsDispatch
   } = useController('RequestsController')
   const { areAllControllerStatesLoaded } = useContext(ControllersStateLoadedContext)
@@ -59,12 +59,14 @@ const useCurrentActionSideEffects = () => {
   useEffect(() => {
     if (!areAllControllerStatesLoaded) return
 
+    // The window waits while an app's transaction is built, as it shows a loader meanwhile
     const timeoutId = setTimeout(() => {
-      if (isRequestWindow && !currentUserRequest) closeCurrentWindow()
+      if (isRequestWindow && !currentUserRequest && !hasPendingUserRequest)
+        void closeCurrentWindow()
     }, 1000)
 
     return () => clearTimeout(timeoutId)
-  }, [currentUserRequest, areAllControllerStatesLoaded])
+  }, [currentUserRequest, hasPendingUserRequest, areAllControllerStatesLoaded])
 }
 
 export default useCurrentActionSideEffects

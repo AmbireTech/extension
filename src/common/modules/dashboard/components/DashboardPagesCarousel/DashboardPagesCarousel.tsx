@@ -37,6 +37,7 @@ import {
   OVERVIEW_RETURN_DISTANCE
 } from '@common/modules/dashboard/helpers/overviewCollapse'
 import { TabType } from '@common/modules/dashboard/components/TabsAndSearch/Tabs/Tab/Tab'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import runWhenIdle from '@common/utils/runWhenIdle'
@@ -728,6 +729,16 @@ const DashboardPagesCarousel: React.FC<DashboardPagesCarouselProps> = ({
     [openTab, pageSize.width, setOpenTab, tabs]
   )
 
+  // Once per page change, whether by a tab press or a swipe past the halfway point, which
+  // is when the tabs row moves. Skips the first render, which is no change.
+  const previousOpenTabRef = useRef(openTab)
+  useEffect(() => {
+    if (previousOpenTabRef.current === openTab) return
+
+    previousOpenTabRef.current = openTab
+    playHaptic('selection')
+  }, [openTab])
+
   const onMomentumScrollEnd = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       isPagerDrivenRef.current = false
@@ -848,6 +859,7 @@ const DashboardPagesCarousel: React.FC<DashboardPagesCarouselProps> = ({
       if (hasPulledToRefresh.current || !onRefresh) return
 
       hasPulledToRefresh.current = true
+      playHaptic('tap')
       onRefresh()
     }
   }
@@ -881,6 +893,7 @@ const DashboardPagesCarousel: React.FC<DashboardPagesCarouselProps> = ({
   const requestRefresh = useCallback(() => {
     if (!onRefresh) return
 
+    playHaptic('tap')
     onRefresh()
   }, [onRefresh])
 

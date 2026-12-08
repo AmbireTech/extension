@@ -63,7 +63,7 @@ const useAddressInput = ({
     () =>
       getAddressInputValidation({
         // Skip validation until the controller catches up with the input, or the previous address's message shows
-        address: isControllerFieldValueOutdated ? '' : fieldValue,
+        address: isControllerFieldValueOutdated ? '' : fieldValue.trim(),
         isRecipientDomainResolving: addressState.isDomainResolving,
         resolvedAddressType: addressState.resolvedAddressType,
         isDomainVerifiedByColibri,

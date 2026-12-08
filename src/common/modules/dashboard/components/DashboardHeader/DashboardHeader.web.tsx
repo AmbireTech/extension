@@ -45,9 +45,8 @@ const DashboardHeader = () => {
     close: closeNetworkStatusesSheet
   } = useSheetRef()
 
-  // Shown in production for Privacy Pools: its first network reads take long
   const shouldDisplayNetworkStatuses =
-    SHOULD_DISPLAY_NETWORK_STATUSES || selectedType === 'privacyPools'
+    SHOULD_DISPLAY_NETWORK_STATUSES && selectedType === 'privacyPools'
 
   if (!selectedType) return null
 

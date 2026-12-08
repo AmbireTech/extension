@@ -13,6 +13,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -76,11 +77,13 @@ const AddressScanButton = ({ onScanned }: AddressScanButtonProps) => {
         if (lastRejectedRef.current !== address) {
           lastRejectedRef.current = address
           addToast(t('Unsupported QR code. Expected a wallet address.'), { type: 'error' })
+          playHaptic('error')
         }
         return
       }
 
       isProcessingRef.current = true
+      playHaptic('success')
       onScanned(address)
       closeBottomSheet()
     },

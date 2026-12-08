@@ -7,6 +7,7 @@ import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks
 import { NFC_CANCELLED_MESSAGE } from '@common/modules/hardware-wallets/nfc/consts'
 import { NfcExportedKey } from '@common/modules/hardware-wallets/nfc/types'
 import { NfcWalletRegistry } from '@common/modules/hardware-wallets/nfc/wallets'
+import { playHaptic } from '@common/services/haptics'
 import { getNfcCardService } from '@mobile/services/nfc'
 
 /**
@@ -59,6 +60,7 @@ const useNfcAccountImport = () => {
         // Backing out of the card session is not a failure worth reporting
         if (e?.message === NFC_CANCELLED_MESSAGE) return
 
+        playHaptic('error')
         addToast(
           e?.message || t('Could not read your {{cardLabel}}. Please try again.', { cardLabel }),
           { type: 'error' }

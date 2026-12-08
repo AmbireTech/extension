@@ -1,7 +1,12 @@
-import { saParams } from 'constants/env'
+import { SA_ADDRESS, saParams } from 'constants/env'
+import mainConstants from 'constants/mainConstants'
 import tokens from 'constants/tokens'
 import { test } from 'fixtures/pageObjects'
 import { runSwapBatchFlow, runSwapFlow, runSwapProceedFlow } from 'flows/swapAndBridgeFlow'
+
+// Like the other transaction tests. The test ends once the source chain confirms the transaction,
+// so it does not wait for the bridge to deliver the tokens
+const BRIDGE_TEST_TIMEOUT_MS = 120000
 
 test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
   test.beforeEach(async ({ pages }) => {
@@ -92,37 +97,62 @@ test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
     await pages.swapAndBridge.clickOnSecondRoute()
   })
 
-  test('should "proceed" Swap & Bridge from the Pending Route component with a Smart Account', async ({
-    pages
-  }) => {
-    await runSwapProceedFlow({
-      pages,
-      fromToken: tokens.usdc.base,
-      toToken: tokens.wallet.base,
-      sendAmount: 0.01,
-      assertNoInitialTx: true
-    })
-  })
+  test.describe('sends a transaction', { tag: ['@tx', '@txSmartAccount'] }, () => {
+    test.describe.configure({ retries: mainConstants.txTestRetries })
 
-  test('should Bridge tokens with a Smart Account', async ({ pages }) => {
-    test.setTimeout(60000)
-    await runSwapFlow({
-      pages,
-      sendToken: tokens.usdc.base,
-      receiveToken: tokens.usdc.optimism,
-      bridgeAmount: 0.01,
-      assertNoInitialTx: true
+    test('should "proceed" Swap & Bridge from the Pending Route component with a Smart Account', async ({
+      pages
+    }) => {
+      const { fromToken, toToken } = await pages.dashboard.orderTokensByUsdValue(
+        tokens.usdc.base,
+        tokens.wallet.base
+      )
+
+      await runSwapProceedFlow({
+        pages,
+        fromToken,
+        toToken,
+        sendAmountUsd: 0.01,
+        assertNoInitialTx: true,
+        broadcast: 'real',
+        // The only real transaction that picks the Smart Account's own Gas Tank. The others take
+        // the app's default, which turns to ETH as soon as the account holds ETH on the chain
+        feeOption: { paidByAddress: SA_ADDRESS, token: tokens.usdc.ethereum, onGasTank: true }
+      })
+    })
+
+    test('should Bridge tokens with a Smart Account', async ({ pages }) => {
+      test.setTimeout(BRIDGE_TEST_TIMEOUT_MS)
+      const { fromToken, toToken } = await pages.dashboard.orderTokensByUsdValue(
+        tokens.usdc.base,
+        tokens.usdc.optimism
+      )
+
+      await runSwapFlow({
+        pages,
+        sendToken: fromToken,
+        receiveToken: toToken,
+        bridgeAmount: 0.01,
+        assertNoInitialTx: true,
+        broadcast: 'real'
+      })
     })
   })
 
   test('should batch Swap of ERC20 tokens and Native to ERC20 token with a Smart Account', async ({
     pages
   }) => {
+    const { fromToken, toToken } = await pages.dashboard.orderTokensByUsdValue(
+      tokens.usdc.base,
+      tokens.wallet.base
+    )
+
     await runSwapBatchFlow({
       pages,
-      swapAmount: 0.01,
-      fromToken: tokens.usdc.base,
-      toToken: tokens.wallet.base
+      swapAmountUsd: 0.01,
+      fromToken,
+      toToken,
+      broadcast: 'mocked'
     })
   })
 })

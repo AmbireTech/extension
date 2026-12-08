@@ -1,4 +1,5 @@
 import { baParams, SA_ADDRESS } from 'constants/env'
+import mainConstants from 'constants/mainConstants'
 import tokens from 'constants/tokens'
 import { test } from 'fixtures/pageObjects'
 
@@ -9,8 +10,14 @@ import { PageManager } from '../../pages/utils/page_instances'
 
 let sharedPages: PageManager
 
-test.describe('sharedState', () => {
-  test.describe.configure({ mode: 'serial' })
+// One long-lived session on purpose, as it finds bugs in state that lives across many flows, like
+// nonces across several transactions. The tests run in file order in one worker. A failed test
+// retries alone, in a new worker that starts a new session in `beforeAll` and runs the rest there.
+// Activity holds the nonce of a mocked transaction for 60 s, so a real transaction right after a
+// mocked one waits for that first (see `waitForMockedNoncesToSettle`). The mocked batch swap is
+// the last test on Base, so this wait doesn't slow the session down.
+test.describe('sharedState', { tag: ['@sharedState', '@tx', '@txBasicAccount'] }, () => {
+  test.describe.configure({ mode: 'default' })
 
   test.beforeAll(async ({ pages }) => {
     await pages.initWithStorage(baParams)
@@ -18,7 +25,7 @@ test.describe('sharedState', () => {
   })
 
   test.describe('Transfer', () => {
-    test.describe.configure({ mode: 'serial' })
+    test.describe.configure({ retries: mainConstants.txTestRetries })
 
     test.beforeEach(async () => {
       await sharedPages.dashboard.navigateToDashboard()
@@ -31,7 +38,8 @@ test.describe('sharedState', () => {
         recipientAddress: SA_ADDRESS,
         feeToken: tokens.usdc.ethereum,
         payWithGasTank: true,
-        message: 'Transfer done!'
+        message: 'Transfer done!',
+        broadcast: 'real'
       })
     })
 
@@ -39,10 +47,11 @@ test.describe('sharedState', () => {
       await runSimpleTransferFlow({
         pages: sharedPages,
         sendToken: tokens.usdc.optimism,
-        recipientAddress: '0xc162b2F9f06143Cf063606d814C7F38ED4471F44',
+        recipientAddress: SA_ADDRESS,
         feeToken: tokens.usdc.optimism,
         payWithGasTank: false,
-        message: 'Transfer done!'
+        message: 'Transfer done!',
+        broadcast: 'real'
       })
     })
 
@@ -50,14 +59,13 @@ test.describe('sharedState', () => {
       await runBatchTransferFlow({
         pages: sharedPages,
         sendToken: tokens.usdc.optimism,
-        recipientAddress: '0xc162b2F9f06143Cf063606d814C7F38ED4471F44'
+        recipientAddress: SA_ADDRESS,
+        broadcast: 'real'
       })
     })
   })
 
   test.describe('Network Management', () => {
-    test.describe.configure({ mode: 'serial' })
-
     test.beforeEach(async () => {
       await sharedPages.dashboard.navigateToDashboard()
     })
@@ -74,8 +82,6 @@ test.describe('sharedState', () => {
   })
 
   test.describe('Keystore', () => {
-    test.describe.configure({ mode: 'serial' })
-
     test.beforeEach(async () => {
       await sharedPages.dashboard.navigateToDashboard()
     })
@@ -91,27 +97,39 @@ test.describe('sharedState', () => {
   })
 
   test.describe('Swap & Bridge', () => {
-    test.describe.configure({ mode: 'serial' })
+    test.describe.configure({ retries: mainConstants.txTestRetries })
 
     test.beforeEach(async () => {
       await sharedPages.dashboard.navigateToDashboard()
     })
 
     test('should "Proceed" Swap & Bridge from the Pending Route component', async () => {
+      const { fromToken, toToken } = await sharedPages.dashboard.orderTokensByUsdValue(
+        tokens.usdc.base,
+        tokens.wallet.base
+      )
+
       await runSwapProceedFlow({
         pages: sharedPages,
-        fromToken: tokens.usdc.base,
-        toToken: tokens.wallet.base,
-        sendAmount: 0.01
+        fromToken,
+        toToken,
+        sendAmountUsd: 0.01,
+        broadcast: 'real'
       })
     })
 
     test('should Bridge tokens', async () => {
+      const { fromToken, toToken } = await sharedPages.dashboard.orderTokensByUsdValue(
+        tokens.usdc.base,
+        tokens.usdc.optimism
+      )
+
       await runSwapFlow({
         pages: sharedPages,
-        sendToken: tokens.usdc.base,
-        receiveToken: tokens.usdc.optimism,
+        sendToken: fromToken,
+        receiveToken: toToken,
         bridgeAmount: 0.01,
+        broadcast: 'real',
         // The periodic all-network portfolio refresh can overlap the post-broadcast monitoring
         // window in this long-lived shared session, so this guard is unreliable here. It stays
         // enforced by the isolated swapAndBridge spec.
@@ -120,11 +138,17 @@ test.describe('sharedState', () => {
     })
 
     test('should batch Swap of ERC20 tokens and Native to ERC20 token', async () => {
+      const { fromToken, toToken } = await sharedPages.dashboard.orderTokensByUsdValue(
+        tokens.usdc.base,
+        tokens.wallet.base
+      )
+
       await runSwapBatchFlow({
         pages: sharedPages,
-        swapAmount: 0.01,
-        fromToken: tokens.usdc.base,
-        toToken: tokens.wallet.base
+        swapAmountUsd: 0.01,
+        fromToken,
+        toToken,
+        broadcast: 'mocked'
       })
     })
   })

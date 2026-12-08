@@ -4,6 +4,8 @@ const baseConfig = require('./src/ambire-common/jest.config.js')
 module.exports = {
   ...baseConfig,
   displayName: 'Ambire Extension Unit Tests',
+  // The default cache is in the OS temp folder, which can be kept in RAM
+  cacheDirectory: '<rootDir>/node_modules/.cache/jest',
   // Mirrors the `paths` in tsconfig.json. The base config only knows ambire-common's
   // own aliases, so without these a test cannot import anything by its `@common/...`
   // path even though the source it tests does.

@@ -210,7 +210,7 @@ const PrivacyPoolsBroadcasterBottomSheet = ({
       if (id !== 'kohaku' || isErc4337Enabled) return null
 
       return t(
-        'Needs "ERC-4337 smart account features", which you turned off. Turn it on in Settings > Privacy opt-outs to choose it.'
+        'Needs "ERC-4337 smart account features", which you turned off. Turn it on in Settings > Privacy to choose it.'
       )
     },
     [isErc4337Enabled, t]

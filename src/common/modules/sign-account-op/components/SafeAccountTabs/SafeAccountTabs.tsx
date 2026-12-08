@@ -8,6 +8,7 @@ import NetworkBadge from '@common/components/NetworkBadge'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import SafeNonce from '@common/modules/sign-account-op/components/SafeNonce'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -52,9 +53,12 @@ const SafeAccountTabs: FC<Props> = ({
       TAB_IDS.map((id) => ({
         id,
         label: tabLabels[id],
-        onPress: () => onTabChange(id)
+        onPress: () => {
+          if (id !== activeTab) playHaptic('selection')
+          onTabChange(id)
+        }
       })),
-    [tabLabels, onTabChange]
+    [tabLabels, onTabChange, activeTab]
   )
 
   return (

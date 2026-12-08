@@ -6,8 +6,8 @@ const COMMON_ROUTES = {
   // Side panel cannot render the full tab-only onboarding flow; this route is the placeholder
   // shown when there are no accounts in the side panel.
   sidePanelNoAccounts: 'side-panel-no-accounts',
-  networksConfiguration: 'networks-configuration',
-  privacyOptOutsConfiguration: 'privacy-opt-outs-configuration',
+  privacySetup: 'privacy-setup',
+  privacySetupNetworkConnection: 'privacy-setup/network-connection',
   importPrivateKey: 'import-private-key',
   importSmartAccountJson: 'import-smart-account-json',
   importSeedPhrase: 'import-recovery-phrase',
@@ -83,6 +83,7 @@ const WEB_ROUTES = {
   manageTokens: 'settings/manage-tokens',
   recoveryPhrasesSettings: 'settings/recovery-phrases',
   optOuts: 'settings/opt-outs',
+  optOutsNetworkConnection: 'settings/opt-outs/network-connection',
   survey: 'survey',
   qrPermission: 'qr-permission',
   exportToMobile: 'export-to-mobile',
