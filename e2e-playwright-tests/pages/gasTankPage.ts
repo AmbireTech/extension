@@ -38,17 +38,16 @@ export class GasTankPage extends BasePage {
     await this.clickOnMenuToken(token)
 
     // Switch to dollar
-    await this.page.getByTestId(selectors.flipIcon).click()
-
     // Switching to dollars takes a few milliseconds for the controller to update,
     // and if the amount is filled at the same time, sometimes the amount is not set in the UI or in the controller.
-    await this.page.waitForTimeout(3000)
+    await this.switchAmountFieldToDollars()
 
     // Amount
     const amountField = this.page.getByTestId(selectors.transaction.amountField)
-    await amountField.isEnabled({ timeout: 30000 })
+    await expect(amountField).toBeEnabled({ timeout: 30000 })
     await amountField.fill(amount)
-    await this.page.waitForTimeout(1000)
+    // The app enables Proceed once its background has the amount, and ignores a press before that
+    await this.expectButtonEnabled(selectors.transaction.proceedBtn)
   }
 
   // TODO: move to dashboard page once POM is refactored

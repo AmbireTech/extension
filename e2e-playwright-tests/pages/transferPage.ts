@@ -12,6 +12,8 @@ const PORTFOLIO_REFRESH_WINDOW_MS = 5000
 const FIRST_TIME_RECIPIENT_WARNING = 'First time sending to this address.'
 const HOLD_TO_PROCEED_TEXT = 'Hold to proceed'
 const HOLD_TO_PROCEED_DURATION_MS = 5000
+const CONTACT_FORM_OPEN_ATTEMPT_TIMEOUT_MS = 5000
+const CONTACT_FORM_OPEN_TIMEOUT_MS = 30000
 
 export class TransferPage extends BasePage {
   async navigateToTransfer() {
@@ -42,7 +44,6 @@ export class TransferPage extends BasePage {
     // clear input if any
     await this.clearFieldInput(selectors.getStarted.addressEnsField)
     await this.entertext(selectors.getStarted.addressEnsField, address)
-    await this.page.waitForTimeout(1000)
   }
 
   /** Checks that an unknown recipient with no earlier send shows the warning and asks for a hold. */
@@ -70,6 +71,9 @@ export class TransferPage extends BasePage {
   }
 
   async addToBatch() {
+    // The app ignores a press while the form is still on its way to the background, and enables
+    // the button only once the background has the whole form
+    await this.expectButtonEnabled(selectors.addToBatchButton)
     await this.click(selectors.addToBatchButton)
   }
 
@@ -77,14 +81,17 @@ export class TransferPage extends BasePage {
     await this.fillRecipient(recepientAddress)
 
     // open Add new contact form
-    const addNewContactModal = await this.isVisible(selectors.formAddContactNameField)
+    const contactNameField = this.page.getByTestId(selectors.formAddContactNameField)
+    const addToAddressBookButton = this.page.getByTestId(selectors.sendFormAddToAddresBook)
     // work around; sometimes the one click does not open the modal
-    if (!addNewContactModal) {
-      await this.click(selectors.sendFormAddToAddresBook)
-    }
+    await expect(async () => {
+      if (!(await contactNameField.isVisible())) {
+        await addToAddressBookButton.click({ timeout: CONTACT_FORM_OPEN_ATTEMPT_TIMEOUT_MS })
+      }
+      await expect(contactNameField).toBeVisible({ timeout: CONTACT_FORM_OPEN_ATTEMPT_TIMEOUT_MS })
+    }).toPass({ timeout: CONTACT_FORM_OPEN_TIMEOUT_MS })
 
     // add new contact
-    await this.page.waitForTimeout(1000)
     await this.entertext(selectors.formAddContactNameField, contactName)
     await this.click(selectors.formAddToContactsButton)
 
