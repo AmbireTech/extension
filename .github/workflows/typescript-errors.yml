@@ -56,6 +56,17 @@ jobs:
         shell: bash
         env:
           NODE_OPTIONS: '--max-old-space-size=4096'
+
+      - name: Set up e2e tests
+        uses: ./.github/composite-actions/setup-e2e
+        with:
+          install-browser: 'false'
+
+      - name: Check the e2e tests for Typescript errors
+        working-directory: ./e2e-playwright-tests
+        run: yarn type:check
+        shell: bash
+
       - name: Comment on PR with TypeScript errors
         if: failure() && github.event_name == 'pull_request'
         uses: actions/github-script@v8
@@ -65,5 +76,5 @@ jobs:
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: '❌ TypeScript errors were detected. Please fix the errors before merging.\n\nRun `yarn type:check-new` locally to see the errors.'
+              body: '❌ TypeScript errors were detected. Please fix the errors before merging.\n\nRun `yarn type:check-new` locally to see the errors, and `yarn type:check` in `e2e-playwright-tests` for the e2e tests.'
             })
