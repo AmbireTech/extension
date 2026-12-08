@@ -7705,6 +7705,11 @@ babel-preset-jest@30.5.0:
     babel-plugin-jest-hoist "30.5.0"
     babel-preset-current-node-syntax "^1.2.0"
 
+badgin@^1.1.5:
+  version "1.2.3"
+  resolved "https://registry.yarnpkg.com/badgin/-/badgin-1.2.3.tgz#994b5f519827d7d5422224825b2c8faea2bc43ad"
+  integrity sha512-NQGA7LcfCpSzIbGRbkgjgdWkjy7HI+Th5VLxTJfW5EeaAf3fnS+xWQaQOCYiny+q6QSvxqoSO04vCx+4u++EJw==
+
 balanced-match@^1.0.0:
   version "1.0.2"
   resolved "https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz"
@@ -10530,7 +10535,7 @@ expect@30.5.2, expect@^30.0.0:
     jest-mock "30.5.2"
     jest-util "30.5.1"
 
-expo-application@58.1.2:
+expo-application@58.1.2, expo-application@~58.1.2:
   version "58.1.2"
   resolved "https://registry.yarnpkg.com/expo-application/-/expo-application-58.1.2.tgz#6ce5f512bbaaa912e83d02efa821bf557ba79c92"
   integrity sha512-WYFdNHGaxe/j69oYREhK0cKsKYszuIuz399WXYCP+M1grfO+FCWB/RbuMgaXJsLWlzqhNjA/zLgfJ+33FwrQvw==
@@ -10542,6 +10547,13 @@ expo-asset@58.0.20, expo-asset@~58.0.20:
   dependencies:
     "@expo/image-utils" "^0.12.6"
     expo-constants "~58.0.15"
+
+expo-background-task@58.0.13:
+  version "58.0.13"
+  resolved "https://registry.yarnpkg.com/expo-background-task/-/expo-background-task-58.0.13.tgz#0cb8a2de535899f876f108ecffd7072a0bbf00a1"
+  integrity sha512-1AbMsRPgD9eHgvWWhNCdPwR7u4J2c1pCZDWjZ0NiNVkbaVof5Jqaqk8I6vWN+Z9taFD+C9ACE61PsK3NIJqSzg==
+  dependencies:
+    expo-task-manager "~58.0.14"
 
 expo-blur@58.0.5:
   version "58.0.5"
@@ -10692,6 +10704,17 @@ expo-modules-macros@0.29.0:
     "@expo/modules-macros-win32-arm64" "0.29.0"
     "@expo/modules-macros-win32-x64" "0.29.0"
 
+expo-notifications@58.1.8:
+  version "58.1.8"
+  resolved "https://registry.yarnpkg.com/expo-notifications/-/expo-notifications-58.1.8.tgz#0b79990e7fcd327ad372ab15ebbdc298faaa47db"
+  integrity sha512-TbYuNpD+1WKi02PHVI22o5W+FAsVMUfVyeW6YfubmZNM2fwcijoYuiagVj1E2ca6WEi0AxgorUX6TpZ6u4lIXA==
+  dependencies:
+    "@expo/image-utils" "^0.12.6"
+    abort-controller "^3.0.0"
+    badgin "^1.1.5"
+    expo-application "~58.1.2"
+    expo-constants "~58.0.15"
+
 expo-pwa@0.0.127:
   version "0.0.127"
   resolved "https://registry.yarnpkg.com/expo-pwa/-/expo-pwa-0.0.127.tgz#b8d2fd28efff408a24e0f2539bfb47e09f8e4ebe"
@@ -10734,6 +10757,13 @@ expo-status-bar@58.0.4:
   version "58.0.4"
   resolved "https://registry.yarnpkg.com/expo-status-bar/-/expo-status-bar-58.0.4.tgz#a7264f706a2882a2c451cd792100d7a06121c59a"
   integrity sha512-e6JJHziSSNb1v1VSzmDrAPf6GFoPRdVOIDrTCcK3bHfbJEAZGZ3YZXfqlorZtUFDT0z6NcjaZf0mPWifJZcqew==
+
+expo-task-manager@58.0.14, expo-task-manager@~58.0.14:
+  version "58.0.14"
+  resolved "https://registry.yarnpkg.com/expo-task-manager/-/expo-task-manager-58.0.14.tgz#7f062e77bd5e7a1a751d45c2d49e509912613065"
+  integrity sha512-a8GFlS0pcL7P7FFY9nukmeQz9gBpRFftXDEdA08NkWZDjVn2VNjdJw2nSbElEnLQCLYzKMkITJLbnixXqVoQdQ==
+  dependencies:
+    unimodules-app-loader "~58.0.2"
 
 expo@58.0.23:
   version "58.0.23"
@@ -19030,6 +19060,11 @@ uniffi-bindgen-react-native@0.31.0-3:
   version "0.31.0-3"
   resolved "https://registry.yarnpkg.com/uniffi-bindgen-react-native/-/uniffi-bindgen-react-native-0.31.0-3.tgz#6c94b32968dc5725c5ba361b5243378ec3367d97"
   integrity sha512-br7giBJRr/j00rdMXhOZGMGuDWMAVUcxC9O3lco0KRqzEAxUz00+gegPW5tKamvKbrnj7NB682XUCYrcagtxFA==
+
+unimodules-app-loader@~58.0.2:
+  version "58.0.2"
+  resolved "https://registry.yarnpkg.com/unimodules-app-loader/-/unimodules-app-loader-58.0.2.tgz#c644971346f1c791098fa6d6ffd8940c30ed4279"
+  integrity sha512-d7vZN9/awIwPCqzfw1qR/geJEzv3ElW0VdwXFnPw29QZYoAZI0jqXGKPZVG1vQCfhEiWJtBX/nVm1XI8wshrDg==
 
 unique-filename@^5.0.0:
   version "5.0.0"

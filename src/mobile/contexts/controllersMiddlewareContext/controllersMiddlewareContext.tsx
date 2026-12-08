@@ -1,8 +1,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { AppState } from 'react-native'
 
 import { NavigateOptions } from '@ambire-common/interfaces/ui'
-import { LIFI_EXPLORER_URL } from '@ambire-common/services/lifi/consts'
-import { APP_VERSION } from '@common/config/env'
 import { ControllersMiddlewareContext } from '@common/contexts/controllersMiddlewareContext'
 import { ControllerStoreContext } from '@common/contexts/controllerStoreContext'
 import useCacheDashboardBalance from '@common/hooks/useCacheDashboardBalance'
@@ -17,7 +16,6 @@ import {
 import { toAbsoluteRoute } from '@common/modules/router/helpers/helpers'
 import eventBus from '@common/services/event/eventBus'
 import { Action, MethodAction } from '@common/types/actions'
-import { BUNGEE_API_KEY, COWSWAP_API_KEY, RELAYER_URL, UNISWAP_API_KEY, VELCRO_URL } from '@env'
 import {
   MOBILE_CRITICAL_CONTROLLERS,
   MOBILE_DEFERRED_CONTROLLERS
@@ -28,19 +26,13 @@ import useDappsControllerHelpers from '@mobile/hooks/useDappsControllerHelpers'
 import useRequestsControllerHelpers from '@mobile/hooks/useRequestsControllerHelpers'
 import useSelectedAccountControllerHelpers from '@mobile/hooks/useSelectedAccountControllerHelpers'
 import { WebViewWorker, WebViewWorkerRef } from '@mobile/modules/webview/services/WebViewWorker'
-import { dispatchToControllers, initControllerHost } from '@mobile/services/controllerHost'
+import {
+  addAppView,
+  dispatchToControllers,
+  initControllerHost
+} from '@mobile/services/controllerHost'
+import { CONTROLLER_HOST_CONFIG } from '@mobile/services/controllerHost/config'
 import { shouldShowMigrationOnboarding } from '@mobile/services/legacyMigration/legacyMigration'
-
-const CONTROLLER_HOST_CONFIG = {
-  APP_VERSION,
-  RELAYER_URL,
-  COWSWAP_API_KEY,
-  VELCRO_URL,
-  LIFI_EXPLORER_URL,
-  BUNGEE_API_KEY,
-  criticalControllers: MOBILE_CRITICAL_CONTROLLERS,
-  UNISWAP_API_KEY
-}
 
 export const ControllersMiddlewareProvider: React.FC<{
   children: React.ReactNode
@@ -141,6 +133,22 @@ export const ControllersMiddlewareProvider: React.FC<{
     )
     setIsWorkerReady(true)
   }, [controllerStore, dispatch])
+
+  // Not in initControllerHost, as a background wake-up builds the controllers without showing
+  // the app. iOS mounts the screen even then, so the view is added once the app is shown
+  useEffect(() => {
+    if (AppState.currentState === 'active') {
+      addAppView()
+      return
+    }
+
+    const subscription = AppState.addEventListener('change', (appState) => {
+      if (appState !== 'active') return
+      subscription.remove()
+      addAppView()
+    })
+    return () => subscription.remove()
+  }, [])
 
   // Ask again while there is still nothing on screen, in case the navigation sent when the view
   // registered never arrived. Only once the worker is up, because it drops anything dispatched

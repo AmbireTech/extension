@@ -1,4 +1,5 @@
 import { EventEmitter as Emitter } from 'events'
+import { AppState } from 'react-native'
 
 import { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 import { MainController } from '@ambire-common/controllers/main/main'
@@ -28,10 +29,14 @@ import {
   isAmbireApiUrl
 } from '@common/utils/analytics'
 import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeaders'
+import { MOBILE_VIEW_ID } from '@mobile/constants/ui'
 import { handleActions } from '@mobile/handlers/handleActions'
 import LedgerController from '@mobile/modules/hardware-wallet/controllers/LedgerController'
 import NfcController from '@mobile/modules/hardware-wallet/controllers/NfcController'
 import TrezorController from '@mobile/modules/hardware-wallet/controllers/TrezorController'
+import type NotificationsController from '@mobile/modules/notifications/controllers/NotificationsController'
+import { presentLocalNotification } from '@mobile/modules/notifications/services/nativeNotifications'
+import { startNotifications } from '@mobile/modules/notifications/services/startNotifications'
 import { bootProfiler } from '@mobile/services/bootProfiler/bootProfiler'
 import { BOOT_MARK } from '@mobile/services/bootProfiler/constants'
 import ledgerTransportService from '@mobile/services/ledger/ledgerTransportService'
@@ -222,6 +227,7 @@ const eventEmitterRegistry = new EventEmitterRegistryController(() => {
 })
 
 let mainCtrl: MainController | null = null
+let notificationsCtrl: NotificationsController | null = null
 let nextWindowId = 1
 let currentWindowId = 1
 
@@ -265,8 +271,24 @@ const buildUiManager = (): UiManager => ({
     },
     event: new Emitter()
   },
+  // The controllers' notifications are posted only when the app is in the background,
+  // because while it is open the screen already shows the same thing
   notification: {
-    create: async () => {}
+    create: async ({ title, message }) => {
+      if (AppState.currentState === 'active') return
+      if (!notificationsCtrl?.canPost('transactions')) return
+
+      // Caught here, as the controllers await it right after broadcasting or signing, and a
+      // notification that fails to show must not fail them
+      await presentLocalNotification({
+        title,
+        body: message,
+        data: { category: 'transactions' }
+      }).catch((error) => {
+        console.error('Notifications: posting failed', error)
+        reportControllerHostError(error, 'NotificationsController')
+      })
+    }
   },
   message: {
     sendToastMessage: (text: string, options: any) => emitToast(text, options),
@@ -357,7 +379,14 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     new AutoLockController(eventEmitterRegistry, () => mainCtrl!.lock(), storage)
     bootProfiler.endSpan(BOOT_MARK.rnAutoLockCtrlConstructed)
 
-    mainCtrl.ui.addView({ id: 'default-mobile-app-view', type: 'mobile' })
+    bootProfiler.startSpan(BOOT_MARK.rnNotificationsStarted)
+    notificationsCtrl = startNotifications({
+      mainCtrl,
+      eventEmitterRegistry,
+      relayerUrl: config.RELAYER_URL,
+      appVersion: config.APP_VERSION
+    })
+    bootProfiler.endSpan(BOOT_MARK.rnNotificationsStarted)
 
     const allControllerNames = eventEmitterRegistry.values().map((c) => c.name)
     bootProfiler.mark(BOOT_MARK.rnControllersReady, { count: allControllerNames.length })
@@ -368,6 +397,45 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     reportControllerHostError(e, 'Init')
     return []
   }
+}
+
+/**
+ * Tells the controllers the app's screen is open, so they refresh as for an open wallet (e.g.
+ * the portfolio). Called by the UI only, as a background wake-up builds the controllers too.
+ * A no-op until initControllerHost has built them, and once the view is added.
+ */
+export const addAppView = () => {
+  mainCtrl?.ui.addView({ id: MOBILE_VIEW_ID, type: 'mobile' })
+}
+
+/**
+ * Asks the controllers, for a background wake-up, for the latest status of the pending
+ * transactions, swaps and bridges, and for the Safes' pending counts. The notification
+ * watchers post what changed. A no-op until initControllerHost has built them.
+ */
+export const refreshInBackground = async ({
+  shouldCheckActivity,
+  shouldCheckSafes
+}: {
+  shouldCheckActivity: boolean
+  shouldCheckSafes: boolean
+}) => {
+  const ctrl = mainCtrl
+  if (!ctrl) return
+
+  const checkActivity = async () => {
+    await ctrl.updateAccountsOpsStatuses()
+    // Not checkForActiveRoutesStatusUpdate, which drops the statuses of the routes that no
+    // continuous update has started for, as with the routes restored on a cold start
+    await ctrl.swapAndBridge.continuouslyUpdateActiveRoutes()
+  }
+
+  await Promise.all([
+    shouldCheckActivity && checkActivity(),
+    // The app starts locked when woken, so the Safes are checked as a background check
+    shouldCheckSafes &&
+      ctrl.safe.updateOtherSafesPendingCounts(undefined, { isBackgroundCheck: true })
+  ])
 }
 
 /**
