@@ -76,7 +76,7 @@ const AllNetworksOption = ({ onPress }: { onPress: (chainId: bigint | null) => v
         </Text>
       </View>
       <Text fontSize={20} weight="semiBold" appearance="primaryText">
-        {`$${formatDecimals(Number(totalBalance || 0))}` || '$-'}
+        {formatDecimals(Number(totalBalance || 0), 'value')}
       </Text>
     </AnimatedPressable>
   )
