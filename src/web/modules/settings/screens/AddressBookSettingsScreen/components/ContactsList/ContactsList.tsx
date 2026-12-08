@@ -15,13 +15,12 @@ import Text from '@common/components/Text'
 import TitleAndIcon from '@common/components/TitleAndIcon'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
+import AddContactFormModal from '@common/modules/settings/components/AddContactFormModal'
 import useContactsSearch from '@common/modules/settings/hooks/useContactsSearch'
 import spacings from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import SettingsPageHeader from '@web/modules/settings/components/SettingsPageHeader'
-
-import AddContactFormModal from '@common/modules/settings/components/AddContactFormModal'
 
 export const ContactWrapper = ({ children }: { children: React.ReactNode }) => {
   const { theme } = useTheme()
@@ -55,8 +54,13 @@ const ContactsList = () => {
   })
 
   const search = watch('search')
-  const { contacts, filteredContacts, walletAccountsSourcedContacts, manuallyAddedContacts } =
-    useContactsSearch(search)
+  const {
+    contacts,
+    debouncedSearch,
+    filteredContacts,
+    walletAccountsSourcedContacts,
+    manuallyAddedContacts
+  } = useContactsSearch(search)
 
   const { maxWidthSize } = useWindowSize()
   const isWidthS = maxWidthSize('s')
@@ -115,6 +119,7 @@ const ContactsList = () => {
                   address={contact.address}
                   isManageable={!contact.isWalletAccount}
                   isEditable
+                  searchToHighlight={debouncedSearch}
                 />
               </ContactWrapper>
             ))}
@@ -137,6 +142,7 @@ const ContactsList = () => {
                   address={contact.address}
                   isManageable={!contact.isWalletAccount}
                   isEditable
+                  searchToHighlight={debouncedSearch}
                 />
               </ContactWrapper>
             ))}

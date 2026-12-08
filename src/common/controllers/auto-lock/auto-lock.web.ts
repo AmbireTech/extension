@@ -25,6 +25,8 @@ export class AutoLockController extends EventEmitter implements IAutoLockControl
 
   #onAutoLock: () => void
 
+  #initialLoadPromise: Promise<void>
+
   constructor(
     eventEmitterRegistry: IEventEmitterRegistryController,
     onAutoLock: () => void,
@@ -33,7 +35,8 @@ export class AutoLockController extends EventEmitter implements IAutoLockControl
     super(eventEmitterRegistry)
     this.#storage = storage
     this.#onAutoLock = onAutoLock
-    this.#init()
+    browser.alarms.onAlarm.addListener(this.#handleAlarm)
+    this.#initialLoadPromise = this.#init()
   }
 
   async #init(): Promise<void> {
@@ -41,6 +44,17 @@ export class AutoLockController extends EventEmitter implements IAutoLockControl
 
     this.isReady = true
     this.emitUpdate()
+  }
+
+  #handleAlarm = async (alarm: chrome.alarms.Alarm) => {
+    if (alarm.name !== ALARMS_AUTO_LOCK) return
+
+    browser.alarms.clear(ALARMS_AUTO_LOCK)
+    await this.#initialLoadPromise
+    // The browser keeps alarms across restarts, so one set before "Never" was chosen can still fire
+    if (this.autoLockTime === AUTO_LOCK_TIMES.never) return
+
+    this.#onAutoLock()
   }
 
   #resetTimer() {
@@ -52,12 +66,6 @@ export class AutoLockController extends EventEmitter implements IAutoLockControl
       delayInMinutes: this.autoLockTime,
       periodInMinutes: this.autoLockTime
     })
-    browser.alarms.onAlarm.addListener((alarm: chrome.alarms.Alarm) => {
-      if (alarm.name === ALARMS_AUTO_LOCK) {
-        this.#onAutoLock()
-        browser.alarms.clear(ALARMS_AUTO_LOCK)
-      }
-    })
   }
 
   setLastActiveTime() {
@@ -66,6 +74,7 @@ export class AutoLockController extends EventEmitter implements IAutoLockControl
 
   setAutoLockTime(newValue: AUTO_LOCK_TIMES) {
     this.autoLockTime = newValue
+    this.#resetTimer()
   }
 
   toJSON() {

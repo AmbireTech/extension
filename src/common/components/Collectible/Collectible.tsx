@@ -23,7 +23,7 @@ const formatCollectiblePrice = ({
   price: number
 }) => {
   if (baseCurrency === 'usd') {
-    return `$${formatDecimals(price)}`
+    return formatDecimals(price, 'value')
   }
 
   // @TODO: handle other currencies

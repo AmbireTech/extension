@@ -22,6 +22,12 @@
         "msCrypto": true
       }
     },
+    "@trezor/protobuf>@bufbuild/protobuf": {
+      "globals": {
+        "TextEncoder": true,
+        "TextDecoder": true
+      }
+    },
     "react-dom": {
       "globals": {
         "Element": true,

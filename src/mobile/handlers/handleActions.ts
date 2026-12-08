@@ -55,9 +55,9 @@ let autoLoginRevokeQueue: Promise<void> = Promise.resolve()
  * Revokes an app's auto-login policies once every earlier revoke has finished. Their `withStatus`
  * lock drops a call made while another runs, so of two apps disconnected at once one kept them.
  */
-const revokeAutoLoginPolicies = (mainCtrl: MainController, dappId: string, dappUrl: string) => {
+const revokeAutoLoginPolicies = (mainCtrl: MainController, dappUrl: string) => {
   const revoke = autoLoginRevokeQueue.then(() =>
-    mainCtrl.autoLogin.revokeAllPoliciesForDomain(dappId, dappUrl)
+    mainCtrl.autoLogin.revokeAllPoliciesForDomain(dappUrl)
   )
   // The caller gets the error through `revoke`; the queue itself must keep going
   autoLoginRevokeQueue = revoke.catch(() => {})
@@ -73,7 +73,7 @@ const forgetWcSession = async (mainCtrl: MainController, wcTopic: string) => {
   mainCtrl.dapps.disconnectWcSessionByTopic(wcTopic)
 
   if (session && !mainCtrl.dapps.hasPermission(session.id)) {
-    await revokeAutoLoginPolicies(mainCtrl, session.id, session.origin)
+    await revokeAutoLoginPolicies(mainCtrl, session.origin)
   }
 }
 
@@ -227,7 +227,7 @@ export const handleActions = async (
       // every source is gone — otherwise the surviving channel loses its SIWE state.
       const stillConnected = mainCtrl.dapps.hasPermission(params.id)
       if (!stillConnected) {
-        await revokeAutoLoginPolicies(mainCtrl, params.id, params.url)
+        await revokeAutoLoginPolicies(mainCtrl, params.url)
       }
 
       break
@@ -265,7 +265,7 @@ export const handleActions = async (
       for (const dapp of disconnectedDapps) {
         const stillConnected = mainCtrl.dapps.hasPermission(dapp.id)
         if (!stillConnected) {
-          await revokeAutoLoginPolicies(mainCtrl, dapp.id, dapp.url)
+          await revokeAutoLoginPolicies(mainCtrl, dapp.url)
         }
       }
 
@@ -521,7 +521,7 @@ export const handleActions = async (
       // A session that ended while the app was closed is a disconnect, so revoke the auto-login too
       const disconnectedDapps = await mainCtrl.dapps.dropWcSourcesWithoutSessions()
       for (const dapp of disconnectedDapps) {
-        await revokeAutoLoginPolicies(mainCtrl, dapp.id, dapp.url)
+        await revokeAutoLoginPolicies(mainCtrl, dapp.url)
       }
       break
     }
