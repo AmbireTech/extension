@@ -57,7 +57,8 @@ const MOBILE_ROUTES = {
   qrReader: 'qr-reader',
   migrationOnboarding: 'migration-onboarding',
   importFromExtension: 'import-from-extension',
-  accountSmartSettings: 'settings/accounts/smart-settings'
+  accountSmartSettings: 'settings/accounts/smart-settings',
+  notificationsSettings: 'settings/notifications'
 }
 
 const WEB_ROUTES = {

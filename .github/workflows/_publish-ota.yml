@@ -52,6 +52,14 @@ jobs:
           # Native baseline = the latest release tag reachable from HEAD (e.g. v6.13.0),
           # i.e. the commit the currently-installed binary was built from.
           BASE_TAG="$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)"
+          # A run from a release tag (e.g. v7.1.0) would compare that tag with itself and always
+          # pass, so tags on HEAD are skipped and the release before it is the baseline.
+          HEAD_SHA="$(git rev-parse HEAD)"
+          EXCLUDE_ARGS=()
+          while [ -n "$BASE_TAG" ] && [ "$(git rev-parse "$BASE_TAG^{commit}")" = "$HEAD_SHA" ]; do
+            EXCLUDE_ARGS+=(--exclude "$BASE_TAG")
+            BASE_TAG="$(git describe --tags --abbrev=0 --match 'v*' "${EXCLUDE_ARGS[@]}" HEAD 2>/dev/null || true)"
+          done
           if [ -z "$BASE_TAG" ]; then
             echo "::error::No release tag (v*) found in history — cannot determine the native baseline. Tag the release, or re-run with the bypass option if you are sure."
             exit 1
@@ -152,8 +160,9 @@ jobs:
       # The *-source-maps.zip name matters. publish-public-release.yml deletes that glob and counts
       # the .zips left, so any other name would publish the map and trip that count.
       #
-      # The target tag is the binary this OTA patches, the one the guardrail resolved. HEAD is
-      # usually ahead of it, hence the commit SHA in the name, as one tag can collect several maps.
+      # The target tag is the OTA's own release when HEAD is tagged, otherwise the binary this OTA
+      # patches. HEAD is usually ahead of it, hence the commit SHA in the name, as one tag can
+      # collect several maps.
       #
       # Nothing here fails the job, as the OTA is already live by this point.
       - name: Attach the OTA source map to this repo's release 🗺️

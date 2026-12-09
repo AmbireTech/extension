@@ -72,9 +72,14 @@ const PHASES: { label: string; from: string; to: string }[] = [
     to: BOOT_MARK.rnWalletStateCtrlConstructed
   },
   {
-    label: '  └ AutoLockController',
+    label: '  ├ AutoLockController',
     from: BOOT_MARK.rnAutoLockCtrlConstructed,
     to: BOOT_MARK.rnAutoLockCtrlConstructed
+  },
+  {
+    label: '  └ Notifications',
+    from: BOOT_MARK.rnNotificationsStarted,
+    to: BOOT_MARK.rnNotificationsStarted
   },
   {
     label: 'Controllers ready → critical controller states in store',

@@ -119,28 +119,33 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN_PATH"
         shell: bash
 
-      - name: Install provisioning profile
+      - name: Install provisioning profiles
         if: inputs.enable_signing
         env:
           IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          # The Live Activity widget extension is signed with its own profile
+          IOS_LIVE_ACTIVITY_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_LIVE_ACTIVITY_PROVISIONING_PROFILE_BASE64 }}
         run: |
           set -euo pipefail
-          if [[ -z "${IOS_PROVISIONING_PROFILE_BASE64:-}" ]]; then
-            echo "Missing IOS_PROVISIONING_PROFILE_BASE64 secret"
-            exit 1
-          fi
-
           PROFILE_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
           RAW_PROFILE_PATH="$RUNNER_TEMP/profile.mobileprovision"
           PROFILE_PLIST_PATH="$RUNNER_TEMP/profile.plist"
           mkdir -p "$PROFILE_DIR"
 
-          (echo -n "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$RAW_PROFILE_PATH") || \
-          (echo -n "$IOS_PROVISIONING_PROFILE_BASE64" | base64 -D > "$RAW_PROFILE_PATH")
+          for SECRET_NAME in IOS_PROVISIONING_PROFILE_BASE64 IOS_LIVE_ACTIVITY_PROVISIONING_PROFILE_BASE64; do
+            PROFILE_BASE64="${!SECRET_NAME:-}"
+            if [[ -z "$PROFILE_BASE64" ]]; then
+              echo "Missing $SECRET_NAME secret"
+              exit 1
+            fi
 
-          security cms -D -i "$RAW_PROFILE_PATH" > "$PROFILE_PLIST_PATH"
-          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$PROFILE_PLIST_PATH")
-          cp "$RAW_PROFILE_PATH" "$PROFILE_DIR/$PROFILE_UUID.mobileprovision"
+            (echo -n "$PROFILE_BASE64" | base64 --decode > "$RAW_PROFILE_PATH") || \
+            (echo -n "$PROFILE_BASE64" | base64 -D > "$RAW_PROFILE_PATH")
+
+            security cms -D -i "$RAW_PROFILE_PATH" > "$PROFILE_PLIST_PATH"
+            PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$PROFILE_PLIST_PATH")
+            cp "$RAW_PROFILE_PATH" "$PROFILE_DIR/$PROFILE_UUID.mobileprovision"
+          done
         shell: bash
 
       - name: Build iOS app

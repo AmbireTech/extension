@@ -28,9 +28,9 @@ interface Props {
 /**
  * Shown when the staking contract holds shares for a withdrawal we can't describe - the leave
  * event reaches us through the relayer's logs, which lag the transaction, and the stored copy is
- * gone (another device, or cleared storage). When the user turned the withdrawals lookup off in
- * the privacy settings, it lets them enter the ID of the unstake transaction, or turn the lookup
- * back on.
+ * gone (another device, or cleared storage). It lets the user enter the ID of the unstake
+ * transaction. When the user turned the withdrawals lookup off in the privacy settings, it also
+ * lets them turn the lookup back on.
  */
 const MissingWithdrawalDetails = ({
   isWithdrawalsLookupEnabled,
@@ -69,57 +69,53 @@ const MissingWithdrawalDetails = ({
       {isWithdrawalsLookupEnabled ? (
         <Text fontSize={13} appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
           {t(
-            'Your $WALLET is locked for a withdrawal, but we can’t load the details of it. If this doesn’t resolve on its own, please '
+            'Your $WALLET is locked for a withdrawal, but we can’t load the details of it. Enter the transaction ID of your unstake to find the details. If this doesn’t help, please '
           )}
           <SupportLink fontSize={13} />
           {t(' and we will help.')}
         </Text>
       ) : (
-        <>
-          <Text
-            fontSize={13}
-            appearance="secondaryText"
-            style={styles.pendingWithdrawalDescription}
-          >
-            {t(
-              'You turned off pending withdrawal detection in the privacy settings, so enter the transaction ID of your unstake to find the details.'
-            )}
-          </Text>
-          <View style={styles.missingDetailsForm}>
-            <Input
-              value={txnId}
-              onChangeText={onTxnIdChange}
-              onSubmitEditing={onFindByTxnId}
-              placeholder={t('Transaction ID (0x...)')}
-              autoCapitalize="none"
-              autoCorrect={false}
-              error={txnIdErrorMessage}
-              containerStyle={styles.missingDetailsInput}
-              // Without an error, the input's border would be transparent
-              inputWrapperStyle={txnIdErrorMessage ? undefined : styles.missingDetailsInputWrapper}
-            />
-            <Button
-              text={isTxnIdLookupLoading ? t('Finding...') : t('Find withdrawal')}
-              onPress={onFindByTxnId}
-              disabled={!txnId.trim() || isTxnIdLookupLoading}
-              hasBottomSpacing={false}
-            />
-            <Text fontSize={13} appearance="secondaryText" style={styles.missingDetailsLookupText}>
-              {t('…or ')}
-              <HoverablePressable onPress={onEnableWithdrawalsLookup}>
-                <Text
-                  fontSize={13}
-                  weight="medium"
-                  color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
-                >
-                  {t('enable lookup')}
-                </Text>
-              </HoverablePressable>
-              {t(' via the Ambire API')}
-            </Text>
-          </View>
-        </>
+        <Text fontSize={13} appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
+          {t(
+            'You turned off pending withdrawal detection in the privacy settings, so enter the transaction ID of your unstake to find the details.'
+          )}
+        </Text>
       )}
+      <View style={styles.missingDetailsForm}>
+        <Input
+          value={txnId}
+          onChangeText={onTxnIdChange}
+          onSubmitEditing={onFindByTxnId}
+          placeholder={t('Transaction ID (0x...)')}
+          autoCapitalize="none"
+          autoCorrect={false}
+          error={txnIdErrorMessage}
+          containerStyle={styles.missingDetailsInput}
+          // Without an error, the input's border would be transparent
+          inputWrapperStyle={txnIdErrorMessage ? undefined : styles.missingDetailsInputWrapper}
+        />
+        <Button
+          text={isTxnIdLookupLoading ? t('Finding...') : t('Find withdrawal')}
+          onPress={onFindByTxnId}
+          disabled={!txnId.trim() || isTxnIdLookupLoading}
+          hasBottomSpacing={false}
+        />
+        {!isWithdrawalsLookupEnabled && (
+          <Text fontSize={13} appearance="secondaryText" style={styles.missingDetailsLookupText}>
+            {t('…or ')}
+            <HoverablePressable onPress={onEnableWithdrawalsLookup}>
+              <Text
+                fontSize={13}
+                weight="medium"
+                color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
+              >
+                {t('enable lookup')}
+              </Text>
+            </HoverablePressable>
+            {t(' via the Ambire API')}
+          </Text>
+        )}
+      </View>
     </View>
   )
 }

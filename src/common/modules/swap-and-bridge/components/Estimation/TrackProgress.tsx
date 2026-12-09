@@ -15,6 +15,7 @@ import Completed from '@common/components/TrackProgress/ByStatus/Completed'
 import Failed from '@common/components/TrackProgress/ByStatus/Failed'
 import InProgress from '@common/components/TrackProgress/ByStatus/InProgress'
 import Refunded from '@common/components/TrackProgress/ByStatus/Refunded'
+import LiveActivitiesOffNotice from '@common/components/LiveActivitiesOffNotice'
 import useController from '@common/hooks/useController'
 import useControllerSession from '@common/hooks/useControllerSession'
 import useNavigation from '@common/hooks/useNavigation'
@@ -82,6 +83,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
   const toAsset = lastStep ? lastStep.toAsset : null
   const toAssetSymbol = steps ? steps[steps.length - 1]!.toAsset.symbol : null
   const isSwap = lastCompletedRoute?.route && !getIsBridgeRoute(lastCompletedRoute?.route)
+  const isBridge = !!lastCompletedRoute?.route && getIsBridgeRoute(lastCompletedRoute.route)
   const providerId = lastCompletedRoute?.route
     ? lastCompletedRoute.route.providerId
     : lastCompletedRoute?.serviceProviderId
@@ -270,6 +272,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
               </View>
             </>
           )}
+          {isBridge && <LiveActivitiesOffNotice style={spacings.mtLg} />}
         </InProgress>
       )}
 

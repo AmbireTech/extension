@@ -4,6 +4,7 @@ import { SvgProps } from 'react-native-svg'
 import AccountsIcon from '@common/assets/svg/AccountsIcon'
 import AddressBookIcon from '@common/assets/svg/AddressBookIcon'
 import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import BellIcon from '@common/assets/svg/BellIcon'
 import BugIcon from '@common/assets/svg/BugIcon'
 import CustomTokensIcon from '@common/assets/svg/CustomTokensIcon'
 import HelpIcon from '@common/assets/svg/HelpIcon'
@@ -34,6 +35,7 @@ export const getPlatformText = (text: PlatformText): string =>
 
 export type SettingsPageKey =
   | 'general'
+  | 'notifications'
   | 'accounts'
   | 'address-book'
   | 'networks'
@@ -78,6 +80,13 @@ export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
     label: 'General',
     Icon: SettingsIcon,
     path: ROUTES.generalSettings
+  },
+  // Only the mobile app has push notifications, so only its menu links here
+  notifications: {
+    keywords: ['push notifications', 'alerts'],
+    label: 'Notifications',
+    Icon: BellIcon,
+    path: ROUTES.notificationsSettings
   },
   accounts: {
     keywords: ['wallets', 'rename account', 'remove account', 'export private key'],
@@ -215,6 +224,7 @@ export const SETTINGS_MENUS: Record<
   mobile: {
     main: [
       'general',
+      'notifications',
       'accounts',
       'address-book',
       'networks',
