@@ -222,7 +222,7 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
       await expect(firstTrezorAccount).toBeVisible({ timeout: 10000 })
 
       // The copy button shifts and the bot clicks right on it instead of importing the account
-      await expect(page.getByText('Resolving domain')).toHaveCount(0, { timeout: 30000 })
+      await expect(page.getByText('Resolving domain')).toHaveCount(0)
 
       await firstTrezorAccount.click()
       await page.getByTestId(`add-account-${mainConstants.addresses.trezorAccount2}`).click()

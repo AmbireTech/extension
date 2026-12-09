@@ -61,7 +61,6 @@ const MENU_OPEN_ATTEMPT_TIMEOUT_MS = 5000
 const MENU_OPEN_TIMEOUT_MS = 30000
 // How often the open tabs are checked again for the extension's own onboarding tab
 const STRAY_TAB_POLL_INTERVAL_MS = 200
-const DOLLAR_SIGN = '$'
 
 /** A fee option to pick on a sign screen instead of the app's default one. */
 export type FeeOption = {
@@ -391,7 +390,7 @@ export class BasePage {
    */
   async switchAmountFieldToDollars() {
     await this.page.getByTestId(selectors.flipIcon).click()
-    await expect(this.page.getByText(DOLLAR_SIGN, { exact: true })).toBeVisible()
+    await expect(this.page.getByTestId(selectors.transaction.amountFieldDollarSign)).toBeVisible()
   }
 
   async clearFieldInput(selector: string): Promise<void> {

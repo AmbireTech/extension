@@ -44,7 +44,7 @@ export class GasTankPage extends BasePage {
 
     // Amount
     const amountField = this.page.getByTestId(selectors.transaction.amountField)
-    await expect(amountField).toBeEnabled({ timeout: 30000 })
+    await expect(amountField).toBeEnabled()
     await amountField.fill(amount)
     // The app enables Proceed once its background has the amount, and ignores a press before that
     await this.expectButtonEnabled(selectors.transaction.proceedBtn)
