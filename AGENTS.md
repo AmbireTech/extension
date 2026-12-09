@@ -16,6 +16,7 @@ react, react-native, react-native-web, typescript, expo (bare workflow), ethers,
 - The websites run some controllers separately without a `background`
 - The extension's scripts (background, content script, inpage, UI) and the messaging between them are documented in `src/web/extension-services/README.md` and `src/web/extension-services/messengers/README.md`
 - `src/ambire-common` is a **git submodule** that contains the business logic of the application. Changes inside it are in a separate repo and require a separate commit flow
+- The Playwright e2e tests of the extension are in `e2e-playwright-tests/`. Read its `AGENTS.md` before you write, change or debug an e2e test
 - `src/common` can be imported by all environments, but environments shouldn't import from other environments (e.g., `web/` SHOULD NOT import from `mobile/`)
 - Environment-specific files exist in two forms, so check which one applies before creating or debugging a file:
   - Have the file in the environment folder (e.g., `mobile/`, `web/`) and import it from there

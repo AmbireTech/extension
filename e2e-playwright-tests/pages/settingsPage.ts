@@ -1,6 +1,6 @@
 import { KEYSTORE_PASS } from 'constants/env'
 import locators from 'constants/locators'
-import { networks } from 'constants/networks'
+import { Network, networks } from 'constants/networks'
 import selectors from 'constants/selectors'
 
 import { expect } from '@playwright/test'
@@ -91,7 +91,7 @@ export class SettingsPage extends BasePage {
     await this.click(selectors.devicePassSuccessModal)
   }
 
-  async addNetworkManually(networkSymbol: string) {
+  async addNetworkManually(networkSymbol: Network) {
     // go to network page
     await this.openNetworkPage()
 
@@ -133,7 +133,7 @@ export class SettingsPage extends BasePage {
     await this.page.locator(selector).filter({ visible: true }).fill(text)
   }
 
-  async addNetworkFromChainlist(networkSymbol: string) {
+  async addNetworkFromChainlist(networkSymbol: Network) {
     await this.openNetworkPage()
 
     const network = networks[networkSymbol]
@@ -193,7 +193,7 @@ export class SettingsPage extends BasePage {
   }
 
   // method working on networks page with network selected
-  async editNetwork(networkSymbol: string) {
+  async editNetwork(networkSymbol: Network) {
     const network = networks[networkSymbol]
     // assert network explorer URL
     await expect(this.page.locator(selectors.blockExplorerURL(network.explorerUrl))).toContainText(

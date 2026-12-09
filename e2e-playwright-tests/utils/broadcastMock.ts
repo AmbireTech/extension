@@ -503,12 +503,12 @@ class BroadcastMock {
       ...blockFields,
       from: transaction.from,
       to: transaction.to,
-      contractAddress: null,
+      contractAddress: null as string | null,
       cumulativeGasUsed: toQuantity(0),
       gasUsed: toQuantity(0),
       effectiveGasPrice: toQuantity(0),
       logs,
-      logsBloom: null,
+      logsBloom: null as string | null,
       status: RECEIPT_STATUS_SUCCESS,
       type: RECEIPT_TYPE_EIP1559
     }

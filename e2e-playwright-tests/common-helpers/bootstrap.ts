@@ -4,7 +4,7 @@ import selectors from 'constants/selectors'
 
 import path from 'path'
 
-import { BrowserContext, chromium, Page } from '@playwright/test'
+import { BrowserContext, chromium, Page, Worker } from '@playwright/test'
 
 // Mirrors the build output resolution of webpack/env.js, so the tests pick up the
 // extension even when BUILD_DIR moves the builds outside of the repo.
@@ -69,7 +69,7 @@ const playwrightArgs = [
 async function initBrowser(namespace: string): Promise<{
   page: Page
   extensionURL: string
-  serviceWorker: any
+  serviceWorker: Worker
   context: BrowserContext
 }> {
   // Close any previously opened context before creating a new one
@@ -100,7 +100,7 @@ async function initBrowser(namespace: string): Promise<{
   }
 
   // 2. Wait for service worker to load
-  let serviceWorker
+  let serviceWorker: Worker | undefined
   for (let i = 0; i < 50; i++) {
     serviceWorker = context
       .serviceWorkers()
@@ -145,7 +145,7 @@ async function initBrowser(namespace: string): Promise<{
 }
 
 // Wait until chrome.storage.local becomes available
-async function waitForStorage(serviceWorker) {
+async function waitForStorage(serviceWorker: Worker) {
   const maxAttempts = 50
 
   /* eslint-disable no-await-in-loop */
@@ -193,8 +193,8 @@ export async function bootstrap(namespace: string) {
  * @returns {Promise<void>} - A promise that resolves once the operation completes.
  */
 export async function bootstrapWithStorage(
-  namespace,
-  storageParams,
+  namespace: string,
+  storageParams: Record<string, unknown>,
   shouldUnlockKeystoreManually = false
 ) {
   // Initialize browser and page using bootstrap

@@ -160,7 +160,7 @@ test.describe('stability', { tag: '@stability' }, () => {
     const res = await fetch(route)
     expect(res.ok).toBe(true)
 
-    const data = await res.json()
+    const data: { chainId: string; erc20s: unknown[]; hasHints: boolean }[] = await res.json()
     expect(Array.isArray(data)).toBe(true)
     expect(data.length).toBe(chains.length)
 

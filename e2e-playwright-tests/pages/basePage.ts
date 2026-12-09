@@ -5,7 +5,15 @@ import { JsonRpcProvider } from 'ethers'
 import BootstrapContext from 'interfaces/bootstrapContext'
 import Token from 'interfaces/token'
 
-import { BrowserContext, expect, Locator, Page, Request as PWRequest, test } from '@playwright/test'
+import {
+  BrowserContext,
+  expect,
+  Locator,
+  Page,
+  Request as PWRequest,
+  test,
+  Worker
+} from '@playwright/test'
 
 import {
   BroadcastMode,
@@ -271,7 +279,7 @@ export class BasePage {
 
   context: BrowserContext
 
-  serviceWorker: any
+  serviceWorker: Worker
 
   private _reqListener?: (r: PWRequest) => void
 
@@ -570,11 +578,11 @@ export class BasePage {
   async handlePriceWarningModals() {
     const isHighPrice = await this.page
       .waitForSelector(selectors.highPriceImpactSab, { timeout: 1000 })
-      .catch(() => null)
+      .catch((): null => null)
 
     const isHighSlippage = await this.page
       .waitForSelector(selectors.highSlippageModal, { timeout: 1000 })
-      .catch(() => null)
+      .catch((): null => null)
 
     if (isHighPrice || isHighSlippage) {
       // TODO: change the checkbox selector once it has an ID

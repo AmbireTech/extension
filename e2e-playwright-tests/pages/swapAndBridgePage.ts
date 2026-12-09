@@ -24,17 +24,10 @@ export class SwapAndBridgePage extends BasePage {
   }
 
   // General function
-  roundAmount(amount, place = 2) {
+  roundAmount(amount: number, place = 2) {
     // ToDo: Check if values should be int-ed or rounded. Values are currently int-ed
     const multipla = 10 ** place
     return Math.trunc(amount * multipla) / multipla
-  }
-
-  // General function
-  async getElement(selector) {
-    const element = await this.page.$(selector)
-    expect(element).not.toBeNull()
-    return element
   }
 
   // General function
@@ -49,10 +42,10 @@ export class SwapAndBridgePage extends BasePage {
     return amountNumber
   }
 
-  async enterNumber(new_amount, is_valid = true) {
+  async enterNumber(new_amount: string, is_valid = true) {
     const message = 'Something went wrong! Please contact support'
     // Enter the amount
-    await typeText(this.page, SELECTORS.fromAmountInputSab, new_amount.toString())
+    await typeText(this.page, SELECTORS.fromAmountInputSab, new_amount)
     // Assert if the message should be displayed
     if (is_valid) {
       await expect(this.page.locator(`span:has-text("${message}")`)).not.toBeVisible()
@@ -91,7 +84,7 @@ export class SwapAndBridgePage extends BasePage {
     fromToken: Token,
     toToken: Token,
     amountFieldMode: AmountFieldMode = 'token'
-  ) {
+  ): Promise<null | void> {
     await this.openSwapAndBridge()
     try {
       await this.selectSendToken(fromToken)
@@ -442,7 +435,7 @@ export class SwapAndBridgePage extends BasePage {
 
       const isFollowUp = await this.page
         .waitForSelector(selectors.confirmFollowUpTxn, { timeout: 6000 })
-        .catch(() => null)
+        .catch((): null => null)
       if (isFollowUp) {
         await this.click(selectors.confirmFollowUpTxn)
       }
