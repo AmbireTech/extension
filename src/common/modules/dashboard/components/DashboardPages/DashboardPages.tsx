@@ -2,6 +2,7 @@ import { nanoid } from 'nanoid'
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import usePrevious from '@common/hooks/usePrevious'
 import useRoute from '@common/hooks/useRoute'
@@ -52,6 +53,14 @@ const DashboardPages = ({
 
     return (params.get('tab') as TabType) || 'tokens'
   })
+  // A navigation to the open dashboard with a tab (e.g. a tapped notification) opens the tab
+  // too. Not on web, where the dashboard writes the open tab to the url itself
+  const [routeKey, setRouteKey] = useState(route?.key)
+  if (isMobile && route?.key !== routeKey) {
+    setRouteKey(route?.key)
+    const routeTab = new URLSearchParams(route?.search).get('tab') as TabType | null
+    if (routeTab) setOpenTab(routeTab)
+  }
   const prevOpenTab = usePrevious(openTab)
   // The tabs row reads the open tab directly, the pages read it one render behind, so
   // pressing a tab or swiping to it repaints the row without waiting for four lists
