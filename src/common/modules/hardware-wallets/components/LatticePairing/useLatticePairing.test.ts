@@ -16,7 +16,13 @@ const mockDispatch = jest.fn()
 /** Answers each controller call with the next result, or fails with it when it's an error */
 const mockDispatchAndWait = jest.fn()
 
+/** The haptics the hook plays, by moment */
+const mockPlayHaptic = jest.fn()
+
 jest.mock('@common/config/env', () => ({ isMobile: false }))
+jest.mock('@common/services/haptics', () => ({
+  playHaptic: (moment: string) => mockPlayHaptic(moment)
+}))
 jest.mock('@common/hooks/useController', () => ({
   __esModule: true,
   default: (_name: string, selector: (state: any) => any) => ({
@@ -53,6 +59,11 @@ const renderPairing = async () => {
     showAgain: () =>
       act(async () => {
         renderer!.update(React.createElement(Probe))
+      }),
+    /** Leaves the screen */
+    leave: () =>
+      act(async () => {
+        renderer!.unmount()
       })
   }
 }
@@ -153,5 +164,143 @@ describe('useLatticePairing, a connected Lattice1 that shows a code again', () =
     await pairing.showAgain()
 
     expect(calledMethods()).toEqual(['connectSavedLattice'])
+  })
+})
+
+describe('useLatticePairing haptics', () => {
+  beforeEach(() => {
+    mockLatticeState = { pendingPairing: null }
+    mockDispatch.mockClear()
+    mockDispatchAndWait.mockReset()
+    mockPlayHaptic.mockClear()
+  })
+
+  /** Runs one of the user's actions, as a button or the code field does */
+  const press = (action: () => Promise<unknown>) =>
+    act(async () => {
+      await action()
+    })
+
+  test('plays success once the device ID and password connect the Lattice1', async () => {
+    answerWith('noSavedSession', 'paired')
+    const pairing = await renderPairing()
+
+    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password'))
+
+    expect(mockPlayHaptic.mock.calls).toEqual([['success']])
+  })
+
+  test('plays success once the code connects the Lattice1', async () => {
+    answerWith('noSavedSession', 'needsCode', 'paired')
+    const pairing = await renderPairing()
+    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password'))
+
+    await press(() => pairing.current().submitPairingCode('ABCDEFGH'))
+
+    expect(mockPlayHaptic.mock.calls).toEqual([['success']])
+  })
+
+  test('plays nothing when the Lattice1 shows a code, as the user has more to do', async () => {
+    answerWith('noSavedSession', 'needsCode', 'needsCode')
+    const pairing = await renderPairing()
+
+    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password'))
+    await press(() => pairing.current().requestNewPairingCode())
+
+    expect(mockPlayHaptic).not.toHaveBeenCalled()
+  })
+
+  test('plays error when the code is wrong', async () => {
+    answerWith('noSavedSession', 'needsCode', new Error('The code is wrong. Get a new code.'))
+    const pairing = await renderPairing()
+    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password'))
+
+    await press(() => pairing.current().submitPairingCode('ABCDEFGH'))
+
+    expect(mockPlayHaptic.mock.calls).toEqual([['error']])
+    expect(pairing.current().error).toBe('The code is wrong. Get a new code.')
+  })
+
+  test('plays error when the Lattice1 does not answer the user', async () => {
+    answerWith(new Error('Your Lattice1 is offline'), new Error('Your Lattice1 is offline'))
+    const pairing = await renderPairing()
+
+    // "Try again"
+    await press(() => pairing.current().connectSavedLattice())
+
+    expect(mockPlayHaptic.mock.calls).toEqual([['error']])
+  })
+
+  test('plays error when forgetting the Lattice1 fails', async () => {
+    answerWith('paired', new Error('Could not remove the saved Lattice1.'))
+    const pairing = await renderPairing()
+
+    await press(() => pairing.current().switchToAnotherLattice())
+
+    expect(mockPlayHaptic.mock.calls).toEqual([['error']])
+  })
+
+  test('plays nothing for the reconnect when the screen opens, connected or not', async () => {
+    answerWith('paired')
+    await renderPairing()
+    answerWith(new Error('Your Lattice1 is offline'))
+    await renderPairing()
+
+    expect(mockPlayHaptic).not.toHaveBeenCalled()
+  })
+
+  test('plays nothing for the code the hook asks for by itself', async () => {
+    answerWith('paired', new Error('Your Lattice1 is offline'), 'paired', 'needsCode')
+    const pairing = await renderPairing()
+
+    // E.g. the account picker found it no longer paired, while this screen stayed mounted
+    mockLatticeState = { pendingPairing: { isReconnect: true, codeShownAt: 1000 } }
+    await pairing.showAgain()
+    mockLatticeState = { pendingPairing: { isReconnect: true, codeShownAt: 2000 } }
+    await pairing.showAgain()
+
+    expect(calledMethods()).toEqual([
+      'connectSavedLattice',
+      'connectSavedLattice',
+      'connectSavedLattice'
+    ])
+    expect(mockPlayHaptic).not.toHaveBeenCalled()
+  })
+
+  test('plays nothing on a cancel', async () => {
+    answerWith('noSavedSession', 'needsCode')
+    const pairing = await renderPairing()
+    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password'))
+
+    await act(async () => {
+      pairing.current().cancelPairing()
+    })
+
+    expect(mockPlayHaptic).not.toHaveBeenCalled()
+  })
+
+  test('plays nothing for an action that ends after the user left', async () => {
+    answerWith('noSavedSession')
+    const pairing = await renderPairing()
+    let failConnect: (error: Error) => void = () => {}
+    mockDispatchAndWait.mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          failConnect = reject
+        })
+    )
+    let connecting: Promise<unknown> = Promise.resolve()
+    await act(async () => {
+      connecting = pairing.current().connectWithCredentials('Ab12Cd', 'password')
+    })
+
+    // Leaving cancels the pairing, which fails the connect
+    await pairing.leave()
+    await act(async () => {
+      failConnect(new Error('Connecting your Lattice1 was cancelled.'))
+      await connecting
+    })
+
+    expect(mockPlayHaptic).not.toHaveBeenCalled()
   })
 })

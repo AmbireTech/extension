@@ -10,7 +10,9 @@ import { stripHexPrefix } from '@ambire-common/utils/stripHexPrefix'
 import { withTimeout } from '@ambire-common/utils/with-timeout'
 import LatticeController, {
   GridPlusSDKConstants,
-  GridPlusSDKUtils
+  GridPlusSDKUtils,
+  LatticeSignature,
+  SIGNING_CANCELLED_MESSAGE
 } from '@common/modules/hardware-wallets/controllers/LatticeController'
 import {
   isLatticeRequestFailure,
@@ -41,6 +43,16 @@ class LatticeSigner implements KeystoreSignerInterface {
 
   controller: LatticeController | null = null
 
+  /**
+   * Set once signing with this signer is cancelled (see `signingCleanup`), so none of its
+   * signatures reach the Lattice1, even one that hasn't started yet. A signer is created for one
+   * signing, and the next one gets a new signer.
+   */
+  #isCancelled = false
+
+  /** The signature in progress, see `#withSignature` */
+  #signature: LatticeSignature | null = null
+
   constructor(_key: HdExternalKey) {
     this.key = { ..._key, isExternallyStored: true }
   }
@@ -58,7 +70,7 @@ class LatticeSigner implements KeystoreSignerInterface {
     this.controller = externalSignerController
   }
 
-  #prepareForSigning = async () => {
+  #prepareForSigning = async (signature: LatticeSignature) => {
     if (!this.controller)
       throw new ExternalSignerError(
         'Something went wrong when preparing Lattice1 to sign. Please try again or contact support if the problem persists.',
@@ -76,7 +88,7 @@ class LatticeSigner implements KeystoreSignerInterface {
       )
 
     // When the Lattice1 isn't connected, waits for the user to connect it in the signing window
-    await this.controller.unlock()
+    await this.controller.unlockForSignature(signature)
 
     if (!this.controller.walletSDK)
       throw new ExternalSignerError(
@@ -87,9 +99,34 @@ class LatticeSigner implements KeystoreSignerInterface {
       )
   }
 
-  /** Stops a signature waiting for the Lattice1 to connect, e.g. when signing is aborted */
+  /**
+   * Runs one signature with the Lattice1, from connecting it to the request shown on it. A cancel
+   * of this signer (see `signingCleanup`) stops only this signature, not another one using the
+   * Lattice1 at the same time.
+   */
+  #withSignature = async <T>(sign: (signature: LatticeSignature) => Promise<T>): Promise<T> => {
+    // Cancelled before it started, e.g. while the account state loaded
+    if (this.#isCancelled) throw new ExternalSignerError(SIGNING_CANCELLED_MESSAGE)
+
+    const signature = new LatticeSignature()
+    this.#signature = signature
+    try {
+      await this.#prepareForSigning(signature)
+      return await sign(signature)
+    } finally {
+      this.controller?.endSignature(signature)
+      if (this.#signature === signature) this.#signature = null
+    }
+  }
+
+  /**
+   * Stops the signature of this signer, e.g. when signing is aborted: one waiting for the Lattice1
+   * to connect fails, and one still being prepared never reaches it. Also one that hasn't started
+   * yet. Other signatures using the Lattice1 go on.
+   */
   async signingCleanup() {
-    await this.controller?.signingCleanup()
+    this.#isCancelled = true
+    if (this.#signature) this.controller?.cancelSignature(this.#signature)
   }
 
   #checkFirmwareFor1559Support = async () => {
@@ -185,8 +222,13 @@ class LatticeSigner implements KeystoreSignerInterface {
     }
   }
 
-  signRawTransaction: KeystoreSignerInterface['signRawTransaction'] = async (txnRequest) => {
-    await this.#prepareForSigning()
+  signRawTransaction: KeystoreSignerInterface['signRawTransaction'] = async (txnRequest) =>
+    this.#withSignature((signature) => this.#signRawTransaction(signature, txnRequest))
+
+  #signRawTransaction = async (
+    signature: LatticeSignature,
+    txnRequest: Parameters<KeystoreSignerInterface['signRawTransaction']>[0]
+  ) => {
     await this.#checkFirmwareFor1559Support()
 
     try {
@@ -203,7 +245,7 @@ class LatticeSigner implements KeystoreSignerInterface {
         txnRequest.chainId
       )
 
-      const res = await this.controller!.signOnDevice({
+      const res = await this.controller!.signOnDevice(signature, {
         // Prior to general signing, request data was sent to the device in
         // preformatted ways and was used to build the transaction in firmware.
         // GridPlus are phasing out this mechanism, for signing raw transactions
@@ -225,14 +267,14 @@ class LatticeSigner implements KeystoreSignerInterface {
           sendCrashReport: true
         })
 
-      const signature = Signature.from({
+      const txnSignature = Signature.from({
         r: hexlify(res.sig.r),
         s: hexlify(res.sig.s),
         v: Signature.getNormalizedV(Number(res.sig.v))
       })
       const signedTxn = Transaction.from({
         ...unsignedTxn,
-        signature
+        signature: txnSignature
       })
 
       await this.#validateSigningKey(signedTxn.from)
@@ -263,8 +305,14 @@ class LatticeSigner implements KeystoreSignerInterface {
   }
 
   async _signMsgRequest(payload: any, protocol: 'signPersonal' | 'eip712') {
-    await this.#prepareForSigning()
+    return this.#withSignature((signature) => this.#signMsgRequest(signature, payload, protocol))
+  }
 
+  #signMsgRequest = async (
+    signature: LatticeSignature,
+    payload: any,
+    protocol: 'signPersonal' | 'eip712'
+  ) => {
     const req = {
       currency: 'ETH_MSG' as const,
       data: {
@@ -276,7 +324,7 @@ class LatticeSigner implements KeystoreSignerInterface {
       }
     }
 
-    const res = await this.controller!.signOnDevice(req).catch((error: unknown) => {
+    const res = await this.controller!.signOnDevice(signature, req).catch((error: unknown) => {
       throw isLatticeRequestFailure(error)
         ? new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
         : error
@@ -297,12 +345,18 @@ class LatticeSigner implements KeystoreSignerInterface {
     return addHexPrefix(`${strippedR}${strippedS}${strippedV}`)
   }
 
-  sign7702: KeystoreSignerInterface['sign7702'] = async ({ chainId, contract, nonce }) => {
-    await this.#prepareForSigning()
+  sign7702: KeystoreSignerInterface['sign7702'] = async (authorization) =>
+    this.#withSignature((signature) => this.#sign7702(signature, authorization))
+
+  #sign7702 = async (
+    signature: LatticeSignature,
+    { chainId, contract, nonce }: Parameters<KeystoreSignerInterface['sign7702']>[0]
+  ) => {
     await this.#checkFirmwareFor7702Support()
 
     const signerPath = getHDPathIndices(this.key.meta.hdPathTemplate, this.key.meta.index)
     const { yParity, r, s } = await this.controller!.signAuthorization({
+      signature,
       chainId,
       contract,
       nonce,
@@ -312,11 +366,13 @@ class LatticeSigner implements KeystoreSignerInterface {
     return { yParity, r, s }
   }
 
-  signTransactionTypeFour: KeystoreSignerInterface['signTransactionTypeFour'] = async ({
-    txnRequest,
-    eip7702Auth
-  }) => {
-    await this.#prepareForSigning()
+  signTransactionTypeFour: KeystoreSignerInterface['signTransactionTypeFour'] = async (params) =>
+    this.#withSignature((signature) => this.#signTransactionTypeFour(signature, params))
+
+  #signTransactionTypeFour = async (
+    signature: LatticeSignature,
+    { txnRequest, eip7702Auth }: Parameters<KeystoreSignerInterface['signTransactionTypeFour']>[0]
+  ) => {
     await this.#checkFirmwareFor7702Support()
 
     try {
@@ -352,7 +408,7 @@ class LatticeSigner implements KeystoreSignerInterface {
         txnRequest.chainId
       )
 
-      const res = await this.controller!.signOnDevice({
+      const res = await this.controller!.signOnDevice(signature, {
         data: {
           signerPath,
           payload: unsignedSerializedTxn,
@@ -369,14 +425,14 @@ class LatticeSigner implements KeystoreSignerInterface {
           sendCrashReport: true
         })
 
-      const signature = Signature.from({
+      const txnSignature = Signature.from({
         r: hexlify(res.sig.r),
         s: hexlify(res.sig.s),
         v: Signature.getNormalizedV(Number(res.sig.v))
       })
       const signedTxn = Transaction.from({
         ...unsignedTxn,
-        signature
+        signature: txnSignature
       })
 
       await this.#validateSigningKey(signedTxn.from)

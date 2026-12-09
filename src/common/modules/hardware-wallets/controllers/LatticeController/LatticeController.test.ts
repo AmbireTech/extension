@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globa
 import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
 import LatticeKeyIterator from '@common/modules/hardware-wallets/libs/latticeKeyIterator'
 
-import LatticeController from './LatticeController'
+import LatticeController, { LatticeSignature } from './LatticeController'
 import {
   LATTICE_ERROR_MESSAGES,
   LATTICE_REQUEST_TIMEOUT_MS,
@@ -147,6 +147,10 @@ const makeController = (
   return { controller, call, replies }
 }
 
+/** Connects the Lattice1 for a new signature, as `LatticeSigner` does before it signs */
+const unlock = (controller: LatticeController, signature = new LatticeSignature()) =>
+  controller.unlockForSignature(signature)
+
 type PairingMethod =
   | 'connectSavedLattice'
   | 'connectWithCredentials'
@@ -178,7 +182,7 @@ describe('LatticeController saved session', () => {
     const store = makeStore(SAVED_SESSION)
     const { controller } = makeController(store)
 
-    await expect(controller.unlock()).resolves.toBe('JUST_UNLOCKED')
+    await expect(unlock(controller)).resolves.toBe('JUST_UNLOCKED')
 
     expect(controller.signingStatus).toBeNull()
     expect(createdClients).toHaveLength(1)
@@ -196,8 +200,8 @@ describe('LatticeController saved session', () => {
     const store = makeStore(SAVED_SESSION)
     const { controller } = makeController(store)
 
-    await controller.unlock()
-    await expect(controller.unlock()).resolves.toBe('ALREADY_UNLOCKED')
+    await unlock(controller)
+    await expect(unlock(controller)).resolves.toBe('ALREADY_UNLOCKED')
 
     expect(store.get).toHaveBeenCalledTimes(1)
     expect(createdClients).toHaveLength(1)
@@ -211,7 +215,7 @@ describe('LatticeController saved session', () => {
       throw latticeError(LATTICE_RESPONSE_CODE.deviceLocked)
     }
 
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
 
     expect(store.clear).not.toHaveBeenCalled()
@@ -228,7 +232,7 @@ describe('LatticeController saved session', () => {
     const store = makeStore('{"deviceId":"Ab12Cd"}')
     const { controller } = makeController(store)
 
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
 
     expect(store.clear).toHaveBeenCalledTimes(1)
@@ -244,7 +248,7 @@ describe('LatticeController saved session', () => {
     store.get.mockRejectedValueOnce(new Error('keystore: not unlocked'))
     const { controller } = makeController(store)
 
-    await expect(controller.unlock()).rejects.toThrow(
+    await expect(unlock(controller)).rejects.toThrow(
       'Could not load your saved Lattice1 connection. Please try again or contact Ambire support.'
     )
 
@@ -270,7 +274,7 @@ describe('LatticeController signing without a connected Lattice1', () => {
     const store = makeStore()
     const { controller, call } = makeController(store)
 
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     expect(controller.signingStatus).toBe('needsPairing')
 
@@ -292,7 +296,7 @@ describe('LatticeController signing without a connected Lattice1', () => {
     const { controller, call } = makeController(store)
     connectToDevice = async () => false
 
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     expect(controller.signingStatus).toBe('needsPairing')
     expect(store.clear).not.toHaveBeenCalled()
@@ -328,7 +332,7 @@ describe('LatticeController signing without a connected Lattice1', () => {
   test('connects again for a new code once the code shown has expired', async () => {
     const { controller, call } = makeController(makeStore(SAVED_SESSION))
     connectToDevice = async () => false
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     const codeShownAt = controller.pendingPairing!.codeShownAt!
     const now = jest.spyOn(Date, 'now').mockReturnValue(codeShownAt + PAIRING_CODE_LIFETIME_MS)
@@ -344,7 +348,7 @@ describe('LatticeController signing without a connected Lattice1', () => {
 
   test('fails the signature when the Lattice1 no longer knows the session right after pairing', async () => {
     const { controller, call } = makeController(makeStore())
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     // Paired when connecting, no longer when connecting again before signing (e.g. Ambire
     // removed from its Permissions right away)
@@ -365,7 +369,7 @@ describe('LatticeController signing without a connected Lattice1', () => {
   test('cancelling the signing request fails the signature with a plain error', async () => {
     const { controller, call } = makeController(makeStore())
     connectToDevice = async () => false
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     await call('connectWithCredentials', DEVICE_ID, PASSWORD)
 
@@ -381,7 +385,7 @@ describe('LatticeController signing without a connected Lattice1', () => {
 
   test('signing cleanup stops a waiting signature', async () => {
     const { controller } = makeController(makeStore())
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
 
     await controller.signingCleanup()
@@ -405,11 +409,11 @@ describe('LatticeController signing without a connected Lattice1', () => {
   test('a second signature is refused without disturbing the code the first one waits for', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
     connectToDevice = async () => false
-    const firstUnlock = controller.unlock()
+    const firstUnlock = unlock(controller)
     await flushRequests()
     const { pendingPairing } = controller
 
-    await expect(controller.unlock()).rejects.toThrow(
+    await expect(unlock(controller)).rejects.toThrow(
       'Another signature is waiting for your Lattice1 to connect. Finish or cancel it first.'
     )
 
@@ -429,7 +433,7 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
     const answer = makeDeferred<boolean>()
     connectToDevice = () => answer.promise
 
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     expect(controller.signingStatus).toBe('connecting')
 
@@ -450,7 +454,7 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
       throw makeError()
     }
 
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     expect(controller.signingStatus).toBe('unavailable')
 
@@ -477,7 +481,7 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
       throw new Error('socket hang up')
     }
 
-    await expect(controller.unlock()).rejects.toThrow(LATTICE_ERROR_MESSAGES.unknown)
+    await expect(unlock(controller)).rejects.toThrow(LATTICE_ERROR_MESSAGES.unknown)
 
     expect(controller.signingStatus).toBeNull()
     expect(captureException).toHaveBeenCalledTimes(1)
@@ -489,7 +493,7 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
       if (client === createdClients[0]) throw latticeError(LATTICE_RESPONSE_CODE.deviceLocked)
       return false
     }
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     // The connect screen, e.g. in another window, waits for a code meanwhile
     await call('connectWithCredentials', 'Zz99Yy', 'another-password')
@@ -509,7 +513,7 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
     connectToDevice = async () => {
       throw latticeError(LATTICE_RESPONSE_CODE.deviceLocked)
     }
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
 
     await controller.signingCleanup()
@@ -523,7 +527,7 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
     connectToDevice = async () => {
       throw latticeError(LATTICE_RESPONSE_CODE.deviceLocked)
     }
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     const answer = makeDeferred<boolean>()
     connectToDevice = () => answer.promise
@@ -541,7 +545,7 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
 
   test('trying again does nothing while the signature waits for the user to connect the Lattice1', async () => {
     const { controller, call } = makeController(makeStore())
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
 
     const reply = await call('retrySigningConnection')
@@ -559,9 +563,9 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
     const secondAnswer = makeDeferred<boolean>()
     const answers = [firstAnswer.promise, secondAnswer.promise]
     connectToDevice = () => answers.shift()!
-    const firstUnlock = controller.unlock()
+    const firstUnlock = unlock(controller)
     await flushRequests()
-    const secondUnlock = controller.unlock()
+    const secondUnlock = unlock(controller)
     await flushRequests()
 
     firstAnswer.reject(latticeError(LATTICE_RESPONSE_CODE.deviceLocked))
@@ -579,10 +583,10 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
     connectToDevice = async () => {
       throw latticeError(LATTICE_RESPONSE_CODE.deviceLocked)
     }
-    const firstUnlock = controller.unlock()
+    const firstUnlock = unlock(controller)
     await flushRequests()
 
-    await expect(controller.unlock()).rejects.toThrow(
+    await expect(unlock(controller)).rejects.toThrow(
       'Another signature is waiting for your Lattice1 to connect. Finish or cancel it first.'
     )
 
@@ -594,7 +598,7 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
 
   test('waits when connecting again right after pairing finds the Lattice1 unavailable', async () => {
     const { controller, call } = makeController(makeStore())
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     let connectCount = 0
     connectToDevice = async () => {
@@ -635,7 +639,7 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
       const { controller, call } = makeController(makeStore(SAVED_SESSION))
       connectToDevice = () => new Promise<boolean>(() => {})
 
-      const unlockPromise = controller.unlock()
+      const unlockPromise = unlock(controller)
       await jest.advanceTimersByTimeAsync(0)
       expect(controller.signingStatus).toBe('connecting')
       await jest.advanceTimersByTimeAsync(LATTICE_REQUEST_TIMEOUT_MS)
@@ -1018,7 +1022,7 @@ describe('LatticeController cancelling and forgetting', () => {
   test('forgetting disconnects the Lattice1 and removes its saved session', async () => {
     const store = makeStore(SAVED_SESSION)
     const { controller, call } = makeController(store)
-    await controller.unlock()
+    await unlock(controller)
 
     const reply = await call('forgetLattice')
 
@@ -1054,7 +1058,7 @@ describe('LatticeController signing and pairing at the same time', () => {
     connectToDevice = (client) =>
       client === createdClients[0] ? signingConnect.promise : Promise.resolve(true)
 
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     await call('connectWithCredentials', 'Zz99Yy', 'another-password')
     signingConnect.resolve(true)
@@ -1074,7 +1078,7 @@ describe('LatticeController signing and pairing at the same time', () => {
     store.get.mockImplementationOnce(() => savedSessionLoad.promise)
     const { controller, call } = makeController(store)
 
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await call('connectWithCredentials', 'Zz99Yy', 'another-password')
     savedSessionLoad.resolve(SAVED_SESSION)
 
@@ -1201,7 +1205,7 @@ describe('LatticeController closing the code screen', () => {
       const lateAnswer = makeDeferred<boolean>()
       connectToDevice = () => lateAnswer.promise
 
-      const unlockPromise = controller.unlock()
+      const unlockPromise = unlock(controller)
       // Caught right away, as it fails while the timers advance
       const unlockFailure = expect(unlockPromise).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
       await jest.advanceTimersByTimeAsync(LATTICE_REQUEST_TIMEOUT_MS)
@@ -1349,14 +1353,14 @@ describe('LatticeController finding the key on the Lattice1', () => {
 
   test('finds the key in the active wallet', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    await controller.unlock()
+    await unlock(controller)
 
     await expect(controller._keyIdxInCurrentWallet(key)).resolves.toBe(3)
   })
 
   test('connects again to read the active wallet when it is missing', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    await controller.unlock()
+    await unlock(controller)
     createdClients[0]!.getActiveWallet.mockReturnValueOnce(undefined)
 
     await expect(controller._keyIdxInCurrentWallet(key)).resolves.toBe(3)
@@ -1365,7 +1369,7 @@ describe('LatticeController finding the key on the Lattice1', () => {
 
   test('explains when the Lattice1 has no active wallet, even after connecting again', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    await controller.unlock()
+    await unlock(controller)
     createdClients[0]!.getActiveWallet.mockReturnValue(undefined)
 
     await expect(controller._keyIdxInCurrentWallet(key)).rejects.toThrow(
@@ -1380,28 +1384,93 @@ describe('LatticeController request shown on the Lattice1', () => {
 
   test('resolves with the signature once the user approves it there', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    await controller.unlock()
+    const signature = new LatticeSignature()
+    await unlock(controller, signature)
     signOnLattice = () => Promise.resolve({ sig: {} })
 
-    await expect(controller.signOnDevice(request)).resolves.toEqual({ sig: {} })
+    await expect(controller.signOnDevice(signature, request)).resolves.toEqual({ sig: {} })
     expect(createdClients[0]!.sign).toHaveBeenCalledWith(request)
   })
 
   test('fails once the user rejected it there', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    await controller.unlock()
+    const signature = new LatticeSignature()
+    await unlock(controller, signature)
     signOnLattice = () => Promise.reject(new Error('Request declined by user'))
 
-    await expect(controller.signOnDevice(request)).rejects.toThrow('Request declined by user')
+    await expect(controller.signOnDevice(signature, request)).rejects.toThrow(
+      'Request declined by user'
+    )
   })
 
   test('does not send a request without a connected Lattice1', async () => {
     const { controller } = makeController(makeStore())
+    const signature = new LatticeSignature()
+    // No saved Lattice1, so the signature waits for the user to connect it
+    const unlockPromise = unlock(controller, signature)
+    await flushRequests()
+    expect(controller.signingStatus).toBe('needsPairing')
 
-    await expect(controller.signOnDevice(request)).rejects.toThrow(
+    await expect(controller.signOnDevice(signature, request)).rejects.toThrow(
       'Your Lattice1 is no longer connected to Ambire. Please try signing again.'
     )
     expect(createdClients).toHaveLength(0)
+    controller.cancelSignature(signature)
+    await expect(unlockPromise).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
+  })
+})
+
+describe('LatticeController sending only the requests of the signatures it started', () => {
+  const request = { data: {} } as never
+  const SIGNATURE_NOT_STARTED_MESSAGE =
+    'Signing with your Lattice1 could not start. Please try signing again.'
+
+  test('does not send a request for a signature that did not connect first', async () => {
+    const { controller } = makeController(makeStore(SAVED_SESSION))
+    await unlock(controller)
+
+    await expect(controller.signOnDevice(new LatticeSignature(), request)).rejects.toMatchObject({
+      message: SIGNATURE_NOT_STARTED_MESSAGE,
+      sendCrashReport: true
+    })
+    expect(createdClients[0]!.sign).not.toHaveBeenCalled()
+  })
+
+  test('does not send a request from the UI, which passes a copy of a signature', async () => {
+    const { controller } = makeController(makeStore(SAVED_SESSION))
+    const signature = new LatticeSignature()
+    await unlock(controller, signature)
+    // What a `{ type: 'method' }` dispatch passes: the data of the object, not the object itself
+    const copy = JSON.parse(JSON.stringify(signature)) as LatticeSignature
+
+    await expect(controller.signOnDevice(copy, request)).rejects.toThrow(
+      SIGNATURE_NOT_STARTED_MESSAGE
+    )
+    await expect(
+      controller.signAuthorization({
+        signature: copy,
+        contract: `0x${'11'.repeat(20)}`,
+        chainId: 1n,
+        nonce: 0n,
+        signerPath: [0]
+      })
+    ).rejects.toThrow(SIGNATURE_NOT_STARTED_MESSAGE)
+    await expect(controller.unlockForSignature(copy)).rejects.toThrow(SIGNATURE_NOT_STARTED_MESSAGE)
+    expect(createdClients[0]!.sign).not.toHaveBeenCalled()
+  })
+
+  test('does not send a request for a signature that ended', async () => {
+    const { controller } = makeController(makeStore(SAVED_SESSION))
+    const signature = new LatticeSignature()
+    await unlock(controller, signature)
+    await controller.signOnDevice(signature, request)
+
+    controller.endSignature(signature)
+
+    await expect(controller.signOnDevice(signature, request)).rejects.toThrow(
+      SIGNATURE_NOT_STARTED_MESSAGE
+    )
+    expect(createdClients[0]!.sign).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -1410,8 +1479,8 @@ describe('LatticeController cancelling a signature before the Lattice1 shows it'
   const SIGNING_CANCELLED_MESSAGE = 'Signing with your Lattice1 was cancelled.'
 
   /** Connects like a signer does before it sends the request to sign */
-  const prepareAndSign = (controller: LatticeController) =>
-    controller.unlock().then(() => controller.signOnDevice(request))
+  const prepareAndSign = (controller: LatticeController, signature = new LatticeSignature()) =>
+    unlock(controller, signature).then(() => controller.signOnDevice(signature, request))
 
   /** Waits until the SDK client was asked to connect */
   const waitUntilConnecting = async () => {
@@ -1469,11 +1538,14 @@ describe('LatticeController cancelling a signature before the Lattice1 shows it'
 
   test('stops it after connecting, before the request is sent', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    await controller.unlock()
+    const signature = new LatticeSignature()
+    await unlock(controller, signature)
 
     await controller.signingCleanup()
 
-    await expect(controller.signOnDevice(request)).rejects.toThrow(SIGNING_CANCELLED_MESSAGE)
+    await expect(controller.signOnDevice(signature, request)).rejects.toThrow(
+      SIGNING_CANCELLED_MESSAGE
+    )
     expect(createdClients[0]!.sign).not.toHaveBeenCalled()
   })
 
@@ -1619,10 +1691,12 @@ describe('LatticeController cancelling a signature before the Lattice1 shows it'
 
   test('does not report a cancelled authorization as a crash', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    await controller.unlock()
+    const signature = new LatticeSignature()
+    await unlock(controller, signature)
     await controller.signingCleanup()
 
     const authorization = controller.signAuthorization({
+      signature,
       contract: `0x${'11'.repeat(20)}`,
       chainId: 1n,
       nonce: 0n,
@@ -1636,7 +1710,7 @@ describe('LatticeController cancelling a signature before the Lattice1 shows it'
 
   test('signs the next signature after a cancel', async () => {
     const { controller } = makeController(makeStore(SAVED_SESSION))
-    await controller.unlock()
+    await unlock(controller)
     await controller.signingCleanup()
 
     await expect(prepareAndSign(controller)).resolves.toEqual({ sig: {} })
@@ -1650,6 +1724,110 @@ describe('LatticeController cancelling a signature before the Lattice1 shows it'
     await controller.signingCleanup()
 
     await expect(prepareAndSign(controller)).resolves.toEqual({ sig: {} })
+  })
+
+  describe('one signature at a time', () => {
+    test('BUG: a cancel of one signature leaves another one connecting at the same time', async () => {
+      const { controller } = makeController(makeStore(SAVED_SESSION))
+      const firstAnswer = makeDeferred<boolean>()
+      const secondAnswer = makeDeferred<boolean>()
+      const answers = [firstAnswer.promise, secondAnswer.promise]
+      connectToDevice = () => answers.shift()!
+      const cancelled = new LatticeSignature()
+      const cancelledSigning = prepareAndSign(controller, cancelled)
+      await flushRequests()
+      const otherSigning = prepareAndSign(controller)
+      await flushRequests()
+
+      controller.cancelSignature(cancelled)
+
+      await expect(cancelledSigning).rejects.toThrow(SIGNING_CANCELLED_MESSAGE)
+      firstAnswer.resolve(true)
+      secondAnswer.resolve(true)
+      await expect(otherSigning).resolves.toEqual({ sig: {} })
+      expect(createdClients[0]!.sign).toHaveBeenCalledTimes(1)
+    })
+
+    test('BUG: a cancel of a signature that did not start leaves the one in progress', async () => {
+      const { controller } = makeController(makeStore(SAVED_SESSION))
+      const answer = makeDeferred<boolean>()
+      connectToDevice = () => answer.promise
+      const signing = prepareAndSign(controller)
+      await waitUntilConnecting()
+
+      // E.g. a transaction that never signed is closed while a message signs
+      controller.cancelSignature(new LatticeSignature())
+      answer.resolve(true)
+
+      await expect(signing).resolves.toEqual({ sig: {} })
+    })
+
+    test('a cancel of another signature leaves the one waiting for the user', async () => {
+      const { controller } = makeController(makeStore())
+      // No saved Lattice1, so it waits for the user to connect it
+      const waiting = prepareAndSign(controller)
+      await flushRequests()
+      expect(controller.signingStatus).toBe('needsPairing')
+
+      controller.cancelSignature(new LatticeSignature())
+
+      expect(controller.signingStatus).toBe('needsPairing')
+      await controller.signingCleanup()
+      await expect(waiting).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
+    })
+
+    test('a cancel of the signature waiting for the user stops it, so the next one can sign', async () => {
+      const { controller } = makeController(makeStore())
+      const signature = new LatticeSignature()
+      const waiting = prepareAndSign(controller, signature)
+      await flushRequests()
+      expect(controller.signingStatus).toBe('needsPairing')
+
+      controller.cancelSignature(signature)
+
+      await expect(waiting).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
+      expect(controller.signingStatus).toBeNull()
+      // Not refused as "Another signature is waiting"
+      const next = prepareAndSign(controller)
+      await flushRequests()
+      expect(controller.signingStatus).toBe('needsPairing')
+      await controller.signingCleanup()
+      await expect(next).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
+    })
+
+    test('a signature cancelled before it starts never connects', async () => {
+      const { controller } = makeController(makeStore(SAVED_SESSION))
+      const signature = new LatticeSignature()
+
+      controller.cancelSignature(signature)
+
+      await expect(prepareAndSign(controller, signature)).rejects.toThrow(SIGNING_CANCELLED_MESSAGE)
+      expect(createdClients).toHaveLength(0)
+    })
+
+    test('a cancel of a signature that ended does nothing', async () => {
+      const { controller } = makeController(makeStore(SAVED_SESSION))
+      const ended = new LatticeSignature()
+      await prepareAndSign(controller, ended)
+      controller.endSignature(ended)
+
+      expect(() => controller.cancelSignature(ended)).not.toThrow()
+      await expect(prepareAndSign(controller)).resolves.toEqual({ sig: {} })
+    })
+
+    test('ignores a cancel from the UI, which passes a copy of a signature', async () => {
+      const { controller } = makeController(makeStore(SAVED_SESSION))
+      const answer = makeDeferred<boolean>()
+      connectToDevice = () => answer.promise
+      const signature = new LatticeSignature()
+      const signing = prepareAndSign(controller, signature)
+      await waitUntilConnecting()
+
+      controller.cancelSignature(JSON.parse(JSON.stringify(signature)) as LatticeSignature)
+      answer.resolve(true)
+
+      await expect(signing).resolves.toEqual({ sig: {} })
+    })
   })
 })
 
@@ -1669,13 +1847,13 @@ describe('LatticeController before the wallet has a password', () => {
 
     // The password is set, then the account list connects to the Lattice1
     store.isReady.mockReturnValue(true)
-    await controller.unlock()
+    await unlock(controller)
 
     expect(store.set).toHaveBeenCalledTimes(1)
     expect(parseLatticeSession(store.set.mock.calls[0]![0])?.deviceId).toBe('Zz99Yy')
 
     // Saved once
-    await controller.unlock()
+    await unlock(controller)
     expect(store.set).toHaveBeenCalledTimes(1)
   })
 
@@ -1685,7 +1863,7 @@ describe('LatticeController before the wallet has a password', () => {
     const { controller, call } = makeController(store)
 
     await call('connectWithCredentials', DEVICE_ID, PASSWORD)
-    await controller.unlock()
+    await unlock(controller)
 
     expect(store.set).toHaveBeenCalledTimes(2)
     await expect(store.get()).resolves.toBe(SAVED_SESSION)
@@ -1699,7 +1877,7 @@ describe('LatticeController before the wallet has a password', () => {
 
     await call('forgetLattice')
     store.isReady.mockReturnValue(true)
-    const unlockPromise = controller.unlock()
+    const unlockPromise = unlock(controller)
     await flushRequests()
     await controller.signingCleanup()
     await expect(unlockPromise).rejects.toThrow(PAIRING_CANCELLED_MESSAGE)
@@ -1856,6 +2034,7 @@ describe('LatticeController in the mobile app', () => {
     let modules:
       | {
           LatticeController: typeof LatticeController
+          LatticeSignature: typeof LatticeSignature
           errorMessages: typeof LATTICE_ERROR_MESSAGES
         }
       | undefined
@@ -1867,6 +2046,8 @@ describe('LatticeController in the mobile app', () => {
         modules = {
           // eslint-disable-next-line @typescript-eslint/no-require-imports
           LatticeController: require('./LatticeController').default,
+          // eslint-disable-next-line @typescript-eslint/no-require-imports
+          LatticeSignature: require('./LatticeController').LatticeSignature,
           // eslint-disable-next-line @typescript-eslint/no-require-imports
           errorMessages: require('./latticePairing').LATTICE_ERROR_MESSAGES
         }
@@ -1906,10 +2087,14 @@ describe('LatticeController in the mobile app', () => {
   })
 
   test('reconnects a session saved under the name it was paired with', async () => {
-    const { LatticeController: MobileLatticeController } = loadForMobileApp()
+    const {
+      LatticeController: MobileLatticeController,
+      // Of the mobile app's module, which the controller checks signatures against
+      LatticeSignature: MobileLatticeSignature
+    } = loadForMobileApp()
     const { controller } = makeController(makeStore(SAVED_SESSION), MobileLatticeController)
 
-    await expect(controller.unlock()).resolves.toBe('JUST_UNLOCKED')
+    await expect(unlock(controller, new MobileLatticeSignature())).resolves.toBe('JUST_UNLOCKED')
 
     expect(createdClients[0]!.options.name).toBe(APP_NAME)
     expect(createdClients[0]!.options.privKey.toString('hex')).toBe(SESSION_KEY)

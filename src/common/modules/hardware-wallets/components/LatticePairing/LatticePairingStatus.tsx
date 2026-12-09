@@ -9,7 +9,7 @@ import { LATTICE_REQUEST_TIMEOUT_MS } from '@common/modules/hardware-wallets/con
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
-const SMALL_SPINNER_STYLE = { width: 20, height: 20 }
+const SMALL_SPINNER_STYLE = { width: 18, height: 18 }
 const REQUEST_TIMEOUT_SECONDS = LATTICE_REQUEST_TIMEOUT_MS / 1000
 
 type Props = {

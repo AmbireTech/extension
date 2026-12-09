@@ -139,7 +139,7 @@ const ImportExistingAccountSelectorScreen = () => {
         icon: TrezorLockIcon
       },
       {
-        title: 'Grid Plus',
+        title: 'GridPlus',
         onPress: () => {
           goToNextRoute(ROUTES.latticeConnect)
         },

@@ -98,10 +98,25 @@ const ANOTHER_SIGNATURE_WAITING_MESSAGE =
   'Another signature is waiting for your Lattice1 to connect. Finish or cancel it first.'
 const CONNECTION_CHANGED_MESSAGE =
   'Your Lattice1 connection changed while connecting to it. Please try again.'
-const SIGNING_CANCELLED_MESSAGE = 'Signing with your Lattice1 was cancelled.'
+/** Shown when the user cancelled a signature, which isn't reported */
+export const SIGNING_CANCELLED_MESSAGE = 'Signing with your Lattice1 was cancelled.'
+const SIGNATURE_NOT_STARTED_MESSAGE =
+  'Signing with your Lattice1 could not start. Please try signing again.'
 
 /** Connecting failed because the Lattice1 is unavailable, see `isLatticeUnavailable` */
 class LatticeUnavailableError extends ExternalSignerError {}
+
+/**
+ * One signature with the Lattice1, from `LatticeController.unlockForSignature` until
+ * `endSignature`. Cancelling it (see `cancelSignature`) stops only this signature, not another
+ * one using the Lattice1 at the same time (e.g. a message signed while a transaction connects).
+ * Only signatures the controller started can send a request to the Lattice1, so a call from the
+ * UI, which can't pass one, never can (see `signOnDevice`).
+ */
+export class LatticeSignature {
+  /** Set once the signature is cancelled, so it never reaches the Lattice1 */
+  isCancelled = false
+}
 
 /** An SDK client for the session, which talks to the Lattice1 once connected */
 const createClient = ({
@@ -145,6 +160,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
    * rejected when the user cancels or signing ends.
    */
   #signingWait: {
+    signature: LatticeSignature
     resolve: () => void
     reject: (error: ExternalSignerError) => void
   } | null = null
@@ -153,16 +169,10 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   signingStatus: LatticeSigningStatus | null = null
 
   /**
-   * Set when the signature being prepared is cancelled (see `signingCleanup`), so it never
-   * reaches the Lattice1. Cleared when the next signature starts connecting (see `unlock`)
+   * The signatures in progress (see `LatticeSignature`), each with what fails its connects in
+   * progress when it's cancelled. Several, as two signatures can connect at once
    */
-  #isSigningCancelled = false
-
-  /**
-   * Fail the connects in progress for signatures, when the user cancels. Several, as two
-   * signatures can connect at once, and a cancel marks them all cancelled (see `signingCleanup`)
-   */
-  #stopConnecting = new Set<() => void>()
+  #signatures = new Map<LatticeSignature, Set<() => void>>()
 
   // Private, behind an accessor, so it is not part of the state sent to the UI (see
   // `EventEmitter.toJSON`): the SDK client holds the session key
@@ -245,25 +255,32 @@ class LatticeController extends EventEmitter implements ExternalSignerController
    * Ambire (e.g. Ambire was removed from its Permissions), the signing window asks the user to
    * connect it, and signing goes on once it is connected. When the Lattice1 is unavailable, the
    * signing window tells what to check and waits for the user to try again (see `signingStatus`).
+   * Starts `signature`, which stays in progress until `endSignature`, and a cancel of it from now
+   * on stops it before it reaches the Lattice1.
    */
-  async unlock() {
+  async unlockForSignature(signature: LatticeSignature) {
+    // E.g. a call from the UI, which can't pass a signature
+    if (!(signature instanceof LatticeSignature)) {
+      throw new ExternalSignerError(SIGNATURE_NOT_STARTED_MESSAGE, { sendCrashReport: true })
+    }
+    // Cancelled before it started, e.g. while the account state loaded
+    if (signature.isCancelled) throw new ExternalSignerError(SIGNING_CANCELLED_MESSAGE)
     // Refused before connecting, which could replace the code the other signature waits for
     if (this.#signingWait) {
       throw new ExternalSignerError(ANOTHER_SIGNATURE_WAITING_MESSAGE)
     }
 
-    // A new signature, which a cancel from now on stops before it reaches the Lattice1
-    this.#isSigningCancelled = false
+    this.#signatures.set(signature, new Set())
     const wasUnlocked = this.isUnlocked()
-    const isSessionPaired = await this.#reconnectForSigning()
+    const isSessionPaired = await this.#reconnectForSigning(signature)
     if (isSessionPaired) return wasUnlocked ? 'ALREADY_UNLOCKED' : 'JUST_UNLOCKED'
 
     if (isSessionPaired === false) this.#waitForCodeWithCurrentSession()
-    await this.#waitInSigningWindow('needsPairing')
+    await this.#waitInSigningWindow('needsPairing', signature)
 
     // Connects once more before signing, as the Lattice Connector did. A transaction sent right
     // after pairing, without it, froze the Lattice1 (firmware 0.18.9) in the device tests
-    const isPairedAfterPairing = await this.#reconnectForSigning()
+    const isPairedAfterPairing = await this.#reconnectForSigning(signature)
     if (!isPairedAfterPairing) {
       // Not paired, so the Lattice1 shows a code again, which nothing waits for
       if (this.walletSDK) void this.#closeCodeScreen(this.walletSDK)
@@ -275,8 +292,8 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
   /**
    * Connects the Lattice1 for the account list, which opens after the connect screen. Unlike
-   * `unlock`, doesn't wait for the user to connect it: when the Lattice1 no longer knows Ambire,
-   * going back to the connect screen reconnects it with only the code.
+   * `unlockForSignature`, doesn't wait for the user to connect it: when the Lattice1 no longer
+   * knows Ambire, going back to the connect screen reconnects it with only the code.
    */
   async connectForAccountList() {
     const isPaired = await this.#reconnect()
@@ -340,14 +357,14 @@ class LatticeController extends EventEmitter implements ExternalSignerController
    * `#reconnect` for signing, which the signing window shows. When the Lattice1 is unavailable,
    * waits for the user to try again, then connects again, or fails once the user cancels.
    */
-  async #reconnectForSigning(): Promise<boolean | null> {
+  async #reconnectForSigning(signature: LatticeSignature): Promise<boolean | null> {
     this.#setSigningStatus('connecting')
     try {
       // When the signature was cancelled meanwhile and the Lattice1 answers that it isn't paired,
       // nothing waits for the code it now shows, so its screen is closed. Unless a new signature
-      // started meanwhile, which waits for that code
-      return await this.#unlessSigningCancelled(() =>
-        this.#reconnect(() => !this.#isSigningCancelled)
+      // started meanwhile, which waits for that code (see `#closeUnwantedCodeScreen`)
+      return await this.#unlessSigningCancelled(signature, () =>
+        this.#reconnect(() => !signature.isCancelled)
       )
     } catch (error) {
       if (!(error instanceof LatticeUnavailableError)) throw error
@@ -356,8 +373,8 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       if (this.signingStatus === 'connecting') this.#setSigningStatus(null)
     }
 
-    await this.#waitInSigningWindow('unavailable')
-    return this.#reconnectForSigning()
+    await this.#waitInSigningWindow('unavailable', signature)
+    return this.#reconnectForSigning(signature)
   }
 
   /**
@@ -365,8 +382,10 @@ class LatticeController extends EventEmitter implements ExternalSignerController
    * waiting up to `LATTICE_REQUEST_TIMEOUT_MS` for a connect that is no longer needed. Doesn't
    * start `connect` once the signature is cancelled.
    */
-  #unlessSigningCancelled<T>(connect: () => Promise<T>): Promise<T> {
-    if (this.#isSigningCancelled) {
+  #unlessSigningCancelled<T>(signature: LatticeSignature, connect: () => Promise<T>): Promise<T> {
+    const stopConnects = this.#signatures.get(signature)
+    // Cancelled, or already ended
+    if (signature.isCancelled || !stopConnects) {
       return Promise.reject(new ExternalSignerError(SIGNING_CANCELLED_MESSAGE))
     }
 
@@ -377,7 +396,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
         isStopped = true
         reject(new ExternalSignerError(SIGNING_CANCELLED_MESSAGE))
       }
-      this.#stopConnecting.add(stopConnecting)
+      stopConnects.add(stopConnecting)
       // Once cancelled, the connect still ends in the background, and its result is dropped
       void promise
         .then(resolve, (error: unknown) => {
@@ -385,7 +404,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
           else reject(error)
         })
         .finally(() => {
-          this.#stopConnecting.delete(stopConnecting)
+          stopConnects.delete(stopConnecting)
         })
     })
   }
@@ -410,7 +429,8 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
   /**
    * Creates the SDK session from the saved one, if there is one. Nothing is sent to the
-   * device here - `unlock` connects right after, which tells if the Lattice still knows it.
+   * device here - `unlockForSignature` connects right after, which tells if the Lattice still
+   * knows it.
    */
   async #restoreSession() {
     const session = await this.#loadSavedSession()
@@ -610,29 +630,57 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   }
 
   /**
-   * Stops a signature waiting for the user, when signing is aborted or its window closes.
-   * Signing also calls it when it starts and ends. Every call marks the current signature as
-   * cancelled, and `unlock` clears that for the next one, so a call before a signature starts
-   * doesn't stop it. A signature still being prepared (e.g. connecting) is stopped before it
-   * reaches the Lattice1.
-   * Not one the Lattice1 already shows: it has no way to cancel it, so the request stays there
-   * until the user rejects it or it times out. Like on a Ledger, signing in Ambire stops anyway.
+   * Stops every signature in progress, e.g. when the signing window closes, or a transaction
+   * starts signing (a signature of its own stops only itself, see `cancelSignature`). A signature
+   * that starts later isn't stopped. See `cancelSignature` for what stopping does.
    */
   async signingCleanup() {
-    this.#isSigningCancelled = true
-    this.#stopConnecting.forEach((stopConnecting) => stopConnecting())
-    this.#stopConnecting.clear()
+    this.#signatures.forEach((_stopConnects, signature) => this.cancelSignature(signature))
+    // The waiting signature is one of them, unless it already ended
     this.#stopSigningWait()
   }
 
   /**
-   * Sends a signing request to the Lattice1, which shows it until the user approves or rejects it
-   * there, or the request times out. Every signing request goes through here, so none is sent
-   * once the user cancelled signing.
+   * Stops `signature`, when its signing is aborted. When it waits for the user it fails, and
+   * while it is still being prepared (e.g. connecting) it is stopped before it reaches the
+   * Lattice1. Other signatures in progress go on.
+   * Not a request the Lattice1 already shows: it has no way to cancel it, so the request stays
+   * there until the user rejects it or it times out. Like on a Ledger, signing in Ambire stops
+   * anyway.
    */
-  async signOnDevice(request: Parameters<GridPlusSDKClient['sign']>[0]) {
+  cancelSignature(signature: LatticeSignature) {
+    if (!(signature instanceof LatticeSignature)) return
+
+    signature.isCancelled = true
+    const stopConnects = this.#signatures.get(signature)
+    // Ended, so nothing of it is left to stop
+    this.#signatures.delete(signature)
+    stopConnects?.forEach((stopConnecting) => stopConnecting())
+    if (this.#signingWait?.signature === signature) this.#stopSigningWait()
+  }
+
+  /** Ends `signature` once its signing is done, whether it signed or failed */
+  endSignature(signature: LatticeSignature) {
+    this.#signatures.delete(signature)
+  }
+
+  /**
+   * Sends a signing request of `signature` to the Lattice1, which shows it until the user approves
+   * or rejects it there, or the request times out. Every signing request goes through here, so
+   * none is sent once the user cancelled the signature, nor for a signature that didn't start
+   * with `unlockForSignature` (e.g. a call from the UI).
+   */
+  async signOnDevice(
+    signature: LatticeSignature,
+    request: Parameters<GridPlusSDKClient['sign']>[0]
+  ) {
     // Cancelled while it was being prepared, e.g. after connecting
-    if (this.#isSigningCancelled) throw new ExternalSignerError(SIGNING_CANCELLED_MESSAGE)
+    if (signature instanceof LatticeSignature && signature.isCancelled) {
+      throw new ExternalSignerError(SIGNING_CANCELLED_MESSAGE)
+    }
+    if (!this.#signatures.has(signature)) {
+      throw new ExternalSignerError(SIGNATURE_NOT_STARTED_MESSAGE, { sendCrashReport: true })
+    }
 
     const client = this.walletSDK
     if (!client) {
@@ -724,13 +772,20 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   }
 
   /** Waits for the user in the signing window, which shows `signingStatus` */
-  #waitInSigningWindow(signingStatus: 'needsPairing' | 'unavailable'): Promise<void> {
+  #waitInSigningWindow(
+    signingStatus: 'needsPairing' | 'unavailable',
+    signature: LatticeSignature
+  ): Promise<void> {
+    // Cancelled while connecting, so nothing is shown to wait for
+    if (signature.isCancelled) {
+      return Promise.reject(new ExternalSignerError(SIGNING_CANCELLED_MESSAGE))
+    }
     if (this.#signingWait) {
       return Promise.reject(new ExternalSignerError(ANOTHER_SIGNATURE_WAITING_MESSAGE))
     }
 
     return new Promise((resolve, reject) => {
-      this.#signingWait = { resolve, reject }
+      this.#signingWait = { signature, resolve, reject }
       this.#setSigningStatus(signingStatus)
     })
   }
@@ -870,11 +925,14 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   }
 
   async signAuthorization({
+    signature,
     contract,
     chainId,
     nonce,
     signerPath
   }: {
+    /** The signature it is sent for, see `signOnDevice` */
+    signature: LatticeSignature
     contract: Hex
     chainId: bigint
     nonce: bigint
@@ -906,7 +964,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     }
 
     try {
-      const response = await this.signOnDevice({ data: payload })
+      const response = await this.signOnDevice(signature, { data: payload })
 
       // Creating the signature components for the authorization is copied from the gridplus-sdk signAuthorization method:
       // https://github.com/GridPlus/gridplus-sdk/blob/8e0b1f53d975fbd3e1daa9cf65b50db54926ad50/src/api/signing.ts#L149-L171
