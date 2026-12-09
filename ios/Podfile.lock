@@ -23,6 +23,8 @@ PODS:
     - ReactNativeDependencies
     - uniffi-bindgen-react-native (= 0.31.0-3)
     - Yoga
+  - AmbireLiveActivity (1.0.0):
+    - ExpoModulesCore
   - AsyncStorage (3.0.2):
     - hermes-engine
     - RCTRequired
@@ -85,6 +87,9 @@ PODS:
     - ExpoModulesCore
   - ExpoAsset (58.0.20):
     - ExpoModulesCore
+  - ExpoBackgroundTask (58.0.13):
+    - ExpoModulesCore
+    - ExpoTaskManager
   - ExpoBlur (58.0.5):
     - ExpoModulesCore
   - ExpoCamera (58.0.14):
@@ -157,6 +162,8 @@ PODS:
     - ExpoModulesJSI
     - ExpoModulesWorklets
     - RNWorklets
+  - ExpoNotifications (58.1.8):
+    - ExpoModulesCore
   - ExpoSecureStore (58.0.2):
     - ExpoModulesCore
   - ExpoSharing (58.0.22):
@@ -165,6 +172,9 @@ PODS:
     - ExpoModulesCore
   - ExpoStatusBar (58.0.4):
     - ExpoModulesCore
+  - ExpoTaskManager (58.0.14):
+    - ExpoModulesCore
+    - UMAppLoader
   - fast_float (8.0.0):
     - ReactNativeDependencies
   - FBLazyVector (0.88.1):
@@ -2680,6 +2690,7 @@ PODS:
     - Yoga
   - SocketRocket (0.7.1):
     - ReactNativeDependencies
+  - UMAppLoader (58.0.2)
   - uniffi-bindgen-react-native (0.31.0-3):
     - React-Core
   - Yoga (0.0.0):
@@ -2689,6 +2700,7 @@ PODS:
 
 DEPENDENCIES:
   - "AmbireCrypto (from `../node_modules/@ambire/react-native-crypto`)"
+  - AmbireLiveActivity (from `../modules/ambire-live-activity/ios`)
   - "AsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
   - boost (from `build/rndeps-facades/boost`)
   - BVLinearGradient (from `../node_modules/react-native-linear-gradient`)
@@ -2697,6 +2709,7 @@ DEPENDENCIES:
   - Expo (from `../node_modules/expo`)
   - ExpoApplication (from `../node_modules/expo-application/ios`)
   - ExpoAsset (from `../node_modules/expo-asset/ios`)
+  - ExpoBackgroundTask (from `../node_modules/expo-background-task/ios`)
   - ExpoBlur (from `../node_modules/expo-blur/ios`)
   - ExpoCamera (from `../node_modules/expo-camera/ios/ExpoCamera.podspec`)
   - ExpoCameraBarcodeScanning (from `../node_modules/expo-camera/ios/ExpoCameraBarcodeScanning.podspec`)
@@ -2719,10 +2732,12 @@ DEPENDENCIES:
   - ExpoModulesJSI (from `../node_modules/expo-modules-jsi/apple`)
   - ExpoModulesWorklets (from `../node_modules/expo-modules-core/ExpoModulesWorklets.podspec`)
   - ExpoModulesWorkletsAdapter (from `../node_modules/expo-modules-core`)
+  - ExpoNotifications (from `../node_modules/expo-notifications/ios`)
   - ExpoSecureStore (from `../node_modules/expo-secure-store/ios`)
   - ExpoSharing (from `../node_modules/expo-sharing/ios`)
   - ExpoSplashScreen (from `../node_modules/expo-splash-screen/ios`)
   - ExpoStatusBar (from `../node_modules/expo-status-bar/ios`)
+  - ExpoTaskManager (from `../node_modules/expo-task-manager/ios`)
   - fast_float (from `build/rndeps-facades/fast_float`)
   - FBLazyVector (from `build/rncore-facades/FBLazyVector`)
   - fmt (from `build/rndeps-facades/fmt`)
@@ -2830,6 +2845,7 @@ DEPENDENCIES:
   - "RNTrueSheet (from `../node_modules/@lodev09/react-native-true-sheet`)"
   - RNWorklets (from `../node_modules/react-native-worklets`)
   - SocketRocket (from `build/rndeps-facades/SocketRocket`)
+  - UMAppLoader (from `../node_modules/unimodules-app-loader/ios`)
   - uniffi-bindgen-react-native (from `../node_modules/uniffi-bindgen-react-native`)
   - Yoga (from `build/rncore-facades/Yoga`)
 
@@ -2843,6 +2859,8 @@ SPEC REPOS:
 EXTERNAL SOURCES:
   AmbireCrypto:
     :path: "../node_modules/@ambire/react-native-crypto"
+  AmbireLiveActivity:
+    :path: "../modules/ambire-live-activity/ios"
   AsyncStorage:
     :path: "../node_modules/@react-native-async-storage/async-storage"
   boost:
@@ -2859,6 +2877,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-application/ios"
   ExpoAsset:
     :path: "../node_modules/expo-asset/ios"
+  ExpoBackgroundTask:
+    :path: "../node_modules/expo-background-task/ios"
   ExpoBlur:
     :path: "../node_modules/expo-blur/ios"
   ExpoCamera:
@@ -2903,6 +2923,8 @@ EXTERNAL SOURCES:
     :podspec: "../node_modules/expo-modules-core/ExpoModulesWorklets.podspec"
   ExpoModulesWorkletsAdapter:
     :path: "../node_modules/expo-modules-core"
+  ExpoNotifications:
+    :path: "../node_modules/expo-notifications/ios"
   ExpoSecureStore:
     :path: "../node_modules/expo-secure-store/ios"
   ExpoSharing:
@@ -2911,6 +2933,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-splash-screen/ios"
   ExpoStatusBar:
     :path: "../node_modules/expo-status-bar/ios"
+  ExpoTaskManager:
+    :path: "../node_modules/expo-task-manager/ios"
   fast_float:
     :path: build/rndeps-facades/fast_float
   FBLazyVector:
@@ -3124,6 +3148,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-worklets"
   SocketRocket:
     :path: build/rndeps-facades/SocketRocket
+  UMAppLoader:
+    :path: "../node_modules/unimodules-app-loader/ios"
   uniffi-bindgen-react-native:
     :path: "../node_modules/uniffi-bindgen-react-native"
   Yoga:
@@ -3131,6 +3157,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   AmbireCrypto: 8e90715dd2d062e1ed51382bd0e0a076c66972b7
+  AmbireLiveActivity: ab1d1cc3378711c40a8a3429829836b31917c227
   AsyncStorage: 948dfba7a84a563b4c4132e145b6d3565f6577b6
   boost: 8502bfdc46e2804408af2e163049ece181009af4
   BVLinearGradient: 7815a70ab485b7b155186dd0cc836363e0288cad
@@ -3139,6 +3166,7 @@ SPEC CHECKSUMS:
   Expo: 5e153ccf91cc18517c0d0d43c90fd2fdc19eac80
   ExpoApplication: c83355b2f69f996b5d26b64fef39228e7f1e1208
   ExpoAsset: c080026976ef8f00dca12c4958c658b2ebd4d4e0
+  ExpoBackgroundTask: 8ab6b111235fa6df99f07ea644ac4d19780005cb
   ExpoBlur: 68f7f85ae6584f0bec52a0a42ee5088b093d1473
   ExpoCamera: 5d9ae8e9c52e102d9a21b2a903478dcd79ce3ddc
   ExpoCameraBarcodeScanning: 31cb394606255ac478b9c33929e6b0a8f6c0925d
@@ -3161,10 +3189,12 @@ SPEC CHECKSUMS:
   ExpoModulesJSI: 600554f1b699e994b78398d87a39d477b6cd4bed
   ExpoModulesWorklets: 25684e76e7b886dd31bf4538c3fd657bf07a694b
   ExpoModulesWorkletsAdapter: 7a3e1a2b9ef6bc033c31e7cbd7c511aecca70aa8
+  ExpoNotifications: d0621bf548676831247952ec23d280098391ea3c
   ExpoSecureStore: 64e1fe78b5b0a1edb61beff044bb2cad03084f9c
   ExpoSharing: b56e856322e1ebf08d943998f42968fe59a67c7e
   ExpoSplashScreen: 6acdd0b6a179e5d834398d5ed29da633113d32c4
   ExpoStatusBar: 56aa9746e1bee4d8adbab12f4d7efc97000ac49f
+  ExpoTaskManager: 0eeb489a4bcaf2d6d997b4f8e38f6d04a488244e
   fast_float: 7c925d1cebf8328d4018d061f49377e9f887e3b4
   FBLazyVector: 07cb4c5b92110c132f2bb73b908e87f35cbe0a19
   fmt: ba0886e864ebb21d14c98b2e12e164b8002f5b93
@@ -3273,6 +3303,7 @@ SPEC CHECKSUMS:
   RNTrueSheet: c948f5c3eaeb80f1a04aaca1442e03ca755c4406
   RNWorklets: 488806637a21eb17812a48dadca7cb8c698c8cfd
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
+  UMAppLoader: 813e4d172a12484f5bb149d9e99b1e7c11ae0b0c
   uniffi-bindgen-react-native: 5a59022841548d4c890e8f259016bdb8a797208a
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
   YttriumWrapper: 64983f0edbf609b800ac3074010224fc5341aaeb

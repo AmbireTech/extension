@@ -21,6 +21,7 @@ import useMobileInviteGate from '@mobile/hooks/useMobileInviteGate'
 import useNativeThemeSync from '@mobile/hooks/useNativeThemeSync'
 import useLedgerConnectionLifecycle from '@mobile/modules/hardware-wallet/hooks/useLedgerConnectionLifecycle'
 import InviteVerifyScreen from '@mobile/modules/invite/screens/InviteVerifyScreen'
+import useNotificationTaps from '@mobile/modules/notifications/hooks/useNotificationTaps'
 import RequestsBottomSheet from '@mobile/modules/router/components/RequestsBottomSheet'
 import NavigationStack from '@mobile/modules/router/stack'
 import { markSplashHidden } from '@mobile/services/bootProfiler'
@@ -52,6 +53,7 @@ const Router = () => {
   // Disconnect the Ledger BLE transport when the wallet locks or the app is
   // backgrounded; it transparently reconnects on the next device operation.
   useLedgerConnectionLifecycle(keystoreState.isUnlocked)
+  useNotificationTaps(keystoreState.isUnlocked)
 
   // Wrap onBottomSheetClosed to emit event for DappWebViewScreen focus
   // Must be at top level before any early returns
