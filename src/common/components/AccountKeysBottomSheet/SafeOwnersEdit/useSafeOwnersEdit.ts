@@ -4,8 +4,7 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { Hex } from '@ambire-common/interfaces/hex'
-import { SafeOwnerGroup } from '@ambire-common/libs/safe/ownerChanges'
-import { isAllowedSafeOwner } from '@ambire-common/libs/safe/safe'
+import { isAllowedSafeOwner, SafeOwnerGroup } from '@ambire-common/libs/safe/ownerChanges'
 import { Validation } from '@ambire-common/services/validations'
 import { getAddressFromAddressState } from '@ambire-common/utils/domains'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
@@ -16,15 +15,15 @@ import useToast from '@common/hooks/useToast'
 import useSafeOwnerDetails from '@common/modules/auth/hooks/useSafeOwnerDetails'
 import {
   getDuplicateOwnerIndexes,
-  getOwnerFieldValue,
-  SafeCreateFormValues
-} from '@common/modules/auth/hooks/useSafeCreate/useSafeCreate'
+  getOwnerFieldValue
+} from '@common/modules/auth/hooks/useSafeCreate/helpers'
 import { playHaptic } from '@common/services/haptics'
 
 import { getSafeOwnerChanges, SentSafeOwnerChange } from './helpers'
 import useAddSafeOwnerChangeRequests from './useAddSafeOwnerChangeRequests'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import type { SafeCreateFormValues } from '@common/modules/auth/hooks/useSafeCreate/helpers'
 
 const MIN_REQUIRED_CONFIRMATIONS = 1
 

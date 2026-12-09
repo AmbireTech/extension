@@ -11,9 +11,10 @@ import { INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
 import { useTranslation } from '@common/config/localization'
 import useAddressInput from '@common/hooks/useAddressInput'
 import useTheme from '@common/hooks/useTheme'
-import { SafeCreateFormValues } from '@common/modules/auth/hooks/useSafeCreate'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+
+import type { SafeCreateFormValues } from '@common/modules/auth/hooks/useSafeCreate/helpers'
 
 interface Props {
   control: Control<SafeCreateFormValues>

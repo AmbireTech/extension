@@ -2,9 +2,9 @@ import { getAddress, isAddress } from 'ethers'
 import { useCallback, useMemo, useState } from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 
-import { AddressState } from '@ambire-common/interfaces/domains'
 import { Hex } from '@ambire-common/interfaces/hex'
-import { getNewSafeAccount, isAllowedSafeOwner } from '@ambire-common/libs/safe/safe'
+import { isAllowedSafeOwner } from '@ambire-common/libs/safe/ownerChanges'
+import { getNewSafeAccount } from '@ambire-common/libs/safe/safe'
 import { Validation } from '@ambire-common/services/validations'
 import { getAddressFromAddressState } from '@ambire-common/utils/domains'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
@@ -15,43 +15,12 @@ import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNav
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import { playHaptic } from '@common/services/haptics'
 
-import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import { getDuplicateOwnerIndexes, getOwnerFieldValue } from './helpers'
 
-/** The values of the Safe create form: one address field per owner */
-export type SafeCreateFormValues = {
-  owners: AddressState[]
-}
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import type { SafeCreateFormValues } from './helpers'
 
 const MIN_REQUIRED_CONFIRMATIONS = 1
-
-/** The value of an owner field holding the given text, before any name in it is resolved */
-export const getOwnerFieldValue = (fieldValue: string): AddressState => ({
-  fieldValue,
-  resolvedAddress: '',
-  resolvedAddressType: null,
-  isDomainResolving: false
-})
-
-/**
- * Returns the indexes of every owner field whose address is also entered in another field.
- * Addresses are compared case-insensitively. Empty fields and incomplete addresses are
- * never duplicates.
- */
-export const getDuplicateOwnerIndexes = (ownerFieldAddresses: string[]) => {
-  const normalizedAddresses = ownerFieldAddresses.map((address) =>
-    isAddress(address) ? address.toLowerCase() : ''
-  )
-
-  return normalizedAddresses.reduce<number[]>((duplicateIndexes, address, index) => {
-    if (!address) return duplicateIndexes
-
-    const isEnteredInAnotherField = normalizedAddresses.some(
-      (otherAddress, otherIndex) => otherIndex !== index && otherAddress === address
-    )
-
-    return isEnteredInAnotherField ? [...duplicateIndexes, index] : duplicateIndexes
-  }, [])
-}
 
 const selectAccounts = (state: AllControllersMappingType['AccountsController']) => state.accounts
 
