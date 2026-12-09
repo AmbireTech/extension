@@ -6,6 +6,7 @@ import { WARNINGS } from '@ambire-common/consts/signAccountOp/errorHandling'
 import { Network } from '@ambire-common/interfaces/network'
 import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
+import { isNegligibleSimulationReceive } from '@ambire-common/libs/portfolio/helpers'
 import { TokenResult } from '@ambire-common/libs/portfolio/interfaces'
 import { IncomingTokenSaleRisk } from '@ambire-common/libs/sellCheck/sellCheck'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
@@ -139,7 +140,10 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
   ])
 
   const pendingReceiveTokens = useMemo(
-    () => pendingTokens.filter((token) => token.simulationAmount! > 0),
+    () =>
+      pendingTokens.filter(
+        (token) => token.simulationAmount! > 0 && !isNegligibleSimulationReceive(token)
+      ),
     [pendingTokens]
   )
 
