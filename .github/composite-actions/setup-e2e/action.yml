@@ -17,7 +17,7 @@ runs:
     # the job does not reach the npm registry at all
     - name: Restore e2e node_modules
       id: restore-node-modules
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: e2e-playwright-tests/node_modules
         key: ${{ runner.os }}-e2e-node-modules-${{ hashFiles('.nvmrc', 'e2e-playwright-tests/package.json', 'e2e-playwright-tests/yarn.lock', 'e2e-playwright-tests/patches/**') }}
@@ -32,7 +32,7 @@ runs:
     # failed test skips the save at the end
     - name: Save e2e node_modules
       if: steps.restore-node-modules.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v5
       with:
         path: e2e-playwright-tests/node_modules
         key: ${{ steps.restore-node-modules.outputs.cache-primary-key }}
@@ -47,7 +47,7 @@ runs:
     - name: Restore Playwright browsers
       id: restore-playwright-browsers
       if: inputs.install-browser == 'true'
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: ~/.cache/ms-playwright
         key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}
@@ -60,7 +60,7 @@ runs:
 
     - name: Save Playwright browsers
       if: inputs.install-browser == 'true' && steps.restore-playwright-browsers.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v5
       with:
         path: ~/.cache/ms-playwright
         key: ${{ steps.restore-playwright-browsers.outputs.cache-primary-key }}

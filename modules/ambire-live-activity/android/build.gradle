@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.ambire'
+version = '1.0.0'
+
+android {
+  namespace "com.ambire.liveactivity"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // HeadlessJsTaskService, for BridgeProgressService. The app provides it at runtime
+  compileOnly "com.facebook.react:react-android"
+  implementation "androidx.core:core-ktx:1.17.0"
+}

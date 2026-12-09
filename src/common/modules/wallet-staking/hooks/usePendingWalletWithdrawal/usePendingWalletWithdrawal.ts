@@ -16,8 +16,9 @@ const selectIsWithdrawalsLookupEnabled = (
 /**
  * Loads the account's pending $WALLET withdrawal through the WalletTokenController and ticks a
  * clock while one is still counting down. The controller finds the withdrawals (from the relayer,
- * or - when the user opted out of the lookup - from the transactions made from this device and
- * the transaction IDs that the user entered) and checks them against the staking contract.
+ * or - when the user opted out of the lookup - from the transactions made from this device, and in
+ * both cases from the transaction IDs that the user entered) and checks them against the staking
+ * contract.
  */
 const usePendingWalletWithdrawal = (accountAddr?: string) => {
   const { t } = useTranslation()

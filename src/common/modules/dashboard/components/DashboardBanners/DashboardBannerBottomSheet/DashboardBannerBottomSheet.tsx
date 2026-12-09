@@ -2,10 +2,11 @@ import { memo, RefObject, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, ViewStyle } from 'react-native'
 
-import { getIsIntentRoute } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
+import { getIsBridgeRoute, getIsIntentRoute } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import DualChoiceModal from '@common/components/DualChoiceModal'
+import LiveActivitiesOffNotice from '@common/components/LiveActivitiesOffNotice'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
@@ -65,6 +66,16 @@ const DashboardBannerBottomSheet: FC<Props> = ({
       ),
     [activeRoutes, activeRouteIds]
   )
+  const hasBridgeInProgress = useMemo(
+    () =>
+      intentRoutes.some(
+        (activeRoute) =>
+          activeRoute.routeStatus === 'in-progress' &&
+          !!activeRoute.route &&
+          getIsBridgeRoute(activeRoute.route)
+      ),
+    [intentRoutes]
+  )
 
   if (!WITH_BOTTOM_SHEET.includes(sheetKind)) return null
 
@@ -103,6 +114,7 @@ const DashboardBannerBottomSheet: FC<Props> = ({
               {t('Pending transactions')}
             </Text>
           </SheetHeaderRow>
+          {hasBridgeInProgress && <LiveActivitiesOffNotice style={spacings.mbMd} />}
           {intentRoutes.map((activeRoute) => (
             <View key={activeRoute.activeRouteId} style={spacings.mbTy}>
               <ActiveRouteCard activeRoute={activeRoute} />

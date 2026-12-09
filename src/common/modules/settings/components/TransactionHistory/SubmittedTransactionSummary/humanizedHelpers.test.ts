@@ -4,10 +4,15 @@ import { jest } from '@jest/globals'
 
 import { BROADCAST_OPTIONS } from '@ambire-common/libs/broadcast/broadcast'
 import { SAFE_APPROVE_HASH_ACTION } from '@ambire-common/libs/humanizer/modules/Safe'
-import { getAction, getAddressVisualization, getLabel } from '@ambire-common/libs/humanizer/utils'
+import {
+  getAction,
+  getAddressVisualization,
+  getLabel,
+  getStructuredVisualization
+} from '@ambire-common/libs/humanizer/utils'
 
 import type { SubmittedAccountOpLike } from '@ambire-common/libs/accountOp/submittedAccountOp'
-import type { IrCall } from '@ambire-common/libs/humanizer/interfaces'
+import type { HumanizerVisualization, IrCall } from '@ambire-common/libs/humanizer/interfaces'
 
 import { getDappInteractionsFromHumanizedCalls, getHumanizedCalls } from './humanizedHelpers'
 
@@ -15,7 +20,9 @@ import { getDappInteractionsFromHumanizedCalls, getHumanizedCalls } from './huma
 const getDappInteractions = (submittedAccountOp: SubmittedAccountOpLike) =>
   getDappInteractionsFromHumanizedCalls(submittedAccountOp, getHumanizedCalls(submittedAccountOp))
 
-jest.mock('@ambire-common/libs/humanizer', () => ({ humanizeAccountOp: () => [] }))
+jest.mock('@ambire-common/libs/humanizer', () => ({
+  humanizeAccountOp: () => ({ calls: [], usedErc7730: false })
+}))
 
 const buildSubmittedAccountOp = (
   overrides: Partial<SubmittedAccountOpLike> = {}
@@ -223,10 +230,10 @@ describe('getDappInteractions Safe owner approval', () => {
     value: 0n,
     data: '0xd4d9bdcd0000000000000000000000000000000000000000000000000000000000000001'
   }
-  const buildHumanizedCall = (fullVisualization: IrCall['fullVisualization']): IrCall => ({
+  const buildHumanizedCall = (parts: HumanizerVisualization[]): IrCall => ({
     ...approvalCall,
     id: '0',
-    fullVisualization
+    fullVisualization: getStructuredVisualization(parts)
   })
 
   test('shows a smart account approving a Safe transaction with the Safe icon instead of a send', () => {
