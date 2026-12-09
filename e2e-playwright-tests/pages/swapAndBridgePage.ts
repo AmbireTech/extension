@@ -549,7 +549,8 @@ export class SwapAndBridgePage extends BasePage {
     // } else if (secondRouteSelector === 'LI.FI') {
     //   await expect(page.getByTestId('recipient-address-1')).toHaveText(/Swap\/Bridge.*/) // in case its LIFI route transaction name is Swap/Bridge
     // }
-    await expect(page.getByTestId('recipient-address-1')).toHaveText(/Swap|Execute/)
+    // "Exec" also matches 0x routes, which the wallet shows as "Exec from AllowanceHolder" for now
+    await expect(page.getByTestId('recipient-address-1')).toHaveText(/Swap|Exec/)
 
     // check third row
     const thirdRow = await page.getByTestId('recipient-address-2').innerText()
