@@ -194,11 +194,18 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
       // the Trezor page shows a "browser not supported" warning, which we need to explicitly confirm.
       // When running in headed mode (--ui or --debug flags enabled in Playwright),
       // this dialog doesn't appear, so we conditionally click it.
-      const locator = trezorPage.getByRole('button', { name: /I acknowledge and wish to/i })
-      await page.waitForTimeout(5000)
-      if (await locator.isVisible()) {
-        await locator.click()
-      }
+      // The click is done whenever the warning shows before one of the steps below, so none of
+      // them has to wait a fixed time for it
+      const browserWarningButton = trezorPage.getByRole('button', {
+        name: /I acknowledge and wish to/i
+      })
+      await trezorPage.addLocatorHandler(
+        browserWarningButton,
+        async () => {
+          await browserWarningButton.click()
+        },
+        { times: 1 }
+      )
 
       // Confirm Trezor Terms dialog
       await trezorPage.getByTestId(selectors.trezorConnectConfirmTerms).click()
@@ -209,11 +216,14 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
     })
 
     await test.step('import first 2 accounts', async () => {
-      await page.waitForTimeout(2000)
       const firstTrezorAccount = page.getByTestId(
         `add-account-${mainConstants.addresses.trezorAccount1}`
       )
       await expect(firstTrezorAccount).toBeVisible({ timeout: 10000 })
+
+      // The copy button shifts and the bot clicks right on it instead of importing the account
+      await expect(page.getByText('Resolving domain')).toHaveCount(0)
+
       await firstTrezorAccount.click()
       await page.getByTestId(`add-account-${mainConstants.addresses.trezorAccount2}`).click()
       await page.getByTestId(selectors.getStarted.importAccountButton).click()
@@ -228,28 +238,21 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
       await pages.auth.goToDashboard()
 
       // For some reason, the account select button is not visible in some of the runs,
-      // so we add a small wait to give the button a chance to be visible,
-      // and log a diagnostic error if the button is not clickable in order to debug the issue.
-      await page.waitForTimeout(5000)
+      // so the click waits for the button to be visible,
+      // and we log a diagnostic error if the button is not clickable in order to debug the issue.
       const accountSelectBtn = page.getByTestId(selectors.accountSelectBtn)
-
-      const debugInfo = {
-        testId: selectors.accountSelectBtn,
-        currentUrl: page.url(),
-        count: await accountSelectBtn.count(),
-        isVisible: await accountSelectBtn.isVisible().catch(() => false),
-        isEnabled: await accountSelectBtn.isEnabled().catch(() => false),
-        viewport: page.viewportSize()
-      }
 
       try {
         await accountSelectBtn.click()
       } catch (error) {
         const htmlOutput = (await page.content()).slice(0, 10000)
         console.error('Failed to find/click account selector button', {
-          ...debugInfo,
-          postClickVisible: await accountSelectBtn.isVisible().catch(() => false),
-          postClickEnabled: await accountSelectBtn.isEnabled().catch(() => false),
+          testId: selectors.accountSelectBtn,
+          currentUrl: page.url(),
+          count: await accountSelectBtn.count(),
+          isVisible: await accountSelectBtn.isVisible().catch(() => false),
+          isEnabled: await accountSelectBtn.isEnabled().catch(() => false),
+          viewport: page.viewportSize(),
           htmlOutput
         })
 

@@ -5,7 +5,11 @@ import selectors from 'constants/selectors'
 
 import { expect } from '@playwright/test'
 
+import { clickAndWaitForWindowClose } from '../utils/requestWindow'
 import { BasePage } from './basePage'
+
+// A button of the app carries its disabled state on the element around its text
+const DISABLED_ANCESTOR = 'xpath=ancestor::*[@aria-disabled="true"]'
 
 export class SettingsPage extends BasePage {
   async openSettingsGeneral() {
@@ -102,11 +106,18 @@ export class SettingsPage extends BasePage {
 
     // confirm adding rpc url (the sheet's hidden measuring copy has the same buttons)
     await this.page.locator(selectors.addRPCURLButton).filter({ visible: true }).click()
-    await this.page.waitForTimeout(5000) // wait for adding rpc
+    // wait for adding rpc: the app checks the URL first, and lists it once the check passes
+    await expect(
+      this.page.getByText(network.rpcUrl, { exact: true }).filter({ visible: true })
+    ).toBeVisible()
     await this.typeNetworkField('Block Explorer URL (optional)', network.explorerUrl)
 
     // add network
-    await this.page.locator(selectors.addNetworkButton).filter({ visible: true }).click()
+    const addNetworkButton = this.page.locator(selectors.addNetworkButton).filter({ visible: true })
+    // The app keeps the button disabled while it reads what the network supports, and ignores a
+    // click on it until then
+    await expect(addNetworkButton.locator(DISABLED_ANCESTOR)).toHaveCount(0)
+    await addNetworkButton.click()
 
     await expect(this.page.locator(selectors.networkSuccessfullyAddedSnackbar)).toContainText(
       'Network successfully added!'
@@ -139,21 +150,27 @@ export class SettingsPage extends BasePage {
 
     const connectPage = await this.handleNewPage(connectWalletButton)
 
-    // confirm conection request
-    await connectPage.getByTestId(selectors.dappConnectButton).click()
-
     // Sometimes dApp security checks take more time, and if we don't wait for them to complete,
     // the `addToMetamaskButton` won't be available in the next step and the test will fail.
     await expect(connectPage.getByTestId(selectors.dappSecurityCheckPassed)).toBeVisible({
       timeout: 10000
     })
-    await this.page.waitForTimeout(1000)
+
+    // confirm conection request
+    // The app shows the next request in a request window that is still open, so the window of the
+    // add network request is a new one only once this one is closed
+    await clickAndWaitForWindowClose(connectPage.getByTestId(selectors.dappConnectButton))
     await chainlistTab.waitForSelector(selectors.chainlistSearchPlaceholder)
     await chainlistTab.locator(selectors.chainlistSearchPlaceholder).fill(network.networkName)
 
     // add to metamask
-    await this.page.waitForTimeout(3000)
-    const addToMetamaskButton = chainlistTab.locator(selectors.addToMetamaskButton).first()
+    // Chainlist shows the results one by one, and the button only once the wallet is connected,
+    // so the button is looked up in the card of the searched network
+    const networkCard = chainlistTab
+      .locator('div')
+      .filter({ has: chainlistTab.getByText(network.networkName, { exact: true }) })
+      .last()
+    const addToMetamaskButton = networkCard.locator(selectors.addToMetamaskButton).first()
     const addNetworkPage = await this.handleNewPage(addToMetamaskButton)
     await addNetworkPage.locator(selectors.confirmaddNetworkOnChainlistButton).click()
 
@@ -192,7 +209,7 @@ export class SettingsPage extends BasePage {
       network.explorerUrl
     )
     // Select Edit, change 'Block Explorer URL' and 'Save'
-    await this.page.waitForTimeout(1000)
+    await this.waitForSheetsClosed()
     await this.page.locator(selectors.networkDetailEditButton).click()
     await expect(this.page.locator(selectors.editNetworkModalTitle)).toBeVisible()
     await this.typeNetworkField('Block Explorer URL (optional)', `${network.explorerUrl}/test`)

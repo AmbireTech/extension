@@ -154,6 +154,8 @@ const selectors = {
     },
     closeSheetButton: 'bottom-sheet-close-button',
     amountField: 'amount-field',
+    // The `$` before the amount field while it takes dollars
+    amountFieldDollarSign: 'amount-field-dollar-sign',
     proceedBtn: 'proceed-btn',
     transactionError: '//span[contains(text(),"Error")]', // e.g. snackbar when relayer is down,
     dualChoiceModalAcceptButton: 'dual-choice-modal-primary-button',

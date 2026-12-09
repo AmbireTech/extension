@@ -528,6 +528,9 @@ export class SwapAndBridgePage extends BasePage {
         .trim()
         .split(/\s+/)
         .find((t) => knownRoutes.includes(t)) || ''
+    // The swap row reads "Swap" or "Execute", or "Exec from AllowanceHolder" when the route goes
+    // through the 0x AllowanceHolder contract
+    const swapRowLabel = /Swap|Exec/
 
     // check first row
     const firstRow = await page.getByTestId('recipient-address-0').innerText() // grab entire row on transaction page
@@ -571,7 +574,7 @@ export class SwapAndBridgePage extends BasePage {
     // } else if (secondRouteSelector === 'LI.FI') {
     //   await expect(page.getByTestId('recipient-address-3')).toHaveText(/Swap/) // in case of LIFI route transaction name is Swap
     // }
-    await expect(page.getByTestId('recipient-address-3')).toHaveText(/Swap|Execute/)
+    await expect(page.getByTestId('recipient-address-3')).toHaveText(swapRowLabel)
 
     // The Sign button only becomes enabled once the transaction details panel (a
     // react-native-web ScrollView, not the page itself) has been scrolled within 40px of its

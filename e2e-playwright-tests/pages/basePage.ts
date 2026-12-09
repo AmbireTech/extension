@@ -59,6 +59,8 @@ const REQUIRED_CONFIRMATIONS = 1
 const RECEIPT_STATUS_SUCCESS = 1
 const MENU_OPEN_ATTEMPT_TIMEOUT_MS = 5000
 const MENU_OPEN_TIMEOUT_MS = 30000
+// How often the open tabs are checked again for the extension's own onboarding tab
+const STRAY_TAB_POLL_INTERVAL_MS = 200
 
 /** A fee option to pick on a sign screen instead of the app's default one. */
 export type FeeOption = {
@@ -360,7 +362,8 @@ export class BasePage {
     onGasTank?: boolean,
     signPage: Page = this.page
   ) {
-    await signPage.getByTestId(selectors.transaction.feeTokensSelectDropdown).first().click()
+    const feeSelect = signPage.getByTestId(selectors.transaction.feeTokensSelectDropdown).first()
+    await feeSelect.click()
 
     // If the token is outside the viewport, we ensure it becomes visible by searching for its symbol
     await signPage.getByTestId(selectors.searchInput).first().fill(token.symbol)
@@ -372,11 +375,22 @@ export class BasePage {
 
     // Ensure we click the token inside the SelectMenu,
     // not the one rendered as the default value.
-    const tokenLocator = signPage
-      .getByTestId('select-menu')
-      .getByTestId(`option-${paidBy + tokenAddress + tokenSymbol + gasTank}`)
-    await tokenLocator.click()
-    await signPage.waitForTimeout(1000)
+    const selectMenu = signPage.getByTestId('select-menu')
+    const optionTestId = `option-${paidBy + tokenAddress + tokenSymbol + gasTank}`
+    await selectMenu.getByTestId(optionTestId).click()
+    // The pick is done once the menu is gone and the select shows the picked option
+    await expect(selectMenu).toBeHidden()
+    await expect(feeSelect.getByTestId(optionTestId)).toBeVisible()
+  }
+
+  /**
+   * Switches the amount field of a Send or Top Up form to dollars, and waits for the dollar sign
+   * next to the field. The app replaces the field's value once the switch reaches it, so an amount
+   * typed before that is lost.
+   */
+  async switchAmountFieldToDollars() {
+    await this.page.getByTestId(selectors.flipIcon).click()
+    await expect(this.page.getByTestId(selectors.transaction.amountFieldDollarSign)).toBeVisible()
   }
 
   async clearFieldInput(selector: string): Promise<void> {
@@ -441,7 +455,7 @@ export class BasePage {
         return
       }
 
-      await new Promise((res) => setTimeout(res, 200))
+      await new Promise((res) => setTimeout(res, STRAY_TAB_POLL_INTERVAL_MS))
     }
   }
 
