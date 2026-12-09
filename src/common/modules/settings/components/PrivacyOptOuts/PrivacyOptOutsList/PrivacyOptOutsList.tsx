@@ -9,7 +9,7 @@ import PrivacyItemIconTile from '@common/modules/privacy-setup/components/Privac
 import { ROUTES } from '@common/modules/router/constants/common'
 import CrashAnalyticsControlOption from '@common/modules/settings/components/General/CrashAnalyticsControlOption'
 import AmbireApiOptions from '@common/modules/settings/components/PrivacyOptOuts/AmbireApiOptions'
-import NameServiceControlOption from '@common/modules/settings/components/PrivacyOptOuts/NameServiceControlOption'
+import NameServiceOptions from '@common/modules/settings/components/PrivacyOptOuts/NameServiceOptions'
 import OptOutControlOption from '@common/modules/settings/components/PrivacyOptOuts/OptOutControlOption'
 import SwapProviderControlOption from '@common/modules/settings/components/PrivacyOptOuts/SwapProviderControlOption'
 import spacings from '@common/styles/spacings'
@@ -121,14 +121,7 @@ const PrivacyOptOutsList = () => {
         icon={<PrivacyItemIconTile type="lightning" />}
         flag="eip7702"
       />
-      <OptOutControlOption
-        settingsItemId="keepEnsProfilesUpToDate"
-        title={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.title)}
-        description={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.description)}
-        icon={<PrivacyItemIconTile type="tag" />}
-        flag="keepEnsProfilesUpToDate"
-      />
-      <NameServiceControlOption />
+      <NameServiceOptions />
       <OptOutControlOption
         settingsItemId="safeApi"
         title={t(SETTINGS_ITEMS.safeApi.title)}

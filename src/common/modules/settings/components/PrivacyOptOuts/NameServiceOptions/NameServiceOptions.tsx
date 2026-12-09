@@ -10,13 +10,14 @@ import EnsIcon from '@common/assets/svg/EnsIcon'
 import GnsIcon from '@common/assets/svg/GnsIcon'
 import NamoshiIcon from '@common/assets/svg/NamoshiIcon'
 import WnsIcon from '@common/assets/svg/WnsIcon'
+import ExpandableCard from '@common/components/ExpandableCard'
 import FatToggle from '@common/components/FatToggle'
 import Text from '@common/components/Text'
-import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
+import OptOutControlOption from '@common/modules/settings/components/PrivacyOptOuts/OptOutControlOption'
 import SettingsSearchHighlight from '@common/modules/settings/components/SettingsSearchHighlight'
 import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 import useSettingsSearchTarget from '@common/modules/settings/hooks/useSettingsSearchTarget'
@@ -27,6 +28,8 @@ import flexbox from '@common/styles/utils/flexbox'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const ICON_SIZE = 20
+// The same padding as the other rows, so the icons and the titles line up
+const HEADER_STYLE = { ...spacings.ph, ...spacings.pvSm }
 
 const NAME_SERVICE_ICONS: Record<NameServiceId, FC> = {
   ens: () => <EnsIcon width={ICON_SIZE} height={ICON_SIZE} />,
@@ -71,7 +74,7 @@ const NameServiceRowComponent = ({
 
 const NameServiceRow = memo(NameServiceRowComponent)
 
-const NameServiceControlOption = () => {
+const NameServiceOptions = () => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const { targetRef, isHighlighted, endHighlight } = useSettingsSearchTarget('nameServices')
@@ -91,36 +94,54 @@ const NameServiceControlOption = () => {
   )
 
   return (
-    <View
-      ref={targetRef}
-      style={[
-        spacings.mbTy,
-        spacings.ph,
-        spacings.pvSm,
-        common.borderRadiusPrimary,
-        { backgroundColor: theme.secondaryBackground }
-      ]}
-    >
-      <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
-        {isWeb && <PrivacyItemIconTile type="tag" />}
-        <Text fontSize={14} weight="medium" style={isWeb && spacings.mlTy}>
-          {t(SETTINGS_ITEMS.nameServices.title)}
-        </Text>
-      </View>
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mbTy}>
-        {t(SETTINGS_ITEMS.nameServices.description)}
-      </Text>
-      {NAME_SERVICE_IDS.map((id) => (
-        <NameServiceRow
-          key={id}
-          id={id}
-          isEnabled={!disabledNameServiceIds.includes(id)}
-          setNameServiceEnabled={setNameServiceEnabled}
-        />
-      ))}
-      {isHighlighted && <SettingsSearchHighlight onEnd={endHighlight} />}
-    </View>
+    <ExpandableCard
+      isInitiallyExpanded
+      arrowPosition="right"
+      style={spacings.mbTy}
+      contentStyle={HEADER_STYLE}
+      content={
+        <View ref={targetRef} style={[flexbox.directionRow, flexbox.alignCenter]}>
+          <PrivacyItemIconTile type="at" style={spacings.mrTy} />
+          <Text fontSize={14} weight="medium">
+            {t(SETTINGS_ITEMS.nameServices.title)}
+          </Text>
+          {isHighlighted && <SettingsSearchHighlight onEnd={endHighlight} />}
+        </View>
+      }
+      expandedContent={
+        <View>
+          <View
+            style={[
+              spacings.mbTy,
+              spacings.ph,
+              spacings.pvSm,
+              common.borderRadiusPrimary,
+              { backgroundColor: theme.secondaryBackground }
+            ]}
+          >
+            <Text fontSize={14} appearance="secondaryText" style={spacings.mbTy}>
+              {t(SETTINGS_ITEMS.nameServices.description)}
+            </Text>
+            {NAME_SERVICE_IDS.map((id) => (
+              <NameServiceRow
+                key={id}
+                id={id}
+                isEnabled={!disabledNameServiceIds.includes(id)}
+                setNameServiceEnabled={setNameServiceEnabled}
+              />
+            ))}
+          </View>
+          <OptOutControlOption
+            settingsItemId="keepEnsProfilesUpToDate"
+            title={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.title)}
+            description={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.description)}
+            icon={<PrivacyItemIconTile type="user" />}
+            flag="keepEnsProfilesUpToDate"
+          />
+        </View>
+      }
+    />
   )
 }
 
-export default React.memo(NameServiceControlOption)
+export default React.memo(NameServiceOptions)
