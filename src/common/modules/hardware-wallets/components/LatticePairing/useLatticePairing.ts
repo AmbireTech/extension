@@ -72,7 +72,7 @@ const useLatticePairing = () => {
       action: PairingAction,
       source: ActionSource
     ): Promise<{ result: LatticeConnectResult | undefined } | null> => {
-      const hasHaptic = () => source === 'user' && isMountedRef.current
+      const shouldPlayHaptic = () => source === 'user' && isMountedRef.current
       try {
         const result: LatticeConnectResult | undefined = await dispatchAndWait(
           action,
@@ -81,10 +81,10 @@ const useLatticePairing = () => {
         if (result) setStep(STEP_BY_RESULT[result])
         // Connected, which the user waited for. Not when the Lattice1 now shows a code, as the
         // user has more to do
-        if (result === 'paired' && hasHaptic()) playHaptic('success')
+        if (result === 'paired' && shouldPlayHaptic()) playHaptic('success')
         return { result }
       } catch (e) {
-        if (hasHaptic()) playHaptic('error')
+        if (shouldPlayHaptic()) playHaptic('error')
         // The controller explains its errors in plain language, the reply timeout doesn't
         if (e instanceof ReplyTimeoutError) {
           console.error('Lattice1 pairing: no reply in time', e)

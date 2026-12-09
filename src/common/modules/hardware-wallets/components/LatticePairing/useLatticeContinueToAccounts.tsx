@@ -7,6 +7,8 @@ import { useTranslation } from '@common/config/localization'
 import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks/useAccountPickerHardwareInit'
 import spacings from '@common/styles/spacings'
 
+import { LATTICE_SECONDARY_BUTTON_TYPE, LatticeStepParts } from './latticeStepLayout'
+
 import type { LatticePairing } from './useLatticePairing'
 
 /**
@@ -40,27 +42,31 @@ const useLatticeContinueToAccounts = () => {
   }, [initAccountPicker])
 
   const renderConnected = useCallback(
-    ({ isBusy, switchToAnotherLattice }: LatticePairing) => (
-      <View>
+    ({ isBusy, switchToAnotherLattice }: LatticePairing): LatticeStepParts => ({
+      content: (
         <Text fontSize={14} weight="medium" style={spacings.mbXl}>
           {t('Your Lattice1 is connected.')}
         </Text>
-        <Button
-          text={isContinuing ? t('Loading accounts...') : t('Continue')}
-          disabled={isContinuing || isBusy}
-          onPress={continueToAccounts}
-          testID="lattice-continue-button"
-        />
-        <Button
-          type="outline"
-          text={t('Use another Lattice1')}
-          disabled={isContinuing || isBusy}
-          onPress={switchToAnotherLattice}
-          hasBottomSpacing={false}
-          testID="lattice-use-another-button"
-        />
-      </View>
-    ),
+      ),
+      actions: (
+        <View>
+          <Button
+            text={isContinuing ? t('Loading accounts...') : t('Continue')}
+            disabled={isContinuing || isBusy}
+            onPress={continueToAccounts}
+            testID="lattice-continue-button"
+          />
+          <Button
+            type={LATTICE_SECONDARY_BUTTON_TYPE}
+            text={t('Use another Lattice1')}
+            disabled={isContinuing || isBusy}
+            onPress={switchToAnotherLattice}
+            hasBottomSpacing={false}
+            testID="lattice-use-another-button"
+          />
+        </View>
+      )
+    }),
     [isContinuing, continueToAccounts, t]
   )
 

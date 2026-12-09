@@ -7,9 +7,12 @@ import InputPassword from '@common/components/InputPassword'
 import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 
-type Props = {
+import type { LatticeStepParts } from './latticeStepLayout'
+
+type Params = {
   isBusy: boolean
-  onSubmit: (deviceId: string, password: string) => void
+  /** Connects with them, resolving with whether that ended the step, which clears the fields */
+  onSubmit: (deviceId: string, password: string) => Promise<boolean>
 }
 
 // The input shows its info label at 10px, too small for where to find the device ID and which password to use
@@ -17,10 +20,12 @@ const INFO_STYLE = { fontSize: 12 }
 
 /**
  * Asks for the device ID of the Lattice1 and the password Ambire pairs with. The controller
- * only derives the session key from the password, it never keeps it. Errors are shown by the
- * parent, as none of them is about a field: the Lattice1 is locked, can't be reached, etc.
+ * only derives the session key from the password, it never keeps it, and the fields are cleared
+ * once the step ends. Errors are shown by the steps, as none of them is about a field: the
+ * Lattice1 is locked, can't be reached, etc. A hook, not a component, so a screen can place the
+ * button apart from the fields without being rendered again from scratch (see `LatticeStepLayout`)
  */
-const LatticeCredentialsForm = ({ isBusy, onSubmit }: Props) => {
+const useLatticeCredentialsForm = ({ isBusy, onSubmit }: Params): LatticeStepParts => {
   const { t } = useTranslation()
 
   const [deviceId, setDeviceId] = useState('')
@@ -30,10 +35,15 @@ const LatticeCredentialsForm = ({ isBusy, onSubmit }: Props) => {
   const handleSubmit = useCallback(() => {
     if (!canSubmit) return
 
-    onSubmit(deviceId, password)
+    void onSubmit(deviceId, password).then((hasEndedStep) => {
+      if (!hasEndedStep) return
+
+      setDeviceId('')
+      setPassword('')
+    })
   }, [canSubmit, onSubmit, deviceId, password])
 
-  return (
+  const content = (
     <View>
       <Input
         label={t('Device ID')}
@@ -68,15 +78,19 @@ const LatticeCredentialsForm = ({ isBusy, onSubmit }: Props) => {
         bottomLabelStyle={INFO_STYLE}
         testID="lattice-password"
       />
-      <Button
-        text={isBusy ? t('Connecting...') : t('Connect')}
-        disabled={!canSubmit}
-        onPress={handleSubmit}
-        hasBottomSpacing={false}
-        testID="lattice-connect-button"
-      />
     </View>
   )
+  const actions = (
+    <Button
+      text={isBusy ? t('Connecting...') : t('Connect')}
+      disabled={!canSubmit}
+      onPress={handleSubmit}
+      hasBottomSpacing={false}
+      testID="lattice-connect-button"
+    />
+  )
+
+  return { content, actions }
 }
 
-export default React.memo(LatticeCredentialsForm)
+export default useLatticeCredentialsForm
