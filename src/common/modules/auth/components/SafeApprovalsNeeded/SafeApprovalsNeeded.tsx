@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 
 import AddIcon from '@common/assets/svg/AddIcon'
@@ -7,6 +7,7 @@ import HoverablePressable from '@common/components/HoverablePressable'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -56,6 +57,15 @@ const SafeApprovalsNeeded = ({
     )
   }, [ownersCount, requiredConfirmations, t])
 
+  const handleDecrease = useCallback(() => {
+    playHaptic('selection')
+    onDecrease()
+  }, [onDecrease])
+  const handleIncrease = useCallback(() => {
+    playHaptic('selection')
+    onIncrease()
+  }, [onIncrease])
+
   const isChanged =
     !!previous &&
     (previous.requiredConfirmations !== requiredConfirmations ||
@@ -86,7 +96,7 @@ const SafeApprovalsNeeded = ({
         </View>
         <View style={styles.stepper}>
           <HoverablePressable
-            onPress={onDecrease}
+            onPress={handleDecrease}
             disabled={!canDecrease}
             style={[styles.stepperButton, !canDecrease && styles.stepperButtonDisabled]}
             accessibilityLabel={t('Decrease required confirmations')}
@@ -100,7 +110,7 @@ const SafeApprovalsNeeded = ({
           </HoverablePressable>
           <View style={styles.stepperDivider} />
           <HoverablePressable
-            onPress={onIncrease}
+            onPress={handleIncrease}
             disabled={!canIncrease}
             style={[styles.stepperButton, !canIncrease && styles.stepperButtonDisabled]}
             accessibilityLabel={t('Increase required confirmations')}

@@ -380,7 +380,6 @@ const AccountKeys: FC<Props> = ({
     ]
   )
 
-  // The same owner can be imported with more than one key type, which are all listed
   // Sized like a scroll view: as tall as its content, shrinking to fit the sheet. In a sheet of
   // a fixed height it fills the sheet instead
   const scrollAreaStyle = useMemo(
@@ -388,6 +387,7 @@ const AccountKeys: FC<Props> = ({
     [withAlert, isFullWidthSheet]
   )
 
+  // The same owner can be imported with more than one key type, which are all listed
   const renderSafeOwner = useCallback(
     (ownerAddr: string) =>
       accountKeys

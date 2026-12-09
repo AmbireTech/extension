@@ -195,19 +195,22 @@ const AccountKey: React.FC<Props> = ({
 
   // Hardware wallet keys never leave the device, so only private keys can be exported.
   // A Safe's keys are its owners, which are changed onchain from the owners edit screen. Its
-  // owners' keys are exported or removed from the owner accounts themselves, so it has no menu
+  // owners' keys are exported or removed from the owner accounts themselves, so it has no menu.
+  // Except for removing a key this device can't sign with, which the alert on the sign screen
+  // sends the user here for
   const menuItems = useMemo(() => {
+    const isSafeOwner = !!account.safeCreation
     const items: { label: string; value: string; style?: { color: string } }[] = []
-    if (account.safeCreation) return items
-    if (canExportKey) items.push({ label: t('Export key'), value: MENU_VALUES.export })
-    if (onRemoveKeyPress)
+    if (canExportKey && !isSafeOwner)
+      items.push({ label: t('Export key'), value: MENU_VALUES.export })
+    if (onRemoveKeyPress && (!isSafeOwner || !isSupported))
       items.push({
         label: t('Remove key'),
         value: MENU_VALUES.remove,
         style: { color: theme.errorDecorative as string }
       })
     return items
-  }, [account.safeCreation, canExportKey, onRemoveKeyPress, t, theme.errorDecorative])
+  }, [account.safeCreation, canExportKey, isSupported, onRemoveKeyPress, t, theme.errorDecorative])
 
   const handleMenuSelect = useCallback(
     ({ value }: { value: string }) => {

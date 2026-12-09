@@ -15,6 +15,7 @@ import HoverablePressable from '@common/components/HoverablePressable'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import common, { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -91,6 +92,7 @@ const ScrollableWithMoreHint = ({
   }, [])
 
   const scrollDown = useCallback(() => {
+    playHaptic('tap')
     scrollRef.current?.scrollTo({
       y: metrics.offset + metrics.visibleHeight * SCROLL_STEP_RATIO,
       animated: true

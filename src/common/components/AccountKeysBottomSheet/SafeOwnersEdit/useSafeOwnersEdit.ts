@@ -149,6 +149,7 @@ const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
   const addOwnerField = useCallback(() => {
     if (!canAddOwnerField) return
 
+    playHaptic('tap')
     append(getOwnerFieldValue(''))
   }, [canAddOwnerField, append])
 
@@ -222,6 +223,8 @@ const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
     requiredConfirmations !== group.threshold
   const isReviewDisabled =
     !hasChanges ||
+    // A Safe needs at least one owner, also when the new owner was the last one left
+    ownersCount < 1 ||
     !chainIdsToChange.length ||
     !areAllOwnerFieldsValid ||
     !!duplicateOwnerIndexes.length ||
@@ -243,6 +246,7 @@ const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
         target
       })
       if (!changes.length) {
+        playHaptic('warning')
         addToast(t('These networks already have these owners and approvals.'))
         return
       }
