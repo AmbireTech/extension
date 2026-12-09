@@ -45,7 +45,7 @@ export class SwapAndBridgePage extends BasePage {
   async enterNumber(new_amount: string, is_valid = true) {
     const message = 'Something went wrong! Please contact support'
     // Enter the amount
-    await typeText(this.page, SELECTORS.fromAmountInputSab, new_amount.toString())
+    await typeText(this.page, SELECTORS.fromAmountInputSab, new_amount)
     // Assert if the message should be displayed
     if (is_valid) {
       await expect(this.page.locator(`span:has-text("${message}")`)).not.toBeVisible()

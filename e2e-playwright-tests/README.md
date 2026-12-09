@@ -2,7 +2,7 @@
 
 End-to-end tests for the Ambire browser extension, written with [Playwright](https://playwright.dev/).
 They load the built extension into Chromium and use it as a user would. The rules for writing and
-debugging tests are in `AGENTS.md` and `docs/`.
+debugging tests are in `AGENTS.md`.
 
 The mobile app tests in `e2e-mobile-tests/` are a separate project.
 
