@@ -4,9 +4,9 @@ import { View } from 'react-native'
 import { Hex } from '@ambire-common/interfaces/hex'
 import { SafeOwnerGroup } from '@ambire-common/libs/safe/ownerChanges'
 import SafeOwnerGroupHeader from '@common/components/AccountKeysBottomSheet/SafeOwnerGroupHeader'
-import HoverablePressable from '@common/components/HoverablePressable'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
+import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useSafeOwnerDetails from '@common/modules/auth/hooks/useSafeOwnerDetails'
 import spacings from '@common/styles/spacings'
@@ -38,6 +38,11 @@ const SafeOwnerGroupCard = ({ group, renderOwner, onEditPress }: GroupProps) => 
     [group.owners, getOwnerDetails]
   )
   const handleEditPress = useCallback(() => onEditPress?.(group), [onEditPress, group])
+  // The same hover as the owner rows above it
+  const [bindEditAnim, editAnimStyle] = useCustomHover({
+    property: 'backgroundColor',
+    values: { from: theme.secondaryBackground, to: theme.hoverBackground }
+  })
 
   const divider = <View style={{ height: 1, backgroundColor: theme.secondaryBorder }} />
 
@@ -66,15 +71,16 @@ const SafeOwnerGroupCard = ({ group, renderOwner, onEditPress }: GroupProps) => 
       ))}
       {!!onEditPress && divider}
       {!!onEditPress && canEdit && (
-        <HoverablePressable
+        <AnimatedPressable
+          {...bindEditAnim}
           onPress={handleEditPress}
-          style={[flexbox.center, spacings.pvSm]}
+          style={[flexbox.center, spacings.pvSm, editAnimStyle]}
           testID={`safe-owner-group-edit-${group.chainIds.join('-')}`}
         >
           <Text fontSize={14} weight="semiBold" appearance="primary">
             {t('Edit owners')}
           </Text>
-        </HoverablePressable>
+        </AnimatedPressable>
       )}
       {!!onEditPress && !canEdit && (
         <Text

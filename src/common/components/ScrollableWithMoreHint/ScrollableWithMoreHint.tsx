@@ -5,6 +5,7 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
+  StyleProp,
   View,
   ViewStyle
 } from 'react-native'
@@ -13,9 +14,8 @@ import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
 import HoverablePressable from '@common/components/HoverablePressable'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
-import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
 import common, { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -41,14 +41,31 @@ type Props = {
   children: React.ReactNode
   /** The background the content fades into, which must match what's behind the scroll area */
   backgroundColor: string
+  /** The text of the button that scrolls further, e.g. "More settings" */
+  hintText: string
+  /** The style of the scroll area, which fills its parent by default */
+  style?: StyleProp<ViewStyle>
+  /** The test ID of the button that scrolls further */
+  hintTestID?: string
+  /**
+   * How far above the bottom of the scroll area the button sits. A negative value lets it hang
+   * below the scroll area, into the space under it
+   */
+  hintBottom?: number
 }
 
 /**
  * A scroll area that shows when more content is hidden below it: the content fades out at the
  * bottom and a button scrolls further. Needed on web, where the app hides the scrollbars.
  */
-const ScrollableWithMoreHint = ({ children, backgroundColor }: Props) => {
-  const { t } = useTranslation()
+const ScrollableWithMoreHint = ({
+  children,
+  backgroundColor,
+  hintText,
+  style = flexbox.flex1,
+  hintTestID,
+  hintBottom = SPACING_TY
+}: Props) => {
   const { theme } = useTheme()
   const scrollRef = useRef<ScrollView | null>(null)
   const [metrics, setMetrics] = useState<ScrollMetrics>({
@@ -81,7 +98,7 @@ const ScrollableWithMoreHint = ({ children, backgroundColor }: Props) => {
   }, [metrics.offset, metrics.visibleHeight])
 
   return (
-    <View style={flexbox.flex1}>
+    <View style={style}>
       <ScrollableWrapper
         wrapperRef={scrollRef}
         contentContainerStyle={{ flexGrow: 1 }}
@@ -106,15 +123,15 @@ const ScrollableWithMoreHint = ({ children, backgroundColor }: Props) => {
               flexbox.alignCenter,
               spacings.phSm,
               spacings.pvTy,
-              spacings.mbTy,
+              { marginBottom: hintBottom },
               common.borderRadiusPrimary,
               common.shadowSecondary,
               { backgroundColor: theme.primaryBackground }
             ]}
-            testID="network-form-more-settings"
+            testID={hintTestID}
           >
             <Text fontSize={12} weight="medium" style={spacings.mrTy}>
-              {t('More settings')}
+              {hintText}
             </Text>
             <DownArrowIcon width={12} height={6} color={theme.primaryText} />
           </HoverablePressable>

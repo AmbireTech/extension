@@ -5,6 +5,7 @@ import { Animated, View, ViewStyle } from 'react-native'
 import { AMBIRE_V1_QUICK_ACC_MANAGER } from '@ambire-common/consts/addresses'
 import { Account } from '@ambire-common/interfaces/account'
 import { Key } from '@ambire-common/interfaces/keystore'
+import { isSmartAccount } from '@ambire-common/libs/account/account'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
@@ -151,6 +152,16 @@ const AccountKey: React.FC<Props> = ({
   const [isShowingDetails, setIsShowingDetails] = useState<boolean>(false)
   const [menuPosition, setMenuPosition] = useState({ x: 0, y: 0 })
 
+  // The row is what changes color on hover, so it takes the corners of the container, e.g.
+  // none as a row of a card, for the hover to fill it
+  const accountRowContainerStyle = useMemo(
+    () => ({
+      ...spacings.mb0,
+      borderRadius: containerStyle?.borderRadius ?? BORDER_RADIUS_PRIMARY
+    }),
+    [containerStyle?.borderRadius]
+  )
+
   const handleCopy = useCallback(async () => {
     try {
       await setStringAsync(addr)
@@ -237,9 +248,10 @@ const AccountKey: React.FC<Props> = ({
       </Animated.View>
     </AnimatedPressable>
   )
-  // A Safe in the wallet that owns another Safe has no key of its own, so there is none to import
-  const isOwnerSafeAccount = !isImported && !!ownerAccount?.safeCreation
-  const keyActions = !!canExportOrImportKey && !isOwnerSafeAccount && (
+  // A smart account or a Safe in the wallet that owns another Safe has no key of its own, so
+  // there is none to import
+  const isOwnerSmartAccount = !isImported && isSmartAccount(ownerAccount)
+  const keyActions = !!canExportOrImportKey && !isOwnerSmartAccount && (
     <View>
       {isImported ? (
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -340,7 +352,7 @@ const AccountKey: React.FC<Props> = ({
           withBalance={false}
           maxAccountAddrLength={
             // Without the Import button next to it, there is room for the whole address
-            isImported || isOwnerSafeAccount
+            isImported || isOwnerSmartAccount
               ? KEY_ADDRESS_MAX_LENGTH
               : NOT_IMPORTED_KEY_ADDRESS_MAX_LENGTH
           }
@@ -350,7 +362,7 @@ const AccountKey: React.FC<Props> = ({
           renderExtraBadges={renderOwnerNetworksBadge}
           withAccountStatus={false}
           badgeKeys={badgeKeys}
-          containerStyle={spacings.mb0}
+          containerStyle={accountRowContainerStyle}
         />
       ) : (
         <View

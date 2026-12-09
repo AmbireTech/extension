@@ -21,12 +21,14 @@ import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import ExportKey from '@common/components/ExportKey'
 import { PanelTitle } from '@common/components/Panel/Panel'
+import ScrollableWithMoreHint from '@common/components/ScrollableWithMoreHint'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import Text from '@common/components/Text'
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
-import spacings from '@common/styles/spacings'
+import useTheme from '@common/hooks/useTheme'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -68,6 +70,7 @@ const REMOVE_KEY_SHEET_STYLE = {
 
 /** An owner in a group of Safe owners: a row of the group's card, not a card of its own */
 const SAFE_OWNER_GROUP_ROW_STYLE = { borderRadius: 0 }
+const SCROLL_AREA_BASE_STYLE = { flexGrow: 1, flexShrink: 1 }
 
 /** Which imported keys can be removed from the keys list, see `AccountKeys` */
 export type RemovableKeys = 'all' | 'unsupported'
@@ -98,6 +101,7 @@ const AccountKeys: FC<Props> = ({
   isFullWidthSheet
 }) => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const { isCompactLayout } = useCompactLayout()
   const selectAccountState = useCallback(
     (state: AllControllersMappingType['AccountsController']) =>
@@ -377,6 +381,13 @@ const AccountKeys: FC<Props> = ({
   )
 
   // The same owner can be imported with more than one key type, which are all listed
+  // Sized like a scroll view: as tall as its content, shrinking to fit the sheet. In a sheet of
+  // a fixed height it fills the sheet instead
+  const scrollAreaStyle = useMemo(
+    () => [SCROLL_AREA_BASE_STYLE, !!withAlert && spacings.mb, !isFullWidthSheet && flexbox.flex1],
+    [withAlert, isFullWidthSheet]
+  )
+
   const renderSafeOwner = useCallback(
     (ownerAddr: string) =>
       accountKeys
@@ -398,6 +409,37 @@ const AccountKeys: FC<Props> = ({
     setSafeOwnerGroupToEdit(null)
   }, [])
 
+  const keysList = (
+    <>
+      {!accountState &&
+        placeholderKeyAddrs.map((addr, index) => (
+          <SkeletonLoader
+            key={addr}
+            width="100%"
+            height={ACCOUNT_KEY_ITEM_HEIGHT}
+            style={index === placeholderKeyAddrs.length - 1 ? spacings.mb0 : spacings.mbTy}
+          />
+        ))}
+      {!!safeOwnerGroups && !safeOwnerGroups.length && (
+        <Text fontSize={14} appearance="secondaryText" style={[text.center, spacings.mbSm]}>
+          {t("This Safe account isn't active on any network yet, so its owners can't be changed.")}
+        </Text>
+      )}
+      {/* A Safe that isn't active anywhere has no groups to edit, but its owners are listed */}
+      {safeOwnerGroups?.length ? (
+        <SafeOwnerGroups
+          groups={safeOwnerGroups}
+          renderOwner={renderSafeOwner}
+          onEditPress={handleEditSafeOwnersPress}
+        />
+      ) : (
+        accountKeys.map((accountKey, index) =>
+          renderAccountKey(accountKey, index === accountKeys.length - 1)
+        )
+      )}
+    </>
+  )
+
   return (
     // In a full width web sheet, the sheet takes the height of this view rather than filling
     // a fixed one, see `AccountKeysBottomSheet`
@@ -414,41 +456,28 @@ const AccountKeys: FC<Props> = ({
           />
         </View>
       </SheetHeaderRow>
-      <ScrollView
-        bounces={isMobile}
-        style={[!!withAlert && spacings.mb, isWeb && !isFullWidthSheet && flexbox.flex1]}
-        contentContainerStyle={{ flexGrow: 1 }}
-        showsVerticalScrollIndicator={isWeb}
-      >
-        {!accountState &&
-          placeholderKeyAddrs.map((addr, index) => (
-            <SkeletonLoader
-              key={addr}
-              width="100%"
-              height={ACCOUNT_KEY_ITEM_HEIGHT}
-              style={index === placeholderKeyAddrs.length - 1 ? spacings.mb0 : spacings.mbTy}
-            />
-          ))}
-        {!!safeOwnerGroups && !safeOwnerGroups.length && (
-          <Text fontSize={14} appearance="secondaryText" style={[text.center, spacings.mbSm]}>
-            {t(
-              "This Safe account isn't active on any network yet, so its owners can't be changed."
-            )}
-          </Text>
-        )}
-        {/* A Safe that isn't active anywhere has no groups to edit, but its owners are listed */}
-        {safeOwnerGroups?.length ? (
-          <SafeOwnerGroups
-            groups={safeOwnerGroups}
-            renderOwner={renderSafeOwner}
-            onEditPress={handleEditSafeOwnersPress}
-          />
-        ) : (
-          accountKeys.map((accountKey, index) =>
-            renderAccountKey(accountKey, index === accountKeys.length - 1)
-          )
-        )}
-      </ScrollView>
+      {isWeb ? (
+        // The app hides the scrollbars on web, so this shows when more owners or keys are below
+        <ScrollableWithMoreHint
+          backgroundColor={theme.primaryBackground as string}
+          hintText={t('More')}
+          hintTestID="account-keys-more"
+          // Lower, into the sheet's space below the list, so it hides less of the last row
+          hintBottom={-SPACING_SM}
+          style={scrollAreaStyle}
+        >
+          {keysList}
+        </ScrollableWithMoreHint>
+      ) : (
+        <ScrollView
+          bounces
+          style={!!withAlert && spacings.mb}
+          contentContainerStyle={{ flexGrow: 1 }}
+          showsVerticalScrollIndicator={false}
+        >
+          {keysList}
+        </ScrollView>
+      )}
       {!!withAlert && (
         <Alert
           withIcon={false}
