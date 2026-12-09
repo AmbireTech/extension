@@ -1420,6 +1420,118 @@ describe('LatticeController request shown on the Lattice1', () => {
   })
 })
 
+describe('LatticeController with a request the Lattice1 still shows', () => {
+  const request = { data: {} } as never
+  const EARLIER_REQUEST_SHOWN_MESSAGE =
+    'Your Lattice1 still shows an earlier signing request. Reject it on your Lattice1, then sign again.'
+  const REQUEST_SHOWN_MESSAGE =
+    'Your Lattice1 shows a signing request. Approve or reject it on your Lattice1, then try again.'
+
+  /** Sends a request the Lattice1 shows until the test answers it */
+  const showRequest = async (controller: LatticeController) => {
+    const answer = makeDeferred<unknown>()
+    signOnLattice = () => answer.promise
+    const signature = new LatticeSignature()
+    await unlock(controller, signature)
+    const signing = controller.signOnDevice(signature, request)
+    return { signature, signing, answer }
+  }
+
+  const connectCount = () => createdClients[0]!.connect.mock.calls.length
+
+  test('BUG: does not connect again for a new signature while the Lattice1 shows a cancelled one', async () => {
+    const { controller } = makeController(makeStore(SAVED_SESSION))
+    const cancelled = await showRequest(controller)
+    // The Lattice1 can't take the request off its screen, so it stays there
+    controller.cancelSignature(cancelled.signature)
+    const connectsBefore = connectCount()
+
+    // Sign again. Connecting would change the session, so the SDK would send the shown request
+    // again once the user answers it
+    await expect(unlock(controller)).rejects.toMatchObject({
+      message: EARLIER_REQUEST_SHOWN_MESSAGE,
+      sendCrashReport: false
+    })
+
+    expect(connectCount()).toBe(connectsBefore)
+    expect(createdClients[0]!.sign).toHaveBeenCalledTimes(1)
+    cancelled.answer.reject(new Error('Request declined by user'))
+    await expect(cancelled.signing).rejects.toThrow('Request declined by user')
+  })
+
+  test('does not connect from the connect screen while the Lattice1 shows a request', async () => {
+    const { controller, call } = makeController(makeStore(SAVED_SESSION))
+    const shown = await showRequest(controller)
+    const connectsBefore = connectCount()
+
+    const reply = await call('connectSavedLattice')
+
+    expect(reply).toEqual({
+      requestId: expect.any(String),
+      ok: false,
+      error: REQUEST_SHOWN_MESSAGE
+    })
+    await expect(controller.connectForAccountList()).rejects.toThrow(REQUEST_SHOWN_MESSAGE)
+    expect(connectCount()).toBe(connectsBefore)
+    shown.answer.resolve({ sig: {} })
+    await shown.signing
+  })
+
+  test('does not send the request of a signature that connected before another one was shown', async () => {
+    const { controller } = makeController(makeStore(SAVED_SESSION))
+    const connectedEarlier = new LatticeSignature()
+    await unlock(controller, connectedEarlier)
+    const shown = await showRequest(controller)
+
+    await expect(controller.signOnDevice(connectedEarlier, request)).rejects.toThrow(
+      EARLIER_REQUEST_SHOWN_MESSAGE
+    )
+    expect(createdClients[0]!.sign).toHaveBeenCalledTimes(1)
+    shown.answer.resolve({ sig: {} })
+    await expect(shown.signing).resolves.toEqual({ sig: {} })
+  })
+
+  test('tells the signing window while the Lattice1 shows a request, also a cancelled one', async () => {
+    const { controller } = makeController(makeStore(SAVED_SESSION))
+    expect(controller.isRequestShown).toBe(false)
+    const shownStates: boolean[] = []
+    const unsubscribe = controller.onUpdate(() => shownStates.push(controller.isRequestShown))
+
+    const cancelled = await showRequest(controller)
+    expect(controller.isRequestShown).toBe(true)
+    expect(shownStates).toContain(true)
+    // Cancelling in Ambire leaves it on the Lattice1's screen
+    controller.cancelSignature(cancelled.signature)
+    expect(controller.isRequestShown).toBe(true)
+
+    cancelled.answer.reject(new Error('Request declined by user'))
+    await cancelled.signing.catch(() => {})
+
+    expect(controller.isRequestShown).toBe(false)
+    expect(shownStates[shownStates.length - 1]).toBe(false)
+    unsubscribe()
+  })
+
+  test.each([
+    ['rejects it', new Error('Request declined by user')],
+    ['approves it', { sig: {} }]
+  ])('signs the next signature once the user %s on the Lattice1', async (_, answerOnLattice) => {
+    const { controller } = makeController(makeStore(SAVED_SESSION))
+    const cancelled = await showRequest(controller)
+    controller.cancelSignature(cancelled.signature)
+
+    if (answerOnLattice instanceof Error) cancelled.answer.reject(answerOnLattice)
+    else cancelled.answer.resolve(answerOnLattice)
+    await cancelled.signing.catch(() => {})
+    signOnLattice = async () => ({ sig: {} })
+    const next = new LatticeSignature()
+    await unlock(controller, next)
+
+    await expect(controller.signOnDevice(next, request)).resolves.toEqual({ sig: {} })
+    expect(createdClients[0]!.sign).toHaveBeenCalledTimes(2)
+  })
+})
+
 describe('LatticeController sending only the requests of the signatures it started', () => {
   const request = { data: {} } as never
   const SIGNATURE_NOT_STARTED_MESSAGE =

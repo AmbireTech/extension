@@ -100,9 +100,9 @@ class LatticeSigner implements KeystoreSignerInterface {
   }
 
   /**
-   * Runs one signature with the Lattice1, from connecting it to the request shown on it. A cancel
-   * of this signer (see `signingCleanup`) stops only this signature, not another one using the
-   * Lattice1 at the same time.
+   * Runs one signature with the Lattice1, from connecting it until the Lattice1 answers its
+   * request. A cancel of this signer (see `signingCleanup`) stops only this signature, not another
+   * one using the Lattice1 at the same time.
    */
   #withSignature = async <T>(sign: (signature: LatticeSignature) => Promise<T>): Promise<T> => {
     // Cancelled before it started, e.g. while the account state loaded

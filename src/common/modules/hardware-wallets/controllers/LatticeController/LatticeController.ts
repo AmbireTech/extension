@@ -102,6 +102,10 @@ const CONNECTION_CHANGED_MESSAGE =
 export const SIGNING_CANCELLED_MESSAGE = 'Signing with your Lattice1 was cancelled.'
 const SIGNATURE_NOT_STARTED_MESSAGE =
   'Signing with your Lattice1 could not start. Please try signing again.'
+const EARLIER_REQUEST_SHOWN_MESSAGE =
+  'Your Lattice1 still shows an earlier signing request. Reject it on your Lattice1, then sign again.'
+const REQUEST_SHOWN_MESSAGE =
+  'Your Lattice1 shows a signing request. Approve or reject it on your Lattice1, then try again.'
 
 /** Connecting failed because the Lattice1 is unavailable, see `isLatticeUnavailable` */
 class LatticeUnavailableError extends ExternalSignerError {}
@@ -173,6 +177,15 @@ class LatticeController extends EventEmitter implements ExternalSignerController
    * progress when it's cancelled. Several, as two signatures can connect at once
    */
   #signatures = new Map<LatticeSignature, Set<() => void>>()
+
+  /**
+   * Whether the Lattice1 shows a signing request, until it answers it: approved, rejected or timed
+   * out. Also one whose signature was cancelled, as the Lattice1 can't take it off its screen, so
+   * the signing window tells the user to reject it there too. Meanwhile nothing else is sent to
+   * the Lattice1: a connect changes the session, so once the user answers the request, the SDK
+   * would connect again and send it again by itself, and a second request would wait behind it
+   */
+  isRequestShown = false
 
   // Private, behind an accessor, so it is not part of the state sent to the UI (see
   // `EventEmitter.toJSON`): the SDK client holds the session key
@@ -265,6 +278,8 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     }
     // Cancelled before it started, e.g. while the account state loaded
     if (signature.isCancelled) throw new ExternalSignerError(SIGNING_CANCELLED_MESSAGE)
+    // Before connecting, which the Lattice1 must not get while it shows a request
+    if (this.isRequestShown) throw new ExternalSignerError(EARLIER_REQUEST_SHOWN_MESSAGE)
     // Refused before connecting, which could replace the code the other signature waits for
     if (this.#signingWait) {
       throw new ExternalSignerError(ANOTHER_SIGNATURE_WAITING_MESSAGE)
@@ -420,6 +435,11 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     if (!(error instanceof ExternalSignerError) || error.sendCrashReport) {
       this.#captureException(error)
     }
+  }
+
+  #setIsRequestShown(isRequestShown: boolean) {
+    this.isRequestShown = isRequestShown
+    this.emitUpdate()
   }
 
   #setSigningStatus(signingStatus: LatticeSigningStatus | null) {
@@ -631,13 +651,11 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
   /**
    * Stops every signature in progress, e.g. when the signing window closes, or a transaction
-   * starts signing (a signature of its own stops only itself, see `cancelSignature`). A signature
-   * that starts later isn't stopped. See `cancelSignature` for what stopping does.
+   * starts signing. A signer stops only its own signature, with `cancelSignature`, which tells
+   * what stopping does. A signature that starts later isn't stopped.
    */
   async signingCleanup() {
     this.#signatures.forEach((_stopConnects, signature) => this.cancelSignature(signature))
-    // The waiting signature is one of them, unless it already ended
-    this.#stopSigningWait()
   }
 
   /**
@@ -653,7 +671,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
     signature.isCancelled = true
     const stopConnects = this.#signatures.get(signature)
-    // Ended, so nothing of it is left to stop
+    // No longer in progress: a connect for it doesn't start (see `#unlessSigningCancelled`)
     this.#signatures.delete(signature)
     stopConnects?.forEach((stopConnecting) => stopConnecting())
     if (this.#signingWait?.signature === signature) this.#stopSigningWait()
@@ -668,7 +686,8 @@ class LatticeController extends EventEmitter implements ExternalSignerController
    * Sends a signing request of `signature` to the Lattice1, which shows it until the user approves
    * or rejects it there, or the request times out. Every signing request goes through here, so
    * none is sent once the user cancelled the signature, nor for a signature that didn't start
-   * with `unlockForSignature` (e.g. a call from the UI).
+   * with `unlockForSignature` (e.g. a call from the UI). Nor while the Lattice1 shows another
+   * request (see `isRequestShown`), e.g. of a signature that connected before that one was sent.
    */
   async signOnDevice(
     signature: LatticeSignature,
@@ -682,12 +701,19 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       throw new ExternalSignerError(SIGNATURE_NOT_STARTED_MESSAGE, { sendCrashReport: true })
     }
 
+    if (this.isRequestShown) throw new ExternalSignerError(EARLIER_REQUEST_SHOWN_MESSAGE)
+
     const client = this.walletSDK
     if (!client) {
       throw new ExternalSignerError(NOT_CONNECTED_FOR_SIGNING_MESSAGE, { sendCrashReport: true })
     }
 
-    return client.sign(request)
+    this.#setIsRequestShown(true)
+    try {
+      return await client.sign(request)
+    } finally {
+      this.#setIsRequestShown(false)
+    }
   }
 
   /** Disconnects the Lattice1 and removes its saved session, for "Use another Lattice" */
@@ -776,7 +802,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     signingStatus: 'needsPairing' | 'unavailable',
     signature: LatticeSignature
   ): Promise<void> {
-    // Cancelled while connecting, so nothing is shown to wait for
+    // Cancelled after its connect ended, when nothing would stop this wait anymore
     if (signature.isCancelled) {
       return Promise.reject(new ExternalSignerError(SIGNING_CANCELLED_MESSAGE))
     }
@@ -859,6 +885,9 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     deviceId: string,
     isStillWanted: () => boolean
   ): Promise<boolean> {
+    // E.g. the connect screen in another window. See `isRequestShown`
+    if (this.isRequestShown) throw new ExternalSignerError(REQUEST_SHOWN_MESSAGE)
+
     const request = client.connect(deviceId)
     this.#latestConnects.set(client, request)
 

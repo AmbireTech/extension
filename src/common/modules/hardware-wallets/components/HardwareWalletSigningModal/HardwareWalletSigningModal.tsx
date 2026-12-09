@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo } from 'react'
 import { View } from 'react-native'
 
 import { HARDWARE_WALLET_DEVICE_NAMES } from '@ambire-common/consts/hardwareWallets'
@@ -21,8 +21,11 @@ import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 import useCompactLayout from '@common/hooks/useCompactLayout'
+import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import useToast from '@common/hooks/useToast'
 import LatticeSigningPairing from '@common/modules/hardware-wallets/components/LatticeSigningPairing'
 import SigningRequestDetails from '@common/modules/hardware-wallets/components/SigningRequestDetails'
 import spacings from '@common/styles/spacings'
@@ -54,6 +57,9 @@ const iconByKeyType = {
 
 const { isTab } = getUiType()
 
+const selectIsLatticeRequestShown = (state: AllControllersMappingType['LatticeController']) =>
+  state.isRequestShown
+
 const HardwareWalletSigningModal = ({
   keyType,
   isVisible,
@@ -68,6 +74,11 @@ const HardwareWalletSigningModal = ({
   const { ref, open, close } = useSheetRef()
   const { theme } = useTheme()
   const { isCompactLayout, isNarrowWebLayout } = useCompactLayout()
+  const { addToast } = useToast()
+  const { state: isLatticeRequestShown } = useController(
+    'LatticeController',
+    selectIsLatticeRequestShown
+  )
 
   useEffect(() => {
     if (isVisible) open()
@@ -101,12 +112,26 @@ const HardwareWalletSigningModal = ({
 
   const deviceName = HARDWARE_WALLET_DEVICE_NAMES[keyType]
 
+  const handleCancel = useCallback(() => {
+    // The Lattice1 can't take a request it shows off its screen, so it stays there until the
+    // user rejects it, and Ambire sends no other request until then
+    if (keyType === 'lattice' && isLatticeRequestShown) {
+      addToast(
+        t(
+          'Signing was cancelled in Ambire. Your Lattice1 still shows the request, so reject it on your Lattice1 too.'
+        ),
+        { type: 'info' }
+      )
+    }
+    cancelReq?.()
+  }, [keyType, isLatticeRequestShown, addToast, t, cancelReq])
+
   // The sheet can't be swiped away, so this is the way out when the device never answers
   const cancelButton = !!cancelReq && (
     <Button
       type="danger"
       text={t('Cancel request')}
-      onPress={cancelReq}
+      onPress={handleCancel}
       hasBottomSpacing={false}
       style={isCompactLayout ? undefined : spacings.mtLg}
     />
