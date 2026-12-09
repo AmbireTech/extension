@@ -1,39 +1,54 @@
 # E2E tests of the browser extension
 
-Read the root `AGENTS.md` first. This file covers only what is specific to the Playwright tests of
-the extension. `e2e-mobile-tests/` is a separate Mobilewright project and this file does not apply
-to it.
+This file holds only two things: facts about this suite that take time to find in the code, and
+the rules the team agreed on. Do not add general Playwright or testing advice. Before you add a
+line, check that it is one of the two and that no other section already says it.
 
-Read the file for your task before you start:
+Read the root `AGENTS.md` first. `e2e-mobile-tests/` is a separate Mobilewright project and this
+file does not apply to it. Machine setup and the Ledger emulator are in `README.md`.
 
-- Write or change a test: `docs/writing-tests.md`
-- Fix a failing or flaky test: `docs/debugging-failures.md`
-- Set up the machine or the Ledger emulator: `README.md`
-
-## What a test is for
+## Rules
 
 A test is worth its CI time only if it fails on a bug that a user can hit. The worst bugs here
-lose funds, make the user sign something other than what the screen shows, or leak secrets. A test
-that only proves that a screen renders, or that repeats a unit test, costs minutes and catches
-nothing.
+lose funds, make the user sign something other than what the screen shows, or leak secrets.
 
-- **Every check can fail.** Check with web-first `expect(locator)` matchers. `isVisible()`,
-  `count()` and `innerText()` return a value; they check nothing until an `expect` reads it.
-  `BasePage.isVisible` is not an assertion.
-- **Act as a user.** Click and type what a user clicks and types, and check what the user sees. Do
-  not call controller methods or write storage to reach a state in the middle of a test. The only
-  exception is the storage that `pages.initWithStorage` writes before the wallet opens.
-- **Wait for a state, never for time.** No `waitForTimeout`, `setTimeout` or `sleep`. Wait for a
-  locator, a URL, a response or an event. If no such state exists, keep the wait and write a
-  comment with the reason.
+- **Every check can fail.** `BasePage.isVisible` returns a value and is not an assertion.
+- **Act as a user.** Do not call controller methods or write storage to reach a state in the
+  middle of a test. The only exception is the storage that `pages.initWithStorage` writes before
+  the wallet opens.
+- **Wait for a state, never for time.** No `waitForTimeout`, `setTimeout` or `sleep`. If no state
+  exists to wait for, keep the wait and write a comment with the reason.
 - **No new timeout overrides.** The defaults in `playwright.config.ts` are already long. A longer
   timeout needs a comment with the real reason, such as a block confirmation on a live network.
-- **No retries, skips or swallowed errors.** Only `@tx` tests retry, because live networks fail.
-  Never wrap a step in `.catch(() => {})`, `try` without a rethrow, or `test.skip` to make a run
-  green.
-- **Add to an existing test first.** Starting the extension and reaching a state is the slow part
-  of every test. When a test already reaches the state you need, add your check to it. Write a new
-  test only for a new journey or a new state.
+- **No retries, skips or swallowed errors.** Only `@tx` tests retry
+  (`mainConstants.txTestRetries`), because live networks fail. Never make a run green with
+  `.catch(() => {})`, a `try` without a rethrow, `test.skip` or a weaker assertion.
+- **Check our logic, not outside data.** Balances, prices, routes and token lists from live
+  services change. When a test needs an exact outside value, return it with `context.route`.
+  Routes also catch the requests of the extension's service worker.
+
+## Writing a test
+
+1. **Name the bug first.** Write in one sentence the bug that would turn the check red. When you
+   cannot, push back instead of writing the test. A task that lists test cases is a starting
+   point: check each case against the app and against the tests that already exist.
+2. **Extend before you add.** Starting the extension and reaching a state is the slow part of every
+   test. Search `tests/` and `flows/` for a test that reaches the same state with the same account
+   type, and add an `expect` or a `test.step` to it. Write a new test only for a new journey, or
+   when the check would break the story of the existing test. Checks that leave no state behind
+   can share one session with `test.beforeAll` (`tests/sharedState/sharedState.spec.ts`).
+3. **Mock the broadcast** unless the broadcast is what the test is about. Add a `@tx` test only
+   when no other `@tx` test sends the same kind of transaction from the same account type.
+4. **On a sign screen**, check the recipient, the token, the amount and the fee.
+5. **When an element has no test ID**, add a `testID` in the app and its constant in
+   `constants/selectors.ts`. Put a new helper on the page object of the screen it acts on, not in
+   the spec.
+6. **Prove it.**
+   - Break the condition that the test checks once, and read the failure message. It must tell a
+     reader what went wrong without opening the code.
+   - Run a new mocked test with `--repeat-each=<n>`, then run its whole file, to find flakiness and
+     a dependency on order. Never repeat a `@tx` test, because each run sends a real transaction
+     from a shared account. Never repeat a hardware test, because all its runs share one device.
 
 ## How the suite works
 
@@ -95,6 +110,25 @@ Every `test.describe` has a feature tag, such as `@transfer`, with a script of t
 A new test without a `@tx` or hardware tag runs in the parallel shards. It must not depend on
 another test, on the order of tests or on the state that another test leaves behind.
 
+## When a test fails
+
+- **CI report.** The `playwright-report` artifact of the run holds the merged report, with a trace
+  for every failed test. Get it with `gh run download <run id> -n playwright-report -D <folder>`
+  and open it with `npx playwright show-report <folder>`.
+- **Background logs.** The console of the extension's service worker is printed in the test output
+  with the `[service-worker]` prefix. Controller errors are there, not in the page console.
+
+| What you see                                                     | Cause                                                                                                | What to do                                                                          |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| A Ledger test stops on "Connect Ledger"                          | The build was made without `IS_LEDGER_EMULATOR=true`, or the emulator is not running                 | See the Ledger steps in `README.md`                                                 |
+| A nonce error in a `@tx` test, such as "Another transaction ..." | Another run, the mobile e2e workflow or a local run sent from the same test account at the same time | Not an app bug if it passes alone. Never run `@tx` tests locally while CI runs them |
+| The balance check fails                                          | A test account is low on funds                                                                       | Top up the account. It is not a test bug                                            |
+| "The broadcast mock blocked ..."                                 | The app sent a transaction on a path the mock does not know, such as a new bundler or provider       | Teach `utils/broadcastMock.ts` the path. Never let it through                       |
+
+When the app is wrong, the test did its job: fix the app, or report the bug and keep the test red.
+When an outside service is down, name the service in the PR. Users hit the same outage, so the red
+run is correct.
+
 ## Commands
 
 Run these in this folder. The extension build runs from the repo root (see `README.md`).
@@ -104,6 +138,5 @@ Run these in this folder. The extension build runs from the repo root (see `READ
 - One file: `npx playwright test tests/transfer/transfer.spec.ts`
 - One test: add `-g "<part of the test name>"`
 - Watch the browser: `PLAYWRIGHT_HEADED=true`, and slow it down with `PLAYWRIGHT_SLOW_MO=<ms>`
-- Look for flakiness: `--repeat-each=5`
 - Open the report or a trace: `npx playwright show-report html-report`,
   `npx playwright show-trace <trace.zip>`
