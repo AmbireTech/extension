@@ -1,18 +1,17 @@
-import React, { useContext, useEffect, useRef, useState } from 'react'
-import { Animated, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
+import { LayoutChangeEvent, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import GasTankModal from '@common/components/GasTankModal'
 import { ControllersStateLoadedContext } from '@common/contexts/controllersStateLoadedContext'
 import { useIsScreenSettled } from '@common/contexts/screenFocusContext'
 import useController from '@common/hooks/useController'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
-import useDebounce from '@common/hooks/useDebounce'
 import useTheme from '@common/hooks/useTheme'
 import DashboardOverview from '@common/modules/dashboard/components/DashboardOverview'
-import { OVERVIEW_CONTENT_MAX_HEIGHT } from '@common/modules/dashboard/components/DashboardOverview/DashboardOverview'
 import DashboardPages from '@common/modules/dashboard/components/DashboardPages'
+import type { OverviewCollapse } from '@common/modules/dashboard/components/DashboardPagesCarousel/DashboardPagesCarousel'
 import DashboardShell from '@common/modules/dashboard/components/DashboardShell'
 import PendingActionWindowModal from '@common/modules/dashboard/components/PendingActionWindowModal'
 import useDashboardReload from '@common/modules/dashboard/hooks/useDashboardReload'
@@ -20,18 +19,23 @@ import getStyles from '@common/modules/dashboard/screens/styles' // Keeping styl
 import { SPACING_MI, SPACING_SM, SPACING_XL } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
+import StatusBannerHaptics from '@mobile/modules/dashboard/components/StatusBannerHaptics'
 
 const DashboardScreen = () => {
   const { styles } = useTheme(getStyles)
-  const { ref: gasTankModalRef, open: openGasTankModal, close: closeGasTankModal } = useModalize()
-  const [dashboardOverviewSize, setDashboardOverviewSize] = useState({
-    width: 0,
-    height: 0
-  })
-  const debouncedDashboardOverviewSize = useDebounce({ value: dashboardOverviewSize, delay: 100 })
-  // The overview doesn't collapse on scroll on mobile, so this stays at its max.
-  // It is still needed, as the pages animate it back open when a tab is opened.
-  const animatedOverviewHeight = useRef(new Animated.Value(OVERVIEW_CONTENT_MAX_HEIGHT)).current
+  const { ref: gasTankModalRef, open: openGasTankModal, close: closeGasTankModal } = useSheetRef()
+  // The pager starts where the collapsed overview ends and slides over the part that
+  // collapses, so a collapse never resizes or redraws anything. Both heights are static.
+  const [overviewHeight, setOverviewHeight] = useState(0)
+  const [collapsibleOverviewHeight, setCollapsibleOverviewHeight] = useState(0)
+
+  const onOverviewLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
+    setOverviewHeight(nativeEvent.layout.height)
+  }, [])
+  // Until then the pager doesn't know where to start, and would be drawn over the overview
+  const isOverviewMeasured = !!overviewHeight && !!collapsibleOverviewHeight
+  // How far the pager has slid over the overview, which moves its background in step
+  const [overviewCollapse, setOverviewCollapse] = useState<OverviewCollapse>()
 
   const {
     state: { account, portfolio }
@@ -68,7 +72,9 @@ const DashboardScreen = () => {
       keyboardAwareFooter={false}
     >
       <View style={flexbox.flex1}>
-        <View style={[styles.container, { paddingTop: overviewPaddingTop }]}>
+        <View
+          style={[styles.container, { paddingTop: isShowingRealTree ? 0 : overviewPaddingTop }]}
+        >
           {!isShowingRealTree ? (
             <DashboardShell />
           ) : (
@@ -80,17 +86,35 @@ const DashboardScreen = () => {
                 account={account}
               />
               <PendingActionWindowModal />
-              <DashboardOverview
-                openGasTankModal={openGasTankModal}
-                animatedOverviewHeight={animatedOverviewHeight}
-                dashboardOverviewSize={debouncedDashboardOverviewSize}
-                setDashboardOverviewSize={setDashboardOverviewSize}
-              />
-              <DashboardPages
-                animatedOverviewHeight={animatedOverviewHeight}
-                onRefresh={reloadAccount}
-                refreshing={isManuallyRefreshing}
-              />
+              <StatusBannerHaptics />
+              {/* Rendered before the pager, which has to be drawn over it */}
+              <View
+                style={[styles.overviewOverlay, { paddingTop: overviewPaddingTop }]}
+                onLayout={onOverviewLayout}
+              >
+                <DashboardOverview
+                  openGasTankModal={openGasTankModal}
+                  onCollapsibleHeightChange={setCollapsibleOverviewHeight}
+                  overviewCollapse={overviewCollapse}
+                />
+              </View>
+              <View
+                style={[
+                  flexbox.flex1,
+                  {
+                    marginTop: overviewHeight - collapsibleOverviewHeight,
+                    opacity: isOverviewMeasured ? 1 : 0
+                  }
+                ]}
+                pointerEvents="box-none"
+              >
+                <DashboardPages
+                  onRefresh={reloadAccount}
+                  refreshing={isManuallyRefreshing}
+                  overviewHeight={collapsibleOverviewHeight}
+                  onOverviewCollapseChange={setOverviewCollapse}
+                />
+              </View>
             </>
           )}
         </View>

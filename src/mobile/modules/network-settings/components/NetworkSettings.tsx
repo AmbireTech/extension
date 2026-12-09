@@ -2,25 +2,25 @@ import React, { useCallback, useContext, useEffect, useMemo, useState } from 're
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import NetworkAvailableFeatures from '@common/components/NetworkAvailableFeatures'
 import NetworkDetails from '@common/components/NetworkDetails'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
-import { isAmbireNext, isDev } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
+import BatchingControlOption from '@common/modules/settings/components/BatchingControlOption'
+import { isBatchingVisible } from '@common/modules/settings/constants/settingsItems'
 import Network from '@common/modules/settings/components/Networks/Network'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { SettingsRoutesContext } from '@web/modules/settings/contexts/SettingsRoutesContext'
-
-import BatchingControlOption from './BatchingControlOption'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -36,7 +36,7 @@ const NetworksSettings = () => {
     ref: networkDetailsSheetRef,
     open: openNetworkDetailsSheet,
     close: closeNetworkDetailsSheet
-  } = useModalize()
+  } = useSheetRef()
   const { state: allNetworks } = useController('NetworksController', selectAllNetworks)
   const {
     state: { providers }
@@ -180,6 +180,7 @@ const NetworksSettings = () => {
           keyExtractor={keyExtractor as any}
           ListEmptyComponent={renderEmptyState}
           stickySectionHeadersEnabled
+          keyboardDismissMode="on-drag"
         />
       </View>
 
@@ -189,6 +190,7 @@ const NetworksSettings = () => {
         closeBottomSheet={closeNetworkDetailsSheet}
         onClosed={() => setSelectedChainId(undefined)}
       >
+        <SheetHeaderRow />
         <View style={spacings.mbSm}>
           <NetworkDetails
             name={selectedNetwork?.name || '-'}
@@ -198,14 +200,18 @@ const NetworksSettings = () => {
             nativeAssetSymbol={selectedNetwork?.nativeAssetSymbol || '-'}
             nativeAssetName={selectedNetwork?.nativeAssetName || '-'}
             explorerUrl={selectedNetwork?.explorerUrl || '-'}
-            batchMaxCount={selectedNetwork ? selectedNetworkProvider?.batchMaxCount : '-'}
+            batchMaxCount={
+              selectedNetwork && !selectedNetwork.disabled
+                ? selectedNetworkProvider?.batchMaxCount
+                : '-'
+            }
             allowRemoveNetwork
           />
         </View>
         {!!selectedNetwork && !!selectedChainId && (
           <NetworkAvailableFeatures features={selectedNetwork.features} chainId={selectedChainId} />
         )}
-        {(isDev || isAmbireNext) && (
+        {isBatchingVisible() && (
           <View style={spacings.mtSm}>
             <BatchingControlOption />
           </View>

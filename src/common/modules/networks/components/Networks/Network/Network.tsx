@@ -1,6 +1,7 @@
 import React, { FC, useCallback } from 'react'
 import { Pressable, View } from 'react-native'
 
+import { canPriceNetwork } from '@ambire-common/libs/tokenPrices/canPriceNetwork'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import KebabMenuIcon from '@common/assets/svg/KebabMenuIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
@@ -12,7 +13,9 @@ import useController from '@common/hooks/useController'
 import { AnimatedPressable, DURATIONS, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import { NO_BLOCK_EXPLORER_AVAILABLE_TOOLTIP } from '@common/modules/networks/components/NetworkBottomSheet'
+import useNetworksBalances from '@common/modules/networks/hooks/useNetworksBalances'
 import getStyles from '@common/modules/networks/styles'
+import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import spacings from '@common/styles/spacings'
 import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -38,9 +41,14 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
     }
   })
   const { state: networks } = useController('NetworksController', selectNetworks)
+  const { state: isTokenPricesEnabled } = useController(
+    'FeatureFlagsController',
+    selectIsTokenPricesEnabled
+  )
   const {
-    state: { portfolio, dashboardNetworkFilter }
+    state: { dashboardNetworkFilter }
   } = useController('SelectedAccountController')
+  const { balancePerNetwork, isPrivacyPoolsAccount } = useNetworksBalances()
 
   const isInternalNetwork = chainId === 'rewards' || chainId === 'gasTank'
   // Doesn't have to be binded
@@ -59,7 +67,12 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
     await openBlockExplorer(networkData?.explorerUrl)
   }, [networkData, openBlockExplorer, isBlockExplorerMissing])
 
-  const networkBalance = portfolio.balancePerNetwork[chainId.toString()] || 0
+  const networkBalance = balancePerNetwork[chainId.toString()] || 0
+  // Unknown, rather than zero, when the network's tokens can't get a price from the source the
+  // user picked (e.g. World Chain). A balance that's there anyway (e.g. a DeFi position that
+  // comes with its value) is still shown.
+  const isBalanceUnknown =
+    !networkBalance && !!networkData && !canPriceNetwork(networkData, isTokenPricesEnabled)
   let networkName = networkData?.name
 
   if (chainId === 'rewards') {
@@ -93,39 +106,42 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
         >
           {networkName}
         </Text>
-        <AnimatedPressable
-          // Bind the parent animation so its hover state doesn't get lost
-          // when hovering over the explorer icon
-          onHoverIn={triggerHovered}
-          onPress={handleOpenBlockExplorer}
-          dataSet={createGlobalTooltipDataSet({
-            id: tooltipBlockExplorerMissingId,
-            content: NO_BLOCK_EXPLORER_AVAILABLE_TOOLTIP,
-            hidden: !isBlockExplorerMissing
-          })}
-          style={[
-            spacings.mlSm,
-            explorerIconAnimStyle,
-            (dashboardNetworkFilter === chainId || isHovered) &&
-              !isInternalNetwork && { opacity: 1 }
-          ]}
-        >
-          {({ hovered }: any) => (
-            <OpenIcon
-              width={24}
-              height={24}
-              color={hovered ? theme.primaryText : theme.iconPrimary}
-              style={isBlockExplorerMissing && { opacity: 0.4 }}
-            />
-          )}
-        </AnimatedPressable>
+        {/* A Privacy Pools account has no address to show in an explorer */}
+        {!isPrivacyPoolsAccount && (
+          <AnimatedPressable
+            // Bind the parent animation so its hover state doesn't get lost
+            // when hovering over the explorer icon
+            onHoverIn={triggerHovered}
+            onPress={handleOpenBlockExplorer}
+            dataSet={createGlobalTooltipDataSet({
+              id: tooltipBlockExplorerMissingId,
+              content: NO_BLOCK_EXPLORER_AVAILABLE_TOOLTIP,
+              hidden: !isBlockExplorerMissing
+            })}
+            style={[
+              spacings.mlSm,
+              explorerIconAnimStyle,
+              (dashboardNetworkFilter === chainId || isHovered) &&
+                !isInternalNetwork && { opacity: 1 }
+            ]}
+          >
+            {({ hovered }: any) => (
+              <OpenIcon
+                width={24}
+                height={24}
+                color={hovered ? theme.primaryText : theme.iconPrimary}
+                style={isBlockExplorerMissing && { opacity: 0.4 }}
+              />
+            )}
+          </AnimatedPressable>
+        )}
       </View>
       <View style={[flexbox.alignCenter, flexbox.directionRow]}>
         <Text
           weight="medium"
           appearance={dashboardNetworkFilter === chainId ? 'primaryText' : 'secondaryText'}
         >
-          {`${formatDecimals(networkBalance, 'value')}` || '$-'}
+          {isBalanceUnknown ? '$-' : formatDecimals(networkBalance, 'value')}
         </Text>
         {!isInternalNetwork && !isMobile && (
           <Pressable

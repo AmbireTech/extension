@@ -55,7 +55,7 @@ const FeeValue = React.memo(({ fee, token }: FeeValueProps) => {
         <Text fontSize={14} weight="semiBold">
           {formatDecimals(Number(fee.amountFormatted), 'amount')} {token.symbol}
         </Text>
-        <Text appearance="secondaryText" fontSize={12} weight="medium">
+        <Text appearance="secondaryText" fontSize={12} weight="medium" testID="fee-amount-usd">
           {formatDecimals(Number(fee.amountUsd), 'value')}
         </Text>
       </View>
@@ -97,7 +97,6 @@ const GasFeeUpdatedModal = ({ signAccountOpState, onAccept, onCancel }: Props) =
       title={hasEnoughFunds ? t('Gas fee updated') : t('Insufficient funds')}
       description={t('Network fee changed significantly while preparing the transaction')}
       primaryButtonText={t('Accept and continue')}
-      secondaryButtonText={t('Cancel')}
       onPrimaryButtonPress={onAccept}
       onSecondaryButtonPress={onCancel}
       type={hasEnoughFunds ? 'info' : 'error'}

@@ -6,8 +6,8 @@ const COMMON_ROUTES = {
   // Side panel cannot render the full tab-only onboarding flow; this route is the placeholder
   // shown when there are no accounts in the side panel.
   sidePanelNoAccounts: 'side-panel-no-accounts',
-  networksConfiguration: 'networks-configuration',
-  privacyOptOutsConfiguration: 'privacy-opt-outs-configuration',
+  privacySetup: 'privacy-setup',
+  privacySetupNetworkConnection: 'privacy-setup/network-connection',
   importPrivateKey: 'import-private-key',
   importSmartAccountJson: 'import-smart-account-json',
   importSeedPhrase: 'import-recovery-phrase',
@@ -19,9 +19,9 @@ const COMMON_ROUTES = {
   accountPicker: 'account-picker',
   onboardingCompleted: 'wallet-setup-completed',
   viewOnlyAccountAdder: 'view-only-account-adder',
-  safeImport: 'safe-import',
   safeImportAddress: 'safe-import-address',
   safeImportByOwner: 'safe-import-by-owner',
+  safeCreate: 'safe-create',
   qrConnect: 'qr-connect',
   transfer: 'transfer',
   topUpGasTank: 'top-up-gas-tank',
@@ -56,11 +56,15 @@ const MOBILE_ROUTES = {
   dappWebView: 'explore/webview',
   qrReader: 'qr-reader',
   migrationOnboarding: 'migration-onboarding',
-  importAccountsFromExtension: 'import-accounts-from-extension'
+  importFromExtension: 'import-from-extension',
+  accountSmartSettings: 'settings/accounts/smart-settings',
+  notificationsSettings: 'settings/notifications'
 }
 
 const WEB_ROUTES = {
   ...COMMON_ROUTES,
+  privacyPoolsSend: 'privacy-pools-send',
+  privacyPoolsTokenDetails: 'privacy-pools-token-details',
   earn: 'earn',
   transactions: 'transactions',
   signedMessages: 'signed-messages',
@@ -79,12 +83,16 @@ const WEB_ROUTES = {
   addressBook: 'settings/address-book',
   manageTokens: 'settings/manage-tokens',
   recoveryPhrasesSettings: 'settings/recovery-phrases',
-  safeImport: 'safe-import',
   optOuts: 'settings/opt-outs',
+  optOutsNetworkConnection: 'settings/opt-outs/network-connection',
   survey: 'survey',
   qrPermission: 'qr-permission',
-  exportAccountsToMobile: 'export-accounts-to-mobile',
-  importAccountsFromMobile: 'import-accounts-from-mobile',
+  exportToMobile: 'export-to-mobile',
+  importFromMobile: 'import-from-mobile',
+  pq1Connect: 'pq1-connect',
+  latticeConnect: 'lattice-connect',
+  oneKeyConnect: 'onekey-connect',
+  ambireIceConnect: 'ambire-ice-connect',
   // INTERNAL ROUTES
   internalLogs: 'internal/logs'
 }
@@ -143,16 +151,20 @@ const ONBOARDING_WEB_ROUTES = [
   COMMON_ROUTES.viewOnlyAccountAdder,
   COMMON_ROUTES.ledgerConnect,
   COMMON_ROUTES.trezorConnect,
+  WEB_ROUTES.oneKeyConnect,
+  WEB_ROUTES.ambireIceConnect,
   COMMON_ROUTES.keyStoreSetup,
   COMMON_ROUTES.accountPersonalize,
   COMMON_ROUTES.accountPicker,
   COMMON_ROUTES.onboardingCompleted,
-  COMMON_ROUTES.safeImport,
   COMMON_ROUTES.safeImportAddress,
   COMMON_ROUTES.safeImportByOwner,
+  COMMON_ROUTES.safeCreate,
   COMMON_ROUTES.qrConnect,
-  WEB_ROUTES.importAccountsFromMobile,
-  MOBILE_ROUTES.importAccountsFromExtension
+  WEB_ROUTES.pq1Connect,
+  WEB_ROUTES.latticeConnect,
+  WEB_ROUTES.importFromMobile,
+  MOBILE_ROUTES.importFromExtension
 ] as const
 
 export {

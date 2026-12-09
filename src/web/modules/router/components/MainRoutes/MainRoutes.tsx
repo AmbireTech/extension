@@ -2,11 +2,12 @@ import React, { Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Route, Routes, useLocation } from 'react-router-dom'
 
+import { isAmbireIceEnabled, isPrivacyPoolsSupported } from '@common/config/env'
 import TrendingTokensScreen from '@common/modules/explore/screens/TrendingTokensScreen'
-import WalletStakingScreen from '@web/modules/wallet-staking/screens/WalletStakingScreen'
 import NoConnectionScreen from '@common/modules/no-connection/screens/NoConnectionScreen'
 import AuthenticatedRoute from '@common/modules/router/components/AuthenticatedRoute'
 import KeystoreUnlockedRoute from '@common/modules/router/components/KeystoreUnlockedRoute'
+import RegularAccountRoute from '@common/modules/router/components/RegularAccountRoute'
 import routesConfig from '@common/modules/router/config/routesConfig'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import TrendingTokenDetailsScreen from '@common/modules/token-details/screens/TrendingTokenDetailsScreen'
@@ -16,6 +17,8 @@ import SidePanelNoAccountsScreen from '@web/modules/auth/screens/SidePanelNoAcco
 import ExploreScreen from '@web/modules/explore/screens/ExploreScreen'
 import ExploreSectionScreen from '@web/modules/explore/screens/ExploreSectionScreen'
 import NetworksScreen from '@web/modules/networks/screens'
+import PrivacyPoolsSendScreen from '@web/modules/privacy-pools/screens/PrivacyPoolsSendScreen'
+import PrivacyPoolsTokenDetailsScreen from '@web/modules/privacy-pools/screens/PrivacyPoolsTokenDetailsScreen'
 import ReceiveScreen from '@web/modules/receive/screens/ReceiveScreen'
 import NavMenu from '@web/modules/router/components/NavMenu'
 import TabOnlyRoute from '@web/modules/router/components/TabOnlyRoute'
@@ -29,6 +32,7 @@ import SurveyScreen from '@web/modules/survey/screens/SurveyScreen/SurveyScreen'
 import SwapAndBridgeScreen from '@web/modules/swap-and-bridge/screens/SwapAndBridgeScreen'
 import TokenDetailsScreen from '@web/modules/token-details/screens/TokenDetailsScreen'
 import TransferScreen from '@web/modules/transfer/screens/TransferScreen'
+import WalletStakingScreen from '@web/modules/wallet-staking/screens/WalletStakingScreen'
 
 const MainRoutes = () => {
   const location = useLocation()
@@ -58,14 +62,6 @@ const MainRoutes = () => {
             element={<SettingsGroupScreen pick={(m) => m.InternalLogsScreen} />}
           />
           <Route
-            path={WEB_ROUTES.networksConfiguration}
-            element={<SettingsGroupScreen pick={(m) => m.NetworksConfiguration} />}
-          />
-          <Route
-            path={WEB_ROUTES.privacyOptOutsConfiguration}
-            element={<SettingsGroupScreen pick={(m) => m.PrivacyOptOutsConfiguration} />}
-          />
-          <Route
             path={WEB_ROUTES.keyStoreSetup}
             element={<AuthGroupScreen pick={(m) => m.KeyStoreSetupScreen} />}
           />
@@ -79,6 +75,15 @@ const MainRoutes = () => {
           />
 
           <Route element={<KeystoreUnlockedRoute />}>
+            {/* Open during the first setup, but once set up, a locked wallet's settings stay locked */}
+            <Route
+              path={WEB_ROUTES.privacySetup}
+              element={<SettingsGroupScreen pick={(m) => m.PrivacySetupScreen} />}
+            />
+            <Route
+              path={WEB_ROUTES.privacySetupNetworkConnection}
+              element={<SettingsGroupScreen pick={(m) => m.PrivacyNetworkConnectionScreen} />}
+            />
             <Route
               path={WEB_ROUTES.getStarted}
               element={<AuthGroupScreen pick={(m) => m.GetStartedScreen} />}
@@ -109,9 +114,15 @@ const MainRoutes = () => {
               element={<AuthGroupScreen pick={(m) => m.LedgerConnectScreen} />}
             />
             <Route
-              path={WEB_ROUTES.safeImport}
-              element={<AuthGroupScreen pick={(m) => m.SafeImportMethodScreen} />}
+              path={WEB_ROUTES.oneKeyConnect}
+              element={<AuthGroupScreen pick={(m) => m.OneKeyConnectScreen} />}
             />
+            {isAmbireIceEnabled && (
+              <Route
+                path={WEB_ROUTES.ambireIceConnect}
+                element={<AuthGroupScreen pick={(m) => m.AmbireIceConnectScreen} />}
+              />
+            )}
             <Route
               path={WEB_ROUTES.safeImportAddress}
               element={<AuthGroupScreen pick={(m) => m.SafeImportScreen} />}
@@ -121,8 +132,20 @@ const MainRoutes = () => {
               element={<AuthGroupScreen pick={(m) => m.SafeImportByOwnerScreen} />}
             />
             <Route
+              path={WEB_ROUTES.safeCreate}
+              element={<AuthGroupScreen pick={(m) => m.SafeCreateScreen} />}
+            />
+            <Route
               path={WEB_ROUTES.qrConnect}
               element={<AuthGroupScreen pick={(m) => m.QrConnectScreen} />}
+            />
+            <Route
+              path={WEB_ROUTES.pq1Connect}
+              element={<AuthGroupScreen pick={(m) => m.PQ1ConnectScreen} />}
+            />
+            <Route
+              path={WEB_ROUTES.latticeConnect}
+              element={<AuthGroupScreen pick={(m) => m.LatticeConnectScreen} />}
             />
             <Route
               path={WEB_ROUTES.importPrivateKey}
@@ -154,14 +177,14 @@ const MainRoutes = () => {
               element={<AuthGroupScreen pick={(m) => m.QrCameraPermissionPage} />}
             />
             <Route
-              path={WEB_ROUTES.importAccountsFromMobile}
-              element={<AuthGroupScreen pick={(m) => m.ImportAccountsFromMobileScreen} />}
+              path={WEB_ROUTES.importFromMobile}
+              element={<AuthGroupScreen pick={(m) => m.ImportFromMobileScreen} />}
             />
 
             <Route element={<AuthenticatedRoute />}>
               <Route
-                path={WEB_ROUTES.exportAccountsToMobile}
-                element={<AuthGroupScreen pick={(m) => m.ExportAccountsToMobileScreen} />}
+                path={WEB_ROUTES.exportToMobile}
+                element={<AuthGroupScreen pick={(m) => m.ExportToMobileScreen} />}
               />
               <Route element={<SettingsRoutesProvider />}>
                 <Route
@@ -191,6 +214,10 @@ const MainRoutes = () => {
                   }
                 />
                 <Route
+                  path={WEB_ROUTES.manageTokens}
+                  element={<SettingsGroupScreen pick={(m) => m.ManageTokensSettingsScreen} />}
+                />
+                <Route
                   path={WEB_ROUTES.devicePasswordSet}
                   element={<SettingsGroupScreen pick={(m) => m.DevicePasswordSetSettingsScreen} />}
                 />
@@ -211,8 +238,8 @@ const MainRoutes = () => {
                   element={<SettingsGroupScreen pick={(m) => m.OptOutsScreen} />}
                 />
                 <Route
-                  path={WEB_ROUTES.manageTokens}
-                  element={<SettingsGroupScreen pick={(m) => m.ManageTokensSettingsScreen} />}
+                  path={WEB_ROUTES.optOutsNetworkConnection}
+                  element={<SettingsGroupScreen pick={(m) => m.OptOutsNetworkConnectionScreen} />}
                 />
                 <Route
                   path={WEB_ROUTES.addressBook}
@@ -233,13 +260,35 @@ const MainRoutes = () => {
 
         <Route element={<KeystoreUnlockedRoute />}>
           <Route element={<AuthenticatedRoute />}>
-            <Route path={WEB_ROUTES.transfer} element={<TransferScreen />} />
-            <Route path={WEB_ROUTES.topUpGasTank} element={<TransferScreen isTopUpScreen />} />
+            <Route element={<RegularAccountRoute />}>
+              <Route path={WEB_ROUTES.transfer} element={<TransferScreen />} />
+              <Route path={WEB_ROUTES.topUpGasTank} element={<TransferScreen isTopUpScreen />} />
+              <Route path={WEB_ROUTES.swapAndBridge} element={<SwapAndBridgeScreen />} />
+              <Route path={WEB_ROUTES.tokenDetails} element={<TokenDetailsScreen />} />
+              <Route path={WEB_ROUTES.explore} element={<ExploreScreen />} />
+              <Route path={WEB_ROUTES.exploreSection} element={<ExploreSectionScreen />} />
+              <Route path={WEB_ROUTES.walletStaking} element={<WalletStakingScreen />} />
+              <Route
+                path={WEB_ROUTES.trendingTokenDetails}
+                element={<TrendingTokenDetailsScreen />}
+              />
+            </Route>
+            <Route path={WEB_ROUTES.receive} element={<ReceiveScreen />} />
+            <Route path={WEB_ROUTES.networks} element={<NetworksScreen />} />
+            {/* Unreachable where Privacy Pools are not supported, even by a typed-in URL */}
+            {isPrivacyPoolsSupported && (
+              <>
+                <Route path={WEB_ROUTES.privacyPoolsSend} element={<PrivacyPoolsSendScreen />} />
+                <Route
+                  path={WEB_ROUTES.privacyPoolsTokenDetails}
+                  element={<PrivacyPoolsTokenDetailsScreen />}
+                />
+              </>
+            )}
             <Route
               path={WEB_ROUTES.signAccountOp}
               element={<RequestWindowGroupScreen pick={(m) => m.SignAccountOpScreen} />}
             />
-            <Route path={WEB_ROUTES.swapAndBridge} element={<SwapAndBridgeScreen />} />
             <Route
               path={WEB_ROUTES.signMessage}
               element={<RequestWindowGroupScreen pick={(m) => m.SignMessageScreen} />}
@@ -276,18 +325,8 @@ const MainRoutes = () => {
             />
 
             <Route path={WEB_ROUTES.menu} element={<NavMenu />} />
-            <Route path={WEB_ROUTES.tokenDetails} element={<TokenDetailsScreen />} />
             <Route path={WEB_ROUTES.accountSelect} element={<AccountSelectScreen />} />
-            <Route path={WEB_ROUTES.receive} element={<ReceiveScreen />} />
-            <Route path={WEB_ROUTES.explore} element={<ExploreScreen />} />
-            <Route path={WEB_ROUTES.exploreSection} element={<ExploreSectionScreen />} />
-            <Route path={WEB_ROUTES.walletStaking} element={<WalletStakingScreen />} />
             <Route path={WEB_ROUTES.trendingTokens} element={<TrendingTokensScreen />} />
-            <Route
-              path={WEB_ROUTES.trendingTokenDetails}
-              element={<TrendingTokenDetailsScreen />}
-            />
-            <Route path={WEB_ROUTES.networks} element={<NetworksScreen />} />
             <Route path={WEB_ROUTES.survey} element={<SurveyScreen />} />
           </Route>
         </Route>

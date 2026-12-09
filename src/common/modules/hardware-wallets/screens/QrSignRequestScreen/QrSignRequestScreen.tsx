@@ -2,22 +2,23 @@ import React, { useMemo } from 'react'
 import { useWindowDimensions, View } from 'react-native'
 
 import { HardwareWalletSigningRequest } from '@ambire-common/interfaces/signAccountOp'
+import type { IrCall } from '@ambire-common/libs/humanizer/interfaces'
+import Alert from '@common/components/Alert'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
 import Text from '@common/components/Text'
-import { isMobile, isWeb } from '@common/config/env'
+import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
+import useTheme from '@common/hooks/useTheme'
 import AnimatedQrCode from '@common/modules/hardware-wallets/components/AnimatedQrCode'
 import SigningRequestDetails from '@common/modules/hardware-wallets/components/SigningRequestDetails'
-import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
   onContinue: () => void
-  onReject: () => void
   urType: any
   urCborHex: any
   transactionProgress?: {
@@ -25,6 +26,13 @@ type Props = {
     total: number
   } | null
   signingRequest?: HardwareWalletSigningRequest | null
+  /** The calls as Ambire humanized them on the sign screen */
+  humanization?: IrCall[]
+  /**
+   * Set when the request is larger than what some QR wallets can show or scan, so the user
+   * is warned before scanning that the device may reject it.
+   */
+  isTooLargeForDevice?: boolean
 }
 
 // Matches what the QR wallets themselves animate at (the Keycard Shell firmware uses
@@ -37,17 +45,18 @@ const MAX_MOBILE_QR_SIZE = 400
 
 const QrSignRequestScreen = ({
   onContinue,
-  onReject,
   urType,
   urCborHex,
   transactionProgress = null,
-  signingRequest = null
+  signingRequest = null,
+  humanization,
+  isTooLargeForDevice = false
 }: Props) => {
   const { isCompactLayout: withMobileLayout, isNarrowWebLayout } = useCompactLayout()
   const { t } = useTranslation()
   const { themeType } = useTheme()
   const { width: windowWidth } = useWindowDimensions()
-  // Same sizing as the accounts sync export sheet: stretch the code to the full width
+  // Same sizing as the app data sync export sheet: stretch the code to the full width
   // available inside the sheet (padded by SPACING_SM on both sides), but cap it on
   // larger devices so it stays centered. The desktop panel has a fixed larger code.
   const qrSize = isMobile
@@ -82,6 +91,20 @@ const QrSignRequestScreen = ({
       <Text style={[spacings.mbSm, { textAlign: 'center' }]}>
         {t('Scan this QR code with your QR-based device to sign.')}
       </Text>
+      {isTooLargeForDevice && (
+        <Alert
+          type="warning"
+          size="sm"
+          title={t('This request may be too large for your device')}
+          text={t(
+            'Some devices can\'t display this much data and may reject it with an error such as "Invalid QR Code". If that happens, go back and sign with a different key, or contact your device maker\'s support.'
+          )}
+          style={{
+            ...spacings.mbSm,
+            ...(withMobileLayout ? { width: '100%' } : { width: 420 })
+          }}
+        />
+      )}
       <View style={[flexbox.alignCenter, flexbox.flex1, { width: '100%' }]}>
         {qrCode}
         {transactionProgress ? (
@@ -93,6 +116,7 @@ const QrSignRequestScreen = ({
         {!!signingRequest && (
           <SigningRequestDetails
             signingRequest={signingRequest}
+            humanization={humanization}
             style={
               withMobileLayout
                 ? [spacings.mtSm, { width: '100%' }]
@@ -100,8 +124,8 @@ const QrSignRequestScreen = ({
             }
           />
         )}
-        {/* Inside a bottom sheet the buttons are rendered as its sticky footer, so they
-        stay reachable no matter how tall the signing request details get */}
+        {/* Inside a bottom sheet the button is rendered as its sticky footer, so it stays
+        reachable no matter how tall the signing request details get. The sheet's X cancels */}
         {!withMobileLayout && (
           <FooterGlassView
             size="sm"
@@ -109,15 +133,7 @@ const QrSignRequestScreen = ({
             style={{ ...spacings.ptSm, marginTop: 'auto' }}
           >
             <Button
-              size="smaller"
-              hasBottomSpacing={false}
-              type="secondary"
-              text={t('Back')}
-              onPress={onReject}
-              style={isWeb ? { width: 98, ...spacings.mrLg } : undefined}
-            />
-            <Button
-              size="smaller"
+              size="regular"
               hasBottomSpacing={false}
               text={t('Get signature')}
               onPress={onContinue}

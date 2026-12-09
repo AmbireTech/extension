@@ -1,11 +1,15 @@
 import { EventEmitter as Emitter } from 'events'
+import { AppState } from 'react-native'
 
 import { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 import { MainController } from '@ambire-common/controllers/main/main'
+import { ErrorRef } from '@ambire-common/interfaces/eventEmitter'
 import { Fetch } from '@ambire-common/interfaces/fetch'
 import { UiManager, View } from '@ambire-common/interfaces/ui'
 import { getAccountKeysCount } from '@ambire-common/libs/keys/keys'
 import { KeystoreSigner } from '@ambire-common/libs/keystoreSigner/keystoreSigner'
+import { captureControllerException } from '@common/config/analytics/CrashAnalytics'
+import { reportControllerError } from '@common/config/analytics/crashReportHelpers'
 import { APP_VERSION, isAndroid, isDev } from '@common/config/env'
 import { AutoLockController } from '@common/controllers/auto-lock'
 import { WalletStateController } from '@common/controllers/wallet-state'
@@ -18,16 +22,31 @@ import QrHardwareSigner from '@common/modules/hardware-wallets/signers/QrHardwar
 import { resolveViewRoute } from '@common/modules/router/helpers'
 import { storage } from '@common/services/storage'
 import { Action, MethodAction } from '@common/types/actions'
-import { attachBalanceHint, getAppInstanceId, isAmbireApiUrl } from '@common/utils/analytics'
+import {
+  attachBalanceHint,
+  getAppInstanceId,
+  isAmbireAnalyticsEnabled,
+  isAmbireApiUrl
+} from '@common/utils/analytics'
+import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeaders'
+import { MOBILE_VIEW_ID } from '@mobile/constants/ui'
 import { handleActions } from '@mobile/handlers/handleActions'
 import LedgerController from '@mobile/modules/hardware-wallet/controllers/LedgerController'
 import NfcController from '@mobile/modules/hardware-wallet/controllers/NfcController'
 import TrezorController from '@mobile/modules/hardware-wallet/controllers/TrezorController'
+import type NotificationsController from '@mobile/modules/notifications/controllers/NotificationsController'
+import { presentLocalNotification } from '@mobile/modules/notifications/services/nativeNotifications'
+import { startNotifications } from '@mobile/modules/notifications/services/startNotifications'
 import { bootProfiler } from '@mobile/services/bootProfiler/bootProfiler'
 import { BOOT_MARK } from '@mobile/services/bootProfiler/constants'
 import ledgerTransportService from '@mobile/services/ledger/ledgerTransportService'
 
 import { buildStateForFE, queueCtrlStateIfGated, setCriticalControllers } from './bootPhase'
+import {
+  reportControllerHostError,
+  reportFailedAction,
+  syncCrashReportContext
+} from './crashReporting'
 import {
   emitCtrlError,
   emitCtrlUpdate,
@@ -62,14 +81,15 @@ const userBalances: Record<string, number> = {}
 
 /**
  * The fetch handed to the controllers. Only the internal Ambire APIs get the analytics
- * headers and params - requests to 3rd parties must never carry anything that identifies
- * the app instance. Resolved per request, because the keystore uid, the invite code and
+ * headers and params, and only while the user hasn't opted out of Ambire analytics -
+ * requests to 3rd parties must never carry anything that identifies the app instance. Resolved per request, because the keystore uid, the invite code and
  * the balance are not available at boot; a request fired before the keystore is
  * constructed goes out with an empty source, same as in the extension.
  */
 const fetchWithAnalytics: Fetch = (input, init) => {
   const url = input.toString()
-  if (!isAmbireApiUrl(url)) return fetch(input as any, init as any) as any
+  if (!isAmbireApiUrl(url) || !isAmbireAnalyticsEnabled(mainCtrl?.featureFlags))
+    return fetchWithRelayerCustomHeaders(input as any, init as any) as any
 
   // Optional all the way down, because a request can fire while the controllers are
   // still being constructed
@@ -93,7 +113,7 @@ const fetchWithAnalytics: Fetch = (input, init) => {
       ? attachBalanceHint(url, currentAccount.addr, userBalances[currentAccount.addr] || 0)
       : url
 
-  return fetch(urlWithHint, {
+  return fetchWithRelayerCustomHeaders(urlWithHint, {
     ...(init as any),
     // Applied last, so that the caller can never overwrite the analytics data
     headers: {
@@ -153,6 +173,7 @@ function debounceFrontEndEventUpdatesOnSameTick(
         ;(err as any).controllerName = ctrlName
         console.error('Debug: Failed to send update to UI for ctrl', ctrlName, err)
         emitCtrlError(ctrlName, [{ message: (err as any).message, stack: (err as any).stack }])
+        reportControllerHostError(err, ctrlName)
       }
     }
     ctrlOnUpdateIsDirtyFlags[ctrlName] = false
@@ -161,27 +182,52 @@ function debounceFrontEndEventUpdatesOnSameTick(
   return 'EMITTED'
 }
 
+/** The names of the registered controllers, as of the last registry change. */
+let registeredCtrlNames = new Set<string>()
+
+/**
+ * Tells the UI that the controllers removed from the registry are gone, so it doesn't keep
+ * their last state: a removed controller's pending update is dropped (see `sendUpdate`), and
+ * a new one with the same name would show it until it streams its own, e.g. the previous
+ * transaction's signing state on the next sign screen. Checked on the next tick, as a
+ * controller replaced by a new one is removed before the new one is added.
+ */
+const clearRemovedCtrlStatesOnNextTick = () => {
+  setTimeout(() => {
+    const currentNames = new Set(eventEmitterRegistry.values().map((ctrl) => ctrl.name))
+    registeredCtrlNames.forEach((ctrlName) => {
+      if (!currentNames.has(ctrlName)) emitCtrlUpdate(ctrlName, null)
+    })
+    registeredCtrlNames = currentNames
+  }, 0)
+}
+
 const eventEmitterRegistry = new EventEmitterRegistryController(() => {
+  clearRemovedCtrlStatesOnNextTick()
+
   eventEmitterRegistry.values().forEach((ctrl: any) => {
     const hasOnUpdateInitialized = ctrl.onUpdateIds.includes('mobile')
     if (!hasOnUpdateInitialized) {
       ctrl.onUpdate((forceEmit: boolean) => {
         debounceFrontEndEventUpdatesOnSameTick(ctrl.name, ctrl, forceEmit)
+        if (mainCtrl) syncCrashReportContext(ctrl, mainCtrl)
       }, 'mobile')
     }
 
     const hasOnErrorInitialized = ctrl.onErrorIds.includes('mobile')
     if (!hasOnErrorInitialized) {
-      ctrl.onError(() => {
+      ctrl.onError((error: ErrorRef) => {
         if (!ctrl.isInRegistry()) return
 
         emitCtrlError(ctrl.name, ctrl.emittedErrors)
+        reportControllerError(error, ctrl.name, captureControllerException)
       }, 'mobile')
     }
   })
 })
 
 let mainCtrl: MainController | null = null
+let notificationsCtrl: NotificationsController | null = null
 let nextWindowId = 1
 let currentWindowId = 1
 
@@ -225,8 +271,24 @@ const buildUiManager = (): UiManager => ({
     },
     event: new Emitter()
   },
+  // The controllers' notifications are posted only when the app is in the background,
+  // because while it is open the screen already shows the same thing
   notification: {
-    create: async () => {}
+    create: async ({ title, message }) => {
+      if (AppState.currentState === 'active') return
+      if (!notificationsCtrl?.canPost('transactions')) return
+
+      // Caught here, as the controllers await it right after broadcasting or signing, and a
+      // notification that fails to show must not fail them
+      await presentLocalNotification({
+        title,
+        body: message,
+        data: { category: 'transactions' }
+      }).catch((error) => {
+        console.error('Notifications: posting failed', error)
+        reportControllerHostError(error, 'NotificationsController')
+      })
+    }
   },
   message: {
     sendToastMessage: (text: string, options: any) => emitToast(text, options),
@@ -254,7 +316,12 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
   try {
     setCriticalControllers(config.criticalControllers)
 
-    const ledgerCtrl = new LedgerController()
+    const ledgerCtrl = new LedgerController({
+      // Ledger keys imported on mobile before the model was stored have it as 'unknown'
+      onKeyConfirmed: (addr, deviceModel) => {
+        void mainCtrl?.keystore.updateUnknownKeyDeviceModel({ addr, type: 'ledger', deviceModel })
+      }
+    })
     ledgerTransportService.setIsSigningReportAllowed(
       () => !!mainCtrl?.featureFlags.isFeatureEnabled('ledgerSigningReports')
     )
@@ -271,13 +338,15 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
       appVersion: config.APP_VERSION,
       platform: isAndroid ? 'mobile-android' : 'mobile-ios',
       fetch: fetchWithAnalytics as any,
+      // Not bundled on mobile (~23 MB). Empty, so the prover refuses to start instead of failing
+      // later with an unclear fetch error.
+      privacyPoolsCircuitsBaseUrl: '',
       relayerUrl: config.RELAYER_URL,
       velcroUrl: config.VELCRO_URL,
       liFiApiKey: config.LIFI_EXPLORER_URL,
       bungeeApiKey: config.BUNGEE_API_KEY,
       uniswapApiKey: config.UNISWAP_API_KEY,
       cowSwapApiKey: config.COWSWAP_API_KEY,
-      featureFlags: {},
       keystoreSigners: {
         internal: KeystoreSigner,
         // TODO: there is a mismatch in hw signer types, it's not a big deal
@@ -310,7 +379,14 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     new AutoLockController(eventEmitterRegistry, () => mainCtrl!.lock(), storage)
     bootProfiler.endSpan(BOOT_MARK.rnAutoLockCtrlConstructed)
 
-    mainCtrl.ui.addView({ id: 'default-mobile-app-view', type: 'mobile' })
+    bootProfiler.startSpan(BOOT_MARK.rnNotificationsStarted)
+    notificationsCtrl = startNotifications({
+      mainCtrl,
+      eventEmitterRegistry,
+      relayerUrl: config.RELAYER_URL,
+      appVersion: config.APP_VERSION
+    })
+    bootProfiler.endSpan(BOOT_MARK.rnNotificationsStarted)
 
     const allControllerNames = eventEmitterRegistry.values().map((c) => c.name)
     bootProfiler.mark(BOOT_MARK.rnControllersReady, { count: allControllerNames.length })
@@ -318,8 +394,48 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     return allControllerNames
   } catch (e: any) {
     emitCtrlError('Init', [{ message: e.message, stack: e.stack }])
+    reportControllerHostError(e, 'Init')
     return []
   }
+}
+
+/**
+ * Tells the controllers the app's screen is open, so they refresh as for an open wallet (e.g.
+ * the portfolio). Called by the UI only, as a background wake-up builds the controllers too.
+ * A no-op until initControllerHost has built them, and once the view is added.
+ */
+export const addAppView = () => {
+  mainCtrl?.ui.addView({ id: MOBILE_VIEW_ID, type: 'mobile' })
+}
+
+/**
+ * Asks the controllers, for a background wake-up, for the latest status of the pending
+ * transactions, swaps and bridges, and for the Safes' pending counts. The notification
+ * watchers post what changed. A no-op until initControllerHost has built them.
+ */
+export const refreshInBackground = async ({
+  shouldCheckActivity,
+  shouldCheckSafes
+}: {
+  shouldCheckActivity: boolean
+  shouldCheckSafes: boolean
+}) => {
+  const ctrl = mainCtrl
+  if (!ctrl) return
+
+  const checkActivity = async () => {
+    await ctrl.updateAccountsOpsStatuses()
+    // Not checkForActiveRoutesStatusUpdate, which drops the statuses of the routes that no
+    // continuous update has started for, as with the routes restored on a cold start
+    await ctrl.swapAndBridge.continuouslyUpdateActiveRoutes()
+  }
+
+  await Promise.all([
+    shouldCheckActivity && checkActivity(),
+    // The app starts locked when woken, so the Safes are checked as a background check
+    shouldCheckSafes &&
+      ctrl.safe.updateOtherSafesPendingCounts(undefined, { isBackgroundCheck: true })
+  ])
 }
 
 /**
@@ -330,9 +446,9 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
 export const dispatchToControllers = (action: MethodAction | Action) => {
   if (!mainCtrl) return
 
-  void handleActions(action, {
+  handleActions(action, {
     eventEmitterRegistry,
     mainCtrl,
     dispatch: dispatchToControllers
-  })
+  }).catch((error: unknown) => reportFailedAction(action, error))
 }

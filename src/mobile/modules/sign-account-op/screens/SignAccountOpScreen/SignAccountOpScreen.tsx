@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { SigningStatus } from '@ambire-common/controllers/signAccountOp/signAccountOp'
+import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { Key } from '@ambire-common/interfaces/keystore'
 import { CallsUserRequest } from '@ambire-common/interfaces/userRequest'
 import { isSafeRejectionCall } from '@ambire-common/libs/accountOp/accountOp'
-import Alert from '@common/components/Alert'
+import { isCancelAccountOp } from '@ambire-common/libs/accountOp/cancel'
 import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
 import NetworkBadge from '@common/components/NetworkBadge'
 import NoKeysToSignAlert from '@common/components/NoKeysToSignAlert'
@@ -25,13 +24,21 @@ import { COMPACT_FEE_TO_BUTTONS_SPACING } from '@common/modules/sign-account-op/
 import PendingTransactions from '@common/modules/sign-account-op/components/PendingTransactions'
 import SafeAccountTabs from '@common/modules/sign-account-op/components/SafeAccountTabs'
 import SafeEip712Data from '@common/modules/sign-account-op/components/SafeEip712Data'
+import SafeApiFailedAlert from '@common/modules/sign-account-op/components/SafeApiFailedAlert'
+import EarlierPendingTransaction from '@common/modules/sign-account-op/components/EarlierPendingTransaction'
 import SafeNonce from '@common/modules/sign-account-op/components/SafeNonce'
+import SafeOwnerApprovalSheet, {
+  useSafeOwnerApproval
+} from '@common/modules/sign-account-op/components/SafeOwnerApproval'
 import SafeOwners from '@common/modules/sign-account-op/components/SafeOwners'
+import SafeSignatureAdded from '@common/modules/sign-account-op/components/SafeSignatureAdded'
 import SafetyChecksOverlay from '@common/modules/sign-account-op/components/SafetyChecksOverlay'
 import SectionHeading from '@common/modules/sign-account-op/components/SectionHeading'
+import SpeedUpNotNeededFee from '@common/modules/sign-account-op/components/SpeedUpStatus/SpeedUpNotNeededFee'
+import SpeedUpStatus from '@common/modules/sign-account-op/components/SpeedUpStatus/SpeedUpStatus'
 import Simulation from '@common/modules/sign-account-op/components/Simulation'
 import KeySelect from '@common/modules/sign-message/components/KeySelect'
-import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
 import Modals from '@mobile/modules/sign-account-op/components/Modals/Modals'
@@ -47,6 +54,9 @@ const isCloseToBottom = ({ layoutMeasurement, contentOffset, contentSize }: Nati
   return layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom
 }
 
+// The footer pads itself horizontally, and below it keeps only the layout's bottom inset
+const FOOTER_STYLE = { ...spacings.ph0, ...spacings.pt0 }
+
 const SignAccountOpScreen = () => {
   const {
     state: { currentUserRequest, visibleUserRequests },
@@ -55,18 +65,14 @@ const SignAccountOpScreen = () => {
   } = useController('RequestsController')
   const { state: signAccountOpState, dispatch: signAccountOpDispatch } =
     useController('SignAccountOpController')
+  const isSpeedUpTransaction = !!signAccountOpState?.accountOp.meta?.speedUp?.enabled
+  // A cancel is a speed up that replaces the pending transaction with an empty one
+  const isCancelTransaction =
+    !!signAccountOpState && isCancelAccountOp(signAccountOpState.accountOp)
+  // The transaction being sped up was processed first, so all that's left is closing the request
+  const isSpeedUpNotNeeded = signAccountOpState?.status?.type === SigningStatus.SpeedUpNotNeeded
   const { t } = useTranslation()
   const { styles } = useTheme(getStyles)
-  const { bottom: bottomInset } = useSafeAreaInsets()
-  // The footer pads itself horizontally and keeps a bit more room above the home indicator, if any
-  const footerStyle = useMemo(
-    () => ({
-      ...spacings.ph0,
-      ...spacings.pt0,
-      paddingBottom: bottomInset ? bottomInset + SPACING_TY : SPACING_SM
-    }),
-    [bottomInset]
-  )
   const [containerHeight, setContainerHeight] = useState(0)
   const [contentHeight, setContentHeight] = useState(0)
   const [hasReachedBottom, setHasReachedBottom] = useState<boolean | null>(null)
@@ -128,18 +134,20 @@ const SignAccountOpScreen = () => {
     handleChangeFeePayerKeyType,
     isChooseFeePayerKeyShown,
     setIsChooseFeePayerKeyShown,
-    signingKeyType,
-    feePayerKeyType,
     shouldDisplayLedgerConnectModal,
     network,
     isSignDisabled,
     bundlerNonceDiscrepancy,
     primaryButtonText,
     signButtonText,
+    holdToSignButtonText,
     extremeGasFeeSignButtonType,
     shouldHoldToProceed,
+    holdToProceedButtonType,
     disabledReason,
     showSafeSigners,
+    safeSignatureAdded,
+    handleSafeSignatureAddedExitEnd,
     shouldDisplayQrSigningModal,
     handleQrSigningFlowOnContinuePressed,
     handleQrSigningFlowSubmitSignatureResponse,
@@ -158,6 +166,8 @@ const SignAccountOpScreen = () => {
     hasReachedBottom,
     onSafeSignComplete: handleAddToCart
   })
+  const { approvingOwnerAddr, approvalToReview, startApproval, closeApproval } =
+    useSafeOwnerApproval(signAccountOpState)
 
   const accountOpRequest = useMemo(() => {
     if (currentUserRequest?.kind !== 'calls') return undefined
@@ -172,7 +182,8 @@ const SignAccountOpScreen = () => {
     safeAccountTabState.requestId === accountOpRequest?.id
       ? safeAccountTabState.activeTab
       : 'overview'
-  const shouldUseSafeAccountTabs = !!signAccountOpState?.account.safeCreation
+  const shouldUseSafeAccountTabs =
+    !!signAccountOpState?.account.safeCreation && !signAccountOpState.accountOp.meta?.isSafeDeploy
   const isOverviewTabActive = !shouldUseSafeAccountTabs || activeSafeAccountTab === 'overview'
 
   const handleSafeAccountTabChange = useCallback(
@@ -184,11 +195,17 @@ const SignAccountOpScreen = () => {
 
   const shouldRejectOnchain = useMemo(() => {
     if (!signAccountOpState?.account.safeCreation) return false
+    // re-sending an already sent transaction is simply dropped, the sent one stays as it is
+    if (signAccountOpState.accountOp.meta?.isResend) return false
+    // A speed up reuses the signatures of the pending transaction it replaces, and a cancel
+    // replaces it with an empty transaction, so rejecting either only closes the request.
+    // The pending transaction itself is left as it is
+    if (isSpeedUpTransaction) return false
     const { signature, signed } = signAccountOpState.accountOp
     const signedCount = signed?.length || 0
 
     return !!signature && signature !== '0x' && signedCount > 0
-  }, [signAccountOpState])
+  }, [signAccountOpState, isSpeedUpTransaction])
 
   const isCancelDisabled = useMemo(() => {
     if (!shouldRejectOnchain || !signAccountOpState) return false
@@ -196,6 +213,23 @@ const SignAccountOpScreen = () => {
     const { calls, accountAddr } = signAccountOpState.accountOp
     return isSafeRejectionCall(calls, accountAddr)
   }, [shouldRejectOnchain, signAccountOpState])
+
+  // Removes the request without an onchain Safe rejection, even if Safe signatures were collected
+  const handleCloseAccountOp = useCallback(() => {
+    if (!accountOpRequest) return
+
+    requestsDispatch({
+      type: 'method',
+      params: {
+        method: 'rejectUserRequests',
+        args: [
+          'User rejected the transaction request.',
+          [accountOpRequest.id],
+          { shouldOpenNextRequest: visibleUserRequests.length > 1 }
+        ]
+      }
+    })
+  }, [requestsDispatch, accountOpRequest, visibleUserRequests.length])
 
   const handleRejectAccountOp = useCallback(() => {
     if (!accountOpRequest) return
@@ -218,23 +252,13 @@ const SignAccountOpScreen = () => {
       return
     }
 
-    requestsDispatch({
-      type: 'method',
-      params: {
-        method: 'rejectUserRequests',
-        args: [
-          'User rejected the transaction request.',
-          [accountOpRequest.id],
-          { shouldOpenNextRequest: visibleUserRequests.length > 1 }
-        ]
-      }
-    })
+    handleCloseAccountOp()
   }, [
     requestsDispatch,
     accountOpRequest,
     shouldRejectOnchain,
     isCancelDisabled,
-    visibleUserRequests.length
+    handleCloseAccountOp
   ])
 
   useEffect(() => {
@@ -286,6 +310,17 @@ const SignAccountOpScreen = () => {
     signAccountOpState?.account.safeCreation
   ])
 
+  if (safeSignatureAdded) {
+    return (
+      <SafeSignatureAdded
+        signedCount={safeSignatureAdded.signedCount}
+        threshold={safeSignatureAdded.threshold}
+        closesAt={safeSignatureAdded.closesAt}
+        onExitEnd={handleSafeSignatureAddedExitEnd}
+      />
+    )
+  }
+
   const estimationFailed = signAccountOpState?.status?.type === SigningStatus.EstimationError
 
   return (
@@ -307,8 +342,6 @@ const SignAccountOpScreen = () => {
         gasFeeUpdatedModalRef={gasFeeUpdatedModalRef}
         handleAcceptGasFeeUpdate={handleAcceptGasFeeUpdate}
         handleDismissGasFeeUpdate={handleDismissGasFeeUpdate}
-        feePayerKeyType={feePayerKeyType}
-        signingKeyType={signingKeyType}
         slowPaymasterRequest={slowPaymasterRequest}
         shouldDisplayLedgerConnectModal={shouldDisplayLedgerConnectModal}
         handleDismissLedgerConnectModal={handleDismissLedgerConnectModal}
@@ -329,27 +362,39 @@ const SignAccountOpScreen = () => {
             : undefined
         }
       />
+      {!!approvalToReview && (
+        <SafeOwnerApprovalSheet
+          approval={approvalToReview}
+          onClose={closeApproval}
+          Modals={Modals}
+        />
+      )}
       <MobileLayoutContainer
         withHorizontalPadding
         header={<ActionHeader />}
-        footerStyle={footerStyle}
+        footerStyle={FOOTER_STYLE}
         footer={
           <View style={styles.footerContainer}>
             {!estimationFailed &&
             signAccountOpState?.canBroadcast &&
             signAccountOpState?.status?.type !== SigningStatus.Queued ? (
               <View style={{ marginBottom: COMPACT_FEE_TO_BUTTONS_SPACING }}>
-                <Estimation
-                  signAccountOpState={signAccountOpState}
-                  disabled={isSignLoading}
-                  hasEstimation={!!hasEstimation}
-                  slowRequest={slowRequest}
-                  isViewOnly={isViewOnly}
-                  isSponsored={signAccountOpState ? signAccountOpState.isSponsored : false}
-                  sponsor={signAccountOpState ? signAccountOpState.sponsor : undefined}
-                  updateType="Requests"
-                  bundlerNonceDiscrepancy={bundlerNonceDiscrepancy}
-                />
+                <SpeedUpNotNeededFee
+                  isSpeedUpNotNeeded={isSpeedUpNotNeeded}
+                  isCancel={isCancelTransaction}
+                >
+                  <Estimation
+                    signAccountOpState={signAccountOpState}
+                    disabled={isSignLoading || isSpeedUpNotNeeded}
+                    hasEstimation={!!hasEstimation}
+                    slowRequest={slowRequest}
+                    isViewOnly={isViewOnly}
+                    isSponsored={signAccountOpState ? signAccountOpState.isSponsored : false}
+                    sponsor={signAccountOpState ? signAccountOpState.sponsor : undefined}
+                    updateType="Requests"
+                    bundlerNonceDiscrepancy={bundlerNonceDiscrepancy}
+                  />
+                </SpeedUpNotNeededFee>
               </View>
             ) : null}
 
@@ -369,6 +414,10 @@ const SignAccountOpScreen = () => {
                     chainId={signAccountOpState.accountOp.chainId.toString()}
                     signed={signAccountOpState.accountOp.signed || []}
                     importedKeys={signAccountOpState.accountKeyStoreKeys}
+                    smartAccountOwners={signAccountOpState.safeSmartAccountOwners}
+                    pendingApprovalOwners={signAccountOpState.safeOwnerApprovals.pendingOwners}
+                    approvingOwnerAddr={approvingOwnerAddr}
+                    onApprove={startApproval}
                     threshold={signAccountOpState.threshold}
                   />
                 </View>
@@ -381,7 +430,9 @@ const SignAccountOpScreen = () => {
               isAddToCartDisplayed={
                 !!signAccountOpState &&
                 !!network &&
-                signAccountOpState.accountOp.meta?.setDelegation === undefined
+                signAccountOpState.accountOp.meta?.setDelegation === undefined &&
+                // A speed up replaces the pending transaction as it is, so nothing can be added to it
+                !isSpeedUpTransaction
               }
               isSignLoading={isSignLoading}
               isSignDisabled={isSignDisabled || !hasReachedBottom}
@@ -393,9 +444,12 @@ const SignAccountOpScreen = () => {
               inProgressButtonText={primaryButtonText}
               buttonText={signButtonText}
               shouldHoldToProceed={shouldHoldToProceed}
+              holdToProceedButtonText={holdToSignButtonText}
               shouldRejectOnchain={shouldRejectOnchain}
               isRejectDisabled={isCancelDisabled}
+              holdToProceedButtonType={holdToProceedButtonType}
               signButtonType={extremeGasFeeSignButtonType}
+              onClose={isSpeedUpNotNeeded ? handleCloseAccountOp : undefined}
             />
           </View>
         }
@@ -438,6 +492,16 @@ const SignAccountOpScreen = () => {
           {shouldUseSafeAccountTabs ? (
             <>
               <SafeNonce />
+              {/* A Safe has tabs instead of the title the speed up status is shown under */}
+              {isSpeedUpTransaction && (
+                <View style={spacings.mbSm}>
+                  <SpeedUpStatus
+                    sentAt={signAccountOpState?.accountOp.meta?.speedUp?.replacedSentAt}
+                    isCompleted={isSpeedUpNotNeeded}
+                    isCancel={isCancelTransaction}
+                  />
+                </View>
+              )}
               <SafeAccountTabs
                 activeTab={activeSafeAccountTab}
                 onTabChange={handleSafeAccountTabChange}
@@ -453,7 +517,22 @@ const SignAccountOpScreen = () => {
                 spacings.mbSm
               ]}
             >
-              <SectionHeading withMb={false}>{t('Overview')}</SectionHeading>
+              <View>
+                <SectionHeading withMb={false}>
+                  {isCancelTransaction
+                    ? t('Cancel transaction')
+                    : isSpeedUpTransaction
+                      ? t('Speed up')
+                      : t('Overview')}
+                </SectionHeading>
+                {isSpeedUpTransaction && (
+                  <SpeedUpStatus
+                    sentAt={signAccountOpState?.accountOp.meta?.speedUp?.replacedSentAt}
+                    isCompleted={isSpeedUpNotNeeded}
+                    isCancel={isCancelTransaction}
+                  />
+                )}
+              </View>
               <NetworkBadge chainId={network?.chainId} withOnPrefix />
             </View>
           )}
@@ -469,27 +548,23 @@ const SignAccountOpScreen = () => {
               {signAccountOpState?.errors?.length && !isViewOnly ? (
                 <ErrorInformation />
               ) : (
-                <Simulation
-                  network={network}
-                  isViewOnly={isViewOnly}
-                  isEstimationComplete={!!signAccountOpState?.isInitialized && !!network}
-                />
+                // What the speed up would change no longer matters once it can't go through
+                !isSpeedUpNotNeeded && (
+                  <Simulation
+                    network={network}
+                    isViewOnly={isViewOnly}
+                    isEstimationComplete={!!signAccountOpState?.isInitialized && !!network}
+                  />
+                )
               )}
-              {signAccountOpState?.hasSafeApiFailed && (
-                <Alert
-                  size="sm"
-                  type="warning"
-                  title={t('Safe API failure')}
-                  text={t('Transaction was not sent to Safe Global due to a Safe API failure')}
-                  style={spacings.mt}
-                />
-              )}
+              {signAccountOpState?.hasSafeApiFailed && <SafeApiFailedAlert style={spacings.mt} />}
               {isViewOnly && (
                 <NoKeysToSignAlert
                   style={spacings.mt}
                   chainId={signAccountOpState?.accountOp?.chainId}
                 />
               )}
+              <EarlierPendingTransaction style={spacings.mt} />
             </>
           ) : (
             <SafeEip712Data

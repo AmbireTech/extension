@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DimensionValue, Pressable, ScrollView, View } from 'react-native'
+import { SvgProps } from 'react-native-svg'
 
 import Option from '@common/components/Option'
 import Text from '@common/components/Text'
@@ -12,6 +13,8 @@ import getStyles from './styles'
 type Props = {
   dropdownText: string
   dropdownIcon: React.FC<any>
+  /** Overrides the props of the dropdown icon, e.g. to keep a brand color instead of the hover one */
+  dropdownIconProps?: SvgProps
   dropdownTestID?: string
   options: OptionType[]
   icons?: { key: string; component: React.FC<any> }[]
@@ -29,6 +32,8 @@ type OptionType = {
   key: string
   text: string
   icon: React.FC<any>
+  /** Overrides the props of the icon, e.g. to draw a brand mark in its brand color */
+  iconProps?: SvgProps
   onPress: () => void
   testID: string
   wrapperWidth?: DimensionValue
@@ -37,6 +42,7 @@ type OptionType = {
 const OptionItem = ({
   text,
   icon: Icon,
+  iconProps,
   onPress,
   testID,
   wrapperWidth = '33%'
@@ -50,7 +56,7 @@ const OptionItem = ({
       onPress={onPress}
       testID={testID}
     >
-      <Icon width={24} height={24} />
+      <Icon width={24} height={24} {...iconProps} />
       <Text weight="medium" fontSize={14} style={spacings.mlSm} numberOfLines={1}>
         {t(text)}
       </Text>
@@ -61,6 +67,7 @@ const OptionItem = ({
 const ExpandableOptionSection = ({
   dropdownText,
   dropdownIcon,
+  dropdownIconProps,
   dropdownTestID,
   options,
   icons = [],
@@ -107,6 +114,7 @@ const ExpandableOptionSection = ({
     <Option
       text={t(dropdownText)}
       icon={dropdownIcon}
+      iconProps={dropdownIconProps}
       onPress={toggleHwOptions}
       testID={dropdownTestID}
       status={expanded ? 'expanded' : 'collapsed'}
@@ -120,6 +128,7 @@ const ExpandableOptionSection = ({
               key={option.key}
               text={option.text}
               icon={option.icon}
+              iconProps={option.iconProps}
               onPress={option.onPress}
               testID={option.testID}
               wrapperWidth={wrapperWidth}

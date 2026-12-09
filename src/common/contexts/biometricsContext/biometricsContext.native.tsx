@@ -5,6 +5,7 @@ import React, { createContext, useCallback, useEffect, useMemo, useState } from 
 import { Platform, StyleSheet, View } from 'react-native'
 
 import { EntropyGenerator } from '@ambire-common/libs/entropyGenerator/entropyGenerator'
+import AboveSheetsOverlay from '@common/components/AboveSheetsOverlay'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { useTranslation } from '@common/config/localization/localization'
 import useController from '@common/hooks/useController'
@@ -13,6 +14,7 @@ import useIsAppFocused from '@common/hooks/useIsAppFocused'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { getDeviceSupportedAuthTypesLabel } from '@common/services/device'
+import { playHaptic } from '@common/services/haptics'
 import { secureStorage } from '@common/services/storage'
 import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -127,6 +129,7 @@ const BiometricsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return success
     } catch (e) {
       addToast(t('Authentication attempt failed.') as string, { type: 'error' })
+      playHaptic('error')
       return false
     }
   }, [addToast, t])
@@ -235,14 +238,17 @@ const BiometricsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         {children}
         {showOverlay && (
           <Portal hostName="global">
-            <BlurView
-              intensity={80}
-              tint={themeType}
-              style={[
-                StyleSheet.absoluteFill,
-                { backgroundColor: hexToRgba(theme.neutral800, 0.4), zIndex: 1000 }
-              ]}
-            />
+            {/* Over the open sheets too, which present in their own window */}
+            <AboveSheetsOverlay>
+              <BlurView
+                intensity={80}
+                tint={themeType}
+                style={[
+                  StyleSheet.absoluteFill,
+                  { backgroundColor: hexToRgba(theme.neutral800, 0.4), zIndex: 1000 }
+                ]}
+              />
+            </AboveSheetsOverlay>
           </Portal>
         )}
       </View>

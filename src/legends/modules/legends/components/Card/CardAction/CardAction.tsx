@@ -7,7 +7,6 @@ import { CARD_PREDEFINED_ID } from '@legends/modules/legends/constants'
 import { CardAction, CardActionType, CardFromResponse } from '@legends/modules/legends/types'
 import { getRewardsButtonText } from '@legends/utils/getRewardsButtonText'
 
-import { SendAccOp } from './actions'
 import BitrefillClaim from './actions/BitrefillClaim'
 import Feedback from './actions/Feedback'
 import MascotRevealLetter from './actions/MascotRevealLetter'
@@ -54,10 +53,6 @@ const CardActionComponent: FC<CardActionComponentProps> = ({ meta, action }) => 
     }
 
     return null
-  }
-
-  if (action.type === CardActionType.calls) {
-    return <SendAccOp action={action} />
   }
 
   if (action.type === CardActionType.link) {

@@ -17,11 +17,13 @@ import useController from '@common/hooks/useController'
 import useRoute from '@common/hooks/useRoute'
 import useToast from '@common/hooks/useToast'
 import { setStringAsync } from '@common/utils/clipboard'
+import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeaders'
 import { RELAYER_URL } from '@env'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
-const fetch = (typeof window !== 'undefined' ? window.fetch.bind(window) : global.fetch) as any
+const fetch = fetchWithRelayerCustomHeaders as any
 const standardOptions = {
   fetch,
   callRelayer: relayerCall.bind({ url: RELAYER_URL, fetch })
@@ -100,7 +102,7 @@ const useBenzin = ({ onOpenExplorer, extensionAccOp, params: directParams }: Pro
     // ambire-common) never gets one. Setting it twice is a no-op.
     if (providers?.[network.chainId.toString()]) return
 
-    providerDispatch({ type: 'method', params: { method: 'setProvider', args: [network] } })
+    providerDispatch({ type: 'method', params: { method: 'syncProvider', args: [network] } })
   }, [network, providers, providerDispatch])
 
   const switcher = useMemo(() => {
@@ -169,8 +171,9 @@ const useBenzin = ({ onOpenExplorer, extensionAccOp, params: directParams }: Pro
     if (!network?.explorerUrl) return
 
     const link = stepsState.txnId
-      ? `${network.explorerUrl}/tx/${stepsState.txnId}`
+      ? getExplorerLink(network.explorerUrl, `tx/${stepsState.txnId}`)
       : `https://jiffyscan.xyz/userOpHash/${userOpHash}?network=${network.name.toLowerCase()}`
+    if (!link) return
 
     try {
       await Linking.openURL(link)

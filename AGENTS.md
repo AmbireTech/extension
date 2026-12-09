@@ -16,6 +16,7 @@ react, react-native, react-native-web, typescript, expo (bare workflow), ethers,
 - The websites run some controllers separately without a `background`
 - The extension's scripts (background, content script, inpage, UI) and the messaging between them are documented in `src/web/extension-services/README.md` and `src/web/extension-services/messengers/README.md`
 - `src/ambire-common` is a **git submodule** that contains the business logic of the application. Changes inside it are in a separate repo and require a separate commit flow
+- The Playwright e2e tests of the extension are in `e2e-playwright-tests/`. Read its `AGENTS.md` before you write, change or debug an e2e test
 - `src/common` can be imported by all environments, but environments shouldn't import from other environments (e.g., `web/` SHOULD NOT import from `mobile/`)
 - Environment-specific files exist in two forms, so check which one applies before creating or debugging a file:
   - Have the file in the environment folder (e.g., `mobile/`, `web/`) and import it from there
@@ -23,7 +24,7 @@ react, react-native, react-native-web, typescript, expo (bare workflow), ethers,
 
 ## Useful commands (not exhaustive):
 
-- Check for typescript errors - `yarn extension:type:check-new`
+- Check for typescript errors - `yarn type:check-new`
 - Lint and auto-fix source files: `yarn lint:fix`
 
 ## Rules
@@ -32,6 +33,7 @@ react, react-native, react-native-web, typescript, expo (bare workflow), ethers,
 
 - Prefer naming variable ways in a self-explanatory way instead of adding comments
 - Prefer short circuits to nested if statements for better readability
+- NEVER nest ternaries. Use a small function with early returns or a lookup object instead
 - Aim for low cyclomatic complexity unless it's not for parts that are handling large sets of data and performance is critical
 - Use `yarn` in the root directory and `npm` in `src/ambire-common` (if present)
 - NEVER run `yarn install` directly, use `yarn setup` instead
@@ -43,7 +45,8 @@ react, react-native, react-native-web, typescript, expo (bare workflow), ethers,
 - ALWAYS use `useNavigation` and `useRoute` from `@common/hooks` for routing; NEVER import `react-router-dom` or `react-router-native` directly
 - ALWAYS use `useToast` from `@common/hooks/useToast` for toasts; NEVER use `window.alert`, `Alert.alert`, or `console.log` for user-facing messages
 - ALWAYS wrap text in `t()` from `useTranslation()` (`imported from '@common/config/localization'`)
-- ALWAYS use `react-native-modalize` with `BottomSheet` for modals and bottom sheets
+- ALWAYS use `BottomSheet` (TrueSheet on every platform) with `useSheetRef` for modals and bottom sheets
+- When adding or changing an interaction (a choice, a go-ahead, a result the user waited for, an error they caused), add a haptic with `playHaptic(moment)` from `@common/services/haptics`. The meaning of each moment is in `src/common/services/haptics/types.ts`; reuse the closest one and NEVER add a new moment without asking. It is a no-op on web and when the user turned haptics off, so call it without platform checks. Shared components (`Toggle`, `Checkbox`, `Select`, `MultistateToggleButton`, `HoldToProceedButton`, `MaxButton`), clipboard copies (`@common/utils/clipboard`) and major errors of the sign controllers already play one, so don't add a second. Never play one on a cancel
 - Tooltips are added using the pattern: `dataSet={createGlobalTooltipDataSet(...)}` which creates a global dataset that is picked up by a `GlobalTooltip` component at the root of the app.
 - All warnings, errors, and other user-facing text (banners, toasts, etc.) must be written in plain, human-understandable language — NEVER assume the user is technical or Web3/blockchain-knowledgeable. Same rule for controller errors and humanizer warnings originating in `src/ambire-common` — see its `AGENTS.md` for the jargon-avoidance guidance and examples
 - All icons are in src/common/assets/svg/...; ALWAYS use icons from there and report if you can't find a suitable one by adding a comment instead of the icon and asking the human to add it
@@ -52,6 +55,17 @@ react, react-native, react-native-web, typescript, expo (bare workflow), ethers,
 
 - This is a security-critical Web3 wallet. Private keys and seed phrases must never be logged or exposed
 - The extension uses LavaMoat with SES for the background. If you add/remove dependencies or change import patterns, regenerate the policy with `yarn build:web:webkit:generate-policy` and review the changes
+
+### Public code:
+
+The `main` branch and the release tags are mirrored to a public repository. Anyone can read the code comments, test names, log messages, commit messages, branch names and PR titles (merge commits include the branch name and the PR title). Only PR descriptions, PR comments and issues stay private. Follow responsible disclosure and keep it professional:
+
+- Security fixes: in the public places above, describe **what** the change does (e.g. "Validate `chainId` before signing"). Describe how the old code could be exploited only in the PR description, PR comments or an issue
+- No secrets, API keys, private endpoints or links to internal tools (error tracking like Sentry, staging, dashboards, private docs) in public places
+- No data that can identify real users: blockchain addresses, emails, usernames (Discord, Telegram, X) or other details from support chats, tickets or logs. Test addresses and addresses of public contracts are fine
+- Keep the tone factual. Don't blame people, partners or other projects
+- Put the detailed context (exploit steps, impact, Sentry links, user reports) in the PR description, PR comments or an issue
+- `src/ambire-common` is fully public, including its PR descriptions. Follow the "Public repository" rules in `src/ambire-common/AGENTS.md` when you work there
 
 ### Code quality:
 

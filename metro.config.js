@@ -1,16 +1,46 @@
 // Learn more https://docs.expo.io/guides/customizing-metro
-const { getDefaultConfig } = require('expo/metro-config')
-const { getBundleModeMetroConfig } = require('react-native-worklets/bundleMode')
+const { getSentryExpoConfig } = require('@sentry/react-native/metro')
 const path = require('path')
+const {
+  ENV_TARGETS,
+  PRODUCTION_APP_ENV,
+  getRelayerCustomHeadersCacheKey,
+  validateEnvVariables,
+  validateRelayerCustomHeaders
+} = require('./scripts/validateEnv')
 
-const config = getDefaultConfig(__dirname)
+// Runs on every build, because CI builds must never inline the custom headers.
+validateRelayerCustomHeaders(process.env)
 
-// Worklets Bundle Mode loads the whole Metro bundle into every worklet runtime, which is
-// what makes `require`, and therefore libraries usable inside a worklet. Reanimated's UI
-// runtime is the one that benefits here — the app runs no worklets of its own.
-getBundleModeMetroConfig(config)
+// Release bundles, store builds and OTAs alike, inline the env, so a missing value would ship.
+// Only CI builds what reaches users. Local production builds may point at staging or leave out
+// the crash report DSN, and dev sessions don't need the production values.
+if (
+  process.env.CI &&
+  process.env.APP_ENV === PRODUCTION_APP_ENV &&
+  process.env.IS_TESTING !== 'true'
+) {
+  validateEnvVariables(process.env.APP_ENV, ENV_TARGETS.MOBILE)
+}
+
+// Expo SDK 56+ swaps the global fetch for expo/fetch, whose aborts reject without an `AbortError`
+// name, which the controllers' timeout handling relies on. Set before the transform workers start.
+process.env.EXPO_PUBLIC_USE_RN_FETCH = '1'
+
+// Sentry's Expo config gives the Hermes bundle and its source map the same debug ID.
+const config = getSentryExpoConfig(__dirname)
 
 config.transformer.assetPlugins = ['expo-asset/tools/hashAssetFiles']
+
+// Polyfills run before React Native's InitializeCore, the only point where `window` can
+// still be replaced. See windowPolyfill.js
+const baseGetPolyfills = config.serializer.getPolyfills
+config.serializer.getPolyfills = (...args) => [
+  ...baseGetPolyfills(...args),
+  path.resolve(__dirname, 'windowPolyfill.js')
+]
+
+config.cacheVersion = `${config.cacheVersion}-${getRelayerCustomHeadersCacheKey(process.env)}`
 
 // PERF (cold start): defer module evaluation until first use instead of running
 // the entire ~16MB bundle's top-level code eagerly at boot. Metro's
@@ -64,7 +94,12 @@ config.transformer.minifierConfig = {
 const shimRedirects = {
   'scrypt-js': path.resolve(__dirname, 'src/mobile/shims/scrypt-js.ts'),
   pbkdf2: path.resolve(__dirname, 'src/mobile/shims/pbkdf2.ts'),
-  'eth-crypto': path.resolve(__dirname, 'src/mobile/shims/eth-crypto.ts')
+  'eth-crypto': path.resolve(__dirname, 'src/mobile/shims/eth-crypto.ts'),
+  // Proves with snarkjs, which needs Node built-ins and WebAssembly - see the shim
+  '@fatsolutions/privacy-pools-core-circuits': path.resolve(
+    __dirname,
+    'src/mobile/shims/privacyPoolsCircuits.ts'
+  )
 }
 
 // Swap two of viem's own modules for Rust-backed shims. Redirecting these
@@ -127,7 +162,11 @@ const nodeCoreRedirects = {
   // entry below is still load-bearing for everything else that does require it, ethers v5
   // (`@ethersproject/providers`), Sentry and the crypto-browserify family among them.
   crypto: 'react-native-quick-crypto',
-  stream: 'readable-stream',
+  // Same polyfill as the web build. The hoisted `readable-stream` (1.0.33) can't stand in for
+  // `stream`: it requires `stream` itself, so it would resolve to its own half-loaded module and
+  // crash with "Object prototype argument must be an Object or null" on the first use - e.g.
+  // `create-hash` (via `cipher-base`) when bs58check encodes the xpub on QR wallet import.
+  stream: 'stream-browserify',
   buffer: 'buffer',
   http: 'stream-http',
   https: 'https-browserify',
@@ -135,13 +174,16 @@ const nodeCoreRedirects = {
 }
 
 // Modules that must be swapped out but are imported by relative path from inside
-// ambire-common, so there is no specifier to key on. Matched on the resolved file
-// instead. Colibri runs a WebAssembly verifier and Hermes has no WebAssembly.
+// ambire-common or a package, so there is no specifier to key on. Matched on the resolved
+// file instead. Colibri runs a WebAssembly verifier and Hermes has no WebAssembly.
+// poseidon-lean-imt's parallel build starts workers in a way Metro cannot bundle.
 const resolvedFileRedirects = {
   [path.resolve(__dirname, 'src/ambire-common/src/services/provider/colibri.ts')]: path.resolve(
     __dirname,
     'src/mobile/shims/colibri.ts'
   ),
+  [path.resolve(__dirname, 'node_modules/@kohaku-eth/poseidon-lean-imt/dist/parallel.js')]:
+    path.resolve(__dirname, 'src/mobile/shims/poseidonLeanImtParallel.ts'),
   ...viemModuleRedirects
 }
 

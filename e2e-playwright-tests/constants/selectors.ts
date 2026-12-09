@@ -10,7 +10,7 @@ const selectors = {
   getStarted: {
     createNewAccountButton: 'create-new-account-btn',
     importAccountButton: 'button-import-account',
-    confirmationMessageForViewOnly: 'added-successfully-text',
+    personalizeAccountsHeader: 'personalize-accounts-header',
     confirmationMessageAmbireWallet: 'wallet-ready-to-use-text',
     checkbox: 'checkbox',
     enterPassField: 'enter-pass-field',
@@ -25,17 +25,21 @@ const selectors = {
     importMethodWatchAddress: 'import-method-watch-an-address',
     enterSeedPhraseField: 'enter-seed-phrase-field',
     enterPrivateKeyField: 'enter-private-key-field',
+    addOneMorePrivateKey: 'add-one-more-private-key',
     advancedPassPhraseSwitch: 'enable-passphrase-toggle',
     recoveryPhrasePassphraseField: 'input-passphrase',
+    savePassphraseSwitch: 'save-passphrase-toggle',
     warningCheckbox: 'backup-warning-checkbox',
     addressEnsField: 'address-ens-field',
     showMoreBtn: 'show-more-btn',
+    moreImportMethods: 'more-import-methods',
     viewOnlyBtnImport: 'view-only-button-import',
     importBtn: 'import-button',
     openDashboardButton: 'onboarding-completed-open-dashboard-btn',
-    editFirstAccNameButton: 'edit-btn-for-edit-name-field-0', // same id used for clearing input field; after edit for checking confirmation pill 'Save'
+    editFirstAccNameButton: 'edit-btn-for-edit-name-field-0', // opens the edit account name modal
     editAccountNameInputField: 'edit-name-field-0',
-    saveAndContinueBtn: 'button-save-and-continue',
+    saveFirstAccNameButton: 'edit-name-field-0-save-button',
+    saveAndContinueBtn: 'button-proceed',
     hdPathLegerLive: 'hd-path-option-ledger-live',
     changeHDPathButton: 'change-hd-path-btn',
     hdPathConfirmButton: 'hd-path-confirm-btn',
@@ -77,6 +81,10 @@ const selectors = {
     defiNetworkDropdownButton: 'networks-dropdown-defi',
     activityNetworkDropdownButton: 'networks-dropdown-activity',
     tokenBalance: '[data-testid^="token-balance"]',
+    // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
+    tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,
+    // Renders only once every network of the portfolio has loaded
+    tokensListFooter: 'tokens-list-footer',
     networkBase: '//div[text()="Base"]',
     nftTitle: 'collection-item',
     nftsTitle: '[data-testid^="collection-item"]',
@@ -97,7 +105,6 @@ const selectors = {
     watchAnAddressButton: 'watch-an-address-button',
     viewOnlyImportButton: 'view-only-button-import',
     validENSDomainText: '//div[contains(text(),"Valid ENS domain")]',
-    addedSuccessfullyText: '//div[contains(text(),"Added successfully")]',
     accessAccFromDashboardInfoText: '//div[contains(text(),"access your accounts")]',
     addAccountButton: 'add-account-modal',
     hiddenTokenName: 'hidden-token-name', // works for custom tokens section
@@ -141,19 +148,27 @@ const selectors = {
     explorer: {
       txnSignedStep: 'signed-step',
       txnProgressStep: 'txn-progress-step',
+      balanceChangesStep: 'balance-changes-step',
       txnConfirmedStep: 'finalized-rows',
       recepientAddressBlock: 'recipient-address-undefined'
     },
-    backButton: 'back-button',
+    closeSheetButton: 'bottom-sheet-close-button',
     amountField: 'amount-field',
+    // The `$` before the amount field while it takes dollars
+    amountFieldDollarSign: 'amount-field-dollar-sign',
     proceedBtn: 'proceed-btn',
     transactionError: '//span[contains(text(),"Error")]', // e.g. snackbar when relayer is down,
     dualChoiceModalAcceptButton: 'dual-choice-modal-primary-button',
     dualChoiceModalTitle: 'dual-choice-modal-title-text',
     previousFeeAmountText: 'previous-fee-amount',
     updatedFeeAmountText: 'updated-fee-amount',
+    feeAmountUsdText: 'fee-amount-usd',
     signPassAuthField: 'signing-auth-password-field',
-    signConfirmButton: 'signing-auth-confirm-button'
+    signConfirmButton: 'signing-auth-confirm-button',
+    bundlerWarning: 'bundler-warning',
+    bundlerWarningRetryButton: 'bundler-warning-retry-button',
+    // Error toasts get the test ID `error-<toast id>`
+    errorToastTestIdPrefix: 'error-'
   },
   sigtool: {
     connectWalletButton: '.button-connect',
@@ -179,8 +194,9 @@ const selectors = {
     fromTokenDropdown: 'from-token-select',
     receiveTokenDropdown: 'to-token-select',
     receiveNetworkDropdown: 'to-network-select',
-    oneInchSwapRoute: '//div[contains(text(), "1Inch")]',
-    kyberSwapRoute: '//div[contains(text(), "Kyberswap")]',
+    selectedRoute: 'selected-route',
+    unselectedRoute: 'route',
+    routeStepProtocol: 'route-step-protocol',
     sushiSwapRoute: 'div:has-text("SushiSwap Aggregator")' // no route
   },
   searchInput: 'search-input',
@@ -236,6 +252,8 @@ const selectors = {
   repeatNewPassField: 'repeat-new-pass-field',
   changeDevicePassButton: 'change-device-pass-button',
   bottomSheet: 'bottom-sheet',
+  /** The root of a sheet, which holds its content and its footer (the `bottomSheet` ID is on the content only) */
+  sheetRoot: '[data-vaul-detached-wrapper]',
   devicePassSuccessModal: 'device-pass-success-modal',
   lockExtensionButton: 'lock-extension-button',
   passphraseField: 'passphrase-field',
@@ -248,7 +266,6 @@ const selectors = {
   collectibleRow: 'collectible-row',
   addressBookMyWalletContactDyn: 'address-book-my-wallet-contact',
   continueAnywayCheckboxSaB: 'checkbox',
-  continueAnywayButton: '//div[contains(text(),"Continue anyway")]',
   transferButtonConfirm: 'transfer-button-confirm',
   addAccountField: 'add-account-field',
   importExistingSeedBtn: 'import-existing-seed-btn',
@@ -326,8 +343,11 @@ const selectors = {
   networkDetailEditButton: '//div[.//div[text()="Network details"]]//div[text()="Edit"]',
   // edit network modal
   editNetworkModalTitle: '//div[text()="Edit network"]',
-  editNetworkCancelButton: '//div[contains(text(),"Cancel")]',
+  editNetworkCloseButton: '[data-testid="bottom-sheet-close-button"]',
   editNetworkSaveButton: '//div[contains(text(),"Save")]',
+  // the round buttons in a sheet's header row
+  sheetBackButton: 'bottom-sheet-back-button',
+  sheetCloseButton: 'bottom-sheet-close-button',
   networkSettingsSavedSnackbar: (networkName: string) =>
     `((//div[contains(normalize-space(), "${networkName} settings saved!")]))[4]`, // TODO: snackbar selector finding 8 elements; change once we have ID on FE
   // Sign
@@ -338,10 +358,12 @@ const selectors = {
   switchAccountDenyButton: 'switch-account-deny-button',
   rejectRequestOptionCurrent: 'reject-request-option-current',
   transactionCallDyn: (index: number) => `recipient-address-${index}`, // one card per call on the sign transaction screen
-  dappScopedAccountsToggle: 'dapp-scoped-accounts-toggle',
-  dappScopedAccountsSelectorButton: 'dapp-scoped-accounts-selector-button',
-  dappScopedAccountsContinueButton: 'dapp-scoped-accounts-continue-button',
-  dappAccountRow: (addr: string) => `dapp-account-row-${addr}`,
+  // The account select in the header of the dapp connect screen
+  dappConnectAccountSelect: 'account-select-toggle',
+  dappConnectAccountOption: (addr: string) => `account-select-option-${addr}`,
+  dappConnectShowAccount: (addr: string) => `account-select-show-${addr}`,
+  dappConnectLimitToSelectedAccount: 'account-select-visible-section-action',
+  dappConnectAccountSelectDone: 'account-select-done',
   // Notifications
   networkSuccessfullyAddedSnackbar:
     '(//div[contains(normalize-space(), "Network successfully added!")])[4]', // TODO: snackbar selector finding 8 elements; change once we have ID on FE
@@ -356,8 +378,9 @@ const selectors = {
     recoveryPhrasePassphraseValue: 'recovery-phrase-passphrase-value',
     revealRecoveryPhraseButton: 'reveal-recovery-phrase-button',
     copyRecoveryPhraseButton: 'copy-recovery-phrase-button',
-    exportKeyButton: (addr: string) => `export-key-button-${addr}`,
+    keyOptionsButton: (addr: string, type: string) => `key-options-${addr}-${type}`,
     privateKeyValue: 'private-key-value',
+    privateKeyBlurContainer: 'private-key-blur-container',
     revealPrivateKeyButton: 'reveal-private-key-button',
     copyPrivateKeyButton: 'copy-private-key-button'
   }
@@ -367,7 +390,9 @@ type SelectorKey = keyof typeof selectors
 type Selectors = { [K in SelectorKey]?: string }
 
 export const SELECTORS: Selectors = Object.fromEntries(
-  Object.entries(selectors).map(([key, value]) => [key, buildSelector(value)])
+  Object.entries(selectors)
+    .filter((entry): entry is [SelectorKey, string] => typeof entry[1] === 'string')
+    .map(([key, value]) => [key, buildSelector(value)])
 )
 
 export default selectors

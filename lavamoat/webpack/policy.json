@@ -5,6 +5,16 @@
         "@ambire/signature-validator>ethers": true
       }
     },
+    "@trezor/protobuf>@bufbuild/protobuf": {
+      "globals": {
+        "Bun": true,
+        "Deno": true,
+        "process": true
+      },
+      "packages": {
+        "process": true
+      }
+    },
     "@corpus-core/colibri-stateless": {
       "globals": {
         "Buffer": true,
@@ -87,15 +97,6 @@
       },
       "packages": {
         "react": true
-      }
-    },
-    "react-native-gesture-handler>@egjs/hammerjs": {
-      "globals": {
-        "clearTimeout": true,
-        "console": true,
-        "document": true,
-        "navigator.userAgent": true,
-        "setTimeout": true
       }
     },
     "eth-crypto>@ethereumjs/tx>@ethereumjs/common": {
@@ -496,6 +497,15 @@
         "react": true
       }
     },
+    "@kohaku-eth/privacy-pools>@fatsolutions/privacy-pools-core-circuits": {
+      "globals": {
+        "URL": true,
+        "fetch": true
+      },
+      "packages": {
+        "@kohaku-eth/privacy-pools>@fatsolutions/privacy-pools-core-circuits>snarkjs": true
+      }
+    },
     "react-tooltip>@floating-ui/dom>@floating-ui/core": {
       "packages": {
         "react-tooltip>@floating-ui/dom>@floating-ui/utils": true
@@ -615,6 +625,56 @@
         "tslib": true
       }
     },
+    "@kohaku-eth/poseidon-lean-imt": {
+      "globals": {
+        "URL": true,
+        "Worker": true,
+        "navigator.hardwareConcurrency": true
+      },
+      "packages": {
+        "@kohaku-eth/privacy-pools>@kohaku-eth/poseidon": true
+      }
+    },
+    "@kohaku-eth/privacy-pools": {
+      "globals": {
+        "AbortController": true,
+        "Response": true,
+        "TextDecoder": true,
+        "TextEncoder": true,
+        "TransformStream": true,
+        "URL": true,
+        "Worker": true,
+        "clearTimeout": true,
+        "console.error": true,
+        "console.group": true,
+        "console.groupEnd": true,
+        "console.log": true,
+        "console.warn": true,
+        "crypto.getRandomValues": true,
+        "setTimeout": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency 'viem' reexports from 'ox>abitype' and webpack collapsed that to a direct import.",
+          "Dependency '@kohaku-eth/privacy-pools>@reduxjs/toolkit' reexports from '@kohaku-eth/privacy-pools>@reduxjs/toolkit>reselect' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@kohaku-eth/privacy-pools>@fatsolutions/privacy-pools-core-circuits": true,
+        "@kohaku-eth/privacy-pools>@kohaku-eth/plugins": true,
+        "@kohaku-eth/poseidon-lean-imt": true,
+        "@kohaku-eth/privacy-pools>@kohaku-eth/poseidon": true,
+        "@kohaku-eth/privacy-pools>@kohaku-eth/provider": true,
+        "@kohaku-eth/privacy-pools>@reduxjs/toolkit": true,
+        "@kohaku-eth/privacy-pools>@saga-sync/client": true,
+        "ox>abitype": true,
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "ethers": true,
+        "@kohaku-eth/privacy-pools>maci-crypto": true,
+        "@kohaku-eth/privacy-pools>@reduxjs/toolkit>reselect": true,
+        "viem": true
+      }
+    },
     "@ledgerhq/context-module": {
       "packages": {
         "$root$": true,
@@ -713,6 +773,46 @@
         "@ledgerhq/device-management-kit": true
       }
     },
+    "@lodev09/react-native-true-sheet": {
+      "globals": {
+        "Element": true,
+        "HTMLElement": true,
+        "HTMLInputElement": true,
+        "HTMLTextAreaElement": true,
+        "MutationObserver": true,
+        "Node": true,
+        "ResizeObserver": true,
+        "addEventListener": true,
+        "cancelAnimationFrame": true,
+        "clearTimeout": true,
+        "console.warn": true,
+        "document": true,
+        "getComputedStyle": true,
+        "getSelection": true,
+        "innerHeight": true,
+        "innerWidth": true,
+        "location.href": true,
+        "matchMedia": true,
+        "navigator": true,
+        "pageXOffset": true,
+        "pageYOffset": true,
+        "removeEventListener": true,
+        "requestAnimationFrame": true,
+        "scrollTo": true,
+        "scrollX": true,
+        "scrollY": true,
+        "setTimeout": true,
+        "visualViewport": true
+      },
+      "packages": {
+        "@radix-ui/react-dialog": true,
+        "@radix-ui/react-presence": true,
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "react": true,
+        "react-dom": true,
+        "react-native-web": true
+      }
+    },
     "@metamask/eth-sig-util>@metamask/abi-utils": {
       "packages": {
         "@metamask/eth-sig-util>@metamask/utils>@metamask/superstruct": true,
@@ -771,6 +871,11 @@
         "@ngraveio/bc-ur>sha.js": true
       }
     },
+    "@kohaku-eth/privacy-pools>@saga-sync/client>@saga-sync/core>@noble/curves": {
+      "packages": {
+        "@kohaku-eth/privacy-pools>@saga-sync/client>@saga-sync/core>@noble/hashes": true
+      }
+    },
     "@metamask/eth-sig-util>ethereum-cryptography>@noble/curves": {
       "globals": {
         "TextEncoder": true
@@ -785,6 +890,14 @@
       },
       "packages": {
         "ethers>@noble/hashes": true
+      }
+    },
+    "@kohaku-eth/privacy-pools>maci-crypto>ethers>@noble/curves": {
+      "globals": {
+        "TextEncoder": true
+      },
+      "packages": {
+        "@kohaku-eth/privacy-pools>maci-crypto>ethers>@noble/hashes": true
       }
     },
     "ox>@noble/curves": {
@@ -812,6 +925,12 @@
         "crypto": true
       }
     },
+    "@kohaku-eth/privacy-pools>@saga-sync/client>@saga-sync/core>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
     "@metamask/eth-sig-util>ethereum-cryptography>@noble/hashes": {
       "globals": {
         "TextEncoder": true,
@@ -824,16 +943,203 @@
         "crypto": true
       }
     },
+    "@kohaku-eth/privacy-pools>maci-crypto>ethers>@noble/hashes": {
+      "globals": {
+        "TextEncoder": true,
+        "crypto": true
+      }
+    },
+    "@onekeyfe/hd-shared": {
+      "globals": {
+        "SuppressedError": true,
+        "setTimeout": true
+      }
+    },
     "@safe-global/api-kit>@safe-global/protocol-kit>@peculiar/asn1-schema": {
       "packages": {
         "@safe-global/api-kit>@safe-global/protocol-kit>@peculiar/asn1-schema>asn1js": true,
         "@safe-global/api-kit>@safe-global/protocol-kit>@peculiar/asn1-schema>pvtsutils": true
       }
     },
+    "@radix-ui/react-dialog>@radix-ui/primitive": {
+      "globals": {
+        "document": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-compose-refs": {
+      "packages": {
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-context": {
+      "packages": {
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog": {
+      "packages": {
+        "@radix-ui/react-dialog>@radix-ui/primitive": true,
+        "@radix-ui/react-dialog>@radix-ui/react-compose-refs": true,
+        "@radix-ui/react-dialog>@radix-ui/react-context": true,
+        "@radix-ui/react-dialog>@radix-ui/react-dismissable-layer": true,
+        "@radix-ui/react-dialog>@radix-ui/react-focus-guards": true,
+        "@radix-ui/react-dialog>@radix-ui/react-focus-scope": true,
+        "@radix-ui/react-dialog>@radix-ui/react-id": true,
+        "@radix-ui/react-dialog>@radix-ui/react-portal": true,
+        "@radix-ui/react-presence": true,
+        "@radix-ui/react-dialog>@radix-ui/react-primitive": true,
+        "@radix-ui/react-dialog>@radix-ui/react-slot": true,
+        "@radix-ui/react-dialog>@radix-ui/react-use-controllable-state": true,
+        "@radix-ui/react-dialog>@radix-ui/react-use-layout-effect": true,
+        "@radix-ui/react-dialog>aria-hidden": true,
+        "react": true,
+        "@radix-ui/react-dialog>react-remove-scroll": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-dismissable-layer": {
+      "globals": {
+        "CustomEvent": true,
+        "Node": true,
+        "clearTimeout": true,
+        "document": true,
+        "setTimeout": true
+      },
+      "packages": {
+        "@radix-ui/react-dialog>@radix-ui/primitive": true,
+        "@radix-ui/react-dialog>@radix-ui/react-compose-refs": true,
+        "@radix-ui/react-dialog>@radix-ui/react-primitive": true,
+        "@radix-ui/react-dialog>@radix-ui/react-focus-scope>@radix-ui/react-use-callback-ref": true,
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-focus-guards": {
+      "globals": {
+        "document.body.firstElementChild": true,
+        "document.body.insertAdjacentElement": true,
+        "document.body.lastElementChild": true,
+        "document.createElement": true
+      },
+      "packages": {
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-focus-scope": {
+      "globals": {
+        "CustomEvent": true,
+        "MutationObserver": true,
+        "NodeFilter.FILTER_ACCEPT": true,
+        "NodeFilter.FILTER_SKIP": true,
+        "NodeFilter.SHOW_ELEMENT": true,
+        "document": true,
+        "getComputedStyle": true,
+        "setTimeout": true
+      },
+      "packages": {
+        "@radix-ui/react-dialog>@radix-ui/react-compose-refs": true,
+        "@radix-ui/react-dialog>@radix-ui/react-primitive": true,
+        "@radix-ui/react-dialog>@radix-ui/react-focus-scope>@radix-ui/react-use-callback-ref": true,
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-id": {
+      "packages": {
+        "@radix-ui/react-dialog>@radix-ui/react-use-layout-effect": true,
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-portal": {
+      "globals": {
+        "document.body": true
+      },
+      "packages": {
+        "@radix-ui/react-dialog>@radix-ui/react-primitive": true,
+        "@radix-ui/react-dialog>@radix-ui/react-use-layout-effect": true,
+        "react": true,
+        "react-dom": true
+      }
+    },
+    "@radix-ui/react-presence": {
+      "globals": {
+        "CSS.escape": true,
+        "getComputedStyle": true
+      },
+      "packages": {
+        "@radix-ui/react-dialog>@radix-ui/react-use-layout-effect": true,
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-primitive": {
+      "packages": {
+        "@radix-ui/react-dialog>@radix-ui/react-slot": true,
+        "react": true,
+        "react-dom": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-slot": {
+      "packages": {
+        "@radix-ui/react-dialog>@radix-ui/react-compose-refs": true,
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-focus-scope>@radix-ui/react-use-callback-ref": {
+      "packages": {
+        "@radix-ui/react-dialog>@radix-ui/react-use-layout-effect": true,
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-use-controllable-state": {
+      "globals": {
+        "console.warn": true
+      },
+      "packages": {
+        "@radix-ui/react-dialog>@radix-ui/primitive": true,
+        "@radix-ui/react-dialog>@radix-ui/react-dismissable-layer>@radix-ui/react-use-effect-event": true,
+        "@radix-ui/react-dialog>@radix-ui/react-use-layout-effect": true,
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-dismissable-layer>@radix-ui/react-use-effect-event": {
+      "packages": {
+        "@radix-ui/react-dialog>@radix-ui/react-use-layout-effect": true,
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>@radix-ui/react-use-layout-effect": {
+      "globals": {
+        "document": true
+      },
+      "packages": {
+        "react": true
+      }
+    },
     "@raugfer/jazzicon": {
       "packages": {
         "@raugfer/jazzicon>color": true,
         "@raugfer/jazzicon>mersenne-twister": true
+      }
+    },
+    "@kohaku-eth/privacy-pools>@reduxjs/toolkit": {
+      "globals": {
+        "AbortController": true,
+        "__REDUX_DEVTOOLS_EXTENSION_COMPOSE__": true,
+        "__REDUX_DEVTOOLS_EXTENSION__": true,
+        "cancelAnimationFrame": true,
+        "clearTimeout": true,
+        "console.error": true,
+        "console.warn": true,
+        "process": true,
+        "queueMicrotask": true,
+        "requestAnimationFrame": true,
+        "setTimeout": true
+      },
+      "packages": {
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "@kohaku-eth/privacy-pools>@reduxjs/toolkit>immer": true,
+        "process": true,
+        "@kohaku-eth/privacy-pools>@reduxjs/toolkit>redux-thunk": true,
+        "@kohaku-eth/privacy-pools>@reduxjs/toolkit>redux": true,
+        "@kohaku-eth/privacy-pools>@reduxjs/toolkit>reselect": true
       }
     },
     "react-router-dom>@remix-run/router": {
@@ -897,6 +1203,29 @@
         "ox>abitype": true
       }
     },
+    "@kohaku-eth/privacy-pools>@saga-sync/client": {
+      "globals": {
+        "Blob": true,
+        "DecompressionStream": true,
+        "Response": true,
+        "TextDecoder": true
+      },
+      "packages": {
+        "@kohaku-eth/privacy-pools>@saga-sync/client>@saga-sync/core": true
+      }
+    },
+    "@kohaku-eth/privacy-pools>@saga-sync/client>@saga-sync/core": {
+      "globals": {
+        "TextDecoder": true,
+        "TextEncoder": true,
+        "fetch": true,
+        "process.env": true
+      },
+      "packages": {
+        "@kohaku-eth/privacy-pools>@saga-sync/client>@saga-sync/core>@noble/curves": true,
+        "@kohaku-eth/privacy-pools>@saga-sync/client>@saga-sync/core>@noble/hashes": true
+      }
+    },
     "@metamask/eth-sig-util>@scure/base": {
       "globals": {
         "TextDecoder": true,
@@ -922,8 +1251,29 @@
         "@walletconnect/utils>@scure/base": true
       }
     },
-    "@sentry/browser>@sentry-internal/browser-utils": {
+    "@sentry/browser": {
       "globals": {
+        "WebAssembly": true,
+        "XMLHttpRequest.prototype": true,
+        "__SENTRY_DEBUG__": true,
+        "__SENTRY_RELEASE__": true,
+        "console.error": true,
+        "document": true,
+        "queueMicrotask": true,
+        "setTimeout": true
+      },
+      "packages": {
+        "@sentry/browser>@sentry/browser-utils": true,
+        "@sentry/react>@sentry/conventions": true,
+        "@sentry/react>@sentry/core": true,
+        "node-polyfill-webpack-plugin>console-browserify": true
+      }
+    },
+    "@sentry/browser>@sentry/browser-utils": {
+      "globals": {
+        "Element": true,
+        "HTMLElement": true,
+        "Node": true,
         "URL": true,
         "XMLHttpRequest.prototype": true,
         "__SENTRY_DEBUG__": true,
@@ -933,24 +1283,8 @@
         "@sentry/react>@sentry/core": true
       }
     },
-    "@sentry/browser": {
-      "globals": {
-        "WebAssembly": true,
-        "XMLHttpRequest.prototype": true,
-        "__SENTRY_DEBUG__": true,
-        "__SENTRY_RELEASE__": true,
-        "console.error": true,
-        "setTimeout": true
-      },
-      "packages": {
-        "@sentry/browser>@sentry-internal/browser-utils": true,
-        "@sentry/react>@sentry/core": true,
-        "node-polyfill-webpack-plugin>console-browserify": true
-      }
-    },
     "@sentry/react>@sentry/core": {
       "globals": {
-        "CustomEvent": true,
         "DOMError": true,
         "DOMException": true,
         "EdgeRuntime": true,
@@ -971,11 +1305,14 @@
         "clearTimeout": true,
         "console.error": true,
         "console.warn": true,
-        "document": true,
+        "module": true,
+        "process": true,
         "setTimeout": true
       },
       "packages": {
-        "node-polyfill-webpack-plugin>console-browserify": true
+        "@sentry/react>@sentry/conventions": true,
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "process": true
       }
     },
     "@ledgerhq/device-management-kit>@sentry/minimal>@sentry/hub": {
@@ -1074,6 +1411,86 @@
         "node-polyfill-webpack-plugin>console-browserify": true
       }
     },
+    "@trezor/protobuf": {
+      "globals": {
+        "Buffer.alloc": true,
+        "Buffer.from": true,
+        "Buffer.isBuffer": true,
+        "MessagesSchema": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency '@trezor/protobuf>@trezor/schema-utils' reexports from '@trezor/protobuf>@trezor/schema-utils>@sinclair/typebox' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "@trezor/protobuf>@bufbuild/protobuf": true,
+        "@trezor/protobuf>@trezor/schema-utils>@sinclair/typebox": true,
+        "@trezor/protobuf>@trezor/schema-utils": true,
+        "buffer": true
+      }
+    },
+    "@trezor/protocol": {
+      "globals": {
+        "Buffer.alloc": true,
+        "Buffer.concat": true,
+        "Buffer.from": true,
+        "Buffer.isBuffer": true
+      },
+      "packages": {
+        "buffer": true,
+        "crypto-browserify": true
+      }
+    },
+    "@trezor/protobuf>@trezor/schema-utils": {
+      "globals": {
+        "Buffer": true
+      },
+      "packages": {
+        "@trezor/protobuf>@trezor/schema-utils>@sinclair/typebox": true,
+        "@trezor/protobuf>@trezor/schema-utils>@trezor/utils": true,
+        "buffer": true,
+        "@trezor/protobuf>@trezor/schema-utils>ts-mixer": true
+      }
+    },
+    "@trezor/transport-common": {
+      "globals": {
+        "Buffer.alloc": true,
+        "Buffer.concat": true,
+        "Buffer.from": true,
+        "console.warn": true
+      },
+      "packages": {
+        "@trezor/protobuf": true,
+        "@trezor/protocol": true,
+        "@trezor/transport-common>@trezor/type-utils": true,
+        "@trezor/transport-common>@trezor/utils": true,
+        "buffer": true,
+        "node-polyfill-webpack-plugin>console-browserify": true
+      }
+    },
+    "@trezor/transport-common>@trezor/utils": {
+      "globals": {
+        "AbortController": true,
+        "clearTimeout": true,
+        "setTimeout": true
+      }
+    },
+    "@kohaku-eth/privacy-pools>maci-crypto>@zk-kit/baby-jubjub": {
+      "packages": {
+        "@kohaku-eth/privacy-pools>maci-crypto>@zk-kit/baby-jubjub>@zk-kit/utils": true
+      }
+    },
+    "@kohaku-eth/privacy-pools>maci-crypto>@zk-kit/poseidon-cipher": {
+      "packages": {
+        "@kohaku-eth/privacy-pools>maci-crypto>@zk-kit/baby-jubjub": true
+      }
+    },
+    "@kohaku-eth/privacy-pools>maci-crypto>@zk-kit/baby-jubjub>@zk-kit/utils": {
+      "packages": {
+        "buffer": true
+      }
+    },
     "@keystonehq/animated-qr>@zxing/browser": {
       "globals": {
         "HTMLElement": true,
@@ -1123,6 +1540,16 @@
     "@signinwithethereum/siwe>@signinwithethereum/siwe-parser>apg-js": {
       "packages": {
         "buffer": true
+      }
+    },
+    "@radix-ui/react-dialog>aria-hidden": {
+      "globals": {
+        "HTMLElement": true,
+        "console.error": true,
+        "document": true
+      },
+      "packages": {
+        "node-polyfill-webpack-plugin>console-browserify": true
       }
     },
     "crypto-browserify>public-encrypt>parse-asn1>asn1.js": {
@@ -1716,6 +2143,27 @@
         "eth-crypto>ethers>@ethersproject/wordlists": true
       }
     },
+    "@kohaku-eth/privacy-pools>maci-crypto>ethers": {
+      "globals": {
+        "AbortController": true,
+        "Event": true,
+        "Headers": true,
+        "atob": true,
+        "btoa": true,
+        "clearTimeout": true,
+        "console.log": true,
+        "fetch": true,
+        "setTimeout": true
+      },
+      "packages": {
+        "ox>@adraffy/ens-normalize": true,
+        "@kohaku-eth/privacy-pools>maci-crypto>ethers>@noble/curves": true,
+        "@kohaku-eth/privacy-pools>maci-crypto>ethers>@noble/hashes": true,
+        "@kohaku-eth/privacy-pools>maci-crypto>ethers>aes-js": true,
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "@kohaku-eth/privacy-pools>maci-crypto>ethers>tslib": true
+      }
+    },
     "events": {
       "globals": {
         "console": true
@@ -1730,8 +2178,21 @@
         "react-native-quick-crypto>safe-buffer": true
       }
     },
+    "expo": {
+      "globals": {
+        "URL": true,
+        "__filename": true,
+        "document.currentScript.src": true
+      }
+    },
     "expo-application": {
+      "meta": {
+        "webpack-optimization": [
+          "Dependency 'expo' reexports from 'expo>expo-modules-core' and webpack collapsed that to a direct import."
+        ]
+      },
       "packages": {
+        "expo": true,
         "expo>expo-modules-core": true
       }
     },
@@ -1742,7 +2203,7 @@
         "URLSearchParams": true
       },
       "packages": {
-        "react-native>@react-native/assets-registry": true,
+        "expo": true,
         "expo>expo-modules-core": true,
         "react": true,
         "react-native-web": true
@@ -1750,7 +2211,6 @@
     },
     "expo-blur": {
       "packages": {
-        "@babel/runtime": true,
         "react": true,
         "react-native-web": true
       }
@@ -1772,9 +2232,13 @@
         "navigator.clipboard": true,
         "navigator.permissions.query": true
       },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency 'expo' reexports from 'expo>expo-modules-core' and webpack collapsed that to a direct import."
+        ]
+      },
       "packages": {
-        "@babel/runtime": true,
-        "node-polyfill-webpack-plugin>console-browserify": true,
+        "expo": true,
         "expo>expo-modules-core": true,
         "react": true,
         "react-native-web": true
@@ -1784,17 +2248,20 @@
       "globals": {
         "CSSFontFaceRule": true,
         "HTMLStyleElement": true,
+        "clearTimeout": true,
+        "console.warn": true,
         "document.createElement": true,
         "document.createTextNode": true,
+        "document.fonts.load": true,
         "document.getElementById": true,
         "document.head": true,
         "document.removeChild": true,
-        "navigator.userAgent": true
+        "setTimeout": true
       },
       "packages": {
+        "node-polyfill-webpack-plugin>console-browserify": true,
         "expo-asset": true,
-        "expo>expo-modules-core": true,
-        "expo-font>fontfaceobserver": true
+        "expo>expo-modules-core": true
       }
     },
     "expo-linear-gradient": {
@@ -1802,7 +2269,6 @@
         "console.warn": true
       },
       "packages": {
-        "@babel/runtime": true,
         "node-polyfill-webpack-plugin>console-browserify": true,
         "react": true,
         "react-native-web": true
@@ -1829,26 +2295,26 @@
         "node-polyfill-webpack-plugin>console-browserify": true
       }
     },
+    "@kohaku-eth/privacy-pools>@fatsolutions/privacy-pools-core-circuits>snarkjs>ffjavascript": {
+      "globals": {
+        "Blob": true,
+        "TextEncoder": true,
+        "URL.createObjectURL": true,
+        "WebAssembly.Memory": true,
+        "WebAssembly.compile": true,
+        "WebAssembly.instantiate": true,
+        "Worker": true,
+        "btoa": true,
+        "crypto": true,
+        "curve_bls12381": "write",
+        "curve_bn128": "write",
+        "navigator": true,
+        "setTimeout": true
+      }
+    },
     "react-dropzone>file-selector": {
       "packages": {
         "tslib": true
-      }
-    },
-    "expo-font>fontfaceobserver": {
-      "globals": {
-        "FontFaceObserver": "write",
-        "clearTimeout": true,
-        "document.addEventListener": true,
-        "document.attachEvent": true,
-        "document.body": true,
-        "document.createElement": true,
-        "document.createTextNode": true,
-        "document.detachEvent": true,
-        "document.readyState": true,
-        "document.removeEventListener": true,
-        "navigator.userAgent": true,
-        "navigator.vendor": true,
-        "setTimeout": true
       }
     },
     "@ambire/signature-validator>tape>for-each": {
@@ -1874,6 +2340,11 @@
         "eslint-plugin-react>es-iterator-helpers>has-symbols": true,
         "eslint-plugin-react>hasown": true,
         "eslint-plugin-react>array-includes>math-intrinsics": true
+      }
+    },
+    "@radix-ui/react-dialog>react-remove-scroll>react-style-singleton>get-nonce": {
+      "globals": {
+        "__webpack_nonce__": true
       }
     },
     "eslint-plugin-react>array-includes>es-abstract>get-proto": {
@@ -1983,11 +2454,6 @@
         "secp256k1>elliptic>minimalistic-crypto-utils": true
       }
     },
-    "react-native-gesture-handler>hoist-non-react-statics": {
-      "packages": {
-        "react-dropzone>prop-types>react-is": true
-      }
-    },
     "react-i18next>html-parse-stringify": {
       "packages": {
         "react-i18next>html-parse-stringify>void-elements": true
@@ -2024,14 +2490,15 @@
         "indexedDB.open": true
       }
     },
+    "@kohaku-eth/privacy-pools>@reduxjs/toolkit>immer": {
+      "globals": {
+        "Iterator": true,
+        "process.env.NODE_ENV": true
+      }
+    },
     "react-native-web>inline-style-prefixer": {
       "packages": {
         "react-native-web>inline-style-prefixer>css-in-js-utils": true
-      }
-    },
-    "expo-camera>invariant": {
-      "globals": {
-        "process.env.NODE_ENV": true
       }
     },
     "@ledgerhq/context-module>inversify": {
@@ -2172,6 +2639,14 @@
         "node-polyfill-webpack-plugin>console-browserify": true
       }
     },
+    "@kohaku-eth/privacy-pools>maci-crypto": {
+      "packages": {
+        "@kohaku-eth/privacy-pools>maci-crypto>@zk-kit/baby-jubjub": true,
+        "@kohaku-eth/privacy-pools>maci-crypto>@zk-kit/poseidon-cipher": true,
+        "@ngraveio/bc-ur>assert": true,
+        "@kohaku-eth/privacy-pools>maci-crypto>ethers": true
+      }
+    },
     "crypto-browserify>create-hash>md5.js": {
       "packages": {
         "crypto-browserify>pbkdf2>ripemd160>hash-base": true,
@@ -2303,6 +2778,35 @@
         "react-native-quick-crypto>safe-buffer": true,
         "@ngraveio/bc-ur>sha.js": true,
         "@ngraveio/bc-ur>sha.js>to-buffer": true
+      }
+    },
+    "pq1-sdk": {
+      "globals": {
+        "AbortController": true,
+        "TextEncoder": true,
+        "chrome.runtime.getURL": true,
+        "chrome.runtime.id": true,
+        "chrome.runtime.onMessage.addListener": true,
+        "chrome.runtime.onMessage.removeListener": true,
+        "chrome.runtime.sendMessage": true,
+        "chrome.storage.local.get": true,
+        "chrome.storage.local.set": true,
+        "clearTimeout": true,
+        "console.error": true,
+        "console.warn": true,
+        "fetch": true,
+        "navigator.hid": true,
+        "setTimeout": true
+      },
+      "meta": {
+        "webpack-optimization": [
+          "Dependency 'viem' reexports from 'ox>abitype' and webpack collapsed that to a direct import."
+        ]
+      },
+      "packages": {
+        "ox>abitype": true,
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "viem": true
       }
     },
     "process": {
@@ -2444,21 +2948,42 @@
     "react-dom": {
       "globals": {
         "AbortController": true,
+        "AbortSignal": true,
+        "CSS.escape": true,
+        "DOMRect": true,
         "ErrorEvent": true,
         "FormData": true,
+        "HTMLElement.prototype.focus": true,
+        "Node.DOCUMENT_POSITION_CONTAINED_BY": true,
+        "Node.DOCUMENT_POSITION_CONTAINS": true,
+        "Node.DOCUMENT_POSITION_DISCONNECTED": true,
+        "Node.DOCUMENT_POSITION_FOLLOWING": true,
+        "Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC": true,
+        "Node.DOCUMENT_POSITION_PRECEDING": true,
         "__REACT_DEVTOOLS_GLOBAL_HOOK__": true,
         "addEventListener": true,
+        "btoa": true,
         "clearTimeout": true,
         "clipboardData": true,
         "console.error": true,
+        "devicePixelRatio": true,
         "dispatchEvent": true,
         "document": true,
         "event": true,
+        "getComputedStyle": true,
+        "innerHeight": true,
         "matchMedia": true,
+        "navigation": true,
+        "navigator.connection": true,
+        "performance.getEntriesByType": true,
         "process": true,
         "queueMicrotask": true,
         "removeEventListener": true,
         "reportError": true,
+        "requestAnimationFrame": true,
+        "scrollTo": true,
+        "scrollX": true,
+        "scrollY": true,
         "setTimeout": true
       },
       "packages": {
@@ -2544,45 +3069,38 @@
         "react": true
       }
     },
-    "react-dropzone>prop-types>react-is": {
-      "globals": {
-        "process.env.NODE_ENV": true
-      }
-    },
     "react-native-gesture-handler": {
       "globals": {
+        "CustomEvent": true,
+        "DOMMatrix": true,
+        "DOMPoint": true,
+        "DOMRect": true,
         "Element": true,
         "HTMLElement": true,
+        "SVGElement": true,
+        "_RNGH_MODULE_ID": true,
+        "_isViewFlatteningDisabled": true,
+        "cancelAnimationFrame": true,
         "clearTimeout": true,
         "console.error": true,
         "console.warn": true,
-        "document.addEventListener": true,
-        "document.removeEventListener": true,
+        "document": true,
         "getComputedStyle": true,
-        "isViewFlatteningDisabled": true,
-        "nativeFabricUIManager": true,
-        "queueMicrotask.bind": true,
+        "matchMedia": true,
+        "navigator": true,
+        "performance.now": true,
+        "queueMicrotask": true,
         "requestAnimationFrame": true,
         "require": true,
         "setImmediate": true,
         "setTimeout": true
       },
       "packages": {
-        "@babel/runtime": true,
-        "react-native-gesture-handler>@egjs/hammerjs": true,
         "node-polyfill-webpack-plugin>console-browserify": true,
-        "react-native-gesture-handler>hoist-non-react-statics": true,
-        "expo-camera>invariant": true,
         "react": true,
         "react-native-reanimated": true,
-        "react-native-web": true
-      }
-    },
-    "react-native-modalize": {
-      "packages": {
-        "react": true,
-        "react-native-gesture-handler": true,
-        "react-native-web": true
+        "react-native-web": true,
+        "react-native-worklets": true
       }
     },
     "react-native-qrcode-svg": {
@@ -2602,26 +3120,18 @@
         "GravitySensor": true,
         "Gyroscope": true,
         "HTMLElement": true,
-        "LayoutAnimationsManager": "write",
         "Magnetometer": true,
         "MutationObserver": true,
         "RNScreensTurboModule": true,
-        "ReanimatedError": "write",
-        "UpdatePropsManager": "write",
-        "_REANIMATED_IS_REDUCED_MOTION": true,
         "__RUNTIME_KIND": true,
-        "__flushAnimationFrame": true,
-        "__frameTimestamp": "write",
+        "__frameTimestamp": true,
         "__mapperRegistry": "write",
+        "__mapperRun": "write",
         "__reanimatedLoggerConfig": "write",
+        "__requestMapperRunFinalizer": "write",
         "__sensorContainer": "write",
         "_frameCallbackRegistry": "write",
         "_getAnimationTimestamp": true,
-        "_notifyAboutEnd": true,
-        "_notifyAboutProgress": true,
-        "_tagToJSPropNamesMapping": "write",
-        "_updateProps": true,
-        "clearInterval": true,
         "console.error": true,
         "console.warn": true,
         "document.body": true,
@@ -2630,6 +3140,7 @@
         "document.head.append": true,
         "document.head.appendChild": true,
         "getComputedStyle": true,
+        "jest": true,
         "location.protocol": true,
         "matchMedia": true,
         "navigator.userAgent": true,
@@ -2637,8 +3148,6 @@
         "opera": true,
         "queueMicrotask": true,
         "requestAnimationFrame": true,
-        "require": true,
-        "setInterval": true,
         "setTimeout": true,
         "structuredClone": true
       },
@@ -2646,7 +3155,7 @@
         "@babel/runtime": true,
         "node-polyfill-webpack-plugin>console-browserify": true,
         "react": true,
-        "expo-status-bar>react-native-is-edge-to-edge": true,
+        "react-native-reanimated>react-native-is-edge-to-edge": true,
         "react-native-web": true,
         "react-native-worklets": true
       }
@@ -2654,11 +3163,15 @@
     "react-native-safe-area-context": {
       "globals": {
         "CSS": true,
+        "ResizeObserver": true,
+        "addEventListener": true,
         "document": true,
-        "getComputedStyle": true
+        "getComputedStyle": true,
+        "innerHeight": true,
+        "innerWidth": true,
+        "removeEventListener": true
       },
       "packages": {
-        "@babel/runtime": true,
         "react": true,
         "react-native-web": true
       }
@@ -2667,16 +3180,16 @@
       "globals": {
         "Image": true,
         "XMLSerializer": true,
+        "atob": true,
+        "clearTimeout": true,
         "console": true,
         "document.createElement": true,
         "document.createElementNS": true,
         "fetch": true,
+        "require": true,
         "setTimeout": true
       },
       "packages": {
-        "@babel/runtime": true,
-        "react-native>@react-native/assets-registry": true,
-        "buffer": true,
         "node-polyfill-webpack-plugin>console-browserify": true,
         "react": true,
         "react-native-web": true
@@ -2687,7 +3200,7 @@
         "CSS": true,
         "Image": true,
         "Intl.Locale": true,
-        "Node": true,
+        "Node.TEXT_NODE": true,
         "PointerEvent": true,
         "RN$Bridgeless": true,
         "ResizeObserver": true,
@@ -2709,7 +3222,6 @@
         "getSelection": true,
         "location": "write",
         "matchMedia": true,
-        "navigator": true,
         "open": true,
         "performance.now": true,
         "removeEventListener": true,
@@ -2731,26 +3243,61 @@
         "react-native-web>memoize-one": true,
         "react-native>nullthrows": true,
         "react": true,
-        "react-dom": true,
         "react-native-web>styleq": true
       }
     },
     "react-native-worklets": {
       "globals": {
-        "_ALWAYS_FALSE": true,
         "_WORKLET": "write",
+        "_WORKLETS_BUNDLE_MODE_ENABLED": "write",
         "__RUNTIME_KIND": "write",
         "_getAnimationTimestamp": "write",
         "_log": "write",
+        "console.error": true,
         "console.log": true,
+        "jest": true,
         "performance.now": true,
         "queueMicrotask": true,
         "requestAnimationFrame": "write",
         "setTimeout": true
       },
       "packages": {
-        "node-polyfill-webpack-plugin>console-browserify": true,
-        "react-native-web": true
+        "node-polyfill-webpack-plugin>console-browserify": true
+      }
+    },
+    "@radix-ui/react-dialog>react-remove-scroll>react-remove-scroll-bar": {
+      "globals": {
+        "document.body": true,
+        "document.documentElement.clientWidth": true,
+        "getComputedStyle": true,
+        "innerWidth": true
+      },
+      "packages": {
+        "react": true,
+        "@radix-ui/react-dialog>react-remove-scroll>react-style-singleton": true
+      }
+    },
+    "@radix-ui/react-dialog>react-remove-scroll": {
+      "globals": {
+        "Element": true,
+        "Node.DOCUMENT_FRAGMENT_NODE": true,
+        "ShadowRoot": true,
+        "addEventListener": true,
+        "document.addEventListener": true,
+        "document.body": true,
+        "document.removeEventListener": true,
+        "getComputedStyle": true,
+        "getSelection": true,
+        "removeEventListener": true,
+        "setTimeout": true
+      },
+      "packages": {
+        "react": true,
+        "@radix-ui/react-dialog>react-remove-scroll>react-remove-scroll-bar": true,
+        "@radix-ui/react-dialog>react-remove-scroll>react-style-singleton": true,
+        "tslib": true,
+        "@radix-ui/react-dialog>react-remove-scroll>use-callback-ref": true,
+        "@radix-ui/react-dialog>react-remove-scroll>use-sidecar": true
       }
     },
     "react-router-dom": {
@@ -2793,6 +3340,15 @@
       "packages": {
         "react-router-dom>@remix-run/router": true,
         "node-polyfill-webpack-plugin>console-browserify": true,
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>react-remove-scroll>react-style-singleton": {
+      "globals": {
+        "document": true
+      },
+      "packages": {
+        "@radix-ui/react-dialog>react-remove-scroll>react-style-singleton>get-nonce": true,
         "react": true
       }
     },
@@ -2911,6 +3467,25 @@
         "process": true,
         "stream-http>readable-stream>string_decoder": true,
         "stream-http>readable-stream>util-deprecate": true
+      }
+    },
+    "@kohaku-eth/privacy-pools>@reduxjs/toolkit>redux": {
+      "globals": {
+        "console": true,
+        "process.env.NODE_ENV": true
+      },
+      "packages": {
+        "node-polyfill-webpack-plugin>console-browserify": true
+      }
+    },
+    "@kohaku-eth/privacy-pools>@reduxjs/toolkit>reselect": {
+      "globals": {
+        "WeakRef": true,
+        "console.warn": true,
+        "process.env.NODE_ENV": true
+      },
+      "packages": {
+        "node-polyfill-webpack-plugin>console-browserify": true
       }
     },
     "crypto-browserify>pbkdf2>ripemd160": {
@@ -3061,6 +3636,29 @@
         "@raugfer/jazzicon>color>color-string>simple-swizzle>is-arrayish": true
       }
     },
+    "@kohaku-eth/privacy-pools>@fatsolutions/privacy-pools-core-circuits>snarkjs": {
+      "globals": {
+        "TextDecoder": true,
+        "TextEncoder": true,
+        "WebAssembly": true,
+        "console.error": true,
+        "console.log": true,
+        "console.warn": true,
+        "crypto.getRandomValues": true,
+        "crypto.subtle.digest": true,
+        "curve": true,
+        "fetch": true,
+        "gc": true,
+        "process": true,
+        "prompt": true,
+        "setImmediate": true
+      },
+      "packages": {
+        "node-polyfill-webpack-plugin>console-browserify": true,
+        "@kohaku-eth/privacy-pools>@fatsolutions/privacy-pools-core-circuits>snarkjs>ffjavascript": true,
+        "process": true
+      }
+    },
     "stream-browserify": {
       "packages": {
         "events": true,
@@ -3152,6 +3750,13 @@
         "SuppressedError": true
       }
     },
+    "@kohaku-eth/privacy-pools>maci-crypto>ethers>tslib": {
+      "globals": {
+        "AsyncIterator": true,
+        "Iterator": true,
+        "SuppressedError": true
+      }
+    },
     "@metamask/eth-sig-util>tweetnacl": {
       "globals": {
         "crypto": true,
@@ -3170,6 +3775,17 @@
       "packages": {
         "url>punycode": true,
         "url>querystring": true
+      }
+    },
+    "@radix-ui/react-dialog>react-remove-scroll>use-callback-ref": {
+      "packages": {
+        "react": true
+      }
+    },
+    "@radix-ui/react-dialog>react-remove-scroll>use-sidecar": {
+      "packages": {
+        "react": true,
+        "tslib": true
       }
     },
     "util": {

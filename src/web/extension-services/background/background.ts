@@ -13,27 +13,45 @@ import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
 import EventEmitter from '@ambire-common/controllers/eventEmitter/eventEmitter'
 import { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 import { MainController } from '@ambire-common/controllers/main/main'
-import { openAmbireIdb } from '@ambire-common/services/storage/idbDatabase'
-import { AMBIRE_IDB_SCHEMA } from '@ambire-common/services/storage/idbSchema'
-import { ErrorRef } from '@ambire-common/interfaces/eventEmitter'
 import { Fetch, RequestInitWithCustomHeaders } from '@ambire-common/interfaces/fetch'
 import { IKeystoreController } from '@ambire-common/interfaces/keystore'
-import { ISelectedAccountController } from '@ambire-common/interfaces/selectedAccount'
 import { NavigateOptions, UiManager, View } from '@ambire-common/interfaces/ui'
-import { RPC_HARDCODED_ERRORS } from '@ambire-common/libs/errorDecoder/handlers/rpc'
 import { getAccountKeysCount } from '@ambire-common/libs/keys/keys'
 import { KeystoreSigner } from '@ambire-common/libs/keystoreSigner/keystoreSigner'
+import { createProverFactory } from '@ambire-common/libs/privacyPools/prover'
 import { parse, stringify } from '@ambire-common/libs/richJson/richJson'
-import wait from '@ambire-common/utils/wait'
-import { applyCrashReportPolicy } from '@common/config/analytics/applyCrashReportPolicy'
-import { logSentryDeliveryWhenTesting } from '@common/config/analytics/CrashAnalytics.web'
 import {
-  isProviderErrorLike,
-  isSuccessfulRpcStatusCode
-} from '@common/config/analytics/crashReportPolicy'
-import { scrubSentryEventSecrets } from '@common/config/analytics/sentryDataScrubbing'
-import CONFIG, { APP_VERSION, isAmbireNext, isDev, isProd } from '@common/config/env'
+  IdbOpenReport,
+  isIdbOpenTimeoutError,
+  openAmbireIdb
+} from '@ambire-common/services/storage/idbDatabase'
+import { AMBIRE_IDB_SCHEMA } from '@ambire-common/services/storage/idbSchema'
+import wait from '@ambire-common/utils/wait'
+import {
+  createCrashReportAccountTagsSync,
+  excludeIntegrationsByName,
+  getCrashReportAccountTags,
+  getReportableAction,
+  logSentryDeliveryWhenTesting,
+  reportControllerError
+} from '@common/config/analytics/crashReportHelpers'
+import {
+  processCrashReportEvent,
+  stripPrivacyPoolsCrashReportEvent
+} from '@common/config/analytics/processCrashReportEvent'
+import CONFIG, {
+  APP_VERSION,
+  isAmbireIceEnabled,
+  isAmbireNext,
+  isDev,
+  isProd
+} from '@common/config/env'
 import { controllersNestedInMainMapping } from '@common/constants/controllersMapping'
+import {
+  CRASH_REPORT_ACCOUNT_TAG_CONTROLLERS,
+  CULTURE_CONTEXT_INTEGRATION_NAME,
+  PRIVACY_POOLS_CONTROLLER_NAME
+} from '@common/constants/crashAnalytics'
 import { AutoLockController } from '@common/controllers/auto-lock'
 import { WalletStateController } from '@common/controllers/wallet-state'
 import LedgerSigner from '@common/modules/hardware-wallet/libs/LedgerSigner'
@@ -45,8 +63,14 @@ import handleProviderRequests from '@common/modules/provider/handleProviderReque
 import { resolveViewRoute } from '@common/modules/router/helpers'
 import { storage } from '@common/services/storage'
 import { Action, MethodAction } from '@common/types/actions'
-import { attachBalanceHint, getAppInstanceId, isAmbireApiUrl } from '@common/utils/analytics'
+import {
+  attachBalanceHint,
+  getAppInstanceId,
+  isAmbireAnalyticsEnabled,
+  isAmbireApiUrl
+} from '@common/utils/analytics'
 import { LOG_LEVELS, logInfoWithPrefix } from '@common/utils/logger'
+import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeaders'
 import { serializeControllerForUI } from '@common/utils/serializeControllerForUI'
 import {
   BROWSER_EXTENSION_LOG_UPDATED_CONTROLLER_STATE_ONLY,
@@ -59,9 +83,10 @@ import {
   VELCRO_URL
 } from '@env'
 import * as Sentry from '@sentry/browser'
-import { browser, platform } from '@web/constants/browserapi'
+import { browser, engine, platform } from '@web/constants/browserapi'
 import { BadgesController } from '@web/extension-services/background/controllers/badges'
 import ExtensionUpdateController from '@web/extension-services/background/controllers/extension-update'
+import { getRequestToMoveOutOfPanel } from '@web/extension-services/background/handlers/getRequestToMoveOutOfPanel'
 import { handleActions } from '@web/extension-services/background/handlers/handleActions'
 import { handleCleanUpOnPortDisconnect } from '@web/extension-services/background/handlers/handleCleanUpOnPortDisconnect'
 import { handleKeepAlive } from '@web/extension-services/background/handlers/handleKeepAlive'
@@ -72,7 +97,8 @@ import {
 import { notificationManager } from '@web/extension-services/background/webapi/notification'
 import {
   getDappTabFocusDispatcher,
-  getPanelManager
+  getPanelManager,
+  handleFirefoxActionClicked
 } from '@web/extension-services/background/webapi/panel'
 import windowManager from '@web/extension-services/background/webapi/window'
 import {
@@ -81,25 +107,32 @@ import {
   Port,
   PortMessenger
 } from '@web/extension-services/messengers'
+import {
+  canUseOffscreenProver,
+  createOffscreenPrivacyPools
+} from '@web/extension-services/privacy-pools-prover/offscreenPrivacyPools'
+import AmbireIceController from '@web/modules/hardware-wallet/ambire-ice/AmbireIceController'
+import AmbireIceSigner from '@web/modules/hardware-wallet/ambire-ice/AmbireIceSigner'
 import LatticeController from '@web/modules/hardware-wallet/controllers/LatticeController'
 import LedgerController from '@web/modules/hardware-wallet/controllers/LedgerController'
+import OneKeyController from '@web/modules/hardware-wallet/controllers/OneKeyController'
+import PQ1Controller from '@web/modules/hardware-wallet/controllers/PQ1Controller'
 import TrezorController from '@web/modules/hardware-wallet/controllers/TrezorController'
 import LatticeSigner from '@web/modules/hardware-wallet/libs/LatticeSigner'
+import OneKeySigner from '@web/modules/hardware-wallet/libs/OneKeySigner'
+import PQ1Signer from '@web/modules/hardware-wallet/libs/PQ1Signer'
 import { providerRequestTransport } from '@web/modules/provider/providerRequestTransport'
 import { isExtensionOverlayPort } from '@web/utils/sidePanel'
 
-import { buildScrubFailureFallbackEvent } from './buildScrubFailureFallbackEvent'
 import {
   captureBackgroundException,
+  captureBackgroundMessage,
   CRASH_ANALYTICS_BACKGROUND_CONFIG,
-  setBackgroundExtraContext,
-  setBackgroundUserContext
+  setBackgroundCrashReportId,
+  setBackgroundTagContext
 } from './CrashAnalytics'
 import { sendCriticalControllerStates } from './criticalControllerStates'
-import { getReportableAction } from './getReportableAction'
-import { isJsonSyntaxError } from './isJsonSyntaxError'
 
-import type { ProviderError } from '@ambire-common/classes/ProviderError'
 const debugLogs: {
   key: string
   value: object
@@ -151,27 +184,47 @@ function stateDebug(
   logInfoWithPrefix(key, debugLogs)
 }
 
-function captureBackgroundExceptionFromControllerError(error: ErrorRef, controllerName: string) {
-  if (
-    (typeof error.sendCrashReport === 'boolean' && !error.sendCrashReport) ||
-    error.level === 'expected'
-  ) {
-    return
+/**
+ * How many times the background tries to open IndexedDB before settling for the key-value
+ * fallback. Two, not more: the second attempt covers an open that fails at once, e.g. on a
+ * database file locked for a moment, and a failure that repeats is not going to clear.
+ */
+const IDB_OPEN_ATTEMPTS = 2
+
+/** Opens slower than this are reported, so Sentry shows how long the slow ones take. */
+const SLOW_IDB_OPEN_MS = 1000
+
+const BYTES_IN_MB = 1024 * 1024
+
+/**
+ * Reports an open of IndexedDB that took longer than SLOW_IDB_OPEN_MS, with the data that can
+ * point at the cause: the size of the stored data, and whether an upgrade ran or was blocked.
+ */
+const reportSlowIdbOpen = async (report: IdbOpenReport) => {
+  if (report.durationMs <= SLOW_IDB_OPEN_MS) return
+
+  let storageUsageMb: number | undefined
+  let storageEstimateErrorName: string | undefined
+  try {
+    const { usage } = await navigator.storage.estimate()
+    if (usage !== undefined) storageUsageMb = Math.round(usage / BYTES_IN_MB)
+  } catch (error: any) {
+    // Reported with the slow open instead, which still carries everything else
+    storageEstimateErrorName = error?.name ?? 'UnknownError'
   }
 
-  captureBackgroundException(error.error, {
+  captureBackgroundMessage('[background] Opening IDB was slow', {
+    level: 'warning',
     extra: {
-      controllerName
+      ...report,
+      expectedDbVersion: AMBIRE_IDB_SCHEMA.dbVersion,
+      storageUsageMb,
+      storageEstimateErrorName
     }
   })
 }
 
-/**
- * How many times the background tries to open IndexedDB before settling for the key-value
- * fallback. Two, not more: a second attempt covers a slow open, and every further one only
- * adds its own deadline to the boot for a failure that is not going to clear.
- */
-const IDB_OPEN_ATTEMPTS = 2
+const syncCrashReportAccountTags = createCrashReportAccountTagsSync(setBackgroundTagContext)
 
 let isInitialized = false
 const bridgeMessenger = initializeMessenger({ connect: 'inpage' })
@@ -184,87 +237,39 @@ let autoLockCtrl: AutoLockController
 let pm: PortMessenger
 let ledgerCtrl: LedgerController
 let trezorCtrl: TrezorController
+let oneKeyCtrl: OneKeyController
 let qrCtrl: QrHardwareController
+let latticeCtrl: LatticeController
 let eventEmitterRegistry: EventEmitterRegistryController
 
 // Initialize Sentry early to set up global error handlers during initial script evaluation
 if (CONFIG.SENTRY_DSN_BROWSER_EXTENSION) {
   Sentry.init({
     ...CRASH_ANALYTICS_BACKGROUND_CONFIG,
-    integrations: [Sentry.extraErrorDataIntegration()],
+    integrations: (defaultIntegrations) => [
+      ...excludeIntegrationsByName(defaultIntegrations, [CULTURE_CONTEXT_INTEGRATION_NAME]),
+      Sentry.extraErrorDataIntegration()
+    ],
     beforeSend(event, hint) {
-      const error = hint.originalException
+      const processedEvent = processCrashReportEvent(event, hint.originalException)
+      if (!processedEvent) return null
 
-      // Whether this shape of error is worth sending, how loud it is and which issue it
-      // joins all live in one place, shared with the UI's own beforeSend.
-      if (!applyCrashReportPolicy(event, error)) return null
-
-      // Our services return HTML error pages during outages. The callers already retry, and
-      // reporting every failed parse would only flood Sentry.
-      if (isJsonSyntaxError(error)) return null
-
-      // Matched by name rather than `instanceof`, so an error that reached us through the
-      // messengers still counts. Those arrive as plain objects, not ProviderError instances.
-      if (isProviderErrorLike(error)) {
-        const { providerUrl, isProviderInvictus, statusCode, message } = error as ProviderError
-
-        // Always delete breadcrumbs to reduce event size.
-        delete event.breadcrumbs
-
-        // An RPC that timed out carries nothing beyond the fact that it timed out, so its
-        // event is stripped down the same way a non-2xx one is.
-        if (
-          !isSuccessfulRpcStatusCode(statusCode) ||
-          (message || '').startsWith(RPC_HARDCODED_ERRORS.rpcTimeout)
-        ) {
-          // We don't care about any data for non-2XX errors
-          // We only want to know how many of them happened and group them accordingly
-
-          delete event.user
-          delete event.extra
-          delete event.contexts
-        }
-
-        event.extra = {
-          ...(event.extra || {}),
-          providerUrl
-        }
-
-        event.tags = {
-          ...(event.tags || {}),
-          ...(isProviderInvictus
-            ? {
-                // Allows us to filter issues by provider in Sentry's UI
-                providerUrl: providerUrl || 'should-never-be-undefined',
-                providerType: 'invictus'
-              }
-            : { providerType: 'custom-rpc' })
-        }
-      }
-
-      // No explicit type annotation here: `event`'s type is inferred contextually
-      // as the narrower ErrorEvent (from Sentry.init's expected beforeSend
-      // signature), and both scrubSentryEventSecrets and
-      // buildScrubFailureFallbackEvent are generic in that same type, so
-      // scrubbedEvent stays ErrorEvent instead of widening to Sentry.Event.
-      let scrubbedEvent
-      try {
-        scrubbedEvent = scrubSentryEventSecrets(event)
-      } catch (scrubError) {
-        scrubbedEvent = buildScrubFailureFallbackEvent(event, scrubError)
-      }
+      stripPrivacyPoolsCrashReportEvent(
+        processedEvent,
+        mainCtrl?.selectedAccount.selectedType === 'privacyPools'
+      )
 
       // We don't want to miss errors that occur before the controllers are initialized.
-      // Scrubbing above still applies -- only the crashAnalyticsEnabled gate below,
+      // processCrashReportEvent has already scrubbed it -- only the crashAnalyticsEnabled gate below,
       // which depends on walletStateCtrl, can't run yet.
-      if (!walletStateCtrl) return scrubbedEvent
+      if (!walletStateCtrl) return processedEvent
 
       if (isDev) {
-        console.log(`Sentry event captured in background: ${event.event_id}`, scrubbedEvent)
+        console.log(`Sentry event captured in background: ${event.event_id}`, processedEvent)
       }
 
       // If the Sentry is disabled, we don't send any events
-      return walletStateCtrl?.crashAnalyticsEnabled ? scrubbedEvent : null
+      return walletStateCtrl?.crashAnalyticsEnabled ? processedEvent : null
     }
   })
 
@@ -279,6 +284,10 @@ handleKeepAlive()
 providerRequestTransport.reply(async ({ method, id, providerId, params }, meta) => {
   // wait for mainCtrl to be initialized before handling dapp requests
   while (!mainCtrl || !walletStateCtrl) await wait(200)
+  // ...and for the stored settings, as the side panel mode decides whether a request is shown in an
+  // open side panel - until it loads it reads as off (e.g. right after a browser restart)
+  // (Never rejects - settings that fail to load keep their defaults)
+  await walletStateCtrl.initialLoadPromise
 
   const senderTab = meta.sender?.tab
   const tabId = senderTab?.id
@@ -362,18 +371,23 @@ const init = async () => {
 
   pm = new PortMessenger()
   ledgerCtrl = new LedgerController(
-    () => !!mainCtrl?.featureFlags.isFeatureEnabled('ledgerSigningReports')
+    () => !!mainCtrl?.featureFlags.isFeatureEnabled('ledgerSigningReports'),
+    (addr, deviceModel) => {
+      void mainCtrl?.keystore.updateUnknownKeyDeviceModel({ addr, type: 'ledger', deviceModel })
+    }
   )
   trezorCtrl = new TrezorController(windowManager as UiManager['window'])
-  const latticeCtrl = new LatticeController()
+  oneKeyCtrl = new OneKeyController()
+  const ambireIceCtrl = isAmbireIceEnabled ? new AmbireIceController() : undefined
 
   // Skip adding custom headers and URL modifications for 3rd party URLs
   // (only internal Ambire APIs need the x-app-* headers and tracking params)
+  // and for users who opted out of Ambire analytics
   // @ts-ignore
   const fetchWithAnalytics: Fetch = (url, init) => {
-    if (!isAmbireApiUrl(url.toString())) {
+    if (!isAmbireApiUrl(url.toString()) || !isAmbireAnalyticsEnabled(mainCtrl?.featureFlags)) {
       // @ts-ignore
-      return fetch(url, init)
+      return fetchWithRelayerCustomHeaders(url, init)
     }
 
     // As of v4.26.0, custom internal headers. The mobile app sends the same ones from
@@ -426,7 +440,7 @@ const init = async () => {
     // browser extensions are designed to run within the web environment,
     // which already provides a native and well-optimized fetch API.
     // @ts-ignore
-    return fetch(url, initWithCustomHeaders)
+    return fetchWithRelayerCustomHeaders(url, initWithCustomHeaders)
   }
 
   eventEmitterRegistry = new EventEmitterRegistryController(() => {
@@ -440,9 +454,6 @@ const init = async () => {
           if (ctrl.name === 'KeystoreController') {
             const keystoreCtrl = ctrl as IKeystoreController
             if (keystoreCtrl.isReadyToStoreKeys) {
-              setBackgroundUserContext({
-                id: getAppInstanceId(keystoreCtrl.keyStoreUid, mainCtrl.invite.verifiedCode)
-              })
               if (backgroundState.isUnlocked && !keystoreCtrl.isUnlocked) {
                 await mainCtrl.dapps.broadcastDappSessionEvent('lock')
               } else if (!backgroundState.isUnlocked && keystoreCtrl.isUnlocked) {
@@ -453,12 +464,19 @@ const init = async () => {
             }
           }
 
-          if (ctrl.name === 'SelectedAccountController') {
-            const selectedAccountCtrl = ctrl as ISelectedAccountController
+          if (ctrl.name === 'WalletStateController') {
+            setBackgroundCrashReportId((ctrl as WalletStateController).crashReportId)
+          }
 
-            if (selectedAccountCtrl?.account?.addr) {
-              setBackgroundExtraContext('account', selectedAccountCtrl.account.addr)
-            }
+          if (CRASH_REPORT_ACCOUNT_TAG_CONTROLLERS.includes(ctrl.name)) {
+            syncCrashReportAccountTags(
+              getCrashReportAccountTags({
+                selectedAccount: mainCtrl.selectedAccount.account,
+                accountStates: mainCtrl.accounts.accountStates,
+                keys: mainCtrl.keystore.keys,
+                accounts: mainCtrl.accounts.accounts
+              })
+            )
           }
         }, 'background')
       }
@@ -478,20 +496,58 @@ const init = async () => {
           stateDebug(walletStateCtrl.logLevel, ctrl, ctrl.name, 'error')
           pm.send('> ui-error', {
             method: ctrl.name,
-            params: { errors: ctrl.emittedErrors, controller: mainCtrl.name }
+            params: { errors: ctrl.emittedErrors, controller: ctrl.name }
           })
-          captureBackgroundExceptionFromControllerError(error, ctrl.name)
+          reportControllerError(error, ctrl.name, captureBackgroundException)
         }, 'background')
       }
     })
   })
 
   qrCtrl = new QrHardwareController(new UrQrProtocolAdapter(), eventEmitterRegistry)
+  // Created before mainCtrl, which takes it as an external signer controller. The callbacks
+  // only run once the user connects or signs with a Lattice1, long after mainCtrl exists.
+  latticeCtrl = new LatticeController(eventEmitterRegistry, {
+    sessionStore: {
+      // Before the first password is set, the keystore can't keep anything
+      isReady: () => mainCtrl.keystore.isReadyToStoreKeys,
+      get: () => mainCtrl.keystore.getLatticeSession(),
+      set: (session) => mainCtrl.keystore.saveLatticeSession(session),
+      clear: () => mainCtrl.keystore.removeLatticeSession()
+    },
+    sendUiMessage: (reply) => mainCtrl.ui.message.sendUiMessage(reply)
+  })
+  // Created before mainCtrl, which takes it as an external signer controller. The callbacks
+  // only run once the user imports PQ1 accounts from a view, long after mainCtrl exists.
+  const pq1Ctrl = new PQ1Controller(eventEmitterRegistry, {
+    getImportedAccounts: () => mainCtrl.accounts.accounts,
+    onPrepareAccounts: (prepared) => mainCtrl.accountPicker.prepareAccounts(prepared),
+    sendUiMessage: (params) => mainCtrl.ui.message.sendUiMessage(params),
+    // Read once the flags are loaded, as until then they are the defaults
+    isSafeApiEnabled: async () => {
+      await mainCtrl.featureFlags.initialLoadPromise
+      return mainCtrl.featureFlags.isFeatureEnabled('safeApi')
+    }
+  })
 
-  // Retried once, because openAmbireIdb() gives up after a second so a blocked upgrade cannot
-  // hang the boot — and this is the only call, so a merely slow open (cold browser start, busy
-  // disk) would otherwise put the whole service-worker lifetime on key-value, where history
-  // renders from the blob frozen at migration time.
+  // Created before mainCtrl, whose UI manager reads the side panel mode. It doesn't need mainCtrl
+  // itself - the log level callback only runs on a log level change, long after both exist.
+  walletStateCtrl = new WalletStateController({
+    eventEmitterRegistry,
+    onLogLevelUpdateCallback: async (nextLogLevel: LOG_LEVELS) => {
+      // A log level change comes from a view, which can only talk to the controllers once init()
+      // has created mainCtrl - guarded anyway, as no app can be connected before that
+      await mainCtrl?.dapps.broadcastDappSessionEvent('logLevelUpdate', nextLogLevel)
+    },
+    storage
+  })
+
+  const getIsSidePanelModeEnabled = () => walletStateCtrl.isSidePanelModeEnabled
+
+  // openAmbireIdb() gives up at its deadline so a blocked upgrade cannot hang the boot — and
+  // this is the only call, so a merely slow open (cold browser start, busy disk) puts the whole
+  // service-worker lifetime on key-value, where history renders from the blob frozen at
+  // migration time. Slow opens are reported with their real duration to find the cause.
   //
   // Reported after the last attempt, not the first: this is the only signal that a user has
   // landed on the key-value fallback. The wallet stays usable — history renders from the
@@ -499,20 +555,25 @@ const init = async () => {
   // fallback is invisible in aggregate and we could not tell whether it affects one user or
   // many. Reporting a failure the retry went on to recover from would make it useless.
   const openIdbWithRetry = async () => {
+    const openStartedAt = Date.now()
     let lastError: any
     let attempts = 0
 
     while (attempts < IDB_OPEN_ATTEMPTS) {
       attempts += 1
       try {
-        return await openAmbireIdb()
+        return await openAmbireIdb((report) => {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
+          reportSlowIdbOpen(report)
+        })
       } catch (error: any) {
         lastError = error
 
-        // VersionError means a database newer than this build's dbVersion, i.e. a downgrade.
-        // That is not transient — a retry fails identically and only delays the boot. Any
-        // other name points at the open itself failing, which a retry can still win.
-        if (error?.name === 'VersionError') break
+        // A timeout is not retried: the browser queues every open of one database, so a second
+        // open only waits behind the first. VersionError means a database newer than this
+        // build's dbVersion, i.e. a downgrade, which fails identically. Any other name points
+        // at the open failing at once, e.g. on a locked file, which a retry can still win.
+        if (isIdbOpenTimeoutError(error) || error?.name === 'VersionError') break
       }
     }
 
@@ -521,8 +582,10 @@ const init = async () => {
       extra: {
         errorName: lastError?.name,
         expectedDbVersion: AMBIRE_IDB_SCHEMA.dbVersion,
-        // Fewer than IDB_OPEN_ATTEMPTS means the loop broke early on a downgrade.
-        attempts
+        // Fewer than IDB_OPEN_ATTEMPTS means the loop broke early on a timeout or a downgrade.
+        attempts,
+        // The real time of a timed-out open comes later, with the slow open report.
+        elapsedMs: Date.now() - openStartedAt
       }
     })
 
@@ -531,33 +594,57 @@ const init = async () => {
 
   const idb = await openIdbWithRetry()
 
+  // Copied at build time and served same-origin - see webpack/extension.js
+  const privacyPoolsCircuitsBaseUrl = browser.runtime.getURL('privacy-pools-circuits/')
+  // On Chrome, proofs and large trees go to an offscreen document using every core; elsewhere or if
+  // it fails, they stay right here
+  const privacyPoolsOffscreen = canUseOffscreenProver()
+    ? createOffscreenPrivacyPools({
+        fallback: createProverFactory(privacyPoolsCircuitsBaseUrl),
+        // Tagged as the controller's, so the Privacy Pools strip applies even when a regular
+        // account builds trees for a deposit
+        onError: (error) =>
+          captureBackgroundException(error, {
+            extra: { controllerName: PRIVACY_POOLS_CONTROLLER_NAME }
+          })
+      })
+    : undefined
+
   mainCtrl = new MainController({
     eventEmitterRegistry,
     appVersion: APP_VERSION,
     platform,
     storageAPI: storage,
     fetch: fetchWithAnalytics,
+    privacyPoolsCircuitsBaseUrl,
+    privacyPoolsProverFactory: privacyPoolsOffscreen?.proverFactory,
+    privacyPoolsMerkleTreeBuilder: privacyPoolsOffscreen?.merkleTreeBuilder,
     relayerUrl: RELAYER_URL,
     velcroUrl: VELCRO_URL,
     liFiApiKey: LI_FI_API_KEY,
     cowSwapApiKey: COWSWAP_API_KEY,
     bungeeApiKey: BUNGEE_API_KEY,
     uniswapApiKey: UNISWAP_API_KEY,
-    featureFlags: {},
     idb,
     keystoreSigners: {
       internal: KeystoreSigner,
       // TODO: there is a mismatch in hw signer types, it's not a big deal
       ledger: LedgerSigner,
       trezor: TrezorSigner,
+      ...(ambireIceCtrl ? { ambire: AmbireIceSigner } : {}),
+      onekey: OneKeySigner,
       lattice: LatticeSigner,
-      qr: QrHardwareSigner
+      qr: QrHardwareSigner,
+      pq1: PQ1Signer
     } as any,
     externalSignerControllers: {
       ledger: ledgerCtrl,
       trezor: trezorCtrl,
+      ...(ambireIceCtrl ? { ambire: ambireIceCtrl } : {}),
+      onekey: oneKeyCtrl,
       lattice: latticeCtrl,
-      qr: qrCtrl
+      qr: qrCtrl,
+      pq1: pq1Ctrl
     } as any,
     uiManager: {
       window: {
@@ -587,8 +674,8 @@ const init = async () => {
           await windowManager.remove(winId, pm)
         }
       },
-      panel: getPanelManager(pm),
-      dispatchDappTabFocus: getDappTabFocusDispatcher(pm),
+      panel: getPanelManager(pm, getIsSidePanelModeEnabled),
+      dispatchDappTabFocus: getDappTabFocusDispatcher(pm, getIsSidePanelModeEnabled),
       notification: notificationManager,
       message: {
         sendToastMessage: (text, options) => {
@@ -614,15 +701,31 @@ const init = async () => {
   void mainCtrl.phishing.init()
   void mainCtrl.dapps.init()
 
-  walletStateCtrl = new WalletStateController({
-    eventEmitterRegistry,
-    onLogLevelUpdateCallback: async (nextLogLevel: LOG_LEVELS) => {
-      await mainCtrl.dapps.broadcastDappSessionEvent('logLevelUpdate', nextLogLevel)
-    },
-    storage
-  })
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const badgesCtrl = new BadgesController(mainCtrl, walletStateCtrl)
+
+  // Turning side panel mode off leaves nothing to show a pending app request (an open panel shows
+  // the "mode off" notice), so it's moved to a request window
+  let wasSidePanelModeEnabled = walletStateCtrl.isSidePanelModeEnabled
+  walletStateCtrl.onUpdate(() => {
+    const isSidePanelModeEnabled = walletStateCtrl.isSidePanelModeEnabled
+    const hasSidePanelModeBeenTurnedOff = wasSidePanelModeEnabled && !isSidePanelModeEnabled
+    wasSidePanelModeEnabled = isSidePanelModeEnabled
+
+    if (!hasSidePanelModeBeenTurnedOff || mainCtrl.requests.requestWindow.windowProps) return
+
+    const requestToMove = getRequestToMoveOutOfPanel(mainCtrl.requests.visibleUserRequests)
+    if (!requestToMove) return
+
+    mainCtrl.requests
+      .setCurrentUserRequestById(requestToMove.request.id, {
+        baseWindowId: requestToMove.baseWindowId
+      })
+      .catch((error: unknown) => {
+        console.error('Failed to move a request out of the side panel', error)
+        captureBackgroundException(error)
+      })
+  })
   autoLockCtrl = new AutoLockController(
     eventEmitterRegistry,
     () => {
@@ -848,7 +951,15 @@ browser.runtime.onConnect.addListener(async (port: Port) => {
 
     pm.addDisconnectListener(port.id, (disconnectedPort) => {
       mainCtrl.ui.removeView(port.id)
-      handleCleanUpOnPortDisconnect({ port, mainCtrl })
+      // Not awaited - nothing below depends on the cleanup finishing
+      handleCleanUpOnPortDisconnect({
+        port,
+        mainCtrl,
+        isSidePanelModeEnabled: walletStateCtrl.isSidePanelModeEnabled
+      }).catch((error: unknown) => {
+        console.error('Failed to clean up after a disconnected view', error)
+        captureBackgroundException(error)
+      })
 
       // The selectedAccount portfolio is reset onLoad of the popup
       // (from the background) while the portfolio update is triggered
@@ -862,10 +973,18 @@ browser.runtime.onConnect.addListener(async (port: Port) => {
         ledgerCtrl.cleanUp()
         trezorCtrl.cleanUp()
         qrCtrl.signingCleanup()
+        void latticeCtrl.signingCleanup()
       }
     })
   })
 })
+
+// Firefox's toolbar click (see handleFirefoxActionClicked). Registered here because no UI page
+// bundles background.ts - registering it from a UI page too (panel.ts is also imported by UI code)
+// breaks Firefox's extension messaging: every later `browser.*` call hangs.
+if (engine === 'gecko') {
+  browser.action?.onClicked?.addListener(handleFirefoxActionClicked)
+}
 
 // Ensures controllers are initialized when the browser starts.
 browser.runtime.onStartup.addListener(() => {
@@ -949,7 +1068,7 @@ if ('hid' in navigator) navigator.hid.addEventListener('disconnect', () => {})
 try {
   browser.idle.onStateChanged.addListener((newState: chrome.idle.IdleState) => {
     if (newState !== 'active') return
-    if (!mainCtrl || !mainCtrl.selectedAccount.account) {
+    if (!mainCtrl || !mainCtrl.selectedAccount.selectedType) {
       console.error(
         'Idle state changed to active but mainCtrl or selected account is not initialized',
         mainCtrl

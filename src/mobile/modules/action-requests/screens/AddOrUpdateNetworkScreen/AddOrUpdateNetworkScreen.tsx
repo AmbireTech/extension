@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import Spinner from '@common/components/Spinner'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
+import DappSafetyBanners from '@common/modules/action-requests/components/DappSafetyBanners'
 import AddChain from '@common/modules/action-requests/components/AddOrUpdateChain/AddChain'
 import AlreadyAddedChain from '@common/modules/action-requests/components/AddOrUpdateChain/AlreadyAddedChain'
 import UpdateChain from '@common/modules/action-requests/components/AddOrUpdateChain/UpdateChain'
@@ -37,10 +38,15 @@ const AddOrUpdateNetworkScreen = () => {
     networkDetails,
     handleDenyButtonPress,
     handleCloseOnAlreadyAdded,
+    closeButtonText,
+    isCloseButtonPressed,
     handleUpdateNetwork,
     handlePrimaryButtonPress,
     handleRetryWithDifferentRpcUrl,
     resolveButtonText,
+    updateButtonText,
+    dappSafetyBanners,
+    holdToProceed,
     view
   } = useAddOrUpdateNetwork()
 
@@ -61,7 +67,8 @@ const AddOrUpdateNetworkScreen = () => {
           <ActionFooter
             onReject={handleDenyButtonPress}
             onResolve={handleUpdateNetwork}
-            resolveButtonText={t('Update network')}
+            holdToProceed={holdToProceed}
+            resolveButtonText={updateButtonText}
             rejectButtonText={t('Reject')}
             resolveDisabled={
               !areParamsValid ||
@@ -75,6 +82,7 @@ const AddOrUpdateNetworkScreen = () => {
         }
       >
         <MobileLayoutWrapperMainContent withScroll>
+          <DappSafetyBanners banners={dappSafetyBanners} style={spacings.mbLg} />
           <UpdateChain
             handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
             areParamsValid={areParamsValid}
@@ -100,10 +108,12 @@ const AddOrUpdateNetworkScreen = () => {
           <ActionFooter
             onReject={undefined}
             onResolve={handleCloseOnAlreadyAdded}
-            resolveButtonText={t('Close')}
+            resolveButtonText={closeButtonText}
             rejectButtonText={undefined}
             resolveDisabled={
-              statuses.addNetwork === 'LOADING' || statuses.updateNetwork === 'LOADING'
+              isCloseButtonPressed ||
+              statuses.addNetwork === 'LOADING' ||
+              statuses.updateNetwork === 'LOADING'
             }
           />
         }
@@ -126,6 +136,7 @@ const AddOrUpdateNetworkScreen = () => {
         <ActionFooter
           onReject={handleDenyButtonPress}
           onResolve={handlePrimaryButtonPress}
+          holdToProceed={holdToProceed}
           resolveButtonText={resolveButtonText}
           resolveDisabled={
             !areParamsValid ||
@@ -139,6 +150,7 @@ const AddOrUpdateNetworkScreen = () => {
       }
     >
       <MobileLayoutWrapperMainContent withScroll>
+        <DappSafetyBanners banners={dappSafetyBanners} style={spacings.mbLg} />
         <AddChain
           handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
           areParamsValid={areParamsValid}

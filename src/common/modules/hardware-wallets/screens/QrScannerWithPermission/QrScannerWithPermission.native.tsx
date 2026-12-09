@@ -13,6 +13,7 @@ import {
   QR_SCAN_FEEDBACK_INTERVAL
 } from '@common/modules/hardware-wallets/qr/utils/qrScanFeedback'
 import { UrFragmentDecoder } from '@common/modules/hardware-wallets/qr/utils/UrFragmentDecoder'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import CameraScanner from '@mobile/components/CameraScanner'
@@ -39,6 +40,9 @@ const QrScannerWithPermission = ({
   const [decodeError, setDecodeError] = useState<string | null>(null)
   const lastReadRef = useRef(emptyQrScanLastRead())
   const lastProgressRef = useRef<QrScanProgress | null>(null)
+  // The camera reads the same code several times while it is on screen, and each read
+  // would be decoded again for nothing
+  const lastFragmentRef = useRef<string | null>(null)
 
   const permissionGranted = !!permission?.granted
 
@@ -93,20 +97,27 @@ const QrScannerWithPermission = ({
         const fragment = value.trim()
 
         if (fragment.toLowerCase().startsWith('ur:')) {
+          if (fragment === lastFragmentRef.current) return
+          lastFragmentRef.current = fragment
+
           decoderRef.current.add(fragment)
 
           if (!decoderRef.current.isComplete()) return
 
+          // Only once the last part is read, never per part, and after `onComplete` accepted it
           isCompletedRef.current = true
           onComplete(decoderRef.current.result())
+          playHaptic('success')
           return
         }
 
         isCompletedRef.current = true
         onComplete(new Uint8Array(Buffer.from(fragment, 'utf-8')))
+        playHaptic('success')
       } catch (error: any) {
         isCompletedRef.current = false
         decoderRef.current.reset()
+        lastFragmentRef.current = null
         setDecodeError(error?.message || t('Failed to decode QR payload.'))
       }
     },
@@ -116,6 +127,7 @@ const QrScannerWithPermission = ({
   const handleRetry = useCallback(() => {
     isCompletedRef.current = false
     decoderRef.current.reset()
+    lastFragmentRef.current = null
     lastReadRef.current = emptyQrScanLastRead()
     lastProgressRef.current = null
     setDecodeError(null)
@@ -123,6 +135,10 @@ const QrScannerWithPermission = ({
   }, [onExternalRetry])
 
   const errorMessage = externalError || decodeError
+
+  useEffect(() => {
+    if (errorMessage) playHaptic('error')
+  }, [errorMessage])
 
   // `useCameraPermissions` returns null until the status resolves. Render nothing
   // meanwhile so the "grant access" prompt doesn't flash before an already-granted

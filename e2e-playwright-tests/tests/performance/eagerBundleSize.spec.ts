@@ -22,7 +22,22 @@ import { bootstrapWithStorage } from '../../common-helpers/bootstrap'
  * deliberate, understood increase.
  */
 
-const EAGER_JS_BUDGET_BYTES = 11 * 1024 * 1024
+// Raised from 11MB: the measured build is the LavaMoat policy-generating one, whose runtime
+// alone is ~60KB larger than a release build's, and the dashboard carousel added its own code.
+// Raised again from 11.5MB for the Privacy Pools privacy UI on the Send forms (~66KB), which loads
+// with the dashboard because the Send screens are not lazy routes and because the Expo SDK 58 upgrade
+// added ~236KB (gesture-handler 3, reanimated 4.7, react-dom 19.3).
+// Raised again from 12MB for the "on its way" pending balances of in-progress swaps and bridges on
+// the dashboard tokens and for confirming sign message warnings one by one, which brought the
+// dashboard just over 12MB once merged into v2. No background-only code was added to the UI with
+// them.
+// Raised again from 12.5MB because the SES lockdown file the UI pages load is now `lockdown.js`
+// instead of the extensionless `lockdown` (Firefox requires a JavaScript MIME type), so its ~0.46MB
+// is now counted. The UI was already downloading it, so no code was added to the UI.
+const EAGER_JS_BUDGET_BYTES = 13 * 1024 * 1024
+// How long scripts are collected after the `load` event. The window is fixed, because scripts
+// that start loading after `load` have no event that marks the last one.
+const DEFERRED_SCRIPTS_WINDOW_MS = 5000
 
 test.describe('performance: UI bundle size', { tag: '@performance' }, () => {
   test.setTimeout(120000)
@@ -58,7 +73,7 @@ test.describe('performance: UI bundle size', { tag: '@performance' }, () => {
 
     await page.goto(`${extensionURL}${mainConstants.urls.dashboard}`, { waitUntil: 'load' })
     // Let any deferred/entry scripts finish loading before measuring.
-    await page.waitForTimeout(5000)
+    await page.waitForTimeout(DEFERRED_SCRIPTS_WINDOW_MS)
 
     const entries = [...jsBytesByUrl.entries()].sort((a, b) => b[1] - a[1])
     const totalBytes = entries.reduce((sum, [, bytes]) => sum + bytes, 0)
@@ -79,7 +94,7 @@ test.describe('performance: UI bundle size', { tag: '@performance' }, () => {
         1024 /
         1024
       ).toFixed(
-        0
+        1
       )}MB budget. Likely background-only code (a controller/humanizer/heavy lib) leaked into the UI bundle - check for a missing \`import type\`. Largest chunks:\n${breakdown}`
     ).toBeLessThan(EAGER_JS_BUDGET_BYTES)
   })

@@ -41,6 +41,7 @@ import getStyles from './styles'
 import { DisplayBalanceChange, Props, SubmittedAccountOpLike } from './types'
 
 import type { IrCall } from '@ambire-common/libs/humanizer/interfaces'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const SummaryDetails = ({
   submittedAccountOp,
@@ -90,14 +91,20 @@ const SummaryDetails = ({
   const modalFinalStatus = getModalFinalStatus(getPresentationalStatus(submittedAccountOp))
   const shouldShowTransactionHashStep =
     submittedAccountOp.identifiedBy.type !== 'MultipleTxns' &&
-    (submittedAccountOp.status === AccountOpStatus.Success ||
+    (isPendingConfirmation ||
+      submittedAccountOp.status === AccountOpStatus.Success ||
       submittedAccountOp.status === AccountOpStatus.Failure) &&
     !!submittedAccountOp.txnId
-  const openCallExplorer = async (callTxnId?: string) => {
-    if (!callTxnId || !network.explorerUrl) return
+  const getCallExplorerLink = (callTxnId?: string) =>
+    callTxnId ? getExplorerLink(network.explorerUrl, `tx/${callTxnId}`) : null
+  /** Returns undefined when the call has no explorer link, so no press handler is set. */
+  const getCallExplorerPressHandler = (callTxnId?: string) => {
+    const callExplorerLink = getCallExplorerLink(callTxnId)
+    if (!callExplorerLink) return undefined
 
-    const explorerUrl = network.explorerUrl.replace(/\/$/, '')
-    await openInTab({ url: `${explorerUrl}/tx/${callTxnId}` })
+    return () => {
+      void openInTab({ url: callExplorerLink })
+    }
   }
 
   const renderBalanceChangesCard = (title: string, changes: DisplayBalanceChange[]) => (
@@ -187,7 +194,7 @@ const SummaryDetails = ({
               enableExpand={defaultType === 'full-info'}
               size={size}
               rightIcon={
-                submittedAccountOp.calls[i]?.txnId && network.explorerUrl ? (
+                getCallExplorerLink(submittedAccountOp.calls[i]?.txnId) ? (
                   <View
                     dataSet={createGlobalTooltipDataSet({
                       id: `call-open-explorer-${submittedAccountOp.id}-${i}`,
@@ -203,13 +210,7 @@ const SummaryDetails = ({
                 submittedAccountOp.identifiedBy.type === 'MultipleTxns' &&
                 submittedAccountOp.calls[i]?.txnId === undefined
               }
-              onRightIconPress={
-                submittedAccountOp.calls[i]?.txnId && network.explorerUrl
-                  ? () => {
-                      void openCallExplorer(submittedAccountOp.calls[i]?.txnId)
-                    }
-                  : undefined
-              }
+              onRightIconPress={getCallExplorerPressHandler(submittedAccountOp.calls[i]?.txnId)}
             />
           ))}
         {!isDelegationTxn && !humanizedCalls.length && <SkeletonLoader width="100%" height={112} />}

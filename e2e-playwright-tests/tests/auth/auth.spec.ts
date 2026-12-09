@@ -1,6 +1,7 @@
-import { KEYSTORE_PASS, SEED } from 'constants/env'
+import { KEYSTORE_PASS } from 'constants/env'
 import mainConstants from 'constants/mainConstants'
 import selectors from 'constants/selectors'
+import { computeAddress, HDNodeWallet, Wallet } from 'ethers'
 import { test } from 'fixtures/pageObjects' // your extended test with auth
 
 import { expect } from '@playwright/test'
@@ -40,17 +41,76 @@ test.describe('auth', { tag: '@auth' }, () => {
     await pages.auth.importExistingAccount()
   })
 
-  // TODO: duplicate; entering same seed phrase 2 times
-  // test('import one Basic Account from a 12 words seed phrase and personalize them', async ({
-  //   pages
-  // }) => {
-  //   await pages.auth.importExistingAccountByRecoveryPhrase(SEED)
-  // })
+  test('import several basic accounts from private keys at once', async ({ pages }) => {
+    const privateKeys = Array.from({ length: 3 }, () => Wallet.createRandom().privateKey)
+    await pages.auth.importExistingAccount(privateKeys)
+  })
 
-  test('import one Smart Account from a 12 words seed phrase and personalize them', async ({
+  // The zero-entropy BIP39 test vector is eleven "abandon" words followed by "about".
+  const seed = [...Array(11).fill('abandon'), 'about'].join(' ')
+  const seedInputs = [
+    { name: 'full words without a passphrase', seed, passphrase: undefined },
+    {
+      name: 'mixed words and prefixes with a passphrase',
+      seed: 'aban aband abando abandon aban aband abando abandon aban aband abando abou',
+      // Passphrase case, spaces and BIP39-like fragments must remain unchanged.
+      passphrase: '  Aban  abou MiXeD!  '
+    }
+  ]
+
+  for (const input of seedInputs) {
+    test(`import recovery phrase using ${input.name}`, async ({ pages }) => {
+      // Imports a phrase, then reveals it and exports a key, which takes about a minute on CI
+      test.setTimeout(90000)
+
+      const expectedAddress = HDNodeWallet.fromPhrase(seed, input.passphrase).address
+
+      await pages.auth.importExistingAccountByRecoveryPhrase(input.seed, input.passphrase)
+
+      // Opening settings reloads the dashboard, so these checks also cover the saved seed.
+      await pages.recoveryPhrases.open()
+      const seedId = await pages.recoveryPhrases.getFirstSeedId()
+      const restored = await pages.recoveryPhrases.revealSeed({ seedId })
+      // Compare secrets as booleans to keep them out of assertion failure output.
+      expect(restored.phrase === seed).toBe(true)
+      expect(restored.passphrase === (input.passphrase || null)).toBe(true)
+
+      const privateKey = await pages.accountKeys.exportPrivateKey({
+        keyAddr: expectedAddress,
+        accountAddr: expectedAddress
+      })
+      expect(computeAddress(privateKey)).toBe(expectedAddress)
+    })
+  }
+
+  test('rejects recovery phrase typos and invalid checksums, then accepts corrected fragments', async ({
     pages
   }) => {
-    await pages.auth.importExistingAccountByRecoveryPhrase(SEED)
+    await pages.auth.click(selectors.getStarted.importExistingAccBtn)
+    await pages.auth.click(selectors.getStarted.importMethodRecoveryPhrase)
+    const input = pages.auth.page.getByTestId(selectors.getStarted.enterSeedPhraseField)
+    const confirm = pages.auth.page.getByTestId(selectors.getStarted.importBtn)
+    // Confirm is disabled before anything is typed, so the error messages prove that the
+    // validation actually ran.
+    const unknownWordsError = pages.auth.page.getByText(
+      'Some words are not valid recovery phrase words.'
+    )
+    const invalidPhraseError = pages.auth.page.getByText(
+      'Invalid recovery phrase. Check that the words are spelled correctly and in the right order.'
+    )
+
+    await input.fill(['abandox', ...Array(10).fill('aban'), 'abou'].join(' '))
+    await expect(unknownWordsError).toBeVisible()
+    await expect(confirm).toHaveAttribute('aria-disabled', 'true')
+
+    await input.fill(Array(12).fill('abandon').join(' '))
+    await expect(invalidPhraseError).toBeVisible()
+    await expect(confirm).toHaveAttribute('aria-disabled', 'true')
+
+    await input.fill([...Array(11).fill('aban'), 'abou'].join(' '))
+    await expect(confirm).not.toHaveAttribute('aria-disabled', 'true')
+    await expect(unknownWordsError).toBeHidden()
+    await expect(invalidPhraseError).toBeHidden()
   })
 
   test('import a couple of view-only accounts (at once) and personalize some of them', async ({
@@ -91,10 +151,11 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
   })
 
   test.afterEach(async ({ context }) => {
-    // Cleanup emulator and dispose of resources
+    // Cleanup emulator and dispose of resources. No wipe: `setup` starts a wiped emulator for each
+    // test, and a wipe through the bridge resets the device and fails with "device disconnected
+    // during action"
     try {
       if (controller.ws && controller.ws.readyState === WebSocket.OPEN) {
-        await controller.api.wipeEmu()
         await controller.api.stopBridge()
         await controller.api.stopEmu()
       } else {
@@ -133,11 +194,18 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
       // the Trezor page shows a "browser not supported" warning, which we need to explicitly confirm.
       // When running in headed mode (--ui or --debug flags enabled in Playwright),
       // this dialog doesn't appear, so we conditionally click it.
-      const locator = trezorPage.getByRole('button', { name: /I acknowledge and wish to/i })
-      await page.waitForTimeout(5000)
-      if (await locator.isVisible()) {
-        await locator.click()
-      }
+      // The click is done whenever the warning shows before one of the steps below, so none of
+      // them has to wait a fixed time for it
+      const browserWarningButton = trezorPage.getByRole('button', {
+        name: /I acknowledge and wish to/i
+      })
+      await trezorPage.addLocatorHandler(
+        browserWarningButton,
+        async () => {
+          await browserWarningButton.click()
+        },
+        { times: 1 }
+      )
 
       // Confirm Trezor Terms dialog
       await trezorPage.getByTestId(selectors.trezorConnectConfirmTerms).click()
@@ -148,43 +216,43 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
     })
 
     await test.step('import first 2 accounts', async () => {
-      await page.waitForTimeout(2000)
       const firstTrezorAccount = page.getByTestId(
         `add-account-${mainConstants.addresses.trezorAccount1}`
       )
       await expect(firstTrezorAccount).toBeVisible({ timeout: 10000 })
+
+      // The copy button shifts and the bot clicks right on it instead of importing the account
+      await expect(page.getByText('Resolving domain')).toHaveCount(0)
+
       await firstTrezorAccount.click()
       await page.getByTestId(`add-account-${mainConstants.addresses.trezorAccount2}`).click()
       await page.getByTestId(selectors.getStarted.importAccountButton).click()
       await page.getByTestId(selectors.getStarted.saveAndContinueBtn).click()
+      // Proceed adds the accounts - leaving before they are added would cut it short
+      await expect(page.getByTestId(selectors.getStarted.personalizeAccountsHeader)).toBeHidden({
+        timeout: 30000
+      })
     })
 
     await test.step('make sure accounts are imported', async () => {
       await pages.auth.goToDashboard()
 
       // For some reason, the account select button is not visible in some of the runs,
-      // so we add a small wait to give the button a chance to be visible,
-      // and log a diagnostic error if the button is not clickable in order to debug the issue.
-      await page.waitForTimeout(5000)
+      // so the click waits for the button to be visible,
+      // and we log a diagnostic error if the button is not clickable in order to debug the issue.
       const accountSelectBtn = page.getByTestId(selectors.accountSelectBtn)
-
-      const debugInfo = {
-        testId: selectors.accountSelectBtn,
-        currentUrl: page.url(),
-        count: await accountSelectBtn.count(),
-        isVisible: await accountSelectBtn.isVisible().catch(() => false),
-        isEnabled: await accountSelectBtn.isEnabled().catch(() => false),
-        viewport: page.viewportSize()
-      }
 
       try {
         await accountSelectBtn.click()
       } catch (error) {
         const htmlOutput = (await page.content()).slice(0, 10000)
         console.error('Failed to find/click account selector button', {
-          ...debugInfo,
-          postClickVisible: await accountSelectBtn.isVisible().catch(() => false),
-          postClickEnabled: await accountSelectBtn.isEnabled().catch(() => false),
+          testId: selectors.accountSelectBtn,
+          currentUrl: page.url(),
+          count: await accountSelectBtn.count(),
+          isVisible: await accountSelectBtn.isVisible().catch(() => false),
+          isEnabled: await accountSelectBtn.isEnabled().catch(() => false),
+          viewport: page.viewportSize(),
           htmlOutput
         })
 

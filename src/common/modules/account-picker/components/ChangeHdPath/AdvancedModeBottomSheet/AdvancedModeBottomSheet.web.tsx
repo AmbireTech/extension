@@ -3,9 +3,9 @@ import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 
-import CloseIcon from '@common/assets/svg/CloseIcon'
 import BottomSheet from '@common/components/BottomSheet'
-import Button from '@common/components/Button'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
+import Button, { BUTTON_HEIGHT } from '@common/components/Button'
 import NumberInput from '@common/components/NumberInput'
 import { SelectValue } from '@common/components/Select/types'
 import Text from '@common/components/Text'
@@ -75,43 +75,12 @@ const CustomHDPathBottomSheet: FC<Props> = ({
       closeBottomSheet={closeBottomSheetWrapped}
       style={{ ...spacings.ph0, ...spacings.pv0, maxWidth: 624 }}
     >
-      <View
-        style={{
-          ...flexbox.directionRow,
-          ...flexbox.justifySpaceBetween,
-          ...flexbox.alignCenter,
-          ...spacings.mhMi,
-          ...spacings.mvMi,
-          ...spacings.phXl,
-          borderRadius: 12,
-          height: 60,
-          backgroundColor: theme.secondaryBackground,
-          borderBottomWidth: 1,
-          borderBottomColor: theme.neutral400
-        }}
-      >
-        <View style={{ width: 32, height: 32 }} />
+      <SheetHeaderRow>
         <Text fontSize={20} weight="semiBold">
           {t('Custom address HD path')}
         </Text>
-        <Pressable
-          onPress={closeBottomSheetWrapped}
-          style={[
-            flexbox.center,
-            {
-              width: 32,
-              height: 32
-            }
-          ]}
-        >
-          {({ hovered }: any) => (
-            <View style={[hovered && { backgroundColor: theme.secondaryBackground }]}>
-              <CloseIcon />
-            </View>
-          )}
-        </Pressable>
-      </View>
-      <View style={[spacings.phMd, spacings.ptXl, spacings.pbMd]}>
+      </SheetHeaderRow>
+      <View style={[spacings.phMd, spacings.pbMd]}>
         <Text fontSize={16} weight="medium" style={spacings.mbSm}>
           {t('Select HD path')}
         </Text>
@@ -138,7 +107,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
                   flexbox.center,
                   flexbox.directionRow,
                   common.borderRadiusPrimary,
-                  { width: options.length > 3 ? 136 : 168, height: 56 },
+                  { width: options.length > 3 ? 136 : 168, height: BUTTON_HEIGHT },
                   {
                     borderWidth: 1,
                     borderColor: theme.primaryBorder,
@@ -192,6 +161,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
         <View style={[flexbox.directionRow, flexbox.center]}>
           <Button
             testID="hd-path-confirm-btn"
+            hasBottomSpacing={false}
             style={{ width: 200 }}
             text={t('Confirm')}
             onPress={handleSubmit(onSubmit)}

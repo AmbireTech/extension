@@ -2,10 +2,14 @@ import { getAddress, isAddress } from 'ethers'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
+import { getDefaultAccountPreferences } from '@ambire-common/libs/account/account'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useSafeApiSetting from '@common/hooks/useSafeApiSetting'
 import useToast from '@common/hooks/useToast'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
+import { WEB_ROUTES } from '@common/modules/router/constants/common'
+import { playHaptic } from '@common/services/haptics'
 
 // sometimes safe addresses come like eth:address
 // so we split it, if it has a :, and then we validate
@@ -19,7 +23,9 @@ const getSplitAddress = (value: string) => {
 
 const useSafeImport = () => {
   const { dispatch: safeDispatch, state } = useController('SafeController')
-  const { dispatch: accountsDispatch, state: accountsState } = useController('AccountsController')
+  const { isSafeApiEnabled } = useSafeApiSetting()
+  const { state: accountsState } = useController('AccountsController')
+  const { dispatchAndWait: accountPickerDispatchAndWait } = useController('AccountPickerController')
   const { statuses, importError, safeInfo } = state
   const { accounts } = accountsState
   const {
@@ -42,41 +48,44 @@ const useSafeImport = () => {
   const [safe, setSafe] = useState<string | null>('')
 
   const submitSafe = useCallback(async () => {
-    if (!safe || !safeInfo || isLoading) return
+    // Also submitted with Enter, which skips the disabled button
+    if (!safe || !safeInfo || isLoading || !isSafeApiEnabled) return
 
     try {
       setIsLoading(true)
-      accountsDispatch({
+      // Prepared for the personalize step, which adds it once the user proceeds
+      await accountPickerDispatchAndWait({
         type: 'method',
         params: {
-          method: 'addAccounts',
+          method: 'prepareAccounts',
           args: [
-            [
-              {
-                addr: safe,
-                associatedKeys: safeInfo.owners,
-                initialPrivileges: safeInfo.owners.map((o) => [o, '0x01']),
-                creation: null,
-                safeCreation: {
-                  factoryAddr: safeInfo.factoryAddr,
-                  singleton: safeInfo.singleton,
-                  setupData: safeInfo.setupData,
-                  saltNonce: safeInfo.saltNonce,
-                  version: safeInfo.version
-                },
-                preferences: {
-                  label: 'Safe',
-                  pfp: safe
+            {
+              accounts: [
+                {
+                  addr: safe,
+                  associatedKeys: safeInfo.owners,
+                  initialPrivileges: safeInfo.owners.map((o) => [o, '0x01']),
+                  creation: null,
+                  safeCreation: {
+                    factoryAddr: safeInfo.factoryAddr,
+                    singleton: safeInfo.singleton,
+                    setupData: safeInfo.setupData,
+                    saltNonce: safeInfo.saltNonce
+                  },
+                  preferences: getDefaultAccountPreferences(safe, accounts)
                 }
-              }
-            ]
+              ]
+            }
           ]
         }
       })
       reset()
-      goToNextRoute()
+      goToNextRoute(WEB_ROUTES.accountPersonalize)
+      // Going back from the personalize step adds nothing, so the form is usable again
+      setIsLoading(false)
     } catch (e: any) {
       setIsLoading(false)
+      playHaptic('error')
       addToast(
         t(
           `Import unsuccessful. We were unable to fetch the necessary data.${
@@ -88,7 +97,18 @@ const useSafeImport = () => {
 
       throw e
     }
-  }, [goToNextRoute, addToast, accountsDispatch, t, safe, safeInfo, reset, isLoading])
+  }, [
+    goToNextRoute,
+    addToast,
+    accountPickerDispatchAndWait,
+    t,
+    safe,
+    safeInfo,
+    reset,
+    isLoading,
+    accounts,
+    isSafeApiEnabled
+  ])
 
   const handleFormSubmit = useCallback(() => {
     void handleSubmit(submitSafe)()
@@ -113,12 +133,19 @@ const useSafeImport = () => {
       setSafe('')
       return
     }
+    // Searched once the user turns the Safe API back on
+    if (!isSafeApiEnabled) return
 
-    if (safeAddr !== safe) setSafe(getAddress(safeAddr))
-    if (safeAddr !== safe && safeAddr !== safeInfo?.address) {
-      safeDispatch({ type: 'method', params: { method: 'findSafe', args: [safeAddr] } })
+    // checksum before both storing and searching so the controller's importError.address
+    // matches `safe` - otherwise a lowercase input hides the error while disabling the button
+    const checksummedSafeAddr = getAddress(safeAddr)
+    if (checksummedSafeAddr === safe) return
+
+    setSafe(checksummedSafeAddr)
+    if (checksummedSafeAddr !== safeInfo?.address) {
+      safeDispatch({ type: 'method', params: { method: 'findSafe', args: [checksummedSafeAddr] } })
     }
-  }, [safeDispatch, safeAddressValue, safeInfo?.address, safe])
+  }, [safeDispatch, safeAddressValue, safeInfo?.address, safe, isSafeApiEnabled])
 
   // run on unmount
   useEffect(() => {
@@ -131,12 +158,7 @@ const useSafeImport = () => {
     return safe && safeInfo && accounts.find((a) => a.addr === safe && !!a.safeCreation)
   }, [safe, safeInfo, accounts])
 
-  const btnText = useMemo(() => {
-    if (isSafeImported) {
-      return isLoading ? 'Proceeding...' : 'Proceed'
-    }
-    return isLoading ? 'Importing...' : 'Import'
-  }, [isSafeImported, isLoading])
+  const btnText = isLoading ? 'Loading...' : 'Continue'
 
   return {
     control,
@@ -149,6 +171,7 @@ const useSafeImport = () => {
     isSafeImported,
     btnText,
     isLoading,
+    isSafeApiEnabled,
     handleValidation,
     handleFormSubmit,
     goToPrevRoute

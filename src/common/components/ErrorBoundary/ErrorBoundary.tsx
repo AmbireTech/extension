@@ -1,10 +1,11 @@
-import React, { useCallback, useState } from 'react'
+import React, { ReactNode, useCallback, useState } from 'react'
 import { Trans } from 'react-i18next'
-import { Pressable, TouchableOpacity, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
+import { Pressable, TouchableOpacity } from 'react-native'
 
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import FullScreenMessage from '@common/components/FullScreenMessage'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import SupportLink from '@common/components/SupportLink'
@@ -29,12 +30,18 @@ import Text from '../Text'
 
 interface Props {
   error: Error
+  /** Overrides the wallet-specific title, for apps that hold no funds. */
+  title?: string
+  /** Overrides the wallet-specific reload and support instructions. */
+  description?: ReactNode
+  /** Replaces the default Ambire Wallet logo. */
+  logo?: ReactNode
 }
 
-const ErrorBoundaryInner = ({ error }: Props) => {
+const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
   const { theme, themeType } = useTheme()
   const { t } = useTranslation()
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const { addToast } = useToast()
 
   const handleCopyError = useCallback(async () => {
@@ -70,14 +77,11 @@ const ErrorBoundaryInner = ({ error }: Props) => {
         }}
         containerInnerWrapperStyles={flexbox.flex1}
       >
-        <Text
-          fontSize={20}
-          weight="semiBold"
-          numberOfLines={1}
-          style={{ ...spacings.mbLg, textAlign: 'center' }}
-        >
-          {t('Error Details')}
-        </Text>
+        <SheetHeaderRow style={spacings.mbLg}>
+          <Text fontSize={20} weight="semiBold" numberOfLines={1} style={{ textAlign: 'center' }}>
+            {t('Error Details')}
+          </Text>
+        </SheetHeaderRow>
 
         <Text style={{ ...spacings.mbTy, textAlign: 'center' }}>
           {t('This report provides technical details.')}
@@ -127,27 +131,20 @@ const ErrorBoundaryInner = ({ error }: Props) => {
             {error.stack}
           </Text>
         </ScrollableWrapper>
-
-        <View style={[spacings.ptMd, flexbox.alignCenter]}>
-          <Button
-            text={t('Close')}
-            type="secondary"
-            size="small"
-            onPress={() => closeBottomSheet()}
-            hasBottomSpacing={false}
-          />
-        </View>
       </BottomSheet>
 
       <FullScreenMessage
-        title={t('Something went wrong, but your funds are safe!')}
+        title={title ?? t('Something went wrong, but your funds are safe!')}
         description={
-          <Text fontSize={14} style={text.center}>
-            {t('Try reloading the page. If the issue persists, restart your browser or ')}
-            <SupportLink />
-            {t(' for assistance.')}
-          </Text>
+          description ?? (
+            <Text fontSize={14} style={text.center}>
+              {t('Try reloading the page. If the issue persists, restart your browser or ')}
+              <SupportLink />
+              {t(' for assistance.')}
+            </Text>
+          )
         }
+        logo={logo}
         actions={
           <Button
             style={{
@@ -173,7 +170,7 @@ const ErrorBoundaryInner = ({ error }: Props) => {
   )
 }
 
-const ErrorBoundary = ({ error }: Props) => {
+const ErrorBoundary = ({ error, title, description, logo }: Props) => {
   const [themeType] = useState<ThemeType>(
     ((isExtension && localStorage.getItem('fallbackSelectedThemeType')) as ThemeType | undefined) ||
       DEFAULT_THEME
@@ -184,7 +181,7 @@ const ErrorBoundary = ({ error }: Props) => {
     // To ensure that the ErrorBoundary has access to the theme and wraps as many components as possible,
     // we render a ThemeProvider with a forced theme type.
     <LeanThemeProvider selectedThemeType={themeType} updateThemeType={() => {}}>
-      <ErrorBoundaryInner error={error} />
+      <ErrorBoundaryInner error={error} title={title} description={description} logo={logo} />
     </LeanThemeProvider>
   )
 }

@@ -4,6 +4,8 @@ const baseConfig = require('./src/ambire-common/jest.config.js')
 module.exports = {
   ...baseConfig,
   displayName: 'Ambire Extension Unit Tests',
+  // The default cache is in the OS temp folder, which can be kept in RAM
+  cacheDirectory: '<rootDir>/node_modules/.cache/jest',
   // Mirrors the `paths` in tsconfig.json. The base config only knows ambire-common's
   // own aliases, so without these a test cannot import anything by its `@common/...`
   // path even though the source it tests does.
@@ -29,6 +31,13 @@ module.exports = {
     '^@viem-original/encodeFunctionData$':
       '<rootDir>/node_modules/viem/_cjs/utils/abi/encodeFunctionData.js'
   },
+  // Trezor's packages (used by the Ambire Ice) and their protobuf library are ESM only, so
+  // they're compiled to CommonJS for Jest like the app's own code
+  transform: {
+    ...baseConfig.transform,
+    'node_modules/(@trezor|@bufbuild)/.+\\.js$': ['ts-jest', { tsconfig: { allowJs: true } }]
+  },
+  transformIgnorePatterns: ['node_modules/(?!(validator|@trezor|@bufbuild)/)'],
   testPathIgnorePatterns: [
     path.join('<rootDir>', 'e2e-playwright-tests/'), // E2E tests, handled by another configuration
     path.join('<rootDir>', 'src/ambire-common/'), // Tests for the ambire-common library, handled by another configuration

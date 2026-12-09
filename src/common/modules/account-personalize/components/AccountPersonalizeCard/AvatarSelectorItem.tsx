@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { useCallback } from 'react'
 import { Image, TouchableOpacity, View } from 'react-native'
 
 import CheckIcon from '@common/assets/svg/CheckIcon'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 
 import getStyles from './styles'
@@ -17,8 +18,13 @@ interface Props {
 const AvatarsSelectorItem: React.FC<Props> = ({ id, isSelected, source, setSelectedAvatar }) => {
   const { styles, theme } = useTheme(getStyles)
 
+  const handlePress = useCallback(() => {
+    if (!isSelected) playHaptic('selection')
+    setSelectedAvatar(id)
+  }, [id, isSelected, setSelectedAvatar])
+
   return (
-    <TouchableOpacity activeOpacity={1} onPress={() => setSelectedAvatar(id)}>
+    <TouchableOpacity activeOpacity={1} onPress={handlePress}>
       <View style={spacings.mrTy} key={id}>
         <Image source={source} style={styles.pfpSelectorItem} resizeMode="contain" />
         {isSelected && (

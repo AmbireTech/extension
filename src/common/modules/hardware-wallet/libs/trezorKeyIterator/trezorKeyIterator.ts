@@ -1,6 +1,7 @@
 import { computeAddress, HDNodeWallet } from 'ethers'
 
 import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
+import { HARDWARE_WALLET_DEVICE_NAMES } from '@ambire-common/consts/hardwareWallets'
 import {
   BIP44_LEDGER_DERIVATION_TEMPLATE,
   HD_PATH_TEMPLATE_TYPE,
@@ -16,15 +17,21 @@ import { TrezorWalletSDK } from '@common/modules/hardware-wallet/interfaces/trez
 
 interface KeyIteratorProps {
   walletSDK: TrezorWalletSDK
+  /**
+   * The type of the keys it retrieves: `trezor`, or `ambire` for an Ambire Ice, which runs
+   * Trezor's firmware (and so is called the same way), but has keys of its own type
+   */
+  keyType?: 'trezor' | 'ambire'
 }
 
 const ADDRESSES_PER_PAGE = 5
 
 /**
- * Serves for retrieving a range of addresses/keys from a Trezor hardware wallet
+ * Serves for retrieving a range of addresses/keys from a Trezor hardware wallet (or an
+ * Ambire Ice, see `keyType`)
  */
 class TrezorKeyIterator implements KeyIteratorInterface {
-  type = 'trezor' as const
+  type: NonNullable<KeyIteratorProps['keyType']>
 
   subType = 'hw' as const
 
@@ -39,10 +46,11 @@ class TrezorKeyIterator implements KeyIteratorInterface {
   // of how they were obtained (local xpub derivation or direct device request).
   #addressesByPath: Record<string, string> = {}
 
-  constructor({ walletSDK }: KeyIteratorProps) {
+  constructor({ walletSDK, keyType = 'trezor' }: KeyIteratorProps) {
     if (!walletSDK) throw new Error('trezorKeyIterator: missing walletSDK prop')
 
     this.#walletSDK = walletSDK
+    this.type = keyType
   }
 
   #deriveAddressFromXpub(index: number, hdPathTemplate: HD_PATH_TEMPLATE_TYPE): string {
@@ -58,7 +66,7 @@ class TrezorKeyIterator implements KeyIteratorInterface {
       return childNode.address
     } catch (error: any) {
       throw new ExternalSignerError(
-        `Could not generate Ethereum address from the extended public key received from your Trezor device. Technical details: <${error?.message}>.`,
+        `Could not generate Ethereum address from the extended public key received from your ${HARDWARE_WALLET_DEVICE_NAMES[this.type]} device. Technical details: <${error?.message}>.`,
         {
           sendCrashReport: true
         }
@@ -76,7 +84,7 @@ class TrezorKeyIterator implements KeyIteratorInterface {
       return computeAddress(publicKey.startsWith('0x') ? publicKey : `0x${publicKey}`)
     } catch (error: any) {
       throw new ExternalSignerError(
-        `Could not generate Ethereum address from the public key received from your Trezor device. Technical details: <${error?.message}>.`,
+        `Could not generate Ethereum address from the public key received from your ${HARDWARE_WALLET_DEVICE_NAMES[this.type]} device. Technical details: <${error?.message}>.`,
         {
           sendCrashReport: true
         }
@@ -174,13 +182,14 @@ class TrezorKeyIterator implements KeyIteratorInterface {
           throw new ExternalSignerError(
             getMessageFromTrezorErrorCode(
               res.payload.code,
-              getTrezorErrorMessageFromPayload(res.payload)
+              getTrezorErrorMessageFromPayload(res.payload),
+              { deviceName: HARDWARE_WALLET_DEVICE_NAMES[this.type] }
             )
           )
 
         if (res.payload.length !== ledgerBundleToFetch.length)
           throw new ExternalSignerError(
-            `Could not receive the expected number of public keys from your Trezor device. Technical details: <Expected ${ledgerBundleToFetch.length}, received ${res.payload.length}>.`,
+            `Could not receive the expected number of public keys from your ${HARDWARE_WALLET_DEVICE_NAMES[this.type]} device. Technical details: <Expected ${ledgerBundleToFetch.length}, received ${res.payload.length}>.`,
             { sendCrashReport: true }
           )
 
@@ -198,7 +207,7 @@ class TrezorKeyIterator implements KeyIteratorInterface {
         if (error instanceof ExternalSignerError) throw error
 
         throw new ExternalSignerError(
-          `Could not receive the public keys from your Trezor device. Technical details: <${error?.message}>.`,
+          `Could not receive the public keys from your ${HARDWARE_WALLET_DEVICE_NAMES[this.type]} device. Technical details: <${error?.message}>.`,
           { sendCrashReport: true }
         )
       }
@@ -211,7 +220,7 @@ class TrezorKeyIterator implements KeyIteratorInterface {
         const parentPath = getParentHdPathFromTemplate(hdPathTemplate)
         if (!parentPath)
           throw new ExternalSignerError(
-            `Could not receive the extended public key from your Trezor device. Technical details: <Parent path not found for ${hdPathTemplate}>.`,
+            `Could not receive the extended public key from your ${HARDWARE_WALLET_DEVICE_NAMES[this.type]} device. Technical details: <Parent path not found for ${hdPathTemplate}>.`,
             { sendCrashReport: true }
           )
 
@@ -225,7 +234,8 @@ class TrezorKeyIterator implements KeyIteratorInterface {
             throw new ExternalSignerError(
               getMessageFromTrezorErrorCode(
                 res.payload.code,
-                getTrezorErrorMessageFromPayload(res.payload)
+                getTrezorErrorMessageFromPayload(res.payload),
+                { deviceName: HARDWARE_WALLET_DEVICE_NAMES[this.type] }
               )
             )
 
@@ -234,7 +244,7 @@ class TrezorKeyIterator implements KeyIteratorInterface {
           if (error instanceof ExternalSignerError) throw error
 
           throw new ExternalSignerError(
-            `Could not receive the extended public key from your Trezor device. Technical details: <${error?.message}>.`,
+            `Could not receive the extended public key from your ${HARDWARE_WALLET_DEVICE_NAMES[this.type]} device. Technical details: <${error?.message}>.`,
             { sendCrashReport: true }
           )
         }

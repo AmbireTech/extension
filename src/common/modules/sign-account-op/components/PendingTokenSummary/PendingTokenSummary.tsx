@@ -1,13 +1,17 @@
-import { formatUnits } from 'ethers'
+import { formatUnits, ZeroAddress } from 'ethers'
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import { TokenResult } from '@ambire-common/libs/portfolio/interfaces'
+import { IncomingTokenSaleRisk } from '@ambire-common/libs/sellCheck/sellCheck'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import GasTankIcon from '@common/assets/svg/GasTankIcon'
+import OpenIcon from '@common/assets/svg/OpenIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
+import HoverablePressable from '@common/components/HoverablePressable'
+import useAddressActions from '@common/components/HumanizerAddress/components/BaseAddress/useAddressActions'
 import Text from '@common/components/Text'
 import TokenIcon from '@common/components/TokenIcon'
 import { isMobile } from '@common/config/env'
@@ -18,17 +22,27 @@ import flexbox from '@common/styles/utils/flexbox'
 import { BigIntMath } from '@common/utils/bigint'
 import { getTokenId } from '@common/utils/token'
 
+import SaleRiskTag from './SaleRiskTag'
 import getStyles from './styles'
 
 interface Props {
   token: TokenResult
   chainId: bigint | undefined
   hasBottomSpacing?: boolean
+  /** What a simulated sale of an incoming token found, shown under its row */
+  saleRisk?: IncomingTokenSaleRisk
 }
-const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true }: Props) => {
+const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk }: Props) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
   const tokenId = getTokenId(token)
+  const { network, handleOpenExplorer } = useAddressActions({
+    address: token.address,
+    chainId,
+    isToken: true
+  })
+  const canOpenExplorer =
+    !!network?.explorerUrl || (token.address === ZeroAddress && !!network?.nativeAssetId)
   const { formattedAmount, fullAmount } = useMemo(() => {
     if (token.simulationAmount === undefined || token.decimals === undefined) {
       return {
@@ -46,7 +60,8 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true }: Props)
   }, [token.simulationAmount, token?.decimals])
 
   const priceInUsd = useMemo(() => {
-    if (!token.decimals) return null
+    // A token that can't be sold isn't worth its price to the user
+    if (!token.decimals || saleRisk?.kind === 'cannot-sell') return null
 
     const usdPrice = token.priceIn.find(
       ({ baseCurrency }: { baseCurrency: string }) => baseCurrency === 'usd'
@@ -57,7 +72,7 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true }: Props)
     const value = Math.abs(usdPrice * Number(formatUnits(token.simulationAmount!, token.decimals)))
 
     return formatDecimals(value)
-  }, [token])
+  }, [token, saleRisk?.kind])
 
   const amountToSendSign = useMemo(() => {
     if (token.simulationAmount! < 0) return '-'
@@ -117,7 +132,6 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true }: Props)
     () =>
       token.flags.suspectedType ? (
         <View
-          // @ts-ignore
           style={[spacings.mlMi, { cursor: 'pointer' }]}
           dataSet={createGlobalTooltipDataSet({
             id: `token-amount-${tokenId}`,
@@ -130,57 +144,71 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true }: Props)
     [suspiciousTokenTooltipContent, token.flags.suspectedType, tokenId]
   )
 
+  // With a sale risk, the tag under the row takes the row's bottom spacing
+  const hasRowBottomSpacing = hasBottomSpacing && !saleRisk
+  const saleRiskTag = saleRisk ? (
+    <SaleRiskTag saleRisk={saleRisk} style={!hasBottomSpacing ? spacings.mb0 : spacings.mbTy} />
+  ) : null
+
   if (isMobile) {
     return (
-      <View
-        style={[
-          styles.container,
-          flexbox.justifySpaceBetween,
-          { width: '100%' },
-          !hasBottomSpacing && spacings.mb0
-        ]}
-      >
-        <View style={[flexbox.directionRow, flexbox.alignCenter, { minWidth: 0 }]}>
-          <View style={spacings.mrTy}>{tokenIcon}</View>
-          <Text fontSize={16} weight="medium" appearance="secondaryText">
-            {token.symbol}
-          </Text>
-        </View>
-        <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
-          <Text
-            selectable
-            fontSize={16}
-            weight="medium"
-            dataSet={{
-              tooltipId: `${amountToSendSign}token-summary-${tokenId}`
-            }}
+      <>
+        <View
+          style={[
+            styles.container,
+            flexbox.justifySpaceBetween,
+            { width: '100%' },
+            !hasRowBottomSpacing && spacings.mb0
+          ]}
+        >
+          <HoverablePressable
+            onPress={handleOpenExplorer}
+            disabled={!canOpenExplorer}
+            accessibilityRole={canOpenExplorer ? 'link' : undefined}
           >
+            <View style={[flexbox.directionRow, flexbox.alignCenter, { minWidth: 0 }]}>
+              <View style={spacings.mrTy}>{tokenIcon}</View>
+              <Text fontSize={16} weight="medium" appearance="secondaryText">
+                {token.symbol}
+              </Text>
+            </View>
+          </HoverablePressable>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
             <Text
+              selectable
+              fontSize={16}
               weight="medium"
-              // @ts-ignore
-              style={{ cursor: 'pointer' }}
-              color={amountToSendTextColor}
-              dataSet={createGlobalTooltipDataSet({
-                id: `${amountToSendSign}token-amount-${tokenId}`,
-                content: String(fullAmount)
-              })}
-            >{`${amountToSendSign}${formattedAmount}`}</Text>
-            {!!priceInUsd && (
+              dataSet={{
+                tooltipId: `${amountToSendSign}token-summary-${tokenId}`
+              }}
+            >
               <Text
-                fontSize={16}
                 weight="medium"
-                appearance="secondaryText"
-              >{` ($${priceInUsd})`}</Text>
-            )}
-          </Text>
-          {suspiciousTokenWarning}
+                style={{ cursor: 'pointer' }}
+                color={amountToSendTextColor}
+                dataSet={createGlobalTooltipDataSet({
+                  id: `${amountToSendSign}token-amount-${tokenId}`,
+                  content: String(fullAmount)
+                })}
+              >{`${amountToSendSign}${formattedAmount}`}</Text>
+              {!!priceInUsd && (
+                <Text
+                  fontSize={16}
+                  weight="medium"
+                  appearance="secondaryText"
+                >{` ($${priceInUsd})`}</Text>
+              )}
+            </Text>
+            {suspiciousTokenWarning}
+          </View>
         </View>
-      </View>
+        {saleRiskTag}
+      </>
     )
   }
 
-  return (
-    <View style={[styles.container, !hasBottomSpacing && spacings.mb0]}>
+  const row = (
+    <View style={[styles.container, !hasRowBottomSpacing && spacings.mb0]}>
       <View style={spacings.mrTy}>{tokenIcon}</View>
       <Text
         selectable
@@ -192,7 +220,6 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true }: Props)
       >
         <Text
           weight="medium"
-          // @ts-ignore
           style={{ cursor: 'pointer' }}
           color={amountToSendTextColor}
           dataSet={createGlobalTooltipDataSet({
@@ -200,19 +227,43 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true }: Props)
             content: String(fullAmount)
           })}
         >{`${amountToSendSign}${formattedAmount}`}</Text>
-        <Text fontSize={16} weight="medium" appearance="secondaryText">
-          {` ${token.symbol}`}
-        </Text>
-        {!!priceInUsd && (
-          <Text
-            fontSize={16}
-            weight="medium"
-            appearance="secondaryText"
-          >{` ($${priceInUsd}) `}</Text>
-        )}
       </Text>
+      <HoverablePressable
+        onPress={handleOpenExplorer}
+        disabled={!canOpenExplorer}
+        accessibilityRole={canOpenExplorer ? 'link' : undefined}
+      >
+        <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlMi]}>
+          <Text fontSize={16} weight="medium" appearance="secondaryText">
+            {token.symbol}
+          </Text>
+          {canOpenExplorer && (
+            <View style={[{ marginLeft: 2, marginTop: -8 }, flexbox.center]}>
+              <OpenIcon color={theme.secondaryText} width={11} height={11} />
+            </View>
+          )}
+        </View>
+      </HoverablePressable>
+      {!!priceInUsd && (
+        <Text
+          selectable
+          fontSize={16}
+          weight="medium"
+          appearance="secondaryText"
+          style={spacings.mlMi}
+        >{`($${priceInUsd})`}</Text>
+      )}
       {suspiciousTokenWarning}
     </View>
+  )
+
+  if (!saleRiskTag) return row
+
+  return (
+    <>
+      {row}
+      {saleRiskTag}
+    </>
   )
 }
 

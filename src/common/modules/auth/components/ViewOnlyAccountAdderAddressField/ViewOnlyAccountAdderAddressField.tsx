@@ -70,7 +70,7 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
   // Check if the address being entered is already linked to existing keys
   // This helps inform users that the address will be added with full access instead of view-only
   const addressesInAssociatedKeys = useMemo(() => {
-    const currentAddress = value?.fieldValue?.toLowerCase()
+    const currentAddress = value && getAddressFromAddressState(value).toLowerCase()
     if (!currentAddress) return []
     // Already handled in another validation (account already imported)
     if (accountsState.accounts.find((account) => account.addr.toLowerCase() === currentAddress))
@@ -95,7 +95,7 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
       .map((account) => account.addr)
 
     return [...new Set(addressesWithSharedKey)]
-  }, [accountsState.accounts, keystoreState.keys, value?.fieldValue])
+  }, [accountsState.accounts, keystoreState.keys, value])
 
   const overwriteValidation: Validation | null = useMemo(() => {
     if (duplicateAccountsIndexes.includes(index))

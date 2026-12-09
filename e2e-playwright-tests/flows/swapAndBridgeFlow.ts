@@ -3,7 +3,9 @@ import { SpeculosDevice } from 'libs/speculos-device/device'
 import { expect, test } from '@playwright/test'
 
 import type Token from 'interfaces/token'
+import type { FeeOption } from 'pages/basePage'
 import type { PageManager } from 'pages/utils/page_instances'
+import type { BroadcastMode } from 'utils/broadcastMock'
 
 export async function runSwapFlow({
   pages,
@@ -15,7 +17,8 @@ export async function runSwapFlow({
   message = 'Mission accomplished.',
   assertNoInitialTx = false,
   assertPortfolioRefreshScopedToSendNetwork = true,
-  ledgerSimulatorControls
+  ledgerSimulatorControls,
+  broadcast = 'mocked'
 }: {
   pages: PageManager
   sendToken: Token
@@ -27,6 +30,7 @@ export async function runSwapFlow({
   // post-broadcast guard unreliable (see signSlowSpeedTransaction for the full explanation).
   assertPortfolioRefreshScopedToSendNetwork?: boolean
   ledgerSimulatorControls?: SpeculosDevice
+  broadcast?: BroadcastMode
 }) {
   if (assertNoInitialTx) {
     await test.step('assert no transaction on Activity tab', async () => {
@@ -38,20 +42,17 @@ export async function runSwapFlow({
     await pages.swapAndBridge.prepareBridgeTransaction(bridgeAmount, sendToken, receiveToken)
   })
 
-  let signed = false
   await test.step('sign transaction', async () => {
-    signed = await pages.transfer.signSlowSpeedTransaction({
+    await pages.transfer.signSlowSpeedTransaction({
       sendToken,
+      receiveToken,
       message,
       ledgerSimulatorControls,
       awaitConfirmation: false,
-      assertPortfolioRefreshScopedToSendNetwork
+      assertPortfolioRefreshScopedToSendNetwork,
+      broadcast
     })
   })
-
-  // When the fee is above the $0.10 test limit, `signSlowSpeedTransaction` skips signing on purpose.
-  // Nothing was broadcasted, so skip the test instead of failing the Activity tab assertion below.
-  test.skip(!signed, 'Transaction fee exceeded the $0.10 limit; signing was skipped.')
 
   await test.step('assert new transaction on Activity tab', async () => {
     // TODO: fix
@@ -59,29 +60,32 @@ export async function runSwapFlow({
   })
 }
 
+/** Batches two swaps of `swapAmountUsd` each and signs them. */
 export async function runSwapBatchFlow({
   pages,
-  swapAmount,
+  swapAmountUsd,
   fromToken,
-  toToken
+  toToken,
+  broadcast = 'mocked'
 }: {
   pages: PageManager
-  swapAmount: number
+  swapAmountUsd: number
   fromToken: Token
   toToken: Token
+  broadcast?: BroadcastMode
 }) {
   await test.step('start monitoring requests', async () => {
     await pages.swapAndBridge.monitorRequests()
   })
 
   await test.step('add first swap to batch', async () => {
-    await pages.swapAndBridge.prepareSwapAndBridge(swapAmount, fromToken, toToken)
+    await pages.swapAndBridge.prepareSwapAndBridge(swapAmountUsd, fromToken, toToken, 'fiat')
     await pages.swapAndBridge.batchAction()
   })
 
   await test.step('add second swap + sign', async () => {
-    await pages.swapAndBridge.prepareSwapAndBridge(swapAmount, fromToken, toToken)
-    await pages.swapAndBridge.batchActionWithSign()
+    await pages.swapAndBridge.prepareSwapAndBridge(swapAmountUsd, fromToken, toToken, 'fiat')
+    await pages.swapAndBridge.batchActionWithSign(fromToken, broadcast)
   })
 
   await test.step('stop monitoring requests and expect no uncategorized requests', async () => {
@@ -98,16 +102,20 @@ export async function runSwapProceedFlow({
   pages,
   fromToken,
   toToken,
-  sendAmount,
+  sendAmountUsd,
   assertNoInitialTx = false,
-  ledgerSimulatorControls
+  ledgerSimulatorControls,
+  broadcast = 'mocked',
+  feeOption
 }: {
   pages: PageManager
   fromToken: Token
   toToken: Token
-  sendAmount: number
+  sendAmountUsd: number
   assertNoInitialTx?: boolean
   ledgerSimulatorControls?: SpeculosDevice
+  broadcast?: BroadcastMode
+  feeOption?: FeeOption
 }) {
   if (assertNoInitialTx) {
     await test.step('assert no transaction on Activity tab', async () => {
@@ -117,17 +125,12 @@ export async function runSwapProceedFlow({
 
   await test.step('prepare swap & bridge route', async () => {
     await pages.swapAndBridge.openSwapAndBridge()
-    await pages.swapAndBridge.prepareSwapAndBridge(sendAmount, fromToken, toToken)
+    await pages.swapAndBridge.prepareSwapAndBridge(sendAmountUsd, fromToken, toToken, 'fiat')
   })
 
-  let signed = false
   await test.step('proceed and sign transaction', async () => {
-    signed = await pages.swapAndBridge.proceedTransaction(ledgerSimulatorControls)
+    await pages.swapAndBridge.proceedTransaction(ledgerSimulatorControls, broadcast, feeOption)
   })
-
-  // When the fee is above the $0.10 test limit, `proceedTransaction` skips signing on purpose.
-  // Nothing was broadcasted, so skip the test instead of failing the Activity tab assertion below.
-  test.skip(!signed, 'Transaction fee exceeded the $0.10 limit; signing was skipped.')
 
   await test.step('assert new transaction on Activity tab', async () => {
     // TODO: fix

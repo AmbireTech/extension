@@ -2,10 +2,16 @@ import { isHexString } from 'ethers'
 import React, { FC, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
 
+import { WARNINGS } from '@ambire-common/consts/signAccountOp/errorHandling'
 import { Network } from '@ambire-common/interfaces/network'
 import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
+import { TokenResult } from '@ambire-common/libs/portfolio/interfaces'
+import { IncomingTokenSaleRisk } from '@ambire-common/libs/sellCheck/sellCheck'
+import ErrorIcon from '@common/assets/svg/ErrorIcon'
+import InfoIcon from '@common/assets/svg/InfoIcon'
 import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import WarningIcon from '@common/assets/svg/WarningIcon'
 import Alert from '@common/components/Alert'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
@@ -20,8 +26,8 @@ import TenderlySimulation from '@common/modules/sign-account-op/components/Tende
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
-import SimulationSkeleton from './SimulationSkeleton'
 import { getIsSimulationOutdated, isAccountOpSimulationCurrent } from './helpers'
+import SimulationSkeleton from './SimulationSkeleton'
 import getStyles from './styles'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -35,6 +41,18 @@ interface Props {
 }
 
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
+
+/** The strongest sale risk of the incoming tokens, which the "Assets in" card warns about */
+const getAssetsInSaleRiskKind = (
+  tokens: TokenResult[],
+  saleRiskByToken: Map<string, IncomingTokenSaleRisk>
+): IncomingTokenSaleRisk['kind'] | null => {
+  const kinds = tokens.map((token) => saleRiskByToken.get(token.address.toLowerCase())?.kind)
+  if (kinds.includes('cannot-sell')) return 'cannot-sell'
+  if (kinds.includes('high-sell-fee')) return 'high-sell-fee'
+
+  return null
+}
 
 const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) => {
   const { t } = useTranslation()
@@ -51,6 +69,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
   const [initialSimulationLoaded, setInitialSimulationLoaded] = useState(false)
   const [shouldRespectIsLoading, setShouldRespectIsLoading] = useState(true)
   const { state: networks } = useController('NetworksController', selectNetworks)
+  const isSafeDeploy = !!signAccountOpState?.accountOp.meta?.isSafeDeploy
 
   const currentNetworkSimulatedAccountOp = network?.chainId
     ? networkSimulatedAccountOp[network.chainId.toString()]
@@ -181,20 +200,24 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
     return false
   }, [initialSimulationLoaded, isEstimationComplete, network?.chainId])
 
-  const shouldShowLoader = useMemo(
-    () =>
+  const shouldShowLoader = useMemo(() => {
+    if (isSafeDeploy) return !isEstimationComplete || !signAccountOpState?.isInitialized
+
+    return (
       (!!portfolioNetworkState?.isLoading && shouldRespectIsLoading) ||
       isReloading ||
       isSimulationOutdated ||
-      !signAccountOpState?.isInitialized,
-    [
-      portfolioNetworkState?.isLoading,
-      shouldRespectIsLoading,
-      isReloading,
-      isSimulationOutdated,
-      signAccountOpState?.isInitialized
-    ]
-  )
+      !signAccountOpState?.isInitialized
+    )
+  }, [
+    isSafeDeploy,
+    isEstimationComplete,
+    portfolioNetworkState?.isLoading,
+    shouldRespectIsLoading,
+    isReloading,
+    isSimulationOutdated,
+    signAccountOpState?.isInitialized
+  ])
 
   const simulationView:
     | 'no-changes'
@@ -204,6 +227,8 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
     | 'simulation-not-supported'
     | null = useMemo(() => {
     if (shouldShowLoader || !signAccountOpState?.isInitialized) return null
+
+    if (isSafeDeploy) return 'no-changes'
 
     // If the user is view only we are not displaying the error elsewhere
     // thus we have to show it in the Simulation
@@ -227,6 +252,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
   }, [
     shouldShowLoader,
     signAccountOpState?.isInitialized,
+    isSafeDeploy,
     signAccountOpState?.status?.type,
     signAccountOpState?.account,
     isViewOnly,
@@ -236,6 +262,56 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
     pendingTokens.length,
     network?.rpcNoStateOverride
   ])
+
+  const hasSignificantBalanceDecrease = useMemo(
+    () =>
+      !!signAccountOpState?.banners.some(
+        (banner) => banner.id === WARNINGS.significantBalanceDecrease.id
+      ),
+    [signAccountOpState?.banners]
+  )
+  // The warning is about the assets leaving the account, so it's shown only on the "Assets out"
+  // card - without a simulation that has assets out, there's nothing to attach it to
+  const isBalanceDecreaseShownOnAssetsOut =
+    hasSignificantBalanceDecrease && simulationView === 'changes' && hasAssetsOut
+
+  const incomingTokenSaleRisks = signAccountOpState?.incomingTokenSaleRisks
+  const saleRiskByToken = useMemo(
+    () => new Map((incomingTokenSaleRisks || []).map((risk) => [risk.address.toLowerCase(), risk])),
+    [incomingTokenSaleRisks]
+  )
+  // Like the balance decrease, the sale risks are shown only on the card of the tokens they're
+  // about: "Assets in"
+  const assetsInSaleRiskKind =
+    simulationView === 'changes'
+      ? getAssetsInSaleRiskKind(pendingReceiveTokens, saleRiskByToken)
+      : null
+  const assetsInWarning = useMemo(() => {
+    if (!assetsInSaleRiskKind) return null
+
+    if (assetsInSaleRiskKind === 'cannot-sell')
+      return {
+        Icon: ErrorIcon,
+        borderColor: theme.errorDecorative,
+        headerBackgroundColor: theme.errorBackground,
+        textColor: theme.errorText,
+        title: t("Assets in · can't be sold"),
+        footer: t(
+          'You may never be able to sell this token. Scam tokens often let anyone buy them, then block selling.'
+        )
+      }
+
+    return {
+      Icon: WarningIcon,
+      borderColor: theme.warningDecorative,
+      headerBackgroundColor: theme.warningBackground,
+      textColor: theme.warningText,
+      title: t('Assets in · high selling fee'),
+      footer: t(
+        'In a test sale, the token kept a large part of the value. You would get much less back than it shows here.'
+      )
+    }
+  }, [assetsInSaleRiskKind, t, theme])
 
   useEffect(() => {
     if (simulationView && !initialSimulationLoaded) {
@@ -252,13 +328,39 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
               style={[
                 styles.simulationContainer,
                 !isCompactLayout && styles.simulationContainerWide,
+                isBalanceDecreaseShownOnAssetsOut && styles.simulationContainerWarning,
                 hasAssetsIn && (isCompactLayout ? spacings.mbTy : spacings.mrTy)
               ]}
             >
-              <View style={styles.simulationContainerHeader}>
-                <Text fontSize={14} weight="semiBold" appearance="secondaryText" numberOfLines={1}>
-                  {t('Assets out')}
-                </Text>
+              <View
+                style={[
+                  styles.simulationContainerHeader,
+                  isBalanceDecreaseShownOnAssetsOut && styles.simulationContainerHeaderWarning
+                ]}
+              >
+                {isBalanceDecreaseShownOnAssetsOut ? (
+                  <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
+                    <WarningIcon width={16} height={16} color={theme.warningDecorative} />
+                    <Text
+                      fontSize={14}
+                      weight="semiBold"
+                      color={theme.warningText}
+                      numberOfLines={1}
+                      style={[spacings.mlMi, flexbox.flex1]}
+                    >
+                      {t('Assets out · large decrease')}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text
+                    fontSize={14}
+                    weight="semiBold"
+                    appearance="secondaryText"
+                    numberOfLines={1}
+                  >
+                    {t('Assets out')}
+                  </Text>
+                )}
                 {!hasAssetsIn && <TenderlySimulation />}
               </View>
               <ScrollableWrapper
@@ -301,19 +403,63 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
                   )
                   .flat()}
               </ScrollableWrapper>
+              {isBalanceDecreaseShownOnAssetsOut && (
+                <View style={styles.simulationWarningFooter}>
+                  <InfoIcon width={14} height={14} color={theme.warningText} />
+                  <Text
+                    fontSize={12}
+                    color={theme.warningText}
+                    style={[spacings.mlTy, flexbox.flex1]}
+                  >
+                    {t(
+                      'May be inaccurate when moving funds to another network or providing liquidity.'
+                    )}
+                  </Text>
+                </View>
+              )}
             </View>
           )}
           {hasAssetsIn && (
             <View
               style={[
                 styles.simulationContainer,
-                !isCompactLayout && styles.simulationContainerWide
+                !isCompactLayout && styles.simulationContainerWide,
+                !!assetsInWarning && { borderColor: assetsInWarning.borderColor }
               ]}
             >
-              <View style={styles.simulationContainerHeader}>
-                <Text fontSize={14} weight="semiBold" appearance="secondaryText" numberOfLines={1}>
-                  {t('Assets in')}
-                </Text>
+              <View
+                style={[
+                  styles.simulationContainerHeader,
+                  !!assetsInWarning && { backgroundColor: assetsInWarning.headerBackgroundColor }
+                ]}
+              >
+                {assetsInWarning ? (
+                  <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
+                    <assetsInWarning.Icon
+                      width={16}
+                      height={16}
+                      color={assetsInWarning.borderColor}
+                    />
+                    <Text
+                      fontSize={14}
+                      weight="semiBold"
+                      color={assetsInWarning.textColor}
+                      numberOfLines={1}
+                      style={[spacings.mlMi, flexbox.flex1]}
+                    >
+                      {assetsInWarning.title}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text
+                    fontSize={14}
+                    weight="semiBold"
+                    appearance="secondaryText"
+                    numberOfLines={1}
+                  >
+                    {t('Assets in')}
+                  </Text>
+                )}
                 <TenderlySimulation />
               </View>
               <ScrollableWrapper
@@ -330,6 +476,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
                       hasBottomSpacing={
                         i < pendingReceiveTokens.length - 1 || pendingReceiveCollection.length > 0
                       }
+                      saleRisk={saleRiskByToken.get(token.address.toLowerCase())}
                     />
                   )
                 })}
@@ -356,6 +503,18 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
                   )
                   .flat()}
               </ScrollableWrapper>
+              {!!assetsInWarning && (
+                <View style={styles.simulationWarningFooter}>
+                  <InfoIcon width={14} height={14} color={assetsInWarning.textColor} />
+                  <Text
+                    fontSize={12}
+                    color={assetsInWarning.textColor}
+                    style={[spacings.mlTy, flexbox.flex1]}
+                  >
+                    {assetsInWarning.footer}
+                  </Text>
+                </View>
+              )}
             </View>
           )}
         </View>

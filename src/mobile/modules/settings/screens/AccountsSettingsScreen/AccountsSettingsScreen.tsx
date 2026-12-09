@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import isEqual from 'react-fast-compare'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { Account as AccountInterface } from '@ambire-common/interfaces/account'
 import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
@@ -10,8 +8,11 @@ import DragIndicatorIcon from '@common/assets/svg/DragIndicatorIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountKeysBottomSheet from '@common/components/AccountKeysBottomSheet'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
+import { PanelTitle } from '@common/components/Panel/Panel'
+import SafeActivationBottomSheet from '@common/components/SafeActivationBottomSheet'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
@@ -22,88 +23,110 @@ import useElementSize from '@common/hooks/useElementSize'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import Account from '@common/modules/account-select/components/Account'
-import {
-  ACCOUNT_SELECT_ACCOUNT_HEIGHT,
-  ACCOUNT_SELECT_ACCOUNT_MB
-} from '@common/modules/account-select/components/Account/styles'
 import AddAccount from '@common/modules/account-select/components/AddAccount'
-import SyncBottomSheet from '@common/modules/accounts-sync/components/SyncBottomSheet'
+import SyncBottomSheet from '@common/modules/app-data-sync/components/SyncBottomSheet'
 import { ROUTES } from '@common/modules/router/constants/common'
-import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { playHaptic } from '@common/services/haptics'
+import spacings, { SPACING_MI, SPACING_SM } from '@common/styles/spacings'
+import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import {
   MobileLayoutContainer,
   MobileLayoutWrapperMainContent
 } from '@mobile/components/MobileLayoutWrapper'
-import ExportAccountsToExtensionSheet from '@mobile/modules/accounts-sync/components/ExportAccountsToExtensionSheet'
-import AccountSmartSettingsBottomSheet from '@web/modules/settings/components/Accounts/AccountSmartSettingsBottomSheet'
+import ExportToExtensionSheet from '@mobile/modules/app-data-sync/components/ExportToExtensionSheet'
+import { SMART_SETTINGS_ACCOUNT_PARAM } from '@mobile/modules/settings/screens/AccountSmartSettingsScreen'
+
+const DRAG_ICON_WIDTH = 10
+// Its horizontal padding plus the icon
+const DRAG_HANDLE_WIDTH = SPACING_SM + SPACING_MI + DRAG_ICON_WIDTH
+// A constant, so the memoized rows skip the re-renders of the list
+const ACCOUNT_CONTAINER_STYLE = { ...spacings.mb0, ...spacings.pvTy }
+// About the rows that fit on a phone screen. A row is costly to mount and all of the first
+// batch is mounted before anything on the screen shows, so the rest come in the next batches.
+const INITIAL_ROWS_TO_RENDER = 6
+
+/**
+ * Whether a frame has passed since the screen mounted, so the list mounts after the
+ * header and the search are on screen, instead of holding them back until it is done
+ */
+const useIsAfterFirstFrame = () => {
+  const [isAfterFirstFrame, setIsAfterFirstFrame] = useState(false)
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setIsAfterFirstFrame(true))
+
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
+  return isAfterFirstFrame
+}
 
 const AccountsSettingsScreen = () => {
   const { t } = useTranslation()
-  const { accounts, control, keyExtractor, getItemLayout } = useAccountsList()
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const { accounts, control, isFiltered, keyExtractor } = useAccountsList()
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const accountsContainerRef = useRef(null)
   const { minElementWidthSize, maxElementWidthSize } = useElementSize(accountsContainerRef)
   const { navigate } = useNavigation()
   const { dispatch: accountsDispatch } = useController('AccountsController')
   const { dispatch: mainDispatch } = useController('MainController')
   const { theme } = useTheme()
+  const isListMounted = useIsAfterFirstFrame()
   const {
     ref: sheetRefExportImportKey,
     open: openExportImportKey,
     close: closeExportImportKey
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: sheetRefRemoveAccount,
     open: openRemoveAccount,
     close: closeRemoveAccount
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: syncSheetRef,
     open: openSyncBottomSheet,
     close: closeSyncBottomSheet
-  } = useModalize()
-  const { ref: exportSheetRef, open: openExportSheet, close: closeExportSheet } = useModalize()
+  } = useSheetRef()
+  const { ref: exportSheetRef, open: openExportSheet, close: closeExportSheet } = useSheetRef()
   const {
-    ref: sheetRefAccountSmartSettings,
-    open: openAccountSmartSettings,
-    close: closeAccountSmartSettings
-  } = useModalize()
+    ref: sheetRefAccountDeploySettings,
+    open: openAccountDeploySettings,
+    close: closeAccountDeploySettings
+  } = useSheetRef()
 
   const [exportImportAccount, setExportImportAccount] = useState<AccountInterface | null>(null)
   const [accountToRemove, setAccountToRemove] = useState<AccountInterface | null>(null)
-  const [smartSettingsAccount, setSmartSettingsAccount] = useState<AccountInterface | null>(null)
-  const [localAccounts, setLocalAccounts] = useState<AccountInterface[]>([...accounts])
+  const [accountSettingsAccount, setAccountSettingsAccount] = useState<AccountInterface | null>(
+    null
+  )
+  // The order a drag left the list in, shown until the controller sends the reordered accounts
+  const [draggedOrder, setDraggedOrder] = useState<{
+    from: AccountInterface[]
+    order: AccountInterface[]
+  } | null>(null)
+  const clearAccountSettingsAccount = useCallback(() => setAccountSettingsAccount(null), [])
 
-  useEffect(() => {
-    setLocalAccounts((prev) => {
-      if (!isEqual(prev, accounts)) {
-        return accounts
-      }
-      return prev
-    })
-  }, [accounts])
+  // Any newer list from the controller already carries the drag, or replaces it
+  const displayedAccounts = draggedOrder?.from === accounts ? draggedOrder.order : accounts
 
   const handleAccDragEnd = useCallback(
     (fromIndex: number, toIndex: number) => {
       if (fromIndex === toIndex) return
-      setLocalAccounts((prev) => {
-        const updated = [...prev]
-        const [moved] = updated.splice(fromIndex, 1)
-        updated.splice(toIndex, 0, moved!)
-        accountsDispatch({
-          type: 'method',
-          params: {
-            method: 'reorderAccounts',
-            args: [{ fromIndex, toIndex }]
-          }
-        })
-        return updated
+
+      const updated = [...displayedAccounts]
+      const [moved] = updated.splice(fromIndex, 1)
+      updated.splice(toIndex, 0, moved!)
+      setDraggedOrder({ from: accounts, order: updated })
+
+      // Not inside a setState updater: React may call those twice
+      accountsDispatch({
+        type: 'method',
+        params: { method: 'reorderAccounts', args: [{ fromIndex, toIndex }] }
       })
     },
-    [accountsDispatch]
+    [accounts, accountsDispatch, displayedAccounts]
   )
 
   useEffect(() => {
@@ -115,8 +138,21 @@ const AccountsSettingsScreen = () => {
   }, [openRemoveAccount, accountToRemove])
 
   useEffect(() => {
-    if (smartSettingsAccount) openAccountSmartSettings()
-  }, [openAccountSmartSettings, smartSettingsAccount])
+    if (accountSettingsAccount?.safeCreation) openAccountDeploySettings()
+  }, [accountSettingsAccount, openAccountDeploySettings])
+
+  // Smart settings is a screen of its own, while activation settings is a sheet
+  const openAccountSettings = useCallback(
+    (account: AccountInterface) => {
+      if (account.safeCreation) {
+        setAccountSettingsAccount(account)
+        return
+      }
+
+      navigate(`${ROUTES.accountSmartSettings}?${SMART_SETTINGS_ACCOUNT_PARAM}=${account.addr}`)
+    },
+    [navigate]
+  )
 
   const shortenAccountAddr = useCallback(() => {
     if (maxElementWidthSize(800)) return undefined
@@ -130,15 +166,16 @@ const AccountsSettingsScreen = () => {
     () => ({
       withOptionsButton: true,
       setAccountToImportOrExport: setExportImportAccount,
-      setSmartSettingsAccount,
+      setAccountSettingsAccount: openAccountSettings,
       setAccountToRemove
     }),
-    [setExportImportAccount, setSmartSettingsAccount, setAccountToRemove]
+    [setExportImportAccount, openAccountSettings, setAccountToRemove]
   )
 
   const removeAccount = useCallback(() => {
     if (!accountToRemove) return
 
+    playHaptic('commit')
     mainDispatch({
       type: 'method',
       params: {
@@ -158,40 +195,40 @@ const AccountsSettingsScreen = () => {
       attributes: any
     ) => {
       return (
-        // Transparent outer wrapper: the draggable list positions items by their measured
-        // onLayout height (margins are ignored), so the gap between items must be padding here
+        // Transparent outer wrapper: the list moves rows by their measured height, so the gap
+        // between them is padding here, part of the row
         <View style={spacings.pbTy}>
           <View
             style={[
               flexbox.flex1,
               flexbox.directionRow,
               flexbox.alignCenter,
+              // As wide as the hidden drag handle, so the content stays in place
+              isFiltered && { paddingLeft: DRAG_HANDLE_WIDTH },
               {
                 backgroundColor: theme.secondaryBackground,
                 borderRadius: BORDER_RADIUS_PRIMARY
               }
             ]}
           >
-            <View {...listeners} {...attributes}>
+            {!isFiltered && (
               <Pressable
                 style={[
                   flexbox.alignCenter,
                   flexbox.justifyCenter,
                   spacings.pvMi,
-                  isWeb && spacings.phSm,
-                  isMobile && spacings.plSm,
-                  isMobile && spacings.prMi,
-                  isWeb && spacings.mbMi,
-                  //@ts-ignore
-                  { cursor: 'grab', touchAction: 'manipulation' }
+                  spacings.plSm,
+                  spacings.prMi
                 ]}
+                {...listeners}
+                {...attributes}
               >
                 <DragIndicatorIcon
                   color={isDragging ? theme.primary : theme.iconPrimary}
-                  width={isMobile ? 10 : 12.5}
+                  width={DRAG_ICON_WIDTH}
                 />
               </Pressable>
-            </View>
+            )}
             <View style={flexbox.flex1}>
               <Account
                 account={item}
@@ -199,7 +236,7 @@ const AccountsSettingsScreen = () => {
                 options={accountOptions}
                 inverseInteractionColors
                 isSelectable={false}
-                containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
+                containerStyle={ACCOUNT_CONTAINER_STYLE}
                 withReceive={!isMobile}
                 withCopy={!isMobile}
               />
@@ -213,7 +250,8 @@ const AccountsSettingsScreen = () => {
       theme.primary,
       theme.iconPrimary,
       shortenAccountAddr,
-      accountOptions
+      accountOptions,
+      isFiltered
     ]
   )
 
@@ -249,25 +287,28 @@ const AccountsSettingsScreen = () => {
       <MobileLayoutWrapperMainContent withBackButton title="Accounts">
         <Search control={control} containerStyle={spacings.mbLg} />
         <View style={[flexbox.flex1]} ref={accountsContainerRef}>
-          <ScrollableWrapper
-            type={WRAPPER_TYPES.DRAGGABLE_FLAT_LIST}
-            data={localAccounts}
-            keyExtractor={keyExtractor}
-            onDragEnd={handleAccDragEnd}
-            renderItem={renderItem as any}
-            getItemLayout={getItemLayout}
-            itemHeight={ACCOUNT_SELECT_ACCOUNT_HEIGHT + ACCOUNT_SELECT_ACCOUNT_MB}
-            ListEmptyComponent={<Text>{t('No accounts found')}</Text>}
-          />
+          {isListMounted && (
+            <ScrollableWrapper
+              type={WRAPPER_TYPES.DRAGGABLE_FLAT_LIST}
+              // Search results are ordered by relevance, so there is no order to rearrange in them.
+              // The same list stays mounted, so searching doesn't rebuild every row
+              dragEnabled={!isFiltered}
+              data={displayedAccounts}
+              keyExtractor={keyExtractor}
+              onDragEnd={handleAccDragEnd}
+              renderDraggableItem={renderItem}
+              keyboardDismissMode="on-drag"
+              initialNumToRender={INITIAL_ROWS_TO_RENDER}
+              ListEmptyComponent={<Text>{t('No accounts found')}</Text>}
+            />
+          )}
         </View>
 
-        <AccountSmartSettingsBottomSheet
-          sheetRef={sheetRefAccountSmartSettings}
-          closeBottomSheet={() => {
-            setSmartSettingsAccount(null)
-            closeAccountSmartSettings()
-          }}
-          account={smartSettingsAccount}
+        <SafeActivationBottomSheet
+          sheetRef={sheetRefAccountDeploySettings}
+          closeBottomSheet={closeAccountDeploySettings}
+          onClosed={clearAccountSettingsAccount}
+          account={accountSettingsAccount?.safeCreation ? accountSettingsAccount : null}
         />
         <AccountKeysBottomSheet
           sheetRef={sheetRefExportImportKey}
@@ -278,6 +319,7 @@ const AccountsSettingsScreen = () => {
           }}
           openAddAccountBottomSheet={openBottomSheet}
           showExportImport
+          removableKeys="all"
         />
         <BottomSheet
           id="remove-account-seed-sheet"
@@ -295,23 +337,23 @@ const AccountsSettingsScreen = () => {
           containerInnerWrapperStyles={{ flex: 1 }}
           style={isWeb ? { maxWidth: 432, minHeight: 432, ...spacings.pvLg } : undefined}
         >
-          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg]}>
-            {!isMobile && (
-              <PanelBackButton
-                onPress={() => {
-                  setAccountToRemove(null)
-                  closeRemoveAccount()
-                }}
-                style={spacings.mrSm}
+          <SheetHeaderRow style={spacings.mbLg}>
+            <View
+              style={[
+                flexbox.directionRow,
+                flexbox.alignCenter,
+                common.fullWidth,
+                isWeb && spacings.mbLg
+              ]}
+            >
+              <PanelTitle
+                title={t('Remove {{ label }}', {
+                  label: accountToRemove?.preferences?.label || 'account'
+                })}
+                style={isMobile ? text.center : text.left}
               />
-            )}
-            <PanelTitle
-              title={t('Remove {{ label }}', {
-                label: accountToRemove?.preferences?.label || 'account'
-              })}
-              style={isMobile ? text.center : text.left}
-            />
-          </View>
+            </View>
+          </SheetHeaderRow>
           <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
             <Text fontSize={16} weight="medium" style={{ ...spacings.mb, textAlign: 'center' }}>
               {t('Are you sure you want to remove this account?')}
@@ -338,13 +380,10 @@ const AccountsSettingsScreen = () => {
           }}
           onImportPress={() => {
             closeSyncBottomSheet()
-            navigate(ROUTES.importAccountsFromExtension)
+            navigate(ROUTES.importFromExtension)
           }}
         />
-        <ExportAccountsToExtensionSheet
-          sheetRef={exportSheetRef}
-          closeBottomSheet={closeExportSheet}
-        />
+        <ExportToExtensionSheet sheetRef={exportSheetRef} closeBottomSheet={closeExportSheet} />
       </MobileLayoutWrapperMainContent>
     </MobileLayoutContainer>
   )

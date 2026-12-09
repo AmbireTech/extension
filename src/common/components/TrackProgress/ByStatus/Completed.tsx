@@ -1,4 +1,4 @@
-import React, { FC, useCallback } from 'react'
+import React, { FC, useCallback, useEffect } from 'react'
 import { Pressable, View } from 'react-native'
 
 import OpenIcon from '@common/assets/svg/OpenIcon'
@@ -6,6 +6,7 @@ import SuccessAnimation from '@common/components/SuccessAnimation'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
@@ -30,6 +31,11 @@ const Completed: FC<CompletedProps> = ({
 }) => {
   const { addToast } = useToast()
   const { theme } = useTheme()
+
+  // Together with the success animation, once confirming ends
+  useEffect(() => {
+    if (!isLoading) playHaptic('success')
+  }, [isLoading])
 
   const handleOpenExplorer = useCallback(async () => {
     if (!explorerLink) return

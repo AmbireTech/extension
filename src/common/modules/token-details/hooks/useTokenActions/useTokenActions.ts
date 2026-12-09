@@ -1,6 +1,5 @@
 import { getAddress } from 'ethers'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useModalize } from 'react-native-modalize'
 
 import { STK_WALLET, WALLET_STAKING_ADDR } from '@ambire-common/consts/addresses'
 import { ETHEREUM_CHAIN_ID } from '@ambire-common/consts/networks'
@@ -14,6 +13,7 @@ import TopUpIcon from '@common/assets/svg/TopUpIcon'
 import UnstakeIcon from '@common/assets/svg/UnstakeIcon'
 import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
 import WithdrawIcon from '@common/assets/svg/WithdrawIcon'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useHasGasTank from '@common/hooks/useHasGasTank'
@@ -22,6 +22,7 @@ import useNetworks from '@common/hooks/useNetworks'
 import useToast from '@common/hooks/useToast'
 import { ROUTES } from '@common/modules/router/constants/common'
 import { storage } from '@common/services/storage'
+import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeaders'
 import { RELAYER_URL } from '@env'
 
 import type { SwapAndBridgeController } from '@ambire-common/controllers/swapAndBridge/swapAndBridge'
@@ -92,7 +93,7 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
     ref: hideTokenModalRef,
     open: openHideTokenModal,
     close: closeHideTokenModal
-  } = useModalize()
+  } = useSheetRef()
   const { addToast } = useToast()
   const { t } = useTranslation()
   const { state: account } = useController('SelectedAccountController', selectAccount)
@@ -189,7 +190,7 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
     let isActive = true
 
     // Fetch gas tank assets
-    fetch(`${RELAYER_URL}/gas-tank/assets`)
+    fetchWithRelayerCustomHeaders(`${RELAYER_URL}/gas-tank/assets`)
       .then((r) => r.json())
       .then((assets) => {
         if (!isActive) return

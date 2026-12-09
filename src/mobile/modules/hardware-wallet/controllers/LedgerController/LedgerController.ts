@@ -1,9 +1,10 @@
 import { hexlify } from 'ethers'
 
-import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
+import { Hex } from '@ambire-common/interfaces/hex'
+
 import { ExternalSignerController } from '@ambire-common/interfaces/keystore'
 import { TypedMessageUserRequest } from '@ambire-common/interfaces/userRequest'
-import { normalizeLedgerMessage } from '@ambire-common/libs/ledger/ledger'
+import { getLedgerSignerError } from '@ambire-common/libs/ledger/ledger'
 import { getHdPathFromTemplate } from '@ambire-common/utils/hdPath'
 import { stripHexPrefix } from '@ambire-common/utils/stripHexPrefix'
 import {
@@ -19,6 +20,15 @@ import ledgerTransportService from '@mobile/services/ledger/ledgerTransportServi
 export type { LedgerSignature }
 
 class LedgerController implements ExternalSignerController, LedgerControllerInterface {
+  /** Called once the device proved it holds a key, with the model of that device */
+  #onKeyConfirmed?: (keyAddr: string, deviceModel: string) => void
+
+  constructor({
+    onKeyConfirmed
+  }: { onKeyConfirmed?: (keyAddr: string, deviceModel: string) => void } = {}) {
+    this.#onKeyConfirmed = onKeyConfirmed
+  }
+
   unlockedPath: string = ''
 
   unlockedPathKeyAddr: string = ''
@@ -27,7 +37,10 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
 
   type = 'ledger'
 
-  deviceModel = 'unknown'
+  // The connected model, which the account picker stores in the key meta
+  get deviceModel(): string {
+    return ledgerTransportService.getDeviceModel() || 'unknown'
+  }
 
   deviceId = ''
 
@@ -48,16 +61,20 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
     if (!expectedKeyOnThisPath && this.isUnlocked(path)) return 'ALREADY_UNLOCKED'
 
     try {
-      const address = await ledgerTransportService.getAddress(path)
+      // An expected key means signing comes next
+      const address = await ledgerTransportService.getAddress(path, !!expectedKeyOnThisPath)
 
       const wasAlreadyUnlocked = this.unlockedPath === path && this.unlockedPathKeyAddr === address
       this.unlockedPath = path
       this.unlockedPathKeyAddr = address
       this.walletSDK = true
 
+      if (expectedKeyOnThisPath && address.toLowerCase() === expectedKeyOnThisPath.toLowerCase())
+        this.#onKeyConfirmed?.(expectedKeyOnThisPath, this.deviceModel)
+
       return wasAlreadyUnlocked ? 'ALREADY_UNLOCKED' : 'JUST_UNLOCKED'
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
     }
   }
 
@@ -71,7 +88,7 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
       }
       return addresses
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
     }
   }
 
@@ -82,7 +99,7 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
         stripHexPrefix(messageHex)
       )
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
     }
   }
 
@@ -93,7 +110,18 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
         stripHexPrefix(hexlify(transaction))
       )
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
+    }
+  }
+
+  async signTransactionTypeFour(derivationPath: string, transaction: Uint8Array) {
+    try {
+      return await ledgerTransportService.signTransactionTypeFour(
+        derivationPath,
+        stripHexPrefix(hexlify(transaction))
+      )
+    } catch (e: any) {
+      throw getLedgerSignerError(e?.message)
     }
   }
 
@@ -112,7 +140,15 @@ class LedgerController implements ExternalSignerController, LedgerControllerInte
         primaryType
       } as any)
     } catch (e: any) {
-      throw new ExternalSignerError(normalizeLedgerMessage(e?.message))
+      throw getLedgerSignerError(e?.message)
+    }
+  }
+
+  async sign7702(derivationPath: string, chainId: bigint, delegationAddr: Hex, nonce: bigint) {
+    try {
+      return await ledgerTransportService.sign7702(derivationPath, chainId, delegationAddr, nonce)
+    } catch (e: any) {
+      throw getLedgerSignerError(e?.message)
     }
   }
 

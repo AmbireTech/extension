@@ -28,8 +28,6 @@ const Modals: FC<ModalsProps> = ({
   gasFeeUpdatedModalRef,
   handleAcceptGasFeeUpdate,
   handleDismissGasFeeUpdate,
-  feePayerKeyType,
-  signingKeyType,
   slowPaymasterRequest,
   shouldDisplayLedgerConnectModal,
   handleDismissLedgerConnectModal,
@@ -48,16 +46,9 @@ const Modals: FC<ModalsProps> = ({
   actionType
 }) => {
   const { t } = useTranslation()
-  const {
-    state: { signAccountOpController: swapAndBridgeSignAccountOp },
-    dispatch: swapAndBridgeDispatch
-  } = useController('SwapAndBridgeController')
-  const {
-    state: { signAccountOpController: transferSignAccountOp },
-    dispatch: transferDispatch
-  } = useController('TransferController')
-  const { state: currentSignAccountOp, dispatch: signAccountOpDispatch } =
-    useController('SignAccountOpController')
+  const { dispatch: swapAndBridgeDispatch } = useController('SwapAndBridgeController')
+  const { dispatch: transferDispatch } = useController('TransferController')
+  const { dispatch: signAccountOpDispatch } = useController('SignAccountOpController')
   const transactionProgress = useMemo(() => {
     const totalTransactions = signAccountOpState?.accountOp?.calls?.length || 0
     const signedTransactionsCount = signAccountOpState?.signedTransactionsCount
@@ -91,7 +82,8 @@ const Modals: FC<ModalsProps> = ({
             title={t(warningToPromptBeforeSign.title)}
             description={t(warningToPromptBeforeSign.text || '')}
             primaryButtonText={t('Proceed')}
-            secondaryButtonText={t('Cancel')}
+            // A closable warning has the sheet's X instead
+            secondaryButtonText={slowPaymasterRequest ? t('Cancel') : undefined}
             onPrimaryButtonPress={acknowledgeWarning}
             onSecondaryButtonPress={dismissWarning}
             type={warningToPromptBeforeSign?.type}
@@ -162,10 +154,12 @@ const Modals: FC<ModalsProps> = ({
           currentRequest={currentRequest}
           signingStep={signingStep}
           signingRequest={signAccountOpState?.hardwareWalletSigningRequest}
+          humanization={signAccountOpState?.humanization}
           transactionProgress={transactionProgress}
           submitSignatureResponse={handleQrSigningFlowSubmitSignatureResponse}
           onReject={handleQrSigningFlowOnRejectPressed}
           handleQrSigningFlowOnBackPressed={handleQrSigningFlowOnBackPressed}
+          isWaitingForPreviousTxn={signAccountOpState?.isWaitingForPreviousTxn}
         />
       </Suspense>
     )
@@ -174,24 +168,16 @@ const Modals: FC<ModalsProps> = ({
   if (renderedButNotNecessarilyVisibleModal === 'hw-sign' && signAccountOpState) {
     return (
       <SignAccountOpHardwareWalletSigningModal
-        signingKeyType={signingKeyType}
-        feePayerKeyType={feePayerKeyType}
-        isSignAndBroadcastInProgress={(() => {
-          if (actionType === 'swapAndBridge') {
-            return !!swapAndBridgeSignAccountOp?.isSignAndBroadcastInProgress
-          }
-          if (actionType === 'transfer') {
-            return !!transferSignAccountOp?.isSignAndBroadcastInProgress
-          }
-
-          return currentSignAccountOp ? currentSignAccountOp.isSignAndBroadcastInProgress : false
-        })()}
-        signAccountOpStatusType={signAccountOpState.status?.type}
+        activeSigningKeyType={signAccountOpState.activeSigningKeyType}
         shouldSignAuth={signAccountOpState.shouldSignAuth}
         signedTransactionsCount={signAccountOpState.signedTransactionsCount}
         hardwareWalletSigningRequest={signAccountOpState.hardwareWalletSigningRequest}
+        humanization={signAccountOpState.humanization}
+        isPaymasterSlow={slowPaymasterRequest}
+        isWaitingForPreviousTxn={signAccountOpState.isWaitingForPreviousTxn}
         accountOp={signAccountOpState.accountOp}
-        actionType={actionType}
+        // A Safe owner approval is signed in the Safe request's window, so it isn't moved to one
+        actionType={actionType === 'safeOwnerApproval' ? undefined : actionType}
         cancelReq={() => {
           if (actionType === 'swapAndBridge') {
             return swapAndBridgeDispatch({
@@ -208,6 +194,15 @@ const Modals: FC<ModalsProps> = ({
               params: {
                 method: 'cancelSignReq',
                 args: []
+              }
+            })
+          }
+          if (actionType === 'safeOwnerApproval') {
+            return signAccountOpDispatch({
+              type: 'method',
+              params: {
+                method: 'callSafeOwnerApprovalMethod',
+                args: ['cancelSignReq', []]
               }
             })
           }

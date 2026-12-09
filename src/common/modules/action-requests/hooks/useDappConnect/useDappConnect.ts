@@ -24,6 +24,10 @@ const useDappConnect = () => {
   const { trustDapp, untrustDapp } = useTrustDapp()
 
   const dappToConnect = useMemo(() => dappsState.dappToConnect || null, [dappsState.dappToConnect])
+  const websiteContentUpdate = dappsState.dappToConnectWebsiteContentUpdate
+  // Checked in the controller once the scam lists are, as a site that is already on them gets the
+  // stronger warning. It needs the icon the site declares, which the UI never gets.
+  const impersonation = dappsState.dappToConnectImpersonation
 
   // Both flags are only ever set on an app the hosting check flagged, so the suspicious-hosting
   // warning is the only thing they speak about.
@@ -85,18 +89,21 @@ const useDappConnect = () => {
   }, [dappsDispatch])
 
   const shouldHoldToProceed = useMemo(() => {
+    if (!dappToConnect) return false
+    if (impersonation) return true
+
     return (
-      !!dappToConnect &&
       isScamCheckerEnabled &&
       (dappToConnect.blacklisted === 'BLACKLISTED' ||
         isSuspiciousHosting ||
         dappToConnect.blacklisted === 'FAILED_TO_GET')
     )
-  }, [dappToConnect, isScamCheckerEnabled, isSuspiciousHosting])
+  }, [dappToConnect, isScamCheckerEnabled, isSuspiciousHosting, impersonation])
 
   const resolveButtonText = useMemo(() => {
     if (!dappToConnect) return t('Loading...')
     if (isAuthorizing) return t('Connecting...')
+    if (impersonation) return t('Hold to continue anyway')
     if (!isScamCheckerEnabled) return t('Connect')
     if (dappToConnect.blacklisted === 'BLACKLISTED' || isSuspiciousHosting)
       return t('Hold to continue anyway')
@@ -109,12 +116,14 @@ const useDappConnect = () => {
     isAuthorizing,
     shouldHoldToProceed,
     isSuspiciousHosting,
-    isScamCheckerEnabled
+    isScamCheckerEnabled,
+    impersonation
   ])
 
   return {
     t,
     dappToConnect,
+    websiteContentUpdate,
     userRequest,
     isAuthorizing,
     handleDenyButtonPress,
@@ -124,6 +133,7 @@ const useDappConnect = () => {
     isTrustedByUser,
     canBeTrustedByUser,
     isScamCheckerEnabled,
+    impersonation,
     handleEnableScamChecker,
     toggleTrust
   }

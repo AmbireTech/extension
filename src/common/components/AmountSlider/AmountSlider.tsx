@@ -9,8 +9,10 @@ import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import { ACCENT_PRIMITIVES } from '@common/styles/theme/primitives'
 import { THEME_TYPES } from '@common/styles/theme/types'
+import { snapSliderAmount } from '@common/utils/amountSlider'
 
 import { getSliderMarks, Mark, SLIDER_STEPS } from './getSliderMarks'
 import getStyles, { MARK_SIZE } from './styles'
@@ -21,7 +23,8 @@ const EDGE_MARK_INSET = 1
 const ACCESSIBILITY_STEP = SLIDER_STEPS / 20n
 const ACCESSIBILITY_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }] as const
 // A press is a deliberate "give me that mark", so pressing within this many px of a dot (or of
-// either end of the track) lands exactly on it. A drag never snaps - it is a fine adjustment.
+// either end of the track) lands exactly on it. A drag never snaps to a dot - it is a fine
+// adjustment, rounded only to the nearest nice amount (see snapSliderAmount).
 const PRESS_SNAP_RADIUS = 24
 // Linearly maps x from [fromStart, fromEnd] onto [toStart, toEnd].
 const interpolate = (
@@ -91,6 +94,8 @@ interface Props {
    * draggable range are ignored. Defaults to the quarters (0/25/50/75/100%), which are dots only
    * and leave the filled track a single shade. */
   marks?: Mark[]
+  /** Keeps showing `value`, unlike a zero `maximumValue`, which also empties the track. */
+  disabled?: boolean
 }
 
 const AmountSlider = ({
@@ -99,7 +104,8 @@ const AmountSlider = ({
   onValueChange,
   accessibilityLabel,
   tierOffset = 0n,
-  marks
+  marks,
+  disabled = false
 }: Props) => {
   const { t } = useTranslation()
   const { styles, themeType } = useTheme(getStyles)
@@ -111,9 +117,21 @@ const AmountSlider = ({
     [themeType]
   )
   const [width, setWidth] = useState(0)
-  const isDisabled = maximumValue <= 0n
+  const isDisabled = disabled || maximumValue <= 0n
   const clampedValue = value < 0n ? 0n : value > maximumValue ? maximumValue : value
-  const sliderStep = maximumValue > 0n ? (clampedValue * SLIDER_STEPS) / maximumValue : 0n
+  // Every dot on the track, on the slider's own axis - the same list a press snaps onto.
+  const sliderMarks = useMemo(
+    () => getSliderMarks({ marks, maximumValue, tierOffset }),
+    [marks, maximumValue, tierOffset]
+  )
+  // A quarter dot sets a rounded amount but stays drawn at its exact quarter, so on a dot's amount
+  // the thumb sits on the dot itself rather than wherever that rounded amount would put it.
+  const sliderStep = useMemo(() => {
+    const markAtValue = sliderMarks.find((mark) => mark.amount === clampedValue)
+    if (markAtValue) return markAtValue.steps
+
+    return maximumValue > 0n ? (clampedValue * SLIDER_STEPS) / maximumValue : 0n
+  }, [clampedValue, maximumValue, sliderMarks])
   // Values live on the track's own axis, edge to edge, so a mark and the thumb picking it out
   // always land on the same spot.
   const fractionOfWidth = useCallback(
@@ -172,9 +190,8 @@ const AmountSlider = ({
     return segments
   }, [clampedValue, maximumValue, tierBoundaries, tierOffset])
   const progressWidth = Math.max(fractionOfWidth(sliderStep), 0)
-  // Every dot on the track, on the slider's own axis - the same list the drag snaps onto.
   const markers = useMemo(() => {
-    return getSliderMarks({ marks, maximumValue, tierOffset }).map((mark) => {
+    return sliderMarks.map((mark) => {
       const position = fractionOfWidth(mark.steps)
       // Every dot but one sitting at either end of the track is centered on its own position.
       // Those are pulled fully inside the track instead, so they sit flush with its rounded caps
@@ -192,7 +209,7 @@ const AmountSlider = ({
         left: position + edgeOffset
       }
     })
-  }, [fractionOfWidth, marks, maximumValue, tierOffset, width])
+  }, [fractionOfWidth, sliderMarks, width])
 
   const handleLayout = useCallback((event: LayoutChangeEvent) => {
     const { width: nextWidth } = event.nativeEvent.layout
@@ -203,6 +220,9 @@ const AmountSlider = ({
     setWidth(nextWidth)
   }, [])
 
+  // The value the slider last sent; reset to the current value when a press starts
+  const lastEmittedValueRef = useRef(clampedValue)
+
   // The parent's handler runs inside a gesture callback, so anything it throws would escape with
   // nothing above it to catch it and take the app down mid-drag. Report it and keep the slider
   // usable instead.
@@ -212,6 +232,17 @@ const AmountSlider = ({
       // already set - re-rendering the whole form for those is pure waste.
       if (nextValue === clampedValue) return
 
+      // A tick for landing on or passing a dot. Leaving a dot doesn't count, so a dot ticks once.
+      // Compared with the last value sent, as several drag events can arrive before a re-render
+      const previousValue = lastEmittedValueRef.current
+      lastEmittedValueRef.current = nextValue
+      const hasReachedDot = sliderMarks.some(
+        ({ amount }) =>
+          (previousValue < amount && nextValue >= amount) ||
+          (previousValue > amount && nextValue <= amount)
+      )
+      if (hasReachedDot) playHaptic('selection')
+
       try {
         onValueChange(nextValue)
       } catch (error) {
@@ -219,7 +250,7 @@ const AmountSlider = ({
         captureException(error)
       }
     },
-    [clampedValue, onValueChange]
+    [clampedValue, onValueChange, sliderMarks]
   )
 
   // Where on the track the value sat once the press was handled - the drag moves it from there
@@ -243,7 +274,7 @@ const AmountSlider = ({
     (position: number) => {
       const rawStep = Math.round((position / width) * Number(SLIDER_STEPS))
       const nextStep = BigInt(Math.min(Math.max(rawStep, 0), Number(SLIDER_STEPS)))
-      emitValueChange((maximumValue * nextStep) / SLIDER_STEPS)
+      emitValueChange(snapSliderAmount((maximumValue * nextStep) / SLIDER_STEPS, maximumValue))
     },
     [emitValueChange, maximumValue, width]
   )
@@ -252,6 +283,8 @@ const AmountSlider = ({
     (locationX: number) => {
       const position = getTrackPosition(locationX)
       if (position === null) return
+
+      lastEmittedValueRef.current = clampedValue
 
       // Grabbing the thumb itself only starts a drag. Moving the value to the exact pointer
       // position would shift it by up to half a thumb before the drag has even started.
@@ -340,7 +373,7 @@ const AmountSlider = ({
   const panGesture = useMemo(
     () =>
       Gesture.Pan()
-        .enabled(maximumValue > 0n)
+        .enabled(!isDisabled)
         .minDistance(0)
         // Only claims the gesture once the drag is clearly horizontal, so a vertical swipe that
         // starts on the slider (e.g. to scroll the now-scrollable screen) isn't swallowed by it.
@@ -355,17 +388,19 @@ const AmountSlider = ({
         })
         .onStart(({ x }) => handleDragStart(x))
         .onUpdate(({ x }) => handleDrag(x)),
-    [handleDrag, handleDragStart, handlePress, maximumValue]
+    [handleDrag, handleDragStart, handlePress, isDisabled]
   )
   /* eslint-enable react-hooks/refs */
   const handleAccessibilityAction = useCallback(
     (event: AccessibilityActionEvent) => {
+      if (isDisabled) return
+
       const direction = event.nativeEvent.actionName === 'increment' ? 1n : -1n
       const nextStep = sliderStep + ACCESSIBILITY_STEP * direction
       const clampedStep = nextStep < 0n ? 0n : nextStep > SLIDER_STEPS ? SLIDER_STEPS : nextStep
-      emitValueChange((maximumValue * clampedStep) / SLIDER_STEPS)
+      emitValueChange(snapSliderAmount((maximumValue * clampedStep) / SLIDER_STEPS, maximumValue))
     },
-    [emitValueChange, maximumValue, sliderStep]
+    [emitValueChange, isDisabled, maximumValue, sliderStep]
   )
   const accessibilityValue = useMemo(
     () => ({

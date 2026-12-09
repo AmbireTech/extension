@@ -6,7 +6,7 @@ import Animated from 'react-native-reanimated'
 import { isValidPassword } from '@ambire-common/services/validations'
 import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
 import LockIcon from '@common/assets/svg/LockIcon'
-import Button from '@common/components/Button'
+import Button, { BUTTON_HEIGHT } from '@common/components/Button'
 import InputPassword from '@common/components/InputPassword'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -21,6 +21,7 @@ import useKeyStoreUnlock from '@common/modules/keystore/hooks/useKeyStoreUnlock'
 import backgroundImage from '@common/modules/keystore/images/background.png'
 import alert from '@common/services/alert'
 import eventBus from '@common/services/event/eventBus'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -117,6 +118,12 @@ const KeyStoreUnlockScreen = () => {
     eventBus.emit(REVEAL_UNLOCK_SCREEN_EVENT)
   }, [unlockMethod, hasUnlockFailed, markUnlockScreenRevealed])
 
+  // Every failed attempt passes through `ERROR`, while `hasUnlockFailed` stays true until the
+  // user types again - so a second wrong password in a row still vibrates
+  useEffect(() => {
+    if (statuses.unlockWithSecret === 'ERROR') playHaptic('error')
+  }, [statuses.unlockWithSecret])
+
   useEffect(() => {
     if (!isLoading && !initialCheckDone) {
       setInitialCheckDone(true)
@@ -207,8 +214,11 @@ const KeyStoreUnlockScreen = () => {
                       onBlur={onBlur}
                       placeholder={t('Enter your password')}
                       autoFocus
-                      inputStyle={{ height: 54 }} // 56-2px border
-                      inputWrapperStyle={{ backgroundColor: theme.secondaryBackground, height: 56 }}
+                      inputStyle={{ height: BUTTON_HEIGHT - 2 }} // minus the 2px border
+                      inputWrapperStyle={{
+                        backgroundColor: theme.secondaryBackground,
+                        height: BUTTON_HEIGHT
+                      }}
                       onChangeText={(val: string) => {
                         onChange(val)
                         if (errorMessage) {

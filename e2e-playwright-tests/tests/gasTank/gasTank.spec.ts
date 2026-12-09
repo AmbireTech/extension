@@ -1,9 +1,11 @@
 import { saParams } from 'constants/env'
+import mainConstants from 'constants/mainConstants'
 
 import tokens from '../../constants/tokens'
 import { test } from '../../fixtures/pageObjects'
 
-test.describe('gasTank - Smart Account', { tag: '@gasTank' }, () => {
+test.describe('gasTank - Smart Account', { tag: ['@gasTank', '@tx', '@txSmartAccount'] }, () => {
+  test.describe.configure({ retries: mainConstants.txTestRetries })
   test.setTimeout(80000)
 
   test.beforeEach(async ({ pages }) => {
@@ -14,7 +16,7 @@ test.describe('gasTank - Smart Account', { tag: '@gasTank' }, () => {
     await context.close()
   })
 
-  test('top up Gas Tank with 0.1$ on Base', async ({ pages }) => {
+  test('top up Gas Tank on Base', async ({ pages }) => {
     const sendToken = tokens.usdc.base
     const message = 'Top up ready!'
 
@@ -23,11 +25,13 @@ test.describe('gasTank - Smart Account', { tag: '@gasTank' }, () => {
     })
 
     await test.step('top up gas tank', async () => {
-      await pages.gasTank.topUpGasTank(sendToken, '0.01')
+      const topUpAmountUsd = await pages.gasTank.getTopUpAmountUsd()
+      await pages.gasTank.topUpGasTank(sendToken, topUpAmountUsd)
       await pages.transfer.signSlowSpeedTransaction({
         sendToken,
         message,
-        holdProceedButton: false
+        holdProceedButton: false,
+        broadcast: 'real'
       })
     })
 

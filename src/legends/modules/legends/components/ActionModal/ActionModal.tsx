@@ -15,10 +15,9 @@ import CardActionComponent from '@legends/modules/legends/components/Card/CardAc
 import { CardActionComponentProps } from '@legends/modules/legends/components/Card/CardAction/CardAction'
 import HowTo from '@legends/modules/legends/components/Card/HowTo'
 import { HowToProps } from '@legends/modules/legends/components/Card/HowTo/HowTo'
-import ClaimRewards from '@legends/modules/legends/components/ClaimRewardsModal/ClaimRewardsModal'
 import StakeWalletModal from '@legends/modules/legends/components/StakeWalletModal/StakeWalletModal'
 import { CARD_PREDEFINED_ID } from '@legends/modules/legends/constants'
-import { CardActionPredefined, CardFromResponse } from '@legends/modules/legends/types'
+import { CardFromResponse } from '@legends/modules/legends/types'
 
 import MigrateRewardsModal from '../MigrateRewardsModal'
 import styles from './ActionModal.module.scss'
@@ -112,24 +111,11 @@ const ActionModal: FC<ActionModalProps> = ({
     )
   }
 
-  if (predefinedId === CARD_PREDEFINED_ID.claimRewards) {
-    return (
-      <ClaimRewards
-        isOpen={isOpen}
-        handleClose={closeActionModalWrapped}
-        action={action as CardActionPredefined}
-        meta={meta}
-        card={card}
-      />
-    )
-  }
-
   if (predefinedId === CARD_PREDEFINED_ID.migrateToStk) {
     return (
       <MigrateRewardsModal
         isOpen={isOpen}
         handleClose={closeActionModalWrapped}
-        action={action}
         meta={meta}
         card={card}
       />

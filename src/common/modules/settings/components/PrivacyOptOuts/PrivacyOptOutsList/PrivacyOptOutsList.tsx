@@ -1,82 +1,147 @@
 import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
-import EnsIcon from '@common/assets/svg/EnsIcon'
-import GasTankIcon from '@common/assets/svg/GasTankIcon'
-import LedgerLetterIcon from '@common/assets/svg/LedgerLetterIcon'
-import LightningIcon from '@common/assets/svg/LightningIcon'
-import ValueIcon from '@common/assets/svg/ValueIcon'
-import { isWeb } from '@common/config/env'
+import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
-import useTheme from '@common/hooks/useTheme'
+import useController from '@common/hooks/useController'
+import useNavigation from '@common/hooks/useNavigation'
+import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
+import { ROUTES } from '@common/modules/router/constants/common'
 import CrashAnalyticsControlOption from '@common/modules/settings/components/General/CrashAnalyticsControlOption'
 import AmbireApiOptions from '@common/modules/settings/components/PrivacyOptOuts/AmbireApiOptions'
 import OptOutControlOption from '@common/modules/settings/components/PrivacyOptOuts/OptOutControlOption'
 import SwapProviderControlOption from '@common/modules/settings/components/PrivacyOptOuts/SwapProviderControlOption'
 import spacings from '@common/styles/spacings'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
+
+// Inside the option it depends on, which already has the padding and the background
+const SUB_OPTION_STYLE = { ...spacings.ph0, ...spacings.pv0, ...spacings.mb0 }
+
+const selectHasSafeAccounts = (state: AllControllersMappingType['AccountsController']) =>
+  state.accounts.some((account) => !!account.safeCreation)
+
+const selectHasKeystoreRecovery = (state: AllControllersMappingType['EmailVaultController']) =>
+  state.hasKeystoreRecovery
+
 const PrivacyOptOutsList = () => {
-  const { theme } = useTheme()
   const { t } = useTranslation()
-  const erc4337RequiredBy = useMemo(() => ({ flag: 'gasTank' as const, title: t('Gas Tank') }), [t])
-  const tokenPricesRequiredBy = useMemo(
-    () => ({ flag: 'erc4337' as const, title: t('ERC-4337') }),
+  const { navigate } = useNavigation()
+  const erc4337RequiredBy = useMemo(
+    () => ({ flag: 'gasTank' as const, title: t(SETTINGS_ITEMS.gasTank.title) }),
     [t]
+  )
+  const ambireAnalyticsRequiredBy = useMemo(
+    () => ({ flag: 'emailVault' as const, title: t(SETTINGS_ITEMS.emailVault.title) }),
+    [t]
+  )
+  // Opting out of Email Vault would leave the recovery secret with Ambire, so email recovery
+  // has to be turned off (which deletes it) first, on its own screen
+  const { state: hasKeystoreRecovery } = useController(
+    'EmailVaultController',
+    selectHasKeystoreRecovery
+  )
+  // Only worth a warning when there are Safe accounts to stop syncing
+  const { state: hasSafeAccounts } = useController('AccountsController', selectHasSafeAccounts)
+  const safeApiDisableConfirmation = useMemo(
+    () =>
+      hasSafeAccounts
+        ? {
+            title: t('Stop syncing Safe accounts?'),
+            text: t(
+              "Your Safe accounts will no longer sync between Ambire on your phone and in your browser. Transactions and messages started by the other owners or in the Safe app won't show up here, and what you sign here won't reach them."
+            )
+          }
+        : undefined,
+    [hasSafeAccounts, t]
+  )
+  const emailVaultAction = useMemo(
+    () =>
+      hasKeystoreRecovery
+        ? {
+            text: t('Disable recovery first'),
+            onPress: () => navigate(ROUTES.devicePasswordRecovery)
+          }
+        : undefined,
+    [hasKeystoreRecovery, navigate, t]
+  )
+  const ambireAnalyticsOption = (
+    <OptOutControlOption
+      settingsItemId="ambireAnalytics"
+      title={t(SETTINGS_ITEMS.ambireAnalytics.title)}
+      description={t(SETTINGS_ITEMS.ambireAnalytics.description)}
+      icon={<PrivacyItemIconTile type="trend" />}
+      flag="ambireAnalytics"
+      // Mobile has no Email Vault, so nothing there needs analytics
+      requiredBy={isMobile ? undefined : ambireAnalyticsRequiredBy}
+      style={isMobile ? undefined : SUB_OPTION_STYLE}
+    />
   )
 
   return (
-    <View style={isWeb && spacings.mb2Xl}>
+    <View>
       <AmbireApiOptions />
       <OptOutControlOption
-        title={t('Gas Tank')}
-        description={t(
-          'Pay network fees cross chain. Requires ERC-4337 smart account features and Token prices.'
-        )}
-        icon={<GasTankIcon width={24} height={24} color={theme.iconPrimary} />}
+        settingsItemId="gasTank"
+        title={t(SETTINGS_ITEMS.gasTank.title)}
+        description={t(SETTINGS_ITEMS.gasTank.description)}
+        icon={<PrivacyItemIconTile type="fuel" />}
         flag="gasTank"
+        subOptions={
+          <OptOutControlOption
+            settingsItemId="erc4337"
+            title={t(SETTINGS_ITEMS.erc4337.title)}
+            description={t(SETTINGS_ITEMS.erc4337.description)}
+            icon={<PrivacyItemIconTile type="lightning" />}
+            flag="erc4337"
+            requiredBy={erc4337RequiredBy}
+            style={SUB_OPTION_STYLE}
+          />
+        }
       />
-      <View style={[spacings.mlLg, spacings.plTy]}>
+      {isMobile ? (
+        ambireAnalyticsOption
+      ) : (
         <OptOutControlOption
-          title={t('ERC-4337 smart account features')}
-          description={t(
-            'Use bundlers and paymasters for smart account gas estimation, Gas Tank, sponsored gas, and token fee payments. Requires Token prices.'
-          )}
-          icon={<LightningIcon width={24} height={24} color={theme.iconPrimary} />}
-          flag="erc4337"
-          requiredBy={erc4337RequiredBy}
+          settingsItemId="emailVault"
+          title={t(SETTINGS_ITEMS.emailVault.title)}
+          description={t(SETTINGS_ITEMS.emailVault.description)}
+          icon={<PrivacyItemIconTile type="mail" />}
+          flag="emailVault"
+          action={emailVaultAction}
+          subOptions={ambireAnalyticsOption}
         />
-        <OptOutControlOption
-          title={t('Token prices')}
-          description={t(`Fetch token prices through Ambire's API`)}
-          icon={<ValueIcon width={24} height={24} color={theme.iconPrimary} />}
-          flag="tokenPrices"
-          requiredBy={tokenPricesRequiredBy}
-        />
-      </View>
+      )}
       <OptOutControlOption
-        title={t('ERC-7702 smart account features')}
-        description={t(
-          `Do not upgrade standard EOA accounts to smart accounts (disabling this doesn't auto revoke any delegations you have set up on your accounts)`
-        )}
-        icon={<LightningIcon width={24} height={24} color={theme.iconPrimary} />}
+        settingsItemId="eip7702"
+        title={t(SETTINGS_ITEMS.eip7702.title)}
+        description={t(SETTINGS_ITEMS.eip7702.description)}
+        icon={<PrivacyItemIconTile type="lightning" />}
         flag="eip7702"
       />
       <OptOutControlOption
-        title={t('Keep ENS profiles up to date')}
-        description={t(
-          'Automatically update ENS names and load profile pictures. This improves freshness, but may reduce privacy by linking your accounts together.'
-        )}
-        icon={<EnsIcon width={20} height={20} color={theme.iconPrimary} />}
+        settingsItemId="keepEnsProfilesUpToDate"
+        title={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.title)}
+        description={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.description)}
+        icon={<PrivacyItemIconTile type="tag" />}
         flag="keepEnsProfilesUpToDate"
+      />
+      <OptOutControlOption
+        settingsItemId="safeApi"
+        title={t(SETTINGS_ITEMS.safeApi.title)}
+        description={t(SETTINGS_ITEMS.safeApi.description)}
+        icon={<PrivacyItemIconTile type="safe" />}
+        flag="safeApi"
+        disableConfirmation={safeApiDisableConfirmation}
       />
       <SwapProviderControlOption />
       <CrashAnalyticsControlOption />
       <OptOutControlOption
-        title={t('Send signing reports to Ledger')}
-        description={t(
-          'To protect your privacy, Ambire disables Ledger’s signing reports by default. The official Ledger integration otherwise sends Ledger a report every time you approve a transaction or signature, including the network, the address you interact with, your device model and software versions, and whether the details were shown in a readable way.'
-        )}
-        icon={<LedgerLetterIcon width={24} height={24} color={theme.iconPrimary} />}
+        settingsItemId="ledgerSigningReports"
+        title={t(SETTINGS_ITEMS.ledgerSigningReports.title)}
+        description={t(SETTINGS_ITEMS.ledgerSigningReports.description)}
+        icon={<PrivacyItemIconTile type="ledger" />}
         flag="ledgerSigningReports"
       />
     </View>

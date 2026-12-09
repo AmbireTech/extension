@@ -16,6 +16,10 @@ const isExtension =
 const isAmbireExplorer = outputPath.includes('benzin')
 const isLegends = outputPath.includes('legends')
 const isAmbireNext = process.env.AMBIRE_NEXT === 'true'
+// Whether the Privacy Pools circuit artifacts (~23 MB) are shipped. Must match
+// `isPrivacyPoolsSupported` in src/common/config/env/env.ts, which keeps the feature out of reach
+// everywhere else (the rest of the Privacy Pools code is still bundled).
+const isPrivacyPoolsBundled = !isGecko
 
 // The folder that holds every build output. Defaults to <repo root>/build, but BUILD_DIR
 // can point it at any folder on the machine. Handy with git worktrees: build every worktree
@@ -35,6 +39,7 @@ module.exports = {
   isAmbireExplorer,
   isLegends,
   isAmbireNext,
+  isPrivacyPoolsBundled,
   buildDir,
   buildOutputDir
 }

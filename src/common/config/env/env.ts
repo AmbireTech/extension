@@ -9,7 +9,7 @@ import {
   LI_FI_API_KEY,
   NFT_CDN_URL,
   RELAYER_URL,
-  SENTRY_DSN,
+  SENTRY_DSN_MOBILE,
   UNISWAP_API_KEY,
   VELCRO_URL,
   WALLETCONNECT_PROJECT_ID
@@ -18,8 +18,13 @@ import {
 import appJSON from '../../../../app.json'
 
 export const isTesting = process.env.IS_TESTING === 'true'
-const runtimeAppEnv =
-  process.env.APP_ENV || (typeof __DEV__ !== 'undefined' && __DEV__ ? 'development' : 'production')
+/**
+ * Whether the JS runs as a debug build, whatever `APP_ENV` says. A dev-client session started with
+ * `APP_ENV=production` is still a debug build. Always false where `__DEV__` doesn't exist, like
+ * the extension and the websites.
+ */
+export const isDebugBuild = typeof __DEV__ !== 'undefined' && __DEV__
+const runtimeAppEnv = process.env.APP_ENV || (isDebugBuild ? 'development' : 'production')
 export const isDev = runtimeAppEnv === 'development'
 export const isProd = runtimeAppEnv === 'production'
 export const isStaging = runtimeAppEnv === 'staging'
@@ -38,6 +43,8 @@ export const DEV_PREFILLED_PASSWORD =
  * production webkit builds with different branding for testing purposes.
  */
 export const isAmbireNext = process.env.AMBIRE_NEXT === 'true'
+/** The Firefox build of the extension (popup, tab, request window or sidebar). False on mobile. */
+export const isFirefoxBuild = process.env.WEB_ENGINE === 'gecko'
 
 /** On Android, this is the package name. On iOS, this is the bundle ID. */
 export const APP_ID = Application.applicationId
@@ -58,6 +65,20 @@ export const isiOS = Platform.OS === 'ios'
 export const isAndroid = Platform.OS === 'android'
 export const isWeb = Platform.OS === 'web'
 
+/**
+ * Where Privacy Pools can work at all. Extension only: mobile cannot prove (Hermes has no
+ * WebAssembly) and has no Privacy Pools screens. Not on Firefox either, as it has no offscreen
+ * document and no proof finishes there. Keep in sync with `isPrivacyPoolsBundled` in webpack/env.js.
+ */
+export const isPrivacyPoolsSupported = isWeb && process.env.WEB_ENGINE !== 'gecko'
+
+/**
+ * The Ambire Ice hardware wallet reaches dev and Ambire Next builds first, for internal testing
+ * before production. Extension only, and not on Firefox, as it has no WebUSB. Gates only the way
+ * into the feature (connecting an Ambire Ice); its code is in every build.
+ */
+export const isAmbireIceEnabled = isWeb && !isFirefoxBuild && (isDev || isAmbireNext)
+
 enum APP_ENV {
   PROD = 'production',
   STAGING = 'staging',
@@ -72,7 +93,7 @@ const CONFIG: Config = {
   APP_ENV: APP_ENV.DEV,
   RELAYER_URL,
   VELCRO_URL,
-  SENTRY_DSN,
+  SENTRY_DSN_MOBILE,
   NFT_CDN_URL: NFT_CDN_URL || 'https://nftcdn.ambire.com',
   ENVIRONMENT: process.env.ENVIRONMENT || 'development',
   DEFAULT_KEYSTORE_PASSWORD_DEV: process.env.DEFAULT_KEYSTORE_PASSWORD_DEV || '',

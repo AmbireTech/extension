@@ -1,8 +1,16 @@
+import { Props as ButtonProps } from '@common/components/Button'
+import { HoldToProceedButtonProps } from '@common/components/HoldToProceedButton'
+
 type Props = {
   onReject?: () => void
   onResolve: () => void
   rejectButtonText?: string
   resolveButtonText?: string
+  /**
+   * Shown instead of `resolveButtonText` when that doesn't fit on one row. Only on mobile,
+   * where the buttons share the row equally
+   */
+  resolveButtonShortText?: string
   resolveDisabled?: boolean
   resolveType?: ButtonProps['type']
   rejectButtonTestID?: string
@@ -17,6 +25,16 @@ type Props = {
   rejectOptionText?: string
   /** Optional custom node to replace the default resolve button */
   resolveNode?: React.ReactNode
+  /**
+   * Replaces the resolve button with a hold-to-proceed one, so the request can't be approved by
+   * accident - e.g. when the scam checker flags the app behind it
+   */
+  holdToProceed?: Pick<HoldToProceedButtonProps, 'text' | 'completeText' | 'buttonType'>
+  /**
+   * Plays the commit haptic when resolving. Off when resolving starts a flow that plays its own,
+   * e.g. signing a message, which may first open a warning
+   */
+  hasResolveHaptic?: boolean
   children?: React.ReactNode
 }
 

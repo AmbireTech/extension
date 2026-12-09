@@ -10,6 +10,7 @@ import {
 } from 'react-native'
 
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
+import IS_SHEET_HEADER_FLOATING from '@common/components/BottomSheet/isSheetHeaderFloating'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
@@ -66,8 +67,11 @@ const SelectContainer: FC<Props> = ({
   sectionListProps,
   flatListProps,
   renderHeaderChildren,
+  menuHeader,
   onBottomSheetClosed,
-  isBottomSheetFullHeight
+  isBottomSheetFullHeight,
+  renderBottomSheetFooter,
+  withBottomSheetBackButton = true
 }) => {
   const { t } = useTranslation()
   const { styles } = useTheme(getStyles)
@@ -101,7 +105,10 @@ const SelectContainer: FC<Props> = ({
   const bottomSheetHeader = useMemo(
     () => (
       <View>
-        <ModalHeader title={bottomSheetTitle} handleClose={closeMenu} />
+        <ModalHeader
+          title={bottomSheetTitle}
+          handleClose={withBottomSheetBackButton ? closeMenu : undefined}
+        />
         {renderHeaderChildren?.({ toggleMenu, setIsMenuOpen, isMenuOpen, selectRef })}
         {!!withSearch && (
           <Search
@@ -109,13 +116,17 @@ const SelectContainer: FC<Props> = ({
             autoFocus={false}
             setInputRef={setInputRef}
             control={control}
-            containerStyle={spacings.mb}
+            // A floating sheet header pads itself below the search
+            containerStyle={IS_SHEET_HEADER_FLOATING ? spacings.mb0 : spacings.mb}
           />
         )}
+        {menuHeader}
       </View>
     ),
     [
+      menuHeader,
       bottomSheetTitle,
+      withBottomSheetBackButton,
       closeMenu,
       toggleMenu,
       renderHeaderChildren,
@@ -128,6 +139,12 @@ const SelectContainer: FC<Props> = ({
       setInputRef,
       control
     ]
+  )
+
+  // Memoized like the header, so the BottomSheet only re-renders when the footer changes
+  const bottomSheetFooter = useMemo(
+    () => renderBottomSheetFooter?.({ toggleMenu, setIsMenuOpen, isMenuOpen, selectRef }),
+    [renderBottomSheetFooter, toggleMenu, setIsMenuOpen, isMenuOpen, selectRef]
   )
 
   return (
@@ -181,6 +198,7 @@ const SelectContainer: FC<Props> = ({
                 }}
               />
             )}
+            {menuHeader}
             {sectionListProps ? (
               <SectionList {...sectionListProps} />
             ) : flatListProps ? (
@@ -211,6 +229,7 @@ const SelectContainer: FC<Props> = ({
           sectionListProps={sectionListProps}
           flatListProps={flatListProps}
           HeaderComponent={bottomSheetHeader}
+          FooterComponent={bottomSheetFooter}
           onBottomSheetClosed={onBottomSheetClosed}
           isFullHeight={isBottomSheetFullHeight}
         >

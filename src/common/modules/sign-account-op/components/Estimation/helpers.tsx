@@ -2,7 +2,11 @@ import { ZeroAddress } from 'ethers'
 
 import { getFeeSpeedIdentifier } from '@ambire-common/controllers/signAccountOp/helper'
 import { Contacts } from '@ambire-common/interfaces/addressBook'
-import { FeeSpeed, ISignAccountOpController } from '@ambire-common/interfaces/signAccountOp'
+import {
+  FeeSpeed,
+  ISignAccountOpController,
+  SafeFeePayerLinks
+} from '@ambire-common/interfaces/signAccountOp'
 import { canBecomeSmarter, isAmbireV2Account } from '@ambire-common/libs/account/account'
 import { canFeeOptionCoverAmount } from '@ambire-common/libs/account/feeOptions'
 import { FeePaymentOption } from '@ambire-common/libs/estimate/interfaces'
@@ -10,6 +14,7 @@ import { getExtremeGasFeeWarningState } from '@ambire-common/libs/safeguards/ext
 import { ZERO_ADDRESS } from '@ambire-common/services/socket/constants'
 
 import PayOption from './components/PayOption'
+import getUnknownFeeReason from './getUnknownFeeReason'
 
 const sortBasedOnUSDValue = (a: FeePaymentOption, b: FeePaymentOption) => {
   if (!a || !b) return 0
@@ -88,7 +93,8 @@ const mapFeeOptions = (
     (speed) => speed.type === signAccountOpState.selectedFeeSpeed
   )
   const feeSpeedAmount = feeSpeed?.amount || 0n
-  const feeSpeedUsd = feeSpeed?.amountUsd || '0'
+  // Empty when the fee token has no price, so the option shows the fee in the token alone
+  const feeSpeedUsd = feeSpeed ? feeSpeed.amountUsd : '0'
 
   if (!speedCoverage.includes(FeeSpeed.Slow)) {
     const hasBundlerFailure = signAccountOpState.warnings.some(
@@ -103,10 +109,17 @@ const mapFeeOptions = (
         (isEoa7702 && feeOption.token.address !== ZERO_ADDRESS && isPaidByAccount) ||
         (!!signAccountOpState.account.safeCreation && feeOption.token.flags.onGasTank))
 
+    const unknownFeeReason = getUnknownFeeReason(
+      signAccountOpState.feeSpeeds[id],
+      signAccountOpState.unpricedNativeTokenSymbol
+    )
+
     if (isUnavailableBecauseOfBundlerFailure) {
       disabledReason = 'Currently unavailable'
     } else if (!feeOption.token.priceIn.length) {
       disabledReason = 'No price data'
+    } else if (unknownFeeReason) {
+      disabledReason = unknownFeeReason
     } else {
       disabledReason = 'insufficient amount'
     }
@@ -189,4 +202,28 @@ const mapFeeOptions = (
   }
 }
 
-export { getFeeOptionValue, mapFeeOptions, sortFeeOptions }
+type MappedFeeOption = ReturnType<typeof mapFeeOptions>
+
+/**
+ * Splits the fee options paid by EOAs by how the EOA relates to the Safe, keeping their order.
+ * Owners and linked EOAs are already publicly tied to the Safe; paying from any other one ties it.
+ */
+const groupSafeFeeOptions = (
+  feeOptions: MappedFeeOption[],
+  safeFeePayerLinks: SafeFeePayerLinks
+) => {
+  const owners: MappedFeeOption[] = []
+  const linked: MappedFeeOption[] = []
+  const notLinked: MappedFeeOption[] = []
+
+  feeOptions.forEach((feeOption) => {
+    const paidBy = feeOption.paidBy.toLowerCase()
+    if (safeFeePayerLinks.owners.includes(paidBy)) owners.push(feeOption)
+    else if (safeFeePayerLinks.linked.includes(paidBy)) linked.push(feeOption)
+    else notLinked.push(feeOption)
+  })
+
+  return { owners, linked, notLinked }
+}
+
+export { getFeeOptionValue, groupSafeFeeOptions, mapFeeOptions, sortFeeOptions }

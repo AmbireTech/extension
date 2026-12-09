@@ -7,13 +7,13 @@ const HtmlWebpackPlugin = require('html-webpack-plugin')
 const expoEnv = require('@expo/webpack-config/env')
 const NodePolyfillPlugin = require('node-polyfill-webpack-plugin')
 const LavaMoatPlugin = require('@lavamoat/webpack')
-const { validateEnvVariables } = require('../scripts/validateEnv')
+const { ENV_TARGETS, validateEnvVariables } = require('../scripts/validateEnv')
 const appJSON = require('../app.json')
 const AssetReplacePlugin = require('../plugins/AssetReplacePlugin')
 const createLavamoatUnsafeLayerPlugin = require('../lavamoat/plugins/lavamoat-unsafe-layer-plugin')
 const createLavamoatUnsafePackagesPlugin = require('../lavamoat/plugins/lavamoat-unsafe-packages-plugin')
 const LavamoatIgnoredModulesVerifyPlugin = require('../lavamoat/plugins/lavamoat-ignored-modules-verify-plugin')
-const { isWebkit, isGecko, isSafari, isAmbireNext } = require('./env')
+const { isWebkit, isGecko, isSafari, isAmbireNext, isPrivacyPoolsBundled } = require('./env')
 const { CJS_RULE, hardenTerser, ROOT_DIR } = require('./shared')
 
 // Entries that run outside LavaMoat protection.
@@ -30,9 +30,17 @@ const LAVAMOAT_UNSAFE_ENTRIES = new Set([
   'ambire-inpage',
   'ethereum-inpage',
   'content-script',
+  'onekey-offscreen',
+  // Hashes public tree leaves in a worker, which has no LavaMoat runtime to load: see the entry
+  'privacy-pools-tree-worker',
   'content-script-ambire-injection',
   'content-script-ethereum-injection'
 ])
+
+// addons-linter rejects (FILE_TOO_LARGE) a file it parses when the file is 5 MiB or larger
+const FIREFOX_MAX_PARSED_FILE_SIZE = 5 * 1024 * 1024
+// File types that addons-linter parses, so the size limit applies only to them
+const FIREFOX_PARSED_FILE_EXTENSIONS = ['.js', '.jsm', '.mjs', '.json', '.html', '.htm']
 
 // style.css output file for WEB_ENGINE: GECKO
 function processStyleGecko(content) {
@@ -107,6 +115,14 @@ function processManifest(content, mode) {
         strict_min_version: '116.0'
       }
     }
+    manifest.sidebar_action = {
+      default_panel: 'side-panel.html',
+      default_title: manifest.action.default_title,
+      default_icon: manifest.icons,
+      // Firefox defaults this to true, which would pop the sidebar open on every install/update
+      // even though panel mode is off by default
+      open_at_install: false
+    }
   }
 
   if (isGecko || isSafari) {
@@ -115,10 +131,15 @@ function processManifest(content, mode) {
 
   const permissions = [...manifest.permissions, 'scripting', 'alarms']
   if (isWebkit && !isSafari) {
-    permissions.push('system.display', 'sidePanel')
+    // 'offscreen' hosts the OneKey SDK iframe and the Privacy Pools prover, which needs `Worker`
+    // (missing in service workers)
+    permissions.push('system.display', 'sidePanel', 'offscreen')
     manifest.side_panel = { default_path: 'side-panel.html' }
   }
   manifest.permissions = permissions
+
+  // Use the faster structured_clone serialization for messages (only if supported by the installed browser)
+  if (isWebkit && !isSafari) manifest.message_serialization = 'structured_clone'
 
   if (isSafari) {
     manifest.permissions = manifest.permissions.filter((p) => p !== 'notifications')
@@ -139,9 +160,9 @@ function processManifest(content, mode) {
   return manifestJSON
 }
 
-// The LavaMoat plugin set, enabled only for production webkit builds: the
+// The LavaMoat plugin set, enabled only for production builds: the
 // LavaMoatPlugin itself, a verifier for ignored modules, and a plugin that
-// always emits the SES lockdown source as a standalone asset. See the inline
+// emits the SES lockdown source as a standalone lockdown.js asset. See the inline
 // comments and README.MD for the policy-generation workflow.
 function createLavaMoatPlugins() {
   return [
@@ -149,15 +170,18 @@ function createLavaMoatPlugins() {
       generatePolicy: process.env.LAVAMOAT_GENERATE_POLICY === 'true',
       // Where policy.json and policy-override.json live
       policyLocation: path.resolve(ROOT_DIR, 'lavamoat/webpack'),
-      // Inline the SES lockdown shim directly into the background and main UI chunks.
+      // Webkit: inline the SES lockdown shim directly into background.js.
       // This is critical for MV3 service workers where we can't control
-      // script load order via <script> tags and ensures that popup/tab UIs
-      // run under SES lockdown.
-      // Note: Chunk files (e.g. 738.js in build/webpack-prod) do NOT need inline SES:
-      // they are always loaded by the webpack runtime inside background.js or
-      // main.js (including background-*.js / main-*.js variants) and execute
+      // script load order via <script> tags. The background entry is never split
+      // on webkit (see splitChunks below), so exactly one file gets SES.
+      // Note: lazy chunk files (e.g. 738.js in build/webpack-prod) do NOT need inline SES:
+      // they are always loaded by the webpack runtime inside background.js and execute
       // in the same realm, which is already locked down.
-      inlineLockdown: /^(background)(-.*)?\.js$/,
+      // Gecko: the background is an HTML page split into <5MB chunks (AMO limit).
+      // Inlining SES into each `background-*.js` part would evaluate it several times
+      // in the same realm, so instead background.html loads `./lockdown.js` once,
+      // the same way the UI pages (index.html, tab.html, etc.) do.
+      inlineLockdown: isWebkit ? /^background\.js$/ : undefined,
       lockdown: {
         errorTaming: 'unsafe-debug',
         stackFiltering: 'verbose',
@@ -172,9 +196,10 @@ function createLavaMoatPlugins() {
       // to reduce bundle size. Same policy works for both gecko and webkit builds.
       readableResourceIds: process.env.LAVAMOAT_GENERATE_POLICY === 'true',
       // HtmlWebpackPluginInterop is only used when inlineLockdown is NOT set.
-      // Since we use inlineLockdown (required for MV3 service workers), this
-      // is a no-op. SES is prepended directly into background.js, which works
-      // for both MV3 (service worker) and Gecko (loaded via <script> tag).
+      // On webkit we use inlineLockdown (required for MV3 service workers), so this
+      // is a no-op there. On gecko it would inject <script src="./lockdown">, but all our
+      // HTML templates already include <script src="./lockdown.js"> (see EmitLockdownFilePlugin),
+      // so the automatic injection stays off to avoid loading SES twice.
       HtmlWebpackPluginInterop: false,
       // Policy validation checks. Disable during initial policy generation to
       // avoid CodeGenerationError issues. Re-enable once policy.json is stable
@@ -212,11 +237,14 @@ function createLavaMoatPlugins() {
     // original LavaMoat warning message.
     new LavamoatIgnoredModulesVerifyPlugin(),
     // LavaMoat's inlineLockdown and HtmlWebpackPluginInterop are mutually exclusive.
-    // When inlineLockdown is enabled, no standalone lockdown file is emitted,
+    // When inlineLockdown is enabled (webkit), no standalone lockdown file is emitted,
     // but we need it in our HTML files (tab.html, request-window.html, index.html)
-    // as <script src="./lockdown">, which requires the file to exist.
-    // This plugin bridges the gap by always emitting the SES source as
-    // a standalone lockdown asset alongside the inlined background.js.
+    // as <script src="./lockdown.js">, which requires the file to exist.
+    // This plugin bridges the gap by emitting the SES source as
+    // a standalone lockdown.js asset alongside the inlined background.js.
+    // The `.js` extension is required on gecko: Firefox serves extension files by their
+    // extension and refuses to run a <script> without a JavaScript MIME type, which leaves
+    // the LavaMoat runtime without SES (`Compartment is not defined`).
     {
       apply(compiler) {
         compiler.hooks.thisCompilation.tap('EmitLockdownFilePlugin', (compilation) => {
@@ -228,7 +256,21 @@ function createLavaMoatPlugins() {
             () => {
               const { readFileSync } = require('fs')
               const lockdownSource = readFileSync(require.resolve('ses'), 'utf-8')
-              compilation.emitAsset('lockdown', new webpack.sources.RawSource(lockdownSource))
+              // `minimized: true` keeps Terser away: SES must not be optimized or minified
+              compilation.emitAsset('lockdown.js', new webpack.sources.RawSource(lockdownSource), {
+                minimized: true
+              })
+            }
+          )
+          // Without inlineLockdown (gecko) LavaMoat also emits its own extensionless
+          // `lockdown` asset. Nothing references it, so drop it from the build.
+          compilation.hooks.processAssets.tap(
+            {
+              name: 'EmitLockdownFilePlugin',
+              stage: webpack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE
+            },
+            () => {
+              if (compilation.getAsset('lockdown')) compilation.deleteAsset('lockdown')
             }
           )
         })
@@ -242,7 +284,7 @@ module.exports = async function buildExtension(
   env
 ) {
   if (process.env.IS_TESTING !== 'true') {
-    validateEnvVariables(process.env.APP_ENV)
+    validateEnvVariables(process.env.APP_ENV, ENV_TARGETS.EXTENSION)
   }
   const locations = env.locations || (await (0, expoEnv.getPathsAsync)(env.projectRoot))
   const templatePath = (fileName = '') => path.join(ROOT_DIR, './src/web', fileName)
@@ -267,6 +309,20 @@ module.exports = async function buildExtension(
         './src/web/extension-services/content-script/content-script-messenger-bridge.ts',
       'ambire-inpage': './src/web/modules/inpage/ambire-inpage.ts',
       'ethereum-inpage': './src/web/modules/inpage/ethereum-inpage.ts',
+      // Privacy Pools prover's offscreen document. Firefox and Safari prove in the background.
+      ...(isWebkit &&
+        !isSafari && {
+          'privacy-pools-prover': './src/web/extension-services/privacy-pools-prover/offscreen.ts',
+          // The module worker the document hashes Merkle tree levels on, one per core. Its own entry
+          // (PRIVACY_POOLS_TREE_WORKER_PATH): the worker webpack emits for the package's
+          // `new Worker(new URL(...))` loads its code with `importScripts`, which module workers lack.
+          // It gets only public leaves and returns hashes the SDK checks against the chain.
+          'privacy-pools-tree-worker': '@kohaku-eth/poseidon-lean-imt/worker.js'
+        }),
+      ...(isWebkit &&
+        !isSafari && {
+          'onekey-offscreen': './src/web/extension-services/onekey-offscreen/onekey-offscreen.ts'
+        }),
       ...(isGecko && {
         'content-script-ambire-injection':
           './src/web/extension-services/content-script/content-script-ambire-injection.ts',
@@ -280,6 +336,16 @@ module.exports = async function buildExtension(
     {
       from: './src/web/assets',
       to: 'assets'
+    },
+    // Token and network icons from @ambire/token-and-network-icons, copied next to the pages and
+    // loaded by path (see getBundledIconUri.ts), so they stay out of the JS
+    {
+      from: './node_modules/@ambire/token-and-network-icons/assets/tokenIcons',
+      to: 'tokenIcons'
+    },
+    {
+      from: './node_modules/@ambire/token-and-network-icons/assets/networkIcons',
+      to: 'networkIcons'
     },
     {
       from: './src/web/public/style.css',
@@ -309,6 +375,19 @@ module.exports = async function buildExtension(
       from: './node_modules/webextension-polyfill/dist/browser-polyfill.min.js',
       to: 'browser-polyfill.min.js'
     },
+    // Privacy Pools proving keys and witness generators (~23 MB), served same-origin instead of the
+    // SDK's default raw.githubusercontent.com (a third party in the withdrawal path, needing a CSP
+    // entry, re-downloaded per prover). Also works offline. Filenames must match
+    // PRIVACY_POOLS_CIRCUIT_PATHS. Left out of the builds without Privacy Pools (Firefox), so they
+    // don't grow by the artifacts' size. The prover itself stays, as nothing can reach it there.
+    ...(isPrivacyPoolsBundled
+      ? [
+          {
+            from: './node_modules/@fatsolutions/privacy-pools-core-circuits/artifacts',
+            to: 'privacy-pools-circuits'
+          }
+        ]
+      : []),
     // qr-scanner ships its decoder worker inlined inside a `new Worker(URL.createObjectURL(new Blob([...])))`
     // call. Firefox MV3 extension pages reject blob: workers under the default `script-src 'self'` CSP,
     // so we extract the worker source once at build time and serve it as a real same-origin file.
@@ -330,7 +409,21 @@ module.exports = async function buildExtension(
         // are still escaped. Unescape them so the emitted file is valid JavaScript.
         return match[1].replace(/\\`/g, '`').replace(/\\\$/g, '$')
       }
-    }
+    },
+    // PQ1 hardware-wallet clear-signing catalogs (ERC-20 metadata, address
+    // names, ERC-7730 descriptors, function names) from the `pq1-sdk-catalogs`
+    // package. Fetched lazily from the extension's own assets by `pq1-sdk`
+    // (see `src/web/modules/hardware-wallet/libs/pq1/context.ts`); the README
+    // in `libs/pq1/` says why they ship with the build. Chromium builds only:
+    // PQ1 needs WebHID, which Firefox and Safari don't have.
+    ...(isWebkit && !isSafari
+      ? [
+          {
+            from: './node_modules/pq1-sdk-catalogs/data',
+            to: 'pq1'
+          }
+        ]
+      : [])
   ]
 
   config.plugins = [
@@ -342,9 +435,6 @@ module.exports = async function buildExtension(
     // it runs before optimization/minification plugins.
     // See README.MD for policy generation workflow and when to regenerate policies.
     // Only enabled in production builds to avoid HMR conflicts in development.
-    // TODO: Enable for Gecko soon as well.
-    // Gecko currently has a conflict with inlineLockdown because main.js and background.js are split into chunks there,
-    // and ses lockdown is initialized multiple times in the same realm.
     ...(enableLavaMoat ? createLavaMoatPlugins() : []),
     new NodePolyfillPlugin(),
     new webpack.ProvidePlugin({ Buffer: ['buffer', 'Buffer'], process: 'process' }),
@@ -369,10 +459,31 @@ module.exports = async function buildExtension(
     ...(isWebkit && !isSafari
       ? [
           new HtmlWebpackPlugin({
+            template: './src/web/public/onekey-offscreen.html',
+            filename: 'onekey-offscreen.html',
+            inject: 'body',
+            chunks: ['runtime', 'onekey-offscreen']
+          })
+        ]
+      : []),
+    // Chrome's side panel and Firefox's sidebar (side_panel / sidebar_action in the manifest)
+    ...((isWebkit && !isSafari) || isGecko
+      ? [
+          new HtmlWebpackPlugin({
             template: './src/web/public/side-panel.html',
             filename: 'side-panel.html',
             inject: 'body',
-            chunks: ['runtime', 'rootTheme', 'main']
+            chunks: ['runtime', 'main']
+          })
+        ]
+      : []),
+    ...(isWebkit && !isSafari
+      ? [
+          new HtmlWebpackPlugin({
+            template: './src/web/public/privacy-pools-prover.html',
+            filename: 'privacy-pools-prover.html',
+            inject: 'body',
+            chunks: ['runtime', 'privacy-pools-prover']
           })
         ]
       : []),
@@ -419,6 +530,15 @@ module.exports = async function buildExtension(
   }
 
   config.module.rules.push(CJS_RULE)
+
+  if (enableLavaMoat) {
+    // See lavamoat/loaders/noble-frost-stub-loader.js
+    config.module.rules.push({
+      test: /[\\/]@noble[\\/]curves[\\/]abstract[\\/]frost\.js$/,
+      enforce: 'pre',
+      use: [path.resolve(ROOT_DIR, 'lavamoat/loaders/noble-frost-stub-loader.js')]
+    })
+  }
 
   // Allow @expo-google-fonts assets (TTF/WOFF/etc) to be emitted explicitly instead of
   // relying on Webpack's "ambient" asset behavior. LavaMoat treats ambient assets from
@@ -471,18 +591,38 @@ module.exports = async function buildExtension(
       // 'deterministic' and chunkFilename = '[id].js'.
       // Note: maxSize uses estimated sizes; keep some headroom so emitted
       // bundles stay under the linter's real per-file limit.
-      maxSize: isGecko ? 4.5 * 1024 * 1024 : undefined,
+      // The estimate is measured before webpack rewrites imports. With LavaMoat
+      // (no module concatenation) the emitted files are larger than the estimate,
+      // so 4.5 MiB of headroom was not enough.
+      maxSize: isGecko ? 4 * 1024 * 1024 : undefined,
       minSize: 0, // prevents merging small modules together automatically
       chunks(chunk) {
         // do not split into chunks the files that should be injected,
         // and background.ts as well, because on WebKit LavaMoat is injected only once in background.ts,
         // and cannot be split into chunks (since there's no corresponding html file as for the other entries main, request-window, tab).
+        // On Gecko the background is loaded via background.html, which loads lockdown once,
+        // so it can (and must, because of the 5MB AMO limit) be split.
         return (
           chunk.name !== 'ambire-inpage' &&
           chunk.name !== 'ethereum-inpage' &&
           chunk.name !== 'content-script' &&
-          (!enableLavaMoat || chunk.name !== 'background')
+          chunk.name !== 'onekey-offscreen' &&
+          // A worker cannot load other chunks
+          chunk.name !== 'privacy-pools-tree-worker' &&
+          (isGecko || chunk.name !== 'background')
         )
+      }
+    }
+
+    if (isGecko) {
+      // Fails the build when a file is emitted at or over the 5 MiB addons-linter limit,
+      // instead of shipping a file that AMO rejects with FILE_TOO_LARGE. The linter
+      // parses only these file types and fails on `size >= 5 MiB`, webpack on `size > limit`.
+      config.performance = {
+        hints: 'error',
+        maxAssetSize: FIREFOX_MAX_PARSED_FILE_SIZE - 1,
+        maxEntrypointSize: Infinity,
+        assetFilter: (assetName) => FIREFOX_PARSED_FILE_EXTENSIONS.includes(path.extname(assetName))
       }
     }
 
@@ -518,6 +658,7 @@ module.exports = async function buildExtension(
       'ethereum-inpage',
       'content-script',
       'background',
+      'privacy-pools-tree-worker',
       ...(isGecko ? ['content-script-ambire-injection', 'content-script-ethereum-injection'] : [])
     ])
 

@@ -1,8 +1,10 @@
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
+import { PortalHost } from '@gorhom/portal'
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Image, ImageSourcePropType, Pressable, View, ViewStyle } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
+import { isMevProtectionSupported } from '@ambire-common/libs/mevProtection/mevProtection'
 import { isColibriProviderAvailable } from '@ambire-common/libs/networks/colibri'
 import colibriLogo from '@common/assets/images/colibri-logo.png'
 import CheckIcon from '@common/assets/svg/CheckIcon'
@@ -23,14 +25,16 @@ import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import NetworkForm from '@common/modules/settings/components/Networks/NetworkForm'
+import MevProtectionToggle from '@common/modules/settings/components/Networks/MevProtection/MevProtectionToggle'
 import spacings, { SPACING, SPACING_MD, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
 
+const EDIT_NETWORK_FOOTER_HOST_NAME = 'edit-network-footer'
+
 type Props = {
   name: string
-  iconUrls?: string[]
   batchMaxCount?: number | '-'
   selectedRpcUrl: string
   rpcUrls: string[]
@@ -46,7 +50,6 @@ type Props = {
 
 const NetworkDetails = ({
   name,
-  iconUrls = [],
   selectedRpcUrl,
   rpcUrls,
   chainId,
@@ -66,10 +69,10 @@ const NetworkDetails = ({
     state: { statuses, allNetworks },
     dispatch: networksDispatch
   } = useController('NetworksController')
-  const { ref: dialogRef, open: openDialog, close: closeDialog } = useModalize()
+  const { ref: dialogRef, open: openDialog, close: closeDialog } = useSheetRef()
 
   const { pathname } = useRoute()
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const [showAllRpcUrls, setShowAllRpcUrls] = useState(false)
   const isEmpty = useMemo(
     () => [name, rpcUrls[0], chainId].some((p) => p === '-'),
@@ -81,16 +84,7 @@ const NetworkDetails = ({
     [allNetworks, chainId]
   )
 
-  const isEditableRoute = useMemo(
-    () =>
-      pathname?.includes(ROUTES.networksSettings) ||
-      pathname?.includes(ROUTES.networksConfiguration),
-    [pathname]
-  )
-  const allowDisableWithoutConfirmation = useMemo(
-    () => pathname?.includes(ROUTES.networksConfiguration),
-    [pathname]
-  )
+  const isEditableRoute = useMemo(() => pathname?.includes(ROUTES.networksSettings), [pathname])
 
   const shouldDisplayEditButton = useMemo(
     () => isEditableRoute && !isEmpty,
@@ -129,12 +123,15 @@ const NetworkDetails = ({
   }, [chainId, closeDialog, networkData?.disabled, networksDispatch, statuses.updateNetwork])
 
   const toggleNetworkDisabled = useCallback(() => {
-    if (networkData?.disabled || allowDisableWithoutConfirmation) {
+    if (networkData?.disabled) {
       updateNetworkDisabled()
     } else {
       openDialog()
     }
-  }, [networkData?.disabled, openDialog, updateNetworkDisabled, allowDisableWithoutConfirmation])
+  }, [networkData?.disabled, openDialog, updateNetworkDisabled])
+
+  const shouldDisplayMevProtection =
+    isEditableRoute && !isEmpty && !!networkData && isMevProtectionSupported(networkData.chainId)
 
   const renderInfoItem = useCallback(
     (
@@ -190,7 +187,6 @@ const NetworkDetails = ({
                   key={name.toLowerCase() as any}
                   id={chainId.toString()}
                   name={name}
-                  uris={iconUrls.length ? iconUrls : undefined}
                   size={24 * responsiveSizeMultiplier}
                 />
               </View>
@@ -212,7 +208,7 @@ const NetworkDetails = ({
         </View>
       )
     },
-    [type, responsiveSizeMultiplier, name, chainId, iconUrls]
+    [type, responsiveSizeMultiplier, name, chainId]
   )
 
   const sortedRpcUrls = useMemo(
@@ -408,6 +404,16 @@ const NetworkDetails = ({
         <View style={isWeb ? { flex: 1 } : {}}>
           {renderInfoItem(t('Network Name'), name)}
           {renderRpcUrlsItem()}
+          {shouldDisplayMevProtection &&
+            renderInfoItem(
+              t('MEV protection'),
+              <MevProtectionToggle
+                chainId={networkData.chainId}
+                networkName={networkData.name}
+                mevProtectionRpcUrl={networkData.mevProtectionRpcUrl}
+                fontSize={14 * responsiveSizeMultiplier}
+              />
+            )}
           {(isAmbireNext || isDev) &&
             renderInfoItem(t('Max batch size'), batchMaxCount?.toString() || 'Unlimited')}
           {renderInfoItem(t('Chain ID'), chainId.toString())}
@@ -473,16 +479,9 @@ const NetworkDetails = ({
         )}
         closeDialog={closeDialog}
       >
-        <DialogFooter
-          horizontalAlignment="justifyEnd"
-          style={isMobile ? { columnGap: SPACING_SM } : {}}
-        >
-          <View style={isMobile && flexbox.flex1}>
-            <DialogButton text={t('Close')} type="secondary" onPress={() => closeDialog()} />
-          </View>
-          <View style={isMobile && flexbox.flex1}>
+        <DialogFooter horizontalAlignment="justifyEnd">
+          <View style={flexbox.flex1}>
             <DialogButton
-              style={isWeb && spacings.ml}
               text={t('Disable')}
               testID="disable-network-confirm-btn"
               type="danger"
@@ -505,11 +504,14 @@ const NetworkDetails = ({
         }
         containerInnerWrapperStyles={isWeb ? { flex: 1 } : {}}
         style={isWeb ? { ...spacings.ph0, ...spacings.pv0, overflow: 'hidden', maxWidth: 880 } : {}}
+        // The form's buttons portal into it, so they stay in view while the form scrolls
+        FooterComponent={<PortalHost name={EDIT_NETWORK_FOOTER_HOST_NAME} />}
       >
         <NetworkForm
           selectedChainId={chainId.toString()}
           onCancel={closeBottomSheet}
           onSaved={closeBottomSheet}
+          footerHostName={EDIT_NETWORK_FOOTER_HOST_NAME}
         />
       </BottomSheet>
     </>

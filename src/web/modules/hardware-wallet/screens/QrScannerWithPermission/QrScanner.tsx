@@ -4,7 +4,6 @@ import { View } from 'react-native'
 import { Path, Svg } from 'react-native-svg'
 
 import { useTranslation } from '@common/config/localization'
-import useTheme from '@common/hooks/useTheme'
 import {
   emptyQrScanLastRead,
   getQrCodeCoverage,
@@ -35,6 +34,7 @@ type Props = {
 
 const SCAN_REGION_RATIO = 0.9
 const SCAN_REGION_RESOLUTION = 512
+const SCAN_REGION_INSET = ((1 - SCAN_REGION_RATIO) / 2) * 100
 
 const getCameraErrorMessage = (error: any, t: (message: string) => string) => {
   const rawMessage = typeof error === 'string' ? error : error?.message
@@ -111,7 +111,6 @@ const calculateScanRegion = (video: HTMLVideoElement): QrScannerLib.ScanRegion =
 
 const QrScanner = ({ onComplete, onError, onProgress, disabled }: Props) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const scannerRef = useRef<QrScannerLib | null>(null)
   const decoderRef = useRef(new UrFragmentDecoder())
@@ -282,8 +281,8 @@ const QrScanner = ({ onComplete, onError, onProgress, disabled }: Props) => {
         viewBox="0 0 238 238"
         style={{
           position: 'absolute',
-          top: `${((1 - SCAN_REGION_RATIO) / 2) * 100}%`,
-          left: `${((1 - SCAN_REGION_RATIO) / 2) * 100}%`,
+          top: `${SCAN_REGION_INSET}%`,
+          left: `${SCAN_REGION_INSET}%`,
           width: `${SCAN_REGION_RATIO * 100}%`,
           height: `${SCAN_REGION_RATIO * 100}%`
         }}
@@ -291,7 +290,8 @@ const QrScanner = ({ onComplete, onError, onProgress, disabled }: Props) => {
         <Path
           d="M31 2H10a8 8 0 0 0-8 8v21M207 2h21a8 8 0 0 1 8 8v21m0 176v21a8 8 0 0 1-8 8h-21m-176 0H10a8 8 0 0 1-8-8v-21"
           fill="none"
-          stroke={String(theme.primary)}
+          // White like the mobile scanner's corners, which stand out on any camera picture
+          stroke="#fff"
           strokeWidth={4}
           strokeLinecap="round"
           strokeLinejoin="round"

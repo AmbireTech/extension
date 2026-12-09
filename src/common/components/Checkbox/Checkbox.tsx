@@ -4,6 +4,7 @@ import { ColorValue, TouchableOpacity, View, ViewProps } from 'react-native'
 import CheckIcon2 from '@common/assets/svg/CheckIcon2'
 import Text, { Props as TextProps } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import flexboxStyles from '@common/styles/utils/flexbox'
 
 import styles from './styles'
@@ -37,7 +38,10 @@ const Checkbox = ({
 }: Props) => {
   const { theme } = useTheme()
   const onChange = () => {
-    !!onValueChange && onValueChange(!value)
+    if (!onValueChange) return
+
+    onValueChange(!value)
+    playHaptic('selection')
   }
 
   return (

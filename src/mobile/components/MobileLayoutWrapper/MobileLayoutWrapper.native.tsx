@@ -1,5 +1,13 @@
-import React, { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react'
-import { View, ViewStyle } from 'react-native'
+import React, {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState
+} from 'react'
+import { ScrollView, View, ViewStyle } from 'react-native'
 import {
   KeyboardAvoidingView,
   KeyboardAwareScrollView,
@@ -9,7 +17,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
 import { useOpenBottomSheetsCount } from '@common/components/BottomSheet/bottomSheetEventStream'
+import { HEADER_BUTTON_SIZE } from '@common/components/HeaderButton'
 import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
+import { ScrollContainerContext } from '@common/contexts/scrollContainerContext'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_LG, SPACING_SM } from '@common/styles/spacings'
@@ -55,6 +65,15 @@ const WithHeaderOverlay = ({
       </View>
     </View>
   )
+}
+
+/** Sets a function ref or an object ref to the node, does nothing for no ref */
+const setRef = <T,>(ref: React.Ref<T> | undefined, node: T | null) => {
+  if (typeof ref === 'function') {
+    ref(node)
+    return
+  }
+  if (ref) (ref as React.MutableRefObject<T | null>).current = node
 }
 
 const MobileLayoutContainer: React.FC<MobileLayoutContainerProps> = ({
@@ -106,12 +125,14 @@ const MobileLayoutContainer: React.FC<MobileLayoutContainerProps> = ({
     keyboardAwareFooter && (!isSheetOpen || isKeyboardUp) && !keepSuppressedUntilKeyboardHidden
 
   return (
-    // `behavior="height"` shrinks the whole container by the keyboard's overlap,
+    // `behavior="padding"` pads the container's bottom by the keyboard's overlap,
     // so the flex:1 content area compresses and the footer is pushed up above the
     // keyboard instead of being covered by it. The overlap is measured from the
     // view's on-screen frame, so the bottom safe-area inset is accounted for.
+    // Not "height": once closed it returns no style, and Reanimated keeps the last height
+    // it set, so at times the footer stayed lifted after the keyboard hid
     <KeyboardAvoidingView
-      behavior="height"
+      behavior="padding"
       enabled={isKeyboardAvoidingEnabled}
       style={[
         flexbox.flex1,
@@ -166,12 +187,21 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
   onBackButtonPress,
   rightIcon,
   title,
+  headerStyle,
   headerOverlay,
   ...rest
 }) => {
   const { goBack } = useNavigation()
   const insets = useSafeAreaInsets()
   const isInsideKeyboardAwareContainer = useContext(KeyboardAwareContainerContext)
+  const scrollRef = useRef<ScrollView | null>(null)
+  const setScrollRef = useCallback(
+    (node: ScrollView | null) => {
+      setRef(scrollRef, node)
+      setRef(wrapperRef, node)
+    },
+    [wrapperRef]
+  )
 
   const hasHeader = !!title || !!withBackButton
 
@@ -187,17 +217,19 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
     return (
       <View style={[flexbox.flex1, withHorizontalPadding && spacings.phSm]}>
         {hasHeader && (
-          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg]}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg, headerStyle]}>
             {!!withBackButton && <PanelBackButton onPress={handleBackButtonPress} />}
             {!!title && <PanelTitle title={title} size={18} />}
             {!!withBackButton && (
-              <View style={[{ width: 28 }, flexbox.alignCenter]}>{rightIcon}</View>
+              <View style={[{ minWidth: HEADER_BUTTON_SIZE }, flexbox.alignCenter]}>
+                {rightIcon}
+              </View>
             )}
           </View>
         )}
         <WithHeaderOverlay headerOverlay={hasHeader ? headerOverlay : undefined}>
           <KeyboardAwareScrollView
-            ref={wrapperRef}
+            ref={setScrollRef}
             style={flexbox.flex1}
             contentContainerStyle={[
               { flexGrow: 1, paddingBottom: insets.bottom || SPACING_SM },
@@ -211,7 +243,9 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
             {...keyboardAwareScrollViewProps}
             {...rest}
           >
-            {children}
+            <ScrollContainerContext.Provider value={scrollRef}>
+              {children}
+            </ScrollContainerContext.Provider>
           </KeyboardAwareScrollView>
         </WithHeaderOverlay>
       </View>
@@ -224,11 +258,11 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
       style={[flexbox.flex1, withHorizontalPadding && spacings.phSm, contentContainerStyle]}
     >
       {hasHeader && (
-        <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg]}>
+        <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg, headerStyle]}>
           {!!withBackButton && <PanelBackButton onPress={handleBackButtonPress} />}
           {!!title && <PanelTitle title={title} size={18} />}
           {!!withBackButton && (
-            <View style={[{ width: 28, maxHeight: 15 }, flexbox.center]}>{rightIcon}</View>
+            <View style={[{ minWidth: HEADER_BUTTON_SIZE }, flexbox.center]}>{rightIcon}</View>
           )}
         </View>
       )}
