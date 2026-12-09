@@ -4,6 +4,7 @@ import { AddressState, AddressStateOptional } from '@ambire-common/interfaces/do
 import { Validation } from '@ambire-common/services/validations'
 import { getAddressFromAddressState } from '@ambire-common/utils/domains'
 
+import useEnabledNameServices from '../useEnabledNameServices'
 import useResolveDomain from '../useResolveDomain'
 import getAddressInputValidation from './utils/validation'
 
@@ -51,6 +52,7 @@ const useAddressInput = ({
   const [hasDomainResolveFailed, setHasDomainResolveFailed] = useState(false)
   const [domainResolveError, setDomainResolveError] = useState('')
   const { resolveDomain } = useResolveDomain()
+  const { enabledNameServiceLabels } = useEnabledNameServices()
   const [debouncedValidation, setDebouncedValidation] = useState<Validation>({
     severity: 'error',
     message: ''
@@ -69,7 +71,8 @@ const useAddressInput = ({
         isDomainVerifiedByColibri,
         hasDomainResolveFailed,
         domainResolveError,
-        overwriteValidation
+        overwriteValidation,
+        enabledNameServiceLabels
       }),
     [
       isControllerFieldValueOutdated,
@@ -79,7 +82,8 @@ const useAddressInput = ({
       isDomainVerifiedByColibri,
       hasDomainResolveFailed,
       domainResolveError,
-      overwriteValidation
+      overwriteValidation,
+      enabledNameServiceLabels
     ]
   )
 

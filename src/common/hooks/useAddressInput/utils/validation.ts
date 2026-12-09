@@ -16,6 +16,8 @@ type AddressInputValidation = {
   hasDomainResolveFailed: boolean
   domainResolveError?: string
   overwriteValidation?: Validation | null
+  /** Labels of the name services the user has not turned off */
+  enabledNameServiceLabels: string[]
 }
 
 /**
@@ -34,7 +36,8 @@ const getAddressInputValidation = ({
   resolvedAddressType,
   domainResolveError,
   isDomainVerifiedByColibri,
-  overwriteValidation
+  overwriteValidation,
+  enabledNameServiceLabels
 }: AddressInputValidation): Validation => {
   if (!address) {
     return {
@@ -100,7 +103,9 @@ const getAddressInputValidation = ({
     }
   } else if (address && !isValidAddress(address)) {
     return {
-      message: `Please enter a valid address or ${Object.values(NAME_SERVICE_LABELS).join('/')} domain`,
+      message: enabledNameServiceLabels.length
+        ? `Please enter a valid address or ${enabledNameServiceLabels.join('/')} domain`
+        : 'Please enter a valid address',
       severity: 'error'
     }
   }

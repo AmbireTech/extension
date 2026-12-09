@@ -11,6 +11,7 @@ import CopyIcon from '@common/assets/svg/CopyIcon'
 import EnsIcon from '@common/assets/svg/EnsIcon'
 import GnsIcon from '@common/assets/svg/GnsIcon'
 import NamoshiIcon from '@common/assets/svg/NamoshiIcon'
+import WnsIcon from '@common/assets/svg/WnsIcon'
 import AddressBookContact from '@common/components/AddressBookContact'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
 import Input, { InputProps } from '@common/components/Input'
@@ -18,6 +19,7 @@ import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import { NO_AUTOFILL_PROPS } from '@common/constants/textInput'
 import useController from '@common/hooks/useController'
+import useEnabledNameServices from '@common/hooks/useEnabledNameServices'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
@@ -87,6 +89,7 @@ const AddressInput: React.FC<Props> = ({
   const { styles } = useTheme(getStyles)
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: domains } = useController('DomainsController', selectDomains)
+  const { addressInputLabel } = useEnabledNameServices()
   const { message, severity } = validation
   const isError = severity === 'error'
   const isSuccessShown = !(isSuccessHidden && severity === 'success')
@@ -157,7 +160,7 @@ const AddressInput: React.FC<Props> = ({
         validLabelAppearance={severity ? `${severity}Text` : undefined}
         error={isError ? message : ''}
         isValid={!isError && !isValidationInDomainResolvingState && isSuccessShown}
-        placeholder={placeholder || t('Address / ENS / GNS / Namoshi')}
+        placeholder={placeholder || addressInputLabel}
         bottomLabelStyle={styles.bottomLabel}
         info={
           !isError && severity === 'info'
@@ -206,6 +209,7 @@ const AddressInput: React.FC<Props> = ({
                         {resolvedAddressType === 'ens' && <EnsIcon state="fresh" />}
                         {resolvedAddressType === 'namoshi' && <NamoshiIcon isActive />}
                         {resolvedAddressType === 'gns' && <GnsIcon isActive />}
+                        {resolvedAddressType === 'wns' && <WnsIcon isActive />}
                       </View>
                     )}
                   </View>

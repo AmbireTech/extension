@@ -16,6 +16,7 @@ import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import useAddressInput from '@common/hooks/useAddressInput'
 import useController from '@common/hooks/useController'
+import useEnabledNameServices from '@common/hooks/useEnabledNameServices'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
@@ -38,6 +39,7 @@ const selectVerifiedDomainsStatus = (state: AllControllersMappingType['DomainsCo
 
 const AddContactFormModal = ({ id, sheetRef, closeBottomSheet }: Props) => {
   const { t } = useTranslation()
+  const { addressInputLabel } = useEnabledNameServices()
   const { theme } = useTheme()
   const { addToast } = useToast()
   const { dispatch } = useControllersMiddleware()
@@ -171,7 +173,7 @@ const AddContactFormModal = ({ id, sheetRef, closeBottomSheet }: Props) => {
           <View style={{ width: '100%' }}>
             <AddressInput
               withDetails
-              label={t('Address / ENS / GNS / Namoshi')}
+              label={addressInputLabel}
               onChangeText={(text) => {
                 onChange(text)
                 trigger('addressState.fieldValue')

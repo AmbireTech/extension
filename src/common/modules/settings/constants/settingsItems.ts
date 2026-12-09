@@ -194,11 +194,11 @@ export const SETTINGS_ITEMS = {
     platforms: ['web', 'mobile']
   },
   keepEnsProfilesUpToDate: {
-    keywords: ['ENS'],
+    keywords: ['ENS', 'WNS', 'GNS', 'Namoshi'],
     pageKey: 'opt-outs',
-    title: 'Keep ENS profiles up to date',
+    title: 'Keep name profiles up to date',
     description:
-      'Automatically update ENS names and load profile pictures. This improves freshness, but may reduce privacy by linking your accounts together.',
+      'Automatically update the names of your accounts and load their profile pictures. This keeps them fresh, but may reduce privacy by linking your accounts together.',
     platforms: ['web', 'mobile']
   },
   safeApi: {
@@ -207,6 +207,14 @@ export const SETTINGS_ITEMS = {
     title: 'Sync Safe accounts',
     description:
       "Find Safe accounts to import and keep them in sync with the other owners and your other devices. This sends your Safe and owner addresses, what you sign, your signatures and the app that asked for them to Safe's servers.",
+    platforms: ['web', 'mobile']
+  },
+  nameServices: {
+    keywords: ['ENS', 'WNS', 'GNS', 'Namoshi', 'domains', 'names'],
+    pageKey: 'opt-outs',
+    title: 'Name services',
+    description:
+      'Choose which name services the wallet uses to show names for addresses and to send to names.',
     platforms: ['web', 'mobile']
   },
   swapProvider: {
