@@ -33,8 +33,8 @@ const RETRY_TIMEOUT = 10000
  * downloads, then has the user restart into it. Every other update keeps going through
  * the dashboard banner (see useOtaUpdateBanner), which shows up only on the dashboard.
  *
- * Mounted globally, so it shows up wherever the user is - also without any accounts,
- * on the unlock screen or behind the invite gate.
+ * Mounted globally, so it shows up wherever the user is - also without any accounts
+ * or on the unlock screen.
  *
  * Stallion's native layer downloads every release the same way, required or not - the
  * flag only reaches JS through `newReleaseBundle`, which the SDK fetches once the
