@@ -18,7 +18,7 @@ import useSharedPulse from './useSharedPulse'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const selectShouldDisplayEnsAvatar = (state: AllControllersMappingType['FeatureFlagsController']) =>
-  isLegends || isBenzin || state.flags.keepEnsProfilesUpToDate
+  isLegends || isBenzin || state.flags.domainsAvatars
 
 const getAvatarType = ({
   ensAvatar,
