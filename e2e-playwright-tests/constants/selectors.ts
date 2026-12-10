@@ -2,11 +2,6 @@ import { buildSelector } from '@helpers/buildSelector'
 
 // TODO: this should be refactored; we should have single file with selector IDs
 const selectors = {
-  invite: {
-    codeInput: 'invite-code-input',
-    pasteBtn: 'paste-invite-code-btn',
-    verifyBtn: 'verify-invite-code-btn'
-  },
   getStarted: {
     createNewAccountButton: 'create-new-account-btn',
     importAccountButton: 'button-import-account',
@@ -154,6 +149,8 @@ const selectors = {
     },
     closeSheetButton: 'bottom-sheet-close-button',
     amountField: 'amount-field',
+    // The `$` before the amount field while it takes dollars
+    amountFieldDollarSign: 'amount-field-dollar-sign',
     proceedBtn: 'proceed-btn',
     transactionError: '//span[contains(text(),"Error")]', // e.g. snackbar when relayer is down,
     dualChoiceModalAcceptButton: 'dual-choice-modal-primary-button',
@@ -388,7 +385,9 @@ type SelectorKey = keyof typeof selectors
 type Selectors = { [K in SelectorKey]?: string }
 
 export const SELECTORS: Selectors = Object.fromEntries(
-  Object.entries(selectors).map(([key, value]) => [key, buildSelector(value)])
+  Object.entries(selectors)
+    .filter((entry): entry is [SelectorKey, string] => typeof entry[1] === 'string')
+    .map(([key, value]) => [key, buildSelector(value)])
 )
 
 export default selectors

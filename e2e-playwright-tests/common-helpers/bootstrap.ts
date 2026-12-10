@@ -4,7 +4,7 @@ import selectors from 'constants/selectors'
 
 import path from 'path'
 
-import { BrowserContext, chromium, Page } from '@playwright/test'
+import { BrowserContext, chromium, Page, Worker } from '@playwright/test'
 
 // Mirrors the build output resolution of webpack/env.js, so the tests pick up the
 // extension even when BUILD_DIR moves the builds outside of the repo.
@@ -12,6 +12,8 @@ const buildDir = process.env.BUILD_DIR || path.resolve(__dirname, '../../build')
 const extensionPath = path.join(buildDir, process.env.WEBPACK_BUILD_OUTPUT_PATH || 'webkit-prod')
 const USER_DATA_DIR = '' // you can set a temp dir if needed
 const DEFAULT_SLOW_MO = 10
+// How often the extension's service worker is checked again while it starts
+const SERVICE_WORKER_POLL_INTERVAL_MS = 100
 
 // Launching a persistent context ignores `use.headless` from the config, so watching a run
 // locally is opted into here instead
@@ -67,7 +69,7 @@ const playwrightArgs = [
 async function initBrowser(namespace: string): Promise<{
   page: Page
   extensionURL: string
-  serviceWorker: any
+  serviceWorker: Worker
   context: BrowserContext
 }> {
   // Close any previously opened context before creating a new one
@@ -98,14 +100,14 @@ async function initBrowser(namespace: string): Promise<{
   }
 
   // 2. Wait for service worker to load
-  let serviceWorker
+  let serviceWorker: Worker | undefined
   for (let i = 0; i < 50; i++) {
     serviceWorker = context
       .serviceWorkers()
       .find((sw) => sw.url().startsWith('chrome-extension://'))
     if (serviceWorker) break
     // eslint-disable-next-line no-await-in-loop
-    await new Promise((res) => setTimeout(res, 100))
+    await new Promise((res) => setTimeout(res, SERVICE_WORKER_POLL_INTERVAL_MS))
   }
 
   if (!serviceWorker) {
@@ -143,7 +145,7 @@ async function initBrowser(namespace: string): Promise<{
 }
 
 // Wait until chrome.storage.local becomes available
-async function waitForStorage(serviceWorker) {
+async function waitForStorage(serviceWorker: Worker) {
   const maxAttempts = 50
 
   /* eslint-disable no-await-in-loop */
@@ -157,7 +159,7 @@ async function waitForStorage(serviceWorker) {
     }
 
     await new Promise((res) => {
-      setTimeout(res, 100)
+      setTimeout(res, SERVICE_WORKER_POLL_INTERVAL_MS)
     })
   }
   /* eslint-enable no-await-in-loop */
@@ -191,8 +193,8 @@ export async function bootstrap(namespace: string) {
  * @returns {Promise<void>} - A promise that resolves once the operation completes.
  */
 export async function bootstrapWithStorage(
-  namespace,
-  storageParams,
+  namespace: string,
+  storageParams: Record<string, unknown>,
   shouldUnlockKeystoreManually = false
 ) {
   // Initialize browser and page using bootstrap

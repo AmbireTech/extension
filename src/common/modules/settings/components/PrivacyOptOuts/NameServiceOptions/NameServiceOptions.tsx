@@ -132,11 +132,25 @@ const NameServiceOptions = () => {
             ))}
           </View>
           <OptOutControlOption
-            settingsItemId="keepEnsProfilesUpToDate"
-            title={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.title)}
-            description={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.description)}
+            settingsItemId="domainsLookupAllAccounts"
+            title={t(SETTINGS_ITEMS.domainsLookupAllAccounts.title)}
+            description={t(SETTINGS_ITEMS.domainsLookupAllAccounts.description)}
+            icon={<PrivacyItemIconTile type="users" />}
+            flag="domainsLookupAllAccounts"
+          />
+          <OptOutControlOption
+            settingsItemId="domainsAvatars"
+            title={t(SETTINGS_ITEMS.domainsAvatars.title)}
+            description={t(SETTINGS_ITEMS.domainsAvatars.description)}
             icon={<PrivacyItemIconTile type="user" />}
-            flag="keepEnsProfilesUpToDate"
+            flag="domainsAvatars"
+          />
+          <OptOutControlOption
+            settingsItemId="domainsCcipRead"
+            title={t(SETTINGS_ITEMS.domainsCcipRead.title)}
+            description={t(SETTINGS_ITEMS.domainsCcipRead.description)}
+            icon={<PrivacyItemIconTile type="search" />}
+            flag="domainsCcipRead"
           />
         </View>
       }
