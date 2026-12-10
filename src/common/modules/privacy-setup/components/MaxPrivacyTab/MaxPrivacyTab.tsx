@@ -126,6 +126,12 @@ const MaxPrivacyTab = () => {
         icon: 'safe',
         title: t('Safe accounts'),
         description: t('No import or sync with other owners')
+      },
+      {
+        id: 'nameService',
+        icon: 'user',
+        title: t('Name service avatars and offchain names'),
+        description: t("No profile pictures, and names stored offchain don't resolve")
       }
     ],
     [t]
