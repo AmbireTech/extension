@@ -23,9 +23,9 @@ interface Props {
   descriptionFontSize?: number
   forceDescriptionOnMobile?: boolean
   /**
-   * Puts the title accessory and the description on their own rows under the icon, the title and
-   * the control, so they take the full width instead of a narrow column next to them. With a
-   * smaller title (14) and description (12), as for the many options of the privacy setup
+   * Puts the title accessory and the description on their own rows under the title, in one column
+   * that stops before the control, so the text never runs under it. With a smaller title (14) and
+   * description (12), as for the many options of the privacy setup
    */
   isDescriptionBelow?: boolean
   testID?: string
@@ -136,16 +136,18 @@ const ControlOption: FC<Props> = ({
         <View style={[flexbox.directionRow, flexbox.alignStart]}>
           {iconElement}
           <View style={[!!iconElement && spacings.mlTy, flexbox.flex1]}>
-            <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-              <View style={[flexbox.flex1, spacings.prTy]}>{titleTextElement}</View>
+            <View style={[flexbox.directionRow, flexbox.alignStart]}>
+              <View style={[flexbox.flex1, spacings.prSm]}>
+                {titleTextElement}
+                {!!titleAccessory && (
+                  <View style={[flexbox.directionRow, flexbox.alignSelfStart, spacings.mtTy]}>
+                    {titleAccessory}
+                  </View>
+                )}
+                {descriptionElement}
+              </View>
               {children}
             </View>
-            {!!titleAccessory && (
-              <View style={[flexbox.directionRow, flexbox.alignSelfStart, spacings.mtTy]}>
-                {titleAccessory}
-              </View>
-            )}
-            {descriptionElement}
             {!!subOptions && (
               <View style={[flexbox.directionRow, spacings.mtSm]}>
                 <View
