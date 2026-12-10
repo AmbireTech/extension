@@ -42,11 +42,7 @@ jobs:
       SA_SEEDS: ${{ vars.SA_SEEDS }}
       SA_LEARNED_ASSETS: ${{ vars.SA_LEARNED_ASSETS }}
       SA_SELECTED_ACCOUNT: ${{ vars.SA_SELECTED_ACCOUNT }}
-      DEFAULT_INVITATION_CODE_DEV: ${{ vars.DEFAULT_INVITATION_CODE_DEV }}
       KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
-      # Unlocks the mobile app's invite gate (useMobileInviteGate) - required on every
-      # fresh install, both platforms. See auth.spec.ts's beforeEach.
-      MOBILE_INVITE_CODE: ${{ secrets.MOBILE_INVITE_CODE }}
       SEED: ${{ secrets.SEED }}
       SEED_24_WORDS: ${{ secrets.SEED_24_WORDS }}
       PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
