@@ -51,9 +51,4 @@ const markMigrationOnboardingPassed = (): void => {
 const shouldShowMigrationOnboarding = (): boolean =>
   hasLegacyAccounts() && !hasPassedMigrationOnboarding()
 
-export {
-  getLegacyEmailAccounts,
-  hasLegacyAccounts,
-  shouldShowMigrationOnboarding,
-  markMigrationOnboardingPassed
-}
+export { getLegacyEmailAccounts, shouldShowMigrationOnboarding, markMigrationOnboardingPassed }
