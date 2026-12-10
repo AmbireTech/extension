@@ -121,6 +121,7 @@ const AmountInput = ({
           weight="medium"
           appearance="secondaryText"
           style={{ zIndex: 11, backgroundColor: theme.secondaryBackground }}
+          testID={inputTestId && `${inputTestId}-dollar-sign`}
         >
           $
         </Text>

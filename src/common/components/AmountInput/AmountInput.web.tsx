@@ -83,6 +83,7 @@ const AmountInput = ({
           weight="medium"
           appearance="secondaryText"
           style={styles.fiatSign}
+          testID={inputTestId && `${inputTestId}-dollar-sign`}
         >
           $
         </Text>
