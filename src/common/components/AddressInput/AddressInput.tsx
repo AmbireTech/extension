@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { TextInput, View } from 'react-native'
 
 import { AddressState } from '@ambire-common/interfaces/domains'
+import { getNameService, NAME_SERVICE_LABELS } from '@ambire-common/services/nameResolvers'
 import { validateAddress, Validation } from '@ambire-common/services/validations'
 import { getAddressFromAddressState, getResolvedDomainName } from '@ambire-common/utils/domains'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
@@ -23,6 +24,7 @@ import useEnabledNameServices from '@common/hooks/useEnabledNameServices'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
@@ -80,6 +82,7 @@ const AddressInput: React.FC<Props> = ({
   onScanAddress,
   plainAddressMaxLength,
   isSuccessHidden = false,
+  customBottomLabel,
   // Without the success label, the line kept for messages would be empty most of the time
   preventJumpOnValidationChange = !isSuccessHidden,
   ...rest
@@ -89,9 +92,13 @@ const AddressInput: React.FC<Props> = ({
   const { styles } = useTheme(getStyles)
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: domains } = useController('DomainsController', selectDomains)
-  const { addressInputLabel } = useEnabledNameServices()
+  const { addressInputLabel, setNameServiceEnabled } = useEnabledNameServices()
   const { message, severity } = validation
   const isError = severity === 'error'
+  const turnedOffNameServiceId =
+    validation.id === 'name_service_turned_off'
+      ? getNameService((value || '').trim())?.id
+      : undefined
   const isSuccessShown = !(isSuccessHidden && severity === 'success')
 
   const isValidationInDomainResolvingState = message === 'Resolving domain...'
@@ -118,6 +125,34 @@ const AddressInput: React.FC<Props> = ({
   })
 
   const isClearButtonVisible = !rest.button && !!value && !!withDetails
+
+  const turnOnNameService = useCallback(() => {
+    if (!turnedOffNameServiceId) return
+
+    playHaptic('selection')
+    setNameServiceEnabled(turnedOffNameServiceId, true)
+  }, [turnedOffNameServiceId, setNameServiceEnabled])
+
+  const [bindTurnOnAnim, turnOnAnimStyle] = useHover({ preset: 'opacityInverted' })
+  const nameServiceTurnedOffNotice = !!turnedOffNameServiceId && (
+    <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
+      <Text fontSize={12} appearance="errorText" style={spacings.mrTy}>
+        {t('{{service}} names are turned off', {
+          service: NAME_SERVICE_LABELS[turnedOffNameServiceId]
+        })}
+      </Text>
+      <AnimatedPressable
+        onPress={turnOnNameService}
+        style={turnOnAnimStyle}
+        testID="address-input-turn-on-name-service"
+        {...bindTurnOnAnim}
+      >
+        <Text fontSize={12} weight="medium" style={{ textDecorationLine: 'underline' }}>
+          {t('Turn on')}
+        </Text>
+      </AnimatedPressable>
+    </View>
+  )
 
   const handleClear = useCallback(() => {
     !!onChangeText && onChangeText('')
@@ -158,7 +193,9 @@ const AddressInput: React.FC<Props> = ({
             : ''
         }
         validLabelAppearance={severity ? `${severity}Text` : undefined}
-        error={isError ? message : ''}
+        // The notice takes the place of the error, as it carries a button to fix it
+        error={isError && !turnedOffNameServiceId ? message : ''}
+        customBottomLabel={nameServiceTurnedOffNotice || customBottomLabel}
         isValid={!isError && !isValidationInDomainResolvingState && isSuccessShown}
         placeholder={placeholder || addressInputLabel}
         bottomLabelStyle={styles.bottomLabel}

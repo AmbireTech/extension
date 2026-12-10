@@ -1,12 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { AddressState, AddressStateOptional } from '@ambire-common/interfaces/domains'
+import { getNameService } from '@ambire-common/services/nameResolvers'
 import { Validation } from '@ambire-common/services/validations'
 import { getAddressFromAddressState } from '@ambire-common/utils/domains'
 
 import useEnabledNameServices from '../useEnabledNameServices'
 import useResolveDomain from '../useResolveDomain'
 import getAddressInputValidation from './utils/validation'
+
+/** Whether the value has a dot that is not its first or last character, so it may be a name */
+const getCanBeDomain = (trimmedValue: string) => {
+  const dotIndex = trimmedValue.indexOf('.')
+
+  return dotIndex !== -1 && dotIndex !== 0 && dotIndex !== trimmedValue.length - 1
+}
 
 interface Props {
   addressState: AddressState
@@ -52,7 +60,17 @@ const useAddressInput = ({
   const [hasDomainResolveFailed, setHasDomainResolveFailed] = useState(false)
   const [domainResolveError, setDomainResolveError] = useState('')
   const { resolveDomain } = useResolveDomain()
-  const { enabledNameServiceLabels } = useEnabledNameServices()
+  const { enabledNameServiceLabels, disabledNameServiceIds } = useEnabledNameServices()
+  // A name of a service the user turned off is not sent for resolution at all
+  const turnedOffNameServiceId = useMemo(() => {
+    const trimmedValue = fieldValue.trim()
+    if (!getCanBeDomain(trimmedValue)) return null
+
+    const nameServiceId = getNameService(trimmedValue)?.id
+    if (!nameServiceId || !disabledNameServiceIds.includes(nameServiceId)) return null
+
+    return nameServiceId
+  }, [fieldValue, disabledNameServiceIds])
   const [debouncedValidation, setDebouncedValidation] = useState<Validation>({
     severity: 'error',
     message: ''
@@ -72,7 +90,8 @@ const useAddressInput = ({
         hasDomainResolveFailed,
         domainResolveError,
         overwriteValidation,
-        enabledNameServiceLabels
+        enabledNameServiceLabels,
+        turnedOffNameServiceId
       }),
     [
       isControllerFieldValueOutdated,
@@ -83,7 +102,8 @@ const useAddressInput = ({
       hasDomainResolveFailed,
       domainResolveError,
       overwriteValidation,
-      enabledNameServiceLabels
+      enabledNameServiceLabels,
+      turnedOffNameServiceId
     ]
   )
 
@@ -128,17 +148,13 @@ const useAddressInput = ({
     if (lastResolvedFieldValueRef.current && lastResolvedFieldValueRef.current === fieldValue)
       return
     const trimmedAddress = fieldValue.trim()
-    const dotIndexInAddress = trimmedAddress.indexOf('.')
-    // There is a dot and it is not the first or last character
-    const canBeDomain =
-      dotIndexInAddress !== -1 &&
-      dotIndexInAddress !== 0 &&
-      dotIndexInAddress !== trimmedAddress.length - 1
+    const canBeDomain = getCanBeDomain(trimmedAddress)
 
     setHasDomainResolveFailed(false)
     setDomainResolveError('')
 
-    if (!trimmedAddress || !canBeDomain) {
+    // Not marked as resolved, so turning the service on resolves the name again
+    if (!trimmedAddress || !canBeDomain || turnedOffNameServiceId) {
       setAddressState({
         resolvedAddress: '',
         resolvedAddressType: null,
@@ -184,7 +200,7 @@ const useAddressInput = ({
     return () => {
       clearTimeout(timeout)
     }
-  }, [fieldValue, setAddressState, resolveDomain])
+  }, [fieldValue, setAddressState, resolveDomain, turnedOffNameServiceId])
 
   useEffect(() => {
     latestFieldValueRef.current = addressState.fieldValue

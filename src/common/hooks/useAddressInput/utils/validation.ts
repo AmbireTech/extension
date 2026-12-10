@@ -18,6 +18,8 @@ type AddressInputValidation = {
   overwriteValidation?: Validation | null
   /** Labels of the name services the user has not turned off */
   enabledNameServiceLabels: string[]
+  /** The service of the entered name, when the user turned it off */
+  turnedOffNameServiceId?: NameServiceId | null
 }
 
 /**
@@ -37,12 +39,21 @@ const getAddressInputValidation = ({
   domainResolveError,
   isDomainVerifiedByColibri,
   overwriteValidation,
-  enabledNameServiceLabels
+  enabledNameServiceLabels,
+  turnedOffNameServiceId
 }: AddressInputValidation): Validation => {
   if (!address) {
     return {
       message: '',
       severity: 'error'
+    }
+  }
+
+  if (turnedOffNameServiceId) {
+    return {
+      message: `${NAME_SERVICE_LABELS[turnedOffNameServiceId]} names are turned off`,
+      severity: 'error',
+      id: 'name_service_turned_off'
     }
   }
 
