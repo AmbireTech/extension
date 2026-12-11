@@ -473,7 +473,9 @@ export class BasePage {
 
   // assertion methods
   async checkUrl(url: string) {
-    await expect(this.page).toHaveURL(new RegExp(url), { timeout: 3000 })
+    await expect(this.page).toHaveURL((currentUrl) => currentUrl.href.includes(url), {
+      timeout: 3000
+    })
   }
 
   async expectElementVisible(selector: string) {

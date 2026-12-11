@@ -33,12 +33,24 @@ export class SettingsPage extends BasePage {
     await this.checkUrl('/settings/accounts')
   }
 
-  async openAnySettingsPage(pageName: string, pageUrl: string) {
+  /** Opens a settings page through its sidebar link. Starts from the dashboard. */
+  async openSettingsPage(pageKey: string, pagePath: string) {
     await this.openSettingsGeneral()
+    await this.click(selectors.settings.navLink(pageKey))
+    await this.checkUrl(pagePath)
+  }
 
-    // go to page and assert url
-    await this.page.locator(`//div[contains(text(),"${pageName}")]`).first().click()
-    await this.checkUrl(`${pageUrl}`)
+  async expectSigtoolMessageInSignedMessages() {
+    await this.openSettingsPage('messages', '/signed-messages')
+    await expect(this.page.locator(selectors.sigtool.signRequestForEVMText).first()).toBeVisible()
+  }
+
+  async expectConfirmedSendInTransactionHistory() {
+    await this.openSettingsPage('transactions', '/transactions')
+    await expect(this.page.locator(selectors.settings.historySendTransaction).first()).toBeVisible()
+    await expect(
+      this.page.locator(selectors.dashboard.activityTabConfirmedPill).first()
+    ).toBeVisible()
   }
 
   async openCustomTokensPage() {
@@ -333,15 +345,5 @@ export class SettingsPage extends BasePage {
       selectors.settings.youDontHaveInfoText,
       "You don't have any custom tokens"
     )
-  }
-
-  async checkRecoveryPhrase() {
-    const accountRecoveryPhrase = this.page.locator(
-      selectors.settings.recoveryPhrase.recoveryPhrase1
-    )
-    const accountAddress = this.page.getByTestId(selectors.settings.recoveryPhrase.accountAddress)
-
-    await accountRecoveryPhrase.isVisible()
-    await accountAddress.isVisible()
   }
 }

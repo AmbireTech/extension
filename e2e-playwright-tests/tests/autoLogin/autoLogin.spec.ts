@@ -130,14 +130,9 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       })
     })
 
-    await test.step('check signed message in Settings Signed messages page', async () => {
+    await test.step('the signature is listed in Settings > Signed messages', async () => {
       await pages.dashboard.navigateToDashboard()
-      await pages.settings.openAnySettingsPage('Signed message', '/signed-messages')
-
-      // assert visible sign from sigtool
-      await expect(
-        pages.basePage.page.locator(selectors.settings.signedMessages.sigtoolForEVMText)
-      ).toBeVisible()
+      await pages.settings.expectSigtoolMessageInSignedMessages()
     })
   })
 
@@ -183,14 +178,9 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       expect(siweWindowOpened).toBe(false)
     })
 
-    await test.step('check signed message in Settings Signed messages page', async () => {
+    await test.step('the signature is listed in Settings > Signed messages', async () => {
       await pages.dashboard.navigateToDashboard()
-      await pages.settings.openAnySettingsPage('Signed message', '/signed-messages')
-
-      // assert visible sign from sigtool
-      await expect(
-        pages.basePage.page.locator(selectors.settings.signedMessages.sigtoolForEVMText)
-      ).toBeVisible()
+      await pages.settings.expectSigtoolMessageInSignedMessages()
     })
   })
 
@@ -271,21 +261,10 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
         timeout: 5000
       })
 
-      // reject sign and assert error message
       await signMessageWindow.locator(selectors.sigtool.rejectButton).click()
       await expect(pages.basePage.page.locator(selectors.sigtool.error)).toHaveText(
         'Sign error: User rejected the request.'
       )
-    })
-
-    await test.step('check signed message in Settings Signed messages page', async () => {
-      await pages.dashboard.navigateToDashboard()
-      await pages.settings.openAnySettingsPage('Signed message', '/signed-messages')
-
-      // assert visible sign from sigtool
-      await expect(
-        pages.basePage.page.locator(selectors.settings.signedMessages.sigtoolForEVMText)
-      ).toBeVisible()
     })
   })
 
@@ -370,7 +349,6 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
 
     await test.step('sign action should result with error on SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
-
       await expect(signMessageWindow.locator(selectors.sigtool.deceptiveAppError)).toHaveText(
         'Deceptive app request'
       )

@@ -29,7 +29,6 @@ test.describe('auth', { tag: '@auth' }, () => {
     await pages.auth.importViewOnlyAccount(mainConstants.addresses.basicAccount)
   })
 
-  // TODO: add test for importing and reimporting with JSON
   test('should import view-only Smart account', async ({ pages }) => {
     await pages.auth.importViewOnlyAccount(mainConstants.addresses.smartAccount)
   })
@@ -39,13 +38,9 @@ test.describe('auth', { tag: '@auth' }, () => {
       await pages.auth.createNewAccount()
     })
 
-    await test.step('go to recovery phrase page in settings', async () => {
-      await pages.dashboard.navigateToDashboard()
-      await pages.settings.openAnySettingsPage('Recovery phrases', '/settings/recovery-phrases')
-    })
-
-    await test.step('check recovery phrase in settings', async () => {
-      await pages.settings.checkRecoveryPhrase()
+    await test.step('the new recovery phrase is listed in settings', async () => {
+      await pages.recoveryPhrases.open()
+      await pages.recoveryPhrases.expectSeedCount(1)
     })
   })
 

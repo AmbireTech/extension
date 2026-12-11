@@ -126,7 +126,7 @@ export class TransferPage extends BasePage {
 
   async assertAddedContact(contactName: string, contactAddress: string) {
     const addedContact = this.page
-      .getByTestId(selectors.settings.addressBook.contactNameText)
+      .getByTestId(selectors.contactNameText)
       .filter({ hasText: contactName })
     const addedContactAddress = addedContact.getByTestId(selectors.contactAddressText)
 
@@ -344,7 +344,6 @@ export class TransferPage extends BasePage {
       newPage.getByTestId(selectors.transaction.explorer.txnConfirmedStep)
     ).toContainText('confirmed')
 
-    // close tab
     await newPage.close()
   }
 }

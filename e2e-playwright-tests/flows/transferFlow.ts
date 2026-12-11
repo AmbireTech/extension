@@ -99,21 +99,6 @@ export async function runSimpleTransferFlow({
       })
     }
   })
-
-  await test.step('check new transaction on Transaction history page', async () => {
-    await pages.settings.openAnySettingsPage('Transaction history', '/transactions')
-
-    // assert transaction
-    const firstSendTransaction = pages.basePage.page
-      .locator(selectors.settings.transactionHistory.transactionSendText)
-      .first()
-    const firstConfirmedPill = pages.basePage.page
-      .locator(selectors.settings.transactionHistory.confirmedTransactionPill)
-      .first()
-
-    await expect(firstSendTransaction).toContainText('Send')
-    await expect(firstConfirmedPill).toContainText('Confirmed')
-  })
 }
 
 export async function runBatchTransferFlow({

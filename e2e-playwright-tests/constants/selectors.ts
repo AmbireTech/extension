@@ -94,6 +94,7 @@ const selectors = {
   settings: {
     navAccounts: 'settings-nav-accounts',
     navRecoveryPhrases: 'settings-nav-recovery-phrases',
+    navLink: (pageKey: string) => `settings-nav-${pageKey}`, // pageKey is the page's key in SETTINGS_PAGES
     createNewRecoveryPhraseButton: 'create-new-recovery-phrase',
     importAccountButton: 'import-account',
     connectHardwareWallet: 'connect-hardware-wallet',
@@ -110,27 +111,7 @@ const selectors = {
     accountOptionsButton: (addr: string) => `account-options-${addr}`, // kebab menu on an account row, unique per address
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
-    transactionHistory: {
-      transactionSendText: '(//div[contains(text(),"Send")])', // TODO: change once we have id on FE
-      confirmedTransactionPill: '//div[contains(text(),"Confirmed")]' // TODO: chage once we have id on FE
-    },
-    addressBook: {
-      addContactButton: 'add-contact-form-modal',
-      contactNameField: 'contact-name-field',
-      addressField: 'address-ens-field',
-      addressAlreadyInListErrorMessage: '//span[contains(text(),"This address")]',
-      validAddressMessage: '//span[contains(text(),"Valid address")]',
-      addToAddressBookButton: 'add-to-address-book-button',
-      contactNameText: 'contact-name-text' // TODO: selector could be more precise
-    },
-    signedMessages: {
-      sigtoolForEVMText: '//div[contains(text(), "SigTool for EVM")]'
-    },
-    recoveryPhrase: {
-      manageButton: 'recovery-phrase-manage-button',
-      recoveryPhrase1: '//div[contains(text(),"Recovery Phrase 1")]',
-      accountAddress: 'address'
-    },
+    historySendTransaction: '//div[contains(text(),"Send")]', // TODO: change once we have id on FE
     confirmExtensionPassField: 'passphrase-field',
     confirmExtensionButton: 'button-submit',
     customTokens: {
@@ -230,7 +211,10 @@ const selectors = {
   editBtnForEditNameField: 'edit-btn-for-edit-name-field',
   editFieldNameField: 'edit-name-field',
   getStartedBtnAdd: 'get-started-button-add',
+  addToAddressBookButton: 'add-to-address-book-button',
   addContactFormButton: 'add-contact-form-modal',
+  contactNameField: 'contact-name-field',
+  contactNameText: 'contact-name-text', // TODO: selector could be more precise
   contactAddressText: 'address',
   sendFormAddToAddresBook: 'send-form-add-to-address-book-button',
   formAddContactNameField: 'form-contact-name-field',
