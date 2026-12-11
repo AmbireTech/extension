@@ -1,22 +1,28 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useModalize } from 'react-native-modalize'
 
 import FingerprintIcon from '@common/assets/svg/FingerprintIcon'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import ControlOption from '@common/components/ControlOption'
 import FatToggle from '@common/components/FatToggle'
 import useBiometrics from '@common/hooks/useBiometrics'
+import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useController from '@common/hooks/useController'
 import useExtraEntropy from '@common/hooks/useExtraEntropy'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
+import {
+  isSettingsItemVisible,
+  SETTINGS_ITEMS
+} from '@common/modules/settings/constants/settingsItems'
+import { getPlatformText } from '@common/modules/settings/constants/settingsPages'
 import BottomSheetPasswordConfirmation from '@web/modules/settings/components/BottomSheetPasswordConfirmation'
 
 const BiometricsOption = () => {
   const { t } = useTranslation()
   const { addToast } = useToast()
-  const { isLoading, hasBiometricsHardware, saveBiometricsSecret, removeBiometricsSecret } =
-    useBiometrics()
+  const { saveBiometricsSecret, removeBiometricsSecret } = useBiometrics()
+  const { canEnableBiometrics } = useBiometricsAvailability()
   const { getExtraEntropy } = useExtraEntropy()
 
   const {
@@ -27,7 +33,7 @@ const BiometricsOption = () => {
     ref: sheetRefConfirmPassword,
     open: openConfirmPassword,
     close: closeConfirmPassword
-  } = useModalize()
+  } = useSheetRef()
 
   const [isBusy, setIsBusy] = useState(false)
   const shouldCleanUpWebAuthnCredential = useRef(false)
@@ -60,16 +66,12 @@ const BiometricsOption = () => {
     }
   }, [addToast, removeBiometricsSecret, statuses.removeSecret, t])
 
+  // `canEnableBiometrics` is false while the capability is still being resolved, so by the time
+  // anything renders there is nothing left to wait for
   const disabled = useMemo(
-    () =>
-      isBusy ||
-      statuses.addSecret !== 'INITIAL' ||
-      statuses.removeSecret !== 'INITIAL' ||
-      isLoading,
-    [isBusy, isLoading, statuses.addSecret, statuses.removeSecret]
+    () => isBusy || statuses.addSecret !== 'INITIAL' || statuses.removeSecret !== 'INITIAL',
+    [isBusy, statuses.addSecret, statuses.removeSecret]
   )
-
-  if (!hasPasswordSecret || (!isLoading && !hasBiometricsHardware)) return null
 
   const closePasswordConfirmation = useCallback(() => {
     keystoreDispatch({
@@ -129,11 +131,14 @@ const BiometricsOption = () => {
     openConfirmPassword()
   }, [disabled, hasBiometricsSecret, keystoreDispatch, openConfirmPassword])
 
+  if (!isSettingsItemVisible('biometrics', { hasPasswordSecret, canEnableBiometrics })) return null
+
   return (
     <>
       <ControlOption
-        title={t('Biometrics unlock')}
-        description={t('Use WebAuthn biometrics to unlock your wallet on this device.')}
+        settingsItemId="biometrics"
+        title={t(SETTINGS_ITEMS.biometrics.title)}
+        description={t(getPlatformText(SETTINGS_ITEMS.biometrics.description))}
         style={spacings.mbTy}
         renderIcon={<FingerprintIcon width={24} height={24} />}
       >

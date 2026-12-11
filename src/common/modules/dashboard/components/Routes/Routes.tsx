@@ -1,13 +1,15 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import DAppsIcon from '@common/assets/svg/DAppsIcon'
+import ExploreIcon from '@common/assets/svg/ExploreIcon'
 import ReceiveIcon from '@common/assets/svg/ReceiveIcon'
 import SendIcon from '@common/assets/svg/SendIcon'
 import SwapAndBridgeIcon from '@common/assets/svg/SwapAndBridgeIcon'
-import { isMobile, isWeb } from '@common/config/env'
+import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import { ROUTES } from '@common/modules/router/constants/common'
+import useCowSwapAnnouncement from '@common/modules/swap-and-bridge/hooks/useCowSwapAnnouncement'
 import flexbox from '@common/styles/utils/flexbox'
 
 import RouteItem from './RouteItem'
@@ -15,6 +17,8 @@ import { RouteItemType } from './RouteItem/RouteItem'
 
 const Routes = () => {
   const { t } = useTranslation()
+  const { isNarrowWebLayout } = useCompactLayout()
+  const { isCowSwapAnnouncementVisible } = useCowSwapAnnouncement()
 
   const routeItems: RouteItemType[] = [
     {
@@ -24,14 +28,6 @@ const Routes = () => {
       route: ROUTES.transfer,
       scale: 1.08,
       scaleOnHover: 1.18
-    },
-    {
-      testID: 'dashboard-button-swap-and-bridge',
-      icon: SwapAndBridgeIcon,
-      label: t('Swap & Bridge'),
-      route: ROUTES.swapAndBridge,
-      scale: 0.95,
-      scaleOnHover: 1
     },
     ...(isMobile
       ? [
@@ -45,25 +41,39 @@ const Routes = () => {
           }
         ]
       : []),
-
     {
-      testID: 'dashboard-button-apps',
-      icon: DAppsIcon,
-      label: t('Apps'),
-      route: ROUTES.apps,
+      testID: 'dashboard-button-swap-and-bridge',
+      icon: SwapAndBridgeIcon,
+      label: t('Swap & Bridge'),
+      route: ROUTES.swapAndBridge,
+      scale: 0.95,
+      scaleOnHover: 1,
+      isNew: isCowSwapAnnouncementVisible
+    },
+    {
+      testID: 'dashboard-button-explore',
+      icon: ExploreIcon,
+      label: t('Explore'),
+      route: ROUTES.explore,
       scale: 0.95,
       scaleOnHover: 1.02
     }
   ]
 
   return (
-    <View style={[flexbox.directionRow]}>
+    <View
+      style={[
+        flexbox.directionRow,
+        isNarrowWebLayout && [flexbox.justifyCenter, { width: '100%' }]
+      ]}
+    >
       {routeItems.map((routeItem, index) => (
         <RouteItem
           key={routeItem.label}
           routeItem={routeItem}
           index={index}
           routeItemsLength={routeItems.length}
+          isNarrowWebLayout={isNarrowWebLayout}
         />
       ))}
     </View>

@@ -1,172 +1,100 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import DownArrowLongIcon from '@common/assets/svg/DownArrowLongIcon'
-import ManifestFallbackIcon from '@common/assets/svg/ManifestFallbackIcon'
-import AmbireLogoHorizontal from '@common/components/AmbireLogoHorizontal'
 import SkeletonLoader from '@common/components/SkeletonLoader'
-import Text from '@common/components/Text'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
+import useWindowSize from '@common/hooks/useWindowSize'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
-import Account from '@common/modules/action-requests/components/SwitchAccount/Account'
+import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
+import DAppConnectHeader from '@common/modules/action-requests/components/DAppConnect/DAppConnectHeader'
+import getStyles from '@common/modules/action-requests/components/DAppConnect/styles'
+import SwitchAccountBody from '@common/modules/action-requests/components/SwitchAccount/SwitchAccountBody'
 import useSwitchAccount from '@common/modules/action-requests/hooks/useSwitchAccount'
-import spacings, { SPACING_LG, SPACING_SM } from '@common/styles/spacings'
-import flexbox from '@common/styles/utils/flexbox'
-import text from '@common/styles/utils/text'
-import ManifestImage from '@web/components/ManifestImage'
-import { TabLayoutContainer } from '@web/components/TabLayoutWrapper/TabLayoutWrapper'
-
-import getStyles from './styles'
+import spacings, { SPACING, SPACING_SM } from '@common/styles/spacings'
+import {
+  TabLayoutContainer,
+  TabLayoutWrapperMainContent
+} from '@web/components/TabLayoutWrapper/TabLayoutWrapper'
 
 const SwitchAccountScreen = () => {
+  const { isNarrowWebLayout } = useCompactLayout()
+  const { minHeightSize } = useWindowSize()
   const {
     t,
     account,
     isAuthorizing,
-    userRequest,
+    isRequestBroken,
     nextAccount,
     nextAccountData,
-    nextRequestLabel,
+    nextRequestType,
     dAppData,
     handleDenyButtonPress,
     handleAuthorizeButtonPress,
     responsiveSizeMultiplier
   } = useSwitchAccount()
-  const { theme, styles } = useTheme(getStyles)
+  const { styles } = useTheme(getStyles)
 
   return (
     <TabLayoutContainer
       width="full"
+      header={<ActionHeader />}
       renderDirectChildren={() => (
         <ActionFooter
           onReject={handleDenyButtonPress}
           onResolve={handleAuthorizeButtonPress}
           resolveButtonText={isAuthorizing ? t('Switching...') : t('Switch Account')}
-          resolveDisabled={isAuthorizing}
+          resolveDisabled={isAuthorizing || isRequestBroken}
           rejectButtonText={t('Deny')}
           resolveButtonTestID="switch-account-button"
+          rejectButtonTestID="switch-account-deny-button"
         />
       )}
+      style={{
+        marginTop: isNarrowWebLayout || minHeightSize(650) ? 0 : SPACING * responsiveSizeMultiplier
+      }}
     >
-      <View
-        style={[
-          styles.container,
-          {
-            paddingVertical: SPACING_LG * responsiveSizeMultiplier,
-            width: responsiveSizeMultiplier * 530
-          }
-        ]}
+      <TabLayoutWrapperMainContent
+        contentContainerStyle={
+          // In a narrow view the header and the footer already space the content like on mobile
+          isNarrowWebLayout
+            ? [spacings.mt0, spacings.pbSm]
+            : { ...spacings.pb4Xl, ...spacings.mtMi }
+        }
       >
-        <AmbireLogoHorizontal
-          style={{ marginBottom: SPACING_LG * responsiveSizeMultiplier, minHeight: 28 }}
-        />
-        {!isAuthorizing ? (
-          <View style={styles.content}>
+        <View style={styles.container}>
+          {isAuthorizing ? (
+            <SkeletonLoader width="100%" height={450} appearance="primaryBackground" />
+          ) : (
             <View
-              style={{
-                height: 60,
-                ...flexbox.center,
-                backgroundColor: theme.tertiaryBackground
-              }}
-            >
-              <Text fontSize={20} weight="medium">
-                {t('Switch Account Request')}
-              </Text>
-            </View>
-            <View
-              style={{
-                backgroundColor: theme.primaryBackground,
-                ...flexbox.alignCenter,
-                ...spacings.pv,
-                ...spacings.phLg,
-                ...spacings.pbLg
-              }}
+              style={[
+                styles.content,
+                {
+                  marginBottom: minHeightSize(650) ? SPACING_SM : SPACING * responsiveSizeMultiplier
+                }
+              ]}
             >
               {!!dAppData && (
-                <View
-                  style={[
-                    flexbox.center,
-                    {
-                      marginBottom: SPACING_SM * responsiveSizeMultiplier
-                    }
-                  ]}
-                >
-                  <ManifestImage
-                    uri={dAppData.icon}
-                    size={responsiveSizeMultiplier * 56}
-                    containerStyle={{
-                      backgroundColor: theme.secondaryBackground
-                    }}
-                    iconScale={0.85}
-                    imageStyle={{
-                      backgroundColor: theme.secondaryBackground
-                    }}
-                    fallback={() => (
-                      <ManifestFallbackIcon
-                        width={responsiveSizeMultiplier * 56}
-                        height={responsiveSizeMultiplier * 56}
-                      />
-                    )}
-                  />
-                </View>
-              )}
-              {!!dAppData && (
-                <Text appearance="secondaryText" style={[spacings.mbSm, text.center]} fontSize={16}>
-                  <Text appearance="primaryText" fontSize={16} weight="medium">
-                    {dAppData.name}
-                  </Text>{' '}
-                  {t(`requires a ${nextRequestLabel} from `)}
-                  <Text appearance="primaryText" fontSize={16} weight="medium">
-                    {nextAccountData?.preferences.label ||
-                      nextAccountData?.addr ||
-                      'Unknown Account'}
-                  </Text>
-                </Text>
-              )}
-
-              {account && <Account style={spacings.mbSm} {...account} />}
-              <DownArrowLongIcon
-                style={[spacings.mbSm]}
-                color={theme.secondaryText}
-                width={16}
-                height={16}
-              />
-              {nextAccountData ? (
-                <Account
-                  addr={nextAccountData?.addr || ''}
-                  creation={nextAccountData?.creation || null}
-                  preferences={
-                    nextAccountData?.preferences || {
-                      pfp: '',
-                      label: ''
-                    }
-                  }
-                  style={spacings.mbLg}
+                <DAppConnectHeader
+                  title={t('Switch account request from')}
+                  name={dAppData.name}
+                  id={dAppData.id}
+                  icon={dAppData.icon}
+                  responsiveSizeMultiplier={responsiveSizeMultiplier}
                 />
-              ) : (
-                <Text appearance="errorText" style={spacings.mbLg} fontSize={16}>
-                  {t('Invalid account data')}
-                </Text>
               )}
-              <Text style={text.center} appearance="secondaryText" fontSize={16}>
-                {t(
-                  'Would you like to switch to this account now to continue with the signing process?'
-                )}
-              </Text>
+              <SwitchAccountBody
+                account={account}
+                nextAccount={nextAccount}
+                nextAccountData={nextAccountData}
+                nextRequestKind={nextRequestType}
+                isRequestBroken={isRequestBroken}
+                responsiveSizeMultiplier={responsiveSizeMultiplier}
+              />
             </View>
-          </View>
-        ) : (
-          <SkeletonLoader
-            style={{
-              ...styles.container,
-              paddingVertical: SPACING_LG * responsiveSizeMultiplier
-            }}
-            width={responsiveSizeMultiplier * 450}
-            height={responsiveSizeMultiplier * 450}
-            appearance="primaryBackground"
-          />
-        )}
-      </View>
+          )}
+        </View>
+      </TabLayoutWrapperMainContent>
     </TabLayoutContainer>
   )
 }

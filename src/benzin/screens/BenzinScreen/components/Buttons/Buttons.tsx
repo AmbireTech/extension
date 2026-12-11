@@ -1,15 +1,32 @@
-import React, { FC } from 'react'
-import { ViewStyle } from 'react-native'
+import { FC } from 'react'
+import { View, ViewStyle } from 'react-native'
 
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
+import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import { isBenzin, isMobile, isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
-import spacings, { SPACING_LG, SPACING_TY } from '@common/styles/spacings'
+import { EXPLORER_LINKS_DISABLED_TOOLTIP } from '@common/modules/settings/components/TransactionHistory/SubmittedTransactionSummary/constants'
+import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
 import { isExtension } from '@web/constants/browserapi'
+
+const useIsCompactBenzinButtonsLayout = () => {
+  const { maxWidthSize } = useWindowSize()
+  const { isNarrowWebLayout } = useCompactLayout()
+
+  // Standalone Benzin website uses viewport width only; extension uses the shared side-panel rule.
+  return (isBenzin && !maxWidthSize('m')) || (isExtension && isNarrowWebLayout)
+}
+
+const getButtonSize = (isCompactLayout: boolean) => {
+  if (isMobile || isCompactLayout) return 'regular'
+
+  return 'large'
+}
 
 interface Props {
   handleCopyText: () => void
@@ -17,28 +34,35 @@ interface Props {
   style?: ViewStyle
   showCopyBtn: boolean
   showOpenExplorerBtn: boolean
+  disableOpenExplorerBtn?: boolean
 }
 
-const OpenExplorerButton: FC<Pick<Props, 'handleOpenExplorer'>> = ({ handleOpenExplorer }) => {
+const OpenExplorerButton: FC<Pick<Props, 'handleOpenExplorer' | 'disableOpenExplorerBtn'>> = ({
+  handleOpenExplorer,
+  disableOpenExplorerBtn
+}) => {
   const { theme } = useTheme()
-  const { maxWidthSize } = useWindowSize()
-  const isMobileInStandaloneBenzin = !maxWidthSize('s') && isBenzin
+  const isCompactLayout = useIsCompactBenzinButtonsLayout()
+  // A narrow extension view lays its footer out as on mobile, where both actions are secondary
+  const isMobileLike = isExtension && isCompactLayout
 
-  return (
+  const button = (
     <Button
-      type={isExtension ? 'outline' : 'secondary'}
+      type={isExtension && !isMobileLike ? 'outline' : 'secondary'}
       onPress={handleOpenExplorer}
       text="Open explorer"
       childrenPosition="left"
       hasBottomSpacing={isMobile}
-      size={isMobile ? 'regular' : isMobileInStandaloneBenzin ? 'smaller' : 'large'}
+      size={getButtonSize(isCompactLayout)}
+      disabled={disableOpenExplorerBtn}
       style={
         isWeb
           ? {
               ...spacings.phTy,
-              width: isMobileInStandaloneBenzin ? 240 : 170,
-              marginRight: isMobileInStandaloneBenzin ? 0 : SPACING_LG,
-              borderWidth: 2
+              ...(isCompactLayout
+                ? { flex: 1, minWidth: 0, width: '100%' }
+                : { width: 170, marginRight: SPACING }),
+              ...(!isMobileLike && { borderWidth: 2 })
             }
           : { height: 46 }
       }
@@ -46,20 +70,32 @@ const OpenExplorerButton: FC<Pick<Props, 'handleOpenExplorer'>> = ({ handleOpenE
       <OpenIcon width={24} height={24} color={theme.primaryText} style={spacings.mrMi} />
     </Button>
   )
+
+  if (!disableOpenExplorerBtn || !isWeb) return button
+
+  return (
+    <View
+      dataSet={createGlobalTooltipDataSet({
+        id: 'benzin-open-explorer-disabled',
+        content: EXPLORER_LINKS_DISABLED_TOOLTIP
+      })}
+    >
+      {button}
+    </View>
+  )
 }
 
 const CopyButton: FC<Pick<Props, 'handleCopyText'>> = ({ handleCopyText }) => {
-  const { maxWidthSize } = useWindowSize()
-  const isMobileInStandaloneBenzin = !maxWidthSize('s') && isBenzin
+  const isCompactLayout = useIsCompactBenzinButtonsLayout()
 
   return (
     <Button
       style={
         isWeb
           ? {
-              width: isMobileInStandaloneBenzin ? 240 : 150,
+              ...(isCompactLayout ? { flex: 1, minWidth: 0, width: '100%' } : { width: 150 }),
               ...spacings.phTy,
-              marginTop: isMobileInStandaloneBenzin ? SPACING_TY : 0
+              marginTop: isCompactLayout && isBenzin ? SPACING_TY : 0
             }
           : { height: 46 }
       }
@@ -68,7 +104,7 @@ const CopyButton: FC<Pick<Props, 'handleCopyText'>> = ({ handleCopyText }) => {
       hasBottomSpacing={isMobile}
       type={isExtension || isMobile ? 'secondary' : 'primary'}
       childrenPosition="left"
-      size={isMobile ? 'regular' : isMobileInStandaloneBenzin ? 'smaller' : 'large'}
+      size={getButtonSize(isCompactLayout)}
     >
       <CopyIcon style={spacings.mrMi} />
     </Button>
@@ -78,21 +114,28 @@ const CopyButton: FC<Pick<Props, 'handleCopyText'>> = ({ handleCopyText }) => {
 const Buttons: FC<Props> = ({
   handleCopyText,
   handleOpenExplorer,
+  disableOpenExplorerBtn,
   showCopyBtn,
   showOpenExplorerBtn
 }) => {
-  const { maxWidthSize } = useWindowSize()
-  const isMobileInStandaloneBenzin = !maxWidthSize('s') && isBenzin
+  const isCompactLayout = useIsCompactBenzinButtonsLayout()
 
   return (
     <FooterGlassView
       absolute={false}
       style={spacings.mb}
       innerContainerStyle={{
-        flexDirection: isMobileInStandaloneBenzin ? 'column' : 'row'
+        ...(isCompactLayout
+          ? { width: '100%', flexDirection: 'column', alignItems: 'stretch' }
+          : { flexDirection: 'row' })
       }}
     >
-      {showOpenExplorerBtn && <OpenExplorerButton handleOpenExplorer={handleOpenExplorer} />}
+      {showOpenExplorerBtn && (
+        <OpenExplorerButton
+          handleOpenExplorer={handleOpenExplorer}
+          disableOpenExplorerBtn={disableOpenExplorerBtn}
+        />
+      )}
       {showCopyBtn && <CopyButton handleCopyText={handleCopyText} />}
     </FooterGlassView>
   )

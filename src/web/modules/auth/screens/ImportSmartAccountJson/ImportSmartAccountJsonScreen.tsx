@@ -1,8 +1,7 @@
 import { computeAddress, getAddress, isAddress, isHexString } from 'ethers'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { Linking, TouchableOpacity, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { AMBIRE_ACCOUNT_FACTORY } from '@ambire-common/consts/deploy'
 import { Account, AccountCreation } from '@ambire-common/interfaces/account'
@@ -12,15 +11,16 @@ import { isValidPrivateKey } from '@ambire-common/libs/keyIterator/keyIterator'
 import UploadIcon from '@common/assets/svg/UploadIcon'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import { Trans, useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import useTheme from '@common/hooks/useTheme'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
+import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import eventBus from '@common/services/event/eventBus'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -29,7 +29,7 @@ import {
   TabLayoutContainer,
   TabLayoutWrapperMainContent
 } from '@web/components/TabLayoutWrapper/TabLayoutWrapper'
-import PasswordConfirmation from '@web/modules/settings/components/PasswordConfirmation'
+import PasswordConfirmation from '@common/modules/settings/components/PasswordConfirmation'
 
 import getStyles from './styles'
 import useToast from '@common/hooks/useToast'
@@ -178,23 +178,22 @@ const SmartAccountImportScreen = () => {
     iv: string
   } | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const { dispatch } = useControllersMiddleware()
+  const { dispatchAndWait: accountPickerDispatchAndWait } = useController('AccountPickerController')
 
   const {
     state: { accounts }
   } = useController('AccountsController')
   const { dispatch: keystoreDispatch } = useController('KeystoreController')
-  const newAccounts: Account[] = useMemo(() => accounts.filter((a) => a.newlyAdded), [accounts])
   const { goToNextRoute, goToPrevRoute } = useOnboardingNavigation()
 
   const {
     ref: sheetRefConfirmKeyPassword,
     open: openConfirmKeyPassword,
     close: closeConfirmKeyPassword
-  } = useModalize()
+  } = useSheetRef()
 
   const importSmartAccountJson = useCallback(
-    (readyToAddAccount: Account, privateKey: string) => {
+    async (readyToAddAccount: Account, privateKey: string) => {
       const keys: ReadyToAddKeys['internal'] = [
         {
           addr: computeAddress(privateKey),
@@ -206,18 +205,32 @@ const SmartAccountImportScreen = () => {
         }
       ]
 
-      dispatch({
-        type: 'IMPORT_SMART_ACCOUNT_JSON',
-        params: { readyToAddAccount, keys }
-      })
+      try {
+        // Prepared for the personalize step, which adds the account and its key once the
+        // user proceeds
+        await accountPickerDispatchAndWait({
+          type: 'method',
+          params: {
+            method: 'prepareAccounts',
+            args: [{ accounts: [readyToAddAccount], keys: { internal: keys, external: [] } }]
+          }
+        })
+        setAccountToImport(null)
+        goToNextRoute(WEB_ROUTES.accountPersonalize)
+      } catch (e) {
+        // The controller reports its own failures, here the screen only becomes usable again
+        console.error('Failed to prepare the account from the JSON file', e)
+      } finally {
+        setIsLoading(false)
+      }
     },
-    [dispatch]
+    [accountPickerDispatchAndWait, goToNextRoute]
   )
 
   useEffect(() => {
     const onReceiveOneTimeData = (data: any) => {
       if (!data.privateKey || !accountToImport) return
-      importSmartAccountJson(accountToImport, data.privateKey)
+      void importSmartAccountJson(accountToImport, data.privateKey)
     }
 
     eventBus.addEventListener('receiveOneTimeData', onReceiveOneTimeData)
@@ -268,7 +281,7 @@ const SmartAccountImportScreen = () => {
         setAccountToImport(readyToAddAccount)
 
         if (accountData.privateKey) {
-          importSmartAccountJson(readyToAddAccount, accountData.privateKey)
+          void importSmartAccountJson(readyToAddAccount, accountData.privateKey)
           return
         }
 
@@ -281,24 +294,12 @@ const SmartAccountImportScreen = () => {
         })
         openConfirmKeyPassword()
       } catch (e) {
-        // eslint-disable-next-line no-console
         console.error(e)
         setError('Could not parse file. Please upload a valid json file')
         setIsLoading(false)
       }
     })
   }
-
-  useEffect(() => {
-    if (!accountToImport) return
-
-    const hasImportedAccount = newAccounts.some((acc) => acc.addr === accountToImport.addr)
-    if (!hasImportedAccount) return
-
-    setIsLoading(false)
-    setAccountToImport(null)
-    goToNextRoute()
-  }, [newAccounts, accountToImport, goToNextRoute])
 
   const { getRootProps, getInputProps, open, isDragActive } = useDropzone({
     onDrop: handleFileUpload
@@ -311,6 +312,12 @@ const SmartAccountImportScreen = () => {
       ),
     []
   )
+
+  // Closing the password sheet gives up on the import, so it stops loading
+  const handleCloseConfirmKeyPassword = useCallback(() => {
+    closeConfirmKeyPassword()
+    setIsLoading(false)
+  }, [closeConfirmKeyPassword])
 
   const onPasswordSubmitted = (password: string) => {
     if (!encryptedKey || !accountToImport) {
@@ -418,7 +425,7 @@ const SmartAccountImportScreen = () => {
           sheetRef={sheetRefConfirmKeyPassword}
           id="confirm-password-bottom-sheet"
           type="modal"
-          closeBottomSheet={closeConfirmKeyPassword}
+          closeBottomSheet={handleCloseConfirmKeyPassword}
           scrollViewProps={{ contentContainerStyle: { flex: 1 } }}
           containerInnerWrapperStyles={{ flex: 1 }}
           style={{ maxWidth: 432, minHeight: 432, ...spacings.pvLg }}
@@ -430,10 +437,6 @@ const SmartAccountImportScreen = () => {
             )}
             onPasswordConfirmed={() => closeConfirmKeyPassword()}
             onCustomSubmit={onPasswordSubmitted}
-            onBackButtonPress={() => {
-              closeConfirmKeyPassword()
-              setIsLoading(false)
-            }}
           />
         </BottomSheet>
       </TabLayoutWrapperMainContent>

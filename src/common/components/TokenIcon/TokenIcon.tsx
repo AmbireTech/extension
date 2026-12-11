@@ -10,12 +10,17 @@ import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import { checkIfImageExists } from '@common/utils/checkIfImageExists'
+import {
+  getBundledTokenIcon,
+  handleBundledTokenIconLoadFailure
+} from '@common/utils/getBundledTokenIcon'
 import { getHardcodedCitreaIcons } from '@common/utils/getHardcodedCitreaIcons'
 
 import SkeletonLoader from '../SkeletonLoader'
 import { SkeletonLoaderProps } from '../SkeletonLoader/types'
 import getStyles from './styles'
 
+import type { IFeatureFlagsController } from '@ambire-common/interfaces/featureFlags'
 interface Props extends Partial<ImageProps> {
   /* supports network id or chain id */
   chainId?: bigint
@@ -40,6 +45,9 @@ enum UriStatus {
   IMAGE_EXISTS = 'IMAGE_EXISTS'
 }
 
+const selectAreTokenIconsEnabled = (state: IFeatureFlagsController) =>
+  state.flags?.tokenAndDefiAutoDiscovery
+
 const TokenIcon: React.FC<Props> = ({
   chainId,
   address = '',
@@ -61,6 +69,10 @@ const TokenIcon: React.FC<Props> = ({
   const [uriStatus, setUriStatus] = useState<UriStatus>(UriStatus.UNKNOWN)
   const [imageUrl, setImageUrl] = useState<string | undefined>()
   const { state: ctrlNetworks } = useController('NetworksController', (state) => state.networks)
+  const { state: areTokenIconsEnabled } = useController(
+    'FeatureFlagsController',
+    selectAreTokenIconsEnabled
+  )
   const { benzinNetworks } = useBenzinNetworksContext()
   // Component used across Benzin and Extension, make sure to always set networks
   const networks = ctrlNetworks ?? benzinNetworks
@@ -70,8 +82,25 @@ const TokenIcon: React.FC<Props> = ({
     [chainId, networks]
   )
 
+  // Icons shipped with the app take priority: they need no network request, so they also
+  // show up when token & DeFi auto-discovery (which allows loading remote icons) is off
+  const bundledIconSource = useMemo(() => getBundledTokenIcon(chainId, address), [chainId, address])
+  const [failedBundledIconSource, setFailedBundledIconSource] = useState<{ uri: string } | null>(
+    null
+  )
+  const shouldUseBundledIcon = !!bundledIconSource && bundledIconSource !== failedBundledIconSource
+
+  const handleBundledIconError = useCallback(() => {
+    if (!bundledIconSource || chainId === undefined) return
+
+    handleBundledTokenIconLoadFailure(chainId, address)
+    setFailedBundledIconSource(bundledIconSource)
+  }, [bundledIconSource, chainId, address])
+
   const handleImageLoaded = useCallback(() => setUriStatus(UriStatus.IMAGE_EXISTS), [])
   const attemptToLoadFallbackImage = useCallback(async () => {
+    if (!areTokenIconsEnabled) return
+
     if (fallbackUri) {
       const doesFallbackUriImageExists = await checkIfImageExists(fallbackUri)
       if (doesFallbackUriImageExists) {
@@ -94,9 +123,13 @@ const TokenIcon: React.FC<Props> = ({
 
     setUriStatus(UriStatus.IMAGE_MISSING)
     setImageUrl(undefined)
-  }, [fallbackUri, address, network?.chainId])
+  }, [areTokenIconsEnabled, fallbackUri, address, network?.chainId])
 
   useEffect(() => {
+    if (!areTokenIconsEnabled || shouldUseBundledIcon) {
+      return
+    }
+
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     ;(async () => {
       const hasAmbireUriRequiredData = !!(network?.platformId && address)
@@ -113,7 +146,15 @@ const TokenIcon: React.FC<Props> = ({
 
       await attemptToLoadFallbackImage()
     })()
-  }, [address, network?.platformId, fallbackUri, attemptToLoadFallbackImage, network])
+  }, [
+    address,
+    network?.platformId,
+    fallbackUri,
+    attemptToLoadFallbackImage,
+    network,
+    areTokenIconsEnabled,
+    shouldUseBundledIcon
+  ])
 
   const memoizedContainerStyle = useMemo(
     () => [
@@ -135,23 +176,25 @@ const TokenIcon: React.FC<Props> = ({
     ]
   )
 
+  const remoteIconUriStatus = areTokenIconsEnabled ? uriStatus : UriStatus.IMAGE_MISSING
+  const effectiveUriStatus = shouldUseBundledIcon ? UriStatus.IMAGE_EXISTS : remoteIconUriStatus
   const shouldDisplayNetworkIcon = withNetworkIcon && !!network && !onGasTank
 
   return (
     <View style={memoizedContainerStyle}>
-      {uriStatus === UriStatus.UNKNOWN ? (
+      {effectiveUriStatus === UriStatus.UNKNOWN ? (
         <SkeletonLoader
           width={width}
           height={height}
           style={styles.loader}
           appearance={skeletonAppearance}
         />
-      ) : uriStatus === UriStatus.IMAGE_MISSING ? (
+      ) : effectiveUriStatus === UriStatus.IMAGE_MISSING ? (
         <MissingTokenIcon
           width={withContainer ? containerWidth : width}
           height={withContainer ? containerHeight : height}
         />
-      ) : isMobile && imageUrl?.toLowerCase().endsWith('.svg') ? (
+      ) : !shouldUseBundledIcon && isMobile && imageUrl?.toLowerCase().endsWith('.svg') ? (
         <View style={{ borderRadius: BORDER_RADIUS_PRIMARY, overflow: 'hidden' }}>
           <SvgUri
             width={width}
@@ -163,10 +206,10 @@ const TokenIcon: React.FC<Props> = ({
         </View>
       ) : (
         <Image
-          source={{ uri: imageUrl }}
+          source={shouldUseBundledIcon ? bundledIconSource : { uri: imageUrl }}
           style={{ width, height, borderRadius: BORDER_RADIUS_PRIMARY }}
           // Just in case the URI is valid and image exists, but still fails to load
-          onError={attemptToLoadFallbackImage}
+          onError={shouldUseBundledIcon ? handleBundledIconError : attemptToLoadFallbackImage}
           onLoad={handleImageLoaded}
           {...props}
         />

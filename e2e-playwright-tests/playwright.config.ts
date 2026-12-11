@@ -8,7 +8,7 @@ const workersFromEnv = process.env.PLAYWRIGHT_WORKERS
 const workers = Number.isFinite(workersFromEnv) ? workersFromEnv : process.env.CI ? 2 : 3
 
 const config: PlaywrightTestConfig = {
-  forbidOnly: true,
+  forbidOnly: !!process.env.CI,
   expect: {
     timeout: 30 * 1000,
     toHaveScreenshot: {
@@ -17,13 +17,19 @@ const config: PlaywrightTestConfig = {
   },
   testDir: 'tests',
   testMatch: '**/*.spec.ts',
+  // Benzin specs need a served build and run only before deploy with `playwright.benzin.config.ts`
+  testIgnore: '**/benzin/**',
+  // In CI each suite/shard emits a `blob` report and the `report` job merges them into a
+  // single HTML report. Locally we keep the directly-viewable HTML report.
   reporter: process.env.CI
-    ? [['list'], ['blob'], ['html', { outputFolder: 'html-report', open: 'never' }]]
+    ? [['list'], ['blob']]
     : [['list'], ['html', { outputFolder: 'html-report', open: 'never' }]],
   timeout: 180 * 1000, // 3min
   reportSlowTests: null,
   snapshotPathTemplate: 'data/screenshots/{projectName}/{testFilePath}/{arg}/text',
-  retries: process.env.CI ? 3 : 0,
+  // A retry hides real bugs, so only the `@tx` tests that depend on live networks retry,
+  // through `mainConstants.txTestRetries`.
+  retries: 0,
   // CI runners are small; fewer workers avoids fighting Speculos + Docker for CPU/RAM.
   workers,
   fullyParallel: true,
@@ -31,7 +37,7 @@ const config: PlaywrightTestConfig = {
     viewport: { width: 1920, height: 1080 },
     baseURL: process.env.APP_URL || '',
     headless: true,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     /**
      * We are starting the extension with `chromium.launchPersistentContext`,
      * not the default Playwright way, because of the extension setup.

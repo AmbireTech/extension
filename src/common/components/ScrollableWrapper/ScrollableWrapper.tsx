@@ -1,7 +1,9 @@
-import React from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import {
+  Dimensions,
   FlatList,
   FlatListProps,
+  LayoutChangeEvent,
   ScrollView,
   ScrollViewProps,
   SectionList,
@@ -10,9 +12,11 @@ import {
   View,
   ViewStyle
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { isMobile, isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
+import { SPACING_SM } from '@common/styles/spacings'
 
 import DraggableFlatList from './DraggableFlatList'
 import createStyles from './styles'
@@ -43,7 +47,12 @@ export type WrapperProps<T = any> = BaseProps &
   SectionListCompatibleProps<T> & {
     children?: React.ReactNode
     onDragEnd?: (fromIndex: number, toIndex: number) => void
-    renderItem?: (
+    /**
+     * Renders a row of `WRAPPER_TYPES.DRAGGABLE_FLAT_LIST`. Kept apart from `renderItem`, whose
+     * `{ item, index }` signature the other list types expect, as no function can satisfy both.
+     * Spread `listeners` and `attributes` on the element that should start the drag.
+     */
+    renderDraggableItem?: (
       item: T,
       index: number,
       isDragging: boolean,
@@ -52,6 +61,8 @@ export type WrapperProps<T = any> = BaseProps &
     ) => React.ReactElement | null
     keyExtractor?: (item: T, index: number) => string
     data?: T[]
+    /** Forwarded to `WRAPPER_TYPES.DRAGGABLE_FLAT_LIST`, see its own prop */
+    dragEnabled?: boolean
   }
 
 const ScrollableWrapper = ({
@@ -65,37 +76,81 @@ const ScrollableWrapper = ({
   wrapperRef,
   onDragEnd,
   renderItem,
+  renderDraggableItem,
   keyExtractor,
   data,
   showsVerticalScrollIndicator = isWeb,
   ...rest
 }: WrapperProps) => {
   const { styles } = useTheme(createStyles)
-  const scrollableWrapperStyles = [styles.wrapper, ...(Array.isArray(style) ? style : [style])]
+  const insets = useSafeAreaInsets()
+  const internalRef = useRef<any>(null)
+  const [isAtScreenBottom, setIsAtScreenBottom] = useState<boolean>(isMobile)
 
+  const setRefs = useCallback(
+    (node: any) => {
+      internalRef.current = node
+      if (typeof wrapperRef === 'function') wrapperRef(node)
+      else if (wrapperRef && 'current' in wrapperRef) wrapperRef.current = node
+    },
+    [wrapperRef]
+  )
+
+  const handleLayout = useCallback(() => {
+    if (!isMobile) return
+    const node = internalRef.current
+    const measurable =
+      node && typeof node.measureInWindow === 'function'
+        ? node
+        : node && typeof node.getNativeScrollRef === 'function'
+          ? node.getNativeScrollRef()
+          : node && typeof node.getScrollResponder === 'function'
+            ? node.getScrollResponder()
+            : null
+
+    if (!measurable || typeof measurable.measureInWindow !== 'function') return
+
+    measurable.measureInWindow((_x: number, y: number, _w: number, height: number) => {
+      const windowHeight = Dimensions.get('window').height
+      const atBottom = y + height >= windowHeight - insets.bottom - 1
+      setIsAtScreenBottom(atBottom)
+    })
+  }, [insets.bottom])
+
+  const shouldApplyBottomInset = isMobile && isAtScreenBottom
+  const bottomInsetValue = insets.bottom === 0 ? SPACING_SM : insets.bottom
+  const scrollableWrapperStyles = [styles.wrapper, ...(Array.isArray(style) ? style : [style])]
   const scrollableWrapperContentContainerStyles: StyleProp<ViewStyle> = [
+    { paddingBottom: shouldApplyBottomInset ? bottomInsetValue : 0 },
     styles.contentContainerStyle,
     ...(Array.isArray(contentContainerStyle) ? contentContainerStyle : [contentContainerStyle]),
     isWeb ? ({ overflowY: 'auto' } as any) : null
   ]
 
+  const { onLayout: consumerOnLayout, ...restWithoutOnLayout } = rest as any
+  const composedOnLayout = (event: LayoutChangeEvent) => {
+    handleLayout()
+    if (consumerOnLayout) consumerOnLayout(event)
+  }
+
   if (type === WRAPPER_TYPES.DRAGGABLE_FLAT_LIST) {
     return (
       <DraggableFlatList
-        ref={wrapperRef}
+        ref={setRefs}
         bounces={isMobile}
         data={data}
         keyExtractor={
           keyExtractor ? (item: any) => keyExtractor(item, 0) : (item: any) => item.key ?? ''
         }
         onDragEnd={onDragEnd ?? (() => {})}
-        renderItem={renderItem ?? (() => null)}
+        renderItem={renderDraggableItem ?? (() => null)}
         style={scrollableWrapperStyles}
         contentContainerStyle={scrollableWrapperContentContainerStyles}
         showsVerticalScrollIndicator={showsVerticalScrollIndicator}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps || 'handled'}
         keyboardDismissMode={keyboardDismissMode || 'none'}
-        {...rest}
+        onLayout={composedOnLayout}
+        {...restWithoutOnLayout}
       />
     )
   }
@@ -103,7 +158,7 @@ const ScrollableWrapper = ({
   if (type === WRAPPER_TYPES.FLAT_LIST) {
     return (
       <FlatList
-        ref={wrapperRef}
+        ref={setRefs}
         bounces={isMobile}
         data={data}
         renderItem={renderItem}
@@ -114,7 +169,8 @@ const ScrollableWrapper = ({
         keyboardShouldPersistTaps={keyboardShouldPersistTaps || 'handled'}
         keyboardDismissMode={keyboardDismissMode || 'none'}
         alwaysBounceVertical={false}
-        {...rest}
+        onLayout={composedOnLayout}
+        {...restWithoutOnLayout}
       />
     )
   }
@@ -122,7 +178,7 @@ const ScrollableWrapper = ({
   if (type === WRAPPER_TYPES.SECTION_LIST) {
     return (
       <SectionList
-        ref={wrapperRef}
+        ref={setRefs}
         bounces={isMobile}
         sections={data}
         renderItem={renderItem}
@@ -133,7 +189,8 @@ const ScrollableWrapper = ({
         keyboardShouldPersistTaps={keyboardShouldPersistTaps || 'handled'}
         keyboardDismissMode={keyboardDismissMode || 'none'}
         alwaysBounceVertical={false}
-        {...rest}
+        onLayout={composedOnLayout}
+        {...restWithoutOnLayout}
       />
     )
   }
@@ -144,7 +201,7 @@ const ScrollableWrapper = ({
 
   return (
     <ScrollView
-      ref={wrapperRef}
+      ref={setRefs}
       bounces={isMobile}
       style={scrollableWrapperStyles}
       contentContainerStyle={scrollableWrapperContentContainerStyles}
@@ -152,7 +209,8 @@ const ScrollableWrapper = ({
       keyboardShouldPersistTaps={keyboardShouldPersistTaps || 'handled'}
       keyboardDismissMode={keyboardDismissMode || 'none'}
       alwaysBounceVertical={false}
-      {...rest}
+      onLayout={composedOnLayout}
+      {...restWithoutOnLayout}
     >
       {children}
     </ScrollView>

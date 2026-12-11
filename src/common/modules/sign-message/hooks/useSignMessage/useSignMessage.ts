@@ -1,21 +1,54 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Key } from '@ambire-common/interfaces/keystore'
 import { SignMessageStatus } from '@ambire-common/interfaces/signMessage'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
+import { getDappIconFromUrl } from '@ambire-common/libs/dapps/helpers'
 import { humanizeMessage } from '@ambire-common/libs/humanizer'
-import {
-  EIP_1271_NOT_SUPPORTED_BY,
-  toPersonalSignHex
-} from '@ambire-common/libs/signMessage/signMessage'
+import { HumanizerWarning } from '@ambire-common/libs/humanizer/interfaces'
+import { EIP_1271_NOT_SUPPORTED_BY, toPersonalSignHex } from '@ambire-common/libs/signMessage/utils'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import useController from '@common/hooks/useController'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import useDappInfo from '@common/hooks/useDappInfo/useDappInfo'
+import useDappVerificationHoldButtonType from '@common/hooks/useDappVerificationHoldButtonType'
+import useSigningAuth from '@common/hooks/useSigningAuth'
 import useToast from '@common/hooks/useToast'
+import useUnsupportedAccountKeys from '@common/hooks/useUnsupportedAccountKeys'
 import useLedger from '@common/modules/hardware-wallets/hooks/useLedger'
+import useOneKey from '@common/modules/hardware-wallets/hooks/useOneKey'
 import useQrSigningFlow from '@common/modules/hardware-wallets/hooks/useQrSigningFlow'
-import useDappVerificationHoldButtonType from '@web/hooks/useDappVerificationHoldButtonType'
+import { playHaptic } from '@common/services/haptics'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
+const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
+const selectAccountStates = (state: AllControllersMappingType['AccountsController']) =>
+  state.accountStates
+
+/**
+ * Identifies a warning the user confirmed on a specific request, so that confirming it never
+ * carries over to another request that has the same warning
+ */
+const getConfirmedWarningKey = (
+  requestId: string | number | undefined,
+  warning: HumanizerWarning
+) => `${requestId}:${warning.code}`
+
+/** The first warning of the request that has to be confirmed before signing and isn't yet */
+const getWarningToConfirm = (
+  warnings: HumanizerWarning[] | undefined,
+  requestId: string | number | undefined,
+  confirmedWarningKeys: string[]
+) =>
+  warnings?.find(
+    (warning) =>
+      warning.promptBefore?.includes('sign') &&
+      !confirmedWarningKeys.includes(getConfirmedWarningKey(requestId, warning))
+  )
 
 const useSignMessage = () => {
   const { t } = useTranslation()
@@ -23,15 +56,29 @@ const useSignMessage = () => {
     useController('SignMessageController')
   const signStatus = signMessageState.statuses.sign
   const [hasReachedBottom, setHasReachedBottom] = useState<boolean | null>(null)
-  const {
-    state: { account }
-  } = useController('SelectedAccountController')
-  const { networks } = useController('NetworksController').state
-  const { accountStates } = useController('AccountsController').state
+  const { state: account } = useController('SelectedAccountController', selectAccount)
+  const { state: networks } = useController('NetworksController', selectNetworks)
+  const { state: accountStates } = useController('AccountsController', selectAccountStates)
+  // Tracks which request hasReachedBottom currently reflects, so it can't carry over "already
+  // read" from a previous message onto a new, unread one (would silently skip
+  // isScrollToBottomForced below and hide the down arrow for content that's actually unread).
+  const [hasReachedBottomRequestId, setHasReachedBottomRequestId] = useState<
+    string | number | undefined
+  >(undefined)
   const { dispatch } = useControllersMiddleware()
   const { isLedgerConnected } = useLedger()
+  const { ensureOneKeyAccess } = useOneKey()
   const [isChooseSignerShown, setIsChooseSignerShown] = useState(false)
   const [shouldDisplayLedgerConnectModal, setShouldDisplayLedgerConnectModal] = useState(false)
+  const [confirmedWarningKeys, setConfirmedWarningKeys] = useState<string[]>([])
+  const { ref: warningModalRef, open: openWarningModal, close: closeWarningModal } = useSheetRef()
+  // The signers Sign was pressed with while the warning was shown, to sign with once it's confirmed
+  const signersPendingWarningRef = useRef<{ addr: Key['addr']; type: Key['type'] }[] | undefined>(
+    undefined
+  )
+  // Whether signing waits for the warning to be confirmed, so that pressing Proceed again while
+  // the confirmation closes doesn't continue the signing a second time
+  const isSigningPendingWarningRef = useRef(false)
   const {
     state: { currentUserRequest },
     dispatch: requestsDispatch
@@ -45,6 +92,15 @@ const useSignMessage = () => {
     signingCleanup
   } = useQrSigningFlow()
   const { addToast } = useToast()
+  const {
+    sheetRef: signingAuthSheetRef,
+    requestSigningAuth,
+    cancelSigningAuth,
+    signingAuthProps
+  } = useSigningAuth({
+    requirement: signMessageState.signingAuthRequirement,
+    requestId: signMessageState.messageToSign?.fromRequestId
+  })
 
   const userRequest = useMemo(() => {
     if (
@@ -57,7 +113,25 @@ const useSignMessage = () => {
     return undefined
   }, [currentUserRequest])
 
+  // React-recommended "adjust state when a prop changes" pattern (setting state directly during
+  // render, not in an effect) - resets synchronously in the same render the new request appears,
+  // instead of one render late as an effect-based reset would.
+  if (userRequest?.id !== hasReachedBottomRequestId) {
+    setHasReachedBottomRequestId(userRequest?.id)
+    setHasReachedBottom(null)
+  }
+
   const { name, icon } = useDappInfo(userRequest)
+  const { state: dappsState } = useController('DappsController')
+
+  const dappUrl = useMemo(
+    () => userRequest?.dappPromises[0]?.session?.origin || userRequest?.meta.dappUrl,
+    [userRequest]
+  )
+  const resolvedIcon = useMemo(
+    () => icon || getDappIconFromUrl(dappUrl || '', dappsState.dapps || []),
+    [icon, dappUrl, dappsState.dapps]
+  )
 
   const isSiwe = useMemo(() => {
     if (!userRequest) return false
@@ -83,18 +157,46 @@ const useSignMessage = () => {
     [accountState]
   )
 
+  const unsupportedAccountKeys = useUnsupportedAccountKeys(account, network?.chainId)
+  // The only keys the account (a Safe too) has here were synced from a device that supports them
+  const hasOnlyUnsupportedKeys =
+    !selectedAccountKeyStoreKeys.length && !!unsupportedAccountKeys.length
+
   const isViewOnly = useMemo(
-    () => !account?.safeCreation && selectedAccountKeyStoreKeys.length === 0,
-    [account?.safeCreation, selectedAccountKeyStoreKeys.length]
+    () =>
+      (!account?.safeCreation && selectedAccountKeyStoreKeys.length === 0) ||
+      hasOnlyUnsupportedKeys,
+    [account?.safeCreation, hasOnlyUnsupportedKeys, selectedAccountKeyStoreKeys.length]
   )
   const humanizedMessage = useMemo(() => {
+    if (signMessageState.humanizedMessage) return signMessageState.humanizedMessage
+    if (signMessageState.isHumanizing) return
     if (!signMessageState?.messageToSign) return
     return humanizeMessage(signMessageState.messageToSign)
-  }, [signMessageState])
+  }, [
+    signMessageState.humanizedMessage,
+    signMessageState.isHumanizing,
+    signMessageState?.messageToSign
+  ])
 
   const humanizationHasBlockingWarnings = useMemo(
     () => !!humanizedMessage?.warnings?.some((w) => w.blocking),
     [humanizedMessage?.warnings]
+  )
+
+  // A warning that has to be confirmed before signing and isn't confirmed yet for this request
+  const warningToConfirmBeforeSign = useMemo(
+    () =>
+      getWarningToConfirm(
+        humanizedMessage?.warnings,
+        signMessageState.messageToSign?.fromRequestId,
+        confirmedWarningKeys
+      ),
+    [
+      humanizedMessage?.warnings,
+      confirmedWarningKeys,
+      signMessageState.messageToSign?.fromRequestId
+    ]
   )
 
   const visualizeHumanized = useMemo(
@@ -126,7 +228,15 @@ const useSignMessage = () => {
         method: 'init',
         args: [
           {
-            dapp: { name, icon, url: userRequest.dappPromises[0]?.session?.origin },
+            dapp: {
+              // Safe messages co-signed from another device have no live dapp
+              // session; fall back to the metadata recovered from the message
+              // (icon is resolved from the dapp catalog by url, see resolvedIcon)
+              name: name || userRequest.meta.dappName || '',
+              icon: resolvedIcon,
+              url: dappUrl,
+              sessionId: userRequest.dappPromises[0]?.session?.sessionId
+            },
             messageToSign: {
               fromRequestId: userRequest.id,
               content: {
@@ -144,7 +254,14 @@ const useSignMessage = () => {
         ]
       }
     })
-  }, [signMessageDispatch, userRequest, signMessageState.messageToSign?.fromRequestId, name, icon])
+  }, [
+    signMessageDispatch,
+    userRequest,
+    signMessageState.messageToSign?.fromRequestId,
+    name,
+    resolvedIcon,
+    dappUrl
+  ])
 
   useEffect(() => {
     return () => {
@@ -164,8 +281,32 @@ const useSignMessage = () => {
     })
   }, [userRequest, t, requestsDispatch])
 
+  // Lets the signing authentication prompt resume the very call it interrupted, without
+  // handleSign having to depend on itself
+  const handleSignRef = useRef<
+    ((signers?: { addr: Key['addr']; type: Key['type'] }[]) => void) | null
+  >(null)
+
   const handleSign = useCallback(
-    (signers?: { addr: Key['addr']; type: Key['type'] }[]) => {
+    (signers?: { addr: Key['addr']; type: Key['type'] }[], justConfirmedWarningKeys?: string[]) => {
+      // A warning that has to be confirmed comes before everything else, even choosing the key.
+      // `justConfirmedWarningKeys` is passed only right after confirming one, while the state
+      // that records it hasn't updated yet, so that only the confirmed ones are skipped
+      const warningToConfirm = justConfirmedWarningKeys
+        ? getWarningToConfirm(
+            humanizedMessage?.warnings,
+            signMessageState.messageToSign?.fromRequestId,
+            justConfirmedWarningKeys
+          )
+        : warningToConfirmBeforeSign
+      if (warningToConfirm) {
+        signersPendingWarningRef.current = signers
+        isSigningPendingWarningRef.current = true
+        openWarningModal()
+        playHaptic('warning')
+        return
+      }
+
       // Has more than one key, should first choose the key to sign with
       const hasChosenSigningKey = signers && signers.length
       if (!hasChosenSigningKey) {
@@ -183,19 +324,97 @@ const useSignMessage = () => {
         return
       }
 
+      // A first time dapp has to be confirmed with the password or biometrics, but only when the
+      // keystore holds the key - a hardware wallet confirms on the device
+      const isSigningWithInternalKey = chosenSigners.some(({ type }) => type === 'internal')
+      if (isSigningWithInternalKey && requestSigningAuth(() => handleSignRef.current?.(signers)))
+        return
+
       const isLedgerKeyChosen = chosenSigners.find((s) => s.type === 'ledger')
       if (isLedgerKeyChosen && !isLedgerConnected) {
         setShouldDisplayLedgerConnectModal(true)
         return
       }
 
-      dispatch({
-        type: 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE',
-        params: { signers: chosenSigners }
+      const signWithChosenSigners = () => {
+        playHaptic('commit')
+        dispatch({
+          type: 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE',
+          params: { signers: chosenSigners }
+        })
+      }
+
+      const isOneKeyKeyChosen = chosenSigners.some((s) => s.type === 'onekey')
+      if (!isOneKeyKeyChosen) {
+        signWithChosenSigners()
+        return
+      }
+
+      // When the OneKey is unplugged or the browser no longer lets Ambire use it, this opens
+      // the tab the browser asks for access to a device from, instead of signing
+      //
+      // ensureOneKeyAccess() catches every error itself and always resolves
+      void ensureOneKeyAccess().then((hasOneKeyAccess) => {
+        if (hasOneKeyAccess) signWithChosenSigners()
       })
     },
-    [isLedgerConnected, dispatch, addToast, t, signMessageState.signers]
+    [
+      isLedgerConnected,
+      ensureOneKeyAccess,
+      dispatch,
+      addToast,
+      t,
+      signMessageState.signers,
+      requestSigningAuth,
+      warningToConfirmBeforeSign,
+      openWarningModal,
+      humanizedMessage?.warnings,
+      signMessageState.messageToSign?.fromRequestId
+    ]
   )
+
+  useEffect(() => {
+    handleSignRef.current = handleSign
+  }, [handleSign])
+
+  const confirmWarning = useCallback(() => {
+    if (!warningToConfirmBeforeSign || !isSigningPendingWarningRef.current) return
+
+    const requestId = signMessageState.messageToSign?.fromRequestId
+    const nextConfirmedWarningKeys = [
+      ...confirmedWarningKeys,
+      getConfirmedWarningKey(requestId, warningToConfirmBeforeSign)
+    ]
+    setConfirmedWarningKeys(nextConfirmedWarningKeys)
+
+    // Another warning has to be confirmed too. The open confirmation shows it next, once the
+    // state that records this one updates
+    if (getWarningToConfirm(humanizedMessage?.warnings, requestId, nextConfirmedWarningKeys)) {
+      playHaptic('warning')
+      return
+    }
+
+    const signers = signersPendingWarningRef.current
+    signersPendingWarningRef.current = undefined
+    isSigningPendingWarningRef.current = false
+    closeWarningModal()
+    playHaptic('commit')
+    // Continues the signing the warning stopped, with the signers Sign was pressed with
+    handleSign(signers, nextConfirmedWarningKeys)
+  }, [
+    warningToConfirmBeforeSign,
+    confirmedWarningKeys,
+    humanizedMessage?.warnings,
+    signMessageState.messageToSign?.fromRequestId,
+    closeWarningModal,
+    handleSign
+  ])
+
+  const dismissWarning = useCallback(() => {
+    signersPendingWarningRef.current = undefined
+    isSigningPendingWarningRef.current = false
+    closeWarningModal()
+  }, [closeWarningModal])
 
   const cancelQrSigningFlow = useCallback(() => {
     signingCleanup()
@@ -235,6 +454,13 @@ const useSignMessage = () => {
 
   const signWithDefaultSignerIfPossible = useCallback(() => {
     if (!account?.safeCreation && selectedAccountKeyStoreKeys.length > 1) {
+      // A private key signs on its own in one click, so the user is not asked to pick another key
+      const internalKey = selectedAccountKeyStoreKeys.find((key) => key.type === 'internal')
+      if (internalKey) {
+        setSigner(internalKey.addr, internalKey.type)
+        return
+      }
+
       handleSign()
       return
     }
@@ -247,27 +473,37 @@ const useSignMessage = () => {
 
   const resolveButtonText = useMemo(() => {
     if (signMessageState.status === SignMessageStatus.Partial) return t('Close')
+    if (signMessageState.isHumanizing) return t('Preparing...')
     if (isSiwe) return t('Sign in')
     if (isScrollToBottomForced) return t('Read the message')
 
     if (signStatus === 'LOADING') return t('Signing...')
 
     return t('Sign')
-  }, [isSiwe, isScrollToBottomForced, signStatus, signMessageState.status, t])
+  }, [
+    isSiwe,
+    isScrollToBottomForced,
+    signStatus,
+    signMessageState.status,
+    signMessageState.isHumanizing,
+    t
+  ])
 
   const holdToProceedButtonText = useMemo(() => {
+    if (signMessageState.isHumanizing) return t('Preparing...')
     if (isScrollToBottomForced) return t('Read the message')
     if (isSiwe) return t('Hold to sign in')
 
     return t('Hold to sign')
-  }, [isSiwe, isScrollToBottomForced, t])
+  }, [isSiwe, isScrollToBottomForced, signMessageState.isHumanizing, t])
 
   const holdToProceedCompleteText = useMemo(() => {
     if (signStatus === 'LOADING') return t('Signing...')
     if (signMessageState.status === SignMessageStatus.Partial) return t('Close')
+    if (isSiwe) return t('Sign in')
 
-    return t('Signing...')
-  }, [signStatus, signMessageState.status, t])
+    return t('Sign')
+  }, [signStatus, signMessageState.status, isSiwe, t])
 
   const handleDismissLedgerConnectModal = useCallback(() => {
     setShouldDisplayLedgerConnectModal(false)
@@ -309,6 +545,7 @@ const useSignMessage = () => {
 
   const isResolveActionDisabled =
     signStatus === 'LOADING' ||
+    signMessageState.isHumanizing ||
     isScrollToBottomForced ||
     humanizationHasBlockingWarnings ||
     isSafeNotDeployed ||
@@ -325,7 +562,9 @@ const useSignMessage = () => {
     account,
     selectedAccountKeyStoreKeys,
     isViewOnly,
+    hasOnlyUnsupportedKeys,
     humanizedMessage,
+    isHumanizing: signMessageState.isHumanizing,
     humanizationHasBlockingWarnings,
     visualizeHumanized,
     isScrollToBottomForced,
@@ -348,6 +587,10 @@ const useSignMessage = () => {
     signingCleanup,
     handleReject,
     handleSign,
+    warningToConfirmBeforeSign,
+    warningModalRef,
+    confirmWarning,
+    dismissWarning,
     cancelQrSigningFlow,
     handleQrSigningFlowOnBackPressed,
     handleQrSigningFlowOnRejectPressed,
@@ -364,7 +607,10 @@ const useSignMessage = () => {
     holdToProceedCompleteText,
     hasSafetyBanners,
     holdToProceedButtonType,
-    isResolveActionDisabled
+    isResolveActionDisabled,
+    signingAuthSheetRef,
+    cancelSigningAuth,
+    signingAuthProps
   }
 }
 

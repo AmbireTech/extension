@@ -1,15 +1,29 @@
 import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FlatList, ListRenderItemInfo, Pressable, TextStyle, View } from 'react-native'
+import {
+  BackHandler,
+  FlatList,
+  GestureResponderEvent,
+  ListRenderItemInfo,
+  Pressable,
+  StyleSheet,
+  TextStyle,
+  View
+} from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
 import KebabMenuIcon from '@common/assets/svg/KebabMenuIcon'
+import AboveSheetsOverlay from '@common/components/AboveSheetsOverlay'
+import { openBottomSheetsCount } from '@common/components/BottomSheet/bottomSheetEventStream'
+import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
+import usePressedElementScreenPosition from '@common/components/BottomSheet/usePressedElementScreenPosition'
+import FadeInView from '@common/components/FadeInView'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
+import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import { Portal } from '@gorhom/portal'
 
-import { registerDropdownDismiss, unregisterDropdownDismiss } from './dropdownDismissManager'
 import getStyles from './styles'
 
 const DROPDOWN_ITEM_HEIGHT = 40
@@ -21,6 +35,7 @@ interface Props {
   externalPosition?: { x: number; y: number }
   setExternalPosition?: React.Dispatch<React.SetStateAction<{ x: number; y: number }>>
   onSelect: (item: { label: string; value: string }) => void
+  testID?: string
 }
 
 const Dropdown: FC<Props> = ({
@@ -28,14 +43,16 @@ const Dropdown: FC<Props> = ({
   externalPosition,
   kebabIconProps = {},
   setExternalPosition,
-  onSelect
+  onSelect,
+  testID
 }) => {
   const DropdownButton = useRef(null)
   const { styles, theme } = useTheme(getStyles)
+  const { t } = useTranslation()
   const { width: windowWidth, height: windowHeight } = useWindowSize()
   const modalRef: any = useRef(null)
-  const dropdownBoundsRef = useRef({ x: 0, y: 0, width: 0, height: 0 })
   const [internalPosition, setInternalPosition] = useState({ x: 0, y: 0 })
+  const getPressedElementScreenPosition = usePressedElementScreenPosition()
 
   const position = useMemo(
     () => externalPosition || internalPosition,
@@ -51,6 +68,7 @@ const Dropdown: FC<Props> = ({
     },
     [setExternalPosition]
   )
+  const closeDropdown = useCallback(() => setPosition({ x: 0, y: 0 }), [setPosition])
 
   const dropdownHeight = useMemo(
     () =>
@@ -59,6 +77,17 @@ const Dropdown: FC<Props> = ({
   )
 
   const isOpen = useMemo(() => position.x !== 0 || position.y !== 0, [position.x, position.y])
+
+  // Bottom sheets are portalled into the same "global" host with a zIndex of their own, so a
+  // dropdown opened from a sheet sits one step above the topmost sheet open at that time.
+  // Read non-reactively, or a sheet opened later would move the dropdown above it too.
+  const zIndex = useMemo(
+    () =>
+      isOpen && openBottomSheetsCount.value > 0
+        ? BOTTOM_SHEET_Z_INDEX + (openBottomSheetsCount.value - 1) * 2 + 1
+        : undefined,
+    [isOpen]
+  )
 
   const dropdownTop = useMemo(
     () =>
@@ -74,9 +103,11 @@ const Dropdown: FC<Props> = ({
     if (!isWeb) return
     function handleClickOutside(event: MouseEvent) {
       if (position.x === 0 && position.y === 0) return
+      // A press on the button toggles the menu itself, or this would close it and the press reopen it
+      if ((DropdownButton.current as HTMLElement | null)?.contains?.(event.target as Node)) return
 
       if (modalRef.current && !modalRef.current?.contains(event.target)) {
-        setPosition({ x: 0, y: 0 })
+        closeDropdown()
       }
     }
     document.addEventListener('mousedown', handleClickOutside, { passive: true })
@@ -84,42 +115,46 @@ const Dropdown: FC<Props> = ({
       if (!isWeb) return
       document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [setPosition, position])
+  }, [closeDropdown, position])
 
-  // close menu on touch outside (mobile)
+  // Registered after the listener of the sheet the menu is in, so Android back closes the menu first
   useEffect(() => {
     if (isWeb || !isOpen) return
 
-    registerDropdownDismiss((touchX, touchY) => {
-      const { x, y, width, height } = dropdownBoundsRef.current
-      const isInsideDropdown =
-        touchX >= x && touchX <= x + width && touchY >= y && touchY <= y + height
-
-      if (!isInsideDropdown) {
-        setPosition({ x: 0, y: 0 })
-      }
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      closeDropdown()
+      return true
     })
 
-    return () => unregisterDropdownDismiss()
-  }, [isOpen, setPosition])
+    return () => subscription.remove()
+  }, [closeDropdown, isOpen])
 
-  const toggleDropdown = useCallback((): void => {
-    if (position.x === 0 && position.y === 0) {
-      // @ts-ignore
-      DropdownButton.current.measure((fx, fy, w, h, px, py) => {
-        setPosition({ x: px, y: py })
-      })
-    } else {
-      setPosition({ x: 0, y: 0 })
-    }
-  }, [position, setPosition])
+  // Not from `measure`, which can't tell where a sheet is on the screen. On web it ignores the CSS
+  // transform that places the sheet, and on mobile the sheet is a native view of its own
+  const toggleDropdown = useCallback(
+    (event: GestureResponderEvent): void => {
+      if (position.x !== 0 || position.y !== 0) {
+        closeDropdown()
+        return
+      }
+
+      if (isWeb) {
+        // @ts-expect-error the ref is untyped
+        DropdownButton.current.measureInWindow((x, y) => setPosition({ x, y }))
+        return
+      }
+
+      setPosition(getPressedElementScreenPosition(event))
+    },
+    [closeDropdown, getPressedElementScreenPosition, position, setPosition]
+  )
 
   const onItemPress = useCallback(
     (item: any): void => {
       onSelect(item)
-      setPosition({ x: 0, y: 0 })
+      closeDropdown()
     },
-    [onSelect, setPosition]
+    [closeDropdown, onSelect]
   )
 
   const renderItem = ({ item }: ListRenderItemInfo<NonNullable<Props['data']>[number]>) => (
@@ -143,40 +178,46 @@ const Dropdown: FC<Props> = ({
 
   return (
     <>
-      <View>
-        <Pressable onPress={toggleDropdown} ref={DropdownButton}>
-          <View style={styles.button}>
-            <KebabMenuIcon {...kebabIconProps} />
-          </View>
-        </Pressable>
-      </View>
+      <Pressable onPress={toggleDropdown} ref={DropdownButton} testID={testID}>
+        {/* The button takes the touch, which its position on mobile is read from */}
+        <View style={styles.button} pointerEvents="none">
+          <KebabMenuIcon {...kebabIconProps} />
+        </View>
+      </Pressable>
       {isOpen && (
         <Portal hostName="global">
-          <View
-            style={[
-              styles.dropdown,
-              {
-                right: windowWidth - position.x,
-                top: dropdownTop,
-                maxHeight: dropdownHeight
-              }
-            ]}
-            ref={modalRef}
-            onLayout={() => {
-              modalRef.current?.measureInWindow(
-                (x: number, y: number, width: number, height: number) => {
-                  dropdownBoundsRef.current = { x, y, width, height }
+          {/* Native sheets present in their own window, which a z-index can't draw above */}
+          <AboveSheetsOverlay>
+            {/* On mobile a tap outside the menu lands here and only closes the menu, as touches in a */}
+            {/* native sheet and on its dimmed area never reach the app's own views */}
+            {!isWeb && (
+              <FadeInView style={StyleSheet.absoluteFill}>
+                <Pressable
+                  onPress={closeDropdown}
+                  style={styles.backdrop}
+                  accessibilityLabel={t('Close')}
+                />
+              </FadeInView>
+            )}
+            <View
+              style={[
+                styles.dropdown,
+                {
+                  right: windowWidth - position.x,
+                  top: dropdownTop,
+                  zIndex
                 }
-              )
-            }}
-          >
-            <FlatList
-              data={data}
-              renderItem={renderItem}
-              keyExtractor={(_, index) => index.toString()}
-              style={{ maxHeight: dropdownHeight }}
-            />
-          </View>
+              ]}
+              ref={modalRef}
+            >
+              <FlatList
+                data={data}
+                renderItem={renderItem}
+                keyExtractor={(_, index) => index.toString()}
+                style={{ maxHeight: dropdownHeight }}
+              />
+            </View>
+          </AboveSheetsOverlay>
         </Portal>
       )}
     </>

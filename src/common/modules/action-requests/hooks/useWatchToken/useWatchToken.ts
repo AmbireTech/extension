@@ -2,7 +2,10 @@ import { getAddress } from 'ethers'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { getNetworksWithFailedRPC } from '@ambire-common/libs/networks/networks'
+import { getAssetCacheKey, normalizeAssetAddress } from '@ambire-common/libs/portfolio/helpers'
+import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useCurrentRequestDappSafety from '@common/modules/action-requests/hooks/useCurrentRequestDappSafety'
 import {
   getTokenEligibility,
   getTokenFromPortfolio,
@@ -12,7 +15,12 @@ import {
 } from '@common/modules/action-requests/utils/watchTokenRequest'
 import getAndFormatTokenDetails from '@common/modules/dashboard/helpers/getTokenDetails'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
+
 const useWatchToken = () => {
+  const { t } = useTranslation()
   const {
     state: { currentUserRequest },
     dispatch: requestsDispatch
@@ -24,7 +32,7 @@ const useWatchToken = () => {
   const {
     state: { portfolio: selectedAccountPortfolio, account }
   } = useController('SelectedAccountController')
-  const { networks } = useController('NetworksController').state
+  const { state: networks } = useController('NetworksController', selectNetworks)
   const { state } = useController('ProvidersController')
 
   const userRequest = useMemo(
@@ -54,21 +62,26 @@ const useWatchToken = () => {
     [validTokens, tokenData, tokenNetwork]
   )
 
+  const tokenAddress = tokenData?.address
+  const tokenChainId = tokenNetwork?.chainId
+
   const tokenValidation = useMemo(() => {
-    if (!tokenData?.address || !tokenNetwork) return null
-    return validTokens.erc20[`${tokenData.address}-${tokenNetwork.chainId}`]
-  }, [validTokens, tokenData?.address, tokenNetwork])
+    if (!tokenAddress || typeof tokenChainId === 'undefined') return null
+
+    return validTokens.erc20[getAssetCacheKey(tokenAddress, tokenChainId)]
+  }, [validTokens, tokenAddress, tokenChainId])
 
   const tokenValidationError = useMemo(() => {
     if (!tokenData?.address) return null
 
     if (tokenNetwork?.chainId) {
-      return validTokens.erc20[`${tokenData.address}-${tokenNetwork.chainId}`]?.error
+      return validTokens.erc20[getAssetCacheKey(tokenData.address, tokenNetwork.chainId)]?.error
     }
 
     // When we don't have tokenNetwork.chainId, find any validation error for this address across all networks
+    // The keys hold a normalized address, see `getAssetCacheKey`
     const validationEntry = Object.entries(validTokens.erc20 || {}).find(([key]) =>
-      key.startsWith(`${tokenData.address}-`)
+      key.startsWith(`${normalizeAssetAddress(tokenData.address)}-`)
     )
 
     return (validationEntry?.[1] as any)?.error
@@ -184,7 +197,6 @@ const useWatchToken = () => {
     }
 
     handleEffect().catch((error) => {
-      // eslint-disable-next-line no-console
       console.error(error)
       return setIsLoading(false)
     })
@@ -247,6 +259,11 @@ const useWatchToken = () => {
     return token && token?.flags && getAndFormatTokenDetails(token, networks)
   }, [temporaryToken, portfolioToken, networks])
 
+  const { banners: dappSafetyBanners, holdToProceed } = useCurrentRequestDappSafety({
+    text: t('Hold to add token'),
+    completeText: isLoading ? t('Adding token...') : t('Add token')
+  })
+
   return {
     userRequest,
     tokenData,
@@ -263,7 +280,9 @@ const useWatchToken = () => {
     temporaryToken,
     portfolioToken,
     handleAddToken,
-    tokenDetails
+    tokenDetails,
+    dappSafetyBanners,
+    holdToProceed
   }
 }
 

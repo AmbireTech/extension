@@ -1,30 +1,38 @@
-/* eslint-disable @typescript-eslint/no-floating-promises */
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 
+import HoldToProceedButton from '@common/components/HoldToProceedButton'
 import NoKeysToSignAlert from '@common/components/NoKeysToSignAlert'
 import Spinner from '@common/components/Spinner'
+import SigningAuthBottomSheet from '@common/components/SigningAuthBottomSheet'
+import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import Main from '@common/modules/sign-message/components/Contents/main'
 import SignInWithEthereum from '@common/modules/sign-message/components/Contents/signInWithEthereum'
 import KeySelect from '@common/modules/sign-message/components/KeySelect'
 import SafeFooter from '@common/modules/sign-message/components/SafeFooter'
+import SignWarningModal from '@common/modules/sign-message/components/SignWarningModal'
 import useSignMessage from '@common/modules/sign-message/hooks/useSignMessage'
+import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
 
+import getStyles from './styles'
+
 const SignMessageScreen = () => {
   const {
+    t,
     signMessageState,
     signStatus,
+    humanizedMessage,
+    isHumanizing,
     hasReachedBottom,
     setHasReachedBottom,
     account,
     selectedAccountKeyStoreKeys,
     isViewOnly,
-    humanizationHasBlockingWarnings,
-    isScrollToBottomForced,
+    hasOnlyUnsupportedKeys,
     userRequest,
     isLedgerConnected,
     isChooseSignerShown,
@@ -45,8 +53,21 @@ const SignMessageScreen = () => {
     view,
     threshold,
     isSafeNotDeployed,
-    isLoading
+    isLoading,
+    signingAuthSheetRef,
+    cancelSigningAuth,
+    signingAuthProps,
+    holdToProceedButtonText,
+    holdToProceedCompleteText,
+    hasSafetyBanners,
+    holdToProceedButtonType,
+    isResolveActionDisabled,
+    warningToConfirmBeforeSign,
+    warningModalRef,
+    confirmWarning,
+    dismissWarning
   } = useSignMessage()
+  const { styles } = useTheme(getStyles)
 
   if (isLoading || !account || !userRequest) {
     return (
@@ -60,9 +81,19 @@ const SignMessageScreen = () => {
     <MobileLayoutContainer
       withHorizontalPadding
       header={<ActionHeader />}
-      renderDirectChildren={() => {
-        if (account.safeCreation) {
-          return (
+      footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+      footer={
+        <View style={styles.footerContainer}>
+          {!!account.safeCreation && hasOnlyUnsupportedKeys && (
+            <View style={[spacings.phSm, spacings.ptSm]}>
+              <NoKeysToSignAlert
+                type="long"
+                isTransaction={false}
+                chainId={signMessageState.network?.chainId}
+              />
+            </View>
+          )}
+          {!!account.safeCreation ? (
             <SafeFooter
               account={account}
               isSignLoading={signStatus === 'LOADING'}
@@ -75,40 +106,54 @@ const SignMessageScreen = () => {
               signingKeyAddr={signMessageState.signers?.[0]?.addr || ''}
               onReject={handleReject}
             />
-          )
-        }
-
-        return (
-          <ActionFooter
-            onReject={handleReject}
-            onResolve={signWithDefaultSignerIfPossible}
-            resolveButtonText={resolveButtonText}
-            resolveDisabled={
-              signStatus === 'LOADING' ||
-              isScrollToBottomForced ||
-              isViewOnly ||
-              humanizationHasBlockingWarnings ||
-              isSafeNotDeployed
-            }
-            resolveButtonTestID="button-sign"
-            rejectButtonText="Reject"
-            {...(isViewOnly
-              ? {
-                  resolveNode: (
-                    <View style={[{ flex: 3 }, flexbox.directionRow, flexbox.justifyEnd]}>
-                      <NoKeysToSignAlert
-                        type="short"
-                        isTransaction={false}
-                        chainId={signMessageState.network?.chainId}
-                      />
-                    </View>
-                  )
-                }
-              : {})}
-          />
-        )
-      }}
+          ) : (
+            <ActionFooter
+              onReject={handleReject}
+              onResolve={signWithDefaultSignerIfPossible}
+              hasResolveHaptic={false}
+              resolveButtonText={resolveButtonText}
+              resolveDisabled={isResolveActionDisabled}
+              resolveButtonTestID="button-sign"
+              rejectButtonText="Reject"
+              withRejectOptions
+              rejectOptionsTitle={t('Reject request')}
+              rejectOptionText={t('Reject this request')}
+              resolveNode={
+                hasSafetyBanners && !isViewOnly ? (
+                  <View style={flexbox.flex1}>
+                    <HoldToProceedButton
+                      testID="button-sign"
+                      size="large"
+                      text={holdToProceedButtonText}
+                      completeText={holdToProceedCompleteText}
+                      buttonType={holdToProceedButtonType}
+                      onHoldComplete={signWithDefaultSignerIfPossible}
+                      disabled={isResolveActionDisabled}
+                    />
+                  </View>
+                ) : undefined
+              }
+            >
+              {isViewOnly && (
+                <View style={[spacings.mbSm]}>
+                  <NoKeysToSignAlert
+                    // In full, like on the sign transaction screen, to explain what to do
+                    type={hasOnlyUnsupportedKeys ? 'long' : 'short'}
+                    isTransaction={false}
+                    chainId={signMessageState.network?.chainId}
+                  />
+                </View>
+              )}
+            </ActionFooter>
+          )}
+        </View>
+      }
     >
+      <SigningAuthBottomSheet
+        sheetRef={signingAuthSheetRef}
+        onCancel={cancelSigningAuth}
+        {...signingAuthProps}
+      />
       <KeySelect
         isSigning={signStatus === 'LOADING'}
         handleChooseKey={setSigner}
@@ -118,6 +163,14 @@ const SignMessageScreen = () => {
         selectedAccountKeyStoreKeys={selectedAccountKeyStoreKeys}
         account={account}
       />
+      {!!warningToConfirmBeforeSign && (
+        <SignWarningModal
+          sheetRef={warningModalRef}
+          warning={warningToConfirmBeforeSign}
+          onConfirm={confirmWarning}
+          onCancel={dismissWarning}
+        />
+      )}
       {view === 'reinitializing' && (
         <View style={[StyleSheet.absoluteFill, flexbox.center]}>
           <Spinner />
@@ -138,6 +191,8 @@ const SignMessageScreen = () => {
           handleSubmitSignatureResponse={submitSignatureResponse}
           handleQrSigningFlowOnRejectPressed={handleQrSigningFlowOnRejectPressed}
           handleQrSigningFlowOnBackPressed={handleQrSigningFlowOnBackPressed}
+          humanizedMessage={humanizedMessage}
+          isHumanizing={isHumanizing}
         />
       )}
       {view === 'siwe' && (

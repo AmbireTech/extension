@@ -1,49 +1,54 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Animated, FlatListProps, Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { PINNED_TOKENS } from '@ambire-common/consts/pinnedTokens'
 import { Network } from '@ambire-common/interfaces/network'
 import { AssetType } from '@ambire-common/libs/defiPositions/types'
+import { PORTFOLIO_LIB_ERROR_NAMES } from '@ambire-common/libs/portfolio/errorNames'
 import { getTokenAmount, getTokenBalanceInUSD } from '@ambire-common/libs/portfolio/helpers'
 import { TokenResult } from '@ambire-common/libs/portfolio/interfaces'
-import { PORTFOLIO_LIB_ERROR_NAMES } from '@ambire-common/libs/portfolio/portfolio'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
-import Text from '@common/components/Text'
+import { isMissingPriceMeaningful } from '@ambire-common/libs/tokenPrices/canPriceNetwork'
+import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import useNavigation from '@common/hooks/useNavigation'
-import useTheme from '@common/hooks/useTheme'
-import { WEB_ROUTES } from '@common/modules/router/constants/common'
+import useDebounce from '@common/hooks/useDebounce'
+import usePendingDeliveries from '@common/modules/dashboard/hooks/usePendingDeliveries'
+import {
+  selectIsAutoDiscoveryEnabled,
+  selectIsTokenPricesEnabled
+} from '@common/selectors/featureFlags'
 import spacings from '@common/styles/spacings'
-import flexbox from '@common/styles/utils/flexbox'
 import { tokenOrCollectionSearch } from '@common/utils/search'
 import { getTokenId } from '@common/utils/token'
 import { getUiType } from '@common/utils/uiType'
 
-import DashboardBanners from '../DashboardBanners'
 import DashboardPageScrollContainer from '../DashboardPageScrollContainer'
-import SearchAndCurrentApp from '../SearchAndCurrentApp'
-import TabsAndSearch from '../TabsAndSearch'
 import { TabType } from '../TabsAndSearch/Tabs/Tab/Tab'
-import DustTokensSummary from './DustTokensSummary'
+import HiddenTokensFooter from './HiddenTokensFooter'
+import OtherTokensSummary from './OtherTokensSummary'
 import TokenItem from './TokenItem'
+import TokensEmptyState from './TokensEmptyState'
 import Skeleton from './TokensSkeleton'
+
+import type { NetworksController } from '@ambire-common/controllers/networks/networks'
+import type { PortfolioController } from '@ambire-common/controllers/portfolio/portfolio'
+import type { SelectedAccountController } from '@ambire-common/controllers/selectedAccount/selectedAccount'
+const selectNetworks = (state: NetworksController) => state.networks
+const selectCustomTokens = (state: PortfolioController) => state.customTokens
+const selectPortfolioTokens = (state: SelectedAccountController) => state.portfolio?.tokens
+const selectPortfolioIsAllReady = (state: SelectedAccountController) => state.portfolio?.isAllReady
+const selectBalanceAffectingErrors = (state: SelectedAccountController) =>
+  state.balanceAffectingErrors
+const selectDashboardNetworkFilter = (state: SelectedAccountController) =>
+  state.dashboardNetworkFilter
 
 interface Props {
   openTab: TabType
-  setOpenTab: React.Dispatch<React.SetStateAction<TabType>>
-  sessionId: string
   initTab?: {
     [key: string]: boolean
   }
-  onScroll: FlatListProps<any>['onScroll']
   dashboardNetworkFilterName: string | null
-  animatedOverviewHeight: Animated.Value
-  isSearchHidden: boolean
-  onAddCustomToken?: () => void
-  refreshing?: boolean
-  onRefresh?: () => void
 }
 
 // if any of the post amount (during simulation) or the current state
@@ -54,14 +59,37 @@ const hasAmount = (token: TokenResult) => {
     !token.flags.isHidden
   )
 }
-// if the token is on the gas tank and the network is not a relayer network (a custom network)
+// if the token is on the gas tank and the network has no paymaster to pay fees from the gas tank
 // we should not show it on dashboard
-const isGasTankTokenOnCustomNetwork = (token: TokenResult, networks: Network[]) => {
-  return token.flags.onGasTank && !networks.find((n) => n.chainId === token.chainId && n.hasRelayer)
+const isGasTankTokenOnNetworkWithoutPaymaster = (token: TokenResult, networks: Network[]) => {
+  return (
+    token.flags.onGasTank &&
+    !networks.find((n) => n.chainId === token.chainId && n.erc4337.hasPaymaster)
+  )
 }
 
-const isDustToken = (token: TokenResult): boolean => {
-  // Rewards and vesting tokens should never be hidden as dust
+const HIGH_VALUE_TOKEN_USD = 1
+const HIGH_VALUE_TOKEN_COUNT_THRESHOLD = 100
+const LOWER_VALUE_TOKEN_MAX_USD = 1
+const DUST_TOKEN_MAX_USD = 0.01
+const SEARCH_DEBOUNCE_MS = 200
+
+const hasUSDPrice = (token: TokenResult) =>
+  token.priceIn.some((price) => price.baseCurrency === 'usd')
+
+const PINNED_TOKEN_KEYS = new Set(
+  PINNED_TOKENS.map(({ address, chainId }) => getTokenId({ address, chainId }))
+)
+
+const isCollapsibleToken = (
+  token: TokenResult,
+  balanceUSD: number,
+  isLargePortfolio: boolean,
+  isTokenPricesEnabled: boolean,
+  isAutoDiscoveryEnabled: boolean,
+  hasPendingDelivery: boolean
+): boolean => {
+  // Rewards and vesting tokens should never be hidden as lower-value tokens
   if (
     token.flags.rewardsType === 'wallet-rewards' ||
     token.flags.rewardsType === 'wallet-vesting'
@@ -69,43 +97,69 @@ const isDustToken = (token: TokenResult): boolean => {
     return false
   }
 
-  const balanceUSD = getTokenBalanceInUSD(token)
-  const hasUSDPrice = token.priceIn.some((p) => p.baseCurrency === 'usd')
-
-  // Custom tokens that don't have a price shouldn't be hidden as dust
-  // because the user may be tracking it for other reasons
-  if (token.flags.isCustom && !hasUSDPrice) {
+  // Simulated tokens should never be hidden as well, because the user may be
+  // sending the entire amount, which will make the post-simulation balance 0
+  if (typeof token.amountPostSimulation === 'bigint') {
     return false
   }
 
-  return balanceUSD < 0.01 || !hasUSDPrice
+  // Tokens that in-progress swaps and bridges will move shouldn't be hidden either,
+  // e.g. the user may be receiving a token they don't hold yet
+  if (hasPendingDelivery) {
+    return false
+  }
+
+  const tokenHasUSDPrice = hasUSDPrice(token)
+
+  // Custom tokens that don't have a price shouldn't be hidden as lower-value tokens
+  // because the user may be tracking it for other reasons
+  if (token.flags.isCustom && !tokenHasUSDPrice) {
+    return false
+  }
+
+  if (!tokenHasUSDPrice) {
+    // A token without a price is lower-value only if the missing price means it has no market
+    return isMissingPriceMeaningful(token.chainId, isTokenPricesEnabled, isAutoDiscoveryEnabled)
+  }
+
+  if (isLargePortfolio) {
+    return balanceUSD <= LOWER_VALUE_TOKEN_MAX_USD
+  }
+
+  return balanceUSD < DUST_TOKEN_MAX_USD
 }
 
 const { isPopup } = getUiType()
 
-const Tokens = ({
-  openTab,
-  setOpenTab,
-  initTab,
-  sessionId,
-  onScroll,
-  animatedOverviewHeight,
-  dashboardNetworkFilterName,
-  isSearchHidden,
-  onAddCustomToken,
-  refreshing,
-  onRefresh
-}: Props) => {
+const Tokens = ({ openTab, initTab, dashboardNetworkFilterName }: Props) => {
   const { t } = useTranslation()
-  const { navigate } = useNavigation()
-  const { theme } = useTheme()
-  const {
-    state: { networks }
-  } = useController('NetworksController')
-  const { customTokens } = useController('PortfolioController').state
-  const {
-    state: { portfolio, balanceAffectingErrors, dashboardNetworkFilter }
-  } = useController('SelectedAccountController')
+  const { state: networks } = useController('NetworksController', selectNetworks)
+  const { state: isTokenPricesEnabled } = useController(
+    'FeatureFlagsController',
+    selectIsTokenPricesEnabled
+  )
+  const { state: isAutoDiscoveryEnabled } = useController(
+    'FeatureFlagsController',
+    selectIsAutoDiscoveryEnabled
+  )
+  const { state: customTokens } = useController('PortfolioController', selectCustomTokens)
+  const { state: portfolioTokens } = useController(
+    'SelectedAccountController',
+    selectPortfolioTokens
+  )
+  const { state: isPortfolioAllReady } = useController(
+    'SelectedAccountController',
+    selectPortfolioIsAllReady
+  )
+  const { state: balanceAffectingErrors } = useController(
+    'SelectedAccountController',
+    selectBalanceAffectingErrors
+  )
+  const { state: dashboardNetworkFilter } = useController(
+    'SelectedAccountController',
+    selectDashboardNetworkFilter
+  )
+  const { getTokenPendingDelivery } = usePendingDeliveries()
   const { control, watch, setValue } = useForm({
     mode: 'all',
     defaultValues: {
@@ -114,7 +168,9 @@ const Tokens = ({
   })
 
   const [isDustExpanded, setIsDustExpanded] = useState(false)
-  const searchValue = watch('search')
+  const inputSearchValue = watch('search')
+  // Debounced so a keystroke doesn't rebuild the search index
+  const searchValue = useDebounce({ value: inputSearchValue, delay: SEARCH_DEBOUNCE_MS })
 
   const networkIdsWithPriceError = useMemo(() => {
     const networkIds = new Set<string>()
@@ -134,7 +190,7 @@ const Tokens = ({
   }, [balanceAffectingErrors, networks])
 
   const tokens = useMemo(() => {
-    const tokenList = (portfolio?.tokens || []).filter((token) => {
+    const tokenList = (portfolioTokens || []).filter((token) => {
       // Hide gas tank and borrowed defi tokens from the list
       if (token.flags.onGasTank || token.flags.defiTokenType === AssetType.Borrow) return false
 
@@ -146,7 +202,7 @@ const Tokens = ({
     })
 
     return tokenOrCollectionSearch({ networks, assets: tokenList, search: searchValue })
-  }, [portfolio?.tokens, networks, searchValue, dashboardNetworkFilter])
+  }, [portfolioTokens, networks, searchValue, dashboardNetworkFilter])
 
   const userHasNoBalance = useMemo(
     // Exclude gas tank tokens from the check
@@ -155,93 +211,104 @@ const Tokens = ({
     [tokens]
   )
 
-  const sortedTokens = useMemo(
-    () =>
-      tokens
-        .filter((token) => {
-          if (isGasTankTokenOnCustomNetwork(token, networks)) return false
-          if (token?.flags.isHidden || token.flags.rewardsType === 'wallet-projected-rewards')
-            return false
+  const balancesInUSD = useMemo(() => {
+    const balances = new Map<TokenResult, number>()
 
-          const hasTokenAmount = hasAmount(token)
-          const isCustom = customTokens.find(
-            ({ address, chainId }) =>
-              token.address.toLowerCase() === address.toLowerCase() &&
-              token.chainId === chainId &&
-              !token.flags.rewardsType // exclude rewards from custom tokens
-          )
-          const isPinned = PINNED_TOKENS.find(
-            ({ address, chainId }) =>
-              token.address.toLowerCase() === address.toLowerCase() &&
-              token.chainId === chainId &&
-              // exclude projected rewards from pinned tokens
-              token.flags.rewardsType !== 'wallet-projected-rewards'
-          )
+    tokens.forEach((token) => balances.set(token, getTokenBalanceInUSD(token)))
 
-          return (
-            hasTokenAmount ||
-            isCustom ||
-            // Don't display pinned tokens until we are sure the user has no balance
-            (isPinned && userHasNoBalance && portfolio?.isAllReady)
-          )
-        })
-        .sort((a, b) => {
-          // pending tokens go on top
-          if (
-            typeof a.amountPostSimulation === 'bigint' &&
-            a.amountPostSimulation !== BigInt(a.amount)
-          ) {
-            return -1
-          }
-          if (
-            typeof b.amountPostSimulation === 'bigint' &&
-            b.amountPostSimulation !== BigInt(b.amount)
-          ) {
-            return 1
-          }
+    return balances
+  }, [tokens])
 
-          // If a is a rewards token and b is not, a should come before b.
-          if (a.flags.rewardsType && !b.flags.rewardsType) {
-            return -1
-          }
-          if (!a.flags.rewardsType && b.flags.rewardsType) {
-            // If b is a rewards token and a is not, b should come before a.
-            return 1
-          }
-
-          const aBalance = getTokenBalanceInUSD(a)
-          const bBalance = getTokenBalanceInUSD(b)
-
-          if (a.flags.rewardsType === b.flags.rewardsType) {
-            if (aBalance === bBalance) {
-              return Number(getTokenAmount(b)) - Number(getTokenAmount(a))
-            }
-
-            return bBalance - aBalance
-          }
-
-          if (a.flags.onGasTank && !b.flags.onGasTank) {
-            return -1
-          }
-          if (!a.flags.onGasTank && b.flags.onGasTank) {
-            return 1
-          }
-
-          return 0
-        }),
-    [tokens, networks, customTokens, userHasNoBalance, portfolio?.isAllReady]
+  const customTokenKeys = useMemo(
+    () => new Set(customTokens.map(({ address, chainId }) => getTokenId({ address, chainId }))),
+    [customTokens]
   )
+
+  const sortedTokens = useMemo(() => {
+    const visible = tokens.filter((token) => {
+      if (isGasTankTokenOnNetworkWithoutPaymaster(token, networks)) return false
+      if (token?.flags.isHidden) return false
+
+      const tokenKey = getTokenId(token)
+      // exclude rewards from custom tokens
+      const isCustom = customTokenKeys.has(tokenKey) && !token.flags.rewardsType
+      const isPinned = PINNED_TOKEN_KEYS.has(tokenKey)
+
+      return (
+        hasAmount(token) ||
+        !!token.pendingDeliveryAmount ||
+        isCustom ||
+        // Don't display pinned tokens until we are sure the user has no balance
+        (isPinned && userHasNoBalance && isPortfolioAllReady)
+      )
+    })
+
+    const decorated = visible.map((token) => ({
+      token,
+      balanceUSD: balancesInUSD.get(token) ?? 0,
+      amount: Number(getTokenAmount(token)),
+      isPending:
+        (typeof token.amountPostSimulation === 'bigint' &&
+          token.amountPostSimulation !== BigInt(token.amount)) ||
+        !!token.pendingDeliveryAmount,
+      rewardsType: token.flags.rewardsType,
+      onGasTank: token.flags.onGasTank
+    }))
+
+    decorated.sort((a, b) => {
+      // pending tokens go on top
+      if (a.isPending !== b.isPending) return a.isPending ? -1 : 1
+
+      // rewards tokens come before regular ones
+      if (!a.rewardsType !== !b.rewardsType) return a.rewardsType ? -1 : 1
+
+      if (a.rewardsType === b.rewardsType) {
+        if (a.balanceUSD === b.balanceUSD) return b.amount - a.amount
+
+        return b.balanceUSD - a.balanceUSD
+      }
+
+      if (a.onGasTank !== b.onGasTank) return a.onGasTank ? -1 : 1
+
+      return 0
+    })
+
+    return decorated.map(({ token }) => token)
+  }, [
+    tokens,
+    networks,
+    customTokenKeys,
+    userHasNoBalance,
+    isPortfolioAllReady,
+    balancesInUSD
+  ])
 
   const { visibleTokens, dustTokens } = useMemo(() => {
     if (userHasNoBalance || searchValue.length > 0) {
       return { visibleTokens: sortedTokens, dustTokens: [] }
     }
 
+    const highValueTokensCount = sortedTokens.filter(
+      (token) => hasUSDPrice(token) && (balancesInUSD.get(token) ?? 0) > HIGH_VALUE_TOKEN_USD
+    ).length
+
+    const isLargePortfolio = highValueTokensCount > HIGH_VALUE_TOKEN_COUNT_THRESHOLD
+
     return sortedTokens.reduce(
       (acc, token) => {
-        // If there is a price fetch error for a network every token will be considered dust, so
-        // we need to show all tokens in that case, regardless of their balance
-        if (isDustToken(token) && !networkIdsWithPriceError.has(token.chainId.toString())) {
+        // If there is a price fetch error for a network every token will be considered
+        // lower-value, so we need to show all tokens in that case, regardless of their balance
+        if (
+          isCollapsibleToken(
+            token,
+            balancesInUSD.get(token) ?? 0,
+            isLargePortfolio,
+            isTokenPricesEnabled,
+            isAutoDiscoveryEnabled,
+            !!token.pendingDeliveryAmount
+          ) &&
+          !networkIdsWithPriceError.has(token.chainId.toString())
+        ) {
           acc.dustTokens.push(token)
         } else {
           acc.visibleTokens.push(token)
@@ -250,11 +317,19 @@ const Tokens = ({
       },
       { visibleTokens: [] as TokenResult[], dustTokens: [] as TokenResult[] }
     )
-  }, [networkIdsWithPriceError, sortedTokens, userHasNoBalance, searchValue])
+  }, [
+    isTokenPricesEnabled,
+    isAutoDiscoveryEnabled,
+    networkIdsWithPriceError,
+    sortedTokens,
+    userHasNoBalance,
+    searchValue,
+    balancesInUSD
+  ])
 
   const dustTotalUSD = useMemo(
-    () => dustTokens.reduce((sum, token) => sum + getTokenBalanceInUSD(token), 0),
-    [dustTokens]
+    () => dustTokens.reduce((sum, token) => sum + (balancesInUSD.get(token) ?? 0), 0),
+    [dustTokens, balancesInUSD]
   )
 
   const hiddenTokensCount = useMemo(
@@ -266,10 +341,10 @@ const Tokens = ({
   const hasAnyTokens = visibleTokens.length > 0 || dustTokens.length > 0
 
   const listData = useMemo(() => {
-    const data: any[] = ['header']
+    const data: any[] = []
 
     // Skeleton 1, order matters
-    if (!hasAnyTokens && !portfolio?.isAllReady) {
+    if (!hasAnyTokens && !isPortfolioAllReady) {
       data.push('skeleton')
     }
 
@@ -287,52 +362,32 @@ const Tokens = ({
 
     // Skeleton 2, order matters, needs to be after the tokens to show the user partial results
     // but also indicate that we are still loading
-    if (hasAnyTokens && !portfolio?.isAllReady) {
+    if (hasAnyTokens && !isPortfolioAllReady) {
       data.push('skeleton')
     }
 
-    if (portfolio?.isAllReady && !hasAnyTokens) {
+    if (isPortfolioAllReady && !hasAnyTokens) {
       data.push('empty')
     }
 
-    if (portfolio?.isAllReady) {
+    if (isPortfolioAllReady) {
       data.push('footer')
     }
 
     return data
-  }, [hasAnyTokens, portfolio?.isAllReady, showTokens, visibleTokens, dustTokens, isDustExpanded])
+  }, [hasAnyTokens, isPortfolioAllReady, showTokens, visibleTokens, dustTokens, isDustExpanded])
+
+  const expandDust = useCallback(() => setIsDustExpanded(true), [])
+  const collapseDust = useCallback(() => setIsDustExpanded(false), [])
 
   const renderItem = useCallback(
-    ({ item, index }: any) => {
-      if (item === 'header') {
-        return (
-          <View style={{ backgroundColor: theme.primaryBackground }}>
-            <TabsAndSearch
-              openTab={openTab}
-              setOpenTab={setOpenTab}
-              currentTab="tokens"
-              sessionId={sessionId}
-            />
-          </View>
-        )
-      }
-
+    ({ item }: any) => {
       if (item === 'empty') {
         return (
-          <View style={[flexbox.alignCenter, spacings.pv]}>
-            <Text testID="no-tokens-text" fontSize={16} weight="medium">
-              {!searchValue && !dashboardNetworkFilterName && t("You don't have any tokens yet.")}
-              {!searchValue &&
-                dashboardNetworkFilterName &&
-                t(`No tokens found on ${dashboardNetworkFilterName}.`)}
-              {searchValue &&
-                t(
-                  `No tokens match "${searchValue}"${
-                    dashboardNetworkFilterName ? ` on ${dashboardNetworkFilterName}` : ''
-                  }.`
-                )}
-            </Text>
-          </View>
+          <TokensEmptyState
+            searchValue={searchValue}
+            dashboardNetworkFilterName={dashboardNetworkFilterName}
+          />
         )
       }
 
@@ -344,88 +399,55 @@ const Tokens = ({
           </View>
         )
 
+      // Always the last entry in listData, so it renders once all tokens are
+      // laid out and doesn't cause a layout shift
       if (item === 'footer') {
-        return portfolio?.isAllReady &&
-          // A trick to render the button once all tokens have been rendered. Otherwise
-          // there will be layout shifts
-          index === listData.length - 1 ? (
-          <View style={hiddenTokensCount ? spacings.ptTy : spacings.ptSm}>
-            {!!hiddenTokensCount && (
-              <Pressable
-                style={[
-                  flexbox.directionRow,
-                  flexbox.alignCenter,
-                  flexbox.justifySpaceBetween,
-                  spacings.pvMi,
-                  spacings.phTy,
-                  spacings.mhTy,
-                  spacings.mbLg,
-                  {
-                    borderRadius: 4,
-                    backgroundColor: theme.secondaryBackground
-                  }
-                ]}
-                onPress={() => {
-                  navigate(WEB_ROUTES.manageTokens)
-                }}
-              >
-                <Text appearance="secondaryText" fontSize={12}>
-                  {t('You have {{count}} hidden {{tokensLabel}}', {
-                    count: hiddenTokensCount,
-                    tokensLabel: hiddenTokensCount > 1 ? t('tokens') : t('token')
-                  })}{' '}
-                  {!!dashboardNetworkFilter && t('on this network')}
-                </Text>
-                <RightArrowIcon height={12} color={theme.secondaryText as string} />
-              </Pressable>
-            )}
-          </View>
-        ) : null
+        return (
+          <HiddenTokensFooter
+            hiddenTokensCount={hiddenTokensCount}
+            isNetworkFiltered={!!dashboardNetworkFilter}
+          />
+        )
       }
 
       if (item === 'dust-summary') {
         return (
-          <DustTokensSummary
+          <OtherTokensSummary
             variant="summary"
             count={dustTokens.length}
             totalUSD={dustTotalUSD}
-            onPress={() => setIsDustExpanded(true)}
+            onPress={expandDust}
           />
         )
       }
 
       if (item === 'dust-collapse') {
         return (
-          <DustTokensSummary
-            variant="collapse"
-            count={dustTokens.length}
-            onPress={() => setIsDustExpanded(false)}
-          />
+          <OtherTokensSummary variant="collapse" count={dustTokens.length} onPress={collapseDust} />
         )
       }
 
       if (!initTab?.tokens || !item) return null
 
-      return <TokenItem token={item} />
+      // The token's own `pendingDeliveryAmount` skips its Gas Tank and rewards copies
+      return (
+        <TokenItem
+          token={item}
+          pendingDelivery={item.pendingDeliveryAmount ? getTokenPendingDelivery(item) : undefined}
+        />
+      )
     },
     [
       initTab?.tokens,
-      theme.primaryBackground,
-      theme.secondaryBackground,
-      theme.secondaryText,
-      openTab,
-      setOpenTab,
-      sessionId,
       searchValue,
       dashboardNetworkFilterName,
-      t,
-      listData.length,
       hiddenTokensCount,
-      portfolio?.isAllReady,
       dashboardNetworkFilter,
-      navigate,
       dustTokens.length,
-      dustTotalUSD
+      dustTotalUSD,
+      expandDust,
+      collapseDust,
+      getTokenPendingDelivery
     ]
   )
 
@@ -441,34 +463,30 @@ const Tokens = ({
     setValue('search', '')
   }, [setValue])
 
+  // Rendered by the carousel above the pages, so it stays put through a swipe
+  const floatingBar = useMemo(
+    () => ({
+      control,
+      displayCurrentApp: true,
+      networkFilterTab: 'tokens' as const,
+      searchPlaceholder: t('Search token')
+    }),
+    [control, t]
+  )
+
   return (
-    <>
-      <DashboardPageScrollContainer
-        tab="tokens"
-        openTab={openTab}
-        ListHeaderComponent={<DashboardBanners />}
-        animatedOverviewHeight={animatedOverviewHeight}
-        data={listData}
-        renderItem={renderItem}
-        keyExtractor={keyExtractor}
-        onEndReachedThreshold={isPopup ? 5 : 2.5}
-        initialNumToRender={isPopup ? 10 : 20}
-        windowSize={9} // Larger values can cause performance issues.
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        refreshing={refreshing}
-        onRefresh={onRefresh}
-      />
-      {openTab === 'tokens' && (
-        <SearchAndCurrentApp
-          control={control}
-          displayCurrentApp
-          displayNetworkFilter
-          isHidden={isSearchHidden}
-          searchPlaceholder={t('Search token')}
-        />
-      )}
-    </>
+    <DashboardPageScrollContainer
+      floatingBar={floatingBar}
+      tab="tokens"
+      openTab={openTab}
+      data={listData}
+      renderItem={renderItem}
+      keyExtractor={keyExtractor}
+      onEndReachedThreshold={isPopup ? 5 : 2.5}
+      initialNumToRender={isPopup ? 10 : 20}
+      windowSize={isMobile ? 3 : 9} // Larger values can cause performance issues.
+      scrollEventThrottle={16}
+    />
   )
 }
 

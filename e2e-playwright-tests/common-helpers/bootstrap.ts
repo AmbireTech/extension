@@ -2,17 +2,47 @@ import { KEYSTORE_PASS } from 'constants/env'
 import mainConstants from 'constants/mainConstants'
 import selectors from 'constants/selectors'
 
-import { BrowserContext, chromium, Page } from '@playwright/test'
+import path from 'path'
 
-const buildPath = `build/${process.env.WEBPACK_BUILD_OUTPUT_PATH || 'webkit-prod'}`
+import { BrowserContext, chromium, Page, Worker } from '@playwright/test'
+
+// Mirrors the build output resolution of webpack/env.js, so the tests pick up the
+// extension even when BUILD_DIR moves the builds outside of the repo.
+const buildDir = process.env.BUILD_DIR || path.resolve(__dirname, '../../build')
+const extensionPath = path.join(buildDir, process.env.WEBPACK_BUILD_OUTPUT_PATH || 'webkit-prod')
 const USER_DATA_DIR = '' // you can set a temp dir if needed
+const DEFAULT_SLOW_MO = 10
+// How often the extension's service worker is checked again while it starts
+const SERVICE_WORKER_POLL_INTERVAL_MS = 100
+
+// Launching a persistent context ignores `use.headless` from the config, so watching a run
+// locally is opted into here instead
+const isHeaded = process.env.PLAYWRIGHT_HEADED === 'true'
+const slowMoFromEnv = process.env.PLAYWRIGHT_SLOW_MO
+  ? Number.parseInt(process.env.PLAYWRIGHT_SLOW_MO, 10)
+  : NaN
+const slowMo = Number.isFinite(slowMoFromEnv) ? slowMoFromEnv : DEFAULT_SLOW_MO
 
 let currentContext: BrowserContext | null = null
 
+// Storage flags that hide one-time UI announcements (e.g. the CoW Swap card on Swap & Bridge),
+// so they don't cover the elements the tests interact with
+const DISMISSED_ANNOUNCEMENTS_STORAGE = {
+  cowSwapAnnouncementDismissed: true
+}
+
+// Disables CoW Swap in Swap & Bridge, while keeping every other swap provider enabled
+const SWAP_PROVIDERS_STORAGE = {
+  disabledSwapProviderIds: JSON.stringify(['cowswap'])
+}
+
+// Test builds turn on Sentry's debug logger, and its lines flood the CI log
+const SENTRY_DEBUG_LOG_PREFIX = 'Sentry Logger '
+
 const playwrightArgs = [
-  `--disable-extensions-except=${__dirname}/../../${buildPath}/`,
-  `--load-extension=${__dirname}/../${buildPath}/`,
-  '--disable-features=DialMediaRouteProvider',
+  `--disable-extensions-except=${extensionPath}/`,
+  `--load-extension=${extensionPath}/`,
+  '--disable-features=DialMediaRouteProvider,LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests',
   '--clipboard-write=granted',
   '--clipboard-read=prompt',
   '--detectOpenHandles',
@@ -28,18 +58,21 @@ const playwrightArgs = [
   '--disable-accelerated-2d-canvas',
   '--disable-gl-drawing-for-tests',
   '--use-gl=swiftshader',
-  '--ip-address-space-overrides=127.0.0.1:0=public',
-  '--disable-features=LocalNetworkAccessChecks',
-  '--disable-features=BlockInsecurePrivateNetworkRequests'
+  '--ip-address-space-overrides=127.0.0.1:0=public'
 ]
+
+/**
+ * Launches the persistent context with the extension loaded and waits for the
+ * extension's service worker to come up and returns a fresh page.
+ */
 
 async function initBrowser(namespace: string): Promise<{
   page: Page
   extensionURL: string
-  serviceWorker: any
+  serviceWorker: Worker
   context: BrowserContext
 }> {
-  // ✅ Close any previously opened context before creating a new one
+  // Close any previously opened context before creating a new one
   if (currentContext) {
     try {
       await currentContext.close()
@@ -52,11 +85,12 @@ async function initBrowser(namespace: string): Promise<{
   // 1. Launch persistent context with extension
   const context = await chromium.launchPersistentContext(USER_DATA_DIR, {
     channel: 'chromium',
-    slowMo: 10,
+    headless: !isHeaded,
+    slowMo,
     ignoreHTTPSErrors: true,
-    args: playwrightArgs, // make sure playwrightArgs is defined/imported
+    args: playwrightArgs,
     env: process.env.DISPLAY ? { DISPLAY: process.env.DISPLAY } : undefined,
-    viewport: null // explicitly set if not using default
+    viewport: null
   })
 
   currentContext = context
@@ -66,30 +100,42 @@ async function initBrowser(namespace: string): Promise<{
   }
 
   // 2. Wait for service worker to load
-  let serviceWorker
+  let serviceWorker: Worker | undefined
   for (let i = 0; i < 50; i++) {
     serviceWorker = context
       .serviceWorkers()
       .find((sw) => sw.url().startsWith('chrome-extension://'))
     if (serviceWorker) break
-    await new Promise((res) => setTimeout(res, 100))
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise((res) => setTimeout(res, SERVICE_WORKER_POLL_INTERVAL_MS))
   }
 
   if (!serviceWorker) {
-    throw new Error('Service worker not found after waiting')
+    throw new Error('❌ Extension service worker not found after waiting')
   }
 
   const extensionId = serviceWorker.url().split('/')[2]
   const extensionURL = `chrome-extension://${extensionId}`
 
-  // 3. Open extension page
+  // 3. Take over the extension's own tab instead of opening another one
+  // const page = await acquireExtensionPage(context, extensionURL)
   const page = await context.newPage()
   page.setDefaultTimeout(120000)
 
-  // 4. Attach console logging from service worker
+  await Promise.all(
+    context
+      .pages()
+      .filter((p) => p !== page && !p.isClosed())
+      .map((p) => p.close().catch(() => { }))
+  )
+
+  // 4. Attach console logging from service worker; could make debugging easier
   try {
     serviceWorker.on('console', (msg) => {
-      console.log(`[service-worker] ${msg.text()}`)
+      const text = msg.text()
+      if (text.startsWith(SENTRY_DEBUG_LOG_PREFIX)) return
+
+      console.log(`[service-worker] ${text}`)
     })
   } catch (err) {
     console.warn('Console logging for service worker not available:', err)
@@ -99,7 +145,7 @@ async function initBrowser(namespace: string): Promise<{
 }
 
 // Wait until chrome.storage.local becomes available
-async function waitForStorage(serviceWorker) {
+async function waitForStorage(serviceWorker: Worker) {
   const maxAttempts = 50
 
   /* eslint-disable no-await-in-loop */
@@ -113,7 +159,7 @@ async function waitForStorage(serviceWorker) {
     }
 
     await new Promise((res) => {
-      setTimeout(res, 100)
+      setTimeout(res, SERVICE_WORKER_POLL_INTERVAL_MS)
     })
   }
   /* eslint-enable no-await-in-loop */
@@ -128,7 +174,11 @@ export async function bootstrap(namespace: string) {
 
   await waitForStorage(serviceWorker)
 
-  await serviceWorker.evaluate(() => chrome.storage.local.set({ isE2EStorageSet: true }))
+  await serviceWorker.evaluate((params) => chrome.storage.local.set(params), {
+    isE2EStorageSet: true,
+    ...DISMISSED_ANNOUNCEMENTS_STORAGE,
+    ...SWAP_PROVIDERS_STORAGE
+  })
   return { page, context, extensionURL }
 }
 
@@ -143,8 +193,8 @@ export async function bootstrap(namespace: string) {
  * @returns {Promise<void>} - A promise that resolves once the operation completes.
  */
 export async function bootstrapWithStorage(
-  namespace,
-  storageParams,
+  namespace: string,
+  storageParams: Record<string, unknown>,
   shouldUnlockKeystoreManually = false
 ) {
   // Initialize browser and page using bootstrap
@@ -167,6 +217,8 @@ export async function bootstrapWithStorage(
     selectedAccount,
     isE2EStorageSet: true,
     isSetupComplete: 'true',
+    ...DISMISSED_ANNOUNCEMENTS_STORAGE,
+    ...SWAP_PROVIDERS_STORAGE,
     ...(!shouldUnlockKeystoreManually && {
       keyStoreUid,
       keystoreKeys,
@@ -183,13 +235,6 @@ export async function bootstrapWithStorage(
    * If something goes wrong with any of the functions below, e.g., `typeSeedPhrase`,
    * this `bootstrapWithStorage` won't return the expected object (browser, recorder, etc.),
    * and the CI will hang for a long time as the recorder won't be stopped in the `afterEach` block and will continue recording.
-   * This is the message we got in such a case in the CI:
-   *
-   * 'Jest did not exit one second after the test run has completed.
-   *  This usually means that there are asynchronous operations that weren't stopped in your tests.
-   *  Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.'
-   *
-   * To prevent such long-lasting handles, we are catching the error and stopping the Jest process.
    */
   if (!shouldUnlockKeystoreManually) {
     try {
@@ -198,9 +243,10 @@ export async function bootstrapWithStorage(
 
       await page.getByTestId(selectors.passphraseField).fill(KEYSTORE_PASS)
       await page.getByTestId(selectors.buttonUnlock).click()
-    } catch (e) {
-      console.log(e)
-      process.exit(1)
+    } catch (error) {
+      throw new Error(`Failed to unlock the keystore after setting the storage: ${error.message}`, {
+        cause: error
+      })
     }
   }
 

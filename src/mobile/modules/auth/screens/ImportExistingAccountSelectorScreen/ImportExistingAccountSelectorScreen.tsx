@@ -1,48 +1,114 @@
-import React, { useMemo, useRef, useState } from 'react'
-import { Animated, ScrollView, TouchableOpacity, View } from 'react-native'
-import { SvgProps } from 'react-native-svg'
+import React, { useCallback, useMemo, useState } from 'react'
+import { ScrollView, View } from 'react-native'
 
-import DiagonalRightArrowIcon from '@common/assets/svg/DiagonalRightArrowIcon'
+import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
+import LedgerLetterIcon from '@common/assets/svg/LedgerLetterIcon'
+import NfcIcon from '@common/assets/svg/NfcIcon'
 import PrivateKeyIcon from '@common/assets/svg/PrivateKeyIcon'
 import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import SafeIcon from '@common/assets/svg/SafeIcon'
+import ScanIcon from '@common/assets/svg/ScanIcon'
+import ViewOnlyIcon from '@common/assets/svg/ViewOnlyIcon'
 import SeedPhraseIcon from '@common/assets/svg/SeedPhraseIcon'
+import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
+import TrezorLockIcon from '@common/assets/svg/TrezorLockIcon'
 import Button from '@common/components/Button'
-import Panel from '@common/components/Panel'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
+import ExpandableImportMethod, {
+  getImportMethodTestID,
+  IMPORT_METHOD_ICON_SLOT_SIZE,
+  ImportMethod
+} from '@common/modules/auth/components/ExpandableImportMethod'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
+import useNfcAccountImport from '@common/modules/hardware-wallets/nfc/hooks/useNfcAccountImport'
+import { NfcWalletConfigs } from '@common/modules/hardware-wallets/nfc/wallets'
+import { NfcWalletIcons } from '@common/modules/hardware-wallets/nfc/wallets/icons'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
-import { THEME_TYPES } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
   MobileLayoutWrapperMainContent
 } from '@mobile/components/MobileLayoutWrapper'
 
-import getStyles from './styles'
+type ExpandableImportMethodTitle = 'Safe' | 'NFC card'
 
-const VISIBLE_BUTTONS_COUNT = 4
+const ImportMethodButton = React.memo(
+  ({
+    title,
+    onPress,
+    icon: IconComponent,
+    iconSize = IMPORT_METHOD_ICON_SLOT_SIZE,
+    iconColor
+  }: ImportMethod) => {
+    const { theme } = useTheme()
+    const { t } = useTranslation()
 
-type ButtonType = {
-  title: string
-  onPress: () => void
-  icon: React.FC<SvgProps>
-}
+    return (
+      <Button
+        type="tertiary"
+        onPress={onPress}
+        testID={getImportMethodTestID(title)}
+        childrenContainerStyle={{
+          ...flexbox.directionRow,
+          ...flexbox.alignCenter,
+          ...flexbox.justifySpaceBetween,
+          ...flexbox.flex1
+        }}
+      >
+        <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+          <View
+            style={[
+              flexbox.center,
+              { width: IMPORT_METHOD_ICON_SLOT_SIZE, height: IMPORT_METHOD_ICON_SLOT_SIZE }
+            ]}
+          >
+            <IconComponent
+              width={iconSize}
+              height={iconSize}
+              color={iconColor || theme.iconPrimary}
+            />
+          </View>
+          <Text style={spacings.mlSm} fontSize={16} weight="medium">
+            {t(title)}
+          </Text>
+        </View>
+        <RightArrowIcon color={theme.iconPrimary} />
+      </Button>
+    )
+  }
+)
+
+ImportMethodButton.displayName = 'ImportMethodButton'
 
 const ImportExistingAccountSelectorScreen = () => {
-  const { theme, themeType } = useTheme(getStyles)
   const { t } = useTranslation()
+  const { theme } = useTheme()
 
   const { goToPrevRoute, goToNextRoute } = useOnboardingNavigation()
-  const [showMore, setShowMore] = useState(false)
+  // One open at a time, so the list doesn't grow past the screen
+  const [expandedMethodTitle, setExpandedMethodTitle] =
+    useState<ExpandableImportMethodTitle | null>(null)
+  // The card session runs on this screen: the tap and PIN prompts come up in the
+  // globally mounted NfcCardSessionModal and the account picker follows.
+  const { scanCard } = useNfcAccountImport()
 
-  const animatedHeight = useRef(new Animated.Value(0)).current
-  const animatedOpacity = useRef(new Animated.Value(0)).current
-
-  const buttons: ButtonType[] = useMemo(
+  // The methods before Safe
+  const buttons: ImportMethod[] = useMemo(
     () => [
+      {
+        // Accounts the user already has in the Ambire extension come over with a sync
+        title: 'Already an Ambire user',
+        onPress: () => {
+          goToNextRoute(ROUTES.importFromExtension)
+        },
+        icon: AmbireLogoSquare,
+        // The full Ambire purple, not the logo's default lighter tint
+        iconColor: theme.primary
+      },
       {
         title: 'Private key',
         onPress: () => {
@@ -56,10 +122,73 @@ const ImportExistingAccountSelectorScreen = () => {
           goToNextRoute(ROUTES.importSeedPhrase)
         },
         icon: SeedPhraseIcon
+      },
+      {
+        title: 'Ledger',
+        onPress: () => {
+          goToNextRoute(ROUTES.ledgerConnect)
+        },
+        icon: LedgerLetterIcon
+      },
+      {
+        title: 'Trezor',
+        onPress: () => {
+          goToNextRoute(ROUTES.trezorConnect)
+        },
+        icon: TrezorLockIcon
+      }
+    ],
+    [goToNextRoute, theme.primary]
+  )
+
+  const safeImportMethods: ImportMethod[] = useMemo(
+    () => [
+      // The same text and icons as the Safe options of the add account menu
+      {
+        title: 'Import by address',
+        onPress: () => {
+          goToNextRoute(ROUTES.safeImportAddress)
+        },
+        icon: ImportAccountIcon,
+        testID: getImportMethodTestID('Safe by address')
+      },
+      {
+        title: 'Import by owner',
+        onPress: () => {
+          goToNextRoute(ROUTES.safeImportByOwner)
+        },
+        icon: SingleKeyIcon,
+        testID: getImportMethodTestID('Safe by owner')
       }
     ],
     [goToNextRoute]
   )
+
+  const goToQrConnect = useCallback(() => goToNextRoute(ROUTES.qrConnect), [goToNextRoute])
+
+  const goToViewOnlyAccountAdder = useCallback(
+    () => goToNextRoute(ROUTES.viewOnlyAccountAdder),
+    [goToNextRoute]
+  )
+
+  const nfcCards: ImportMethod[] = useMemo(
+    () =>
+      NfcWalletConfigs.map(({ type, label }) => ({
+        title: label,
+        onPress: () => scanCard(type),
+        icon: NfcWalletIcons[type]
+      })),
+    [scanCard]
+  )
+
+  const toggleExpandedMethod = useCallback((title: ExpandableImportMethodTitle) => {
+    setExpandedMethodTitle((prevTitle) => (prevTitle === title ? null : title))
+  }, [])
+  const toggleSafeImportMethods = useCallback(
+    () => toggleExpandedMethod('Safe'),
+    [toggleExpandedMethod]
+  )
+  const toggleNfcCards = useCallback(() => toggleExpandedMethod('NFC card'), [toggleExpandedMethod])
 
   return (
     <MobileLayoutContainer>
@@ -70,93 +199,31 @@ const ImportExistingAccountSelectorScreen = () => {
       >
         <View style={[flexbox.justifySpaceBetween, flexbox.flex1]}>
           <ScrollView contentContainerStyle={[flexbox.justifySpaceBetween]}>
-            {buttons
-              .slice(0, VISIBLE_BUTTONS_COUNT)
-              .map(({ title, onPress, icon: IconComponent }) => (
-                <Button
-                  key={title}
-                  type="tertiary"
-                  onPress={onPress}
-                  testID={`import-method-${title.toLocaleLowerCase().split(' ').join('-')}`}
-                  childrenContainerStyle={{
-                    ...flexbox.directionRow,
-                    ...flexbox.alignCenter,
-                    ...flexbox.justifySpaceBetween,
-                    ...flexbox.flex1
-                  }}
-                >
-                  <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                    <IconComponent width={24} height={24} color={theme.iconPrimary} />
-                    <Text style={spacings.mlSm} fontSize={16} weight="medium">
-                      {t(title)}
-                    </Text>
-                  </View>
-                  <RightArrowIcon color={theme.iconPrimary} />
-                </Button>
-              ))}
-            <Animated.View
-              style={{ height: animatedHeight, opacity: animatedOpacity, overflow: 'hidden' }}
-            >
-              {buttons
-                .slice(VISIBLE_BUTTONS_COUNT)
-                .map(({ title, onPress, icon: IconComponent }) => (
-                  <Button
-                    key={title}
-                    type="tertiary"
-                    onPress={onPress}
-                    testID={`import-method-${title.toLocaleLowerCase().split(' ').join('-')}`}
-                    childrenContainerStyle={{
-                      ...flexbox.directionRow,
-                      ...flexbox.alignCenter,
-                      ...flexbox.justifySpaceBetween,
-                      ...flexbox.flex1
-                    }}
-                  >
-                    <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                      <IconComponent width={24} height={24} color={theme.iconPrimary} />
-                      <Text style={spacings.mlSm} fontSize={14} weight="medium">
-                        {t(title)}
-                      </Text>
-                    </View>
-                    <RightArrowIcon
-                      {...(themeType === THEME_TYPES.DARK ? { color: theme.primaryText } : {})}
-                    />
-                  </Button>
-                ))}
-            </Animated.View>
+            {buttons.map((button) => (
+              <ImportMethodButton key={button.title} {...button} />
+            ))}
+            <ExpandableImportMethod
+              title="Safe"
+              icon={SafeIcon}
+              iconSize={20}
+              options={safeImportMethods}
+              isExpanded={expandedMethodTitle === 'Safe'}
+              onToggle={toggleSafeImportMethods}
+            />
+            <ImportMethodButton title="QR-based" onPress={goToQrConnect} icon={ScanIcon} />
+            <ExpandableImportMethod
+              title="NFC card"
+              icon={NfcIcon}
+              options={nfcCards}
+              isExpanded={expandedMethodTitle === 'NFC card'}
+              onToggle={toggleNfcCards}
+            />
+            <ImportMethodButton
+              title="Watch an address"
+              onPress={goToViewOnlyAccountAdder}
+              icon={ViewOnlyIcon}
+            />
           </ScrollView>
-          {buttons.length > VISIBLE_BUTTONS_COUNT && (
-            <TouchableOpacity
-              onPress={() => setShowMore(!showMore)}
-              testID="show-more-btn"
-              style={[
-                flexbox.directionRow,
-                flexbox.alignCenter,
-                spacings.pvMi,
-                spacings.prTy,
-                spacings.plSm,
-                {
-                  borderRadius: 50,
-                  alignSelf: 'center',
-                  backgroundColor: theme.secondaryBackground
-                }
-              ]}
-            >
-              <Text appearance="tertiaryText" style={spacings.mrMi} fontSize={14} weight="medium">
-                {t(showMore ? 'Less' : 'More')}
-              </Text>
-              <Animated.View>
-                <DiagonalRightArrowIcon
-                  color={theme.iconPrimary}
-                  height={20}
-                  width={20}
-                  style={{
-                    transform: [{ rotate: showMore ? '90deg' : '0deg' }]
-                  }}
-                />
-              </Animated.View>
-            </TouchableOpacity>
-          )}
         </View>
       </MobileLayoutWrapperMainContent>
     </MobileLayoutContainer>

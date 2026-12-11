@@ -1,16 +1,17 @@
-import React, { forwardRef, useCallback, useMemo } from 'react'
-import { FlatList, GestureHandlerRootView } from 'react-native-gesture-handler'
-import Animated from 'react-native-reanimated'
-import { DropProvider, useSortableList } from 'react-native-reanimated-dnd'
+import React, { forwardRef, useCallback } from 'react'
+import { ListRenderItemInfo } from 'react-native'
+import ReorderableList, { ReorderableListReorderEvent } from 'react-native-reorderable-list'
 
-import flexbox from '@common/styles/utils/flexbox'
+import { playHaptic } from '@common/services/haptics'
 
 import { DraggableFlatListProps } from './DraggableFlatList.d'
-import DraggableItem from './DraggableItem'
-import { DraggableItemInternalContext } from './DraggableItemInternalContext'
+import DraggableItem from './DraggableItem.native'
 
-const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
-
+/**
+ * A FlatList whose rows keep their place in the layout, so they are virtualized, measured
+ * by their own height and packed again when one is removed. A drag starts from the element
+ * a row spreads `listeners` on.
+ */
 const DraggableFlatList = forwardRef(
   <T,>(
     {
@@ -18,97 +19,47 @@ const DraggableFlatList = forwardRef(
       keyExtractor,
       renderItem,
       onDragEnd,
-      getItemLayout,
-      scrollableWrapperStyles,
-      contentContainerStyle,
+      dragEnabled = true,
       keyboardShouldPersistTaps,
       keyboardDismissMode,
       ...rest
     }: DraggableFlatListProps<T>,
     ref: any
   ) => {
-    // react-native-reanimated-dnd requires items to have an 'id' property for positioning.
-    const sortableData = useMemo(
-      () =>
-        data.map((item) => ({
-          ...item,
-          id: keyExtractor(item)
-        })),
-      [data, keyExtractor]
+    const handleReorder = useCallback(
+      // Called only when the row was dropped in a new place
+      ({ from, to }: ReorderableListReorderEvent) => {
+        playHaptic('selection')
+        onDragEnd(from, to)
+      },
+      [onDragEnd]
     )
 
-    // We use the hook directly to have more control over the FlatList props
-    const {
-      scrollViewRef,
-      dropProviderRef,
-      handleScroll,
-      handleScrollEnd,
-      contentHeight,
-      getItemProps
-    } = useSortableList({
-      data: sortableData as any,
-      itemKeyExtractor: (item: any) => item.id,
-      enableDynamicHeights: true, // Default to dynamic heights
-      estimatedItemHeight: 72
-    })
-
-    const handleDrop = useCallback(
-      (id: string, position: number) => {
-        const oldIndex = data.findIndex((item) => keyExtractor(item) === id)
-        if (oldIndex !== -1 && oldIndex !== position) {
-          onDragEnd(oldIndex, position)
-        }
-      },
-      [data, keyExtractor, onDragEnd]
-    )
-
-    const memoizedRenderItem = useCallback(
-      ({ item, index }: { item: any; index: number }) => {
-        const itemProps = getItemProps(item, index)
-        const id = item.id
-
-        return (
-          <DraggableItemInternalContext.Provider value={{ ...itemProps, item, onDrop: handleDrop }}>
-            <DraggableItem key={id} id={id}>
-              {(isDragging, listeners, attributes) =>
-                renderItem(item, index, isDragging, listeners, attributes)
-              }
-            </DraggableItem>
-          </DraggableItemInternalContext.Provider>
-        )
-      },
-      [getItemProps, renderItem, handleDrop]
+    const renderReorderableItem = useCallback(
+      ({ item, index }: ListRenderItemInfo<T>) => (
+        <DraggableItem>
+          {(isDragging, listeners, attributes) =>
+            renderItem(item, index, isDragging, listeners, attributes)
+          }
+        </DraggableItem>
+      ),
+      [renderItem]
     )
 
     return (
-      <GestureHandlerRootView style={[flexbox.flex1, scrollableWrapperStyles]}>
-        <DropProvider ref={dropProviderRef}>
-          <AnimatedFlatList
-            //@ts-ignore
-            ref={(r: any) => {
-              if (scrollViewRef) {
-                if (typeof scrollViewRef === 'function') scrollViewRef(r)
-                //@ts-ignore
-                else if (scrollViewRef.current !== undefined) scrollViewRef.current = r
-              }
-              if (typeof ref === 'function') ref(r)
-              else if (ref) ref.current = r
-            }}
-            data={sortableData as any}
-            keyExtractor={(item: any) => item.id}
-            renderItem={memoizedRenderItem as any}
-            onScroll={handleScroll}
-            scrollEventThrottle={16}
-            contentContainerStyle={[contentContainerStyle, { minHeight: contentHeight }]}
-            onScrollEndDrag={handleScrollEnd}
-            onMomentumScrollEnd={handleScrollEnd}
-            simultaneousHandlers={dropProviderRef}
-            keyboardShouldPersistTaps={keyboardShouldPersistTaps || 'handled'}
-            keyboardDismissMode={keyboardDismissMode || 'none'}
-            {...Object.fromEntries(Object.entries(rest).filter(([k]) => k !== 'itemHeight'))}
-          />
-        </DropProvider>
-      </GestureHandlerRootView>
+      <ReorderableList
+        ref={ref}
+        data={data}
+        keyExtractor={keyExtractor}
+        renderItem={renderReorderableItem}
+        onReorder={handleReorder}
+        dragEnabled={dragEnabled}
+        // Lets the dragged row's handle tell it is the one being dragged
+        shouldUpdateActiveItem
+        keyboardShouldPersistTaps={keyboardShouldPersistTaps || 'handled'}
+        keyboardDismissMode={keyboardDismissMode || 'none'}
+        {...rest}
+      />
     )
   }
 )

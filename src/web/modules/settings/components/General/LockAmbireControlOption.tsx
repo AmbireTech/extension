@@ -9,10 +9,16 @@ import useNavigation from '@common/hooks/useNavigation'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
+
+const selectHasPasswordSecret = (state: AllControllersMappingType['KeystoreController']) =>
+  state.hasPasswordSecret
+
 const LockAmbireControlOption = () => {
   const { t } = useTranslation()
   const { navigate } = useNavigation()
-  const { hasPasswordSecret } = useController('KeystoreController').state
+  const { state: hasPasswordSecret } = useController('KeystoreController', selectHasPasswordSecret)
   const { dispatch: mainDispatch } = useController('MainController')
 
   const handleLockAmbire = useCallback(() => {
@@ -26,10 +32,11 @@ const LockAmbireControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
-      title={t('Lock Ambire')}
+      settingsItemId="lockAmbire"
+      title={t(SETTINGS_ITEMS.lockAmbire.title)}
       description={
         hasPasswordSecret
-          ? t('Lock the Ambire Wallet extension, requiring your password the next time you use it.')
+          ? t(SETTINGS_ITEMS.lockAmbire.description)
           : t('To lock the Ambire Wallet extension, please create a extension password first.')
       }
       renderIcon={<LockIcon />}

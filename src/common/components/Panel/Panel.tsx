@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react'
-import { Pressable, TextStyle, View, ViewProps, ViewStyle } from 'react-native'
+import { TextStyle, View, ViewProps, ViewStyle } from 'react-native'
 
-import LeftArrowIcon from '@common/assets/svg/LeftArrowIcon'
+import HeaderButton, { HEADER_BUTTON_SIZE } from '@common/components/HeaderButton'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
@@ -24,6 +24,8 @@ export interface PanelProps extends ViewProps {
   panelWidth?: number
   panelRef?: React.MutableRefObject<any>
   innerStyle?: ViewStyle
+  /** Overrides the spacing below the title of an onboarding panel */
+  titleContainerStyle?: ViewStyle
 }
 
 export const getPanelPaddings = (
@@ -44,16 +46,19 @@ export const getPanelPaddings = (
   }
 }
 
-const PanelBackButton = ({ onPress, style }: { onPress: () => void; style?: ViewStyle }) => {
-  const { styles, theme } = useTheme(getStyles)
+const PanelBackButton = ({
+  onPress,
+  style,
+  testID = 'panel-back-btn'
+}: {
+  onPress: () => void
+  style?: ViewStyle
+  testID?: string
+}) => {
   return (
-    <Pressable testID="panel-back-btn" onPress={onPress} style={style} hitSlop={8}>
-      {({ hovered }: any) => (
-        <View style={[styles.backBtnWrapper]}>
-          <LeftArrowIcon color={hovered ? theme.primaryText : theme.iconPrimary} />
-        </View>
-      )}
-    </Pressable>
+    <View style={style}>
+      <HeaderButton type="back" onPress={onPress} testID={testID} />
+    </View>
   )
 }
 
@@ -91,6 +96,7 @@ const Panel: React.FC<PanelProps> = ({
   panelWidth = 400,
   panelRef,
   innerStyle,
+  titleContainerStyle,
   ...rest
 }) => {
   const { styles, theme } = useTheme(getStyles)
@@ -144,10 +150,17 @@ const Panel: React.FC<PanelProps> = ({
           {...rest}
         >
           {(!!title || !!withBackButton) && (
-            <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mb2Xl]}>
+            <View
+              style={[
+                flexbox.directionRow,
+                flexbox.alignCenter,
+                spacings.mb2Xl,
+                titleContainerStyle
+              ]}
+            >
               {!!withBackButton && <PanelBackButton onPress={onBackButtonPress} />}
               {!!title && <PanelTitle title={title} />}
-              {!!withBackButton && <View style={{ width: 20 }} />}
+              {!!withBackButton && <View style={{ width: HEADER_BUTTON_SIZE }} />}
             </View>
           )}
           {children}

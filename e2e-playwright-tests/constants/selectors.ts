@@ -4,47 +4,47 @@ import { buildSelector } from '@helpers/buildSelector'
 const selectors = {
   getStarted: {
     createNewAccountButton: 'create-new-account-btn',
-    createRecoveryPhraseButton: 'review-seed-phrase-btn',
     importAccountButton: 'button-import-account',
-    confirmationMessageForViewOnly: 'added-successfully-text',
+    personalizeAccountsHeader: 'personalize-accounts-header',
     confirmationMessageAmbireWallet: 'wallet-ready-to-use-text',
-    savedPhraseButton: 'create-seed-phrase-write-continue-btn',
-    recoveryPhraseHeader: 'back-up-recovery-phrase-text',
-    copyRecoveryPhraseButton: 'copy-recovery-phrase',
-    recoveryPhraseCopiedSnackbar: 'success-0', // first snackbar that appears has value 0 after dash
     checkbox: 'checkbox',
     enterPassField: 'enter-pass-field',
     repeatPassField: 'repeat-pass-field',
     createKeystorePassBtn: 'create-keystore-pass-btn',
-    watchAddress: 'watch-an-address-button',
     addMoreAccountsButton: 'add-more-accounts-btn',
     addOneMoreAddress: 'add-one-more-address',
     importExistingAccBtn: 'import-existing-account-btn',
     importMethodPrivateBtn: 'import-method-private-key',
     importMethodRecoveryPhrase: 'import-method-recovery-phrase',
     importMethodJSON: 'import-method-json-backup-file',
+    importMethodWatchAddress: 'import-method-watch-an-address',
     enterSeedPhraseField: 'enter-seed-phrase-field',
     enterPrivateKeyField: 'enter-private-key-field',
+    addOneMorePrivateKey: 'add-one-more-private-key',
     advancedPassPhraseSwitch: 'enable-passphrase-toggle',
     recoveryPhrasePassphraseField: 'input-passphrase',
+    savePassphraseSwitch: 'save-passphrase-toggle',
     warningCheckbox: 'backup-warning-checkbox',
     addressEnsField: 'address-ens-field',
     showMoreBtn: 'show-more-btn',
+    moreImportMethods: 'more-import-methods',
     viewOnlyBtnImport: 'view-only-button-import',
     importBtn: 'import-button',
     openDashboardButton: 'onboarding-completed-open-dashboard-btn',
-    editFirstAccNameButton: 'edit-btn-for-edit-name-field-0', // same id used for clearing input field; after edit for checking confirmation pill 'Save'
+    editFirstAccNameButton: 'edit-btn-for-edit-name-field-0', // opens the edit account name modal
     editAccountNameInputField: 'edit-name-field-0',
-    saveAndContinueBtn: 'button-save-and-continue',
+    saveFirstAccNameButton: 'edit-name-field-0-save-button',
+    saveAndContinueBtn: 'button-proceed',
     hdPathLegerLive: 'hd-path-option-ledger-live',
     changeHDPathButton: 'change-hd-path-btn',
     hdPathConfirmButton: 'hd-path-confirm-btn',
     hdPathLegerLegacy: 'hd-path-option-ledger-legacy',
-    smartAccountPicker: 'add-account-' // need add index 5
+    smartAccountPicker: 'add-account-', // need add index 5
+    viewOnlyInputAddressField: 'view-only-address-field-0'
   },
   dashboard: {
     dashboardGasTankBalance: 'dashboard-gas-tank-balance',
-    appsButton: 'dashboard-button-apps',
+    appsButton: 'dashboard-button-explore',
     tokensTabButton: 'tokens-defi',
     noTokensText: 'no-tokens-text',
     tokenTitleText: '[data-testid^="token-balance-"]',
@@ -69,13 +69,17 @@ const selectors = {
     confirmedTransactionPill: '(//div[contains(text(),"Confirmed")])[2]', // TODO: chage once we have id on FE
     activityTransactionConfirmed: 'activity-confirmed-step',
     fuelGasTankTransactionPill: '//div[contains(text(),"Fuel gas tank with")]', // TODO: chage once we have id on FE,
-    grantApprovalText: '//div[contains(text(),"Grant approval")]', // TODO: change once we have id on FE,
+    grantApprovalText: '//div[contains(text(),"Approve")]', // TODO: change once we have id on FE,
     magnifyingGlassIcon: 'search-glass-icon',
     tokensNetworksDropdownButton: 'networks-dropdown-tokens',
     nftNetworkDropdownButton: 'networks-dropdown-collectibles',
     defiNetworkDropdownButton: 'networks-dropdown-defi',
     activityNetworkDropdownButton: 'networks-dropdown-activity',
     tokenBalance: '[data-testid^="token-balance"]',
+    // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
+    tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,
+    // Renders only once every network of the portfolio has loaded
+    tokensListFooter: 'tokens-list-footer',
     networkBase: '//div[text()="Base"]',
     nftTitle: 'collection-item',
     nftsTitle: '[data-testid^="collection-item"]',
@@ -83,21 +87,19 @@ const selectors = {
     yesHideItButton: 'yes-hide-it-text',
     hideTokenModalTitle: 'hide-token-modal-title',
     hideTokenModalDescription: 'hide-token-modal-description',
-    rewardsButton: 'dashboard-button-rewards',
     rewardsForClaimingButton: 'marketing-banner-button',
-    rewardsLink: '//div[contains(text(),"Ambire Rewards")]',
-    projectedRewardsClaimButton: 'projected-rewards-claim-button',
-    searchInputPlaceholder: 'search-input-placeholder'
+    searchInputPlaceholder: 'search-input-placeholder',
+    searchInputField: 'search-input-field'
   },
   settings: {
+    navAccounts: 'settings-nav-accounts',
+    navRecoveryPhrases: 'settings-nav-recovery-phrases',
     createNewRecoveryPhraseButton: 'create-new-recovery-phrase',
     importAccountButton: 'import-account',
     connectHardwareWallet: 'connect-hardware-wallet',
     watchAnAddressButton: 'watch-an-address-button',
-    viewOnlyAddressField: 'address-ens-field',
     viewOnlyImportButton: 'view-only-button-import',
     validENSDomainText: '//div[contains(text(),"Valid ENS domain")]',
-    addedSuccessfullyText: '//div[contains(text(),"Added successfully")]',
     accessAccFromDashboardInfoText: '//div[contains(text(),"access your accounts")]',
     addAccountButton: 'add-account-modal',
     hiddenTokenName: 'hidden-token-name', // works for custom tokens section
@@ -105,6 +107,7 @@ const selectors = {
     unhideTokenButton: 'unhide-button',
     youDontHaveInfoText: 'you-dont-have-any-text', // there can be multiple on same page,
     manageAccountTreeDotsButton: 'account', // on accounts page, has multiple sam IDs,
+    accountOptionsButton: (addr: string) => `account-options-${addr}`, // kebab menu on an account row, unique per address
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
     transactionHistory: {
@@ -128,6 +131,8 @@ const selectors = {
       recoveryPhrase1: '//div[contains(text(),"Recovery Phrase 1")]',
       accountAddress: 'address'
     },
+    confirmExtensionPassField: 'passphrase-field',
+    confirmExtensionButton: 'button-submit',
     customTokens: {
       addCustomTokenButton: 'add-custom-token-button',
       addTokenModalTitle: 'add-token-modal-title-text',
@@ -159,44 +164,27 @@ const selectors = {
     explorer: {
       txnSignedStep: 'signed-step',
       txnProgressStep: 'txn-progress-step',
+      balanceChangesStep: 'balance-changes-step',
       txnConfirmedStep: 'finalized-rows',
       recepientAddressBlock: 'recipient-address-undefined'
     },
-    backButton: 'back-button',
+    closeSheetButton: 'bottom-sheet-close-button',
     amountField: 'amount-field',
+    // The `$` before the amount field while it takes dollars
+    amountFieldDollarSign: 'amount-field-dollar-sign',
     proceedBtn: 'proceed-btn',
-    transactionError: '//span[contains(text(),"Error")]' // e.g. snackbar when relayer is down
-  },
-  // TODO: update selectors wiyh testID
-  ambireRewards: {
-    connectAmbireButton: '//button[contains(text(),"Connect Ambire")]',
-    claimRewardButton: '//button[contains(text(),"Claim")]',
-    readAnnouncementHyperlink: '//a[contains(@href, "rewards-enters")]',
-    faqFirstQuestion: '//span[contains(text(),"What is Ambire")]',
-    faqFirstAnswer: '(//div/p)[2]',
-    faqSecondQuestion: '//span[contains(text(),"Is Ambire")]',
-    faqSecondAnswer: '(//div/p)[3]',
-    faqThirdQuestion: '//span[contains(text(),"Can I participate with a wallet")]',
-    faqThirdAnswer: '(//div/p)[4]',
-    faqFourthQuestion: '//span[contains(text(),"Which tokens")]',
-    faqFourthAnswer: '(//div/p)[5]',
-    faqFifthQuestion: '//span[contains(text(),"How is Swap&Bridge")]',
-    faqFifthAnswer: '(//div/p)[6]',
-    faqSixthQuestion: '//span[contains(text(),"Can I use my")]',
-    faqSixthAnswer: '(//div/p)[7]',
-    faqSeventhQuestion: '//span[contains(text(),"Can I participate with multiple")]',
-    faqSeventhAnswer: '(//div/p)[8]',
-    faqEightQuestion: '//span[contains(text(),"How long is the current")]',
-    faqEightAnswer: '(//div/p)[9]',
-    faqNinthQuestion: '//span[contains(text(),"What are projected")]',
-    faqNinthAnswer: '(//div/p)[10]',
-    pageTitle: '//h1',
-    pageDescription: '//p',
-    homePage: '//span[contains(text(),"Home")]',
-    leaderboardPage: '//span[contains(text(),"Rewards")]',
-    rewardsPoolPage: '//span[contains(text(),"Rewards Pool")]',
-    walletPage: '//span[contains(text(),"$Wallet")]',
-    faqPage: '//span[contains(text(),"FAQ")]'
+    transactionError: '//span[contains(text(),"Error")]', // e.g. snackbar when relayer is down,
+    dualChoiceModalAcceptButton: 'dual-choice-modal-primary-button',
+    dualChoiceModalTitle: 'dual-choice-modal-title-text',
+    previousFeeAmountText: 'previous-fee-amount',
+    updatedFeeAmountText: 'updated-fee-amount',
+    feeAmountUsdText: 'fee-amount-usd',
+    signPassAuthField: 'signing-auth-password-field',
+    signConfirmButton: 'signing-auth-confirm-button',
+    bundlerWarning: 'bundler-warning',
+    bundlerWarningRetryButton: 'bundler-warning-retry-button',
+    // Error toasts get the test ID `error-<toast id>`
+    errorToastTestIdPrefix: 'error-'
   },
   sigtool: {
     connectWalletButton: '.button-connect',
@@ -216,15 +204,19 @@ const selectors = {
     sigToolIconButton: 'manage-dapp-dropdown',
     sigToolNetworkEth: '//div[contains(text(), "Ethereum")]',
     sigToolNetworkBase: '//div[contains(text(), "Base")]',
-    disconnectButton: '//div[contains(text(), "Disconnect")]'
+    disconnectButton: '//button[contains(text(), "Disconnect Wallet")]',
+    disconnectDapp: '//div[contains(text(), "Disconnect")]'
   },
   swapAndBridge: {
     fromTokenDropdown: 'from-token-select',
     receiveTokenDropdown: 'to-token-select',
-    oneInchSwapRoute: '//div[contains(text(), "1Inch")]',
-    kyberSwapRoute: '//div[contains(text(), "Kyberswap")]',
+    receiveNetworkDropdown: 'to-network-select',
+    selectedRoute: 'selected-route',
+    unselectedRoute: 'route',
+    routeStepProtocol: 'route-step-protocol',
     sushiSwapRoute: 'div:has-text("SushiSwap Aggregator")' // no route
   },
+  searchInput: 'search-input',
   backArrowButton: 'back-arrow-button',
   account: 'account',
   importMethodTrezor: 'import-method-trezor',
@@ -252,13 +244,13 @@ const selectors = {
   createSeedPrepareCheckboxDyn: 'create-seed-prepare-checkbox',
   reviewSeedPhraseBtn: 'review-seed-phrase-btn',
   recoveryWithSeedWordDyn: 'recovery-with-seed-word',
-  createSeedPhraseWriteContinueBtn: 'create-seed-phrase-write-continue-btn',
   seedWordNumberToBeEntered: 'seed-word-number-to-be-entered',
   seedWordPositionFieldDyn: 'seed-word-position-field',
   createSeedPhraseConfirmContinueBtn: 'create-seed-phrase-confirm-continue-btn',
   personalizeAccount: 'personalize-account',
   pinExtensionCloseBtn: 'pin-extension-close-btn',
   accountSelectBtn: 'account-select-btn',
+  accountRow: (addr: string) => `account-${addr}`, // unique per address, unlike `account`
   selectSeedPhraseLength: 'select-seed-phrase-length',
   option24WordsSeedPhrase: 'option-i-have-24-word-phrase',
   selectChangeHdPath: 'select-change-hd-path',
@@ -274,10 +266,13 @@ const selectors = {
   repeatNewPassField: 'repeat-new-pass-field',
   changeDevicePassButton: 'change-device-pass-button',
   bottomSheet: 'bottom-sheet',
+  /** The root of a sheet, which holds its content and its footer (the `bottomSheet` ID is on the content only) */
+  sheetRoot: '[data-vaul-detached-wrapper]',
   devicePassSuccessModal: 'device-pass-success-modal',
   lockExtensionButton: 'lock-extension-button',
   passphraseField: 'passphrase-field',
   buttonUnlock: 'button-unlock',
+  buttonUnlockBiometricsIcon: 'button-unlock-biometrics-icon',
   fullBalance: 'full-balance',
   tabNft: 'tab-nft',
   collectionItem: 'collection-item',
@@ -285,7 +280,6 @@ const selectors = {
   collectibleRow: 'collectible-row',
   addressBookMyWalletContactDyn: 'address-book-my-wallet-contact',
   continueAnywayCheckboxSaB: 'checkbox',
-  continueAnywayButton: '//div[contains(text(),"Continue anyway")]',
   transferButtonConfirm: 'transfer-button-confirm',
   addAccountField: 'add-account-field',
   importExistingSeedBtn: 'import-existing-seed-btn',
@@ -311,13 +305,11 @@ const selectors = {
   refreshButton: 'refresh-button',
   dashboardGasTankBalance: 'dashboard-gas-tank-balance',
   createSmartAccountGasTankModalButton: 'create-smart-account-gas-tank-modal-button',
-  recieveNetworkBase: 'option-8453',
-  recieveNetworkOptimism: 'option-10',
   confirmFollowUpTxn: 'confirm-follow-up-txns-checkbox',
   USDC: 'option-0x0b2c639c533813f4aa9d7837caf62653d097ff85.usdc',
   signTransactionButton: 'transaction-button-sign',
+  signAccountOpScrollView: 'sign-account-op-scroll-view',
   maxAvailableAmount: 'max-available-amount',
-  searchInput: 'search-input',
   // Swap & Bridge selectors
   selectRouteButton: 'select-route',
   routeLoadingTextSab: 'route-loading-text-sab',
@@ -354,7 +346,7 @@ const selectors = {
   // TODO: change once we have IDs on FE
   disableNetworkButton: 'disable-network-btn',
   disableNetworkConfirmButton: 'disable-network-confirm-btn',
-  addRPCURLButton: '//div[.//div[text()="RPC URL"]]//div[text()="Add"]',
+  addRPCURLButton: '//div[.//div[text()="Add RPC URL"]]//div[text()="Add"]',
   addNetworkButton: '//div[.//div[text()="Network details"]]//div[text()="Add network"]',
   connectWalletButton:
     "//div[.//span[text()='Include Testnets']]//button[normalize-space()='Connect Wallet']",
@@ -365,27 +357,56 @@ const selectors = {
   networkDetailEditButton: '//div[.//div[text()="Network details"]]//div[text()="Edit"]',
   // edit network modal
   editNetworkModalTitle: '//div[text()="Edit network"]',
-  editNetworkCancelButton: '//div[contains(text(),"Cancel")]',
+  editNetworkCloseButton: '[data-testid="bottom-sheet-close-button"]',
   editNetworkSaveButton: '//div[contains(text(),"Save")]',
+  // the round buttons in a sheet's header row
+  sheetBackButton: 'bottom-sheet-back-button',
+  sheetCloseButton: 'bottom-sheet-close-button',
   networkSettingsSavedSnackbar: (networkName: string) =>
     `((//div[contains(normalize-space(), "${networkName} settings saved!")]))[4]`, // TODO: snackbar selector finding 8 elements; change once we have ID on FE
   // Sign
   dappConnectButton: 'dapp-connect-button',
   dappSecurityCheckPassed: 'dapp-security-check-passed',
   signMessageButton: 'button-sign',
+  switchAccountButton: 'switch-account-button',
+  switchAccountDenyButton: 'switch-account-deny-button',
+  rejectRequestOptionCurrent: 'reject-request-option-current',
+  transactionCallDyn: (index: number) => `recipient-address-${index}`, // one card per call on the sign transaction screen
+  // The account select in the header of the dapp connect screen
+  dappConnectAccountSelect: 'account-select-toggle',
+  dappConnectAccountOption: (addr: string) => `account-select-option-${addr}`,
+  dappConnectShowAccount: (addr: string) => `account-select-show-${addr}`,
+  dappConnectLimitToSelectedAccount: 'account-select-visible-section-action',
+  dappConnectAccountSelectDone: 'account-select-done',
   // Notifications
   networkSuccessfullyAddedSnackbar:
     '(//div[contains(normalize-space(), "Network successfully added!")])[4]', // TODO: snackbar selector finding 8 elements; change once we have ID on FE
   contactSuccessfullyAddedSnackbar:
     '(//div[contains(normalize-space(), "Contact added to Address Book")])[4]', // TODO: snackbar selector finding 8 elements; change once we have ID on FE
-  importMethodLedger: 'import-method-ledger'
+  importMethodLedger: 'import-method-ledger',
+  keystoreMigration: {
+    recoveryPhraseRow: (id: string) => `recovery-phrase-row-${id}`,
+    manageRecoveryPhrase: (id: string) => `manage-recovery-phrase-${id}`,
+    manageRecoveryPhraseHeader: 'manage-recovery-phrase-header',
+    recoveryPhraseValue: 'recovery-phrase-value',
+    recoveryPhrasePassphraseValue: 'recovery-phrase-passphrase-value',
+    revealRecoveryPhraseButton: 'reveal-recovery-phrase-button',
+    copyRecoveryPhraseButton: 'copy-recovery-phrase-button',
+    keyOptionsButton: (addr: string, type: string) => `key-options-${addr}-${type}`,
+    privateKeyValue: 'private-key-value',
+    privateKeyBlurContainer: 'private-key-blur-container',
+    revealPrivateKeyButton: 'reveal-private-key-button',
+    copyPrivateKeyButton: 'copy-private-key-button'
+  }
 }
 
 type SelectorKey = keyof typeof selectors
 type Selectors = { [K in SelectorKey]?: string }
 
 export const SELECTORS: Selectors = Object.fromEntries(
-  Object.entries(selectors).map(([key, value]) => [key, buildSelector(value)])
+  Object.entries(selectors)
+    .filter((entry): entry is [SelectorKey, string] => typeof entry[1] === 'string')
+    .map(([key, value]) => [key, buildSelector(value)])
 )
 
 export default selectors

@@ -7,22 +7,31 @@ import SystemThemeIcon from '@common/assets/svg/SystemThemeIcon'
 import ControlOption from '@common/components/ControlOption'
 import FatToggle from '@common/components/FatToggle'
 import useBiometrics from '@common/hooks/useBiometrics'
+import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useController from '@common/hooks/useController'
+import useExtraEntropy from '@common/hooks/useExtraEntropy'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
+import {
+  isSettingsItemVisible,
+  SETTINGS_ITEMS
+} from '@common/modules/settings/constants/settingsItems'
+import { getPlatformText } from '@common/modules/settings/constants/settingsPages'
 
 const BiometricsOption = () => {
   const { t } = useTranslation()
   const { selectedThemeType } = useTheme()
-  const { isEnrolled, saveBiometricsSecret, removeBiometricsSecret } = useBiometrics()
+  const { saveBiometricsSecret, removeBiometricsSecret } = useBiometrics()
+  const { canEnableBiometrics } = useBiometricsAvailability()
+  const { getExtraEntropy } = useExtraEntropy()
 
   const {
-    state: { hasBiometricsSecret, statuses },
+    state: { hasBiometricsSecret, hasPasswordSecret, statuses },
     dispatch: keystoreDispatch
   } = useController('KeystoreController')
 
-  if (!isEnrolled) return null
+  if (!isSettingsItemVisible('biometrics', { hasPasswordSecret, canEnableBiometrics })) return null
 
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
@@ -46,7 +55,7 @@ const BiometricsOption = () => {
         type: 'method',
         params: {
           method: 'addSecret',
-          args: ['biometrics', secret, '', true]
+          args: ['biometrics', secret, getExtraEntropy(), true]
         }
       })
     }
@@ -54,8 +63,9 @@ const BiometricsOption = () => {
 
   return (
     <ControlOption
-      title={t('Biometrics unlock')}
-      description={t('Use biometrics to unlock your wallet.')}
+      settingsItemId="biometrics"
+      title={t(SETTINGS_ITEMS.biometrics.title)}
+      description={t(getPlatformText(SETTINGS_ITEMS.biometrics.description))}
       style={spacings.mbTy}
       renderIcon={
         selectedThemeType === THEME_TYPES.SYSTEM ? (

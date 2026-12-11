@@ -5,7 +5,15 @@ import { SpeculosDevice } from 'libs/speculos-device/device'
 
 import { expect, Page } from '@playwright/test'
 
-import { BasePage } from './basePage'
+import { BroadcastMode } from '../utils/broadcastMock'
+import { AMBIRE_RPC_URL, BasePage, longPressButton } from './basePage'
+
+const PORTFOLIO_REFRESH_WINDOW_MS = 5000
+const FIRST_TIME_RECIPIENT_WARNING = 'First time sending to this address.'
+const HOLD_TO_PROCEED_TEXT = 'Hold to proceed'
+const HOLD_TO_PROCEED_DURATION_MS = 5000
+const CONTACT_FORM_OPEN_ATTEMPT_TIMEOUT_MS = 5000
+const CONTACT_FORM_OPEN_TIMEOUT_MS = 30000
 
 export class TransferPage extends BasePage {
   async navigateToTransfer() {
@@ -21,10 +29,14 @@ export class TransferPage extends BasePage {
   }
 
   async fillAmount(token: Token) {
-    await this.page.waitForTimeout(2000) // script misses click due to modal animation sometimes
+    const bottomSheet = this.page.getByTestId(selectors.bottomSheet)
+
+    // A sheet keeps its test ID until its close animation ends, and while it is there the
+    // script misses the click or the input
+    await expect(bottomSheet).toHaveCount(0)
     await this.clickOnMenuToken(token)
     // Amount
-    await this.page.waitForTimeout(2000) // script misses input due to modal animation sometimes
+    await expect(bottomSheet).toHaveCount(0)
     await this.entertext(selectors.transaction.amountField, '0.001')
   }
 
@@ -32,19 +44,45 @@ export class TransferPage extends BasePage {
     // clear input if any
     await this.clearFieldInput(selectors.getStarted.addressEnsField)
     await this.entertext(selectors.getStarted.addressEnsField, address)
-    await this.page.waitForTimeout(1000)
   }
 
-  async holdToProceedForUnknownAddress() {
-    // For unknown addresses, the proceed button becomes a hold-to-proceed button
-    // We need to hold it for the required duration (1600ms) to agree and proceed
-    const holdButton = this.page.getByTestId('proceed-btn')
+  /** Checks that an unknown recipient with no earlier send shows the warning and asks for a hold. */
+  async expectFirstTimeRecipientHold() {
+    await expect(this.page.getByText(FIRST_TIME_RECIPIENT_WARNING)).toBeVisible()
+    await expect(this.page.getByTestId(selectors.transaction.proceedBtn)).toHaveText(
+      HOLD_TO_PROCEED_TEXT
+    )
+  }
 
-    // Press and hold the button for the required duration
-    await holdButton.hover()
-    await this.page.mouse.down()
-    await this.page.waitForTimeout(2000) // Hold for 2 seconds to ensure completion
-    await this.page.mouse.up()
+  /** Checks that a known recipient, such as a contact, needs no hold to proceed. */
+  async expectNoRecipientHold() {
+    const proceedButton = this.page.getByTestId(selectors.transaction.proceedBtn)
+
+    // A missing button would also pass the text check
+    await expect(proceedButton).toBeVisible()
+    await expect(proceedButton).not.toHaveText(HOLD_TO_PROCEED_TEXT)
+  }
+
+  /**
+   * The message the send form shows under the recipient field, such as a warning or an error.
+   * Pass `exact: false` to match a message by its start, when the rest names an address or account.
+   */
+  recipientMessage(text: string, { exact = true }: { exact?: boolean } = {}) {
+    return this.page.getByText(text, { exact })
+  }
+
+  /** The short form of the address that a name typed in the recipient field resolves to, like `(0xd8dA6...A96045)`. */
+  resolvedAddressPreview(address: string) {
+    return this.page.getByText(`(${address.slice(0, 7)}...${address.slice(-6)})`, { exact: true })
+  }
+
+  /** The "Add to address book" button that the send form shows for an unknown recipient. */
+  get addToAddressBookButton() {
+    return this.page.getByTestId(selectors.sendFormAddToAddresBook)
+  }
+
+  get addToBatchButton() {
+    return this.page.getByTestId(selectors.addToBatchButton)
   }
 
   async fillForm(token: Token, recipientAddress: string) {
@@ -55,6 +93,9 @@ export class TransferPage extends BasePage {
   }
 
   async addToBatch() {
+    // The app ignores a press while the form is still on its way to the background, and enables
+    // the button only once the background has the whole form
+    await this.expectButtonEnabled(selectors.addToBatchButton)
     await this.click(selectors.addToBatchButton)
   }
 
@@ -62,14 +103,17 @@ export class TransferPage extends BasePage {
     await this.fillRecipient(recepientAddress)
 
     // open Add new contact form
-    const addNewContactModal = await this.isVisible(selectors.formAddContactNameField)
+    const contactNameField = this.page.getByTestId(selectors.formAddContactNameField)
+    const addToAddressBookButton = this.page.getByTestId(selectors.sendFormAddToAddresBook)
     // work around; sometimes the one click does not open the modal
-    if (!addNewContactModal) {
-      await this.click(selectors.sendFormAddToAddresBook)
-    }
+    await expect(async () => {
+      if (!(await contactNameField.isVisible())) {
+        await addToAddressBookButton.click({ timeout: CONTACT_FORM_OPEN_ATTEMPT_TIMEOUT_MS })
+      }
+      await expect(contactNameField).toBeVisible({ timeout: CONTACT_FORM_OPEN_ATTEMPT_TIMEOUT_MS })
+    }).toPass({ timeout: CONTACT_FORM_OPEN_TIMEOUT_MS })
 
     // add new contact
-    await this.page.waitForTimeout(1000)
     await this.entertext(selectors.formAddContactNameField, contactName)
     await this.click(selectors.formAddToContactsButton)
 
@@ -81,11 +125,15 @@ export class TransferPage extends BasePage {
   }
 
   async assertAddedContact(contactName: string, contactAddress: string) {
-    const addedContactName = this.page.locator(`//div[contains(text(),"${contactName}")]`)
-    const addedContactAddress = this.page.locator(`//div[contains(text(),"${contactAddress}")]`)
+    const addedContact = this.page
+      .getByTestId(selectors.contactNameText)
+      .filter({ hasText: contactName })
+    const addedContactAddress = addedContact.getByTestId(selectors.contactAddressText)
 
-    await expect(addedContactName).toContainText(contactName)
-    await expect(addedContactAddress).toContainText(contactAddress)
+    // The address can be full or shortened depending on the ENS lookup state.
+    await expect(addedContact).toContainText(contactName)
+    await expect(addedContactAddress).toContainText(contactAddress.slice(0, 7))
+    await expect(addedContactAddress).toContainText(contactAddress.slice(-6))
   }
 
   // TODO: move to dashboard page once POM is refactored
@@ -110,26 +158,69 @@ export class TransferPage extends BasePage {
     await this.compareText(selectors.dashboard.activityTransactionConfirmed, 'Confirmed')
   }
 
-  // changing fee speed and checking fee amount, if above 0.1$ transaction won't be signed
+  /**
+   * Goes to the dashboard after transfers were added to the batch and opens the batch's sign
+   * screen from the dashboard banner. Returns the window of the sign screen.
+   */
+  async openBatchSignScreen(): Promise<Page> {
+    await this.click(selectors.goDashboardButton)
+
+    const signScreenPromise = this.page.context().waitForEvent('page')
+    await this.page.getByTestId(selectors.bannerButtonOpen).first().click()
+
+    return signScreenPromise
+  }
+
+  /** Checks that the first call on a sign screen names its recipient `recipientName`. */
+  async expectSignScreenRecipientName(signScreen: Page, recipientName: string) {
+    await expect(signScreen.getByTestId(selectors.transactionCallDyn(0))).toContainText(
+      recipientName
+    )
+  }
+
+  // changing fee speed and checking fee amount, if above 0.1$ the broadcast is mocked
   async signSlowSpeedTransaction({
     sendToken,
+    receiveToken,
     feeToken,
-    payWithGasTank = true, // pay with gas tank by default
+    payWithGasTank = true, // a given fee token is paid from the Gas Tank by default
+    feePayerAddress = baParams.envSelectedAccount,
     message,
     ledgerSimulatorControls,
-    holdProceedButton = true
+    holdProceedButton = true,
+    awaitConfirmation = true,
+    assertPortfolioRefreshScopedToSendNetwork = true,
+    broadcast = 'mocked'
   }: {
     sendToken: Token
+    // The token a swap or bridge receives. A fast bridge can complete inside the refresh window,
+    // and the app then refreshes the portfolio of its network too
+    receiveToken?: Token
     feeToken?: Token
     payWithGasTank?: boolean
+    // The BA pays the fee also for other accounts, so the Ledger BA test covers paying from another account
+    feePayerAddress?: string
     message: string
     ledgerSimulatorControls?: SpeculosDevice
     holdProceedButton?: boolean
-  }) {
+    awaitConfirmation?: boolean
+    // When true, asserts that broadcasting a transaction refreshes the portfolio ONLY for the send
+    // token's network (a guard against a past regression that refreshed every enabled network).
+    // The check captures all portfolio RPC calls during a short window after broadcast and assumes
+    // the broadcast is their only trigger — true only for an isolated test. In a long-lived shared
+    // session the app's periodic (every 2 min) all-network portfolio refresh can land inside that
+    // window and fail the check, so shared-state callers must set this to false.
+    assertPortfolioRefreshScopedToSendNetwork?: boolean
+    // 'mocked' answers the broadcast without reaching a chain, also when the fee is within the limit
+    broadcast?: BroadcastMode
+  }): Promise<BroadcastMode> {
     // Proceed
     await this.expectButtonEnabled(selectors.transaction.proceedBtn)
     if (holdProceedButton) {
-      await this.longPressButton(selectors.transaction.proceedBtn, 5)
+      await longPressButton(
+        this.page.getByTestId(selectors.transaction.proceedBtn),
+        HOLD_TO_PROCEED_DURATION_MS
+      )
     } else {
       await this.click(selectors.transaction.proceedBtn)
     }
@@ -138,96 +229,117 @@ export class TransferPage extends BasePage {
     await this.handlePriceWarningModals()
 
     // Select slow speed
-    await this.click(selectors.transaction.feeSpeedSelectDropdown)
-    await this.click(selectors.transaction.feeSpeedSlow)
+    await this.selectSlowFeeSpeed(this.page)
 
-    // Select fee token; default Gas Tank
-    if (!payWithGasTank) {
-      await this.selectFeeToken(baParams.envSelectedAccount, feeToken, payWithGasTank)
+    // Select the fee token, from the Gas Tank when payWithGasTank is set. Without a fee token the
+    // app's default fee option pays.
+    if (feeToken) {
+      await this.selectFeeToken(feePayerAddress, feeToken, payWithGasTank)
     }
 
-    const feeSelector = await this.page
-      .getByTestId(selectors.transaction.feeTokensSelectDropdown)
-      .locator(selectors.transaction.feeTokenInDollars)
-      .innerText()
-    const feeDollarsAmount = Number.parseFloat(feeSelector.replace(/[^0-9.]/g, ''))
+    // Sign & Broadcast
+    // The signing authentication (password/biometrics re-confirmation) modal is mobile-only -
+    // on web the keystore signs directly once signButton is clicked, with nothing further to
+    // confirm here.
+    const broadcastMode = await this.signTransaction({
+      signPage: this.page,
+      broadcastMode: broadcast,
+      signButton: this.page.getByTestId(selectors.signButton),
+      successLocator: this.page
+        .getByTestId(selectors.transaction.confirmingYourTransactionText)
+        .or(this.page.getByTestId(selectors.txnStatus)),
+      beforeSignClick: async () => {
+        // Starts at the first press, so a slow signing step can't catch the periodic refresh
+        await this.monitorRequests()
+        await ledgerSimulatorControls?.resetEvents()
+      },
+      afterSignClick: async () => {
+        if (!ledgerSimulatorControls) return
 
-    if (feeDollarsAmount > 0.1) {
-      console.warn(
-        `⚠️ Fee amount ($${feeDollarsAmount}) exceeds the $0.10 limit; transaction signing skipped.`
-      )
-    } else {
-      // start monitoring requests
-      await this.monitorRequests()
-
-      // Sign & Broadcast
-      await this.expectButtonEnabled(selectors.signButton)
-      await this.click(selectors.signButton)
-
-      if (ledgerSimulatorControls && !payWithGasTank) {
-        await ledgerSimulatorControls.signTransaction()
-      } else if (ledgerSimulatorControls && payWithGasTank) {
-        await ledgerSimulatorControls.signSmartAccountTransaction()
+        if (payWithGasTank) {
+          await ledgerSimulatorControls.signSmartAccountTransaction()
+        } else {
+          await ledgerSimulatorControls.signTransaction()
+        }
       }
+    })
 
-      await this.isVisible(selectors.transaction.confirmingYourTransactionText)
-      // Validate requests
-      const { rpc } = this.getCategorizedRequests()
+    // The refresh starts a moment after the broadcast, so the requests are collected for a fixed
+    // window. A condition wait cannot prove that no other network is refreshed.
+    if (assertPortfolioRefreshScopedToSendNetwork) {
+      await this.page.waitForTimeout(PORTFOLIO_REFRESH_WINDOW_MS)
+    }
 
-      this.stopMonitorRequests()
+    // Validate requests
+    const { rpc } = this.getCategorizedRequests()
 
-      // Verify that portfolio updates run only for the send token network.
-      // A previous regression was triggering updates on all enabled networks after a broadcast,
-      // which caused a significant performance downgrade.
+    this.stopMonitorRequests()
+
+    // Verify that portfolio updates run only for the send token network, and for the receive
+    // token network of a bridge.
+    // A previous regression was triggering updates on all enabled networks after a broadcast,
+    // which caused a significant performance downgrade.
+    // Skipped in shared state (see assertPortfolioRefreshScopedToSendNetwork above): the
+    // periodic all-network portfolio refresh can overlap the monitoring window there.
+    if (assertPortfolioRefreshScopedToSendNetwork) {
+      const refreshedChainNames = [
+        ...new Set(
+          receiveToken ? [sendToken.chainName, receiveToken.chainName] : [sendToken.chainName]
+        )
+      ]
+      const refreshedRpcUrls = refreshedChainNames.map(
+        (chainName) => `${AMBIRE_RPC_URL}/${chainName}`
+      )
+
       expect(
-        rpc.every((req) => req === `https://invictus.ambire.com/${sendToken.chainName}`),
+        rpc.every((req) => refreshedRpcUrls.includes(req)),
         `Invalid portfolio update behavior detected.
-   After a broadcast, the portfolio must be refreshed only for *${sendToken.chainName}*.
+   After a broadcast, the portfolio must be refreshed only for *${refreshedChainNames.join(', ')}*.
    However, RPC requests were also made for other networks: ${rpc.toString()}`
       ).toEqual(true)
-
-      // validate success message
-      const timeout = 180000
-      await this.compareText(selectors.txnStatus, message, { timeout })
-
-      // Close page
-      await this.click(selectors.closeProgressModalButton)
     }
+
+    if (awaitConfirmation) {
+      // validate success message
+      const timeout = 30000
+      await this.compareText(selectors.txnStatus, message, { timeout })
+    }
+
+    // Close page
+    await this.click(selectors.closeProgressModalButton)
+
+    return broadcastMode
   }
 
   async checkRecepientTransactionOnExplorer({
     newPage,
-    recepientAddress,
     options
   }: {
     newPage: Page
     recepientAddress: string
     options?: { expectedTransactionsCount?: number }
   }): Promise<void> {
-    const expectedTransactionsCount = options?.expectedTransactionsCount ?? 1 // expect at least 1 transaction
-    let transactionDetails: any
+    const expectedTransactionsCount = options?.expectedTransactionsCount ?? 1
 
-    // assert signed block
     await expect(newPage.getByTestId(selectors.transaction.explorer.txnSignedStep)).toContainText(
       'Signed'
     )
 
-    // assert transaction details block
-    await expect(newPage.getByTestId(selectors.transaction.explorer.txnProgressStep)).toContainText(
-      'Transaction details'
-    )
+    const details = newPage.getByTestId(selectors.transaction.explorer.txnProgressStep)
+    await expect(details).toContainText('Transaction details')
 
-    for (let i = 0; i < expectedTransactionsCount; i++) {
-      // eslint-disable-next-line no-await-in-loop
-      transactionDetails = newPage
-        .getByTestId(selectors.transaction.explorer.recepientAddressBlock)
-        .nth(i)
+    const blocks = details.locator('[data-testid^="recipient-address-"]')
+    await expect(blocks).toHaveCount(expectedTransactionsCount)
+
+    for (let i = 0; i < expectedTransactionsCount; i += 1) {
+      const block = blocks.nth(i)
+      if (!(await block.getByText('Amount').isVisible())) {
+        await block.getByText('Send', { exact: true }).click()
+      }
+      await expect(block).toContainText('0.001')
+      await expect(block).toContainText('USDC')
     }
-    await expect(transactionDetails).toHaveText(/Send/)
-    await expect(transactionDetails).toHaveText(/0\.001/)
-    await expect(transactionDetails).toHaveText(/USDC/)
-    await expect(transactionDetails).toHaveText(new RegExp(recepientAddress))
-    // assert confirmed block
+
     await expect(
       newPage.getByTestId(selectors.transaction.explorer.txnConfirmedStep)
     ).toContainText('confirmed')

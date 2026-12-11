@@ -1,4 +1,4 @@
-import React, { FC, useCallback } from 'react'
+import React, { FC, useCallback, useEffect } from 'react'
 import { Pressable, View } from 'react-native'
 
 import OpenIcon from '@common/assets/svg/OpenIcon'
@@ -6,6 +6,7 @@ import SuccessAnimation from '@common/components/SuccessAnimation'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
@@ -14,7 +15,7 @@ import CopyText from '@common/components/CopyText'
 type CompletedProps = {
   isLoading?: boolean
   title: string
-  titleSecondary: string
+  titleSecondary?: string
   openExplorerText: string
   explorerLink?: string
   beforeLinkOpenHandler?: Function
@@ -31,6 +32,11 @@ const Completed: FC<CompletedProps> = ({
   const { addToast } = useToast()
   const { theme } = useTheme()
 
+  // Together with the success animation, once confirming ends
+  useEffect(() => {
+    if (!isLoading) playHaptic('success')
+  }, [isLoading])
+
   const handleOpenExplorer = useCallback(async () => {
     if (!explorerLink) return
 
@@ -46,12 +52,19 @@ const Completed: FC<CompletedProps> = ({
   return (
     <View style={flexbox.alignCenter}>
       <SuccessAnimation style={spacings.mbSm} isLoading={isLoading} />
-      <Text fontSize={20} weight="medium" style={spacings.mbTy} testID="txn-status">
+      <Text
+        fontSize={20}
+        weight="medium"
+        style={titleSecondary ? spacings.mbTy : spacings.mbXl}
+        testID="txn-status"
+      >
         {title}
       </Text>
-      <Text weight="medium" appearance="secondaryText" style={spacings.mbXl}>
-        {titleSecondary}
-      </Text>
+      {!!titleSecondary && (
+        <Text weight="medium" appearance="secondaryText" style={spacings.mbXl}>
+          {titleSecondary}
+        </Text>
+      )}
       {(!!explorerLink || isLoading) && (
         <Pressable
           onPress={handleOpenExplorer}

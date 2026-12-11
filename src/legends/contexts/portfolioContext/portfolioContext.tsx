@@ -3,7 +3,7 @@ import React, { createContext, useCallback, useEffect, useMemo, useRef, useState
 
 import { STK_WALLET, UNI_V3_WALLET_WETH_POOL } from '@ambire-common/consts/addresses'
 import { networks } from '@ambire-common/consts/networks'
-import { getUniV3Positions } from '@ambire-common/libs/defiPositions/providers'
+import { getUniV3Positions } from '@ambire-common/libs/defiPositions/rpc/uniswapV3/uniswapV3'
 import {
   PortfolioProjectedRewardsResult,
   PortfolioRewardsResult,
@@ -11,6 +11,8 @@ import {
 } from '@ambire-common/libs/portfolio/interfaces'
 import { getRpcProvider } from '@ambire-common/services/provider'
 import { calculateRewardsStats } from '@ambire-common/utils/rewards'
+import { storage } from '@common/services/storage'
+import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeaders'
 import { RELAYER_URL } from '@env'
 import { LEGENDS_SUPPORTED_NETWORKS_BY_CHAIN_ID } from '@legends/constants/networks'
 import useAccountContext from '@legends/hooks/useAccountContext'
@@ -43,6 +45,7 @@ type WalletTokenInfo = {
   percentageStakedWallet: number
   stakedWallets: number
   walletPrice: number
+  apy: number
   season2PoolInfo: {
     poolSize: number
     totalVolumeSwapAndBridge: number
@@ -60,7 +63,7 @@ const PortfolioContext = createContext<{
   userRewardsStats: ProjectedRewardsStats | null
   xWalletClaimableBalance: PortfolioRewardsResult['xWalletClaimableBalance'] | null
 }>({
-  updateAccountPortfolio: () => { },
+  updateAccountPortfolio: () => {},
   isLoadingClaimableRewards: true,
   walletTokenInfo: null,
   walletTokenPrice: null,
@@ -106,6 +109,13 @@ const PortfolioProvider: React.FC<any> = ({ children }) => {
   const updatePrices = useCallback(async () => {
     try {
       setIsLoadingPrices(true)
+      const featureFlags = await storage.get('flags', {})
+      if (featureFlags.tokenPrices === false) {
+        setWalletTokenPrice(null)
+        setEthTokenPrice(undefined)
+        return
+      }
+
       const cenaInfo = await fetch(
         'https://cena.ambire.com/api/v3/simple/price?ids=weth,ambire-wallet&vs_currencies=usd'
       ).then((r) => r.json())
@@ -124,7 +134,7 @@ const PortfolioProvider: React.FC<any> = ({ children }) => {
     }
     try {
       setIsLoadingPortfolioProjectionData(true)
-      const additionalPortfolioResponse = await fetch(
+      const additionalPortfolioResponse = await fetchWithRelayerCustomHeaders(
         `${RELAYER_URL}/v2/identity/${connectedAccount}/portfolio-additional`
       )
 
@@ -265,7 +275,7 @@ const PortfolioProvider: React.FC<any> = ({ children }) => {
   const fetchWalletTokenInfo = useCallback(async () => {
     try {
       setIsLoadingWalletTokenInfo(true)
-      const response = await fetch(`${RELAYER_URL}/wallet-token/info`)
+      const response = await fetchWithRelayerCustomHeaders(`${RELAYER_URL}/wallet-token/info`)
       if (!response.ok) throw new Error('Failed to fetch wallet token info')
       const data = await response.json()
       setWalletTokenInfo(data)
@@ -303,7 +313,7 @@ const PortfolioProvider: React.FC<any> = ({ children }) => {
       ethTokenPrice === undefined || uniswapWalletPosition === undefined
         ? undefined
         : uniswapWalletPosition.eth * ethTokenPrice +
-        uniswapWalletPosition.wallet * walletTokenPrice
+          uniswapWalletPosition.wallet * walletTokenPrice
 
     const stkBalanceUSD = stkBalance === undefined ? undefined : stkBalance * walletTokenPrice
 

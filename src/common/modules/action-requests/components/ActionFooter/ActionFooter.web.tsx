@@ -1,11 +1,15 @@
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import Button, { Props as ButtonProps } from '@common/components/Button'
 import GlassView from '@common/components/GlassView'
-import ActionsPagination from '@common/modules/action-requests/components/ActionsPagination'
-import spacings from '@common/styles/spacings'
+import HoldToProceedButton, {
+  HoldToProceedButtonProps
+} from '@common/components/HoldToProceedButton'
+import useCompactLayout from '@common/hooks/useCompactLayout'
+import RejectRequestButton from '@common/modules/action-requests/components/RejectRequestButton'
+import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -17,8 +21,23 @@ type Props = {
   resolveType?: ButtonProps['type']
   rejectButtonTestID?: string
   resolveButtonTestID?: string
+  /**
+   * Turns Reject into a button that can also clear the app's whole queue or silence it.
+   */
+  withRejectOptions?: boolean
+  /** Title of the reject options sheet, e.g. "Cancel connection". Needed with `withRejectOptions`. */
+  rejectOptionsTitle?: string
+  /** How the plain rejection reads as an option, e.g. "Cancel this connection". */
+  rejectOptionText?: string
   /** Optional custom node to replace the default resolve button */
   resolveNode?: React.ReactNode
+  /**
+   * Replaces the resolve button with a hold-to-proceed one, so the request can't be approved by
+   * accident - e.g. when the scam checker flags the app behind it
+   */
+  holdToProceed?: Pick<HoldToProceedButtonProps, 'text' | 'completeText' | 'buttonType'>
+  /** Optional content rendered above the footer buttons (e.g. view-only alert) */
+  children?: React.ReactNode
 }
 
 const ActionFooter = ({
@@ -30,34 +49,105 @@ const ActionFooter = ({
   resolveType = 'primary',
   rejectButtonTestID,
   resolveButtonTestID,
-  resolveNode
+  withRejectOptions = false,
+  rejectOptionsTitle = '',
+  rejectOptionText = '',
+  resolveNode,
+  holdToProceed,
+  children
 }: Props) => {
   const { t } = useTranslation()
+  const { isWideFooterLayout } = useCompactLayout()
 
   const handleOnResolve = useCallback(() => onResolve(), [onResolve])
-  const showReject = useMemo(() => !!onReject, [onReject])
+
+  const rejectButton = onReject ? (
+    <View style={[flexbox.flex1, { minWidth: 0 }]}>
+      <RejectRequestButton
+        text={rejectButtonText || t('Reject')}
+        hasBottomSpacing={false}
+        size="large"
+        onReject={onReject}
+        withOptions={withRejectOptions}
+        optionsTitle={rejectOptionsTitle}
+        rejectOptionText={rejectOptionText}
+        testID={rejectButtonTestID}
+      />
+    </View>
+  ) : null
+
+  const holdToProceedButton = holdToProceed ? (
+    <HoldToProceedButton
+      testID={resolveButtonTestID}
+      style={isWideFooterLayout ? flexbox.alignSelfEnd : { width: '100%', alignSelf: 'stretch' }}
+      textStyle={{
+        whiteSpace: 'nowrap'
+      }}
+      size="large"
+      text={holdToProceed.text}
+      completeText={holdToProceed.completeText}
+      buttonType={holdToProceed.buttonType}
+      onHoldComplete={handleOnResolve}
+      disabled={resolveDisabled}
+    />
+  ) : null
+  const customResolveNode = resolveNode || holdToProceedButton
+
+  const resolveButton = customResolveNode ? (
+    <View style={[flexbox.flex1, { minWidth: 0 }]}>{customResolveNode}</View>
+  ) : (
+    <View style={[flexbox.flex1, { minWidth: 0 }]}>
+      <Button
+        testID={resolveButtonTestID}
+        size="large"
+        type={resolveType}
+        hasBottomSpacing={false}
+        onPress={handleOnResolve}
+        disabled={resolveDisabled}
+        text={resolveButtonText}
+      />
+    </View>
+  )
+
+  const wideLayoutResolveNode =
+    resolveNode || (holdToProceedButton && <View style={flexbox.flex1}>{holdToProceedButton}</View>)
+
+  if (!isWideFooterLayout) {
+    return (
+      <View style={[spacings.ptSm, spacings.phSm, spacings.pbSm, { width: '100%' }]}>
+        {children}
+        <View style={[flexbox.directionRow, { width: '100%', gap: SPACING_TY }]}>
+          {rejectButton}
+          {resolveButton}
+        </View>
+      </View>
+    )
+  }
 
   return (
     <View style={[flexbox.alignCenter, spacings.pb]}>
-      <GlassView borderRadius={28}>
-        <View style={[flexbox.directionRow, spacings.phSm, spacings.pvSm]}>
+      {children}
+      <GlassView borderRadius={28} cssStyle={{ flexDirection: 'column', padding: SPACING }}>
+        <View style={[flexbox.directionRow]}>
           <View style={flexbox.flex1}>
-            {showReject && (
+            {!!onReject && (
               <View style={[flexbox.flex1, spacings.mrLg]}>
-                <Button
+                <RejectRequestButton
                   text={rejectButtonText || t('Reject')}
-                  type="danger"
                   hasBottomSpacing={false}
                   size="large"
-                  onPress={onReject}
+                  onReject={onReject}
+                  withOptions={withRejectOptions}
+                  optionsTitle={rejectOptionsTitle}
+                  rejectOptionText={rejectOptionText}
                   testID={rejectButtonTestID}
                   style={flexbox.alignSelfStart}
                 />
               </View>
             )}
           </View>
-          <ActionsPagination />
-          {resolveNode || (
+          <View style={flexbox.flex1} />
+          {wideLayoutResolveNode || (
             <View style={flexbox.flex1}>
               <Button
                 testID={resolveButtonTestID}

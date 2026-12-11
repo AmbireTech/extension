@@ -1,13 +1,13 @@
-import React, { FC, useCallback, useEffect, useMemo, useRef } from 'react'
+import React, { FC, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, ViewStyle } from 'react-native'
-import { TooltipRefProps } from 'react-tooltip'
 
 import AccountAddress from '@common/components/AccountAddress'
+import { ViewOnlyBadge } from '@common/components/AccountKeysBadge'
 import Avatar from '@common/components/Avatar'
 import Editable from '@common/components/Editable'
 import Text from '@common/components/Text'
-import { isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
@@ -21,6 +21,8 @@ import flexbox from '@common/styles/utils/flexbox'
 import ManageContact from './ManageContact'
 import getStyles from './styles'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 interface Props {
   address: string
   name?: string
@@ -28,17 +30,28 @@ interface Props {
     prefix: number
     suffix: number
     color: 'errorText'
+    differingFrom?: string
   }
   isManageable?: boolean
   isEditable?: boolean
   withCopy?: boolean
+  plainAddressMaxLength?: number
   onPress?: () => void
   style?: ViewStyle
   testID?: string
   avatarSize?: number
   fontSize?: number
   height?: number
+  isActive?: boolean
+  /** Shows a "View-only" badge next to the name, for one of the user's accounts without keys */
+  isViewOnly?: boolean
+  /** A list search, whose match at the start or the end of the address is shown in bold */
+  searchToHighlight?: string
 }
+
+const selectAccounts = (state: AllControllersMappingType['AccountsController']) => state.accounts
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
 
 const AddressBookContact: FC<Props> = ({
   address,
@@ -47,28 +60,34 @@ const AddressBookContact: FC<Props> = ({
   isManageable,
   isEditable,
   withCopy = true,
+  plainAddressMaxLength,
   onPress,
   testID,
   style = {},
   avatarSize,
   fontSize = 14,
-  height = 20
+  height = 20,
+  isActive = false,
+  isViewOnly = false,
+  searchToHighlight
 }) => {
+  const { isNarrowWebLayout } = useCompactLayout()
   const ContainerElement = onPress ? AnimatedPressable : View
 
   const { t } = useTranslation()
   const { theme } = useTheme(getStyles)
   const { addToast } = useToast()
   const { dispatch } = useControllersMiddleware()
-  const { accounts } = useController('AccountsController').state
-  const {
-    state: { account: selectedAccount }
-  } = useController('SelectedAccountController')
-  const {
-    name: reverseLookupName,
-    type: reverseLookupType,
-    isLoading
-  } = useReverseLookup({ address })
+  const { state: accounts } = useController('AccountsController', selectAccounts)
+  const { state: selectedAccount } = useController('SelectedAccountController', selectAccount)
+  const reverseLookup = useReverseLookup({
+    address,
+    // This is needed because the component is rendered in AddressInput when a valid address
+    // is entered. If the field contains an address (not an ENS name), then we do a reverse lookup,
+    // instead of forward resolution. In this case, we want to keep the ENS name up to date,
+    // but we must ensure we don't trigger it for every account in the account book list
+    privacyUpdateMode: isActive ? 'whenStale' : 'never'
+  })
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     values: {
@@ -76,9 +95,6 @@ const AddressBookContact: FC<Props> = ({
       to: theme.secondaryBackground
     }
   })
-  const tooltipRef = useRef<TooltipRefProps>(null)
-  const containerRef = useRef(null)
-
   const account = useMemo(() => {
     return accounts.find((acc) => acc.addr.toLowerCase() === address.toLowerCase())
   }, [accounts, address])
@@ -90,24 +106,6 @@ const AddressBookContact: FC<Props> = ({
     })
     addToast(t('Successfully renamed contact'))
   }
-
-  const closeTooltip = useCallback(() => {
-    tooltipRef?.current?.close()
-  }, [])
-
-  useEffect(() => {
-    if (!isWeb) return
-
-    if (!containerRef.current) return
-
-    const container = containerRef.current as HTMLElement
-
-    container.addEventListener('mouseleave', closeTooltip, { passive: true })
-
-    return () => {
-      container.removeEventListener('mouseleave', () => closeTooltip)
-    }
-  }, [closeTooltip])
 
   const smartAccountType = useMemo(() => {
     if (account?.creation) return 'Ambire'
@@ -121,7 +119,6 @@ const AddressBookContact: FC<Props> = ({
 
   return (
     <ContainerElement
-      ref={containerRef}
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
@@ -137,7 +134,14 @@ const AddressBookContact: FC<Props> = ({
       {...(onPress ? bindAnim : {})}
       testID={testID}
     >
-      <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
+      <View
+        style={[
+          flexbox.directionRow,
+          flexbox.alignCenter,
+          flexbox.flex1,
+          isNarrowWebLayout && { minWidth: 0 }
+        ]}
+      >
         <Avatar
           {...(avatarSize && { size: avatarSize })}
           pfp={address}
@@ -145,7 +149,7 @@ const AddressBookContact: FC<Props> = ({
           smartAccountType={smartAccountType}
           displayTypeBadge={displayTypeBadge}
         />
-        <View style={{ flex: 1 }}>
+        <View style={[{ flex: 1 }, isNarrowWebLayout && { minWidth: 0 }]}>
           {isEditable ? (
             <Editable
               fontSize={fontSize}
@@ -159,31 +163,48 @@ const AddressBookContact: FC<Props> = ({
               onSave={onSave}
             />
           ) : (
-            <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-              <Text fontSize={fontSize} weight="medium" style={!name && spacings.mrTy}>
+            <View
+              style={[
+                flexbox.directionRow,
+                flexbox.alignCenter,
+                isNarrowWebLayout && { minWidth: 0 }
+              ]}
+            >
+              <Text
+                fontSize={fontSize}
+                weight="medium"
+                numberOfLines={isNarrowWebLayout ? 1 : undefined}
+                style={[!name && spacings.mrTy, isViewOnly && { flexShrink: 1 }]}
+              >
                 {name ||
                   (account?.addr === selectedAccount?.addr
                     ? account?.preferences.label
                     : 'New address')}
               </Text>
+              {isViewOnly && <ViewOnlyBadge style={spacings.mlTy} />}
             </View>
           )}
-          <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+          <View
+            style={[
+              flexbox.directionRow,
+              flexbox.alignCenter,
+              isNarrowWebLayout && { flex: 1, minWidth: 0 }
+            ]}
+          >
             <AccountAddress
-              isLoading={isLoading}
-              name={reverseLookupName}
-              type={reverseLookupType}
+              {...reverseLookup}
               address={address}
               addressHighlight={addressHighlight}
               containerStyle={{ paddingVertical: 0 }}
               withCopy={withCopy}
+              plainAddressMaxLength={plainAddressMaxLength}
+              withUpdateEnsInTooltip={!isEditable}
+              searchToHighlight={searchToHighlight}
             />
           </View>
         </View>
       </View>
-      {isManageable && name ? (
-        <ManageContact tooltipRef={tooltipRef} address={address} name={name} />
-      ) : null}
+      {isManageable && name ? <ManageContact address={address} name={name} /> : null}
     </ContainerElement>
   )
 }

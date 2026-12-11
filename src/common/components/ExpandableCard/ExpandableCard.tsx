@@ -1,18 +1,23 @@
-/* eslint-disable react/jsx-no-useless-fragment */
 import React, { ReactNode, useMemo, useState } from 'react'
-import { Pressable, View, ViewStyle } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
 import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
+import { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
 
+type ContentRenderProps = {
+  isExpanded: boolean
+}
+
 type Props = {
-  content: ReactNode
+  content: ReactNode | ((props: ContentRenderProps) => ReactNode)
   expandedContent?: ReactNode
   style?: ViewStyle
   enableToggleExpand?: boolean
@@ -21,6 +26,12 @@ type Props = {
   arrowPosition?: 'left' | 'right'
   children?: ReactNode | ReactNode[]
   contentStyle?: ViewStyle
+  mobileHeaderContent?: ReactNode
+  mobileHeaderTitle?: ReactNode
+  mobileHeaderStyle?: ViewStyle
+  hideMobileContent?: boolean
+  overlayMobileHeaderControls?: boolean
+  testID?: string
 }
 
 const ExpandableCard = ({
@@ -32,12 +43,21 @@ const ExpandableCard = ({
   content,
   expandedContent,
   children,
-  contentStyle
+  contentStyle,
+  mobileHeaderContent,
+  mobileHeaderTitle,
+  mobileHeaderStyle,
+  hideMobileContent = false,
+  overlayMobileHeaderControls = false,
+  testID
 }: Props) => {
   const { styles } = useTheme(getStyles)
   const [isExpanded, setIsExpanded] = useState(!!isInitiallyExpanded)
+  const { isCompactLayout: withMobileLayout } = useCompactLayout()
+  const hasMobileHeader = withMobileLayout && (!!mobileHeaderContent || !!mobileHeaderTitle)
 
-  const Element = enableToggleExpand ? Pressable : View
+  const Element = enableToggleExpand ? AnimatedPressable : View
+  const renderedContent = typeof content === 'function' ? content({ isExpanded }) : content
 
   const icon = useMemo(
     () => (
@@ -45,7 +65,10 @@ const ExpandableCard = ({
         style={{
           opacity: enableToggleExpand ? 1 : 0.5,
           width: 28,
-          height: 28,
+          height: 24,
+          // Stays centered against the always visible content even when the row
+          // aligns its other children to the start
+          alignSelf: 'center',
           ...flexbox.center
         }}
       >
@@ -56,24 +79,63 @@ const ExpandableCard = ({
   )
 
   return (
-    <View style={[styles.container, isMobile && isExpanded && { flexGrow: 1 }, style]}>
+    <View
+      testID={testID}
+      style={[styles.container, withMobileLayout && isExpanded && { flexGrow: 1 }, style]}
+    >
       <Element onPress={() => !!enableToggleExpand && setIsExpanded((prevState) => !prevState)}>
-        <View
-          style={[
-            flexbox.directionRow,
-            flexbox.alignCenter,
-            spacings.phSm,
-            isWeb && spacings.pvSm,
-            isMobile && spacings.pvTy,
-            contentStyle
-          ]}
-        >
-          {!!hasArrow && arrowPosition === 'left' && icon}
-          <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
-            {!!content && content}
+        {hasMobileHeader && (
+          <View
+            style={[
+              flexbox.directionRow,
+              flexbox.alignCenter,
+              flexbox.justifySpaceBetween,
+              spacings.phSm,
+              spacings.ptTy,
+              mobileHeaderStyle
+            ]}
+          >
+            {!!hasArrow && arrowPosition === 'left' && icon}
+            <View
+              style={[
+                flexbox.flex1,
+                spacings.mlTy,
+                // Reserve room for the overlaid controls so the title never runs under them
+                overlayMobileHeaderControls && !!mobileHeaderContent
+                  ? { paddingRight: 28 + SPACING_TY }
+                  : {}
+              ]}
+            >
+              {mobileHeaderTitle}
+            </View>
+            {!overlayMobileHeaderControls && mobileHeaderContent}
+            {!!hasArrow && arrowPosition === 'right' && icon}
+            {overlayMobileHeaderControls && !!mobileHeaderContent && (
+              <View style={{ position: 'absolute', top: SPACING_TY, right: SPACING_SM }}>
+                {mobileHeaderContent}
+              </View>
+            )}
           </View>
-          {!!hasArrow && arrowPosition === 'right' && icon}
-        </View>
+        )}
+        {(!withMobileLayout || !hideMobileContent) && (
+          <View
+            style={[
+              flexbox.directionRow,
+              flexbox.alignCenter,
+              spacings.phSm,
+              withMobileLayout ? spacings.pvTy : isWeb && spacings.pvSm,
+              contentStyle
+            ]}
+          >
+            {!hasMobileHeader && !!hasArrow && arrowPosition === 'left' && icon}
+            <View
+              style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, { minWidth: 0 }]}
+            >
+              {!!renderedContent && renderedContent}
+            </View>
+            {!hasMobileHeader && !!hasArrow && arrowPosition === 'right' && icon}
+          </View>
+        )}
         {children}
       </Element>
       {!!isExpanded && !!expandedContent && expandedContent}

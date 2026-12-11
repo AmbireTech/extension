@@ -16,6 +16,8 @@ import useOnEnterKeyPress from '@web/hooks/useOnEnterKeyPress'
 import { createGlobalTooltipDataSet } from '../GlobalTooltip'
 import getStyles from './styles'
 
+export { BUTTON_HEIGHT } from './styles'
+
 type ButtonTypes =
   | 'primary'
   | 'secondary'
@@ -48,10 +50,13 @@ export interface Props extends PressableProps {
   children?: React.ReactNode
   childrenPosition?: 'left' | 'right'
   childrenContainerStyle?: ViewStyle
+  shouldScaleChildrenOnHover?: boolean
   innerContainerStyle?: (hovered: boolean) => ViewStyle
   testID?: string
   submitOnEnter?: boolean
   tooltipDataSet?: ReturnType<typeof createGlobalTooltipDataSet>
+  /** Overrides the style of the info icon that `tooltipDataSet` adds, e.g. to center it */
+  tooltipIconStyle?: ViewStyle
 }
 
 const OPACITY_ANIMATION = {
@@ -161,9 +166,11 @@ const Button = ({
   forceHoveredStyle = false,
   childrenPosition = 'right',
   childrenContainerStyle,
+  shouldScaleChildrenOnHover = true,
   testID,
   submitOnEnter: _submitOnEnter,
   tooltipDataSet,
+  tooltipIconStyle,
   onPress,
   ...rest
 }: Props) => {
@@ -443,10 +450,10 @@ const Button = ({
           containerStylesSizes[size],
           styles.buttonContainer,
           containerStyles[type],
-          style,
           !!accentColor && { borderColor: accentColor },
           !hasBottomSpacing && spacings.mb0,
           buttonContainerAnimatedStyle,
+          style,
           disabled && disabledStyle ? disabledStyle : {},
           disabled && !disabledStyle ? styles.disabled : {}
         ] as ViewStyle[]
@@ -529,7 +536,13 @@ const Button = ({
           <Animated.View
             style={[
               childrenContainerStyle || {
-                transform: [{ scale: childrenScaleAnimationStyle.scaleX as number }]
+                transform: [
+                  {
+                    scale: shouldScaleChildrenOnHover
+                      ? (childrenScaleAnimationStyle.scaleX as number)
+                      : 1
+                  }
+                ]
               }
             ]}
           >
@@ -558,7 +571,8 @@ const Button = ({
             height={16}
             style={{
               ...flexbox.alignSelfStart,
-              ...spacings.mlMi
+              ...spacings.mlMi,
+              ...tooltipIconStyle
             }}
             dataSet={tooltipDataSet}
           />
@@ -568,7 +582,13 @@ const Button = ({
           <Animated.View
             style={[
               childrenContainerStyle || {
-                transform: [{ scale: childrenScaleAnimationStyle.scaleX as number }]
+                transform: [
+                  {
+                    scale: shouldScaleChildrenOnHover
+                      ? (childrenScaleAnimationStyle.scaleX as number)
+                      : 1
+                  }
+                ]
               }
             ]}
           >

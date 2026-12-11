@@ -1,31 +1,41 @@
 import { nanoid } from 'nanoid'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BackHandler } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import usePrevious from '@common/hooks/usePrevious'
 import { HEADER_HEIGHT } from '@common/modules/header/components/Header/Header'
 import { SPACING_SM } from '@common/styles/spacings'
 import { getUiType } from '@common/utils/uiType'
 
-import { BottomSheetProps } from './BottomSheet'
+import { BottomSheetProps } from './types'
 import { bottomSheetCloseEventStream, openBottomSheetsCount } from './bottomSheetEventStream'
-import { BOTTOM_SHEET_Z_INDEX } from './styles'
-
-const ANIMATION_DURATION: number = 250
+import type { SheetRef } from './useSheetRef'
 
 const { isPopup, isMobileApp } = getUiType()
 
 const useBottomSheetInternal = (props: BottomSheetProps) => {
-  const { id: _id, type: _type, sheetRef, autoOpen = false, customZIndex } = props
+  const {
+    id: _id,
+    type: _type,
+    sheetRef,
+    autoOpen = false,
+    modalTopOffset: customModalTopOffset
+  } = props
   const { closeBottomSheet: _closeBottomSheet = () => {} } = props
   const closeBottomSheet = useCallback(_closeBottomSheet, [_closeBottomSheet])
-  const type = _type || (isPopup || isMobileApp ? 'bottom-sheet' : 'modal')
+  const { isNarrowWebLayout } = useCompactLayout()
+  const defaultType = isPopup || isMobileApp || isNarrowWebLayout ? 'bottom-sheet' : 'modal'
+  const resolvedType = _type || defaultType
+  const type = (() => {
+    if (isNarrowWebLayout && resolvedType === 'modal') return 'bottom-sheet'
+
+    return resolvedType
+  })()
   const isModal = type === 'modal'
   const [isOpen, setIsOpen] = useState(false)
   const prevIsOpen = usePrevious(isOpen)
-  const [isBackdropVisible, setIsBackdropVisible] = useState(false)
   const [openCountAtOpenTime, setOpenCountAtOpenTime] = useState(0)
   const { top } = useSafeAreaInsets()
 
@@ -34,10 +44,8 @@ const useBottomSheetInternal = (props: BottomSheetProps) => {
 
   const autoOpened: React.MutableRefObject<boolean> = useRef(false)
   const setRef = useCallback(
-    (node: HTMLElement | null) => {
-      // @ts-ignore
-      // eslint-disable-next-line no-param-reassign
-      sheetRef.current = node
+    (handle: SheetRef | null) => {
+      sheetRef.current = handle
       // check if component is mounted and if should autoOpen
       if (autoOpen && sheetRef.current && !autoOpened.current) {
         sheetRef.current.open()
@@ -52,13 +60,6 @@ const useBottomSheetInternal = (props: BottomSheetProps) => {
 
   useEffect(() => {
     isOpenRef.current = isOpen
-    if (prevIsOpen && !isOpen) {
-      setTimeout(() => {
-        // Delays the backdrop unmounting because of the closing animation duration
-        setIsBackdropVisible(false)
-      }, ANIMATION_DURATION)
-    }
-
     if (isOpen && !prevIsOpen) {
       setOpenCountAtOpenTime(openBottomSheetsCount.value + 1)
       openBottomSheetsCount.next(openBottomSheetsCount.value + 1)
@@ -74,7 +75,6 @@ const useBottomSheetInternal = (props: BottomSheetProps) => {
         openBottomSheetsCount.next(Math.max(0, openBottomSheetsCount.value - 1))
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
   // Hook up the back button (or action) to close the bottom sheet
@@ -94,20 +94,15 @@ const useBottomSheetInternal = (props: BottomSheetProps) => {
   }, [closeBottomSheet, isOpen])
 
   const modalTopOffset = useMemo(() => {
+    if (customModalTopOffset !== undefined) return customModalTopOffset
     if (isPopup && isModal) return 0
+    if (isNarrowWebLayout) return 0
     if (isWeb) return HEADER_HEIGHT - 20
 
-    return top + SPACING_SM
-  }, [isModal, top])
+    const topOffset = top - SPACING_SM
 
-  // Compute dynamic zIndex based on nesting level when the sheet opened
-  // Each nested sheet gets a higher zIndex so its backdrop renders on top of parent sheets
-  const computedZIndex = useMemo(() => {
-    if (customZIndex) return customZIndex
-    // Add (openCountAtOpenTime - 1) * 2 to base zIndex to ensure nested sheets stack properly
-    // Multiply by 2 to account for both the sheet and its backdrop
-    return BOTTOM_SHEET_Z_INDEX + (openCountAtOpenTime - 1) * 2
-  }, [customZIndex, openCountAtOpenTime])
+    return topOffset
+  }, [customModalTopOffset, isModal, isNarrowWebLayout, top])
 
   return {
     modalTopOffset,
@@ -116,10 +111,9 @@ const useBottomSheetInternal = (props: BottomSheetProps) => {
     isModal,
     isOpen,
     setIsOpen,
-    isBackdropVisible,
-    setIsBackdropVisible,
     id,
-    computedZIndex
+    /** Opened while another sheet was up, so it was opened from that one. */
+    isNested: openCountAtOpenTime > 1
   }
 }
 

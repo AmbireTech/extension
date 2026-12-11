@@ -1,17 +1,23 @@
-import React, { FC } from 'react'
-import { useTranslation } from 'react-i18next'
+import React, { FC, useMemo } from 'react'
 import { View } from 'react-native'
 
+import { WARNINGS } from '@ambire-common/consts/signAccountOp/errorHandling'
 import { Hex } from '@ambire-common/interfaces/hex'
 import { Network } from '@ambire-common/interfaces/network'
 import { ISignAccountOpController } from '@ambire-common/interfaces/signAccountOp'
-import { isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import PendingTransactionsSkeleton from '@common/modules/sign-account-op/components/PendingTransactions/PendingTransactionsSkeleton'
 import SafetyChecksBanner from '@common/modules/sign-account-op/components/SafetyChecksBanner'
 import TransactionSummary from '@common/modules/sign-account-op/components/TransactionSummary'
 import spacings from '@common/styles/spacings'
 import DelegationHumanization from '@web/components/DelegationHumanization'
+
+const BANNERS_SHOWN_ON_SIMULATION = [
+  WARNINGS.significantBalanceDecrease.id,
+  WARNINGS.incomingTokenCannotBeSold.id,
+  WARNINGS.incomingTokenHighSellFee.id
+]
 
 interface Props {
   network?: Network
@@ -30,19 +36,29 @@ const PendingTransactions: FC<Props> = ({
   signAccountOpState,
   size = 'lg'
 }) => {
-  const { t } = useTranslation()
   const controllerSignAccountOpState = useController('SignAccountOpController').state
+  const { isCompactLayout } = useCompactLayout()
   const { humanization, banners } = signAccountOpState || controllerSignAccountOpState || {}
 
+  // The significant balance decrease warning is shown on the simulation's "Assets out" card, and
+  // the incoming token sale warnings on its "Assets in" card
+  const visibleBanners = useMemo(
+    () => banners?.filter((banner) => !BANNERS_SHOWN_ON_SIMULATION.includes(banner.id)),
+    [banners]
+  )
+
   return (
-    <View style={isWeb ? spacings.mbLg : spacings.mb}>
-      {!!banners && !!banners.length && (
+    <View style={isCompactLayout ? spacings.mbSm : spacings.mbMd}>
+      {!!visibleBanners && !!visibleBanners.length && (
         <View style={spacings.mbTy}>
-          {banners.map((banner) => (
+          {visibleBanners.map((banner) => (
             <SafetyChecksBanner
               key={banner.id}
               type={banner.type}
+              title={banner.title}
               text={banner.text}
+              secondaryText={banner.secondaryText}
+              trustableDappUrls={banner.trustableDappUrls}
               style={spacings.mbTy}
             />
           ))}

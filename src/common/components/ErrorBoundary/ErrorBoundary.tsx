@@ -1,11 +1,14 @@
-import React, { useCallback, useState } from 'react'
+import React, { ReactNode, useCallback, useState } from 'react'
 import { Trans } from 'react-i18next'
-import { Pressable, TouchableOpacity, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
+import { Pressable, TouchableOpacity } from 'react-native'
 
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
+import FullScreenMessage from '@common/components/FullScreenMessage'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
+import SupportLink from '@common/components/SupportLink'
 import { useTranslation } from '@common/config/localization'
 import { LeanThemeProvider } from '@common/contexts/themeContext/context'
 import useTheme from '@common/hooks/useTheme'
@@ -14,27 +17,31 @@ import GestureHandler from '@common/modules/app-init/screens/AppInit/GestureHand
 import spacings from '@common/styles/spacings'
 import { DEFAULT_THEME } from '@common/styles/theme/types'
 import { THEME_TYPES, ThemeType } from '@common/styles/themeConfig'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { setStringAsync } from '@common/utils/clipboard'
 import { openInTab } from '@common/utils/links'
-import { getUiType } from '@common/utils/uiType'
 import { PortalHost } from '@gorhom/portal'
 import { isExtension } from '@web/constants/browserapi'
 
-import AmbireLogoHorizontal from '../AmbireLogoHorizontal'
 import Button from '../Button'
 import Text from '../Text'
 
 interface Props {
   error: Error
+  /** Overrides the wallet-specific title, for apps that hold no funds. */
+  title?: string
+  /** Overrides the wallet-specific reload and support instructions. */
+  description?: ReactNode
+  /** Replaces the default Ambire Wallet logo. */
+  logo?: ReactNode
 }
 
-const ErrorBoundaryInner = ({ error }: Props) => {
+const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
   const { theme, themeType } = useTheme()
   const { t } = useTranslation()
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const { addToast } = useToast()
 
   const handleCopyError = useCallback(async () => {
@@ -70,14 +77,11 @@ const ErrorBoundaryInner = ({ error }: Props) => {
         }}
         containerInnerWrapperStyles={flexbox.flex1}
       >
-        <Text
-          fontSize={20}
-          weight="semiBold"
-          numberOfLines={1}
-          style={{ ...spacings.mbLg, textAlign: 'center' }}
-        >
-          {t('Error Details')}
-        </Text>
+        <SheetHeaderRow style={spacings.mbLg}>
+          <Text fontSize={20} weight="semiBold" numberOfLines={1} style={{ textAlign: 'center' }}>
+            {t('Error Details')}
+          </Text>
+        </SheetHeaderRow>
 
         <Text style={{ ...spacings.mbTy, textAlign: 'center' }}>
           {t('This report provides technical details.')}
@@ -127,83 +131,21 @@ const ErrorBoundaryInner = ({ error }: Props) => {
             {error.stack}
           </Text>
         </ScrollableWrapper>
-
-        <View style={[spacings.ptMd, flexbox.alignCenter]}>
-          <Button
-            text={t('Close')}
-            type="secondary"
-            size="small"
-            onPress={() => closeBottomSheet()}
-            hasBottomSpacing={false}
-          />
-        </View>
       </BottomSheet>
 
-      <View
-        style={[
-          flexbox.flex1,
-          flexbox.center,
-          {
-            backgroundColor: theme.secondaryBackground
-          }
-        ]}
-      >
-        <View
-          style={[
-            spacings.pvXl,
-            spacings.ph2Xl,
-            flexbox.alignCenter,
-            common.borderRadiusPrimary,
-            {
-              backgroundColor: hexToRgba(theme.primaryBackground, 0.6),
-              borderColor: theme.secondaryBorder,
-              borderWidth: 1
-            }
-          ]}
-        >
-          <AmbireLogoHorizontal width={124} height={43} style={spacings.mbXl} />
-          <Text
-            fontSize={20}
-            weight="medium"
-            style={[text.center, spacings.mbSm, { maxWidth: 360 }]}
-          >
-            {t('Something went wrong, but your funds are safe!')}
-          </Text>
-          <View
-            style={{
-              maxWidth: 360,
-              ...spacings.mb,
-              marginHorizontal: 'auto'
-            }}
-          >
+      <FullScreenMessage
+        title={title ?? t('Something went wrong, but your funds are safe!')}
+        description={
+          description ?? (
             <Text fontSize={14} style={text.center}>
               {t('Try reloading the page. If the issue persists, restart your browser or ')}
-              <TouchableOpacity
-                onPress={() =>
-                  openInTab({ url: 'https://help.ambire.com/en', shouldCloseCurrentWindow: true })
-                }
-              >
-                <Text
-                  fontSize={14}
-                  weight="medium"
-                  color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
-                >
-                  {t('contact Support')}
-                </Text>
-              </TouchableOpacity>
+              <SupportLink />
               {t(' for assistance.')}
             </Text>
-          </View>
-          <TouchableOpacity style={{ ...spacings.mbXl }} onPress={() => openBottomSheet()}>
-            <Text
-              fontSize={12}
-              underline
-              color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
-            >
-              {t('Show Details')}
-            </Text>
-          </TouchableOpacity>
-
+          )
+        }
+        logo={logo}
+        actions={
           <Button
             style={{
               width: 200
@@ -212,13 +154,23 @@ const ErrorBoundaryInner = ({ error }: Props) => {
             onPress={() => window.location.reload()}
             hasBottomSpacing={false}
           />
-        </View>
-      </View>
+        }
+      >
+        <TouchableOpacity style={{ ...spacings.mbXl }} onPress={() => openBottomSheet()}>
+          <Text
+            fontSize={12}
+            underline
+            color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
+          >
+            {t('Show Details')}
+          </Text>
+        </TouchableOpacity>
+      </FullScreenMessage>
     </GestureHandler>
   )
 }
 
-const ErrorBoundary = ({ error }: Props) => {
+const ErrorBoundary = ({ error, title, description, logo }: Props) => {
   const [themeType] = useState<ThemeType>(
     ((isExtension && localStorage.getItem('fallbackSelectedThemeType')) as ThemeType | undefined) ||
       DEFAULT_THEME
@@ -229,7 +181,7 @@ const ErrorBoundary = ({ error }: Props) => {
     // To ensure that the ErrorBoundary has access to the theme and wraps as many components as possible,
     // we render a ThemeProvider with a forced theme type.
     <LeanThemeProvider selectedThemeType={themeType} updateThemeType={() => {}}>
-      <ErrorBoundaryInner error={error} />
+      <ErrorBoundaryInner error={error} title={title} description={description} logo={logo} />
     </LeanThemeProvider>
   )
 }

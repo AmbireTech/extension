@@ -4,13 +4,17 @@ import { SpeculosDevice } from 'libs/speculos-device'
 
 import { expect } from '@playwright/test'
 
+import { clickAndWaitForWindowClose, clickButtonThatClosesWindow } from '../utils/requestWindow'
 import { BasePage } from './basePage'
+
+const LEDGER_CONNECTION_DETECTION_MS = 5000
 
 export class SignMessagePage extends BasePage {
   async signMessage(
     message: string,
     type: 'plain' | 'hex' | 'typed',
-    ledgerSimulatorControls: SpeculosDevice = undefined
+    ledgerSimulatorControls: SpeculosDevice = undefined,
+    expectedSignerAddress?: string
   ) {
     await this.page.goto('https://sigtool.ambire.com/')
 
@@ -36,6 +40,10 @@ export class SignMessagePage extends BasePage {
     const verifySubTab = dappSelectors[type].verify
     const messageTextarea = dappSelectors[type].messageTextarea
 
+    // Wait for the extension's ethereum provider to be injected before sigtool's wallet
+    // detection runs, otherwise the MetaMask option may not appear in the connect modal.
+    await this.page.waitForFunction(() => Boolean((window as any).ethereum), { timeout: 10000 })
+
     const connect = this.page.getByRole('button', { name: 'connect wallet' })
     await connect.click()
 
@@ -46,7 +54,15 @@ export class SignMessagePage extends BasePage {
     // Connect
     const actionWindowPage = await actionWindowPagePromise
     const dappConnect = actionWindowPage.getByTestId(selectors.dappConnectButton)
-    await dappConnect.click()
+    // The connect button stays disabled while the dapp security check is loading
+    // (blacklisted === 'LOADING'). We can't wait via toBeEnabled() because the button is a
+    // RN-Web Pressable <div> without role="button", so Playwright ignores its aria-disabled and
+    // treats it as always enabled. RN-Web only renders aria-disabled="true" while disabled and
+    // drops the attribute entirely once enabled, so wait for it to no longer be "true".
+    await expect(dappConnect).not.toHaveAttribute('aria-disabled', 'true', { timeout: 30000 })
+    // The connect request window closes once the connection is authorized. Wait for that
+    // instead of proceeding immediately, so signing only starts after the wallet is connected.
+    await clickAndWaitForWindowClose(dappConnect)
 
     await signSubTab.click()
 
@@ -58,9 +74,23 @@ export class SignMessagePage extends BasePage {
     const signActionWindowPagePromise = this.handleNewPage(sign)
 
     const signActionWindowPage = await signActionWindowPagePromise
-    await this.page.waitForTimeout(2000)
+
     const signMessageButton = signActionWindowPage.getByTestId(selectors.signMessageButton)
-    await signMessageButton.click()
+    await expect(signMessageButton).toBeVisible({ timeout: 30000 })
+
+    // Fixes flakiness caused by the emulator
+    // The app finds out that a Ledger is connected a moment after the window opens, and a press
+    // on Sign before that opens the "connect your Ledger" dialog instead of signing. Nothing in
+    // the window shows that the app found the device, so the wait is fixed.
+    if (ledgerSimulatorControls) {
+      await ledgerSimulatorControls.wait(LEDGER_CONNECTION_DETECTION_MS)
+    }
+
+    await clickButtonThatClosesWindow(signMessageButton)
+
+    // The signing authentication (password/biometrics re-confirmation) modal is mobile-only -
+    // on web the keystore signs directly once signMessageButton is clicked, with no further
+    // confirmation step, so there's nothing to wait for or fill in here for non-Ledger signers.
 
     if (ledgerSimulatorControls) {
       // Wait for the "Review message" screen to appear on the Ledger device before confirming the transaction flow.
@@ -74,7 +104,11 @@ export class SignMessagePage extends BasePage {
       }
     }
 
-    const signature = await this.page.locator('.signatureResult-signature').first().innerText()
+    const signatureResult = this.page.locator('.signatureResult-signature').first()
+    // Wait for the signature to actually be produced before reading it; otherwise innerText()
+    // can return an empty string and the verification step below fails intermittently.
+    await expect(signatureResult).not.toBeEmpty({ timeout: 30000 })
+    const signature = await signatureResult.innerText()
 
     // Verify
     const verifyTab = this.page.getByRole('link', { name: 'Verify' })
@@ -84,7 +118,7 @@ export class SignMessagePage extends BasePage {
     if (ledgerSimulatorControls) {
       await signerAddress.fill(LEDGER_ADDRESS)
     } else {
-      await signerAddress.fill(BA_ADDRESS)
+      await signerAddress.fill(expectedSignerAddress ?? BA_ADDRESS)
     }
 
     await verifySubTab.click()

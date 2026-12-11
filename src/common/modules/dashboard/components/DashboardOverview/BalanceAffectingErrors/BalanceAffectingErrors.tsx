@@ -19,10 +19,19 @@ import flexbox from '@common/styles/utils/flexbox'
 import BalanceAffectingErrorActions from './BalanceAffectingErrorActions'
 import Header from './Header'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 type Props = {
   networksWithErrors: string[]
   reloadAccount: () => void
 } & Omit<ReturnType<typeof useBalanceAffectingErrors>, 'networksWithErrors'>
+
+const selectPortfolioIsAllReady = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.portfolio?.isAllReady
+
+const selectBalanceAffectingErrors = (
+  state: AllControllersMappingType['SelectedAccountController']
+) => state.balanceAffectingErrors
 
 const BalanceAffectingErrors: FC<Props> = ({
   reloadAccount,
@@ -35,17 +44,25 @@ const BalanceAffectingErrors: FC<Props> = ({
 }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const {
-    state: { balanceAffectingErrors, portfolio }
-  } = useController('SelectedAccountController')
+  const { state: balanceAffectingErrors } = useController(
+    'SelectedAccountController',
+    selectBalanceAffectingErrors
+  )
+  const { state: isPortfolioAllReady } = useController(
+    'SelectedAccountController',
+    selectPortfolioIsAllReady
+  )
 
   const areErrorsOutdatedAndPortfolioIsReady = useMemo(() => {
     return (
       balanceAffectingErrorsSnapshot.length > 0 &&
-      portfolio.isAllReady &&
+      isPortfolioAllReady &&
       !balanceAffectingErrors.length
     )
-  }, [balanceAffectingErrors.length, balanceAffectingErrorsSnapshot.length, portfolio.isAllReady])
+  }, [balanceAffectingErrors.length, balanceAffectingErrorsSnapshot.length, isPortfolioAllReady])
+
+  // The sheet's X already closes it
+  const isCloseButtonHidden = areErrorsOutdatedAndPortfolioIsReady
 
   const onButtonPress = useCallback(() => {
     if (!areErrorsOutdatedAndPortfolioIsReady) {
@@ -138,7 +155,7 @@ const BalanceAffectingErrors: FC<Props> = ({
         </Pressable>
       )}
       <BottomSheet
-        style={{ maxWidth: 720, ...spacings.pvLg, ...spacings.phXl, width: '100%' }}
+        style={isWeb ? { maxWidth: 720, ...spacings.pvLg, ...spacings.phXl, width: '100%' } : {}}
         id="portfolio-errors"
         sheetRef={sheetRef}
         closeBottomSheet={closeBottomSheetWrapped}
@@ -154,16 +171,22 @@ const BalanceAffectingErrors: FC<Props> = ({
               ]}
             >
               {areErrorsOutdatedAndPortfolioIsReady ? (
-                <Text fontSize={16} style={spacings.mbMd}>
+                <Text
+                  fontSize={16}
+                  style={isCloseButtonHidden ? spacings.mb0 : spacings.mbMd}
+                  appearance="secondaryText"
+                >
                   {t('All errors have been resolved. Feel free to close this modal.')}
                 </Text>
               ) : null}
-              <Button
-                style={{ width: '100%' }}
-                hasBottomSpacing={false}
-                text={!areErrorsOutdatedAndPortfolioIsReady ? t('Reload account') : t('Close')}
-                onPress={onButtonPress}
-              />
+              {!isCloseButtonHidden && (
+                <Button
+                  style={{ width: '100%' }}
+                  hasBottomSpacing={false}
+                  text={!areErrorsOutdatedAndPortfolioIsReady ? t('Reload account') : t('Close')}
+                  onPress={onButtonPress}
+                />
+              )}
             </View>
           ),
           data: balanceAffectingErrorsSnapshot,

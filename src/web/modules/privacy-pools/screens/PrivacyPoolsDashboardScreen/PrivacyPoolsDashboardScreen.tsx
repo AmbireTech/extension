@@ -1,0 +1,206 @@
+import { nanoid } from 'nanoid'
+import React, { useCallback, useMemo, useState } from 'react'
+import { LayoutChangeEvent, View } from 'react-native'
+
+import { getPrivacyPoolsChainConfig } from '@ambire-common/consts/privacyPools'
+import Banner from '@common/components/Banner'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
+import LayoutWrapper from '@common/components/LayoutWrapper'
+import { useTranslation } from '@common/config/localization'
+import useController from '@common/hooks/useController'
+import useNavigation from '@common/hooks/useNavigation'
+import useRoute from '@common/hooks/useRoute'
+import usePrivacyPoolsAccounts from '@common/hooks/usePrivacyPoolsAccounts'
+import useTheme from '@common/hooks/useTheme'
+import RecoveryPhraseBackupBanner from '@common/modules/dashboard/components/DashboardBanners/RecoveryPhraseBackupBanner'
+import SessionIdInUrl from '@common/modules/dashboard/components/DashboardPages/SessionIdInUrl'
+import DashboardPagesCarousel from '@common/modules/dashboard/components/DashboardPagesCarousel'
+import { TabType } from '@common/modules/dashboard/components/TabsAndSearch/Tabs/Tab/Tab'
+import getDashboardStyles from '@common/modules/dashboard/screens/styles'
+import { WEB_ROUTES } from '@common/modules/router/constants/common'
+import spacings from '@common/styles/spacings'
+import flexbox from '@common/styles/utils/flexbox'
+import PrivacyPoolsActivityPage from '@web/modules/privacy-pools/components/PrivacyPoolsActivityPage'
+import PrivacyPoolsGetStartedGuide from '@web/modules/privacy-pools/components/PrivacyPoolsGetStartedGuide'
+import PrivacyPoolsOverview from '@web/modules/privacy-pools/components/PrivacyPoolsOverview'
+import PrivacyPoolsTokensPage, {
+  PRIVACY_POOLS_TABS
+} from '@web/modules/privacy-pools/components/PrivacyPoolsTokensPage'
+import usePrivacyPools from '@web/modules/privacy-pools/hooks/usePrivacyPools'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+// Both pages read what they show from the Privacy Pools hooks, so there is nothing to populate
+const noop = () => {}
+
+const selectDashboardNetworkFilter = (
+  state: AllControllersMappingType['SelectedAccountController']
+) => state.dashboardNetworkFilter
+
+/** Replaces the regular dashboard while a Privacy Pools account is selected. */
+const PrivacyPoolsDashboardScreen = () => {
+  const { styles } = useTheme(getDashboardStyles)
+  const {
+    unavailableReason,
+    hasSyncedAnyChain,
+    isSyncingAnyChain,
+    hasSyncError,
+    networkRows,
+    balances,
+    balancesState,
+    totalPrivateBalance,
+    getNetworkName,
+    syncAllChains
+  } = usePrivacyPools()
+  const { selectedAccount } = usePrivacyPoolsAccounts()
+  const isBackedUp = !!selectedAccount?.isBackedUp
+  const { t } = useTranslation()
+  // As on the regular dashboard: the pager starts where the collapsed overview ends and slides
+  // over the part that collapses, which hides the network filter with it. Both heights are static.
+  const [overviewHeight, setOverviewHeight] = useState(0)
+  const [collapsibleOverviewHeight, setCollapsibleOverviewHeight] = useState(0)
+  const onOverviewLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
+    setOverviewHeight(nativeEvent.layout.height)
+  }, [])
+  // Until then the pager doesn't know where to start, and would be drawn over the overview
+  const isOverviewMeasured = !!overviewHeight && !!collapsibleOverviewHeight
+
+  // Per window, like the regular dashboard's, so closing one does not close another's sessions
+  const [sessionId] = useState(`privacy-pools-dashboard-${nanoid()}`)
+
+  const route = useRoute()
+  // Reopens on the tab it was left on, like the regular dashboard
+  const [openTab, setOpenTab] = useState<TabType>(() =>
+    new URLSearchParams(route?.search).get('tab') === 'activity' ? 'activity' : 'tokens'
+  )
+  const { state: dashboardNetworkFilter } = useController(
+    'SelectedAccountController',
+    selectDashboardNetworkFilter
+  )
+  const networkFilterName = dashboardNetworkFilter
+    ? getNetworkName(String(dashboardNetworkFilter))
+    : null
+
+  const { navigate } = useNavigation()
+
+  // Includes queued networks, so the banner names them all at once
+  const firstSyncNetworkNames = useMemo(
+    () =>
+      networkRows
+        .filter(
+          ({ isInitialSyncDone, syncStatus }) =>
+            isInitialSyncDone === false && syncStatus === 'syncing'
+        )
+        .map((row) => row.networkName),
+    [networkRows]
+  )
+
+  // What can be sent to the account from a public one, by the pools of the networks it is read on.
+  // The guide's top up step names them.
+  const depositableSymbols = useMemo(() => {
+    const symbols = networkRows.flatMap(
+      ({ chainId }) =>
+        getPrivacyPoolsChainConfig(BigInt(chainId))
+          ?.assets.filter(({ isWithdrawable }) => isWithdrawable)
+          .map(({ symbol }) => symbol) || []
+    )
+
+    return [...new Set(symbols)]
+  }, [networkRows])
+
+  // Offered by the empty token list and the About button, to explain how the account works and
+  // how to top it up
+  const {
+    ref: getStartedGuideSheetRef,
+    open: openGetStartedGuide,
+    close: closeGetStartedGuide
+  } = useSheetRef()
+
+  // Above the tabs row, in place of the regular dashboard's banners
+  const banners = useMemo(
+    () => (
+      <View>
+        {/* Under the overview card, like on the regular dashboard */}
+        <RecoveryPhraseBackupBanner />
+        {/* A first read takes a while. Locking skips queued networks, hence "keep unlocked". */}
+        {!!firstSyncNetworkNames.length && (
+          <Banner
+            type="info"
+            title={t('First sync')}
+            text={t(
+              'Reading {{networks}} for the first time. This happens once and usually takes under a minute. Keep the wallet unlocked - you can use your other accounts meanwhile.',
+              { networks: firstSyncNetworkNames.join(', ') }
+            )}
+          />
+        )}
+      </View>
+    ),
+    [firstSyncNetworkNames, t]
+  )
+
+  // See PrivacyPoolsSendScreen
+  const openSend = useCallback(() => navigate(WEB_ROUTES.privacyPoolsSend), [navigate])
+
+  return (
+    <LayoutWrapper>
+      {/* So the background closes this window's sessions with it */}
+      <SessionIdInUrl sessionId={sessionId} />
+      {/* Laid out like the regular dashboard. The overview is padded instead, as it is laid out
+      of the flow */}
+      <View style={[styles.container, spacings.pt0]}>
+        {/* Rendered before the pager, which has to be drawn over it */}
+        <View style={[styles.overviewOverlay, spacings.ptSm]} onLayout={onOverviewLayout}>
+          <PrivacyPoolsOverview
+            hasSyncedAnyChain={hasSyncedAnyChain}
+            isSyncing={isSyncingAnyChain}
+            hasSyncError={hasSyncError}
+            totalPrivateBalance={totalPrivateBalance}
+            onRefresh={syncAllChains}
+            onSend={openSend}
+            onAbout={openGetStartedGuide}
+            onCollapsibleHeightChange={setCollapsibleOverviewHeight}
+          />
+        </View>
+        <View
+          style={[
+            flexbox.flex1,
+            {
+              marginTop: overviewHeight - collapsibleOverviewHeight,
+              opacity: isOverviewMeasured ? 1 : 0
+            }
+          ]}
+          pointerEvents="box-none"
+        >
+          <DashboardPagesCarousel
+            tabs={PRIVACY_POOLS_TABS}
+            banners={banners}
+            openTab={openTab}
+            setOpenTab={setOpenTab}
+            sessionId={sessionId}
+            initAllTabs={noop}
+            overviewHeight={collapsibleOverviewHeight}
+          >
+            <PrivacyPoolsTokensPage
+              openTab={openTab}
+              balances={balances}
+              state={balancesState}
+              unavailableReason={unavailableReason}
+              isWaitingForBackup={!!selectedAccount && !isBackedUp}
+              networkFilterName={networkFilterName}
+              onGetStarted={openGetStartedGuide}
+            />
+            <PrivacyPoolsActivityPage openTab={openTab} sessionId={sessionId} />
+          </DashboardPagesCarousel>
+        </View>
+      </View>
+      <PrivacyPoolsGetStartedGuide
+        sheetRef={getStartedGuideSheetRef}
+        closeBottomSheet={closeGetStartedGuide}
+        depositableSymbols={depositableSymbols}
+      />
+      {/* The first time a Privacy Pools account opens, which is right after it is added */}
+    </LayoutWrapper>
+  )
+}
+
+export default React.memo(PrivacyPoolsDashboardScreen)

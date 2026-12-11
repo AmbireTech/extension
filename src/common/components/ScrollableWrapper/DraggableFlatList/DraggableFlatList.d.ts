@@ -13,6 +13,11 @@ export type DraggableFlatListProps<T> = {
   ) => React.ReactNode
   onDragEnd: (fromIndex: number, toIndex: number) => void
   getItemLayout?: FlatListProps<T>['getItemLayout']
+  /**
+   * Set to false to keep the list mounted while nothing can be dragged, e.g. while showing
+   * search results. Native only - the web swaps to a plain list instead
+   */
+  dragEnabled?: boolean
   scrollableWrapperStyles?: ViewStyle
   contentContainerStyle?: StyleProp<ViewStyle>
   keyboardShouldPersistTaps?: ScrollViewProps['keyboardShouldPersistTaps']

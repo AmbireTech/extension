@@ -17,7 +17,7 @@ jobs:
       group: ${{ github.workflow }}-${{ github.ref }}
     steps:
       - name: Add SSH key to checkout a private repo
-        uses: webfactory/ssh-agent@v0.9.1
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.DEPLOY_KEY }}
 
@@ -50,20 +50,38 @@ jobs:
           RELAYER_URL: ${{ vars.RELAYER_URL }}
         run: yarn build:web:benzin
 
-      - name: Setup SSH agent
-        uses: webfactory/ssh-agent@v0.9.1
-        with:
-          ssh-private-key: ${{ secrets.BENZIN_DEPLOY_KEY }}
+      # Guard against deploying a build that crashes on load
+      - name: Install e2e test dependencies
+        working-directory: ./e2e-playwright-tests
+        run: yarn install --frozen-lockfile && yarn postinstall
 
-      - name: Deploy to Ambire Explorer Repo gh-pages 🚀🌕
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git clone git@github.com:AmbireTech/benzin-prod-gh-pages.git benzin-prod-gh-pages
-          cd benzin-prod-gh-pages
-          git checkout gh-pages
-          cp -R ../build/benzin-prod/* .
-          date > deployDate
-          git add .
-          git commit -m "Automated deploy from ambire-app"
-          git push origin gh-pages --force
+      - name: Get Playwright version
+        working-directory: ./e2e-playwright-tests
+        run: echo "PLAYWRIGHT_VERSION=$(node -p 'require(\"./node_modules/@playwright/test/package.json\").version')" >> $GITHUB_ENV
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
+
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        working-directory: ./e2e-playwright-tests
+        run: yarn playwright install --with-deps chromium
+
+      - name: Run benzin e2e test 🧪
+        working-directory: ./e2e-playwright-tests
+        run: yarn benzin
+
+      - name: Add deploy date 📅
+        run: date > build/benzin-prod/deployDate
+
+      - name: Deploy to ambire-app gh-pages 🚀🌕
+        uses: JamesIves/github-pages-deploy-action@v4.8.0
+        with:
+          branch: gh-pages
+          folder: build/benzin-prod
+          cname: explorer.ambire.com
+          commit-message: Automated deploy from ambire-app

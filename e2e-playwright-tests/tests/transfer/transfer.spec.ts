@@ -1,11 +1,36 @@
-import { baParams, SA_ADDRESS } from 'constants/env'
+import { BA_ADDRESS, baParams, SA_ADDRESS, saParams } from 'constants/env'
 import selectors from 'constants/selectors'
 import tokens from 'constants/tokens'
+import { getAddress } from 'ethers'
 import { test } from 'fixtures/pageObjects'
 
 import { expect } from '@playwright/test'
 
 import { runBatchTransferFlow, runSimpleTransferFlow } from '../../flows/transferFlow'
+
+// A name whose address has not changed in years
+const ENS_NAME = 'vitalik.eth'
+const ENS_NAME_ADDRESS = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
+const BURN_ERROR = 'You are trying to send tokens to a smart contract. Doing so would burn them.'
+const SEND_TO_SELF_WARNING = "You're about to send funds back to yourself."
+const POISONING_WARNING_START = 'Possible address poisoning'
+// The fewest matching characters that the poisoning check flags, kept on purpose: the check once
+// asked for 8
+const POISONING_PREFIX_CHARS = 4
+const POISONING_SUFFIX_CHARS = 3
+
+const changeHexChar = (char: string) => (char === '0' ? '1' : '0')
+
+/**
+ * Returns an address that shares only the first `prefixChars` and the last `suffixChars`
+ * characters with `address`, like the lookalikes that address poisoning scams use.
+ */
+const getLookalikeAddress = (address: string, prefixChars: number, suffixChars: number) => {
+  const body = address.slice(2).toLowerCase()
+  const middle = [...body.slice(prefixChars, body.length - suffixChars)].map(changeHexChar).join('')
+
+  return getAddress(`0x${body.slice(0, prefixChars)}${middle}${body.slice(-suffixChars)}`)
+}
 
 test.describe('transfer', { tag: '@transfer' }, () => {
   test.setTimeout(120000)
@@ -18,17 +43,26 @@ test.describe('transfer', { tag: '@transfer' }, () => {
     await context.close()
   })
 
+  // The sharedState spec sends these two for real
   test('should send a transaction and pay with the current account gas tank', async ({ pages }) => {
-    await test.step('transfer', async () => {
-      await runSimpleTransferFlow({
-        pages,
-        sendToken: tokens.usdc.optimism,
-        recipientAddress: SA_ADDRESS,
-        feeToken: tokens.usdc.ethereum,
-        payWithGasTank: true,
-        message: 'Transfer done!',
-        assertNoInitialTx: true
-      })
+    await runSimpleTransferFlow({
+      pages,
+      sendToken: tokens.usdc.optimism,
+      recipientAddress: SA_ADDRESS,
+      feeToken: tokens.usdc.ethereum,
+      payWithGasTank: true,
+      message: 'Transfer done!',
+      assertNoInitialTx: true,
+      broadcast: 'mocked'
+    })
+  })
+
+  test('should batch multiple transfer transactions', async ({ pages }) => {
+    await runBatchTransferFlow({
+      pages,
+      sendToken: tokens.usdc.optimism,
+      recipientAddress: SA_ADDRESS,
+      broadcast: 'mocked'
     })
   })
 
@@ -38,35 +72,20 @@ test.describe('transfer', { tag: '@transfer' }, () => {
     await runSimpleTransferFlow({
       pages,
       sendToken: tokens.usdc.optimism,
-      recipientAddress: '0xc162b2F9f06143Cf063606d814C7F38ED4471F44',
+      recipientAddress: SA_ADDRESS,
       feeToken: tokens.usdc.optimism,
       payWithGasTank: false,
       message: 'Transfer done!',
-      assertNoInitialTx: true
+      assertNoInitialTx: true,
+      expectFirstTimeRecipient: true,
+      broadcast: 'mocked'
     })
   })
 
-  test('should batch multiple transfer transactions', async ({ pages }) => {
-    await runBatchTransferFlow({
-      pages,
-      sendToken: tokens.usdc.optimism,
-      recipientAddress: '0xc162b2F9f06143Cf063606d814C7F38ED4471F44'
-    })
-  })
-
-  test('add contact in address book and send transaction to newly added contact', async ({
-    pages
-  }) => {
+  test('add contact in address book and see its name on the sign screen', async ({ pages }) => {
     const newContactName = 'First Address'
-    const newContactAddress = '0xC254b41be9582e45a2aCE62D5adD3F8092D4ea6C'
+    const newContactAddress = SA_ADDRESS
     const sendToken = tokens.usdc.optimism
-    const feeToken = tokens.usdc.optimism
-    const payWithGasTank = false
-    const message = 'Transfer done!'
-
-    await test.step('assert no transaction on Activity tab', async () => {
-      await pages.dashboard.checkNoTransactionOnActivityTab()
-    })
 
     await test.step('go to address book page', async () => {
       await pages.transfer.openAddressBookPage()
@@ -102,52 +121,17 @@ test.describe('transfer', { tag: '@transfer' }, () => {
       await pages.transfer.fillRecipient(newContactAddress)
     })
 
-    await test.step('send transaction', async () => {
-      await pages.transfer.signSlowSpeedTransaction({
-        feeToken,
-        payWithGasTank,
-        sendToken,
-        message
-      })
-    })
-
-    await test.step('assert new transaction on Activity tab', async () => {
-      await pages.transfer.checkSendTransactionOnActivityTab()
-    })
-
-    await test.step('assert funds sent to recepient address on explorer', async () => {
-      const viewTransactionLink = pages.basePage.page.getByTestId(
-        selectors.dashboard.viewTransactionLink
-      )
-      const viewTransactionTab = await pages.basePage.handleNewPage(viewTransactionLink)
-
-      // assert transaction on explorer
-      if (sendToken == tokens.usdc.optimism) {
-        expect(viewTransactionTab.url()).toContain('optimistic.etherscan.io')
-        // TODO: add assertions on optimism exploreer
-      } else {
-        expect(viewTransactionTab.url()).toContain('explorer.ambire.com')
-
-        await pages.transfer.checkRecepientTransactionOnExplorer({
-          newPage: viewTransactionTab,
-          recepientAddress: newContactAddress
-        })
-      }
+    await test.step('sign screen shows the contact name as the recipient', async () => {
+      await pages.transfer.addToBatch()
+      const signScreen = await pages.transfer.openBatchSignScreen()
+      await pages.transfer.expectSignScreenRecipientName(signScreen, newContactName)
     })
   })
 
-  test('Start transfer, add contact, send transaction to newly added contact', async ({
-    pages
-  }) => {
+  test('Start transfer, add contact, see its name on the sign screen', async ({ pages }) => {
     const sendToken = tokens.usdc.optimism
-    const feeToken = tokens.usdc.optimism
     const newContactName = 'First Address'
-    const newContactAddress = '0xC254b41be9582e45a2aCE62D5adD3F8092D4ea6C'
-    const message = 'Transfer done!'
-
-    await test.step('assert no transaction on Activity tab', async () => {
-      await pages.dashboard.checkNoTransactionOnActivityTab()
-    })
+    const newContactAddress = SA_ADDRESS
 
     await test.step('start send transfer', async () => {
       await pages.transfer.navigateToTransfer()
@@ -161,37 +145,109 @@ test.describe('transfer', { tag: '@transfer' }, () => {
       await pages.transfer.addUnknownRecepientToAddressBook(newContactAddress, newContactName)
     })
 
-    await test.step('send USCD to added contact', async () => {
-      await pages.transfer.signSlowSpeedTransaction({
-        feeToken,
-        sendToken,
-        message,
-        holdProceedButton: false
-      })
+    await test.step('a contact needs no hold to proceed', async () => {
+      await pages.transfer.expectNoRecipientHold()
     })
 
-    await test.step('assert new transaction on Activity tab', async () => {
-      await pages.transfer.checkSendTransactionOnActivityTab()
+    await test.step('sign screen shows the contact name as the recipient', async () => {
+      await pages.transfer.addToBatch()
+      const signScreen = await pages.transfer.openBatchSignScreen()
+      await pages.transfer.expectSignScreenRecipientName(signScreen, newContactName)
+    })
+  })
+})
+
+test.describe('transfer - Smart Account', { tag: '@transfer' }, () => {
+  test.setTimeout(120000)
+
+  test.beforeEach(async ({ pages }) => {
+    await pages.initWithStorage(saParams)
+  })
+
+  test.afterEach(async ({ context }) => {
+    await context.close()
+  })
+
+  // The BA is one of the wallet's own accounts, so the plain click also proves that no hold is asked
+  test('should send a transaction and pay with its own gas tank', async ({ pages }) => {
+    await runSimpleTransferFlow({
+      pages,
+      sendToken: tokens.usdc.base,
+      recipientAddress: BA_ADDRESS,
+      feeToken: tokens.usdc.ethereum,
+      payWithGasTank: true,
+      feePayerAddress: SA_ADDRESS,
+      message: 'Transfer done!',
+      assertNoInitialTx: true,
+      holdProceedButton: false,
+      broadcast: 'mocked'
+    })
+  })
+
+  // The steps stay on one send form and use soft checks, so one failed check does not hide the
+  // next ones. Each step sets a recipient whose result differs from the step before, so a message
+  // left from the previous recipient cannot pass a check.
+  test('send form checks the recipient', async ({ pages }) => {
+    const { transfer } = pages
+    const sendToken = tokens.usdc.base!
+    const poisonedAddress = getLookalikeAddress(
+      BA_ADDRESS,
+      POISONING_PREFIX_CHARS,
+      POISONING_SUFFIX_CHARS
+    )
+
+    await test.step('open the send form with an amount', async () => {
+      await transfer.navigateToTransfer()
+      await transfer.fillAmount(sendToken)
+      await expect(
+        transfer.addToBatchButton,
+        'Add to batch is on with no recipient'
+      ).toHaveAttribute('aria-disabled', 'true')
     })
 
-    await test.step('assert funds sent to recepient address on explorer', async () => {
-      const viewTransactionLink = pages.basePage.page.getByTestId(
-        selectors.dashboard.viewTransactionLink
-      )
-      const viewTransactionTab = await pages.basePage.handleNewPage(viewTransactionLink)
+    await test.step('a pasted address with spaces around it is accepted', async () => {
+      await transfer.fillRecipient(`  ${BA_ADDRESS}  `)
+      await expect
+        .soft(transfer.addToBatchButton, 'An address with spaces around it is not accepted')
+        .not.toHaveAttribute('aria-disabled', 'true')
+    })
 
-      // assert transaction on explorer
-      if (sendToken == tokens.usdc.optimism) {
-        expect(viewTransactionTab.url()).toContain('optimistic.etherscan.io')
-        // TODO: add assertions on optimism exploreer
-      } else {
-        expect(viewTransactionTab.url()).toContain('explorer.ambire.com')
+    await test.step('a token contract address shows that the tokens would burn', async () => {
+      await transfer.fillRecipient(sendToken.address)
+      await expect.soft(transfer.recipientMessage(BURN_ERROR)).toBeVisible()
+      await expect
+        .soft(transfer.addToBatchButton, 'Add to batch is on for a token contract')
+        .toHaveAttribute('aria-disabled', 'true')
+    })
 
-        await pages.transfer.checkRecepientTransactionOnExplorer({
-          newPage: viewTransactionTab,
-          recepientAddress: newContactAddress
-        })
-      }
+    await test.step('an ENS name resolves to its address', async () => {
+      await transfer.fillRecipient(ENS_NAME)
+      await expect
+        .soft(transfer.resolvedAddressPreview(ENS_NAME_ADDRESS), `${ENS_NAME} is not resolved`)
+        .toBeVisible()
+    })
+
+    await test.step('a lowercase token contract address shows that the tokens would burn', async () => {
+      await transfer.fillRecipient(sendToken.address.toLowerCase())
+      await expect.soft(transfer.recipientMessage(BURN_ERROR)).toBeVisible()
+      await expect
+        .soft(transfer.addToBatchButton, 'Add to batch is on for a lowercase token contract')
+        .toHaveAttribute('aria-disabled', 'true')
+    })
+
+    await test.step('the own address shows the send-to-self warning', async () => {
+      await transfer.fillRecipient(SA_ADDRESS)
+      await expect.soft(transfer.recipientMessage(SEND_TO_SELF_WARNING)).toBeVisible()
+    })
+
+    await test.step('a lookalike of another own account shows the poisoning warning', async () => {
+      await transfer.fillRecipient(poisonedAddress)
+      await expect
+        .soft(transfer.recipientMessage(POISONING_WARNING_START, { exact: false }))
+        .toBeVisible()
+      await expect
+        .soft(transfer.addToAddressBookButton, 'A lookalike address can be saved as a contact')
+        .toHaveCount(0)
     })
   })
 })

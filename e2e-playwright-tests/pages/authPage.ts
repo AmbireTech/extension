@@ -3,8 +3,15 @@ import locators from 'constants/locators'
 import selectors from 'constants/selectors'
 import BootstrapContext from 'interfaces/bootstrapContext'
 
+import { expect } from '@playwright/test'
+
 import mainConstants from '../constants/mainConstants'
 import { BasePage } from './basePage'
+
+// Every account row on the account picker, basic and smart
+const ACCOUNT_PICKER_ROW = 'div[data-testid^="add-account-"]'
+const SMART_ACCOUNTS_LOADING_TEXT = 'Loading smart accounts'
+const LINKED_ACCOUNTS_LOADING_TEXT = 'Looking for linked'
 
 export class AuthPage extends BasePage {
   extensionURL: string
@@ -29,16 +36,28 @@ export class AuthPage extends BasePage {
     await this.page.getByTestId(selectors.submitButton).click()
   }
 
-  // TODO: improve method assertions
+  /**
+   * Shows the import methods hidden under "More" and waits until they have finished sliding
+   * open. A click on a row while the list still grows can land on another row and do nothing.
+   */
+  async showMoreImportMethods(): Promise<void> {
+    await this.click(selectors.getStarted.showMoreBtn)
+    await expect(this.page.getByTestId(selectors.getStarted.moreImportMethods)).toHaveCSS(
+      'opacity',
+      '1'
+    )
+  }
+
+  // TODO: add more assertions
   async importViewOnlyAccount(account: string): Promise<void> {
-    await this.click(selectors.getStarted.watchAddress)
-    await this.entertext(selectors.getStarted.addressEnsField, account)
+    await this.click(selectors.getStarted.importExistingAccBtn)
+    await this.showMoreImportMethods()
+    await this.click(selectors.getStarted.importMethodWatchAddress)
+    await this.page.locator(locators.viewOnlyInputAddressField).fill(account)
     await this.click(selectors.getStarted.viewOnlyBtnImport)
     await this.setExtensionPassword()
-    await this.compareText(
-      selectors.getStarted.confirmationMessageForViewOnly,
-      'Added successfully'
-    )
+    await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
+    await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
     await this.compareText(
       selectors.getStarted.confirmationMessageAmbireWallet,
@@ -46,46 +65,16 @@ export class AuthPage extends BasePage {
     )
     await this.click(selectors.getStarted.openDashboardButton)
     // assertion on Dashboard after login
-  }
-
-  async verifyRecoveryPhraseScreen(): Promise<void> {
-    const locator = this.page.getByTestId('info-0').locator('div').nth(3)
-    if (
-      await this.page
-        .getByText('Page was restarted because')
-        .isVisible()
-        .catch(() => false)
-    ) {
-      await locator.waitFor({ state: 'visible' })
-      await locator.click()
-    }
-    await this.isVisible(selectors.getStarted.recoveryPhraseHeader)
-    await this.click(selectors.getStarted.copyRecoveryPhraseButton)
-    await this.compareText(
-      selectors.getStarted.recoveryPhraseCopiedSnackbar,
-      'Recovery phrase copied to clipboard'
-    )
-    await this.page
-      .getByTestId(selectors.getStarted.recoveryPhraseCopiedSnackbar)
-      .waitFor({ state: 'hidden' })
-    await this.click(selectors.getStarted.savedPhraseButton)
   }
 
   // TODO: imporove method assertions
   async createNewAccount(): Promise<void> {
     await this.click(selectors.getStarted.createNewAccountButton)
-    for (let index = 0; index < 3; index++) {
-      await this.click(selectors.getStarted.checkbox, index)
-    }
-    await this.click(selectors.getStarted.createRecoveryPhraseButton)
-    await this.verifyRecoveryPhraseScreen()
     await this.setExtensionPassword()
     // assertion on Dashboard after login
-    await this.compareText(
-      selectors.getStarted.confirmationMessageForViewOnly,
-      'Added successfully'
-    )
+    await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
     await this.compareText(selectors.getStarted.addMoreAccountsButton, 'Add more accounts')
+    await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
     await this.compareText(
       selectors.getStarted.confirmationMessageAmbireWallet,
@@ -95,18 +84,28 @@ export class AuthPage extends BasePage {
   }
 
   // TODO: imporove method assertions
-  async importExistingAccount(): Promise<void> {
+  async importExistingAccount(privateKeys: string[] = [PRIVATE_KEY]): Promise<void> {
     await this.click(selectors.getStarted.importExistingAccBtn)
     await this.click(selectors.getStarted.importMethodPrivateBtn)
-    await this.entertext(selectors.getStarted.enterPrivateKeyField, PRIVATE_KEY)
+    for (const [index, privateKey] of privateKeys.entries()) {
+      if (index > 0) await this.click(selectors.getStarted.addOneMorePrivateKey)
+      const fieldSelector =
+        index === 0
+          ? selectors.getStarted.enterPrivateKeyField
+          : `${selectors.getStarted.enterPrivateKeyField}-${index}`
+      await this.entertext(fieldSelector, privateKey)
+    }
     await this.click(selectors.getStarted.warningCheckbox)
     await this.click(selectors.getStarted.importBtn)
     await this.setExtensionPassword()
-    // assertion on Dashboard after login
-    await this.compareText(
-      selectors.getStarted.confirmationMessageForViewOnly,
-      'Added successfully'
+    // every private key is imported as its own account
+    await expect(this.page.getByTestId(selectors.personalizeAccount)).toHaveCount(
+      privateKeys.length,
+      { timeout: 30000 }
     )
+    // assertion on Dashboard after login
+    await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
+    await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
     await this.compareText(
       selectors.getStarted.confirmationMessageAmbireWallet,
@@ -115,15 +114,17 @@ export class AuthPage extends BasePage {
     await this.click(selectors.getStarted.openDashboardButton)
   }
 
-  // TODO: imporove method assertions
-  async importExistingAccountByRecoveryPhrase(passphrase: string): Promise<void> {
+  // TODO: improve method assertions
+  async importExistingAccountByRecoveryPhrase(seed: string, passphrase?: string): Promise<void> {
     await this.click(selectors.getStarted.importExistingAccBtn)
     await this.click(selectors.getStarted.importMethodRecoveryPhrase)
-    await this.entertext(selectors.getStarted.enterSeedPhraseField, passphrase)
-    // enter phrase and recovery phrase
-    // await this.click(selectors.getStarted.advancedPassPhraseSwitch) // TODO: added selector is not working
-    await this.page.locator(locators.recoveryPhraseAdvancedModeToggle).click()
-    await this.entertext(selectors.getStarted.recoveryPhrasePassphraseField, passphrase)
+    await this.entertext(selectors.getStarted.enterSeedPhraseField, seed)
+    if (passphrase) {
+      await this.click(selectors.getStarted.advancedPassPhraseSwitch)
+      await this.entertext(selectors.getStarted.recoveryPhrasePassphraseField, passphrase)
+      // Off by default, so the passphrase can be checked after the import
+      await this.click(selectors.getStarted.savePassphraseSwitch)
+    }
     // import
     await this.click(selectors.getStarted.importBtn)
     // set pass and name
@@ -131,6 +132,8 @@ export class AuthPage extends BasePage {
     await this.personalizeAccountName('Name 1')
     // assertion on Dashboard after login
     await this.compareText(selectors.getStarted.addMoreAccountsButton, 'Add more accounts')
+
+    await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
     await this.compareText(
       selectors.getStarted.confirmationMessageAmbireWallet,
@@ -140,30 +143,30 @@ export class AuthPage extends BasePage {
   }
 
   async personalizeAccountName(name: string): Promise<void> {
-    // clear field input first
+    // opens the edit account name modal
     await this.click(selectors.getStarted.editFirstAccNameButton)
     await this.entertext(selectors.getStarted.editAccountNameInputField, name)
-    await this.compareText(selectors.getStarted.editFirstAccNameButton, 'Save')
+    await this.click(selectors.getStarted.saveFirstAccNameButton)
   }
 
   // TODO: imporove method assertions
   async importCoupleOfViewOnlyAccount(account1: string, account2: string): Promise<void> {
-    await this.click(selectors.getStarted.watchAddress)
+    await this.click(selectors.getStarted.importExistingAccBtn)
+    await this.showMoreImportMethods()
+    await this.click(selectors.getStarted.importMethodWatchAddress)
     // add address 1
-    await this.entertext(selectors.getStarted.addressEnsField, account1)
+    await this.page.locator(locators.viewOnlyInputAddressField).fill(account1)
     // add address 2
     await this.click(selectors.getStarted.addOneMoreAddress)
-    await this.entertext(selectors.getStarted.addressEnsField, account2, 1)
+    await this.page.locator(locators.viewOnlySecondInputAddressField).fill(account2)
     // import
     await this.click(selectors.getStarted.viewOnlyBtnImport)
     // set pass and name
     await this.setExtensionPassword()
     // assertion on Dashboard after login
-    await this.compareText(
-      selectors.getStarted.confirmationMessageForViewOnly,
-      'Added successfully'
-    )
+    await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
     await this.personalizeAccountName('Name 1')
+    await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
     await this.compareText(
       selectors.getStarted.confirmationMessageAmbireWallet,
@@ -174,22 +177,15 @@ export class AuthPage extends BasePage {
 
   async createNewHotWalletAndPersonalizeName(): Promise<void> {
     await this.click(selectors.getStarted.createNewAccountButton)
-    for (let index = 0; index < 3; index++) {
-      await this.click(selectors.getStarted.checkbox, index)
-    }
-    await this.click(selectors.getStarted.createRecoveryPhraseButton)
-    await this.verifyRecoveryPhraseScreen()
     await this.setExtensionPassword()
     await this.click(selectors.getStarted.addMoreAccountsButton)
     await this.page.locator(locators.smartAccountPicker).click()
     // await this.click(selectors.getStarted.smartAccountPicker, 5) // TODO: not working
     await this.click(selectors.getStarted.importAccountButton)
-    await this.compareText(
-      selectors.getStarted.confirmationMessageForViewOnly,
-      'Added successfully'
-    )
+    await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
     await this.personalizeAccountName('Name 1')
     await this.isVisible(selectors.getStarted.addMoreAccountsButton)
+    await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
     await this.compareText(
       selectors.getStarted.confirmationMessageAmbireWallet,
@@ -198,48 +194,50 @@ export class AuthPage extends BasePage {
     await this.click(selectors.getStarted.openDashboardButton)
   }
 
+  /** Waits until the account picker shows the accounts of its page and has stopped looking for smart and linked ones. */
+  async waitForAccountPickerAccounts(): Promise<void> {
+    await expect(this.page.locator(ACCOUNT_PICKER_ROW).first()).toBeVisible()
+    await expect(this.page.getByText(SMART_ACCOUNTS_LOADING_TEXT)).toBeHidden()
+    await expect(this.page.getByText(LINKED_ACCOUNTS_LOADING_TEXT)).toBeHidden()
+  }
+
   async selectHDPath(path: string): Promise<void> {
-    await this.page.waitForTimeout(3000)
+    // A path change while the first page is still derived would race with that derivation
+    await this.waitForAccountPickerAccounts()
     await this.expectButtonEnabled(selectors.getStarted.changeHDPathButton)
     await this.click(selectors.getStarted.changeHDPathButton)
     await this.isVisible(path)
     await this.click(path)
     await this.click(selectors.getStarted.hdPathConfirmButton)
+    // The accounts on the new path are derived after the confirm - a click right away lands on
+    // the previous path's list and is ignored, leaving nothing selected. The confirm sends the
+    // path before the sheet starts to close, so once the sheet is gone the old list is too
+    await expect(this.page.getByTestId(selectors.bottomSheet)).toHaveCount(0)
+    await this.waitForAccountPickerAccounts()
   }
 
   async createAccountAndImportFromDifferentHDPath(): Promise<void> {
     await this.click(selectors.getStarted.createNewAccountButton)
-    for (let index = 0; index < 3; index++) {
-      await this.click(selectors.getStarted.checkbox, index)
-    }
-    await this.click(selectors.getStarted.createRecoveryPhraseButton)
-    await this.verifyRecoveryPhraseScreen()
     await this.setExtensionPassword()
-    await this.page.waitForTimeout(1000)
+    await this.expectElementVisible(selectors.getStarted.addMoreAccountsButton)
     await this.expectButtonEnabled(selectors.getStarted.addMoreAccountsButton)
     await this.click(selectors.getStarted.addMoreAccountsButton)
-    await this.page.waitForTimeout(3000)
     await this.selectHDPath(selectors.getStarted.hdPathLegerLive)
     await this.page.locator(locators.smartAccountPicker).click()
     // await this.click(selectors.getStarted.smartAccountPicker, 5) // TODO: not working
     await this.click(selectors.getStarted.importAccountButton)
-    await this.compareText(
-      selectors.getStarted.confirmationMessageForViewOnly,
-      'Added successfully'
-    )
-    // add another acc
+    await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
+    // add another acc - the one prepared above stays selected, so a click on it would deselect it.
+    // The page lists a single smart account (the prepared one), so a basic one is added instead
     await this.expectButtonEnabled(selectors.getStarted.addMoreAccountsButton)
     await this.click(selectors.getStarted.addMoreAccountsButton)
-    await this.page.waitForTimeout(3000)
     await this.selectHDPath(selectors.getStarted.hdPathLegerLive)
-    await this.page.locator(locators.smartAccountPicker).click()
+    await this.page.locator(locators.secondBasicAccountPicker).click()
     // await this.click(selectors.getStarted.smartAccountPicker, 5) // TODO: not working
     await this.click(selectors.getStarted.importAccountButton)
-    await this.compareText(
-      selectors.getStarted.confirmationMessageForViewOnly,
-      'Added successfully'
-    )
+    await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
     await this.isVisible(selectors.getStarted.addMoreAccountsButton)
+    await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
     await this.compareText(
       selectors.getStarted.confirmationMessageAmbireWallet,
@@ -254,7 +252,7 @@ export class AuthPage extends BasePage {
     const jsonBuffer = Buffer.from(JSON.stringify(saAccounts))
 
     await this.click(selectors.getStarted.importExistingAccBtn)
-    await this.click(selectors.getStarted.showMoreBtn)
+    await this.showMoreImportMethods()
     await this.click(selectors.getStarted.importMethodJSON)
     const fileInput = this.page.locator('input[type="file"]')
     await fileInput.setInputFiles({
@@ -265,6 +263,7 @@ export class AuthPage extends BasePage {
     await this.decryptBackup()
     await this.setExtensionPassword()
     // assertion on Dashboard after login
+    await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
     await this.compareText(
       selectors.getStarted.confirmationMessageAmbireWallet,

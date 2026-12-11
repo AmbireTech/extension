@@ -1,13 +1,15 @@
 /* eslint-disable @typescript-eslint/no-floating-promises */
+import { nanoid } from 'nanoid'
 import EventEmitter from '@ambire-common/controllers/eventEmitter/eventEmitter'
 import { IEventEmitterRegistryController } from '@ambire-common/interfaces/eventEmitter'
-import {
-  CRASH_ANALYTICS_ENABLED_DEFAULT,
-  CRASH_ANALYTICS_ENABLED_STORAGE_KEY
-} from '@common/config/analytics/CrashAnalytics.web'
+import { Storage } from '@ambire-common/interfaces/storage'
+import { CRASH_ANALYTICS_ENABLED_DEFAULT } from '@common/config/analytics/CrashAnalytics'
 import { APP_VERSION } from '@common/config/env'
-import { storage } from '@common/services/storage'
-import { DEFAULT_THEME, THEME_TYPES } from '@common/styles/theme/types'
+import {
+  CRASH_ANALYTICS_ENABLED_STORAGE_KEY,
+  CRASH_REPORT_ID_STORAGE_KEY
+} from '@common/constants/crashAnalytics'
+import { THEME_TYPES } from '@common/styles/theme/types'
 import { ThemeType } from '@common/styles/themeConfig'
 import { DEFAULT_LOG_LEVEL, LOG_LEVELS, setLoggerInstanceLogLevel } from '@common/utils/logger'
 
@@ -24,18 +26,28 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
 
   isPrivacyModeEnabled: boolean = false
 
+  isSidePanelModeEnabled: boolean = false
+
   themeType: ThemeType = THEME_TYPES.SYSTEM
 
   avatarType: AvatarType = 'jazzicons'
 
-  logLevel: LOG_LEVELS = LOG_LEVELS.DEV
+  logLevel: LOG_LEVELS = DEFAULT_LOG_LEVEL
 
   crashAnalyticsEnabled: boolean = CRASH_ANALYTICS_ENABLED_DEFAULT
+
+  /**
+   * The random id that tags this install's crash reports, so support can find them when the user
+   * shares it. It is null while crash analytics is off, and it changes each time it is turned on.
+   */
+  crashReportId: string | null = null
 
   // Holds the initial load promise, so that one can wait until it completes
   initialLoadPromise: Promise<void>
 
   extensionVersion: string = APP_VERSION
+
+  #storage: Storage
 
   #onLogLevelUpdateCallback: (logLevel: LOG_LEVELS) => Promise<void>
 
@@ -45,35 +57,47 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
 
   set isSetupComplete(newValue: boolean) {
     this.#isSetupComplete = newValue
-    storage.set('isSetupComplete', newValue)
+    this.#storage.set('isSetupComplete', newValue)
     this.emitUpdate()
   }
 
   constructor({
     eventEmitterRegistry,
-    onLogLevelUpdateCallback
+    onLogLevelUpdateCallback,
+    storage
   }: {
     eventEmitterRegistry: IEventEmitterRegistryController
     onLogLevelUpdateCallback: (logLevel: LOG_LEVELS) => Promise<void>
+    storage: Storage
   }) {
     super(eventEmitterRegistry)
 
+    this.#storage = storage
     this.#onLogLevelUpdateCallback = onLogLevelUpdateCallback
     this.initialLoadPromise = this.#init()
   }
 
   async #init(): Promise<void> {
-    this.themeType = await storage.get('themeType', DEFAULT_THEME)
-    this.avatarType = await storage.get('avatarType', this.avatarType)
-    this.isPrivacyModeEnabled = await storage.get('isPrivacyModeEnabled', this.isPrivacyModeEnabled)
+    this.themeType = (await this.#storage.get('themeType', this.themeType)) as ThemeType
+    this.avatarType = (await this.#storage.get('avatarType', this.avatarType)) as AvatarType
+    this.isPrivacyModeEnabled = await this.#storage.get(
+      'isPrivacyModeEnabled',
+      this.isPrivacyModeEnabled
+    )
 
-    this.logLevel = await storage.get('logLevel', this.logLevel)
+    this.logLevel = (await this.#storage.get('logLevel', this.logLevel)) as LOG_LEVELS
     if (this.logLevel !== DEFAULT_LOG_LEVEL) setLoggerInstanceLogLevel(this.logLevel)
 
-    this.crashAnalyticsEnabled = await storage.get(
+    this.crashAnalyticsEnabled = await this.#storage.get(
       CRASH_ANALYTICS_ENABLED_STORAGE_KEY,
       this.crashAnalyticsEnabled
     )
+    this.crashReportId = await this.#storage.get(CRASH_REPORT_ID_STORAGE_KEY, null)
+    // Installs that had crash analytics on before the id existed get theirs here
+    if (this.crashAnalyticsEnabled && !this.crashReportId) {
+      this.crashReportId = nanoid()
+      await this.#persistCrashReportId()
+    }
 
     this.isReady = true
     this.emitUpdate()
@@ -85,14 +109,14 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
 
   async setThemeType(type: ThemeType) {
     this.themeType = type
-    await storage.set('themeType', type)
+    await this.#storage.set('themeType', type)
 
     this.emitUpdate()
   }
 
   async setAvatarType(type: AvatarType) {
     this.avatarType = type
-    await storage.set('avatarType', type)
+    await this.#storage.set('avatarType', type)
 
     this.emitUpdate()
   }
@@ -100,23 +124,39 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
   async setLogLevel(nextLogLevel: LOG_LEVELS) {
     this.logLevel = nextLogLevel
     setLoggerInstanceLogLevel(nextLogLevel)
-    await storage.set('logLevel', nextLogLevel)
+    await this.#storage.set('logLevel', nextLogLevel)
     await this.#onLogLevelUpdateCallback(nextLogLevel)
 
     this.emitUpdate()
   }
 
+  async #persistCrashReportId() {
+    if (!this.crashReportId) {
+      await this.#storage.remove(CRASH_REPORT_ID_STORAGE_KEY)
+      return
+    }
+
+    await this.#storage.set(CRASH_REPORT_ID_STORAGE_KEY, this.crashReportId)
+  }
+
   async setCrashAnalytics(enabled: boolean) {
     this.crashAnalyticsEnabled = enabled
+    // Turning it on always gives a new id, so toggling off and on resets it
+    this.crashReportId = enabled ? nanoid() : null
     this.emitUpdate()
 
-    await storage.set(CRASH_ANALYTICS_ENABLED_STORAGE_KEY, enabled)
+    await this.#storage.set(CRASH_ANALYTICS_ENABLED_STORAGE_KEY, enabled)
+    await this.#persistCrashReportId()
   }
 
   async togglePrivacyMode() {
     this.isPrivacyModeEnabled = !this.isPrivacyModeEnabled
-    await storage.set('isPrivacyModeEnabled', this.isPrivacyModeEnabled)
+    await this.#storage.set('isPrivacyModeEnabled', this.isPrivacyModeEnabled)
     this.emitUpdate()
+  }
+
+  async setSidePanelModeEnabled(_enabled: boolean) {
+    // Chrome side panel mode is extension-only; no UI or persistence on mobile.
   }
 
   toJSON() {

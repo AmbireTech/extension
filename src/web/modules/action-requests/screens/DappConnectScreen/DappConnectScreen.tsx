@@ -1,17 +1,18 @@
-/* eslint-disable react/jsx-no-useless-fragment */
-import React from 'react'
+import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
 import HoldToProceedButton from '@common/components/HoldToProceedButton'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import useTheme from '@common/hooks/useTheme'
+import useWindowSize from '@common/hooks/useWindowSize'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
+import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import DAppConnectBody from '@common/modules/action-requests/components/DAppConnect/DAppConnectBody'
 import DAppConnectHeader from '@common/modules/action-requests/components/DAppConnect/DAppConnectHeader'
 import getStyles from '@common/modules/action-requests/components/DAppConnect/styles'
 import useDappConnect from '@common/modules/action-requests/hooks/useDappConnect'
-import { HeaderWithLogoOnly } from '@common/modules/header/components/Header/Header'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_SM } from '@common/styles/spacings'
 import {
   TabLayoutContainer,
   TabLayoutWrapperMainContent
@@ -22,22 +23,38 @@ const DappConnectScreen = () => {
   const {
     t,
     dappToConnect,
+    websiteContentUpdate,
     isAuthorizing,
     handleDenyButtonPress,
     handleAuthorizeButtonPress,
     shouldHoldToProceed,
-    resolveButtonText
+    resolveButtonText,
+    isTrustedByUser,
+    canBeTrustedByUser,
+    isScamCheckerEnabled,
+    handleEnableScamChecker,
+    toggleTrust,
+    impersonation
   } = useDappConnect()
   const { styles } = useTheme(getStyles)
+  const accountSelectProps = useMemo(
+    () => ({ dappToConnect: dappToConnect || undefined }),
+    [dappToConnect]
+  )
+  const { minHeightSize } = useWindowSize()
   const { responsiveSizeMultiplier } = useResponsiveActionWindow()
+  const { isNarrowWebLayout } = useCompactLayout()
 
   return (
     <TabLayoutContainer
       width="full"
-      header={<HeaderWithLogoOnly />}
+      header={<ActionHeader accountSelectProps={accountSelectProps} />}
       renderDirectChildren={() => (
         <ActionFooter
           onReject={handleDenyButtonPress}
+          withRejectOptions
+          rejectOptionsTitle={t('Cancel connection')}
+          rejectOptionText={t('Cancel this connection')}
           onResolve={!shouldHoldToProceed ? handleAuthorizeButtonPress : () => {}}
           resolveNode={
             shouldHoldToProceed ? (
@@ -45,13 +62,13 @@ const DappConnectScreen = () => {
                 testID="dapp-connect-button"
                 onHoldComplete={handleAuthorizeButtonPress}
                 holdDuration={1600}
-                style={{ height: 56 }}
+                size="regular"
                 text={resolveButtonText}
-                buttonType={((): 'dangerFilled' | 'warning' => {
-                  if (!!dappToConnect && dappToConnect.blacklisted === 'BLACKLISTED')
-                    return 'dangerFilled'
-                  return 'warning'
-                })()}
+                buttonType={
+                  !!dappToConnect && dappToConnect.blacklisted === 'BLACKLISTED'
+                    ? 'dangerFilled'
+                    : 'warning'
+                }
               />
             ) : undefined
           }
@@ -66,21 +83,49 @@ const DappConnectScreen = () => {
           resolveButtonTestID={!shouldHoldToProceed ? 'dapp-connect-button' : undefined}
         />
       )}
-      style={spacings.ptXl}
+      style={{
+        marginTop: isNarrowWebLayout || minHeightSize(650) ? 0 : SPACING * responsiveSizeMultiplier
+      }}
     >
       {!!dappToConnect && (
-        <TabLayoutWrapperMainContent contentContainerStyle={spacings.pb4Xl}>
+        <TabLayoutWrapperMainContent
+          contentContainerStyle={
+            // In a narrow view the header and the footer already space the content like on mobile
+            isNarrowWebLayout
+              ? [spacings.mt0, spacings.pbSm]
+              : { ...spacings.pb4Xl, ...spacings.mtMi }
+          }
+        >
           <View style={[styles.container]}>
-            <View style={styles.content}>
+            <View
+              style={[
+                styles.content,
+                {
+                  marginBottom: minHeightSize(650) ? SPACING_SM : SPACING * responsiveSizeMultiplier
+                }
+              ]}
+            >
               <DAppConnectHeader
-                name={dappToConnect.name}
                 id={dappToConnect.id}
                 icon={dappToConnect.icon!}
                 securityCheck={dappToConnect.blacklisted}
+                isTrustedByUser={isTrustedByUser}
+                isScamCheckerEnabled={isScamCheckerEnabled}
+                isInAppCatalog={!dappToConnect.isCustom}
+                isImpersonating={!!impersonation}
                 responsiveSizeMultiplier={responsiveSizeMultiplier}
               />
               <DAppConnectBody
+                id={dappToConnect.id}
                 securityCheck={dappToConnect.blacklisted}
+                isTrustedByUser={isTrustedByUser}
+                canBeTrustedByUser={canBeTrustedByUser}
+                onToggleTrust={toggleTrust}
+                onEnableScamChecker={handleEnableScamChecker}
+                isScamCheckerEnabled={isScamCheckerEnabled}
+                websiteContentUpdate={websiteContentUpdate}
+                isInAppCatalog={!dappToConnect.isCustom}
+                impersonation={impersonation}
                 responsiveSizeMultiplier={responsiveSizeMultiplier}
               />
             </View>

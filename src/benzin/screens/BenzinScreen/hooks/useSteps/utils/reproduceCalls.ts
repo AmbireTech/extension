@@ -15,7 +15,12 @@ import { AMBIRE_PAYMASTER, ERC_4337_ENTRYPOINT } from '@ambire-common/consts/dep
 import { Network } from '@ambire-common/interfaces/network'
 import { Call } from '@ambire-common/libs/accountOp/types'
 import { IrCall } from '@ambire-common/libs/humanizer/interfaces'
-import { getAddressVisualization, getLabel, getLink } from '@ambire-common/libs/humanizer/utils'
+import {
+  getAddressVisualization,
+  getLabel,
+  getLink,
+  getStructuredVisualization
+} from '@ambire-common/libs/humanizer/utils'
 import {
   deployAndCallInterface,
   deployAndExecuteInterface,
@@ -138,7 +143,7 @@ export const reproduceCallsFromTxn = (txn: TransactionResponse) => {
     // v1
     [deployAndCallInterface.getFunction('deployAndCall')!.selector]: (txData: string) => {
       const data = deployAndCallInterface.decodeFunctionData('deployAndCall', txData)
-      return non4337Matcher[data[3].slice(0, 10)](data[3])
+      return non4337Matcher[data[3].slice(0, 10)]!(data[3])
     },
     // v1
     [quickAccManagerSendInterface.getFunction('send')!.selector]: (txData: string) => {
@@ -227,11 +232,11 @@ export const entryPointTxnSplit: {
         to: sender,
         data: '0x',
         value: 0n,
-        fullVisualization: [
+        fullVisualization: getStructuredVisualization([
           getLink(url, '4337 operation'),
           getLabel('from'),
           getAddressVisualization(sender)
-        ]
+        ])
       }
     })
   },
@@ -299,11 +304,11 @@ export const entryPointTxnSplit: {
         to: sender,
         data: '0x',
         value: 0n,
-        fullVisualization: [
+        fullVisualization: getStructuredVisualization([
           getLink(url, '4337 operation'),
           getLabel('from'),
           getAddressVisualization(sender)
-        ]
+        ])
       }
     })
   }

@@ -1,16 +1,23 @@
-import { FC, useMemo } from 'react'
+import { FC, lazy, Suspense, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import BottomSheet from '@common/components/BottomSheet'
 import DualChoiceWarningModal from '@common/components/DualChoiceWarningModal'
 import useController from '@common/hooks/useController'
+import GasFeeUpdatedModal from '@common/modules/sign-account-op/components/GasFeeUpdatedModal/GasFeeUpdatedModal'
 import SignAccountOpHardwareWalletSigningModal from '@common/modules/sign-account-op/components/SignAccountOpHardwareWalletSigningModal'
 import { ModalsProps } from '@common/modules/sign-account-op/types/modals'
 import spacings from '@common/styles/spacings'
 import text from '@common/styles/utils/text'
 import { getUiType } from '@common/utils/uiType'
-import LedgerConnectModal from '@web/modules/hardware-wallet/components/LedgerConnectModal'
-import QrSigningFlowScreen from '@web/modules/hardware-wallet/screens/QrSigningFlowScreen'
+
+// Lazy to not load HW libraries
+const LedgerConnectModal = lazy(
+  () => import('@common/modules/hardware-wallets/components/LedgerConnectModal')
+)
+const QrSigningFlowScreen = lazy(
+  () => import('@common/modules/hardware-wallets/screens/QrSigningFlowScreen')
+)
 
 const { isTab, isRequestWindow } = getUiType()
 
@@ -18,13 +25,14 @@ const Modals: FC<ModalsProps> = ({
   renderedButNotNecessarilyVisibleModal,
   signAccountOpState,
   warningModalRef,
-  feePayerKeyType,
-  signingKeyType,
+  gasFeeUpdatedModalRef,
+  handleAcceptGasFeeUpdate,
+  handleDismissGasFeeUpdate,
   slowPaymasterRequest,
   shouldDisplayLedgerConnectModal,
   handleDismissLedgerConnectModal,
   shouldDisplayQrSigningModal,
-  handleQrSingingFlowOnContinuePressed,
+  handleQrSigningFlowOnContinuePressed,
   handleQrSigningFlowSubmitSignatureResponse,
   handleQrSigningFlowOnClosePressed,
   handleQrSigningFlowOnRejectPressed,
@@ -38,16 +46,9 @@ const Modals: FC<ModalsProps> = ({
   actionType
 }) => {
   const { t } = useTranslation()
-  const {
-    state: { signAccountOpController: swapAndBridgeSignAccountOp },
-    dispatch: swapAndBridgeDispatch
-  } = useController('SwapAndBridgeController')
-  const {
-    state: { signAccountOpController: transferSignAccountOp },
-    dispatch: transferDispatch
-  } = useController('TransferController')
-  const { state: currentSignAccountOp, dispatch: signAccountOpDispatch } =
-    useController('SignAccountOpController')
+  const { dispatch: swapAndBridgeDispatch } = useController('SwapAndBridgeController')
+  const { dispatch: transferDispatch } = useController('TransferController')
+  const { dispatch: signAccountOpDispatch } = useController('SignAccountOpController')
   const transactionProgress = useMemo(() => {
     const totalTransactions = signAccountOpState?.accountOp?.calls?.length || 0
     const signedTransactionsCount = signAccountOpState?.signedTransactionsCount
@@ -81,7 +82,8 @@ const Modals: FC<ModalsProps> = ({
             title={t(warningToPromptBeforeSign.title)}
             description={t(warningToPromptBeforeSign.text || '')}
             primaryButtonText={t('Proceed')}
-            secondaryButtonText={t('Cancel')}
+            // A closable warning has the sheet's X instead
+            secondaryButtonText={slowPaymasterRequest ? t('Cancel') : undefined}
             onPrimaryButtonPress={acknowledgeWarning}
             onSecondaryButtonPress={dismissWarning}
             type={warningToPromptBeforeSign?.type}
@@ -110,54 +112,72 @@ const Modals: FC<ModalsProps> = ({
     )
   }
 
+  if (renderedButNotNecessarilyVisibleModal === 'gas-fee-updated' && signAccountOpState) {
+    return (
+      <BottomSheet
+        id="gas-fee-updated-modal"
+        closeBottomSheet={handleDismissGasFeeUpdate}
+        sheetRef={gasFeeUpdatedModalRef}
+        type={isTab || isRequestWindow ? 'modal' : 'bottom-sheet'}
+        withBackdropBlur={false}
+        shouldBeClosableOnDrag={false}
+        autoOpen={autoOpen === 'gas-fee-updated'}
+      >
+        <GasFeeUpdatedModal
+          signAccountOpState={signAccountOpState}
+          onAccept={handleAcceptGasFeeUpdate}
+          onCancel={handleDismissGasFeeUpdate}
+        />
+      </BottomSheet>
+    )
+  }
+
   if (renderedButNotNecessarilyVisibleModal === 'ledger-connect') {
     return (
-      <LedgerConnectModal
-        isVisible={shouldDisplayLedgerConnectModal}
-        handleClose={handleDismissLedgerConnectModal}
-        displayOptionToAuthorize={false}
-      />
+      <Suspense fallback={null}>
+        <LedgerConnectModal
+          isVisible={shouldDisplayLedgerConnectModal}
+          handleClose={handleDismissLedgerConnectModal}
+          displayOptionToAuthorize={false}
+        />
+      </Suspense>
     )
   }
 
   if (renderedButNotNecessarilyVisibleModal === 'qr-sign' && currentRequest && signingStep) {
     return (
-      <QrSigningFlowScreen
-        handleClose={handleQrSigningFlowOnClosePressed}
-        isVisible={shouldDisplayQrSigningModal}
-        onContinue={handleQrSingingFlowOnContinuePressed}
-        currentRequest={currentRequest}
-        signingStep={signingStep}
-        signingRequest={signAccountOpState?.hardwareWalletSigningRequest}
-        transactionProgress={transactionProgress}
-        submitSignatureResponse={handleQrSigningFlowSubmitSignatureResponse}
-        onReject={handleQrSigningFlowOnRejectPressed}
-        handleQrSigningFlowOnBackPressed={handleQrSigningFlowOnBackPressed}
-      />
+      <Suspense fallback={null}>
+        <QrSigningFlowScreen
+          handleClose={handleQrSigningFlowOnClosePressed}
+          isVisible={shouldDisplayQrSigningModal}
+          onContinue={handleQrSigningFlowOnContinuePressed}
+          currentRequest={currentRequest}
+          signingStep={signingStep}
+          signingRequest={signAccountOpState?.hardwareWalletSigningRequest}
+          humanization={signAccountOpState?.humanization}
+          transactionProgress={transactionProgress}
+          submitSignatureResponse={handleQrSigningFlowSubmitSignatureResponse}
+          onReject={handleQrSigningFlowOnRejectPressed}
+          handleQrSigningFlowOnBackPressed={handleQrSigningFlowOnBackPressed}
+          isWaitingForPreviousTxn={signAccountOpState?.isWaitingForPreviousTxn}
+        />
+      </Suspense>
     )
   }
 
   if (renderedButNotNecessarilyVisibleModal === 'hw-sign' && signAccountOpState) {
     return (
       <SignAccountOpHardwareWalletSigningModal
-        signingKeyType={signingKeyType}
-        feePayerKeyType={feePayerKeyType}
-        isSignAndBroadcastInProgress={(() => {
-          if (actionType === 'swapAndBridge') {
-            return !!swapAndBridgeSignAccountOp?.isSignAndBroadcastInProgress
-          }
-          if (actionType === 'transfer') {
-            return !!transferSignAccountOp?.isSignAndBroadcastInProgress
-          }
-
-          return currentSignAccountOp ? currentSignAccountOp.isSignAndBroadcastInProgress : false
-        })()}
-        signAccountOpStatusType={signAccountOpState.status?.type}
+        activeSigningKeyType={signAccountOpState.activeSigningKeyType}
         shouldSignAuth={signAccountOpState.shouldSignAuth}
         signedTransactionsCount={signAccountOpState.signedTransactionsCount}
         hardwareWalletSigningRequest={signAccountOpState.hardwareWalletSigningRequest}
+        humanization={signAccountOpState.humanization}
+        isPaymasterSlow={slowPaymasterRequest}
+        isWaitingForPreviousTxn={signAccountOpState.isWaitingForPreviousTxn}
         accountOp={signAccountOpState.accountOp}
-        actionType={actionType}
+        // A Safe owner approval is signed in the Safe request's window, so it isn't moved to one
+        actionType={actionType === 'safeOwnerApproval' ? undefined : actionType}
         cancelReq={() => {
           if (actionType === 'swapAndBridge') {
             return swapAndBridgeDispatch({
@@ -174,6 +194,15 @@ const Modals: FC<ModalsProps> = ({
               params: {
                 method: 'cancelSignReq',
                 args: []
+              }
+            })
+          }
+          if (actionType === 'safeOwnerApproval') {
+            return signAccountOpDispatch({
+              type: 'method',
+              params: {
+                method: 'callSafeOwnerApprovalMethod',
+                args: ['cancelSignReq', []]
               }
             })
           }

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-floating-promises */
 import React, { useCallback, useContext, useEffect, useMemo, useRef } from 'react'
 
 import { networks } from '@ambire-common/consts/networks'
@@ -6,14 +5,14 @@ import { DomainsController } from '@ambire-common/controllers/domains/domains'
 import { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 import { ProvidersController } from '@ambire-common/controllers/providers/providers'
 import { StorageController } from '@ambire-common/controllers/storage/storage'
-import { AllControllersMappingType } from '@common/constants/controllersMapping'
 import { ControllersMiddlewareContext } from '@common/contexts/controllersMiddlewareContext'
 import { ControllerStoreContext } from '@common/contexts/controllerStoreContext'
 import eventBus from '@common/services/event/eventBus'
 import { storage } from '@common/services/storage'
-import { MethodAction } from '@common/types/actions'
+import { Action, MethodAction } from '@common/types/actions'
 import { RewardsBaseControllersMappingType } from '@legends/constants/controllersMapping'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 export const ControllersMiddlewareProvider: React.FC<{
   children: React.ReactNode
 }> = ({ children }) => {
@@ -23,6 +22,7 @@ export const ControllersMiddlewareProvider: React.FC<{
   useEffect(() => {
     controllerStore.init(
       Object.keys(controllers.current) as (keyof RewardsBaseControllersMappingType)[],
+      [],
       (allCtrls: (keyof AllControllersMappingType)[]) => {
         allCtrls.forEach((ctrlName) => {
           controllerStore.update(ctrlName, (controllers.current as any)[ctrlName])
@@ -75,7 +75,8 @@ export const ControllersMiddlewareProvider: React.FC<{
 
       ctrls.DomainsController = new DomainsController({
         eventEmitterRegistry: eventEmitterRegistry.current,
-        providers: ctrls.ProvidersController.providers
+        providers: ctrls.ProvidersController.providers,
+        getNetwork: (chainId) => networks.find((n) => n.chainId === chainId)
       })
 
       return ctrls
@@ -83,7 +84,7 @@ export const ControllersMiddlewareProvider: React.FC<{
   )
 
   const dispatch = useCallback(
-    (action: MethodAction) => {
+    (action: MethodAction | Action) => {
       if (action.type === 'method') {
         const { ctrlName, method, args } = action.params
 

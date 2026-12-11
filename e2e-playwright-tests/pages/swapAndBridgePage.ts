@@ -3,24 +3,31 @@ import locators from 'constants/locators'
 import selectors, { SELECTORS } from 'constants/selectors'
 import { SpeculosDevice } from 'libs/speculos-device/device'
 
-import { expect } from '@playwright/test'
+import { expect, Locator, Page } from '@playwright/test'
 
 import Token from '../interfaces/token'
-import { BasePage } from './basePage'
+import { BroadcastMode } from '../utils/broadcastMock'
+import { BasePage, FeeOption } from './basePage'
+
+// The amount mode switch shows this until the app has priced the typed amount
+const EMPTY_FIAT_AMOUNT_LABEL = '$0'
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** The unit of the amount typed in the send field, named as in the app. */
+export type AmountFieldMode = 'token' | 'fiat'
 
 export class SwapAndBridgePage extends BasePage {
-  // General function
-  roundAmount(amount, place = 2) {
-    // ToDo: Check if values should be int-ed or rounded. Values are currently int-ed
-    const multipla = 10 ** place
-    return Math.trunc(amount * multipla) / multipla
+  /** Checks that a row of the batch shows an amount followed by the token symbol. */
+  private async expectRowToShowTokenAmount(row: Locator, token: Token) {
+    await expect(row).toHaveText(new RegExp(`\\d+\\.?\\d*.*${escapeRegExp(token.symbol)}`))
   }
 
   // General function
-  async getElement(selector) {
-    const element = await this.page.$(selector)
-    expect(element).not.toBeNull()
-    return element
+  roundAmount(amount: number, place = 2) {
+    // ToDo: Check if values should be int-ed or rounded. Values are currently int-ed
+    const multipla = 10 ** place
+    return Math.trunc(amount * multipla) / multipla
   }
 
   // General function
@@ -35,10 +42,10 @@ export class SwapAndBridgePage extends BasePage {
     return amountNumber
   }
 
-  async enterNumber(new_amount, is_valid = true) {
+  async enterNumber(new_amount: string, is_valid = true) {
     const message = 'Something went wrong! Please contact support'
     // Enter the amount
-    await typeText(this.page, SELECTORS.fromAmountInputSab, new_amount.toString())
+    await typeText(this.page, SELECTORS.fromAmountInputSab, new_amount)
     // Assert if the message should be displayed
     if (is_valid) {
       await expect(this.page.locator(`span:has-text("${message}")`)).not.toBeVisible()
@@ -48,9 +55,12 @@ export class SwapAndBridgePage extends BasePage {
   }
 
   async switchTokensOnSwapAndBridge() {
+    const fromTokenDropdown = this.page.getByTestId(selectors.swapAndBridge.fromTokenDropdown)
+    const fromTokenTextBeforeSwitch = await fromTokenDropdown.innerText()
+
     // Click the switch Tokens button
     await this.click(selectors.switchTokensTooltipSab)
-    await this.page.waitForTimeout(1000) // waiting for switch
+    await expect(fromTokenDropdown).not.toHaveText(fromTokenTextBeforeSwitch)
 
     // Ensure the tokens are switched
     // TODO: on FE these selectors return object not string like before
@@ -68,11 +78,18 @@ export class SwapAndBridgePage extends BasePage {
   }
 
   // TODO: refactor this method
-  async prepareSwapAndBridge(send_amount: number, fromToken: Token, toToken: Token) {
+  /** Fills the swap form. With `amountFieldMode` 'fiat', `send_amount` is in USD. */
+  async prepareSwapAndBridge(
+    send_amount: number,
+    fromToken: Token,
+    toToken: Token,
+    amountFieldMode: AmountFieldMode = 'token'
+  ): Promise<null | void> {
     await this.openSwapAndBridge()
     try {
       await this.selectSendToken(fromToken)
-      // Select Receive Token on the same Network, which is automatically selected
+      // The receive network does not follow the send token, so select it explicitly.
+      await this.selectReceiveNetwork(toToken)
       await this.selectReceiveToken(toToken)
 
       // If checking prepareSwapAndBridge functionality without providing send amount
@@ -85,6 +102,8 @@ export class SwapAndBridgePage extends BasePage {
         throw new Error('send_amount" must be greater than 0')
       }
 
+      if (amountFieldMode === 'fiat') await this.switchSendAmountToFiat(fromToken)
+
       // Enter the amount
       await this.page.getByTestId(selectors.fromAmountInputSab).fill(send_amount.toString())
 
@@ -96,59 +115,98 @@ export class SwapAndBridgePage extends BasePage {
     }
   }
 
+  /**
+   * Makes the send field take a USD amount. The app keeps the mode between swaps, so it switches
+   * only when the field is still in token mode.
+   */
+  async switchSendAmountToFiat(sendToken: Token) {
+    // The receive amount has the same test ID, and shows below the send one
+    const amountModeSwitch = this.page.getByTestId(selectors.switchCurrencySab).first()
+
+    // The switch shows once the send token has a price
+    await expect(amountModeSwitch).toBeVisible()
+    // In USD mode the switch shows the amount in the send token
+    if (!(await amountModeSwitch.innerText()).includes(sendToken.symbol)) {
+      await amountModeSwitch.click()
+    }
+    await expect(amountModeSwitch).toContainText(sendToken.symbol)
+  }
+
   async selectSendToken(sendToken: Token) {
-    await this.page.waitForTimeout(1500) // waiting for animation
     await this.clickOnMenuToken(sendToken, selectors.swapAndBridge.fromTokenDropdown)
   }
 
   async selectReceiveToken(receiveToken: Token) {
-    await this.page.waitForTimeout(1500) // waiting for animation
-
     await this.clickOnMenuToken(receiveToken, selectors.swapAndBridge.receiveTokenDropdown)
   }
 
+  // Open the network selector and pick the network matching the receive token's chain before selecting
+  // the receive token, otherwise the receive list stays on whatever network the form happened to default to.
+  async selectReceiveNetwork(receiveToken: Token) {
+    await this.waitForSheetsClosed()
+    await this.click(selectors.swapAndBridge.receiveNetworkDropdown)
+    await this.page
+      .getByTestId(selectors.bottomSheet)
+      .getByTestId(`option-${receiveToken.chainId}`)
+      .click()
+  }
+
   async verifyIfSwitchIsActive(reference = true) {
-    await this.page.waitForTimeout(1000)
+    const switchButton = this.page
+      .getByTestId(selectors.switchTokensTooltipSab)
+      .locator(':scope > *')
+      .first()
 
-    const switchElement = await this.page.$(SELECTORS.switchTokensTooltipSab)
-
-    const isDisabled = await this.page.evaluate((element) => {
-      const firstChild = element.children[0]
-      return firstChild ? firstChild.getAttribute('aria-disabled') === 'true' : false
-    }, switchElement)
-
-    const isActive = !isDisabled
-    expect(isActive).toBe(reference)
+    await expect
+      .poll(async () => (await switchButton.getAttribute('aria-disabled')) !== 'true')
+      .toBe(reference)
   }
 
   async verifySendMaxTokenAmount(fromToken: Token) {
     await this.openSwapAndBridge()
     await this.selectSendToken(fromToken)
-
     await this.click(selectors.maxAmountButton)
-    const maxBalance = parseFloat(await this.getText(selectors.maxAvailableAmount))
 
-    await this.page.waitForTimeout(500) // number has small delay before appearing
+    const maxLable = this.page.getByTestId(selectors.maxAvailableAmount)
+    const amountInput = this.page.getByTestId(selectors.fromAmountInputSab)
 
-    const sendAmount = parseFloat(await this.getValue(selectors.fromAmountInputSab))
-    const roundSendAmount = this.roundAmount(sendAmount, 2)
+    let rawMaxLable = ''
+    let maxBalance = NaN
+    let sendAmount = NaN
 
-    // There is an intermittent difference in balances when running on CI; I have added an Alert to monitor it and using toBeCloseTo
-    if (maxBalance !== roundSendAmount) {
-      console.log(
-        `⚠️ Token: ${fromToken} | maxBalance: ${maxBalance}, sendAmount: ${sendAmount} | roundSendAmount: ${roundSendAmount}`
+    await expect
+      .poll(
+        async () => {
+          rawMaxLable = ((await maxLable.textContent()) ?? '').trim()
+          maxBalance = parseFloat(rawMaxLable)
+          sendAmount = parseFloat(await amountInput.inputValue())
+
+          if (!Number.isFinite(maxBalance) || !Number.isFinite(sendAmount)) return false
+
+          const decimals = (rawMaxLable.split('.')[1] ?? '').replace(/\D.*/, '').length // will break on Tokens that start with numbers which we don't use in tests ATM
+          return Math.abs(maxBalance - sendAmount) <= Math.pow(10, -decimals)
+        },
+        {
+          timeout: 15000,
+          message: `max label never matched with input for token ${fromToken.symbol}`
+        }
       )
-    }
-    expect(maxBalance).toBeCloseTo(roundSendAmount, 1)
+      .toBe(true)
+
+    console.log(
+      `Token: ${fromToken.symbol} | label: "${rawMaxLable}" | ` +
+        `maxBalance: ${maxBalance} | sendAmount: ${sendAmount}`
+    )
   }
 
   async verifyDefaultReceiveToken(sendToken: Token, receiveToken: Token): Promise<void> {
     await this.openSwapAndBridge()
     await this.selectSendToken(sendToken)
 
-    await this.page.waitForTimeout(1000)
+    // The receive network does not follow the send token, so select it explicitly.
+    await this.selectReceiveNetwork(receiveToken)
 
-    await this.click(selectors.swapAndBridge.receiveTokenDropdown)
+    await this.openTokenMenu(selectors.swapAndBridge.receiveTokenDropdown)
     await this.page.getByTestId(selectors.searchInput).fill(receiveToken.symbol)
 
     const tokenLocator = this.page
@@ -161,19 +219,20 @@ export class SwapAndBridgePage extends BasePage {
     await this.openSwapAndBridge()
     await this.selectSendToken(sendToken)
 
-    await this.page.waitForTimeout(2000)
+    await this.openTokenMenu(selectors.swapAndBridge.receiveTokenDropdown)
 
-    await this.click(selectors.swapAndBridge.receiveTokenDropdown)
     await this.page.getByTestId(selectors.searchInput).fill(receiveToken.symbol, { timeout: 5000 })
-    await this.page.getByText('Not found. Try with token').isVisible()
+    // A sheet's hidden copy, which it measures its height with, has the same text
+    await expect(
+      this.page.getByText('Not found. Try with token address?').filter({ visible: true })
+    ).toBeVisible()
 
-    await this.page.locator(SELECTORS.searchInput).fill(receiveToken.address, { timeout: 5000 })
-
-    const tokenLocator = this.page
-      .getByTestId(selectors.bottomSheet)
-      .getByTestId(`option-${receiveToken.address}.${receiveToken.chainId}`)
-
-    await expect(tokenLocator).toBeVisible()
+    await this.page.getByTestId(selectors.searchInput).fill(receiveToken.address, { timeout: 5000 })
+    await expect(
+      this.page
+        .getByText('Not found. Wrong receive network or unsupported token?')
+        .filter({ visible: true })
+    ).toBeVisible()
   }
 
   async rejectTransaction(): Promise<void> {
@@ -192,7 +251,11 @@ export class SwapAndBridgePage extends BasePage {
     await expect(this.page.getByText('Transaction waiting to be').first()).not.toBeVisible()
   }
 
-  async proceedTransaction(ledgerSimulatorControls?: SpeculosDevice): Promise<void> {
+  async proceedTransaction(
+    ledgerSimulatorControls?: SpeculosDevice,
+    broadcast: BroadcastMode = 'mocked',
+    feeOption?: FeeOption
+  ): Promise<BroadcastMode> {
     // "Select route" step may take more time to appear, as it depends on the Li.Fi response.
     await this.page.waitForSelector(locators.selectRouteButton, {
       state: 'visible',
@@ -209,77 +272,66 @@ export class SwapAndBridgePage extends BasePage {
     await openTransactionButton.waitFor({ state: 'visible' })
 
     const newPage = await this.handleNewPage(openTransactionButton)
-    await this.signTransactionPage(newPage, ledgerSimulatorControls)
+    return this.signTransactionPage(newPage, ledgerSimulatorControls, broadcast, feeOption)
   }
 
-  async signTransactionPage(page, ledgerSimulatorControls?: SpeculosDevice): Promise<void> {
-    const signButton = await page.getByTestId(selectors.signTransactionButton)
+  /** Signs at slow speed, with the given fee option or else the app's default, and waits for the transaction to land. Returns how it was sent: mocked when asked or when the fee is above the test fee limit. */
+  async signTransactionPage(
+    page: Page,
+    ledgerSimulatorControls?: SpeculosDevice,
+    broadcast: BroadcastMode = 'mocked',
+    feeOption?: FeeOption
+  ): Promise<BroadcastMode> {
+    const signButton = page.getByTestId(selectors.signTransactionButton)
 
-    try {
-      // Select slow speed
-      await page.getByTestId(selectors.transaction.feeSpeedSelectDropdown).click()
-      await page.getByTestId(selectors.transaction.feeSpeedSlow).first().click()
-
-      const feeSelector = await page
-        .getByTestId(selectors.transaction.feeTokensSelectDropdown)
-        .locator(selectors.transaction.feeTokenInDollars)
-        .innerText()
-      const feeDollarsAmount = Number.parseFloat(feeSelector.replace(/[^0-9.]/g, ''))
-
-      if (feeDollarsAmount > 0.1) {
-        console.warn(
-          `⚠️ Fee amount ($${feeDollarsAmount}) exceeds the $0.10 limit; transaction signing skipped.`
-        )
-      } else {
-        await expect(signButton).toBeVisible({ timeout: 5000 })
-        await expect(signButton).toBeEnabled({ timeout: 5000 })
-
-        await signButton.click()
-
-        // TODO: check why this is needed
-        // First click can occasionally "blink" the Ledger sheet and leave the UI unchanged.
-        await page.waitForTimeout(350)
-        const shouldRetryClick = await signButton.isVisible().catch(() => false)
-        if (shouldRetryClick) {
-          const stillEnabled = await signButton.isEnabled().catch(() => false)
-          if (stillEnabled) {
-            await signButton.click()
-          }
-        }
-
-        if (ledgerSimulatorControls) {
-          await ledgerSimulatorControls.signSmartAccountTransaction()
-        }
-
-        await page.waitForTimeout(5000)
-
-        // close transaction progress pop up
-        await page.locator(selectors.closeTransactionProgressPopUpButton).click()
-      }
-    } catch (error) {
-      console.warn("⚠️ We couldn't sign the transaction.", { error })
+    // A new fee option resets the speed, so the speed is picked after it
+    if (feeOption) {
+      const { paidByAddress, token, onGasTank } = feeOption
+      await this.selectFeeToken(paidByAddress, token, onGasTank, page)
     }
+
+    await this.selectSlowFeeSpeed(page)
+
+    const broadcastMode = await this.signTransaction({
+      signPage: page,
+      signButton,
+      broadcastMode: broadcast,
+      successLocator: page.getByTestId(selectors.transaction.explorer.txnSignedStep),
+      beforeSignClick: async () => {
+        await ledgerSimulatorControls?.resetEvents()
+      },
+      afterSignClick: async () => {
+        await ledgerSimulatorControls?.signSmartAccountTransaction()
+      }
+    })
+
+    await this.waitForTransactionToLand(page, broadcastMode)
+
+    // close transaction progress pop up
+    await page.locator(selectors.closeTransactionProgressPopUpButton).click()
+
+    return broadcastMode
   }
 
-  async switchUSDValueOnSwapAndBridge(
-    sendToken: Token,
-    sendAmount?: number,
-    delay = 1000
-  ): Promise<void> {
-    await this.page.waitForTimeout(delay)
+  async switchUSDValueOnSwapAndBridge(sendToken: Token, sendAmount?: number): Promise<void> {
+    const amountInput = this.page.getByTestId(selectors.fromAmountInputSab)
+    const amountModeSwitch = this.page.getByTestId(selectors.switchCurrencySab)
 
     await this.openSwapAndBridge()
     await this.selectSendToken(sendToken)
 
-    // wait before entering send amount
-    await this.page.waitForTimeout(1000)
+    // The amount field takes input only once the token sheet has closed
+    await this.waitForSheetsClosed()
+    await expect(amountInput).toBeEditable()
 
     await this.entertext(selectors.fromAmountInputSab, sendAmount.toString())
+    // A flip before the amount is priced would convert an empty value
+    await expect(amountModeSwitch).not.toHaveText(EMPTY_FIAT_AMOUNT_LABEL)
     const [usdOldAmount, currency] = await this.getUSDTextContent()
     expect(currency).toBe('$')
     const oldAmount = await this.getAmount(selectors.fromAmountInputSab)
-    await this.page.waitForTimeout(1000)
     await this.click(selectors.flipIcon)
+    await expect(amountModeSwitch).toContainText(sendToken.symbol)
 
     const [usdNewAmount, newCurrency] = await this.getUSDTextContent()
     const newAmount = this.roundAmount(await this.getAmount(selectors.fromAmountInputSab))
@@ -287,9 +339,9 @@ export class SwapAndBridgePage extends BasePage {
     expect(Math.abs(usdOldAmount - newAmount)).toBeLessThanOrEqual(0.2)
     expect(newCurrency).toBe(sendToken.symbol)
 
-    // Wait and flip back
-    await this.page.waitForTimeout(1000)
+    // Flip back
     await this.click(selectors.flipIcon)
+    await expect(amountModeSwitch).not.toContainText(sendToken.symbol)
 
     const [usdSecondAmount, secondCurrency] = await this.getUSDTextContent()
     // const secondAmount = await this.getSendAmount()
@@ -303,7 +355,7 @@ export class SwapAndBridgePage extends BasePage {
   async getUSDTextContent(): Promise<[number, string]> {
     const content = await this.page
       .getByTestId(selectors.switchCurrencySab)
-      .innerText({ timeout: 5000 })
+      .innerText({ timeout: 10000 })
 
     let currency: string | null = null
     let amount: string | null = null
@@ -331,29 +383,34 @@ export class SwapAndBridgePage extends BasePage {
     expect(didReappear).toBe(true)
   }
 
-  async assertSelectedAggregator(routeName: string): Promise<void> {
-    await expect(this.page.getByText(routeName).last()).toBeVisible()
-    await expect(this.page.getByTestId('selected-route')).toBeVisible()
+  getRouteProviderName(route: Locator): Locator {
+    return route.getByTestId(selectors.swapAndBridge.routeStepProtocol).first()
   }
 
-  // TODO: improve method
   async clickOnSecondRoute(): Promise<void> {
-    const oneInchRoute = this.page.locator(selectors.swapAndBridge.oneInchSwapRoute)
-    const kyberRoute = this.page.locator(selectors.swapAndBridge.kyberSwapRoute)
+    const selectedRoute = this.page
+      .getByTestId(selectors.swapAndBridge.selectedRoute)
+      .filter({ visible: true })
+
+    const otherRoute = this.page
+      .getByTestId(selectors.swapAndBridge.unselectedRoute)
+      .filter({ visible: true })
+      .first()
 
     await this.click(selectors.selectRouteButton)
-
-    if ((await oneInchRoute.count()) > 0) {
-      await this.page.locator(selectors.swapAndBridge.oneInchSwapRoute).first().click()
-      await this.click(selectors.selectRouteButton)
-      await this.assertSelectedAggregator('1Inch')
-    } else if ((await kyberRoute.count()) > 0) {
-      await kyberRoute.first().click()
-      await this.click(selectors.selectRouteButton)
-      await this.assertSelectedAggregator('Kyberswap')
-    } else {
-      throw new Error('No available routes found')
+    await expect(selectedRoute).toBeVisible()
+    if (!(await otherRoute.isVisible())) {
+      throw new Error(
+        'Expected at least 2 routes to choose from, but only the selected one came back'
+      )
     }
+
+    const otherProviderName = await this.getRouteProviderName(otherRoute).innerText()
+    await otherRoute.click()
+
+    // The sheet closes only after the new route is estimated, so reopen it to read the selection
+    await this.click(selectors.selectRouteButton)
+    await expect(this.getRouteProviderName(selectedRoute)).toHaveText(otherProviderName)
   }
 
   async prepareBridgeTransaction(
@@ -361,17 +418,13 @@ export class SwapAndBridgePage extends BasePage {
     sendToken: Token,
     receiveToken: Token
   ): Promise<string | null> {
+    await this.openSwapAndBridge()
+    await this.selectSendToken(sendToken)
     try {
-      await this.openSwapAndBridge()
-      await this.page.waitForTimeout(1000)
-      await this.selectSendToken(sendToken)
-
-      // Select target receive network
-      await this.click(`option-${sendToken.chainId}`)
-      await this.click(`option-${receiveToken.chainId}`)
+      // The receive network does not follow the send token, so select it explicitly.
+      await this.selectReceiveNetwork(receiveToken)
 
       // Select receive token by address
-      await this.page.waitForTimeout(1000)
       await this.selectReceiveToken(receiveToken)
 
       // Validate sendAmount
@@ -382,7 +435,7 @@ export class SwapAndBridgePage extends BasePage {
 
       const isFollowUp = await this.page
         .waitForSelector(selectors.confirmFollowUpTxn, { timeout: 6000 })
-        .catch(() => null)
+        .catch((): null => null)
       if (isFollowUp) {
         await this.click(selectors.confirmFollowUpTxn)
       }
@@ -395,22 +448,34 @@ export class SwapAndBridgePage extends BasePage {
   }
 
   async batchAction(): Promise<void> {
+    // Wait for the route/quote to be ready before adding to the batch. The "Select route" step
+    // depends on the provider response.
+    await this.page.waitForSelector(locators.selectRouteButton, {
+      state: 'visible',
+      timeout: 15000
+    })
     await expect(this.page.getByTestId(selectors.addToBatchButton)).toBeEnabled()
-
-    await this.page.waitForTimeout(8000) //TODO: misses click without pause, investigate
     await this.click(selectors.addToBatchButton)
 
     // approve high impact modal
     await this.handlePriceWarningModals()
 
-    await this.page.getByTestId(selectors.addMoreButton).isVisible()
+    const addMoreButton = this.page.getByTestId(selectors.addMoreButton)
+    await expect(addMoreButton).toBeVisible({ timeout: 15000 })
     await this.click(selectors.addMoreButton)
-    await this.page.waitForTimeout(1000)
   }
 
-  async batchActionWithSign(): Promise<void> {
+  async batchActionWithSign(
+    fromToken: Token,
+    broadcast: BroadcastMode = 'mocked'
+  ): Promise<BroadcastMode> {
+    // Same estimation race as in batchAction: wait for the route to be ready before adding to
+    // the batch instead of relying on a fixed pause.
+    await this.page.waitForSelector(locators.selectRouteButton, {
+      state: 'visible',
+      timeout: 15000
+    })
     await expect(this.page.getByTestId(selectors.addToBatchButton)).toBeEnabled()
-    await this.page.waitForTimeout(8000) //TODO: misses click without pause, investigate
     await this.click(selectors.addToBatchButton)
 
     // approve high impact modal
@@ -421,87 +486,110 @@ export class SwapAndBridgePage extends BasePage {
     const openTransactionButton = this.page.getByTestId(selectors.bannerButtonOpen).first()
 
     const newPage = await this.handleNewPage(openTransactionButton)
-    await this.signBatchTransactionsPage(newPage)
+    return this.signBatchTransactionsPage(newPage, fromToken, broadcast)
   }
 
-  async signBatchTransactionsPage(page): Promise<void> {
+  /** Signs a batch at slow speed and waits for it to land. Returns how it was sent: mocked when asked or when the fee is above the test fee limit. */
+  async signBatchTransactionsPage(
+    page: Page,
+    fromToken: Token,
+    broadcast: BroadcastMode = 'mocked'
+  ): Promise<BroadcastMode> {
     const signButton = page.getByTestId(selectors.signTransactionButton)
 
-    // Select slow speed
-    await page.getByTestId(selectors.transaction.feeSpeedSelectDropdown).click()
-    await page.getByTestId(selectors.transaction.feeSpeedSlow).first().click()
+    await this.selectSlowFeeSpeed(page)
 
-    const feeSelector = await page
-      .getByTestId(selectors.transaction.feeTokensSelectDropdown)
-      .locator(selectors.transaction.feeTokenInDollars)
-      .innerText()
-    const feeDollarsAmount = Number.parseFloat(feeSelector.replace(/[^0-9.]/g, ''))
+    await expect(signButton).toBeVisible({ timeout: 5000 })
+    await expect(signButton).toBeEnabled({ timeout: 5000 })
+    const broadcastMode = await this.verifyBatchTransactionDetails(page, fromToken, broadcast)
+    await this.waitForTransactionToLand(page, broadcastMode)
 
-    if (feeDollarsAmount > 0.1) {
-      console.warn(
-        `⚠️ Fee amount ($${feeDollarsAmount}) exceeds the $0.10 limit; transaction signing skipped.`
-      )
-    } else {
-      await expect(signButton).toBeVisible({ timeout: 5000 })
-      await expect(signButton).toBeEnabled({ timeout: 5000 })
-      await this.verifyBatchTransactionDetails(page)
-      await page.waitForTimeout(3000)
-    }
+    return broadcastMode
   }
 
   // TODO: lots of different cases, refactor
-  async verifyBatchTransactionDetails(page): Promise<void> {
+  /** Checks the batched swaps of `fromToken` and signs them. Returns how they were sent, as a gas fee that rose above the test fee limit mocks the broadcast. */
+  async verifyBatchTransactionDetails(
+    page: Page,
+    fromToken: Token,
+    broadcastMode: BroadcastMode = 'mocked'
+  ): Promise<BroadcastMode> {
+    // searching for exact route name e.g. LI.FI
+    const knownRoutes = ['LI.FI', 'SocketGateway', 'Execute', 'Approve']
+    const extractRoute = (rowText: string) =>
+      rowText
+        .trim()
+        .split(/\s+/)
+        .find((t) => knownRoutes.includes(t)) || ''
+    // The swap row reads "Swap" or "Execute", or "Exec from AllowanceHolder" when the route goes
+    // through the 0x AllowanceHolder contract
+    const swapRowLabel = /Swap|Exec/
+
     // check first row
     const firstRow = await page.getByTestId('recipient-address-0').innerText() // grab entire row on transaction page
-    const firstRouteSelector = firstRow.trim().split(/\s+/).pop() || '' // grab last item from row e.g. LI.FI
+    const firstRouteSelector = extractRoute(firstRow)
 
     // for either LI.FI or Socket transaction name is GrantApproval with amount and token name
-    await expect(page.getByTestId('recipient-address-0')).toHaveText(
-      /Grant approval.*0\.0\d+.*USDC/
-    )
-    expect(['LI.FI', 'SocketGateway']).toContain(firstRouteSelector)
+    await this.expectRowToShowTokenAmount(page.getByTestId('recipient-address-0'), fromToken)
+    // Execute because of uniswap
+    expect(['LI.FI', 'SocketGateway', 'Execute', 'Approve']).toContain(firstRouteSelector)
 
     // check second row
-    const secondRow = await page.getByTestId('recipient-address-1').innerText()
-    const secondRouteSelector = secondRow.trim().split(/\s+/).pop() || ''
+    // const secondRow = await page.getByTestId('recipient-address-1').innerText()
+    // const secondRouteSelector = secondRow.trim().split(/\s+/).pop() || ''
 
-    if (secondRouteSelector === 'WALLET') {
-      // in case its socket route transaction name is Swap with amount
-      await expect(page.getByTestId('recipient-address-1')).toHaveText(/SwapUSDC/) // in case its socket route transaction name is Swap with amount
-    } else if (secondRouteSelector === 'LI.FI') {
-      await expect(page.getByTestId('recipient-address-1')).toHaveText(/Swap\/Bridge.*/) // in case its LIFI route transaction name is Swap/Bridge
-    }
+    // if (secondRouteSelector === 'WALLET') {
+    //   // in case its socket route transaction name is Swap with amount
+    //   await expect(page.getByTestId('recipient-address-1')).toHaveText(/Swap.*USDC/)
+    //   // in case its socket route transaction name is Swap with amount
+    // } else if (secondRouteSelector === 'LI.FI') {
+    //   await expect(page.getByTestId('recipient-address-1')).toHaveText(/Swap\/Bridge.*/) // in case its LIFI route transaction name is Swap/Bridge
+    // }
+    // "Exec" also matches 0x routes, which the wallet shows as "Exec from AllowanceHolder" for now
+    await expect(page.getByTestId('recipient-address-1')).toHaveText(/Swap|Exec/)
 
     // check third row
     const thirdRow = await page.getByTestId('recipient-address-2').innerText()
-    const thirdRouteSelector = thirdRow.trim().split(/\s+/).pop() || ''
+    const thirdRouteSelector = extractRoute(thirdRow)
 
     // for either LI.FI or Socket transaction name is GrantApproval with amount and token name
-    await expect(page.getByTestId('recipient-address-2')).toHaveText(
-      /Grant approval.*0\.0\d+.*USDC/
-    )
-    expect(['LI.FI', 'SocketGateway']).toContain(thirdRouteSelector)
+    await this.expectRowToShowTokenAmount(page.getByTestId('recipient-address-2'), fromToken)
+    // Execute because of uniswap
+    expect(['LI.FI', 'SocketGateway', 'Execute', 'Approve']).toContain(thirdRouteSelector)
 
     // check fourth row
-    const fourthRow = await page.getByTestId('recipient-address-3').innerText()
-    const fourthRouteSelector = fourthRow.trim().split(/\s+/).pop() || ''
+    // const fourthRow = await page.getByTestId('recipient-address-3').innerText()
+    // const fourthRouteSelector = fourthRow.trim().split(/\s+/).pop() || ''
 
-    if (secondRouteSelector === 'WALLET') {
-      // in case of Socket route transaction name is Swap with amount and token name
-      await expect(page.getByTestId('recipient-address-3')).toHaveText(/Swap/)
-    } else if (secondRouteSelector === 'LI.FI') {
-      await expect(page.getByTestId('recipient-address-3')).toHaveText(/Swap/) // in case of LIFI route transaction name is Swap
-    }
+    // if (secondRouteSelector === 'WALLET') {
+    //   // in case of Socket route transaction name is Swap with amount and token name
+    //   await expect(page.getByTestId('recipient-address-3')).toHaveText(/Swap/)
+    // } else if (secondRouteSelector === 'LI.FI') {
+    //   await expect(page.getByTestId('recipient-address-3')).toHaveText(/Swap/) // in case of LIFI route transaction name is Swap
+    // }
+    await expect(page.getByTestId('recipient-address-3')).toHaveText(swapRowLabel)
 
+    // The Sign button only becomes enabled once the transaction details panel (a
+    // react-native-web ScrollView, not the page itself) has been scrolled within 40px of its
+    // bottom - see `isCloseToBottom`/`handleScroll` in SignAccountOpScreen.tsx.
+    const signButton = page.getByTestId(selectors.signTransactionButton)
+    const transactionDetailsPanel = page.getByTestId(selectors.signAccountOpScrollView)
+
+    await expect(async () => {
+      await transactionDetailsPanel.evaluate((el: HTMLElement) => {
+        el.scrollTop = el.scrollHeight
+      })
+      await expect(signButton).not.toHaveAttribute('aria-disabled', 'true')
+    }).toPass({ timeout: 30000 })
+
+    // Signing auth modal; not required in all tests
     // sign transaction
-    await page.getByTestId(selectors.signTransactionButton).click()
-  }
-
-  async getCurrentBalance() {
-    const amountText = await this.page.getByTestId(selectors.dashboardGasTankBalance).innerText()
-    const amountNumber = parseFloat(amountText.replace(/[^\d.]/g, ''))
-
-    return amountNumber
+    return this.signTransaction({
+      signPage: page,
+      signButton,
+      broadcastMode,
+      successLocator: page.getByTestId(selectors.transaction.explorer.txnSignedStep)
+    })
   }
 
   // TODO: use this method to check activity tab after POM refactor
@@ -515,14 +603,11 @@ export class SwapAndBridgePage extends BasePage {
 
     // When tests are ran in isolation, there would be only 1 txn in the activity tab.
     // But when they are ran in a shared state, we check only the latest one txn, i.e. the first one in the list.
-    const firstApprovalTransaction = this.page
-      .locator(selectors.dashboard.grantApprovalText)
-      .first()
-    const firstConfirmedPill = this.page
-      .locator(selectors.dashboard.confirmedTransactionPill)
-      .first()
+    // const firstApprovalTransaction = this.page
+    //   .locator(selectors.dashboard.grantApprovalText)
+    //   .first()
 
-    await expect(firstApprovalTransaction).toContainText('Grant approval')
-    await expect(firstConfirmedPill).toContainText('Confirmed')
+    await this.compareText(selectors.dashboard.activityTransactionConfirmed, 'Confirmed')
+    // await expect(firstApprovalTransaction).toContainText('Approve')
   }
 }

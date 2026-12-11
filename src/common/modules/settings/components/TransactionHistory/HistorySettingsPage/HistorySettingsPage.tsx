@@ -23,6 +23,7 @@ import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useControllerSession from '@common/hooks/useControllerSession'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import spacings from '@common/styles/spacings'
@@ -30,6 +31,8 @@ import { THEME_TYPES } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
 import SettingsPageHeader from '@web/modules/settings/components/SettingsPageHeader'
 import { SettingsRoutesContext } from '@web/modules/settings/contexts/SettingsRoutesContext'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const ITEMS_PER_PAGE = 10
 
@@ -40,17 +43,30 @@ interface Props {
     account: Account
     sessionId: string
   }>
+  /** Shown in place of the history while a Privacy Pools account, which has no address, is selected */
+  PrivacyPoolsHistoryComponent: ComponentType<{ sessionId: string }>
   historyType: 'transactions' | 'messages'
   sessionId: string
 }
 
-const HistorySettingsPage: FC<Props> = ({ HistoryComponent, historyType, sessionId }) => {
-  const { networks } = useController('NetworksController').state
+const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
+const selectAccounts = (state: AllControllersMappingType['AccountsController']) => state.accounts
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
+const selectSelectedType = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.selectedType
+
+const HistorySettingsPage: FC<Props> = ({
+  HistoryComponent,
+  PrivacyPoolsHistoryComponent,
+  historyType,
+  sessionId
+}) => {
+  const { state: networks } = useController('NetworksController', selectNetworks)
   const { state: activityState, dispatch: activityDispatch } = useController('ActivityController')
-  const { accounts } = useController('AccountsController').state
-  const {
-    state: { account: accountData }
-  } = useController('SelectedAccountController')
+  const { state: accounts } = useController('AccountsController', selectAccounts)
+  const { state: accountData } = useController('SelectedAccountController', selectAccount)
+  const { state: selectedType } = useController('SelectedAccountController', selectSelectedType)
   const [page, setPage] = useState(1)
   const { t } = useTranslation()
   const { maxWidthSize } = useWindowSize()
@@ -61,7 +77,7 @@ const HistorySettingsPage: FC<Props> = ({ HistoryComponent, historyType, session
   const ALL_NETWORKS_OPTION = useMemo(
     () => ({
       value: 'all',
-      label: <Text weight="medium">All Networks</Text>,
+      label: <Text weight="medium">All networks</Text>,
       icon: (
         <View
           style={[
@@ -172,19 +188,18 @@ const HistorySettingsPage: FC<Props> = ({ HistoryComponent, historyType, session
     }
   }, [activityDispatch, account?.addr, network, page, sessionId, historyType])
 
-  useEffect(() => {
-    // Initialize the port session. This is necessary to automatically terminate the session when the tab is closed.
-    // The process is managed in the background using port.onDisconnect,
-    // as there is no reliable window event triggered when a tab is closed.
-    setSearchParams((prev) => {
-      prev.set('sessionId', sessionId)
-      return prev
-    })
-
-    // Remove session - this will be triggered only when navigation to another screen internally in the extension.
+  useControllerSession({
+    open: () =>
+      // Initialize the port session. This is necessary to automatically terminate the session when the tab is closed.
+      // The process is managed in the background using port.onDisconnect,
+      // as there is no reliable window event triggered when a tab is closed.
+      setSearchParams((prev) => {
+        prev.set('sessionId', sessionId)
+        return prev
+      }),
     // The session removal when the window is forcefully closed is handled
     // in the port.onDisconnect callback in the background.
-    const killSession = () => {
+    close: () => {
       if (historyType === 'transactions') {
         activityDispatch({
           type: 'method',
@@ -193,24 +208,19 @@ const HistorySettingsPage: FC<Props> = ({ HistoryComponent, historyType, session
             args: [sessionId]
           }
         })
-      } else {
-        activityDispatch({
-          type: 'method',
-          params: {
-            method: 'resetSignedMessagesFilters',
-            args: [sessionId]
-          }
-        })
-      }
-    }
 
-    return () => {
-      killSession()
+        return
+      }
+
+      activityDispatch({
+        type: 'method',
+        params: {
+          method: 'resetSignedMessagesFilters',
+          args: [sessionId]
+        }
+      })
     }
-    // setSearchParams must not be in the dependency array
-    // as it changes on call and kills the session prematurely
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [historyType, sessionId, activityDispatch])
+  })
 
   // Reset network filter state when a network is removed
   useEffect(() => {
@@ -243,6 +253,17 @@ const HistorySettingsPage: FC<Props> = ({ HistoryComponent, historyType, session
     return ITEMS_PER_PAGE * page - itemsTotal >= 0
   }, [itemsTotal, page])
 
+  const title = historyType === 'messages' ? 'Signed messages' : 'Transaction history'
+
+  if (selectedType === 'privacyPools') {
+    return (
+      <>
+        <SettingsPageHeader title={title} />
+        <PrivacyPoolsHistoryComponent sessionId={sessionId} />
+      </>
+    )
+  }
+
   if (!account) {
     return (
       <View style={[flexbox.flex1, flexbox.center]}>
@@ -253,9 +274,7 @@ const HistorySettingsPage: FC<Props> = ({ HistoryComponent, historyType, session
 
   return (
     <>
-      <SettingsPageHeader
-        title={historyType === 'messages' ? 'Signed messages' : 'Transaction history'}
-      />
+      <SettingsPageHeader title={title} />
       <View style={[flexbox.directionRow, flexbox.justifySpaceBetween, spacings.mbSm]}>
         <Select
           setValue={handleSetAccountValue}

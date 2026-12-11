@@ -4,18 +4,35 @@ import { View } from 'react-native'
 import AccountAddress from '@common/components/AccountAddress'
 import AccountBadges from '@common/components/AccountBadges'
 import Avatar from '@common/components/Avatar'
+import BadgeWithPreset from '@common/components/BadgeWithPreset'
+import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAvatar'
 import Text from '@common/components/Text'
+import { useTranslation } from '@common/config/localization'
+import useAccountKeys from '@common/hooks/useAccountKeys'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
+import usePrivacyPoolsAccounts from '@common/hooks/usePrivacyPoolsAccounts'
 import useReverseLookup from '@common/hooks/useReverseLookup'
+import useTheme from '@common/hooks/useTheme'
+import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
-const AccountDataDetailed = () => {
-  const {
-    state: { account }
-  } = useController('SelectedAccountController')
-  const { isLoading, name, type } = useReverseLookup({ address: account?.addr || '' })
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-  if (!account) return null
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
+
+const AccountDataDetailed = () => {
+  const { t } = useTranslation()
+  const { theme } = useTheme()
+  const { isNarrowWebLayout } = useCompactLayout()
+  const { state: account } = useController('SelectedAccountController', selectAccount)
+  // Shown in place of a regular account, like in the account lists
+  const { selectedAccount: privacyPoolsAccount } = usePrivacyPoolsAccounts()
+  const reverseLookup = useReverseLookup({
+    address: account?.addr || ''
+  })
+  const accountKeys = useAccountKeys(account)
 
   const smartAccountType = useMemo(() => {
     if (account?.creation) return 'Ambire'
@@ -23,22 +40,97 @@ const AccountDataDetailed = () => {
     return undefined
   }, [account])
 
+  if (!account && privacyPoolsAccount)
+    return (
+      <View
+        style={[
+          flexbox.directionRow,
+          flexbox.alignCenter,
+          flexbox.flex1,
+          isNarrowWebLayout && { minWidth: 0 }
+        ]}
+      >
+        <PrivacyPoolsAccountAvatar style={spacings.mrTy} />
+        <View
+          style={[
+            flexbox.flex1,
+            isNarrowWebLayout && spacings.mlSm,
+            isNarrowWebLayout && { minWidth: 0 }
+          ]}
+        >
+          <View
+            style={[
+              flexbox.directionRow,
+              flexbox.alignCenter,
+              isNarrowWebLayout && { minWidth: 0 }
+            ]}
+          >
+            <Text
+              fontSize={16}
+              weight="semiBold"
+              numberOfLines={1}
+              style={[spacings.mrTy, isNarrowWebLayout && { flexShrink: 1, minWidth: 0 }]}
+            >
+              {privacyPoolsAccount.label}
+            </Text>
+            <BadgeWithPreset preset="privacy-pools" withRightSpacing={false} />
+          </View>
+          {/* The account has no address of its own, so its recovery phrase tells it apart */}
+          <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+            {t('From {{seedLabel}}', { seedLabel: privacyPoolsAccount.sourceLabel })}
+          </Text>
+        </View>
+      </View>
+    )
+
+  if (!account) return null
+
   return (
-    <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
+    <View
+      style={[
+        flexbox.directionRow,
+        flexbox.alignCenter,
+        flexbox.flex1,
+        isNarrowWebLayout && { minWidth: 0 }
+      ]}
+    >
       <Avatar
         address={account.addr}
         pfp={account.preferences.pfp}
         smartAccountType={smartAccountType}
+        // The background of the action header this sits in
+        typeBadgeRingColor={theme.secondaryBackground}
       />
-      <View style={flexbox.flex1}>
-        <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-          <Text fontSize={16} weight="semiBold" numberOfLines={1}>
+      <View
+        style={[
+          flexbox.flex1,
+          isNarrowWebLayout && spacings.mlSm,
+          isNarrowWebLayout && { minWidth: 0 }
+        ]}
+      >
+        <View
+          style={[flexbox.directionRow, flexbox.alignCenter, isNarrowWebLayout && { minWidth: 0 }]}
+        >
+          <Text
+            fontSize={16}
+            weight="semiBold"
+            numberOfLines={1}
+            // A long label would otherwise push the badges out of the narrow panel
+            style={isNarrowWebLayout ? { flexShrink: 1, minWidth: 0 } : undefined}
+          >
             {account.preferences.label}
           </Text>
-          <AccountBadges accountData={account} />
+          <AccountBadges accountData={account} accountKeys={accountKeys} />
         </View>
-        <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-          <AccountAddress isLoading={isLoading} name={name} type={type} address={account.addr} />
+        <View
+          style={[flexbox.directionRow, flexbox.alignCenter, isNarrowWebLayout && { minWidth: 0 }]}
+        >
+          <AccountAddress
+            {...reverseLookup}
+            address={account.addr}
+            plainAddressMaxLength={isNarrowWebLayout ? 16 : 42}
+            withCopy={false}
+          />
         </View>
       </View>
     </View>

@@ -1,5 +1,6 @@
 import EventEmitter from '@ambire-common/controllers/eventEmitter/eventEmitter'
 import { IEventEmitterRegistryController } from '@ambire-common/interfaces/eventEmitter'
+import { Storage } from '@ambire-common/interfaces/storage'
 import { ThemeType } from '@common/styles/themeConfig'
 import { LOG_LEVELS } from '@common/utils/logger'
 
@@ -12,6 +13,8 @@ export declare class WalletStateController extends EventEmitter {
 
   isPrivacyModeEnabled: boolean
 
+  isSidePanelModeEnabled: boolean
+
   themeType: ThemeType
 
   avatarType: AvatarType
@@ -19,6 +22,8 @@ export declare class WalletStateController extends EventEmitter {
   logLevel: LOG_LEVELS
 
   crashAnalyticsEnabled: boolean
+
+  crashReportId: string | null
 
   initialLoadPromise: Promise<void>
 
@@ -28,10 +33,12 @@ export declare class WalletStateController extends EventEmitter {
 
   constructor({
     eventEmitterRegistry,
-    onLogLevelUpdateCallback
+    onLogLevelUpdateCallback,
+    storage
   }: {
     eventEmitterRegistry: IEventEmitterRegistryController
     onLogLevelUpdateCallback: (logLevel: LOG_LEVELS) => Promise<void>
+    storage: Storage
   })
 
   setIsSetupComplete(isSetupComplete: boolean): void
@@ -45,6 +52,8 @@ export declare class WalletStateController extends EventEmitter {
   setCrashAnalytics(enabled: boolean): Promise<void>
 
   togglePrivacyMode(): Promise<void>
+
+  setSidePanelModeEnabled(enabled: boolean): Promise<void>
 
   toJSON(): any
 }

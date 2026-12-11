@@ -9,8 +9,9 @@ declare module '@env' {
     VELCRO_URL: string
     BUNGEE_API_KEY: string
     LI_FI_API_KEY: string
-    SQUID_INTEGRATOR_ID: string
-    SENTRY_DSN?: string
+    COWSWAP_API_KEY: string
+    UNISWAP_API_KEY: string
+    SENTRY_DSN_MOBILE?: string
     ENVIRONMENT: string
     DEFAULT_KEYSTORE_PASSWORD_DEV: string
     NFT_CDN_URL: string
@@ -18,6 +19,7 @@ declare module '@env' {
     SENTRY_DSN_LEGENDS?: string
     SENTRY_DSN_BROWSER_EXTENSION?: string
     WEBVIEW_DEV_HOST?: string
+    WALLETCONNECT_PROJECT_ID: string
   }
 
   /**
@@ -36,7 +38,7 @@ declare module '@env' {
   /**
    * Sentry is application monitoring and error tracking app used by the mobile app.
    */
-  export const SENTRY_DSN: EnvTypes['SENTRY_DSN'] | undefined
+  export const SENTRY_DSN_MOBILE: EnvTypes['SENTRY_DSN_MOBILE'] | undefined
 
   /**
    * The URL for the Ambire NFT proxy service, responsible for resolving NFT images from the passed parameters.
@@ -99,9 +101,14 @@ declare module '@env' {
   export const LI_FI_API_KEY: EnvTypes['LI_FI_API_KEY']
 
   /**
-   * Squid integrator ID. Required by the Squid API.
+   * CoW Swap Partner API key. Required for routes through CoW Swap.
    */
-  export const SQUID_INTEGRATOR_ID: EnvTypes['SQUID_INTEGRATOR_ID']
+  export const COWSWAP_API_KEY: EnvTypes['COWSWAP_API_KEY']
+
+  /**
+   * Uniswap Trading API key. Required by the Uniswap router.
+   */
+  export const UNISWAP_API_KEY: EnvTypes['UNISWAP_API_KEY']
 
   /**
    * The address of the Legends NFT contract (same on PROD and STAGING)
@@ -122,4 +129,9 @@ declare module '@env' {
    * LAN IP of the dev machine for the WebView webpack-dev-server (Android physical device).
    */
   export const WEBVIEW_DEV_HOST: EnvTypes['WEBVIEW_DEV_HOST']
+
+  /**
+   * WalletConnect Project ID for v2 connections.
+   */
+  export const WALLETCONNECT_PROJECT_ID: EnvTypes['WALLETCONNECT_PROJECT_ID']
 }

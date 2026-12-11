@@ -9,22 +9,24 @@ import HelpIcon from '@common/assets/svg/HelpIcon'
 import LockIcon from '@common/assets/svg/LockIcon'
 import MaximizeIcon from '@common/assets/svg/MaximizeIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
+import StarFilledIcon from '@common/assets/svg/StarFilledIcon'
 import TelegramIcon from '@common/assets/svg/TelegramIcon'
 import TwitterIcon from '@common/assets/svg/TwitterIcon'
 import BackButton from '@common/components/BackButton'
-import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
+import HeaderButton, { getHeaderIconStrokeWidth } from '@common/components/HeaderButton'
 import Text from '@common/components/Text'
 import { AUTO_LOCK_OPTIONS } from '@common/constants/autoLock'
 import { DISCORD_URL, TELEGRAM_URL, TWITTER_URL } from '@common/constants/social'
+import { EXTENSION_STORE_REVIEWS_URL } from '@common/constants/stores'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useNavigation from '@common/hooks/useNavigation'
-import { syncSessionStorage } from '@common/services/storage'
 import useTheme from '@common/hooks/useTheme'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import SettingsLink from '@common/modules/settings/components/SettingsLink'
+import { syncSessionStorage } from '@common/services/storage'
 import spacings from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -35,10 +37,12 @@ import {
   tabLayoutWidths,
   TabLayoutWrapperMainContent
 } from '@web/components/TabLayoutWrapper/TabLayoutWrapper'
-import commonWebStyles from '@web/styles/utils/common'
 import { SKIP_AUTO_BIOMETRICS_PROMPT_ONCE } from '@web/modules/keystore/constants'
+import commonWebStyles from '@web/styles/utils/common'
 
 import getStyles from './styles'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 export const SOCIAL = [
   { Icon: TwitterIcon, url: TWITTER_URL, label: 'X' },
@@ -65,18 +69,29 @@ const OTHER_LINKS = [
     Icon: AmbireLogoSquare,
     label: 'About',
     path: ROUTES.settingsAbout
+  },
+  {
+    key: 'rate-us',
+    Icon: StarFilledIcon,
+    iconSize: 18,
+    label: 'Rate us',
+    path: EXTENSION_STORE_REVIEWS_URL,
+    isExternal: true
   }
 ]
 
 const { isTab } = getUiType()
 const expandViewTooltipId = 'expand-view-tooltip'
 
+const selectHasPasswordSecret = (state: AllControllersMappingType['KeystoreController']) =>
+  state.hasPasswordSecret
+
 const NavMenu = () => {
   const { t } = useTranslation()
   const { navigate } = useNavigation()
   const { theme } = useTheme(getStyles)
   const { dispatch: mainDispatch } = useController('MainController')
-  const { hasPasswordSecret } = useController('KeystoreController').state
+  const { state: hasPasswordSecret } = useController('KeystoreController', selectHasPasswordSecret)
 
   const handleLockAmbire = useCallback(() => {
     syncSessionStorage.set(SKIP_AUTO_BIOMETRICS_PROMPT_ONCE, 'true')
@@ -121,27 +136,27 @@ const NavMenu = () => {
       header={
         <HeaderWithTitle title={t('Menu')}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <Button
-              type="ghost2"
-              size="small"
-              hasBottomSpacing={false}
+            <HeaderButton
+              icon={
+                <MaximizeIcon
+                  color={theme.primaryText}
+                  strokeWidth={getHeaderIconStrokeWidth(24, 22)}
+                  dataSet={createGlobalTooltipDataSet({
+                    id: expandViewTooltipId,
+                    content: t('Expand view')
+                  })}
+                  width={22}
+                  height={22}
+                />
+              }
+              accessibilityLabel={t('Expand view')}
               onPress={() =>
                 openInTab({
                   url: `tab.html#/${WEB_ROUTES.dashboard}`,
                   shouldCloseCurrentWindow: true
                 })
               }
-            >
-              <MaximizeIcon
-                color={theme.iconPrimary}
-                dataSet={createGlobalTooltipDataSet({
-                  id: expandViewTooltipId,
-                  content: t('Expand view')
-                })}
-                width={24}
-                height={24}
-              />
-            </Button>
+            />
           </View>
         </HeaderWithTitle>
       }

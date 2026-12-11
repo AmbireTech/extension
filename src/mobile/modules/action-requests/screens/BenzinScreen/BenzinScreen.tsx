@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react'
+import { memo, useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -11,12 +11,37 @@ import {
 import useBenzin from '@benzin/screens/BenzinScreen/hooks/useBenzin'
 import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
 import Button from '@common/components/Button'
+import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import PendingRequests from '@common/modules/action-requests/components/PendingRequests'
+import { HapticMoment, playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import common, { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
+
+import type { FinalizedStatusType } from '@benzin/screens/BenzinScreen/interfaces/steps'
+
+// Like the Swap and Transfer progress. Still fetching plays nothing. Not found isn't a failure:
+// a transaction stuck without a receipt may still be confirmed later
+const HAPTIC_BY_FINALIZED_STATUS: Record<
+  NonNullable<FinalizedStatusType>['status'],
+  HapticMoment | null
+> = {
+  fetching: null,
+  confirmed: 'success',
+  failed: 'error',
+  dropped: 'error',
+  rejected: 'error',
+  'not-found': 'warning'
+}
+
+const pendingRequestsTopContent = isMobile ? (
+  <PendingRequests
+    style={[common.borderRadiusPrimary, spacings.mtTy, spacings.mbSm, { borderTopWidth: 1 }]}
+  />
+) : undefined
 
 const BenzinScreen = () => {
   const { t } = useTranslation()
@@ -60,16 +85,26 @@ const BenzinScreen = () => {
   )
 
   const state = useBenzin({ onOpenExplorer: () => {}, extensionAccOp, params: benzinParams })
+  const finalizedStatus = state?.stepsState.finalizedStatus?.status
+
+  useEffect(() => {
+    const moment = finalizedStatus && HAPTIC_BY_FINALIZED_STATUS[finalizedStatus]
+    if (moment) playHaptic(moment)
+  }, [finalizedStatus])
 
   const pendingRequests = useMemo(() => {
     if (!visibleUserRequests.length) return []
 
-    return visibleUserRequests.filter((r) => r.kind !== 'benzin')
+    return visibleUserRequests.filter(
+      (r) =>
+        r.kind !== 'benzin' &&
+        (r.kind !== 'calls' || (r.signAccountOp.accountOp.signed || []).length === 0)
+    )
   }, [visibleUserRequests])
 
   return (
-    <MobileLayoutContainer withBottomInset={false}>
-      <Benzin state={state}>
+    <MobileLayoutContainer>
+      <Benzin state={state} topContent={pendingRequestsTopContent}>
         <View
           style={[
             spacings.phSm,
@@ -78,7 +113,7 @@ const BenzinScreen = () => {
               borderTopWidth: 1,
               borderTopColor: theme.primaryBorder,
               backgroundColor: hexToRgba(theme.primaryBackground, 0.75),
-              paddingBottom: bottom
+              paddingBottom: bottom || SPACING_SM
             }
           ]}
         >
@@ -90,7 +125,10 @@ const BenzinScreen = () => {
             </View>
             <View style={flexbox.flex1}>
               {!!state?.handleOpenExplorer && (
-                <OpenExplorerButton handleOpenExplorer={state.handleOpenExplorer} />
+                <OpenExplorerButton
+                  handleOpenExplorer={state.handleOpenExplorer}
+                  disableOpenExplorerBtn={state.disableOpenExplorerBtn}
+                />
               )}
             </View>
           </View>
@@ -111,4 +149,4 @@ const BenzinScreen = () => {
   )
 }
 
-export default React.memo(BenzinScreen)
+export default memo(BenzinScreen)

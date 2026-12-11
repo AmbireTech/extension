@@ -1,28 +1,32 @@
-import React, { useMemo } from 'react'
+import React, { Suspense, useMemo } from 'react'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { Network } from '@ambire-common/interfaces/network'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
-import { sizeMultiplier } from '@common/modules/sign-account-op/components/TransactionSummary'
+import { sizeMultiplier } from '@common/modules/sign-account-op/components/TransactionSummary/sizeMultiplier'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { getUiType } from '@common/utils/uiType'
 
-import {
-  getDappInteractions,
-  getSummaryBalanceChanges,
-  getVisibleSummaryBalanceChanges,
-  MAX_VISIBLE_BALANCE_CHANGES
-} from './helpers'
+// Lazy on web/extension, static on mobile - see `lazySummaryPreview.native.ts`
+import SummaryPreview, { preloadSummaryPreview } from './lazySummaryPreview'
+import { isSpeedingUp } from './helpers'
+import SpeedUpHistory from './SpeedUpHistory'
 import getStyles from './styles'
 import SummaryDetailsSheet from './SummaryDetailsSheet'
 import SummaryHeader from './SummaryHeader'
-import SummaryPreview from './SummaryPreview'
+import SummarySkeleton from './SummarySkeleton'
 import { Props } from './types'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+export { preloadSummaryPreview }
+
 const { isTab } = getUiType()
+
+const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
 const SubmittedTransactionSummaryInner = ({
   submittedAccountOp,
@@ -32,30 +36,12 @@ const SubmittedTransactionSummaryInner = ({
   modalType
 }: Props) => {
   const { styles, theme } = useTheme(getStyles)
-  const { dispatch: activityDispatch } = useController('ActivityController')
-  const { networks } = useController('NetworksController').state
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const { state: networks } = useController('NetworksController', selectNetworks)
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
 
   const network: Network | undefined = useMemo(
     () => networks.find((n) => n.chainId === submittedAccountOp.chainId),
     [networks, submittedAccountOp.chainId]
-  )
-  const orderedBalanceChanges = useMemo(
-    () => getSummaryBalanceChanges(submittedAccountOp),
-    [submittedAccountOp]
-  )
-  const visibleBalanceChanges = useMemo(
-    () => getVisibleSummaryBalanceChanges(orderedBalanceChanges),
-    [orderedBalanceChanges]
-  )
-  const hiddenBalanceChangesCount = Math.max(
-    orderedBalanceChanges.length - MAX_VISIBLE_BALANCE_CHANGES,
-    0
-  )
-  const shouldShowBalanceChangesSummary = orderedBalanceChanges.length > 0
-  const dappInteractions = useMemo(
-    () => getDappInteractions(submittedAccountOp),
-    [submittedAccountOp]
   )
 
   const handleOpenDetails = () => {
@@ -76,37 +62,38 @@ const SubmittedTransactionSummaryInner = ({
 
   return (
     <>
-      <AnimatedPressable
-        onPress={handleOpenDetails}
-        style={[
-          styles.container,
-          style,
-          {
-            paddingTop: SPACING_SM * sizeMultiplier[size]
-          },
-          animStyle
-        ]}
-        {...bindAnim}
-      >
-        <SummaryHeader submittedAccountOp={submittedAccountOp} network={network} size={size} />
-        <View
+      {/* The same row ActivityPositionsSkeleton is made of, so the loading state is visually
+      seamless and the whole row swaps to its final content in one step */}
+      <Suspense fallback={<SummarySkeleton style={style} />}>
+        <AnimatedPressable
+          onPress={handleOpenDetails}
           style={[
-            spacings.mvSm,
-            spacings.mhSm,
+            styles.container,
+            style,
             {
-              height: 1,
-              backgroundColor: theme.secondaryBorder
-            }
+              paddingTop: SPACING_SM * sizeMultiplier[size]
+            },
+            animStyle
           ]}
-        />
-        <SummaryPreview
-          submittedAccountOp={submittedAccountOp}
-          dappInteractions={dappInteractions}
-          visibleBalanceChanges={visibleBalanceChanges}
-          hiddenBalanceChangesCount={hiddenBalanceChangesCount}
-          shouldShowBalanceChangesSummary={shouldShowBalanceChangesSummary}
-        />
-      </AnimatedPressable>
+          {...bindAnim}
+        >
+          <SummaryHeader submittedAccountOp={submittedAccountOp} network={network} size={size} />
+          <View
+            style={[
+              spacings.mvSm,
+              spacings.mhSm,
+              {
+                height: 1,
+                backgroundColor: theme.secondaryBorder
+              }
+            ]}
+          />
+          <SummaryPreview submittedAccountOp={submittedAccountOp} />
+          {isSpeedingUp(submittedAccountOp) && (
+            <SpeedUpHistory submittedAccountOp={submittedAccountOp} />
+          )}
+        </AnimatedPressable>
+      </Suspense>
       <SummaryDetailsSheet
         sheetRef={sheetRef}
         closeBottomSheet={closeBottomSheet}

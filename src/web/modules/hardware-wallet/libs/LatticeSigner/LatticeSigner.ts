@@ -2,20 +2,42 @@ import { hexlify, Signature, toBeHex, Transaction, TransactionLike } from 'ether
 
 import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
 import { Hex } from '@ambire-common/interfaces/hex'
-import { ExternalKey, KeystoreSignerInterface } from '@ambire-common/interfaces/keystore'
+import { HdExternalKey, KeystoreSignerInterface } from '@ambire-common/interfaces/keystore'
 import { addHexPrefix } from '@ambire-common/utils/addHexPrefix'
 import { getHDPathIndices } from '@ambire-common/utils/hdPath'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import { stripHexPrefix } from '@ambire-common/utils/stripHexPrefix'
-import wait from '@ambire-common/utils/wait'
-import LatticeController, { GridPlusSDKConstants } from '@web/modules/hardware-wallet/controllers/LatticeController'
+import { withTimeout } from '@ambire-common/utils/with-timeout'
+import LatticeController, {
+  GridPlusSDKConstants,
+  GridPlusSDKUtils
+} from '@web/modules/hardware-wallet/controllers/LatticeController'
+import {
+  isLatticeRequestFailure,
+  LATTICE_ERROR_MESSAGES
+} from '@web/modules/hardware-wallet/controllers/LatticeController/latticePairing'
+
+/**
+ * The error to show when a request to sign fails. One the Lattice1 didn't answer gets a plain
+ * message, others keep theirs.
+ */
+const toSigningError = (error: any, fallbackMessage: string) => {
+  if (isLatticeRequestFailure(error))
+    return new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
+
+  // An `error.err` message might come from the Lattice .sign() failure
+  const errorMessage = error?.message || error?.err
+  return new ExternalSignerError(errorMessage || fallbackMessage, {
+    sendCrashReport: !errorMessage
+  })
+}
 
 class LatticeSigner implements KeystoreSignerInterface {
-  key: ExternalKey & { isExternallyStored: boolean }
+  key: HdExternalKey & { isExternallyStored: boolean }
 
   controller: LatticeController | null = null
 
-  constructor(_key: ExternalKey) {
+  constructor(_key: HdExternalKey) {
     this.key = { ..._key, isExternallyStored: true }
   }
 
@@ -49,11 +71,8 @@ class LatticeSigner implements KeystoreSignerInterface {
         }
       )
 
-    // Wait a little bit before opening the Lattice Connector on purpose, so
-    // that user sees feedback (the "sending signing request" modal) that
-    // something is about to happen
-    await wait(1000)
-    await this.controller.unlock(this.key.meta.hdPathTemplate, this.key.addr)
+    // When the Lattice1 isn't connected, waits for the user to connect it in the signing window
+    await this.controller.unlock()
 
     if (!this.controller.walletSDK)
       throw new ExternalSignerError(
@@ -62,6 +81,11 @@ class LatticeSigner implements KeystoreSignerInterface {
           sendCrashReport: true
         }
       )
+  }
+
+  /** Stops a signature waiting for the Lattice1 to connect, e.g. when signing is aborted */
+  async signingCleanup() {
+    await this.controller?.signingCleanup()
   }
 
   #checkFirmwareFor1559Support = async () => {
@@ -116,6 +140,34 @@ class LatticeSigner implements KeystoreSignerInterface {
     }
   }
 
+  // Fetches the ABI decoder so the Lattice1 firmware can decode and display
+  // calldata (function name + params) on the device screen. Falls back
+  // gracefully — if the ABI can't be resolved the signing still proceeds.
+  // NOTE: When migrating to the GridPlus functional API (sign()), remove this
+  // method — that API calls fetchCalldataDecoder internally and passes the
+  // decoder automatically when given a structured transaction object.
+  #fetchCalldataDecoder = async (
+    txData: string,
+    txTo: string | undefined,
+    txChainId: bigint
+  ): Promise<Buffer | undefined> => {
+    if (!txTo || !txData || txData.length <= 2) return undefined
+
+    try {
+      const fwVersion = this.controller!.walletSDK!.getFwVersion()
+      const supportsRecursion = fwVersion.major > 0 || fwVersion.minor >= 16
+      const { def } = await withTimeout(
+        () =>
+          GridPlusSDKUtils.fetchCalldataDecoder(txData, txTo, Number(txChainId), supportsRecursion),
+        { timeoutMs: 10000 }
+      )
+      return def ?? undefined
+    } catch {
+      // Non-fatal — proceed without calldata decoding
+      return undefined
+    }
+  }
+
   #validateKeyExistsInTheCurrentWallet = async () => {
     const foundIdx = await this.controller!._keyIdxInCurrentWallet(this.key)
     if (foundIdx === null) {
@@ -141,6 +193,11 @@ class LatticeSigner implements KeystoreSignerInterface {
       const unsignedTxn: TransactionLike = { ...txnRequest, type }
 
       const unsignedSerializedTxn = Transaction.from(unsignedTxn).unsignedSerialized as Hex
+      const decoder = await this.#fetchCalldataDecoder(
+        txnRequest.data,
+        txnRequest.to,
+        txnRequest.chainId
+      )
 
       const res = await this.controller!.walletSDK!.sign({
         // Prior to general signing, request data was sent to the device in
@@ -153,7 +210,8 @@ class LatticeSigner implements KeystoreSignerInterface {
           payload: unsignedSerializedTxn,
           curveType: GridPlusSDKConstants.SIGNING.CURVES.SECP256K1,
           hashType: GridPlusSDKConstants.SIGNING.HASHES.KECCAK256,
-          encodingType: GridPlusSDKConstants.SIGNING.ENCODINGS.EVM
+          encodingType: GridPlusSDKConstants.SIGNING.ENCODINGS.EVM,
+          decoder
         }
       })
 
@@ -177,15 +235,7 @@ class LatticeSigner implements KeystoreSignerInterface {
 
       return signedTxn.serialized
     } catch (error: any) {
-      const errorMessage = error?.message || error?.err
-
-      throw new ExternalSignerError(
-        // An `error.err` message might come from the Lattice .sign() failure
-        errorMessage || 'latticeSigner: singing failed for unknown reason',
-        {
-          sendCrashReport: !errorMessage
-        }
-      )
+      throw toSigningError(error, 'latticeSigner: singing failed for unknown reason')
     }
   }
 
@@ -222,7 +272,11 @@ class LatticeSigner implements KeystoreSignerInterface {
       }
     }
 
-    const res = await this.controller!.walletSDK!.sign(req)
+    const res = await this.controller!.walletSDK!.sign(req).catch((error: unknown) => {
+      throw isLatticeRequestFailure(error)
+        ? new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
+        : error
+    })
     if (!res.sig || typeof res.sig.v === 'undefined')
       throw new ExternalSignerError(
         'Required signature data was found missing. Please try again later or contact Ambire support.',
@@ -288,6 +342,11 @@ class LatticeSigner implements KeystoreSignerInterface {
       const unsignedTxn: TransactionLike = { ...finalTxnRequest, type: 4 }
       const unsignedSerializedTxn = Transaction.from(unsignedTxn).unsignedSerialized as Hex
       const signerPath = getHDPathIndices(this.key.meta.hdPathTemplate, this.key.meta.index)
+      const decoder = await this.#fetchCalldataDecoder(
+        txnRequest.data,
+        txnRequest.to,
+        txnRequest.chainId
+      )
 
       const res = await this.controller!.walletSDK!.sign({
         data: {
@@ -295,7 +354,8 @@ class LatticeSigner implements KeystoreSignerInterface {
           payload: unsignedSerializedTxn,
           curveType: GridPlusSDKConstants.SIGNING.CURVES.SECP256K1,
           hashType: GridPlusSDKConstants.SIGNING.HASHES.KECCAK256,
-          encodingType: GridPlusSDKConstants.SIGNING.ENCODINGS.EIP7702_AUTH_LIST
+          encodingType: GridPlusSDKConstants.SIGNING.ENCODINGS.EIP7702_AUTH_LIST,
+          decoder
         }
       })
 
@@ -319,15 +379,7 @@ class LatticeSigner implements KeystoreSignerInterface {
 
       return signedTxn.serialized as Hex
     } catch (error: any) {
-      const errorMessage = error?.message || error?.err
-
-      throw new ExternalSignerError(
-        // An `error.err` message might come from the Lattice .sign() failure
-        errorMessage || 'latticeSigner: EIP-7702 signing failed for unknown reason',
-        {
-          sendCrashReport: !errorMessage
-        }
-      )
+      throw toSigningError(error, 'latticeSigner: EIP-7702 signing failed for unknown reason')
     }
   }
 }

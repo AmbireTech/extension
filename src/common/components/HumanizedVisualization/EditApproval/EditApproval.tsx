@@ -1,24 +1,28 @@
 import { formatUnits } from 'ethers'
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ColorValue, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
+import { ColorValue, GestureResponderEvent, StyleProp, View, ViewStyle } from 'react-native'
 
 import { getTokenAmount } from '@ambire-common/libs/portfolio/helpers'
 import { getSafeAmountFromFieldValue } from '@ambire-common/utils/numbers/formatters'
-import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import AmountInput from '@common/components/AmountInput'
 import BottomSheet from '@common/components/BottomSheet'
+import ModalHeader from '@common/components/BottomSheet/ModalHeader'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
+import EditButton from '@common/components/EditButton'
 import FooterGlassView from '@common/components/FooterGlassView'
-import Text from '@common/components/Text'
+import { INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
 import TokenIcon from '@common/components/TokenIcon'
+import { isMobile } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
-import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import MaxAmount from '@common/modules/swap-and-bridge/components/MaxAmount'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 type EditApprovalAmountInputProps = {
   initialAmount: string
@@ -44,6 +48,7 @@ const EditApprovalAmountInput = memo(
     getMaxAmountText,
     decimals
   }: EditApprovalAmountInputProps) => {
+    const { isNarrowWebLayout } = useCompactLayout()
     const [draftAmount, setDraftAmount] = useState(initialAmount)
 
     useEffect(() => {
@@ -80,7 +85,12 @@ const EditApprovalAmountInput = memo(
           onBlur={onBlur}
           fontSize={16}
           backgroundColor={backgroundColor}
-          inputWrapperStyle={{ height: 40, ...spacings.prSm }}
+          textAlign="right"
+          // A narrow view matches the height of the other inputs
+          inputWrapperStyle={{
+            height: isMobile ? 52 : isNarrowWebLayout ? INPUT_WRAPPER_HEIGHT : 40,
+            ...spacings.prSm
+          }}
           leftIconStyle={spacings.mrTy}
           leftIcon={leftIcon}
         />
@@ -99,30 +109,38 @@ const EditApprovalAmountInput = memo(
     )
   }
 )
+const selectPortfolio = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.portfolio
+
 const EditApproval = ({
   editCall,
   token,
+  chainId,
   value,
-  id
+  id,
+  style
 }: {
-  editCall: (amount: string, token: string, closeEditApprovals: () => void) => void
+  editCall: (
+    amount: string,
+    token: string,
+    tokenChainId: bigint,
+    closeEditApprovals: () => void
+  ) => void
   token: string
+  chainId: bigint
   value: bigint
   id?: string
+  style?: StyleProp<ViewStyle>
 }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const [bindEditApprovals, editApprovalsStyle] = useHover({
-    preset: 'opacityInverted'
-  })
+  const { isCompactLayout, isNarrowWebLayout } = useCompactLayout()
   const {
     ref: editApprovalsSheetRef,
     open: openEditApprovals,
     close: closeEditApprovals
-  } = useModalize()
-  const {
-    state: { portfolio }
-  } = useController('SelectedAccountController')
+  } = useSheetRef()
+  const { state: portfolio } = useController('SelectedAccountController', selectPortfolio)
   const amountRef = useRef<string>('0')
   const [initialAmount, setInitialAmount] = useState<string>('0')
   const [initialValueSet, setInitialValueSet] = useState<boolean>(false)
@@ -132,8 +150,10 @@ const EditApproval = ({
     // where we don't have access to controllers.
     // Therefore, we need to check whether the portfolio controller exists
     if (!portfolio) return undefined
-    return portfolio.tokens.find((t) => t.address.toLowerCase() === token.toLowerCase())
-  }, [portfolio, token])
+    return portfolio.tokens.find(
+      (t) => t.address.toLowerCase() === token.toLowerCase() && t.chainId === chainId
+    )
+  }, [chainId, portfolio, token])
 
   const maxAmount = useMemo(() => {
     if (!portfolioToken) return undefined
@@ -173,41 +193,34 @@ const EditApproval = ({
     amountRef.current = value
   }, [])
 
+  const handleOpenEditApprovals = useCallback(
+    (event: GestureResponderEvent) => {
+      event.stopPropagation()
+      openEditApprovals()
+    },
+    [openEditApprovals]
+  )
+
   return (
     <>
-      <AnimatedPressable
-        style={[
-          editApprovalsStyle,
-          flexbox.directionRow,
-          flexbox.alignCenter,
-          spacings.mrTy,
-          { marginLeft: -8 }
-        ]}
-        {...bindEditApprovals}
-        onPress={() => openEditApprovals()}
-      >
-        <Text fontSize={14} color={theme.linkText}>
-          {'['}
-        </Text>
-        <EditPenIcon width={20} height={20} color={theme.linkText} />
-        <Text fontSize={14} color={theme.linkText}>
-          {t('Edit')}
-        </Text>
-        <Text fontSize={14} color={theme.linkText}>
-          {']'}
-        </Text>
-      </AnimatedPressable>
+      <EditButton
+        onPress={handleOpenEditApprovals}
+        style={[spacings.mrTy, { marginLeft: -8 }, style]}
+      />
       <BottomSheet
         sheetRef={editApprovalsSheetRef}
         id={`edit-approvals-bottom-sheet-${id}`}
-        type="modal"
+        type={isNarrowWebLayout ? 'bottom-sheet' : 'modal'}
         closeBottomSheet={closeEditApprovals}
-        style={{ maxWidth: 460 }}
+        style={isCompactLayout ? { width: '100%' } : { maxWidth: 460 }}
+        shouldBeClosableOnDrag={isMobile}
       >
+        <ModalHeader
+          title={t('Grant approval for')}
+          handleClose={closeEditApprovals}
+          style={spacings.mbSm}
+        />
         <View style={flexbox.alignCenter}>
-          <Text fontSize={20} weight="medium" style={[spacings.mbXl, spacings.mtTy]}>
-            {t('Grant approval for')}
-          </Text>
           <View style={{ width: '100%' }}>
             <EditApprovalAmountInput
               initialAmount={initialAmount}
@@ -220,23 +233,38 @@ const EditApproval = ({
               getMaxAmountText={portfolioToken ? getMaxAmountText : undefined}
             />
           </View>
-          <FooterGlassView absolute={false} style={spacings.mt2Xl}>
-            <Button
-              type="secondary"
-              text={t('Cancel')}
-              onPress={() => closeEditApprovals()}
-              hasBottomSpacing={false}
-              size="smaller"
-              style={[{ width: 100 }, spacings.mr]}
-            />
-            <Button
-              type="primary"
-              text={t('Save')}
-              onPress={() => editCall(amountRef.current, token, closeEditApprovals)}
-              hasBottomSpacing={false}
-              size="smaller"
-              style={[{ width: 100 }]}
-            />
+          <FooterGlassView
+            absolute={false}
+            style={{ ...spacings.mt2Xl }}
+            mobileStyle={{
+              ...flexbox.directionRowReverse,
+              ...spacings.mt2Xl
+            }}
+            fullWidth={isNarrowWebLayout}
+          >
+            {isMobile || isNarrowWebLayout ? (
+              <>
+                <Button
+                  type="primary"
+                  text={t('Save')}
+                  onPress={() => editCall(amountRef.current, token, chainId, closeEditApprovals)}
+                  hasBottomSpacing={false}
+                  size="regular"
+                  // flex: 1 would squash the height of the stacked narrow view buttons
+                  style={isNarrowWebLayout ? { width: '100%' } : flexbox.flex1}
+                />
+              </>
+            ) : (
+              // No Cancel here, the header's back arrow already closes the sheet
+              <Button
+                type="primary"
+                text={t('Save')}
+                onPress={() => editCall(amountRef.current, token, chainId, closeEditApprovals)}
+                hasBottomSpacing={false}
+                size="regular"
+                style={[{ width: 100 }, flexbox.flex1]}
+              />
+            )}
           </FooterGlassView>
         </View>
       </BottomSheet>

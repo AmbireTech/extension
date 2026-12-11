@@ -1,45 +1,81 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FlatList, Pressable, View } from 'react-native'
+import React, { RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { FlatList, Pressable, ScrollView, View } from 'react-native'
 
 import { EstimationStatus } from '@ambire-common/controllers/estimation/types'
 import { SwapAndBridgeRoute } from '@ambire-common/interfaces/swapAndBridge'
 import { getIsBridgeRoute } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
+import HoverablePressable from '@common/components/HoverablePressable'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import Spinner from '@common/components/Spinner'
-import { isMobile } from '@common/config/env'
+import Text from '@common/components/Text'
+import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import RouteStepsPreview from '@common/modules/swap-and-bridge/components/RouteStepsPreview'
-import spacings, { SPACING_LG } from '@common/styles/spacings'
+import {
+  formatRouteToTokenAmount,
+  getRouteExtraBridgeFeeLabel,
+  getRouteMinReceiveAmount,
+  getRouteNetworkFeeInToToken,
+  getRouteNetworkFeeInUsd
+} from '@common/modules/swap-and-bridge/components/RouteStepsPreview/helpers'
+import { playHaptic } from '@common/services/haptics'
+import spacings, { SPACING_LG, SPACING_TY } from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 import RetryButton from '@web/components/RetryButton'
 import { TRANSACTION_FORM_WIDTH } from '@web/components/TransactionsScreen/styles'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 import getStyles from './styles'
 
-const FLAT_LIST_ITEM_HEIGHT = 138.5
+// The approximate height of a swap route card with two route details rows (min receive and
+// network fee), including its bottom margin. Used only for cards that haven't rendered yet,
+// as the rendered cards are measured (bridge cards are taller by 28px per extra row).
+const FLAT_LIST_ITEM_HEIGHT = 199.5
 
 const { isPopup } = getUiType()
 
+const selectDisabledSwapProviderIds = (
+  state: AllControllersMappingType['SwapAndBridgeController']
+) => state.disabledSwapProviderIds
+
+const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
+
 const RoutesModal = ({
   sheetRef,
-  closeBottomSheet
+  closeBottomSheet,
+  openProviderSettingsBottomSheet
 }: {
   sheetRef: React.RefObject<any>
   closeBottomSheet: (dest?: 'default' | 'alwaysOpen' | undefined) => void
+  openProviderSettingsBottomSheet: () => void
 }) => {
   const { t } = useTranslation()
+  const { isNarrowWebLayout } = useCompactLayout()
   const { styles, theme } = useTheme(getStyles)
   const { quote, signAccountOpController, updateQuoteStatus } =
     useController('SwapAndBridgeController').state
+  const { state: disabledSwapProviderIds } = useController(
+    'SwapAndBridgeController',
+    selectDisabledSwapProviderIds
+  )
   const { dispatch: swapAndBridgeDispatch } = useController('SwapAndBridgeController')
+  const { state: networks } = useController('NetworksController', selectNetworks)
   const scrollRef = useRef<FlatList<SwapAndBridgeRoute>>(null)
+  // Measured card heights (without the bottom margin), keyed by route id
+  const routeCardHeightsRef = useRef<Record<string, number>>({})
+  const scrollToSelectedRouteTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  )
+  const shouldOpenProviderSettingsOnClose = useRef(false)
   const { height } = useWindowSize()
   // there's a small discrepancy between ticks and we want to capture that
   const [userSelectedRoute, setUserSelectedRoute] = useState<SwapAndBridgeRoute | undefined>(
@@ -56,6 +92,34 @@ const RoutesModal = ({
     setUserSelectedRoute(persistedSelectedRoute)
   }, [persistedSelectedRoute])
 
+  // The extra bridge fee is paid in the native token of the network the tokens are sent from
+  const fromNetworkNativeSymbol = useMemo(() => {
+    if (!quote?.fromChainId) return undefined
+    const fromChainId = BigInt(quote.fromChainId)
+
+    return networks.find((network) => network.chainId === fromChainId)?.nativeAssetSymbol
+  }, [networks, quote?.fromChainId])
+
+  // Fills the empty space left of the provider logo, aligned with the route details labels
+  const providerLabel = useMemo(
+    () => (
+      <Text fontSize={12} weight="medium" appearance="secondaryText">
+        {t('Provider')}
+      </Text>
+    ),
+    [t]
+  )
+
+  useEffect(() => {
+    const currentRouteIds = new Set((quote?.routes || []).map((route) => String(route.routeId)))
+
+    Object.keys(routeCardHeightsRef.current).forEach((routeId) => {
+      if (!currentRouteIds.has(routeId)) delete routeCardHeightsRef.current[routeId]
+    })
+  }, [quote?.routes])
+
+  useEffect(() => () => clearTimeout(scrollToSelectedRouteTimeoutRef.current), [])
+
   const disabledRoutes = useMemo(() => {
     if (!quote) return []
     return quote.routes.filter((route) => route.disabled)
@@ -71,6 +135,7 @@ const RoutesModal = ({
         return
       }
 
+      playHaptic('selection')
       swapAndBridgeDispatch({
         type: 'method',
         params: { method: 'selectRoute', args: [route, { isManualSelection: true }] }
@@ -89,6 +154,51 @@ const RoutesModal = ({
   }, [swapAndBridgeDispatch])
 
   const isQuoteLoading = updateQuoteStatus === 'LOADING'
+
+  const handleOpenProviderSettings = useCallback(() => {
+    shouldOpenProviderSettingsOnClose.current = true
+    closeBottomSheet()
+  }, [closeBottomSheet])
+
+  const handleRoutesModalClosed = useCallback(() => {
+    if (!shouldOpenProviderSettingsOnClose.current) return
+
+    shouldOpenProviderSettingsOnClose.current = false
+    openProviderSettingsBottomSheet()
+  }, [openProviderSettingsBottomSheet])
+
+  const listFooterComponent = useMemo(() => {
+    if (!disabledSwapProviderIds.length || isQuoteLoading) return null
+
+    return (
+      <HoverablePressable
+        accessibilityRole="button"
+        onPress={handleOpenProviderSettings}
+        testID="enable-more-swap-providers-button"
+      >
+        <View style={[flexbox.center, spacings.pv]}>
+          <Text
+            fontSize={14}
+            weight="medium"
+            color={theme.linkText}
+            style={{
+              textAlign: 'center',
+              textDecorationColor: theme.linkText,
+              textDecorationLine: 'underline'
+            }}
+          >
+            {t('Enable other providers for more options')}
+          </Text>
+        </View>
+      </HoverablePressable>
+    )
+  }, [
+    disabledSwapProviderIds.length,
+    handleOpenProviderSettings,
+    isQuoteLoading,
+    t,
+    theme.linkText
+  ])
 
   useEffect(() => {
     if (!signAccountOpController) return
@@ -127,7 +237,6 @@ const RoutesModal = ({
   ])
 
   const renderItem = useCallback(
-    // eslint-disable-next-line react/no-unused-prop-types
     ({ item, index }: { item: SwapAndBridgeRoute; index: number }) => {
       if ((item as any).isSkeleton) {
         return <SkeletonLoader width="100%" height={listHeight} appearance="secondaryBackground" />
@@ -136,6 +245,8 @@ const RoutesModal = ({
       const { steps, inputValueInUsd, outputValueInUsd } = item
       const isEstimatingRoute = isEstimationLoading && item.routeId === userSelectedRoute?.routeId
       const isSelected = item.routeId === userSelectedRoute?.routeId && !isEstimatingRoute
+      const minReceiveAmount = getRouteMinReceiveAmount(item)
+      const networkFeeInToToken = getRouteNetworkFeeInToToken(item)
 
       return (
         <Pressable
@@ -147,7 +258,10 @@ const RoutesModal = ({
             isSelected && styles.selectedItem,
             isEstimationLoading && !isEstimatingRoute && styles.otherItemLoading
           ]}
-          testID={isSelected ? 'selected-route' : ''}
+          testID={isSelected ? 'selected-route' : 'route'}
+          onLayout={(event) => {
+            routeCardHeightsRef.current[String(item.routeId)] = event.nativeEvent.layout.height
+          }}
           onPress={() => handleSelectRoute(item)}
           // Disable route selection if any route is being estimated
           disabled={isEstimationLoading || item.disabled}
@@ -175,10 +289,23 @@ const RoutesModal = ({
             inputValueInUsd={inputValueInUsd}
             outputValueInUsd={outputValueInUsd}
             estimationInSeconds={item.serviceTime}
+            minReceiveLabel={
+              minReceiveAmount
+                ? formatRouteToTokenAmount(minReceiveAmount, item.toToken)
+                : undefined
+            }
+            networkFeeInToTokenLabel={
+              networkFeeInToToken
+                ? formatRouteToTokenAmount(networkFeeInToToken, item.toToken, 'amount')
+                : undefined
+            }
+            networkFeeInUsd={getRouteNetworkFeeInUsd(item)}
+            extraBridgeFeeLabel={getRouteExtraBridgeFeeLabel(item, fromNetworkNativeSymbol)}
             isDisabled={item.disabled}
             disabledReason={item.disabledReason}
             providerId={item.providerId}
             isBridge={getIsBridgeRoute(item)}
+            bottomLeftSlot={providerLabel}
           />
         </Pressable>
       )
@@ -193,7 +320,9 @@ const RoutesModal = ({
       quote?.routes?.length,
       handleSelectRoute,
       theme,
-      listHeight
+      listHeight,
+      fromNetworkNativeSymbol,
+      providerLabel
     ]
   )
 
@@ -207,26 +336,46 @@ const RoutesModal = ({
     return selectedRouteIdx
   }, [quote?.routes, userSelectedRoute])
 
+  const getSelectedRouteOffset = useCallback(() => {
+    if (!quote?.routes) return 0
+
+    return quote.routes.slice(0, selectedRouteIndex).reduce((offset, route) => {
+      const measuredCardHeight = routeCardHeightsRef.current[String(route.routeId)]
+      if (measuredCardHeight === undefined) return offset + FLAT_LIST_ITEM_HEIGHT
+
+      return offset + measuredCardHeight + SPACING_TY
+    }, 0)
+  }, [quote?.routes, selectedRouteIndex])
+
   if ((!quote?.routes || !quote.routes.length) && updateQuoteStatus !== 'LOADING') return null
 
   return (
     <BottomSheet
       id="select-routes-modal"
       sheetRef={sheetRef}
+      // The sheet attaches it to the FlatList it renders, which it also tracks the scroll of.
+      // The cast is needed because the prop is typed as a ScrollView
+      scrollViewRef={scrollRef as unknown as RefObject<ScrollView>}
       closeBottomSheet={closeBottomSheet}
+      adjustToContentHeight={isWeb}
+      onClosed={handleRoutesModalClosed}
       HeaderComponent={
-        <ModalHeader
-          title={t('Select route')}
-          handleClose={closeBottomSheet}
-          titlePosition={isMobile ? 'left' : 'center'}
-        >
-          <RetryButton
-            onPress={updateQuote}
-            label={t('Request new quote')}
-            disabled={isQuoteLoading}
-            isLarge
+        <>
+          <ModalHeader
+            title={t('Select route')}
+            handleClose={closeBottomSheet}
+            style={spacings.mbTy}
           />
-        </ModalHeader>
+          {/* Under the title, not next to it, which it would squeeze on narrow screens */}
+          <View style={[flexbox.alignCenter, spacings.mb]}>
+            <RetryButton
+              onPress={updateQuote}
+              label={t('Request new quote')}
+              disabled={isQuoteLoading}
+              isLarge
+            />
+          </View>
+        </>
       }
       flatListProps={{
         data: isQuoteLoading || !quote ? ([{ isSkeleton: true }] as any) : quote?.routes,
@@ -237,6 +386,7 @@ const RoutesModal = ({
         windowSize: 6,
         maxToRenderPerBatch: 6,
         removeClippedSubviews: true,
+        ListFooterComponent: listFooterComponent,
         onContentSizeChange: (_, contentHeight: number) => {
           if (contentHeight > 0 && contentHeight !== listHeight) {
             setListHeight(contentHeight)
@@ -246,7 +396,7 @@ const RoutesModal = ({
       customRenderer={undefined}
       style={{
         overflow: 'hidden',
-        width: isMobile ? 'auto' : !isPopup ? TRANSACTION_FORM_WIDTH : '100%',
+        width: isMobile ? 'auto' : isPopup || isNarrowWebLayout ? '100%' : TRANSACTION_FORM_WIDTH,
         minHeight: isMobile ? undefined : height * 0.7
       }}
       scrollViewProps={{
@@ -256,7 +406,8 @@ const RoutesModal = ({
       onOpen={() => {
         if (!selectedRouteIndex) return
 
-        setTimeout(() => {
+        clearTimeout(scrollToSelectedRouteTimeoutRef.current)
+        scrollToSelectedRouteTimeoutRef.current = setTimeout(() => {
           try {
             scrollRef?.current?.scrollToIndex({
               index: selectedRouteIndex,
@@ -265,7 +416,7 @@ const RoutesModal = ({
             })
           } catch (e) {
             scrollRef?.current?.scrollToOffset({
-              offset: selectedRouteIndex * FLAT_LIST_ITEM_HEIGHT - SPACING_LG,
+              offset: getSelectedRouteOffset() - SPACING_LG,
               animated: true
             })
           }

@@ -1,14 +1,20 @@
 import React from 'react'
 import { ColorValue } from 'react-native'
 
-import LatticeIcon from '@common/assets/svg/LatticeIcon'
-import LedgerLetterIcon from '@common/assets/svg/LedgerLetterIcon'
+import { Key } from '@ambire-common/interfaces/keystore'
+import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
+import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
+import NfcIcon from '@common/assets/svg/NfcIcon'
 import NoKeysIcon from '@common/assets/svg/NoKeysIcon'
-import ReceiveIcon from '@common/assets/svg/ReceiveIcon'
-import SafeIcon from '@common/assets/svg/SafeIcon'
+import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
+import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
+import QrCodeIcon from '@common/assets/svg/QrCodeIcon'
+import SafeIcon, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeIcon'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
-import TrezorLockIcon from '@common/assets/svg/TrezorLockIcon'
-import { KeyType } from '@common/components/AccountKeyIcons/AccountKeyIcons'
+import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
+
+export type KeyType = Key['type'] | 'none' | 'safe'
 
 const AccountKeyIcon = ({
   type,
@@ -25,12 +31,20 @@ const AccountKeyIcon = ({
     height: iconSize
   }
 
-  if (type === 'lattice') return <LatticeIcon {...props} />
-  if (type === 'trezor') return <TrezorLockIcon {...props} />
-  if (type === 'ledger') return <LedgerLetterIcon {...props} />
+  if (type === 'lattice') return <GridPlusIcon {...props} />
+  if (type === 'trezor') return <TrezorBadgeIcon {...props} />
+  if (type === 'ambire') return <AmbireLogoSquare {...props} />
+  if (type === 'onekey') return <OneKeyIcon {...props} />
+  if (type === 'ledger') return <LedgerBadgeIcon {...props} />
   if (type === 'none') return <NoKeysIcon {...props} />
-  if (type === 'safe') return <SafeIcon {...props} />
-  if (type === 'qr') return <ReceiveIcon {...props} />
+  if (type === 'safe') {
+    const safeIconSize = iconSize * SAFE_ICON_INLINE_SCALE
+
+    return <SafeIcon width={safeIconSize} height={safeIconSize} />
+  }
+  if (type === 'qr') return <QrCodeIcon {...props} />
+  if (type === 'nfc') return <NfcIcon {...props} />
+  if (type === 'pq1') return <PQ1BadgeIcon {...props} />
 
   return <SingleKeyIcon {...props} />
 }

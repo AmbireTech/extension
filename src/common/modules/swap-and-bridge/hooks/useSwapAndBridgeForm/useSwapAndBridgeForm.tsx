@@ -1,31 +1,48 @@
 import { getAddress } from 'ethers'
 import { nanoid } from 'nanoid'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useModalize } from 'react-native-modalize'
 import { useLocation } from 'react-router-dom'
 
-import { SwapAndBridgeFormStatus } from '@ambire-common/controllers/swapAndBridge/swapAndBridge'
+import { SwapAmountWarning } from '@ambire-common/consts/safeguards/swapAmountWarnings'
 import { SwapAndBridgeActiveRoute } from '@ambire-common/interfaces/swapAndBridge'
 import { CallsUserRequest } from '@ambire-common/interfaces/userRequest'
+import { SwapAndBridgeFormStatus } from '@ambire-common/libs/swapAndBridge/constants'
 import {
   calculateAmountWarnings,
   getIsTokenEligibleForSwapAndBridge
 } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import { getCallsCount } from '@ambire-common/utils/userRequest'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
+import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useGetTokenSelectProps from '@common/hooks/useGetTokenSelectProps'
 import useNavigation from '@common/hooks/useNavigation'
 import useNetworks from '@common/hooks/useNetworks'
 import useSyncedState from '@common/hooks/useSyncedState'
 import { ROUTES } from '@common/modules/router/constants/common'
+import { playHaptic } from '@common/services/haptics'
 import { getTokenId } from '@common/utils/token'
 import { getUiType } from '@common/utils/uiType'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 type SessionId = ReturnType<typeof nanoid>
 
-const { isPopup, isRequestWindow } = getUiType()
+const { isPopup, isRequestWindow, isSidePanel } = getUiType()
+
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
+const selectIsPortfolioReadyToVisualize = (
+  state: AllControllersMappingType['SelectedAccountController']
+) => state.portfolio.isReadyToVisualize
+const selectPortfolioTokens = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.portfolio.tokens
+
+const selectVisibleUserRequests = (state: AllControllersMappingType['RequestsController']) =>
+  state.visibleUserRequests
 
 const useSwapAndBridgeForm = () => {
+  const { t } = useTranslation()
   const {
     fromAmount,
     fromChainId,
@@ -42,14 +59,22 @@ const useSwapAndBridgeForm = () => {
     supportedChainIds,
     updateQuoteStatus,
     sessionIds,
-    toSelectedToken
+    toSelectedToken,
+    swapProviders,
+    disabledSwapProviderIds
   } = useController('SwapAndBridgeController').state
   const { dispatch: swapAndBridgeDispatch } = useController('SwapAndBridgeController')
   const { dispatch: requestsDispatch, state: requestsState } = useController('RequestsController')
   const { userRequests } = requestsState
-  const {
-    state: { account, portfolio }
-  } = useController('SelectedAccountController')
+  const { state: account } = useController('SelectedAccountController', selectAccount)
+  const { state: isPortfolioReadyToVisualize } = useController(
+    'SelectedAccountController',
+    selectIsPortfolioReadyToVisualize
+  )
+  const { state: portfolioTokens } = useController(
+    'SelectedAccountController',
+    selectPortfolioTokens
+  )
   const controllerAmountFieldValue = fromAmountFieldMode === 'token' ? fromAmount : fromAmountInFiat
   const [fromAmountValue, setFromAmountValue] = useSyncedState<string>({
     backgroundState: controllerAmountFieldValue,
@@ -66,40 +91,57 @@ const useSwapAndBridgeForm = () => {
   })
 
   const isLocalStateOutOfSync = controllerAmountFieldValue !== fromAmountValue
-  /**
-   * @deprecated - the settings menu is not used anymore
-   */
-  const [settingModalVisible, setSettingsModalVisible] = useState<boolean>(false)
   const [activeRoute, setActiveRoute] = useState<SwapAndBridgeActiveRoute | undefined>(undefined)
   const [showAddedToBatch, setShowAddedToBatch] = useState(false)
   const [latestBatchedNetwork, setLatestBatchedNetwork] = useState<bigint | undefined>()
   const [isOneClickModeDuringPriceImpact, setIsOneClickModeDuringPriceImpact] =
     useState<boolean>(false)
+  const [frozenPriceImpactWarning, setFrozenPriceImpactWarning] =
+    useState<SwapAmountWarning | null>(null)
   const networks = useNetworks({
     acc: account,
     additionalCheck: {
       chainIds: supportedChainIds,
-      reason: 'Network is not supported by our service provider.'
+      reason: t(
+        disabledSwapProviderIds.length
+          ? 'Network is not supported by the enabled service providers. Enable more providers for wider support'
+          : 'Network is not supported by our service provider.'
+      )
     }
   })
   const currentRoute = useLocation()
   const { setSearchParams, navigate } = useNavigation()
-  const { ref: routesModalRef, open: openRoutesModal, close: closeRoutesModal } = useModalize()
+  const { ref: routesModalRef, open: openRoutesModal, close: closeRoutesModal } = useSheetRef()
   const {
     ref: estimationModalRef,
     open: openEstimationModal,
     close: closeEstimationModal
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: priceImpactModalRef,
     open: openPriceImpactModal,
     close: closePriceImpactModal
-  } = useModalize()
-  const { visibleUserRequests } = useController('RequestsController').state
+  } = useSheetRef()
+  const {
+    ref: providerSettingsModalRef,
+    open: openProviderSettingsModal,
+    close: closeProviderSettingsModal
+  } = useSheetRef()
+
+  const closePriceImpactModalWrapped = useCallback(() => {
+    setFrozenPriceImpactWarning(null)
+    closePriceImpactModal()
+  }, [closePriceImpactModal])
+
+  const { state: visibleUserRequests } = useController(
+    'RequestsController',
+    selectVisibleUserRequests
+  )
   const sessionIdsRequestedToBeInit = useRef<SessionId[]>([])
   const sessionId = useMemo(() => {
     if (isPopup) return 'popup'
     if (isRequestWindow) return 'request-window'
+    if (isSidePanel) return 'side-panel'
 
     return nanoid()
   }, []) // purposely, so it is unique per hook lifetime
@@ -108,6 +150,13 @@ const useSwapAndBridgeForm = () => {
     if (!fromSelectedToken || !toSelectedToken) return false
     return fromSelectedToken.chainId !== BigInt(toSelectedToken.chainId)
   }, [fromSelectedToken, toSelectedToken])
+
+  const areAllProvidersDisabled = useMemo(
+    () =>
+      swapProviders.length > 0 &&
+      swapProviders.every(({ id }) => disabledSwapProviderIds.includes(id)),
+    [disabledSwapProviderIds, swapProviders]
+  )
 
   const networkUserRequests = useMemo(() => {
     if (!fromSelectedToken || !account || !userRequests.length) return []
@@ -187,7 +236,7 @@ const useSwapAndBridgeForm = () => {
     // Init each session only once after the cleanup
     if (sessionIdsRequestedToBeInit.current.includes(sessionId)) return
 
-    if (!portfolio.isReadyToVisualize) return
+    if (!isPortfolioReadyToVisualize) return
 
     const routeState = currentRoute.state as
       | {
@@ -198,7 +247,7 @@ const useSwapAndBridgeForm = () => {
         }
       | undefined
 
-    const tokenToSelectOnInit = portfolio.tokens.find(
+    const tokenToSelectOnInit = portfolioTokens.find(
       (t) =>
         t.address === routeState?.preselectedFromToken?.address &&
         t.chainId === routeState?.preselectedFromToken?.chainId &&
@@ -229,8 +278,8 @@ const useSwapAndBridgeForm = () => {
     account,
     currentRoute.state,
     navigate,
-    portfolio.isReadyToVisualize,
-    portfolio.tokens,
+    isPortfolioReadyToVisualize,
+    portfolioTokens,
     requestsDispatch,
     sessionId,
     sessionIds,
@@ -264,16 +313,7 @@ const useSwapAndBridgeForm = () => {
     networks
   })
 
-  const highPriceImpactOrSlippageWarning:
-    | { type: 'highPriceImpact'; percentageDiff: number }
-    | {
-        type: 'slippageImpact'
-        possibleSlippage: number
-        minInUsd: number
-        minInToken: string
-        symbol: string
-      }
-    | null = useMemo(() => {
+  const highPriceImpactOrSlippageWarning: SwapAmountWarning | null = useMemo(() => {
     if (updateQuoteStatus === 'LOADING') return null
 
     if (formStatus !== SwapAndBridgeFormStatus.ReadyToSubmit) return null
@@ -295,19 +335,6 @@ const useSwapAndBridgeForm = () => {
     updateQuoteStatus
   ])
 
-  const isOneOwnerSafe = useMemo(() => {
-    if (!account?.safeCreation) return false
-
-    return (
-      signAccountOpController?.threshold === 1 &&
-      signAccountOpController?.accountKeyStoreKeys.length === 1
-    )
-  }, [
-    account?.safeCreation,
-    signAccountOpController?.threshold,
-    signAccountOpController?.accountKeyStoreKeys.length
-  ])
-
   const openEstimationModalAndDispatch = useCallback(() => {
     swapAndBridgeDispatch({
       type: 'method',
@@ -320,10 +347,10 @@ const useSwapAndBridgeForm = () => {
   }, [openEstimationModal, swapAndBridgeDispatch])
 
   const acknowledgeHighPriceImpact = useCallback(() => {
-    closePriceImpactModal()
+    closePriceImpactModalWrapped()
 
     if (isOneClickModeDuringPriceImpact) {
-      if ((!!account?.safeCreation && !isOneOwnerSafe) || networkUserRequests.length > 0) {
+      if (!!account?.safeCreation || networkUserRequests.length > 0) {
         requestsDispatch({
           type: 'method',
           params: {
@@ -362,31 +389,33 @@ const useSwapAndBridgeForm = () => {
       setLatestBatchedNetwork(fromSelectedToken?.chainId)
     }
   }, [
-    closePriceImpactModal,
-    openEstimationModalAndDispatch,
-    requestsDispatch,
-    isOneClickModeDuringPriceImpact,
-    setShowAddedToBatch,
-    networkUserRequests,
-    fromSelectedToken,
     account?.safeCreation,
+    closePriceImpactModalWrapped,
+    fromSelectedToken?.chainId,
+    isOneClickModeDuringPriceImpact,
+    networkUserRequests.length,
+    openEstimationModalAndDispatch,
     quote,
-    isOneOwnerSafe
+    requestsDispatch
   ])
 
   const handleSubmitForm = useCallback(
     (isOneClickMode: boolean) => {
       setIsOneClickModeDuringPriceImpact(isOneClickMode)
+
       if (highPriceImpactOrSlippageWarning) {
+        setFrozenPriceImpactWarning(highPriceImpactOrSlippageWarning)
         openPriceImpactModal()
+        playHaptic('warning')
         return
       }
+
       if (!quote || !quote.selectedRoute) return
 
       // open the estimation modal on one click method;
       // build/add a swap user request on batch
       if (isOneClickMode) {
-        if ((!!account?.safeCreation && !isOneOwnerSafe) || networkUserRequests.length > 0) {
+        if (!!account?.safeCreation || networkUserRequests.length > 0) {
           requestsDispatch({
             type: 'method',
             params: {
@@ -426,19 +455,19 @@ const useSwapAndBridgeForm = () => {
       }
     },
     [
-      requestsDispatch,
+      account?.safeCreation,
+      fromSelectedToken?.chainId,
       highPriceImpactOrSlippageWarning,
+      networkUserRequests.length,
       openEstimationModalAndDispatch,
       openPriceImpactModal,
       quote,
-      networkUserRequests,
-      fromSelectedToken,
-      account?.safeCreation,
-      isOneOwnerSafe
+      requestsDispatch
     ]
   )
 
-  const closeEstimationModalWrapped = useCallback(() => {
+  // Resets the proceeded state without closing the sheet, so the sheet can call it once it closed
+  const handleEstimationModalClosed = useCallback(() => {
     // Destroy the existing signAccountOp if the form was cleared
     // Example: The user clicks on sign and is using a hardware wallet
     // The form is cleared and the user decides to reject the txn.
@@ -460,15 +489,12 @@ const useSwapAndBridgeForm = () => {
         }
       })
     }
-    closeEstimationModal()
-  }, [closeEstimationModal, swapAndBridgeDispatch, formStatus])
-  /**
-   * @deprecated - the settings menu is not used anymore
-   */
-  const handleToggleSettingsMenu = useCallback(() => {
-    setSettingsModalVisible((p) => !p)
-  }, [])
+  }, [swapAndBridgeDispatch, formStatus])
 
+  const closeEstimationModalWrapped = useCallback(() => {
+    handleEstimationModalClosed()
+    closeEstimationModal()
+  }, [closeEstimationModal, handleEstimationModalClosed])
   const selectedAccActiveRoutes = useMemo(() => {
     return (
       (activeRoutes || [])
@@ -544,13 +570,16 @@ const useSwapAndBridgeForm = () => {
     fromTokenOptions,
     fromTokenValue,
     closeEstimationModalWrapped,
+    handleEstimationModalClosed,
     handleSubmitForm,
     highPriceImpactOrSlippageWarning,
+    frozenPriceImpactWarning,
     priceImpactModalRef,
-    closePriceImpactModal,
+    closePriceImpactModal: closePriceImpactModalWrapped,
     acknowledgeHighPriceImpact,
-    settingModalVisible,
-    handleToggleSettingsMenu,
+    providerSettingsModalRef,
+    openProviderSettingsModal,
+    closeProviderSettingsModal,
     selectedAccActiveRoutes,
     routesModalRef,
     displayedView,
@@ -565,7 +594,8 @@ const useSwapAndBridgeForm = () => {
     batchNetworkUserRequestsCount,
     networkUserRequests,
     isLocalStateOutOfSync,
-    shouldDisableAddToBatch
+    shouldDisableAddToBatch,
+    areAllProvidersDisabled
   }
 }
 

@@ -7,6 +7,7 @@ import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
   container: ViewStyle
+  dappSafetyBanners: ViewStyle
   content: ViewStyle
   contentHeader: ViewStyle
   contentBody: ViewStyle
@@ -17,14 +18,17 @@ interface Styles {
 const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Styles>({
     container: {
-      ...flexbox.alignCenter,
-      ...flexbox.flex1,
-      marginTop: -21
+      ...flexbox.alignCenter
+    },
+    dappSafetyBanners: {
+      ...common.fullWidth,
+      ...spacings.mbLg
     },
     content: {
       ...common.fullWidth,
-      backgroundColor: theme.tertiaryBackground,
-      ...flexbox.flex1
+      borderRadius: BORDER_RADIUS_PRIMARY,
+      overflow: 'hidden',
+      backgroundColor: theme.tertiaryBackground
     },
     contentHeader: {
       ...flexbox.alignCenter,

@@ -1,94 +1,67 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Animated, NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
+import { LayoutChangeEvent, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import GasTankModal from '@common/components/GasTankModal'
+import { ControllersStateLoadedContext } from '@common/contexts/controllersStateLoadedContext'
+import { useIsScreenSettled } from '@common/contexts/screenFocusContext'
 import useController from '@common/hooks/useController'
-import useDebounce from '@common/hooks/useDebounce'
+import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import useTheme from '@common/hooks/useTheme'
 import DashboardOverview from '@common/modules/dashboard/components/DashboardOverview'
-import { OVERVIEW_CONTENT_MAX_HEIGHT } from '@common/modules/dashboard/components/DashboardOverview/DashboardOverview'
-import DashboardOverviewSkeleton from '@common/modules/dashboard/components/DashboardOverview/Skeleton'
 import DashboardPages from '@common/modules/dashboard/components/DashboardPages'
+import type { OverviewCollapse } from '@common/modules/dashboard/components/DashboardPagesCarousel/DashboardPagesCarousel'
+import DashboardShell from '@common/modules/dashboard/components/DashboardShell'
 import PendingActionWindowModal from '@common/modules/dashboard/components/PendingActionWindowModal'
-import TabsAndSearchSkeleton from '@common/modules/dashboard/components/TabsAndSearch/Skeleton'
-import TokensSkeleton from '@common/modules/dashboard/components/Tokens/TokensSkeleton'
 import useDashboardReload from '@common/modules/dashboard/hooks/useDashboardReload'
 import getStyles from '@common/modules/dashboard/screens/styles' // Keeping styles in common
-import spacings from '@common/styles/spacings'
+import { SPACING_MI, SPACING_SM, SPACING_XL } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
+import StatusBannerHaptics from '@mobile/modules/dashboard/components/StatusBannerHaptics'
 
 const DashboardScreen = () => {
   const { styles } = useTheme(getStyles)
-  const { ref: gasTankModalRef, open: openGasTankModal, close: closeGasTankModal } = useModalize()
-  const lastOffsetY = useRef(0)
-  const scrollUpStartedAt = useRef(0)
-  const [dashboardOverviewSize, setDashboardOverviewSize] = useState({
-    width: 0,
-    height: 0
-  })
-  const debouncedDashboardOverviewSize = useDebounce({ value: dashboardOverviewSize, delay: 100 })
-  const animatedOverviewHeight = useRef(new Animated.Value(OVERVIEW_CONTENT_MAX_HEIGHT)).current
-  const [isSearchHidden, setIsSearchHidden] = useState(false)
+  const { ref: gasTankModalRef, open: openGasTankModal, close: closeGasTankModal } = useSheetRef()
+  // The pager starts where the collapsed overview ends and slides over the part that
+  // collapses, so a collapse never resizes or redraws anything. Both heights are static.
+  const [overviewHeight, setOverviewHeight] = useState(0)
+  const [collapsibleOverviewHeight, setCollapsibleOverviewHeight] = useState(0)
+
+  const onOverviewLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
+    setOverviewHeight(nativeEvent.layout.height)
+  }, [])
+  // Until then the pager doesn't know where to start, and would be drawn over the overview
+  const isOverviewMeasured = !!overviewHeight && !!collapsibleOverviewHeight
+  // How far the pager has slid over the overview, which moves its background in step
+  const [overviewCollapse, setOverviewCollapse] = useState<OverviewCollapse>()
 
   const {
     state: { account, portfolio }
   } = useController('SelectedAccountController')
 
   const { reloadAccount, isManuallyRefreshing } = useDashboardReload()
+  const { top: safeTop } = useSafeAreaInsets()
+  // Devices with a notch/dynamic island already reserve a gap below it within the
+  // top inset, so the full top padding would make the space above the overview
+  // visibly larger than the horizontal one. Devices without a notch get no such
+  // gap, so there the padding is kept in full.
+  const overviewPaddingTop = safeTop > SPACING_XL ? SPACING_MI : SPACING_SM
 
-  const isOverviewExpandedRef = useRef(true)
+  const { areAllControllerStatesLoaded } = useContext(ControllersStateLoadedContext)
+  const { dispatch } = useControllersMiddleware()
+  const isScreenSettled = useIsScreenSettled()
 
-  // Defer rendering of heavy components to prevent blocking route transition
-  const [isReady, setIsReady] = useState(false)
+  const isShowingRealTree = !!account && areAllControllerStatesLoaded
 
+  // Don't move this out of here - this logic is very finnicky and depends on StackScreen,
+  // the unlock blocking the CPU and the portfolio taking a huge chunk of the CPU's attention.
   useEffect(() => {
-    const rafId = requestAnimationFrame(() => {
-      setTimeout(() => setIsReady(true), 0)
-    })
-    return () => cancelAnimationFrame(rafId)
-  }, [])
+    if (!portfolio?.isAllReady || !isScreenSettled || !isShowingRealTree) return
 
-  const onScroll = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      return // TODO: fix behavior on mobile
-      // Mobile does not have isPopup, so we handle it similarly.
-      const {
-        contentOffset: { y },
-        contentSize: { height: contentHeight }
-      } = event.nativeEvent
-
-      if (scrollUpStartedAt.current === 0 && lastOffsetY.current > y) {
-        scrollUpStartedAt.current = y
-      } else if (scrollUpStartedAt.current > 0 && y > lastOffsetY.current) {
-        scrollUpStartedAt.current = 0
-      }
-      lastOffsetY.current = y
-
-      const scrollDownThreshold = dashboardOverviewSize.height / 2
-      const scrollUpThreshold = 200
-      const isOverviewExpanded =
-        y < scrollDownThreshold ||
-        y < scrollUpStartedAt.current - scrollUpThreshold ||
-        contentHeight < OVERVIEW_CONTENT_MAX_HEIGHT * 2
-      const isSearchHiddenVal = y > 50 && y > scrollUpStartedAt.current - scrollUpThreshold
-
-      setIsSearchHidden(isSearchHiddenVal)
-
-      if (isOverviewExpandedRef.current !== isOverviewExpanded) {
-        isOverviewExpandedRef.current = isOverviewExpanded
-        Animated.spring(animatedOverviewHeight, {
-          toValue: isOverviewExpanded ? OVERVIEW_CONTENT_MAX_HEIGHT : 0,
-          bounciness: 0,
-          speed: 2.8,
-          overshootClamping: true,
-          useNativeDriver: false // maxHeight/padding do not support native driver
-        }).start()
-      }
-    },
-    [animatedOverviewHeight, dashboardOverviewSize.height, lastOffsetY, scrollUpStartedAt]
-  )
+    dispatch({ type: 'INIT_DEFERRED_CONTROLLERS' })
+  }, [portfolio?.isAllReady, isScreenSettled, isShowingRealTree, dispatch])
 
   if (!account) return null
 
@@ -96,40 +69,52 @@ const DashboardScreen = () => {
     <MobileLayoutContainer
       withHorizontalPadding={false}
       withTopPadding={false}
-      withBottomInset={false}
+      keyboardAwareFooter={false}
     >
       <View style={flexbox.flex1}>
-        <GasTankModal
-          modalRef={gasTankModalRef}
-          handleClose={closeGasTankModal}
-          portfolio={portfolio}
-          account={account}
-        />
-        <PendingActionWindowModal />
-        <View style={styles.container}>
-          {!isReady ? (
-            <View style={flexbox.flex1}>
-              <DashboardOverviewSkeleton />
-              <View style={[spacings.phSm, spacings.ptTy]}>
-                <TabsAndSearchSkeleton />
-                <TokensSkeleton />
-              </View>
-            </View>
+        <View
+          style={[styles.container, { paddingTop: isShowingRealTree ? 0 : overviewPaddingTop }]}
+        >
+          {!isShowingRealTree ? (
+            <DashboardShell />
           ) : (
             <>
-              <DashboardOverview
-                openGasTankModal={openGasTankModal}
-                animatedOverviewHeight={animatedOverviewHeight}
-                dashboardOverviewSize={debouncedDashboardOverviewSize}
-                setDashboardOverviewSize={setDashboardOverviewSize}
+              <GasTankModal
+                modalRef={gasTankModalRef}
+                handleClose={closeGasTankModal}
+                portfolio={portfolio}
+                account={account}
               />
-              <DashboardPages
-                onScroll={onScroll}
-                animatedOverviewHeight={animatedOverviewHeight}
-                isSearchHidden={isSearchHidden}
-                onRefresh={reloadAccount}
-                refreshing={isManuallyRefreshing}
-              />
+              <PendingActionWindowModal />
+              <StatusBannerHaptics />
+              {/* Rendered before the pager, which has to be drawn over it */}
+              <View
+                style={[styles.overviewOverlay, { paddingTop: overviewPaddingTop }]}
+                onLayout={onOverviewLayout}
+              >
+                <DashboardOverview
+                  openGasTankModal={openGasTankModal}
+                  onCollapsibleHeightChange={setCollapsibleOverviewHeight}
+                  overviewCollapse={overviewCollapse}
+                />
+              </View>
+              <View
+                style={[
+                  flexbox.flex1,
+                  {
+                    marginTop: overviewHeight - collapsibleOverviewHeight,
+                    opacity: isOverviewMeasured ? 1 : 0
+                  }
+                ]}
+                pointerEvents="box-none"
+              >
+                <DashboardPages
+                  onRefresh={reloadAccount}
+                  refreshing={isManuallyRefreshing}
+                  overviewHeight={collapsibleOverviewHeight}
+                  onOverviewCollapseChange={setOverviewCollapse}
+                />
+              </View>
             </>
           )}
         </View>

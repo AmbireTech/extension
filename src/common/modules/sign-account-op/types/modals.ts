@@ -5,13 +5,14 @@ export type ModalsProps = Pick<
   ReturnType<typeof useSign>,
   | 'renderedButNotNecessarilyVisibleModal'
   | 'warningModalRef'
-  | 'feePayerKeyType'
-  | 'signingKeyType'
+  | 'gasFeeUpdatedModalRef'
+  | 'handleAcceptGasFeeUpdate'
+  | 'handleDismissGasFeeUpdate'
   | 'slowPaymasterRequest'
   | 'shouldDisplayLedgerConnectModal'
   | 'handleDismissLedgerConnectModal'
   | 'shouldDisplayQrSigningModal'
-  | 'handleQrSingingFlowOnContinuePressed'
+  | 'handleQrSigningFlowOnContinuePressed'
   | 'handleQrSigningFlowSubmitSignatureResponse'
   | 'handleQrSigningFlowOnClosePressed'
   | 'handleQrSigningFlowOnRejectPressed'
@@ -23,6 +24,6 @@ export type ModalsProps = Pick<
   | 'dismissWarning'
 > & {
   signAccountOpState: ISignAccountOpController | null
-  autoOpen?: 'warnings'
-  actionType?: 'swapAndBridge' | 'transfer'
+  autoOpen?: 'warnings' | 'gas-fee-updated'
+  actionType?: 'swapAndBridge' | 'transfer' | 'safeOwnerApproval'
 }

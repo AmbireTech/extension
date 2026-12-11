@@ -1,20 +1,20 @@
 import { parseUnits } from 'ethers'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, useCallback, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { FEE_COLLECTOR } from '@ambire-common/consts/addresses'
-import { SigningStatus } from '@ambire-common/controllers/signAccountOp/signAccountOp'
+import { getPrivacyPoolsChainConfig } from '@ambire-common/consts/privacyPools'
 import { AddressStateOptional } from '@ambire-common/interfaces/domains'
-import { Key } from '@ambire-common/interfaces/keystore'
 import { CallsUserRequest, RequestExecutionType } from '@ambire-common/interfaces/userRequest'
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
+import { findAccountOpOrReplacement } from '@ambire-common/libs/activity/replacements'
 import { getSanitizedAmount } from '@ambire-common/libs/transfer/amount'
 import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
-import { getAddressFromAddressState } from '@ambire-common/utils/domains'
+import { getAddressFromAddressState, getResolvedDomainName } from '@ambire-common/utils/domains'
 import { getCallsCount } from '@ambire-common/utils/userRequest'
 import Alert from '@common/components/Alert'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import SkeletonLoader from '@common/components/SkeletonLoader'
@@ -26,50 +26,72 @@ import Failed from '@common/components/TrackProgress/ByStatus/Failed'
 import InProgress from '@common/components/TrackProgress/ByStatus/InProgress'
 import useAddressInput from '@common/hooks/useAddressInput'
 import useController from '@common/hooks/useController'
+import useControllerSession from '@common/hooks/useControllerSession'
 import useHasGasTank from '@common/hooks/useHasGasTank'
 import useNavigation from '@common/hooks/useNavigation'
+import usePrivacyPoolsAccounts from '@common/hooks/usePrivacyPoolsAccounts'
+import useShouldRenderRequestInPanel from '@common/hooks/useShouldRenderRequestInPanel'
 import useSyncedState from '@common/hooks/useSyncedState'
 import useToast from '@common/hooks/useToast'
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
+import { getRouteForUserRequest } from '@common/modules/router/helpers'
 import BatchAdded from '@common/modules/sign-account-op/components/OneClick/BatchModal/BatchAdded'
 import Buttons from '@common/modules/sign-account-op/components/OneClick/Buttons'
 import Estimation from '@common/modules/sign-account-op/components/OneClick/Estimation'
 import useTrackAccountOp from '@common/modules/sign-account-op/hooks/OneClick/useTrackAccountOp'
 import GasTankInfoModal from '@common/modules/transfer/components/GasTankInfoModal'
 import SendForm from '@common/modules/transfer/components/SendForm/SendForm'
+import usePrivacyPoolsDepositFee from '@common/modules/transfer/hooks/usePrivacyPoolsDepositFee'
+import getTransferBuildRequest from '@common/modules/transfer/utils/getTransferBuildRequest'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
+import { getVisibleNftTokenId } from '@common/utils/nft'
 import { getUiType } from '@common/utils/uiType'
 import { Content, Wrapper } from '@web/components/TransactionsScreen'
+import PrivacyPoolsCompleted from '@web/modules/privacy-pools/components/PrivacyPoolsCompleted'
 import Modals from '@web/modules/sign-account-op/components/Modals'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 const { isRequestWindow, isPopup } = getUiType()
+
+const selectVisibleUserRequests = (state: AllControllersMappingType['RequestsController']) =>
+  state.visibleUserRequests
+const selectUserRequests = (state: AllControllersMappingType['RequestsController']) =>
+  state.userRequests
+const selectAccountsOps = (state: AllControllersMappingType['ActivityController']) =>
+  state.accountsOps
 
 const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
   const { addToast } = useToast()
   const { state: transferState, dispatch: transferDispatch } = useController('TransferController')
+  const privacyPoolsDepositFee = usePrivacyPoolsDepositFee()
   const { dispatch: requestsDispatch } = useController('RequestsController')
+  const { verifiedDomainsStatus, domains } = useController('DomainsController').state
   const {
     isTopUp,
     validationFormMsgs,
     addressState,
     isRecipientHumanizerKnownTokenOrSmartContract,
     isRecipientAddressUnknown,
-    isRecipientAddressUnknownAgreed,
-    isRecipientAddressFirstTimeSend,
     isFormValid,
     signAccountOpController,
     latestBroadcastedAccountOp,
     latestBroadcastedToken,
+    latestBroadcastedNft,
     hasProceeded,
-    selectedToken,
+    selectedNft,
+    selectedChainId,
     amountFieldMode,
     amount: controllerAmount,
     amountInFiat,
-    isRecipientAddressViewOnly,
-    addressPoisoningMatch
+    privacyPoolsRecipient,
+    isPreparingPrivacyPoolsDeposit,
+    privacyPoolsDepositError,
+    privacyPoolsDepositPrivacy
   } = transferState
+  const { accounts: privacyPoolsAccounts } = usePrivacyPoolsAccounts()
 
   const amountInFiatBigInt = useMemo(() => {
     try {
@@ -80,19 +102,23 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
   }, [amountInFiat])
 
   const { navigate } = useNavigation()
+  const shouldRenderRequestInPanel = useShouldRenderRequestInPanel()
   const { t } = useTranslation()
-  const { visibleUserRequests } = useController('RequestsController').state
+  const { state: visibleUserRequests } = useController(
+    'RequestsController',
+    selectVisibleUserRequests
+  )
   const {
     state: { account, portfolio }
   } = useController('SelectedAccountController')
-  const { userRequests } = useController('RequestsController').state
+  const { state: userRequests } = useController('RequestsController', selectUserRequests)
 
   const {
     ref: gasTankSheetRef,
     open: openGasTankInfoBottomSheet,
     close: closeGasTankInfoBottomSheet
-  } = useModalize()
-  const { accountsOps } = useController('ActivityController').state
+  } = useSheetRef()
+  const { state: accountsOps } = useController('ActivityController', selectAccountsOps)
   const { canUseGasTank } = useHasGasTank({ account })
   const recipientMenuClosedAutomatically = useRef(false)
 
@@ -105,7 +131,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     updateBackgroundState: (newAmount) => {
       transferDispatch({
         type: 'method',
-        params: { method: 'update', args: [{ amount: newAmount }] }
+        params: { method: 'update', args: [{ amount: newAmount, isAmountUpdateFromField: true }] }
       })
     },
     forceUpdateOnChangeList: [
@@ -129,12 +155,11 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     addressState.fieldValue !== addressStateFieldValue
 
   const submittedAccountOp = useMemo(() => {
-    if (!accountsOps.transfer || !latestBroadcastedAccountOp?.signature) return
+    if (!accountsOps.transfer || !latestBroadcastedAccountOp) return
 
-    return accountsOps.transfer.result.items.find(
-      (accOp) => accOp.signature === latestBroadcastedAccountOp.signature
-    )
-  }, [accountsOps.transfer, latestBroadcastedAccountOp?.signature])
+    // Once sped up, the activity shows its speed up instead of it
+    return findAccountOpOrReplacement(accountsOps.transfer.result.items, latestBroadcastedAccountOp)
+  }, [accountsOps.transfer, latestBroadcastedAccountOp])
 
   const accountUserRequests = useMemo(() => {
     if (!account || !userRequests.length) return []
@@ -149,10 +174,10 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
   }, [userRequests, account])
 
   const networkUserRequests = useMemo(() => {
-    if (!selectedToken || !account || !userRequests.length) return []
+    if (!selectedChainId || !account || !userRequests.length) return []
 
-    return accountUserRequests.filter((r) => r.meta.chainId === selectedToken.chainId)
-  }, [selectedToken, account, userRequests.length, accountUserRequests])
+    return accountUserRequests.filter((r) => r.meta.chainId === selectedChainId)
+  }, [selectedChainId, account, userRequests.length, accountUserRequests])
 
   const batchNetworkUserRequestsCount = useMemo(() => {
     if (!latestBatchedNetwork || !account || !accountUserRequests.length) return 0
@@ -194,16 +219,12 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     return `https://explorer.ambire.com/${getBenzinUrlParams({ chainId, txnId, identifiedBy })}`
   }, [submittedAccountOp])
 
-  useEffect(() => {
+  useControllerSession({
     // Optimization: Don't apply filtration if we don't have a recent broadcasted account op
-    if (!latestBroadcastedAccountOp?.accountAddr || !latestBroadcastedAccountOp?.chainId) return
-
-    sessionHandler.initSession()
-
-    return () => {
-      sessionHandler.killSession()
-    }
-  }, [latestBroadcastedAccountOp?.accountAddr, latestBroadcastedAccountOp?.chainId, sessionHandler])
+    isEnabled: !!latestBroadcastedAccountOp?.accountAddr && !!latestBroadcastedAccountOp?.chainId,
+    open: sessionHandler.initSession,
+    close: sessionHandler.killSession
+  })
 
   const displayedView: 'transfer' | 'batch' | 'track' | 'loading' = useMemo(() => {
     // If the screen type doesn't match the controller state, we show a loading state
@@ -221,7 +242,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     ref: estimationModalRef,
     open: openEstimationModal,
     close: closeEstimationModal
-  } = useModalize()
+  } = useSheetRef()
 
   const closeEstimationModalAndDispatch = useCallback(() => {
     transferDispatch({
@@ -245,32 +266,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     openEstimationModal()
   }, [openEstimationModal, transferDispatch])
 
-  const handleUpdateStatus = useCallback(
-    (status: SigningStatus) => {
-      transferDispatch({
-        type: 'method',
-        params: {
-          method: 'callSignAccountOpMethod',
-          args: ['update', [status]]
-        }
-      })
-    },
-    [transferDispatch]
-  )
-  const updateController = useCallback(
-    (params: { signingKeyAddr?: Key['addr']; signingKeyType?: Key['type'] }) => {
-      transferDispatch({
-        type: 'method',
-        params: {
-          method: 'callSignAccountOpMethod',
-          args: ['update', [params]]
-        }
-      })
-    },
-    [transferDispatch]
-  )
-
-  // Used to resolve ENS, not to update the field value
+  // Used to resolve ENS and keep the controller in sync with the resolved field value
   const setAddressState = useCallback(
     (newPartialAddressState: AddressStateOptional) => {
       transferDispatch({
@@ -279,6 +275,16 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
           method: 'update',
           args: [{ addressState: newPartialAddressState }]
         }
+      })
+    },
+    [transferDispatch]
+  )
+
+  const selectPrivacyPoolsRecipient = useCallback(
+    (seedId: string | null) => {
+      transferDispatch({
+        type: 'method',
+        params: { method: 'update', args: [{ privacyPoolsRecipient: seedId }] }
       })
     },
     [transferDispatch]
@@ -301,28 +307,20 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     },
     overwriteValidationFieldValue: addressState.fieldValue,
     setAddressState,
-    overwriteValidation: validationFormMsgs.recipientAddress
+    overwriteValidation: validationFormMsgs.recipientAddress,
+    isDomainVerifiedByColibri: verifiedDomainsStatus[addressStateFieldValue.trim()] === 'VERIFIED'
   })
 
-  const isOneOwnerSafe = useMemo(() => {
-    if (!account?.safeCreation) return false
-
-    return (
-      signAccountOpController?.threshold === 1 &&
-      signAccountOpController?.accountKeyStoreKeys.length === 1
-    )
-  }, [
-    account?.safeCreation,
-    signAccountOpController?.threshold,
-    signAccountOpController?.accountKeyStoreKeys.length
-  ])
-
   /**
-   * True if the user has pending user requests and there is no amount set in the form.
+   * True if the user has pending user requests and there is nothing to send in the form
+   * (no amount set and no NFT selected).
    * Used to allow the user to open the SignAccountOp window to sign the requests.
    */
   const isSendingBatch =
-    accountUserRequests.length > 0 && !transferState.amount && visibleUserRequests.length > 0
+    accountUserRequests.length > 0 &&
+    !transferState.amount &&
+    !selectedNft &&
+    visibleUserRequests.length > 0
 
   const submitButtonText = useMemo(() => {
     const callsCount = getCallsCount(isSendingBatch ? accountUserRequests : networkUserRequests)
@@ -336,11 +334,31 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     })
   }, [accountUserRequests, isSendingBatch, networkUserRequests, t])
 
+  const isCheckingPrivacyPoolsDeposit =
+    !!privacyPoolsRecipient &&
+    (isPreparingPrivacyPoolsDeposit || !!privacyPoolsDepositPrivacy?.isLoading)
+  // Sending without knowing how private the deposit is asks for a hold
+  const isPrivacyPoolsDepositUnchecked =
+    !!privacyPoolsRecipient &&
+    privacyPoolsDepositPrivacy?.rating === 'unchecked' &&
+    !privacyPoolsDepositPrivacy.isLoading
+
   const isTransferFormValid = useMemo(() => {
+    // No address to validate, but the deposit calls and its privacy check take a while
+    if (privacyPoolsRecipient)
+      return !!isFormValid && !isCheckingPrivacyPoolsDeposit && !privacyPoolsDepositError
+
     return !!(isTopUp
       ? isFormValid
       : isFormValid && addressInputState.validation.severity !== 'error')
-  }, [addressInputState.validation.severity, isFormValid, isTopUp])
+  }, [
+    addressInputState.validation.severity,
+    isFormValid,
+    isTopUp,
+    privacyPoolsRecipient,
+    isCheckingPrivacyPoolsDeposit,
+    privacyPoolsDepositError
+  ])
 
   const resetTransferForm = useCallback(() => {
     transferDispatch({
@@ -370,33 +388,37 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
             args: [request.id]
           }
         })
+        // Side-panel routing only auto-navigates on request id changes. Re-opening the
+        // same queued batch from Send must navigate explicitly.
+        if (shouldRenderRequestInPanel) {
+          const targetRoute = getRouteForUserRequest({
+            currentUserRequest: request,
+            transferState
+          })
+          if (targetRoute) navigate(targetRoute)
+        }
         return
       }
 
-      if (isFormValid && transferState.selectedToken) {
+      const buildRequest = getTransferBuildRequest({
+        selectedNft: transferState.selectedNft,
+        selectedToken: transferState.selectedToken,
+        amount: transferState.amount,
+        amountInFiat: amountInFiatBigInt, // used only for topUp calcs
+        recipientAddress: isTopUp ? FEE_COLLECTOR : getAddressFromAddressState(addressState),
+        recipientDomain: getResolvedDomainName(domains, addressState),
+        executionType,
+        privacyPoolsSeedId: privacyPoolsRecipient || undefined
+      })
+
+      if (isFormValid && buildRequest) {
         // Proceed in OneClick txn
         if (executionType === 'open-request-window') {
           // one click mode opens signAccountOp if more than 1 req in batch
-          if ((!!account?.safeCreation && !isOneOwnerSafe) || networkUserRequests.length > 0) {
+          if (!!account?.safeCreation || networkUserRequests.length > 0) {
             requestsDispatch({
               type: 'method',
-              params: {
-                method: 'build',
-                args: [
-                  {
-                    type: 'transferRequest',
-                    params: {
-                      amount: transferState.amount,
-                      amountInFiat: amountInFiatBigInt, // used only for topUp calcs
-                      selectedToken: transferState.selectedToken,
-                      recipientAddress: isTopUp
-                        ? FEE_COLLECTOR
-                        : getAddressFromAddressState(addressState),
-                      executionType
-                    }
-                  }
-                ]
-              }
+              params: { method: 'build', args: [buildRequest] }
             })
             if (isPopup) window.close()
           } else {
@@ -408,27 +430,11 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
         // Batch
         requestsDispatch({
           type: 'method',
-          params: {
-            method: 'build',
-            args: [
-              {
-                type: 'transferRequest',
-                params: {
-                  amount: transferState.amount,
-                  amountInFiat: amountInFiatBigInt, // used only for topUp calcs
-                  selectedToken: transferState.selectedToken,
-                  recipientAddress: isTopUp
-                    ? FEE_COLLECTOR
-                    : getAddressFromAddressState(addressState),
-                  executionType
-                }
-              }
-            ]
-          }
+          params: { method: 'build', args: [buildRequest] }
         })
 
         setShowAddedToBatch(true)
-        setLatestBatchedNetwork(transferState.selectedToken?.chainId)
+        setLatestBatchedNetwork(transferState.selectedChainId)
 
         resetTransferForm()
       }
@@ -436,8 +442,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     [
       isSendingBatch,
       isFormValid,
-      transferState.selectedToken,
-      transferState.amount,
+      transferState,
       amountInFiatBigInt,
       visibleUserRequests,
       requestsDispatch,
@@ -449,21 +454,24 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
       networkUserRequests.length,
       openEstimationModalAndDispatch,
       account?.safeCreation,
-      isOneOwnerSafe
+      navigate,
+      shouldRenderRequestInPanel,
+      domains,
+      privacyPoolsRecipient
     ]
   )
 
   const isSignAccountOpInProgress = useMemo(() => {
-    if (!account || !userRequests.length || !selectedToken) return false
+    if (!account || !userRequests.length || !selectedChainId) return false
 
     const signAccountOpRequest = userRequests.find(
       (r) =>
         r.kind === 'calls' &&
         r.meta.accountAddr === account.addr &&
-        r.meta.chainId === selectedToken.chainId
+        r.meta.chainId === selectedChainId
     ) as CallsUserRequest | undefined
     return !!signAccountOpRequest?.signAccountOp.isSignAndBroadcastInProgress
-  }, [account, selectedToken, userRequests])
+  }, [account, selectedChainId, userRequests])
 
   const buttons = useMemo(() => {
     return (
@@ -473,20 +481,19 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
         }
         proceedBtnText={submitButtonText}
         isBatchDisabled={isSendingBatch || isSignAccountOpInProgress}
-        isNotReadyToProceed={!isTransferFormValid}
+        isNotReadyToProceed={!isSendingBatch && !isTransferFormValid}
+        // See `isTransferFormValid`
+        isLoading={isCheckingPrivacyPoolsDeposit}
         signAccountOpErrors={[]}
         networkUserRequests={networkUserRequests}
         isLocalStateOutOfSync={isLocalStateOutOfSync}
         shouldHoldToProceed={
-          (isRecipientAddressUnknown &&
-            !isRecipientAddressUnknownAgreed &&
-            !isRecipientHumanizerKnownTokenOrSmartContract &&
-            isRecipientAddressFirstTimeSend) ||
-          isRecipientAddressViewOnly ||
-          // poisoning detected - require hold-to-proceed as an additional safety step
-          !!addressPoisoningMatch
+          isPrivacyPoolsDepositUnchecked || !!validationFormMsgs.recipientAddress.shouldHold
         }
-        onRecipientAddressUnknownAgree={onRecipientAddressUnknownAgree}
+        // A Privacy Pools account is not an unknown address to agree to
+        onRecipientAddressUnknownAgree={
+          privacyPoolsRecipient ? undefined : onRecipientAddressUnknownAgree
+        }
       />
     )
   }, [
@@ -496,14 +503,12 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     isTransferFormValid,
     networkUserRequests,
     isLocalStateOutOfSync,
-    isRecipientAddressUnknown,
-    isRecipientAddressUnknownAgreed,
-    isRecipientHumanizerKnownTokenOrSmartContract,
-    isRecipientAddressFirstTimeSend,
-    isRecipientAddressViewOnly,
-    addressPoisoningMatch,
+    validationFormMsgs.recipientAddress.shouldHold,
     onRecipientAddressUnknownAgree,
-    addTransaction
+    addTransaction,
+    privacyPoolsRecipient,
+    isCheckingPrivacyPoolsDeposit,
+    isPrivacyPoolsDepositUnchecked
   ])
 
   const handleGoBackPress = useCallback(() => {
@@ -551,6 +556,16 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     )
   }
 
+  // Read from the sent op, as the form and its recipient are reset after sending
+  const privacyPoolsEntrypoint = latestBroadcastedAccountOp
+    ? getPrivacyPoolsChainConfig(latestBroadcastedAccountOp.chainId)?.entrypointAddress
+    : undefined
+  const wasSentToPrivacyPoolsAccount =
+    !!privacyPoolsEntrypoint &&
+    !!latestBroadcastedAccountOp?.calls.some(
+      ({ to }) => to?.toLowerCase() === privacyPoolsEntrypoint.toLowerCase()
+    )
+
   if (displayedView === 'track') {
     return (
       <TrackProgress
@@ -575,20 +590,33 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
         )}
 
         {(submittedAccountOp?.status === AccountOpStatus.Success ||
-          submittedAccountOp?.status === AccountOpStatus.UnknownButPastNonce) && (
-          <Completed
-            title={isTopUp ? t('Top up ready!') : t('Transfer done!')}
-            titleSecondary={
-              isTopUp
-                ? t('You can now use your gas tank')
-                : t('{{symbol}} delivered!', {
-                    symbol: latestBroadcastedToken?.symbol || 'Token'
-                  })
-            }
-            explorerLink={explorerLink}
-            openExplorerText="View Transfer"
-          />
-        )}
+          submittedAccountOp?.status === AccountOpStatus.UnknownButPastNonce) &&
+          (wasSentToPrivacyPoolsAccount ? (
+            // Like the Privacy Pools account's own Send, with a random heading
+            <PrivacyPoolsCompleted
+              flow="deposit"
+              symbol={latestBroadcastedToken?.symbol}
+              explorerLink={explorerLink}
+            />
+          ) : (
+            <Completed
+              title={isTopUp ? t('Top up ready!') : t('Transfer done!')}
+              titleSecondary={
+                isTopUp
+                  ? t('You can now use your gas tank')
+                  : latestBroadcastedNft
+                    ? t('{{name}} #{{tokenId}} delivered!', {
+                        name: latestBroadcastedNft.collectionName || t('NFT'),
+                        tokenId: getVisibleNftTokenId(latestBroadcastedNft.tokenId.toString())
+                      })
+                    : t('{{symbol}} delivered!', {
+                        symbol: latestBroadcastedToken?.symbol || 'Token'
+                      })
+              }
+              explorerLink={explorerLink}
+              openExplorerText="View Transfer"
+            />
+          ))}
         {/*
             Note: It's very unlikely for Transfer or Top-Up to fail. That's why we show a predefined error message.
             If it does fail, we need to retrieve the broadcast error from the main controller and display it here.
@@ -635,27 +663,23 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
               style={flexbox.flex1}
               contentContainerStyle={[
                 flexbox.flex1,
+                // The outer Content scroll already pads both sides, so the inner scrollbar
+                // gutter would only narrow the form on the right
+                spacings.pr0,
                 isTopUp ? { maxWidth: '100%', width: '100%' } : {}
               ]}
             >
-              <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mb]}>
-                <PanelBackButton onPress={handleGoBackPress} style={spacings.mrSm} />
+              <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbSm]}>
+                <PanelBackButton onPress={handleGoBackPress} />
                 <PanelTitle title={isTopUp ? t('Top up Gas Tank') : t('Send')} />
                 <View style={{ width: 40 }} />
               </View>
               <SendForm
                 addressInputState={addressInputState}
                 canUseGasTank={canUseGasTank}
-                amountErrorMessage={
-                  validationFormMsgs.amount.message ||
-                  transferState.amountAdjustmentWarning?.message ||
-                  ''
-                }
-                amountErrorSeverity={
-                  validationFormMsgs.amount.message
-                    ? validationFormMsgs.amount.severity
-                    : transferState.amountAdjustmentWarning?.severity
-                }
+                amountErrorMessage={validationFormMsgs.amount.message || ''}
+                amountErrorSeverity={validationFormMsgs.amount.severity}
+                amountAdjustmentInfo={transferState.amountAdjustmentInfo}
                 isRecipientAddressUnknown={isRecipientAddressUnknown}
                 isRecipientHumanizerKnownTokenOrSmartContract={
                   isRecipientHumanizerKnownTokenOrSmartContract
@@ -664,6 +688,8 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
                 setAmountFieldValue={setAmountFieldValue}
                 addressStateFieldValue={addressStateFieldValue}
                 setAddressStateFieldValue={setAddressStateFieldValue}
+                privacyPoolsAccounts={privacyPoolsAccounts}
+                onSelectPrivacyPoolsRecipient={selectPrivacyPoolsRecipient}
               />
             </ScrollableWrapper>
             {isTopUp && !canUseGasTank && (
@@ -724,16 +750,17 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
         portfolio={portfolio}
         account={account}
       />
-      <Estimation
-        updateType="Transfer&TopUp"
-        estimationModalRef={estimationModalRef}
-        closeEstimationModal={closeEstimationModalAndDispatch}
-        updateController={updateController}
-        handleUpdateStatus={handleUpdateStatus}
-        hasProceeded={hasProceeded}
-        signAccountOpController={signAccountOpController}
-        Modals={Modals}
-      />
+      <Suspense fallback={null}>
+        <Estimation
+          updateType="Transfer&TopUp"
+          estimationModalRef={estimationModalRef}
+          closeEstimationModal={closeEstimationModalAndDispatch}
+          hasProceeded={hasProceeded}
+          signAccountOpController={signAccountOpController}
+          Modals={Modals}
+          serviceFee={privacyPoolsDepositFee}
+        />
+      </Suspense>
     </Wrapper>
   )
 }

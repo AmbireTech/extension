@@ -1,10 +1,12 @@
 import React, { FC } from 'react'
 
 import BottomSheet from '@common/components/BottomSheet'
-import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import Text from '@common/components/Text'
-import useTheme from '@common/hooks/useTheme'
+import { isMobile, isWeb } from '@common/config/env'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import spacings from '@common/styles/spacings'
+import textStyles from '@common/styles/utils/text'
 
 interface Props {
   id: string
@@ -16,23 +18,28 @@ interface Props {
 }
 
 const Dialog: FC<Props> = ({ id, dialogRef, closeDialog, title, text, children }) => {
-  const { themeType } = useTheme()
+  const { isNarrowWebLayout } = useCompactLayout()
   return (
     <BottomSheet
       id={id}
       sheetRef={dialogRef}
       closeBottomSheet={closeDialog}
-      type="modal"
-      style={{
-        overflow: 'hidden',
-        width: 512
-      }}
-      customZIndex={BOTTOM_SHEET_Z_INDEX + 1}
+      type={isMobile ? 'bottom-sheet' : 'modal'}
+      style={
+        isWeb
+          ? {
+              overflow: 'hidden',
+              ...(isNarrowWebLayout ? {} : { width: 512 })
+            }
+          : {}
+      }
     >
-      <Text fontSize={18} weight="semiBold" style={spacings.mbMi}>
-        {title}
-      </Text>
-      <Text fontSize={14} style={spacings.mb}>
+      <SheetHeaderRow style={spacings.mbMi}>
+        <Text fontSize={18} weight="semiBold" style={textStyles.center}>
+          {title}
+        </Text>
+      </SheetHeaderRow>
+      <Text fontSize={14} style={isMobile ? spacings.mbLg : spacings.mb}>
         {text}
       </Text>
       {children}

@@ -1,18 +1,19 @@
-import React from 'react'
+import React, { useCallback } from 'react'
 import { Control, Controller } from 'react-hook-form'
-import { View } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 
 import { Account } from '@ambire-common/interfaces/account'
 import AccountAddress from '@common/components/AccountAddress'
-import AccountBadges from '@common/components/AccountBadges'
 import Avatar from '@common/components/Avatar'
-import Editable from '@common/components/Editable'
+import EditableAccountName from '@common/components/EditableAccountName'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
+
+const NAME_TEXT_PROPS = { weight: 'medium' } as const
 
 type Props = {
   account: Account
@@ -22,7 +23,9 @@ type Props = {
   }>
   hasBottomSpacing?: boolean
   disableEdit?: boolean
-  onSave: (value: string) => void
+  // The name lives in the form until the accounts are added, so this only updates the form
+  onSaveName: (addr: Account['addr'], name: string) => Promise<void>
+  style?: ViewStyle
 }
 
 const AccountPersonalizeCard = ({
@@ -31,14 +34,20 @@ const AccountPersonalizeCard = ({
   control,
   hasBottomSpacing = true,
   disableEdit,
-  onSave
+  onSaveName,
+  style
 }: Props) => {
   const { addr: address, preferences } = account
-  const { name, type, isLoading } = useReverseLookup({ address })
+  const reverseLookup = useReverseLookup({ address })
   const { styles } = useTheme(getStyles)
 
+  const handleSaveName = useCallback(
+    (name: string) => onSaveName(address, name),
+    [address, onSaveName]
+  )
+
   return (
-    <View style={[styles.container, !hasBottomSpacing && spacings.mb0]}>
+    <View style={[styles.container, !hasBottomSpacing && spacings.mb0, style]}>
       <View style={[flexbox.justifySpaceBetween, flexbox.alignCenter, flexbox.directionRow]}>
         <View
           testID="personalize-account"
@@ -54,26 +63,21 @@ const AccountPersonalizeCard = ({
               <Controller
                 control={control}
                 name={`accounts.${index}.preferences.label`}
-                render={({ field: { onChange, value } }) => (
-                  <Editable
-                    setCustomValue={onChange}
-                    customValue={value}
-                    initialValue={preferences.label}
+                render={({ field: { value } }) => (
+                  <EditableAccountName
+                    account={account}
+                    name={value}
+                    onSave={handleSaveName}
                     testID={`edit-name-field-${index}`}
-                    height={24}
-                    textProps={{ weight: 'medium' }}
+                    textProps={NAME_TEXT_PROPS}
                     disabled={disableEdit}
-                    onSave={onSave}
                   />
                 )}
               />
-              <AccountBadges accountData={account} />
             </View>
             <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
               <AccountAddress
-                name={name}
-                type={type}
-                isLoading={isLoading}
+                {...reverseLookup}
                 address={address}
                 plainAddressMaxLength={18}
                 withCopy={false}

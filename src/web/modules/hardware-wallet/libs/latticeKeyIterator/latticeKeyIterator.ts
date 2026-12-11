@@ -1,27 +1,23 @@
 import { getAddress } from 'ethers'
 
-import {
-  BIP44_STANDARD_DERIVATION_TEMPLATE,
-  HD_PATH_TEMPLATE_TYPE
-} from '@ambire-common/consts/derivation'
+import { HD_PATH_TEMPLATE_TYPE } from '@ambire-common/consts/derivation'
 import { KeyIterator as KeyIteratorInterface } from '@ambire-common/interfaces/keyIterator'
-import { ExternalSignerController } from '@ambire-common/interfaces/keystore'
 import { getHDPathIndices } from '@ambire-common/utils/hdPath'
+import type LatticeController from '@web/modules/hardware-wallet/controllers/LatticeController'
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
 type KeyIteratorProps = {
-  controller: ExternalSignerController
+  controller: LatticeController
 }
 
 /**
  * Serves for retrieving a range of addresses/keys from a Lattice hardware wallet
  */
 class LatticeKeyIterator implements KeyIteratorInterface {
-  type = 'lattice' as 'lattice'
+  type = 'lattice' as const
 
-  subType = 'hw' as 'hw'
+  subType = 'hw' as const
 
-  controller: ExternalSignerController
+  controller: LatticeController
 
   constructor({ controller }: KeyIteratorProps) {
     if (!controller) throw new Error('latticeKeyIterator: missing controller prop')
@@ -54,7 +50,10 @@ class LatticeKeyIterator implements KeyIteratorInterface {
 
     const startPath = getHDPathIndices(hdPathTemplate, i)
     const keyData = { startPath, n: 1 /* Always fetch one address at a time when recursing */ }
-    const addresses = await this.controller.walletSDK.getAddresses(keyData)
+    const { walletSDK } = this.controller
+    if (!walletSDK) throw new Error('latticeKeyIterator: walletSDK not initialized')
+
+    const addresses = await walletSDK.getAddresses(keyData)
 
     if (addresses.length < 1) throw new Error('latticeKeyIterator: no addresses returned')
 
@@ -72,15 +71,17 @@ class LatticeKeyIterator implements KeyIteratorInterface {
     fromToArr: { from: number; to: number }[],
     hdPathTemplate?: HD_PATH_TEMPLATE_TYPE
   ) {
-    if (!this.controller.walletSDK && this.controller.unlock) {
-      await this.controller.unlock(hdPathTemplate || BIP44_STANDARD_DERIVATION_TEMPLATE)
-    }
+    // Connect even if the SDK session already exists, because connecting refreshes
+    // the cached active wallet. The Lattice1 can switch between its own wallet and a
+    // SafeCard wallet, and requesting addresses with a stale wallet makes the device
+    // throw "Active wallet does not match request". Never opens the Lattice Connector:
+    // the connect screen, before this list, connects the Lattice1.
+    await this.controller.connectForAccountList()
 
     if (!this.controller.walletSDK) throw new Error('latticeKeyIterator: walletSDK not initialized')
 
     const keys: string[] = []
 
-    // eslint-disable-next-line no-restricted-syntax
     for (const { from, to } of fromToArr) {
       if ((!from && from !== 0) || (!to && to !== 0) || !hdPathTemplate)
         throw new Error('latticeKeyIterator: invalid or missing arguments')
@@ -89,7 +90,6 @@ class LatticeKeyIterator implements KeyIteratorInterface {
 
       const shouldFetchRecursively = this.#hdPathHasInternalVarIdx(hdPathTemplate)
       if (shouldFetchRecursively) {
-        // eslint-disable-next-line no-await-in-loop
         const res = await this.#fetchAddressesRecursively(n, from, [], hdPathTemplate)
         keys.push(...res.map((addr) => getAddress(addr)))
       } else {
@@ -98,7 +98,7 @@ class LatticeKeyIterator implements KeyIteratorInterface {
         const keyData = { startPath, n }
 
         // @ts-ignore TODO: figure out the corner cases when this returns Buffer[]
-        // eslint-disable-next-line no-await-in-loop
+
         let res: string[] = await this.controller.walletSDK.getAddresses(keyData)
         // For some reason, the addresses incoming from the device are not
         // checksumed, that's why manually checksum them here.

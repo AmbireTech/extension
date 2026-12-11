@@ -1,11 +1,12 @@
 import React, { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import i18n from '@common/config/localization/localization'
@@ -19,23 +20,27 @@ import spacings from '@common/styles/spacings'
 import Option from '../Option'
 import getStyles from './styles'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 export const NO_BLOCK_EXPLORER_AVAILABLE_TOOLTIP = i18n.t(
   'No block explorer available for this network.'
 )
 
 interface Props {
-  sheetRef: ReturnType<typeof useModalize>['ref']
+  sheetRef: ReturnType<typeof useSheetRef>['ref']
   chainId: bigint | string | null
   closeBottomSheet: () => void
   openBlockExplorer: (url?: string) => void
 }
+
+const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
 const NetworkBottomSheet = ({ sheetRef, chainId, closeBottomSheet, openBlockExplorer }: Props) => {
   const { t } = useTranslation()
   const { navigate } = useNavigation()
   const { addToast } = useToast()
   const { theme, styles } = useTheme(getStyles)
-  const { networks } = useController('NetworksController').state
+  const { state: networks } = useController('NetworksController', selectNetworks)
   const networkData = networks.find((network) => String(network.chainId) === String(chainId))
 
   const handleOpenBlockExplorer = useCallback(
@@ -51,12 +56,14 @@ const NetworkBottomSheet = ({ sheetRef, chainId, closeBottomSheet, openBlockExpl
       sheetRef={sheetRef}
       closeBottomSheet={closeBottomSheet}
     >
-      <View style={[styles.item, spacings.pvSm, spacings.mbLg]}>
-        {!!chainId && <NetworkIcon size={28} id={chainId.toString()} />}
-        <Text fontSize={16} weight="medium" style={spacings.mlTy}>
-          {networkData?.name || t('Unknown Network')}
-        </Text>
-      </View>
+      <SheetHeaderRow style={spacings.mbLg}>
+        <View style={[styles.item, spacings.pvSm, spacings.mb0]}>
+          {!!chainId && <NetworkIcon size={28} id={chainId.toString()} />}
+          <Text fontSize={16} weight="medium" style={spacings.mlTy}>
+            {networkData?.name || t('Unknown Network')}
+          </Text>
+        </View>
+      </SheetHeaderRow>
       <Option
         renderIcon={<SettingsIcon width={24} height={24} color={theme.secondaryText} />}
         title={t('Go to Network Settings')}

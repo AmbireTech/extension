@@ -1,24 +1,17 @@
-import { isWeakMap } from 'lodash'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { HARDWARE_WALLET_DEVICE_NAMES } from '@ambire-common/consts/hardwareWallets'
-import AccountPickerController from '@ambire-common/controllers/accountPicker/accountPicker'
+import type AccountPickerController from '@ambire-common/controllers/accountPicker/accountPicker'
 import { isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import usePrevious from '@common/hooks/usePrevious'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 
-export interface Account {
-  type: string
-  address: string
-  brandName: string
-  alianName?: string
-  displayBrandName?: string
-  index?: number
-  balance?: number
-}
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+const selectAccounts = (state: AllControllersMappingType['AccountsController']) => state.accounts
 
 const useAccountPicker = () => {
   const { t } = useTranslation()
@@ -30,26 +23,24 @@ const useAccountPicker = () => {
       subType,
       isInitialized,
       initParams,
-      selectedAccountsFromCurrentSession,
       addAccountsStatus,
       accountsLoading,
       selectedAccounts,
       type
     },
-    dispatch: accountPickerDispatch
+    dispatch: accountPickerDispatch,
+    dispatchAndWait: accountPickerDispatchAndWait
   } = useController('AccountPickerController')
-  const { accounts } = useController('AccountsController').state
+  const { state: accounts } = useController('AccountsController', selectAccounts)
 
   const prevIsInitialized = usePrevious(isInitialized)
   const shouldResetAccountsSelectionOnUnmount = useRef(true)
   const [isReady, setIsReady] = useState(false)
   const [onImportPressed, setOnImportPressed] = useState(false)
 
-  const ACCOUNT_PICKER_PAGE_SIZE = useMemo(() => {
-    return subType === 'private-key' ? 1 : 5
-  }, [subType])
+  const ACCOUNT_PICKER_PAGE_SIZE = subType === 'private-key' ? 1 : 5
 
-  const setPage = React.useCallback(
+  const setPage = useCallback(
     (page = 1) => {
       accountPickerDispatch({
         type: 'method',
@@ -87,10 +78,8 @@ const useAccountPicker = () => {
         args: []
       }
     })
-    // initParams is intentionally excluded from the deps array — it's read as
-    // a gate only, not a trigger. Including it causes double-init because every
-    // state update through the extension messaging layer creates a new object
-    // reference, making React see a "change" and re-firing the effect.
+    // initParams is a gate, not a trigger: the messaging layer hands over a new object
+    // on every state update, so having it in the deps double-initializes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountPickerDispatch, isInitialized])
 
@@ -106,27 +95,31 @@ const useAccountPicker = () => {
     }
   }, [pageSize, isReady, ACCOUNT_PICKER_PAGE_SIZE])
 
-  // it will enter here only if onImportReady is called with selectedAccountsFromCurrentSession.length = 0
-  useEffect(() => {
-    if (onImportPressed && addAccountsStatus === 'SUCCESS') {
-      goToNextRoute(WEB_ROUTES.accountPersonalize)
-    }
-  }, [addAccountsStatus, goToNextRoute, onImportPressed])
+  const onImportReady = useCallback(async () => {
+    // The button disables on re-render, so a second press landing in the same frame would
+    // prepare the selection twice.
+    if (onImportPressed) return
 
-  const onImportReady = useCallback(() => {
     shouldResetAccountsSelectionOnUnmount.current = false
     setOnImportPressed(true)
-    accountPickerDispatch({
-      type: 'method',
-      params: {
-        method: 'addAccounts',
-        args: []
-      }
-    })
-    if (selectedAccountsFromCurrentSession.length) {
+
+    try {
+      // Replies once the selection is prepared, rather than the screen watching a transient
+      // status. Personalize adds the accounts once the user proceeds.
+      await accountPickerDispatchAndWait({
+        type: 'method',
+        params: { method: 'prepareSelectedAccounts', args: [] }
+      })
+
       goToNextRoute(WEB_ROUTES.accountPersonalize)
+      // Going back from the personalize step adds nothing, so the picker is usable again
+      setOnImportPressed(false)
+    } catch {
+      // The error itself is reported by the controller, here the screen only becomes usable again
+      shouldResetAccountsSelectionOnUnmount.current = true
+      setOnImportPressed(false)
     }
-  }, [goToNextRoute, accountPickerDispatch, selectedAccountsFromCurrentSession])
+  }, [accountPickerDispatchAndWait, goToNextRoute, onImportPressed])
 
   useEffect(() => {
     return () => {
@@ -142,9 +135,14 @@ const useAccountPicker = () => {
     }
   }, [accountPickerDispatch])
 
+  // `onImportPressed` keeps the screen in its importing state while the selection is prepared
   const isLoading = useMemo(
-    () => addAccountsStatus !== 'INITIAL' || !isReady || (!isInitialized && !!initParams),
-    [addAccountsStatus, isReady, initParams, isInitialized]
+    () =>
+      onImportPressed ||
+      addAccountsStatus !== 'INITIAL' ||
+      !isReady ||
+      (!isInitialized && !!initParams),
+    [onImportPressed, addAccountsStatus, isReady, initParams, isInitialized]
   )
 
   const isImportDisabled = useMemo(
@@ -153,7 +151,11 @@ const useAccountPicker = () => {
   )
 
   const shouldDisplayChangeHdPath = useMemo(
-    () => !!(subType === 'seed' || (type && ['ledger', 'lattice', 'trezor'].includes(type))),
+    () =>
+      !!(
+        subType === 'seed' ||
+        (type && ['ledger', 'lattice', 'trezor', 'ambire', 'onekey', 'qr', 'nfc'].includes(type))
+      ),
     [type, subType]
   )
 

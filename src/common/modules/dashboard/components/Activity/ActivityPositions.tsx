@@ -1,6 +1,6 @@
-import React, { FC, useCallback, useEffect, useMemo } from 'react'
+import React, { FC, Suspense, useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Animated, FlatListProps, View } from 'react-native'
+import { View } from 'react-native'
 
 import { BannerType } from '@ambire-common/interfaces/banner'
 import { Network } from '@ambire-common/interfaces/network'
@@ -11,16 +11,17 @@ import Banner from '@common/components/Banner'
 import Button from '@common/components/Button'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
-import { isWeb } from '@common/config/env'
+import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
-import usePrevious from '@common/hooks/usePrevious'
+import useControllerSession from '@common/hooks/useControllerSession'
 import useTheme from '@common/hooks/useTheme'
 import ActivityPositionsSkeleton from '@common/modules/dashboard/components/Activity/ActivityPositionsSkeleton'
-import DashboardBanners from '@common/modules/dashboard/components/DashboardBanners'
+import PendingTransactions from '@common/modules/dashboard/components/Activity/PendingTransactions/lazyPendingTransactions'
 import DashboardPageScrollContainer from '@common/modules/dashboard/components/DashboardPageScrollContainer'
-import TabsAndSearch from '@common/modules/dashboard/components/TabsAndSearch'
 import { TabType } from '@common/modules/dashboard/components/TabsAndSearch/Tabs/Tab/Tab'
-import SubmittedTransactionSummary from '@common/modules/settings/components/TransactionHistory/SubmittedTransactionSummary'
+import SubmittedTransactionSummary, {
+  preloadSummaryPreview
+} from '@common/modules/settings/components/TransactionHistory/SubmittedTransactionSummary'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
@@ -28,25 +29,21 @@ import { getUiType } from '@common/utils/uiType'
 
 import styles from './styles'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import getExplorerLink from '@common/utils/getExplorerLink'
+
 interface Props {
   openTab: TabType
-  setOpenTab: React.Dispatch<React.SetStateAction<TabType>>
   initTab?: { [key: string]: boolean }
   sessionId: string
-  onScroll: FlatListProps<any>['onScroll']
-  animatedOverviewHeight: Animated.Value
   network: Network | null
-  refreshing?: boolean
-  onRefresh?: () => void
 }
 
 const { isPopup, isRequestWindow } = getUiType()
 
 const ITEMS_PER_PAGE = 10
-
-const blockExplorerUrl = (explorerUrl: string | null, address: string) => {
-  return `${explorerUrl}/address/${address}`
-}
+/** The all-networks view has no network of its own, so it links to Ethereum's explorer. */
+const ALL_NETWORKS_EXPLORER_URL = 'https://etherscan.io'
 
 const blockExplorerName = (explorerUrl: string) => {
   return explorerUrl.replace('https://', '').replace('http://', '').replace('www.', '')
@@ -55,84 +52,97 @@ const blockExplorerName = (explorerUrl: string) => {
 type Item =
   | SubmittedAccountOp
   | 'header'
+  | 'pending'
   | 'empty'
   | 'keep-this-to-avoid-key-warning'
   | 'skeleton'
   | 'load-more'
 
-const ActivityPositions: FC<Props> = ({
-  openTab,
-  sessionId,
-  setOpenTab,
-  initTab,
-  onScroll,
-  animatedOverviewHeight,
-  network,
-  refreshing,
-  onRefresh
-}) => {
+const selectAccountsOps = (state: AllControllersMappingType['ActivityController']) =>
+  state.accountsOps
+const selectBanners = (state: AllControllersMappingType['ActivityController']) => state.banners
+const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
+  state.account
+const selectDashboardNetworkFilter = (
+  state: AllControllersMappingType['SelectedAccountController']
+) => state.dashboardNetworkFilter
+
+const ActivityPositions: FC<Props> = ({ openTab, sessionId, initTab, network }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
 
-  const {
-    state: { accountsOps, banners },
-    dispatch: activityDispatch
-  } = useController('ActivityController')
-  const {
-    state: { account, dashboardNetworkFilter }
-  } = useController('SelectedAccountController')
-  const prevOpenTab = usePrevious(openTab)
+  const { state: accountsOps, dispatch: activityDispatch } = useController(
+    'ActivityController',
+    selectAccountsOps
+  )
+  const { state: banners } = useController('ActivityController', selectBanners)
+  // Read as slices rather than off the whole state, so the page does not re-render on
+  // every portfolio tick - it holds no portfolio data of its own.
+  const { state: account } = useController('SelectedAccountController', selectAccount)
+  const { state: dashboardNetworkFilter } = useController(
+    'SelectedAccountController',
+    selectDashboardNetworkFilter
+  )
 
   const currentAccountBanners = useMemo(() => {
     return getCurrentAccountBanners(banners, account?.addr)
   }, [banners, account])
 
+  const isActivityTabOpen = openTab === 'activity'
+
+  // Warm the humanizer-carrying preview chunk while the account ops are still loading, so
+  // rows render their final content in one step instead of flashing a skeleton on mount.
+  // Only once the tab is opened: the carousel keeps this page mounted from the start, and
+  // the chunk (~3MB) must not be downloaded on every dashboard load.
   useEffect(() => {
-    if (prevOpenTab === 'activity' && openTab !== 'activity') {
+    if (!isActivityTabOpen) return
+
+    void preloadSummaryPreview()
+  }, [isActivityTabOpen])
+
+  // The filtered set of account ops is the session: it is what the list renders,
+  // and what tells an account with no transactions apart from one whose
+  // transactions have not been asked for yet. Tied to the screen being the one the
+  // user is on rather than to an effect, because the session is closed while the
+  // user is elsewhere - and it is this that asks for it again on the way back.
+  useControllerSession({
+    // Optimization: Don't apply filtration if we are not on Activity tab
+    isEnabled: isActivityTabOpen && !!account?.addr,
+    reopenOn: `${account?.addr}-${dashboardNetworkFilter ?? ''}`,
+    open: () =>
+      activityDispatch({
+        type: 'method',
+        params: {
+          method: 'filterAccountsOps',
+          args: [
+            sessionId,
+            {
+              account: account!.addr,
+              ...(dashboardNetworkFilter && {
+                chainId: dashboardNetworkFilter ? BigInt(dashboardNetworkFilter) : undefined
+              })
+            },
+            {
+              itemsPerPage: ITEMS_PER_PAGE,
+              fromPage: 0
+            }
+          ]
+        }
+      }),
+    close: () =>
       activityDispatch({
         type: 'method',
         params: { method: 'resetAccountsOpsFilters', args: [sessionId] }
       })
-    }
-  }, [prevOpenTab, openTab, activityDispatch, sessionId])
-
-  useEffect(() => {
-    // Optimization: Don't apply filtration if we are not on Activity tab
-    if (!account?.addr || openTab !== 'activity') return
-
-    activityDispatch({
-      type: 'method',
-      params: {
-        method: 'filterAccountsOps',
-        args: [
-          sessionId,
-          {
-            account: account.addr,
-            ...(dashboardNetworkFilter && {
-              chainId: dashboardNetworkFilter ? BigInt(dashboardNetworkFilter) : undefined
-            })
-          },
-          {
-            itemsPerPage: ITEMS_PER_PAGE,
-            fromPage: 0
-          }
-        ]
-      }
-    })
-  }, [openTab, account?.addr, activityDispatch, dashboardNetworkFilter, sessionId])
+  })
 
   const renderItem = useCallback(
     ({ item }: { item: Item }) => {
+      // The banners of the account's pending transactions, which the tabs row the carousel
+      // lays over the page used to sit above. Web only, as mobile never had them here
       if (item === 'header') {
         return (
           <View style={{ backgroundColor: theme.primaryBackground }}>
-            <TabsAndSearch
-              openTab={openTab}
-              setOpenTab={setOpenTab}
-              currentTab="activity"
-              sessionId={sessionId}
-            />
-
             {!!accountsOps[sessionId] && (
               <View style={spacings.mbMi}>
                 {currentAccountBanners.map((banner) => (
@@ -179,6 +189,9 @@ const ActivityPositions: FC<Props> = ({
       }
 
       if (item === 'empty') {
+        const explorerUrl = network ? network.explorerUrl : ALL_NETWORKS_EXPLORER_URL
+        const accountExplorerLink = getExplorerLink(explorerUrl, `address/${account!.addr}`)
+
         return (
           <View style={styles.noPositionsWrapper}>
             <InfoIcon width={32} height={32} color={theme.infoText} style={spacings.mtSm} />
@@ -188,36 +201,53 @@ const ActivityPositions: FC<Props> = ({
               weight="medium"
               style={styles.noPositions}
             >
-              {t(
-                `Ambire doesn't retrieve transactions made${isWeb ? '\n' : ''} before installing the extension, but you can ${isWeb ? '\n' : ''}check your address on `
+              {!accountExplorerLink &&
+                t(
+                  `Ambire doesn't retrieve transactions made${isWeb ? '\n' : ''} before installing the ${isMobile ? 'app' : 'extension'}.`
+                )}
+              {!!accountExplorerLink && !!explorerUrl && (
+                <>
+                  {t(
+                    `Ambire doesn't retrieve transactions made${isWeb ? '\n' : ''} before installing the ${isMobile ? 'app' : 'extension'}, but you can ${isWeb ? '\n' : ''}check your address on `
+                  )}
+                  <Text
+                    weight="medium"
+                    color={theme.linkText}
+                    fontSize={16}
+                    style={{ textDecorationLine: 'none' }}
+                    onPress={() =>
+                      openInTab({
+                        url: accountExplorerLink,
+                        shouldCloseCurrentWindow: isRequestWindow
+                      })
+                    }
+                  >
+                    {blockExplorerName(explorerUrl)}
+                  </Text>
+                  .
+                </>
               )}
-              <Text
-                weight="medium"
-                color={theme.linkText}
-                fontSize={16}
-                style={{ textDecorationLine: 'none' }}
-                onPress={() =>
-                  openInTab({
-                    url: blockExplorerUrl(
-                      network?.explorerUrl || 'https://etherscan.io',
-                      account!.addr
-                    ),
-                    shouldCloseCurrentWindow: isRequestWindow
-                  })
-                }
-              >
-                {blockExplorerName(network?.explorerUrl || 'https://etherscan.io')}
-              </Text>
-              .
             </Text>
           </View>
         )
       }
 
-      if (!initTab?.activity || !item || item === 'keep-this-to-avoid-key-warning') return null
-
+      // Not held back until the tab is first opened like the rows, so it is already in place
+      // while the carousel slides the page in
       if (item === 'skeleton') {
         return <ActivityPositionsSkeleton amount={4} />
+      }
+
+      if (!initTab?.activity || !item || item === 'keep-this-to-avoid-key-warning') return null
+
+      if (item === 'pending') {
+        if (!account?.safeCreation) return null
+
+        return (
+          <Suspense fallback={null}>
+            <PendingTransactions />
+          </Suspense>
+        )
       }
 
       if (item === 'load-more') {
@@ -277,13 +307,11 @@ const ActivityPositions: FC<Props> = ({
     [
       initTab?.activity,
       theme,
-      openTab,
-      setOpenTab,
       sessionId,
       accountsOps,
       currentAccountBanners,
       t,
-      network?.explorerUrl,
+      network,
       account,
       activityDispatch,
       dashboardNetworkFilter
@@ -296,14 +324,21 @@ const ActivityPositions: FC<Props> = ({
     return `${positionOrElement.id}-${positionOrElement.txnId}-${positionOrElement.timestamp}`
   }, [])
 
+  // The transactions are not searchable, so the bar carries the network picker alone.
+  // Rendered by the carousel above the pages, so it stays put through a swipe
+  const floatingBar = useMemo(() => ({ networkFilterTab: 'activity' as const }), [])
+
   return (
     <DashboardPageScrollContainer
+      floatingBar={floatingBar}
       tab="activity"
       openTab={openTab}
-      ListHeaderComponent={<DashboardBanners />}
       data={[
-        'header',
-        !accountsOps ? 'skeleton' : 'keep-this-to-avoid-key-warning',
+        ...(isWeb ? ['header'] : []),
+        'pending',
+        // Until this session's result arrives it is unknown whether the account has any
+        // activity, so the rows are held by a skeleton instead of an empty page.
+        !accountsOps?.[sessionId] ? 'skeleton' : 'keep-this-to-avoid-key-warning',
         ...(initTab?.activity && accountsOps?.[sessionId]?.result.items.length
           ? accountsOps[sessionId].result.items
           : []),
@@ -315,11 +350,7 @@ const ActivityPositions: FC<Props> = ({
       onEndReachedThreshold={isPopup ? 5 : 2.5}
       initialNumToRender={isPopup ? 10 : 20}
       windowSize={9} // Larger values can cause performance issues.
-      onScroll={onScroll}
       scrollEventThrottle={16}
-      refreshing={refreshing}
-      onRefresh={onRefresh}
-      animatedOverviewHeight={animatedOverviewHeight}
     />
   )
 }

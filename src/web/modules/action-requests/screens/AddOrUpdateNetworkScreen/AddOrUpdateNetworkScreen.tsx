@@ -1,11 +1,12 @@
-/* eslint-disable react/jsx-no-useless-fragment */
 import React from 'react'
-import { View } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 
 import Spinner from '@common/components/Spinner'
+import useCompactLayout from '@common/hooks/useCompactLayout'
 import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
+import DappSafetyBanners from '@common/modules/action-requests/components/DappSafetyBanners'
 import AddChain from '@common/modules/action-requests/components/AddOrUpdateChain/AddChain'
 import AlreadyAddedChain from '@common/modules/action-requests/components/AddOrUpdateChain/AlreadyAddedChain'
 import UpdateChain from '@common/modules/action-requests/components/AddOrUpdateChain/UpdateChain'
@@ -13,6 +14,15 @@ import useAddOrUpdateNetwork from '@common/modules/action-requests/hooks/useAddO
 import spacings, { SPACING_LG } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { TabLayoutContainer, TabLayoutWrapperMainContent } from '@web/components/TabLayoutWrapper'
+
+// The layout's content container is locked to the height of the scroll view, which caps the
+// content and clips whatever doesn't fit. Sizing it to its content instead lets the side panel
+// scroll through the whole screen.
+const GROWING_CONTENT_CONTAINER_STYLE: ViewStyle = {
+  height: 'auto',
+  flexBasis: 'auto',
+  flexShrink: 0
+}
 
 /**
  * This screen is used to add a new network to the wallet. If the network is already in the wallet
@@ -25,8 +35,9 @@ const AddOrUpdateNetworkScreen = () => {
     userRequest,
     statuses,
     features,
+    isCheckingNetwork,
     existingNetwork,
-    actionButtonPressedRef,
+    isActionButtonPressed,
     successStateText,
     areParamsValid,
     networkAlreadyAdded,
@@ -35,13 +46,19 @@ const AddOrUpdateNetworkScreen = () => {
     networkDetails,
     handleDenyButtonPress,
     handleCloseOnAlreadyAdded,
+    closeButtonText,
+    isCloseButtonPressed,
     handleUpdateNetwork,
     handlePrimaryButtonPress,
     handleRetryWithDifferentRpcUrl,
     resolveButtonText,
+    updateButtonText,
+    dappSafetyBanners,
+    holdToProceed,
     view
   } = useAddOrUpdateNetwork()
   const { responsiveSizeMultiplier } = useResponsiveActionWindow({ maxBreakpoints: 2 })
+  const { isCompactLayout, isNarrowWebLayout } = useCompactLayout()
 
   if (view === 'loading') {
     return (
@@ -60,26 +77,28 @@ const AddOrUpdateNetworkScreen = () => {
           <ActionFooter
             onReject={handleDenyButtonPress}
             onResolve={handleUpdateNetwork}
-            resolveButtonText={t('Update network')}
+            holdToProceed={holdToProceed}
+            resolveButtonText={updateButtonText}
             rejectButtonText={t('Reject')}
             resolveDisabled={
               !areParamsValid ||
               statuses.addNetwork === 'LOADING' ||
               statuses.updateNetwork === 'LOADING' ||
-              (features &&
-                (features.some((f) => f.level === 'loading') ||
-                  !!features.find((f) => f.id === 'flagged'))) ||
-              actionButtonPressedRef.current
+              isCheckingNetwork ||
+              !!features.find((f) => f.id === 'flagged') ||
+              isActionButtonPressed
             }
           />
         )}
       >
         <TabLayoutWrapperMainContent
           style={{
-            marginBottom: SPACING_LG * responsiveSizeMultiplier
+            marginBottom: isNarrowWebLayout ? 0 : SPACING_LG * responsiveSizeMultiplier
           }}
-          withScroll={false}
+          withScroll={isCompactLayout}
+          contentContainerStyle={isNarrowWebLayout ? [spacings.mt0, spacings.pbSm] : undefined}
         >
+          <DappSafetyBanners banners={dappSafetyBanners} style={spacings.mbLg} />
           <UpdateChain
             handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
             areParamsValid={areParamsValid}
@@ -87,7 +106,7 @@ const AddOrUpdateNetworkScreen = () => {
             networkDetails={networkDetails}
             networkAlreadyAdded={networkAlreadyAdded}
             userRequest={userRequest}
-            actionButtonPressedRef={actionButtonPressedRef}
+            isActionButtonPressed={isActionButtonPressed}
             rpcUrls={rpcUrls}
             rpcUrlIndex={rpcUrlIndex}
           />
@@ -105,15 +124,21 @@ const AddOrUpdateNetworkScreen = () => {
           <ActionFooter
             onReject={undefined}
             onResolve={handleCloseOnAlreadyAdded}
-            resolveButtonText={t('Close')}
+            resolveButtonText={closeButtonText}
             rejectButtonText={undefined}
             resolveDisabled={
-              statuses.addNetwork === 'LOADING' || statuses.updateNetwork === 'LOADING'
+              isCloseButtonPressed ||
+              statuses.addNetwork === 'LOADING' ||
+              statuses.updateNetwork === 'LOADING'
             }
           />
         )}
       >
-        <TabLayoutWrapperMainContent style={spacings.mbLg} withScroll={false}>
+        <TabLayoutWrapperMainContent
+          style={spacings.mbLg}
+          withScroll={false}
+          contentContainerStyle={isNarrowWebLayout ? [spacings.mt0, spacings.pbSm] : undefined}
+        >
           <AlreadyAddedChain
             networkAlreadyAdded={networkAlreadyAdded}
             successStateText={successStateText}
@@ -131,31 +156,37 @@ const AddOrUpdateNetworkScreen = () => {
         <ActionFooter
           onReject={handleDenyButtonPress}
           onResolve={handlePrimaryButtonPress}
+          holdToProceed={holdToProceed}
           resolveButtonText={resolveButtonText}
           resolveDisabled={
             !areParamsValid ||
             statuses.addNetwork === 'LOADING' ||
             statuses.updateNetwork === 'LOADING' ||
-            (features &&
-              (features.some((f) => f.level === 'loading') ||
-                !!features.filter((f) => f.id === 'flagged')[0])) ||
-            actionButtonPressedRef.current
+            isCheckingNetwork ||
+            !!features.find((f) => f.id === 'flagged') ||
+            isActionButtonPressed
           }
         />
       )}
     >
       <TabLayoutWrapperMainContent
         style={{
-          marginBottom: SPACING_LG * responsiveSizeMultiplier
+          marginBottom: isNarrowWebLayout ? 0 : SPACING_LG * responsiveSizeMultiplier
         }}
-        withScroll={false}
+        withScroll={isCompactLayout}
+        contentContainerStyle={
+          isCompactLayout
+            ? [GROWING_CONTENT_CONTAINER_STYLE, spacings.mt0, spacings.pbSm]
+            : undefined
+        }
       >
+        <DappSafetyBanners banners={dappSafetyBanners} style={spacings.mbLg} />
         <AddChain
           handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
           areParamsValid={areParamsValid}
           features={features}
           networkDetails={networkDetails}
-          actionButtonPressedRef={actionButtonPressedRef}
+          isActionButtonPressed={isActionButtonPressed}
           rpcUrls={rpcUrls}
           rpcUrlIndex={rpcUrlIndex}
           existingNetwork={existingNetwork}

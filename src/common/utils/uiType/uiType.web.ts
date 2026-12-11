@@ -1,5 +1,5 @@
 import { isWeb } from '@common/config/env'
-import { isExtension } from '@web/constants/browserapi'
+import { engine, isExtension } from '@web/constants/browserapi'
 
 import { UI_TYPE, UiType, UiTypeCheck } from './types'
 
@@ -21,11 +21,25 @@ const pathToUiType = (pathname: string): UiType => {
 
 export const getUiType = (): UiTypeCheck => {
   if (!isWeb) {
-    return { isRequestWindow: false, isPopup: false, isTab: false, isMobileApp: false }
+    return {
+      isRequestWindow: false,
+      isPopup: false,
+      isSidePanel: false,
+      isFirefoxSidebar: false,
+      isTab: false,
+      isMobileApp: false
+    }
   }
 
   if (isWeb && !isExtension) {
-    return { isRequestWindow: false, isPopup: false, isTab: true, isMobileApp: false }
+    return {
+      isRequestWindow: false,
+      isPopup: false,
+      isSidePanel: false,
+      isFirefoxSidebar: false,
+      isTab: true,
+      isMobileApp: false
+    }
   }
 
   const { pathname } = window.location
@@ -41,6 +55,7 @@ export const getUiType = (): UiTypeCheck => {
 
   return {
     ...uiTypeValues,
+    isFirefoxSidebar: engine === 'gecko' && uiTypeValues.isSidePanel,
     uiType: pathToUiType(pathname),
     isMobileApp: false
   }

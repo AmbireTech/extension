@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 import { useSearchParams } from 'react-router-dom'
 
 import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
 import LayoutWrapper from '@common/components/LayoutWrapper'
@@ -22,10 +22,11 @@ import NetworkBottomSheet, {
 } from '@common/modules/networks/components/NetworkBottomSheet'
 import Networks from '@common/modules/networks/components/Networks'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
-import alert from '@common/services/alert'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const NetworksScreen = () => {
   const { t } = useTranslation()
@@ -46,12 +47,12 @@ const NetworksScreen = () => {
     ref: settingsBottomSheetRef,
     open: openSettingsBottomSheet,
     close: closeSettingsBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: addNetworkBottomSheetRef,
     open: openAddNetworkBottomSheet,
     close: closeAddNetworkBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const { control, watch } = useForm({ mode: 'all', defaultValues: { search: '' } })
   const search = watch('search')
 
@@ -71,13 +72,14 @@ const NetworksScreen = () => {
 
   const handleChangeNetwork = useCallback(
     (chainId: bigint | string | null) => {
+      if (chainId !== dashboardNetworkFilter) playHaptic('selection')
       selectedAccountDispatch({
         type: 'method',
         params: { method: 'setDashboardNetworkFilter', args: [chainId] }
       })
       setChangedNetwork(chainId)
     },
-    [selectedAccountDispatch, setChangedNetwork]
+    [dashboardNetworkFilter, selectedAccountDispatch, setChangedNetwork]
   )
 
   const handleOpenSettingsBottomSheet = useCallback(
@@ -94,13 +96,13 @@ const NetworksScreen = () => {
   }, [closeSettingsBottomSheet])
 
   const handleOpenAddNetworkBottomSheet = useCallback(() => {
-    alert('Coming soon!')
-    // openAddNetworkBottomSheet()
+    openAddNetworkBottomSheet()
   }, [openAddNetworkBottomSheet])
 
   const openBlockExplorer = useCallback(
     async (url?: string) => {
-      if (!url) {
+      const accountExplorerLink = getExplorerLink(url, `address/${account?.addr}`)
+      if (!accountExplorerLink) {
         addToast(NO_BLOCK_EXPLORER_AVAILABLE_TOOLTIP, {
           type: 'info'
         })
@@ -108,7 +110,7 @@ const NetworksScreen = () => {
       }
 
       try {
-        await openInTab({ url: `${url}/address/${account?.addr}` })
+        await openInTab({ url: accountExplorerLink })
       } catch {
         addToast(t('Failed to open block explorer in a new tab.'), {
           type: 'info'
@@ -145,7 +147,6 @@ const NetworksScreen = () => {
         <FooterGlassView size="sm">
           <Button
             text={t('Add new network')}
-            size="smaller"
             hasBottomSpacing={false}
             style={spacings.mtSm}
             childrenPosition="left"

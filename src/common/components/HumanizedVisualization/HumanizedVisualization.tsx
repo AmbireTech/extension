@@ -1,30 +1,27 @@
-import React, { FC, Fragment, memo } from 'react'
-import { StyleProp, View, ViewStyle } from 'react-native'
+import { memo, useMemo } from 'react'
+import { StyleProp, View } from 'react-native'
 
-import { IrCall } from '@ambire-common/libs/humanizer/interfaces'
-import EditApproval from '@common/components/HumanizedVisualization/EditApproval'
-import HumanizerAddress from '@common/components/HumanizerAddress'
-import Text from '@common/components/Text'
-import TokenOrNft from '@common/components/TokenOrNft'
+import ManifestImage from '@common/components/ManifestImage'
 import { isMobile } from '@common/config/env'
-import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
-import { openInTab } from '@common/utils/links/links'
-import ImageIcon from '@web/assets/svg/ImageIcon'
-import ManifestImage from '@web/components/ManifestImage'
 
-import { COLLECTIBLE_SIZE } from '../Collectible/styles'
-import ChainVisualization from './ChainVisualization/ChainVisualization'
-import DeadlineItem from './DeadlineItem'
+import StructuredVisualization from './StructuredVisualization/StructuredVisualization'
+import { EditApprovalCallInfo } from './StructuredVisualization/interfaces'
 
-function stopPropagation(e: React.MouseEvent) {
-  e.stopPropagation()
-}
+import type { TextWeight } from '@common/components/Text'
+
+import type { FC } from 'react'
+import type { ViewStyle } from 'react-native'
+
+import type {
+  HumanizerStructuredVisualization,
+  IrCall
+} from '@ambire-common/libs/humanizer/interfaces'
 
 interface Props {
-  data: IrCall['fullVisualization']
+  /** The visualization of a call or a message */
+  data: HumanizerStructuredVisualization | undefined
   sizeMultiplierSize?: number
   textSize?: number
   chainId: bigint
@@ -32,18 +29,26 @@ interface Props {
   testID?: string
   hasPadding?: boolean
   imageSize?: number
-  hideLinks?: boolean
   style?: StyleProp<ViewStyle>
-  editApprovalCallInfo?: {
-    setter: (arg: string, token: string, closeModal: () => void) => void
-    amount: bigint
-    token: string
-    callId?: string
-  }
+  mode?: 'summary' | 'description'
+  showDescriptionTitle?: boolean
+  titleTextSize?: number
+  labelTextSize?: number
+  labelWeight?: TextWeight
+  hideNestedRows?: boolean
+  hideMobileTitle?: boolean
+  isTransactionSummaryLayout?: boolean
+  transactionSummarySection?: 'all' | 'title' | 'rows'
+  hasTransactionSummaryHeaderRightControl?: boolean
+  disableFlex?: boolean
+  inlineDappIcon?: boolean
+  dappIconSize?: number
+  dapp?: IrCall['dapp']
+  editApprovalCallInfo?: EditApprovalCallInfo
 }
 
 const HumanizedVisualization: FC<Props> = ({
-  data = [],
+  data: visualization,
   editApprovalCallInfo,
   sizeMultiplierSize = 1,
   textSize = 16,
@@ -52,177 +57,95 @@ const HumanizedVisualization: FC<Props> = ({
   testID,
   hasPadding = true,
   imageSize = 36,
-  hideLinks = false,
-  style
+  style,
+  mode = 'summary',
+  showDescriptionTitle = false,
+  titleTextSize,
+  labelTextSize,
+  labelWeight,
+  hideNestedRows = false,
+  hideMobileTitle = false,
+  isTransactionSummaryLayout = false,
+  transactionSummarySection = 'all',
+  hasTransactionSummaryHeaderRightControl = false,
+  disableFlex = false,
+  inlineDappIcon = false,
+  dappIconSize = 24 * sizeMultiplierSize,
+  dapp
 }) => {
-  const marginRight = SPACING_TY * sizeMultiplierSize
-  const { theme } = useTheme()
+  const horizontalPadding = hasPadding
+    ? (isMobile ? SPACING_TY : SPACING_SM) * sizeMultiplierSize
+    : 0
+  const dappIcon = dapp?.icon || undefined
+  // A visualization with rows shows the icon of its own dapp, so the one of the call is only
+  // added to a line of parts
+  const shouldShowDappIcon = !!dappIcon && !!visualization && !visualization.fields.length
+  const dappIconVisualization = useMemo(
+    () =>
+      shouldShowDappIcon ? (
+        <ManifestImage
+          uri={dappIcon}
+          containerStyle={{
+            marginLeft: inlineDappIcon ? 0 : SPACING_TY * sizeMultiplierSize,
+            // When the content has padding its own left margin already separates it
+            // from the icon, so adding a right margin here would double the gap
+            marginRight: horizontalPadding ? 0 : SPACING_TY * sizeMultiplierSize
+          }}
+          size={dappIconSize}
+          skeletonAppearance="secondaryBackground"
+          imageStyle={{ borderRadius: dappIconSize / 2, backgroundColor: 'transparent' }}
+          hideOnError
+        />
+      ) : null,
+    [
+      dappIcon,
+      dappIconSize,
+      horizontalPadding,
+      inlineDappIcon,
+      shouldShowDappIcon,
+      sizeMultiplierSize
+    ]
+  )
 
   return (
-    <View
-      testID={testID}
-      style={[
-        flexbox.flex1,
-        flexbox.directionRow,
-        flexbox.alignCenter,
-        flexbox.wrap,
-        {
-          marginHorizontal: hasPadding
-            ? (isMobile ? SPACING_TY : SPACING_SM) * sizeMultiplierSize
-            : 0
-        },
-        style
-      ]}
-    >
-      {data.map((item) => {
-        if (!item) return null
-        const key = item.id
-        if (item.type === 'token') {
-          return (
-            <Fragment key={key}>
-              <TokenOrNft
-                sizeMultiplierSize={sizeMultiplierSize}
-                value={item.value}
-                address={item.address!}
-                textSize={textSize}
-                chainId={chainId}
-                hideLinks={hideLinks}
-              />
-              {editApprovalCallInfo && (
-                <EditApproval
-                  editCall={editApprovalCallInfo.setter}
-                  token={editApprovalCallInfo.token}
-                  value={editApprovalCallInfo.amount}
-                  id={editApprovalCallInfo.callId}
-                />
-              )}
-            </Fragment>
-          )
-        }
-
-        if (item.type === 'address' && item.address) {
-          return (
-            <View key={key} style={{ flexShrink: 1, marginRight }}>
-              <HumanizerAddress
-                fontSize={textSize}
-                address={item.address}
-                chainId={chainId}
-                verification={item.verification}
-              />
-            </View>
-          )
-        }
-
-        if (item.type === 'deadline' && item.value && type !== 'benzin' && type !== 'history')
-          return (
-            <DeadlineItem
-              key={key}
-              deadline={item.value}
-              textSize={textSize}
-              marginRight={marginRight}
-            />
-          )
-        if (item.type === 'chain' && item.chainId)
-          return (
-            <ChainVisualization
-              chainId={item.chainId}
-              key={key}
-              marginRight={marginRight}
-              hideLinks={hideLinks}
-            />
-          )
-
-        if (item.type === 'image' && item.content) {
-          return (
-            <ManifestImage
-              key={key}
-              uri={item.content}
-              containerStyle={spacings.mrSm}
-              size={imageSize}
-              skeletonAppearance="primaryBackground"
-              fallback={() => (
-                <View
-                  style={[
-                    flexbox.flex1,
-                    flexbox.center,
-                    { backgroundColor: theme.primaryBackground, width: '100%' }
-                  ]}
-                >
-                  <ImageIcon
-                    color={theme.secondaryText}
-                    width={COLLECTIBLE_SIZE / 2}
-                    height={COLLECTIBLE_SIZE / 2}
-                  />
-                </View>
-              )}
-              imageStyle={{
-                borderRadius: BORDER_RADIUS_PRIMARY,
-                backgroundColor: 'transparent',
-                marginRight: 0
-              }}
-            />
-          )
-        }
-        if (item.type === 'link' && !hideLinks) {
-          const content = (
-            <Text
-              fontSize={textSize}
-              weight="semiBold"
-              appearance="successText"
-              onPress={isMobile ? () => openInTab({ url: item.url! }) : undefined}
-            >
-              {item.content}
-            </Text>
-          )
-
-          if (isMobile) {
-            return (
-              <View key={key} style={{ maxWidth: '100%', marginRight }}>
-                {content}
-              </View>
-            )
-          }
-
-          return (
-            <a
-              onClick={stopPropagation}
-              style={{ maxWidth: '100%', marginRight }}
-              key={key}
-              href={item.url!}
-            >
-              {content}
-            </a>
-          )
-        }
-        if (item.content) {
-          return (
-            <Text
-              key={key}
-              style={{ maxWidth: '100%', marginRight }}
-              fontSize={textSize}
-              weight={item.isBold || item.type === 'action' ? 'semiBold' : 'regular'}
-              color={
-                item.warning
-                  ? theme.warningText
-                  : item.type === 'label'
-                    ? theme.secondaryText
-                    : item.type === 'action'
-                      ? theme.secondaryAccent400
-                      : theme.primaryText
-              }
-            >
-              {item.content}
-            </Text>
-          )
-        }
-
-        if (item.type === 'break') {
-          return <View key={key} style={{ flexBasis: '100%', height: 0 }} />
-        }
-
-        return null
-      })}
-    </View>
+    <>
+      {!inlineDappIcon && dappIconVisualization}
+      <View
+        testID={testID}
+        style={[
+          !disableFlex && flexbox.flex1,
+          flexbox.directionRow,
+          flexbox.alignCenter,
+          flexbox.wrap,
+          { marginHorizontal: horizontalPadding },
+          style
+        ]}
+      >
+        {inlineDappIcon && dappIconVisualization}
+        {!!visualization && (
+          <StructuredVisualization
+            item={visualization}
+            chainId={chainId}
+            sizeMultiplierSize={sizeMultiplierSize}
+            textSize={textSize}
+            type={type}
+            imageSize={imageSize}
+            mode={mode}
+            showDescriptionTitle={showDescriptionTitle}
+            titleTextSize={titleTextSize}
+            labelTextSize={labelTextSize}
+            labelWeight={labelWeight}
+            editApprovalCallInfo={editApprovalCallInfo}
+            hideNestedRows={hideNestedRows}
+            hideMobileSummaryTitle={hideMobileTitle}
+            isTransactionSummaryLayout={isTransactionSummaryLayout}
+            transactionSummarySection={transactionSummarySection}
+            hasTransactionSummaryHeaderRightControl={hasTransactionSummaryHeaderRightControl}
+            dappIconSize={dappIconSize}
+          />
+        )}
+      </View>
+    </>
   )
 }
 

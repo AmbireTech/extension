@@ -1,23 +1,34 @@
 import React, { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useModalize } from 'react-native-modalize'
 
 import PendingActionWindowIcon from '@common/assets/svg/PendingActionWindowIcon'
 import BottomSheet from '@common/components/BottomSheet'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import DualChoiceModal from '@common/components/DualChoiceModal'
 import useController from '@common/hooks/useController'
 import spacings from '@common/styles/spacings'
 import { getUiType } from '@common/utils/uiType'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 const isPopup = getUiType().isPopup
 
+const selectRequestWindow = (state: AllControllersMappingType['RequestsController']) =>
+  state.requestWindow
+const selectCurrentUserRequest = (state: AllControllersMappingType['RequestsController']) =>
+  state.currentUserRequest
+
 const PendingActionWindowModal = () => {
-  const { ref: sheetRef, close: closeBottomSheet } = useModalize()
+  const { ref: sheetRef, close: closeBottomSheet } = useSheetRef()
   const { t } = useTranslation()
-  const {
-    state: { requestWindow, currentUserRequest },
-    dispatch: requestsDispatch
-  } = useController('RequestsController')
+  const { state: requestWindow, dispatch: requestsDispatch } = useController(
+    'RequestsController',
+    selectRequestWindow
+  )
+  const { state: currentUserRequest } = useController(
+    'RequestsController',
+    selectCurrentUserRequest
+  )
   const onPrimaryButtonPress = useCallback(() => {
     requestsDispatch({
       type: 'method',

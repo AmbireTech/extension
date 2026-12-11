@@ -17,10 +17,15 @@ interface Props extends TextProps {
   // example of highestPriorityAlias: a name coming from the humanizer's metadata
   highestPriorityAlias?: string
   marginRight?: number
-  hideLinks?: boolean
   hideLogo?: boolean
+  hideActions?: boolean
+  actionsMode?: 'tooltip' | 'inline'
+  shouldWrapInlineActions?: boolean
   chainId: bigint
   verification?: BlacklistedStatus
+  isToken?: boolean
+  /** Shows only a name the wallet knows locally, or the plain address, with no name lookups. */
+  isLocalLabelOnly?: boolean
 }
 const HUMANIZER_META = humanizerInfo as HumanizerMeta
 
@@ -28,9 +33,11 @@ const HumanizerAddress: FC<Props> = ({
   address,
   highestPriorityAlias,
   marginRight,
-  hideLinks = false,
   hideLogo = false,
+  hideActions = false,
+  actionsMode = 'tooltip',
   chainId,
+  isToken,
   ...rest
 }) => {
   const addressInfo: HumanizerMetaAddress | undefined = useMemo(() => {
@@ -64,8 +71,10 @@ const HumanizerAddress: FC<Props> = ({
         address={address}
         humanizerInfo={addressInfo}
         highestPriorityAlias={highestPriorityAlias}
-        hideLinks={hideLinks}
+        hideActions={hideActions}
+        actionsMode={actionsMode}
         chainId={chainId}
+        isToken={isToken}
         {...rest}
       />
     </View>

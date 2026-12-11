@@ -10,8 +10,10 @@ import shortenAddress from '@ambire-common/utils/shortenAddress'
 import DeleteIcon from '@common/assets/svg/DeleteIcon'
 import AddressInput from '@common/components/AddressInput'
 import Alert from '@common/components/Alert'
+import { INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
 import useAddressInput from '@common/hooks/useAddressInput'
 import useController from '@common/hooks/useController'
+import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -49,6 +51,7 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
   const value = watch(`accounts.${index}`)
   const { t } = useTranslation()
   const { theme } = useTheme()
+  const [bindRemoveAnim, removeAnimStyle] = useHover({ preset: 'opacityInverted' })
 
   const setAddressState = useCallback(
     (newState: AddressStateOptional) => {
@@ -67,7 +70,7 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
   // Check if the address being entered is already linked to existing keys
   // This helps inform users that the address will be added with full access instead of view-only
   const addressesInAssociatedKeys = useMemo(() => {
-    const currentAddress = value?.fieldValue?.toLowerCase()
+    const currentAddress = value && getAddressFromAddressState(value).toLowerCase()
     if (!currentAddress) return []
     // Already handled in another validation (account already imported)
     if (accountsState.accounts.find((account) => account.addr.toLowerCase() === currentAddress))
@@ -92,7 +95,7 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
       .map((account) => account.addr)
 
     return [...new Set(addressesWithSharedKey)]
-  }, [accountsState.accounts, keystoreState.keys, value?.fieldValue])
+  }, [accountsState.accounts, keystoreState.keys, value])
 
   const overwriteValidation: Validation | null = useMemo(() => {
     if (duplicateAccountsIndexes.includes(index))
@@ -139,24 +142,38 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
       }}
       render={({ field: { onChange, onBlur } }) => (
         <View>
-          <View style={[spacings.mbTy, flexbox.directionRow, flexbox.alignCenter]}>
+          <View style={[spacings.mbTy, flexbox.directionRow, flexbox.alignStart]}>
             <AddressInput
               testID={`view-only-address-field-${index}`}
               validation={validation}
               containerStyle={{ ...spacings.mb0, ...flexbox.flex1 }}
               onBlur={onBlur}
               onChangeText={onChange}
+              onScanAddress={onChange}
               value={value.fieldValue}
               autoFocus
+              withDetails
               backgroundColor={theme.secondaryBackground}
               disabled={isLoading}
               resolvedAddress={value.resolvedAddress}
               resolvedAddressType={value.resolvedAddressType}
               isRecipientDomainResolving={value.isDomainResolving}
               onSubmitEditing={disabled ? undefined : handleSubmit}
-              button={accounts.length > 1 ? <DeleteIcon width={24} height={24} /> : null}
-              onButtonPress={() => remove(index)}
             />
+            {accounts.length > 1 && (
+              <AnimatedPressable
+                style={[
+                  removeAnimStyle,
+                  spacings.mlTy,
+                  flexbox.justifyCenter,
+                  { height: INPUT_WRAPPER_HEIGHT }
+                ]}
+                onPress={() => remove(index)}
+                {...bindRemoveAnim}
+              >
+                <DeleteIcon width={24} height={24} />
+              </AnimatedPressable>
+            )}
           </View>
           {addressesInAssociatedKeys?.length > 0 &&
             addressesInAssociatedKeys.map((_address) => {

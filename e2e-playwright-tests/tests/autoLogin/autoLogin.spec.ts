@@ -1,10 +1,43 @@
 import { saParams } from 'constants/env'
 import selectors from 'constants/selectors'
-import tokens from 'constants/tokens'
 import { test } from 'fixtures/pageObjects'
 import { createSiweMessage } from 'viem/siwe'
 
 import { expect, Page } from '@playwright/test'
+
+import { clickAndWaitForWindowClose, clickButtonThatClosesWindow } from '../../utils/requestWindow'
+
+// Connect the wallet on sigtool. After (re)loading sigtool the dapp is often still connected (the
+// authorization persists in the extension across reloads), in which case sigtool renders the
+// "Disconnect Wallet" button and no "Connect Wallet" button - so there's nothing to connect.
+// Otherwise click "Connect Wallet"; the MetaMask pick is only needed when the wallet picker
+// actually opens (a fresh connect, not an auto-connect of an already authorized dapp).
+const connectSigtool = async (page: Page) => {
+  const connectWallet = page.locator(selectors.sigtool.connectWalletButton)
+  const disconnectWallet = page.locator(selectors.sigtool.disconnectButton)
+
+  // sigtool briefly shows "Connect Wallet" on load and then auto-reconnects (the dapp authorization
+  // persists in the extension), flipping to "Disconnect Wallet" after ~1s. "Disconnect Wallet" is
+  // the sticky/terminal state, so wait for it to (maybe) appear before deciding - otherwise we'd
+  // click a "Connect Wallet" button that's about to disappear and the click would hang.
+  const alreadyConnected = await disconnectWallet
+    .waitFor({ state: 'visible', timeout: 8000 })
+    .then(() => true)
+    .catch(() => false)
+
+  // Already connected - nothing to do.
+  if (alreadyConnected) return
+
+  await connectWallet.click()
+
+  const metamask = page.locator(selectors.sigtool.metamaskOption)
+  const pickerOpened = await metamask
+    .waitFor({ state: 'visible', timeout: 5000 })
+    .then(() => true)
+    .catch(() => false)
+
+  if (pickerOpened) await metamask.click()
+}
 
 test.describe('auto-login', { tag: '@autoLogin' }, () => {
   test.setTimeout(60000)
@@ -31,15 +64,23 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       // selectors
       const connectWallet = page.locator(selectors.sigtool.connectWalletButton)
       const metamask = page.locator(selectors.sigtool.metamaskOption)
-      const connectionSuccessfulText = page.locator(selectors.sigtool.connectionSuccessfulText)
 
       await connectWallet.click()
 
       const ambireAppConnectWindow = await pages.basePage.handleNewPage(metamask)
 
-      // sign to connect
-      ambireAppConnectWindow.getByTestId(selectors.dappConnectButton).click()
-      await connectionSuccessfulText.isVisible()
+      const dappConnectButton = ambireAppConnectWindow.getByTestId(selectors.dappConnectButton)
+      // The connect button stays disabled while the dapp security check is loading
+      // (blacklisted === 'LOADING'). We can't wait via toBeEnabled() because the button is a
+      // RN-Web Pressable <div> without role="button", so Playwright ignores its aria-disabled and
+      // treats it as always enabled. RN-Web only renders aria-disabled="true" while disabled and
+      // drops the attribute entirely once enabled, so wait for it to no longer be "true".
+      await expect(dappConnectButton).not.toHaveAttribute('aria-disabled', 'true', {
+        timeout: 30000
+      })
+      // The connect request window closes once the connection is authorized. Wait for that
+      // instead of a blind timeout, so the test proceeds only after the wallet is connected.
+      await clickAndWaitForWindowClose(dappConnectButton)
     })
   })
 
@@ -49,6 +90,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
 
   test('Disabling auto-login works', async ({ pages }) => {
     const page = pages.basePage.page
+
     // selectors
     const textBox = page.getByRole('textbox', { name: 'Message (Hello world)' })
     const signButton = page.locator(selectors.sigtool.signButton)
@@ -65,7 +107,11 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
         .locator(selectors.sigtool.autoLoginSwitch)
         .first()
         .click({ force: true })
-      await signMessageWindow.getByTestId(selectors.signMessageButton).click()
+      await clickButtonThatClosesWindow(signMessageWindow.getByTestId(selectors.signMessageButton))
+
+      // The signing authentication (password/biometrics re-confirmation) modal is mobile-only -
+      // on web the keystore signs directly once signMessageButton is clicked, with nothing
+      // further to confirm here.
 
       // assert message visible on sigtool
       await expect(page.locator(selectors.sigtool.messageSignatureTitle)).toContainText(
@@ -77,7 +123,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action opens SIWE page', async () => {
+    await test.step('sign action opens SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
       await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible({
         timeout: 5000
@@ -112,7 +158,12 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await expect(
         signMessageWindow.locator(selectors.sigtool.autoLoginSwitch).first()
       ).toBeEnabled()
-      await signMessageWindow.getByTestId(selectors.signMessageButton).click()
+      await clickButtonThatClosesWindow(signMessageWindow.getByTestId(selectors.signMessageButton))
+
+      // The signing authentication (password/biometrics re-confirmation) modal is mobile-only -
+      // on web the keystore signs directly once signMessageButton is clicked, with nothing
+      // further to confirm here.
+
       await expect(messageSignatureTitle).toContainText('Message signature')
     })
 
@@ -120,7 +171,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action does not open SIWE page, signature returned automatically', async () => {
+    await test.step('sign action does not open SIWE page, signature returned automatically', async () => {
       let siweWindowOpened = false
 
       // listener for new event; resolves true in case event happens
@@ -143,7 +194,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
     })
   })
 
-  test('Changing the network requires a new signature', async ({ pages, context }) => {
+  test('Changing the network requires a new signature', async ({ pages }) => {
     test.setTimeout(120000)
 
     const page = pages.basePage.page
@@ -160,11 +211,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
     })
 
     await test.step('connect wallet to metamask again', async () => {
-      const connectWallet = page.locator(selectors.sigtool.connectWalletButton)
-      const metamask = page.locator(selectors.sigtool.metamaskOption)
-
-      await connectWallet.click()
-      await metamask.click()
+      await connectSigtool(page)
     })
 
     await test.step('enter message with chainId set to Base', async () => {
@@ -177,11 +224,15 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing on SIWE page', async () => {
+    await test.step('sign on SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
-      await signMessageWindow.locator(selectors.sigtool.signRequestForEVMText).isVisible()
+      await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible()
 
       await signMessageWindow.locator(selectors.sigtool.signInSiweButton).click()
+
+      // The signing authentication (password/biometrics re-confirmation) modal is mobile-only -
+      // on web the keystore signs directly once signInSiweButton is clicked, with nothing
+      // further to confirm here.
     })
 
     await test.step('disconnect account from Ambire extension', async () => {
@@ -201,16 +252,20 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       // wait for new window
       await appConnectWindow.waitForLoadState()
       // confirm connect request
-      await appConnectWindow.locator(selectors.sigtool.signRequestForEVMText).isVisible()
-      await appConnectWindow.getByTestId(selectors.dappConnectButton).click()
+      const dappConnectButton = appConnectWindow.getByTestId(selectors.dappConnectButton)
+      await expect(dappConnectButton).toBeVisible()
+      // The connect button stays disabled while the dapp security check is loading
+      await expect(dappConnectButton).not.toHaveAttribute('aria-disabled', 'true')
+      // The app shows the next request in a request window that is still open, so the sign
+      // request below opens a new window only once this one is closed
+      await clickAndWaitForWindowClose(dappConnectButton)
     })
 
     await test.step('enter message', async () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action opens SIWE page', async () => {
-      await pages.basePage.page.waitForTimeout(1000)
+    await test.step('sign action opens SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
       await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible({
         timeout: 5000
@@ -238,20 +293,11 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
     const page = pages.basePage.page
     // selectors
     const textBox = page.getByRole('textbox', { name: 'Message (Hello world)' })
-    const signButton = page.locator(selectors.sigtool.signButton)
-    const connectWallet = page.locator(selectors.sigtool.connectWalletButton)
-    const metamask = page.locator(selectors.sigtool.metamaskOption)
-    const error = page.locator(selectors.sigtool.error)
 
     await test.step('navigate to sigtool and connect wallet', async () => {
-      const connectWallet = page.locator(selectors.sigtool.connectWalletButton)
-      const metamask = page.locator(selectors.sigtool.metamaskOption)
-
       await pages.basePage.navigateToURL('https://sigtool.ambire.com/')
 
-      // connect wallet
-      await connectWallet.click()
-      await metamask.click()
+      await connectSigtool(page)
     })
 
     await test.step('remove account used for sign from ambire', async () => {
@@ -265,17 +311,16 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
     })
 
     await test.step('connect wallet to metamask', async () => {
-      await connectWallet.click()
-      await metamask.click()
+      await connectSigtool(page)
     })
 
     await test.step('enter message', async () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action should trigger error since account is removed', async () => {
-      await signButton.click()
-      await expect(error).toHaveText(
+    await test.step('sign action should trigger error since account is removed', async () => {
+      await page.locator(selectors.sigtool.signButton).click()
+      await expect(page.locator(selectors.sigtool.error)).toHaveText(
         'Sign error: SIWE message address does not match the requested signing address'
       )
     })
@@ -299,9 +344,9 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action opens SIWE page', async () => {
+    await test.step('sign action opens SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
-      await signMessageWindow.locator(selectors.sigtool.signRequestForEVMText).isVisible()
+      await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible()
     })
   })
 
@@ -323,7 +368,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action should result with error on SIWE page', async () => {
+    await test.step('sign action should result with error on SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
 
       await expect(signMessageWindow.locator(selectors.sigtool.deceptiveAppError)).toHaveText(

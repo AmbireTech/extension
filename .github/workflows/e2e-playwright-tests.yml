@@ -1,4 +1,4 @@
-name: E2E Tests & LavaMoat Policy Validation
+name: E2E Tests
 
 on:
   push:
@@ -12,107 +12,127 @@ on:
       - main
   workflow_dispatch:
 
+# A new push to a PR cancels its old run. Every other run gets a group of its own commit, because
+# each merge commit needs its own result and a shared group keeps only one waiting run.
 concurrency:
-  group: e2e-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  group: e2e-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Non-secret config shared by every job. `vars` is permitted in workflow-level env and
+# resolves correctly because every consuming job declares `environment: testing` — env
+# expressions are evaluated in the job's context, where the environment's vars are in scope.
+# `secrets` is NOT allowed in workflow-level env, so secret-backed values live in each job
+# that needs them (and in the reusable suite workflow, which does not inherit this env).
+env:
+  IS_TESTING: 'true'
+  # A fake DSN, so the Sentry SDK builds a real envelope URL that the crash-analytics spec can
+  # intercept.
+  SENTRY_DSN_BROWSER_EXTENSION: 'https://fake@sentry.io/0000000'
+  E2E_DEBUG: ${{ vars.E2E_DEBUG }}
+  RELAYER_URL: ${{ vars.RELAYER_URL }}
+  VELCRO_URL: ${{ vars.VELCRO_URL }}
+  LI_FI_API_KEY: ${{ vars.LI_FI_API_KEY }}
+  COWSWAP_API_KEY: ${{ vars.COWSWAP_API_KEY }}
+  BUNGEE_API_KEY: ${{ vars.BUNGEE_API_KEY }}
+  UNISWAP_API_KEY: ${{ vars.UNISWAP_API_KEY }}
+  SAFE_API_KEY: ${{ vars.SAFE_API_KEY }}
+  WALLETCONNECT_PROJECT_ID: ${{ vars.WALLETCONNECT_PROJECT_ID }}
+  REACT_APP_PIMLICO_API_KEY: ${{ vars.REACT_APP_PIMLICO_API_KEY }}
+  REACT_APP_ETHERSPOT_API_KEY: ${{ vars.REACT_APP_ETHERSPOT_API_KEY }}
+  REACT_APP_CANDIDE_API_KEY: ${{ vars.REACT_APP_CANDIDE_API_KEY }}
+  REACT_APP_GELATO_API_KEY: ${{ vars.REACT_APP_GELATO_API_KEY }}
+  BA_ACCOUNTS: ${{ vars.BA_ACCOUNTS }}
+  BA_KEYSTORE_UID: ${{ vars.BA_KEYSTORE_UID }}
+  BA_KEYS: ${{ vars.BA_KEYS }}
+  BA_SEEDS: ${{ vars.BA_SEEDS }}
+  BA_LEARNED_ASSETS: ${{ vars.BA_LEARNED_ASSETS }}
+  BA_SELECTED_ACCOUNT: ${{ vars.BA_SELECTED_ACCOUNT }}
+  SA_ACCOUNTS: ${{ vars.SA_ACCOUNTS }}
+  SA_KEYSTORE_UID: ${{ vars.SA_KEYSTORE_UID }}
+  SA_KEYS: ${{ vars.SA_KEYS }}
+  SA_SEEDS: ${{ vars.SA_SEEDS }}
+  SA_LEARNED_ASSETS: ${{ vars.SA_LEARNED_ASSETS }}
+  SA_SELECTED_ACCOUNT: ${{ vars.SA_SELECTED_ACCOUNT }}
+  SHOULD_RUN_TREZOR_TESTS: 'true'
+  PLAYWRIGHT_SKIP_GIT_METADATA: '1'
+  IS_LEDGER_EMULATOR: ${{ vars.IS_LEDGER_EMULATOR }}
+  LEDGER_BA_SELECTED_ACCOUNT: ${{ vars.LEDGER_BA_SELECTED_ACCOUNT }}
+  LEDGER_BA_ACCOUNTS: ${{ vars.LEDGER_BA_ACCOUNTS }}
+  LEDGER_BA_KEYSTORE_UID: ${{ vars.LEDGER_BA_KEYSTORE_UID }}
+  LEDGER_BA_KEYS: ${{ vars.LEDGER_BA_KEYS }}
+  LEDGER_BA_SEEDS: ${{ vars.LEDGER_BA_SEEDS }}
+  LEDGER_BA_LEARNED_ASSETS: ${{ vars.LEDGER_BA_LEARNED_ASSETS }}
+  LEDGER_SA_SELECTED_ACCOUNT: ${{ vars.LEDGER_SA_SELECTED_ACCOUNT }}
+  LEDGER_SA_ACCOUNTS: ${{ vars.LEDGER_SA_ACCOUNTS }}
+  LEDGER_SA_KEYSTORE_UID: ${{ vars.LEDGER_SA_KEYSTORE_UID }}
+  LEDGER_SA_KEYS: ${{ vars.LEDGER_SA_KEYS }}
+  LEDGER_SA_SEEDS: ${{ vars.LEDGER_SA_SEEDS }}
+  LEDGER_SA_LEARNED_ASSETS: ${{ vars.LEDGER_SA_LEARNED_ASSETS }}
+  LEDGER_EMULATOR_HTTP_URL: ${{ vars.LEDGER_EMULATOR_HTTP_URL }}
 
 jobs:
-  e2e-tests:
-    runs-on: ubuntu-latest
+  # ============================================================
+  # 1. Build webkit extension (shared) + LavaMoat policy validation
+  # ============================================================
+  build:
+    name: build-and-lavamoat-validation
+    runs-on: ubuntu-24.04
+    # Each job's timeout is about twice its p95 duration, so a hung job fails fast instead of
+    # running until the 6-hour default.
+    timeout-minutes: 20
     environment: testing
-    # This will run for pushes, PRs (ready_for_review/synchronize), and manual dispatch
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
 
+    # Secrets cannot be hoisted to workflow-level env (the `secrets` context is not
+    # allowed there), so they are declared per job that needs them.
     env:
-      IS_TESTING: 'true'
-      E2E_DEBUG: ${{ vars.E2E_DEBUG }}
-      RELAYER_URL: ${{ vars.RELAYER_URL }}
-      VELCRO_URL: ${{ vars.VELCRO_URL }}
-      LI_FI_API_KEY: ${{ vars.LI_FI_API_KEY }}
-      BUNGEE_API_KEY: ${{ vars.BUNGEE_API_KEY }}
-      SQUID_INTEGRATOR_ID: ${{ vars.SQUID_INTEGRATOR_ID }}
-      SAFE_API_KEY: ${{ vars.SAFE_API_KEY }}
-      REACT_APP_PIMLICO_API_KEY: ${{ vars.REACT_APP_PIMLICO_API_KEY }}
-      REACT_APP_ETHERSPOT_API_KEY: ${{ vars.REACT_APP_ETHERSPOT_API_KEY }}
-      REACT_APP_CANDIDE_API_KEY: ${{ vars.REACT_APP_CANDIDE_API_KEY }}
-      REACT_APP_GELATO_API_KEY: ${{ vars.REACT_APP_GELATO_API_KEY }}
       KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
       SEED: ${{ secrets.SEED }}
       SEED_24_WORDS: ${{ secrets.SEED_24_WORDS }}
       PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
-      BA_ACCOUNTS: ${{ vars.BA_ACCOUNTS }}
-      BA_KEYSTORE_UID: ${{ vars.BA_KEYSTORE_UID }}
-      BA_KEYS: ${{ vars.BA_KEYS }}
       BA_SECRETS: ${{ secrets.BA_SECRETS }}
-      BA_SEEDS: ${{ vars.BA_SEEDS }}
-      BA_LEARNED_ASSETS: ${{ vars.BA_LEARNED_ASSETS }}
-      BA_SELECTED_ACCOUNT: ${{ vars.BA_SELECTED_ACCOUNT }}
-      SA_ACCOUNTS: ${{ vars.SA_ACCOUNTS }}
-      SA_KEYSTORE_UID: ${{ vars.SA_KEYSTORE_UID }}
-      SA_KEYS: ${{ vars.SA_KEYS }}
       SA_SECRETS: ${{ secrets.SA_SECRETS }}
-      SA_SEEDS: ${{ vars.SA_SEEDS }}
-      SA_LEARNED_ASSETS: ${{ vars.SA_LEARNED_ASSETS }}
-      SA_SELECTED_ACCOUNT: ${{ vars.SA_SELECTED_ACCOUNT }}
       SA_ACCOUNT_JSON: ${{ secrets.SA_ACCOUNT_JSON }}
-      DEFAULT_INVITATION_CODE_DEV: ${{ vars.DEFAULT_INVITATION_CODE_DEV }}
-      SHOULD_RUN_TREZOR_TESTS: 'true'
-      PLAYWRIGHT_SKIP_GIT_METADATA: '1' # Optional fix to avoid Git fetch timeout
-      # Enables Playwright to intercept network requests initiated by Service Workers.
-      # We use it to mock or block background requests that can't be intercepted via page.route().
-      PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS: '1'
-      IS_LEDGER_EMULATOR: ${{ vars.IS_LEDGER_EMULATOR }}
-      LEDGER_BA_SELECTED_ACCOUNT: ${{ vars.LEDGER_BA_SELECTED_ACCOUNT }}
-      LEDGER_BA_ACCOUNTS: ${{ vars.LEDGER_BA_ACCOUNTS }}
-      LEDGER_BA_KEYSTORE_UID: ${{ vars.LEDGER_BA_KEYSTORE_UID }}
-      LEDGER_BA_KEYS: ${{ vars.LEDGER_BA_KEYS }}
       LEDGER_BA_SECRETS: ${{ secrets.LEDGER_BA_SECRETS }}
-      LEDGER_BA_SEEDS: ${{ vars.LEDGER_BA_SEEDS }}
-      LEDGER_BA_LEARNED_ASSETS: ${{ vars.LEDGER_BA_LEARNED_ASSETS }}
-      LEDGER_SA_SELECTED_ACCOUNT: ${{ vars.LEDGER_SA_SELECTED_ACCOUNT }}
-      LEDGER_SA_ACCOUNTS: ${{ vars.LEDGER_SA_ACCOUNTS }}
-      LEDGER_SA_KEYSTORE_UID: ${{ vars.LEDGER_SA_KEYSTORE_UID }}
-      LEDGER_SA_KEYS: ${{ vars.LEDGER_SA_KEYS }}
       LEDGER_SA_SECRETS: ${{ secrets.LEDGER_SA_SECRETS }}
-      LEDGER_SA_SEEDS: ${{ vars.LEDGER_SA_SEEDS }}
-      LEDGER_SA_LEARNED_ASSETS: ${{ vars.LEDGER_SA_LEARNED_ASSETS }}
-      LEDGER_EMULATOR_HTTP_URL: ${{ vars.LEDGER_EMULATOR_HTTP_URL }}
       LEDGER_EMULATOR_SEED: ${{ secrets.LEDGER_EMULATOR_SEED }}
 
     steps:
-      - name: Checkout full Git history
+      - name: Checkout
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
-      - name: Add SSH key to checkout a private repo
-        uses: webfactory/ssh-agent@v0.9.1
+      - name: Add SSH key for private submodule
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.DEPLOY_KEY }}
 
-      - name: Git submodules init
-        run: git submodule init
-        shell: bash
+      - name: Git submodules
+        run: git submodule update --init --recursive --depth 1
 
-      - name: Git submodules update
-        run: git submodule update
-        shell: bash
-
-      - name: Set up Docker
-        uses: docker/setup-buildx-action@v2
-
-      - name: Install Node.js ⚙️
+      - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
           cache: 'yarn'
 
+      # Keyed on everything `yarn setup:ci` reads, so a hit already holds the patched packages
+      - name: Cache root node_modules
+        id: node-modules-cache
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock', 'patches/**') }}
+
       - name: Install root dependencies
-        run: yarn setup:ci
-        shell: bash
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
+        run: bash ./scripts/retry.sh yarn setup:ci
 
       - name: Build webkit extension and generate LavaMoat policy
         run: yarn build:web:webkit:generate-policy
+        env:
+          NODE_OPTIONS: '--max-old-space-size=4096'
 
       - name: Validate LavaMoat policy
         shell: bash
@@ -124,121 +144,265 @@ jobs:
             echo "❌ Policy file is missing: $POLICY_PATH"
             exit 1
           fi
-          echo "✅ Policy exists: $POLICY_PATH"
-
           if [[ ! -s "$POLICY_PATH" ]]; then
             echo "❌ Policy file is empty: $POLICY_PATH"
             exit 1
           fi
-          echo "✅ Policy is not empty"
 
-          # Fail only on unstaged changes (working tree vs index).
-          # If policy.json is already correct in the checked-out commit,
-          # this should stay clean after policy generation.
           if ! git diff --quiet -- "$POLICY_PATH"; then
-            echo "❌ LavaMoat policy validation failed: new or changed package usage was detected."
-            echo "The generated policy differs from the committed one."
-            echo
-            echo "Update locally:"
-            echo "  yarn build:web:webkit:generate-policy"
-            echo
-            echo "Then commit:"
-            echo "  $POLICY_PATH"
-            echo
-            echo "Diff (first 200 lines):"
-            git --no-pager diff -- "$POLICY_PATH" | sed -n '1,200p'
+            echo "❌ LavaMoat policy validation failed!"
+            echo "Update locally: yarn build:web:webkit:generate-policy"
+            echo "Then commit the policy.json"
+            git --no-pager diff -- "$POLICY_PATH" | head -100
             exit 1
           fi
-
           echo "✅ LavaMoat policy validation passed"
 
-      # Install Playwright deps before starting emulators so yarn install is not competing with Docker.
-      - name: Install e2e test dependencies
-        working-directory: ./e2e-playwright-tests
-        run: |
-          yarn install --frozen-lockfile
-          yarn postinstall
-
-      # Same stack the Trezor e2e flow was validated against (do not switch compose files lightly).
-      - name: Start trezor-emulator container
-        run: |
-          docker pull ghcr.io/trezor/trezor-user-env
-          docker compose -f ./docker-compose-mac.yml up --force-recreate -d
-
-      - name: Start ledger emulator
-        working-directory: ./e2e-playwright-tests/ledger-emulator
-        run: |
-          ./start-emulator.sh
-
-      - name: Check ledger emulator connection
-        working-directory: ./e2e-playwright-tests
-        run: yarn exec ts-node ./ledger-emulator/ledger-emulator-health-check.ts
-
-      - name: Get Playwright version
-        id: playwright-version
-        working-directory: ./e2e-playwright-tests
-        run: echo "PLAYWRIGHT_VERSION=$(node -p 'require("./node_modules/@playwright/test/package.json").version')" >> $GITHUB_ENV
-
-      - name: Cache Playwright
-        id: playwright-cache
-        uses: actions/cache@v4
+      - name: Upload webkit build
+        uses: actions/upload-artifact@v6
         with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
+          name: webkit-build
+          path: ./build/webkit-prod/
+          include-hidden-files: true
+          retention-days: 1
 
-      - name: Install Playwright browsers
-        working-directory: ./e2e-playwright-tests
-        run: yarn playwright install --with-deps chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
+  # ============================================================
+  # 2. Balance Check (fast gate)
+  # ============================================================
+  balance-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: testing
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
 
-      - name: Run Balance Check test for SA and BA
-        id: balance_check
+    env:
+      KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+      SEED: ${{ secrets.SEED }}
+      SEED_24_WORDS: ${{ secrets.SEED_24_WORDS }}
+      PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+      BA_SECRETS: ${{ secrets.BA_SECRETS }}
+      SA_SECRETS: ${{ secrets.SA_SECRETS }}
+      SA_ACCOUNT_JSON: ${{ secrets.SA_ACCOUNT_JSON }}
+      LEDGER_BA_SECRETS: ${{ secrets.LEDGER_BA_SECRETS }}
+      LEDGER_SA_SECRETS: ${{ secrets.LEDGER_SA_SECRETS }}
+      LEDGER_EMULATOR_SEED: ${{ secrets.LEDGER_EMULATOR_SEED }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Add SSH key
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_KEY }}
+
+      - name: Git submodules
+        run: git submodule update --init --recursive --depth 1
+
+      - name: Set up e2e tests
+        uses: ./.github/composite-actions/setup-e2e
+
+      - name: Run Balance Check for SA and BA
         working-directory: ./e2e-playwright-tests
         run: yarn balance:test
 
-      - name: Run Playwright tests (All non-hardware suites)
-        if: ${{ steps.balance_check.outcome == 'success' }}
+  # ============================================================
+  # 3. Test suites (parallel) — share the reusable _e2e-suite.yml
+  #    definition, parameterized per suite. All gated by build; the suites
+  #    that send real transactions (tx-*) are also gated by balance-check.
+  # ============================================================
+  non-hw:
+    needs: [build]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    strategy:
+      # A failing or slow shard must not cancel the others — each uploads its own blob report.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      # `suite` is unique per shard so the uploaded blob-report-* artifact names never collide.
+      suite: non-hw-${{ matrix.shard }}
+      command: yarn test:all:non-hw --shard=${{ matrix.shard }}/5
+      timeout-minutes: 25
+    secrets: inherit
+
+  # The tests that send real transactions run in one job per account, one at a time. Each
+  # account has one queue across all runs of this workflow, and `queue: max` keeps every
+  # waiting job instead of cancelling all but one. The Ledger BA has the same address as the
+  # BA, so its transaction runs with the BA's. The queue does not cover every sender, so nonces
+  # can still clash with a branch that runs an older version of this workflow, with the
+  # Mobilewright workflow (e2e-mobilewright-android.yml) or with a local run.
+  tx-basic-account:
+    needs: [build, balance-check]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: e2e-real-tx-basic-account
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      suite: tx-basic-account
+      command: yarn test:tx:basic-account
+      emulator: ledger
+      timeout-minutes: 30
+    secrets: inherit
+
+  tx-smart-account:
+    needs: [build, balance-check]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: e2e-real-tx-smart-account
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      suite: tx-smart-account
+      command: yarn test:tx:smart-account
+      timeout-minutes: 25
+    secrets: inherit
+
+  tx-ledger-smart-account:
+    needs: [build, balance-check]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: e2e-real-tx-ledger-smart-account
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      suite: tx-ledger-smart-account
+      command: yarn test:tx:ledger-smart-account
+      emulator: ledger
+      timeout-minutes: 15
+    secrets: inherit
+
+  # Sends no real transaction, so it needs no queue
+  ledger:
+    needs: [build]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      suite: ledger
+      command: yarn ledger:tests
+      emulator: ledger
+      timeout-minutes: 20
+    secrets: inherit
+
+  trezor:
+    needs: [build]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/_e2e-suite.yml
+    with:
+      suite: trezor
+      command: yarn trezor:test
+      emulator: trezor
+      timeout-minutes: 10
+    secrets: inherit
+
+  # ============================================================
+  # 4. Merge the per-suite/shard blob reports into a single HTML report.
+  #    Runs even if a suite/shard failed, so one run still gives the full
+  #    picture across non-hw (all shards), tx-*, ledger and trezor.
+  #    It lists the broken jobs and the failed tests, and on v2 it comments on the merged PR.
+  # ============================================================
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # The setup jobs are listed, so a run that fails before the tests still gets a summary
+    needs:
+      [
+        build,
+        balance-check,
+        non-hw,
+        tx-basic-account,
+        tx-smart-account,
+        tx-ledger-smart-account,
+        ledger,
+        trezor
+      ]
+    permissions:
+      contents: read
+      pull-requests: write
+    if: ${{ always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Set up e2e tests
+        uses: ./.github/composite-actions/setup-e2e
+        with:
+          install-browser: 'false'
+
+      # Downloads sometimes fail with a 403 from the artifact storage. The action retries only
+      # the same signed URL, which keeps failing, so a second step asks for a new one
+      - name: Download all blob reports
+        id: download-blob-reports
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          pattern: blob-report-*
+          path: ./e2e-playwright-tests/all-blob-reports
+          merge-multiple: true
+
+      - name: Retry downloading all blob reports
+        if: steps.download-blob-reports.outcome == 'failure'
+        uses: actions/download-artifact@v7
+        with:
+          pattern: blob-report-*
+          path: ./e2e-playwright-tests/all-blob-reports
+          merge-multiple: true
+
+      - name: Merge blob reports into one HTML and one JSON report
         working-directory: ./e2e-playwright-tests
-        run: yarn test:all:non-hw
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
+        run: yarn playwright merge-reports --reporter html,json ./all-blob-reports
 
-      - name: Save non-hw blob report
-        if: always()
-        run: mv ./e2e-playwright-tests/blob-report ./e2e-playwright-tests/blob-report-non-hw || true
-
-      # Always run Ledger and Trezor suites even if "Run Playwright tests (All non-hardware suites)" fails.
-      # This gives a full picture of failing suites in a single workflow run.
-      # Ledger suite (@ledgerTests). Separate from Trezor to avoid parallel worker contention on emulators.
-      - name: Run Playwright tests (Ledger)
-        if: ${{ always() && steps.balance_check.outcome == 'success' }}
-        working-directory: ./e2e-playwright-tests
-        run: yarn ledger:tests
-
-      - name: Save ledger blob report
-        if: always()
-        run: mv ./e2e-playwright-tests/blob-report ./e2e-playwright-tests/blob-report-ledger || true
-
-      - name: Run Trezor tests
-        if: ${{ always() && steps.balance_check.outcome == 'success' }}
-        working-directory: ./e2e-playwright-tests
-        run: yarn trezor:test
-
-      - name: Save trezor blob report
-        if: always()
-        run: mv ./e2e-playwright-tests/blob-report ./e2e-playwright-tests/blob-report-trezor || true
-
-      - name: Merge all blob reports into one HTML report
+      - name: Summarize failures
         if: always()
         working-directory: ./e2e-playwright-tests
-        run: |
-          mkdir -p all-blob-reports
-          cp -r blob-report-non-hw/. all-blob-reports/ 2>/dev/null || true
-          cp -r blob-report-ledger/. all-blob-reports/ 2>/dev/null || true
-          cp -r blob-report-trezor/. all-blob-reports/ 2>/dev/null || true
-          yarn playwright merge-reports --reporter html ./all-blob-reports
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: yarn exec ts-node ./scripts/summarizeFailures.ts results.json failure-summary.md
 
-      - name: Save test report as artifact
+      # E2E is optional, so a merge can break it. The comment shows the break to the PR's author.
+      # A job that hits its timeout ends as cancelled, so cancelled counts as a break too
+      - name: Comment on the merged PR
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/v2' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs')
+            const summary = fs.readFileSync('./e2e-playwright-tests/failure-summary.md', 'utf8')
+            const { owner, repo } = context.repo
+            const { data: pulls } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+              owner,
+              repo,
+              commit_sha: context.sha
+            })
+            const mergedPull = pulls.find((pull) => pull.merge_commit_sha === context.sha)
+            if (!mergedPull) {
+              core.notice(`No PR was merged as ${context.sha}, so no PR gets a comment`)
+              return
+            }
+
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: mergedPull.number,
+              body: `@${mergedPull.user.login} the e2e tests failed on \`v2\` after this PR was merged. See the [run](${runUrl}).\n\n${summary}`
+            })
+
+      - name: Upload merged Playwright report
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: playwright-report
           path: ./e2e-playwright-tests/playwright-report/
+          retention-days: 14

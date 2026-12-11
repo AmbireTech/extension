@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 import { Animated, Pressable, View, ViewStyle } from 'react-native'
 
-import SettingsIcon from '@common/assets/svg/SettingsIcon/SettingsIcon'
+import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -13,6 +13,8 @@ import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
 import { Portal } from '@gorhom/portal'
 
 import getStyles, { SETTINGS_MODAL_WIDTH } from './styles'
+
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const SETTINGS_ICON_SIZE = 20
 
@@ -58,12 +60,15 @@ interface Props {
   settingModalVisible: boolean
 }
 
+const selectRoutePriority = (state: AllControllersMappingType['SwapAndBridgeController']) =>
+  state.routePriority
+
 const SettingsModal: React.FC<Props> = ({ handleToggleSettingsMenu, settingModalVisible }) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
   const settingButtonRef: any = useRef(null)
   const settingMenuRef: any = useRef(null)
-  const { routePriority } = useController('SwapAndBridgeController').state
+  const { state: routePriority } = useController('SwapAndBridgeController', selectRoutePriority)
   const { dispatch: swapAndBridgeDispatch } = useController('SwapAndBridgeController')
   const { x: settingButtonX, y: settingButtonY } = useElementSize(settingButtonRef)
   const [bindAnim, , isHovered, , animatedValues] = useCustomHover({
