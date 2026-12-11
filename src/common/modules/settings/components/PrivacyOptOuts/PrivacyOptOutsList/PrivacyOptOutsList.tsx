@@ -121,11 +121,25 @@ const PrivacyOptOutsList = () => {
         flag="eip7702"
       />
       <OptOutControlOption
-        settingsItemId="keepEnsProfilesUpToDate"
-        title={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.title)}
-        description={t(SETTINGS_ITEMS.keepEnsProfilesUpToDate.description)}
-        icon={<PrivacyItemIconTile type="tag" />}
-        flag="keepEnsProfilesUpToDate"
+        settingsItemId="domainsLookupAllAccounts"
+        title={t(SETTINGS_ITEMS.domainsLookupAllAccounts.title)}
+        description={t(SETTINGS_ITEMS.domainsLookupAllAccounts.description)}
+        icon={<PrivacyItemIconTile type="users" />}
+        flag="domainsLookupAllAccounts"
+      />
+      <OptOutControlOption
+        settingsItemId="domainsAvatars"
+        title={t(SETTINGS_ITEMS.domainsAvatars.title)}
+        description={t(SETTINGS_ITEMS.domainsAvatars.description)}
+        icon={<PrivacyItemIconTile type="user" />}
+        flag="domainsAvatars"
+      />
+      <OptOutControlOption
+        settingsItemId="domainsCcipRead"
+        title={t(SETTINGS_ITEMS.domainsCcipRead.title)}
+        description={t(SETTINGS_ITEMS.domainsCcipRead.description)}
+        icon={<PrivacyItemIconTile type="search" />}
+        flag="domainsCcipRead"
       />
       <OptOutControlOption
         settingsItemId="safeApi"
