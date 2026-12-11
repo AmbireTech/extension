@@ -2,19 +2,25 @@ import { BA_ADDRESS, LEDGER_ADDRESS } from 'constants/env'
 import selectors from 'constants/selectors'
 import { SpeculosDevice } from 'libs/speculos-device'
 
-import { expect } from '@playwright/test'
+import { expect, Page } from '@playwright/test'
 
 import { clickAndWaitForWindowClose, clickButtonThatClosesWindow } from '../utils/requestWindow'
 import { BasePage } from './basePage'
 
 const LEDGER_CONNECTION_DETECTION_MS = 5000
 
+type SignMessageOptions = {
+  /** Runs on the request window once Sign is visible and before it is pressed */
+  checkBeforeSign?: (signWindow: Page) => Promise<void>
+}
+
 export class SignMessagePage extends BasePage {
   async signMessage(
     message: string,
     type: 'plain' | 'hex' | 'typed',
     ledgerSimulatorControls: SpeculosDevice = undefined,
-    expectedSignerAddress?: string
+    expectedSignerAddress?: string,
+    { checkBeforeSign }: SignMessageOptions = {}
   ) {
     await this.page.goto('https://sigtool.ambire.com/')
 
@@ -77,6 +83,8 @@ export class SignMessagePage extends BasePage {
 
     const signMessageButton = signActionWindowPage.getByTestId(selectors.signMessageButton)
     await expect(signMessageButton).toBeVisible({ timeout: 30000 })
+
+    if (checkBeforeSign) await checkBeforeSign(signActionWindowPage)
 
     // Fixes flakiness caused by the emulator
     // The app finds out that a Ledger is connected a moment after the window opens, and a press
@@ -151,5 +159,29 @@ export class SignMessagePage extends BasePage {
     await expect(this.page.locator('.verifyFeedback-text')).toHaveText('Signature is Valid', {
       timeout: 60000
     })
+  }
+
+  /**
+   * Checks that the humanized row with this label starts with the value, in a message or a
+   * transaction. The row text has no spaces between its parts, so `1 USDC` is passed as `1USDC`.
+   */
+  async expectClearSigningRow(window: Page, label: string, value: string) {
+    await expect(
+      window.getByTestId(selectors.clearSigningRow(label)),
+      `The "${label}" row should show "${value}"`
+    ).toContainText(`${label}${value}`)
+  }
+
+  /**
+   * Checks that the humanized row with this label shows exactly this address. The screen shows it
+   * shortened, so the check reads the full address from the test ID.
+   */
+  async expectClearSigningAddressRow(window: Page, label: string, address: string) {
+    await expect(
+      window
+        .getByTestId(selectors.clearSigningRow(label))
+        .getByTestId(selectors.clearSigningAddress(address)),
+      `The "${label}" row should show ${address}`
+    ).toBeVisible()
   }
 }

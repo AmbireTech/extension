@@ -352,6 +352,7 @@ const selectors = {
   signMessageRejectButton: 'sign-message-button-reject',
   clearSigningRow: (label: string) =>
     `visualization-row-${label.trim().toLowerCase().split(' ').filter(Boolean).join('-')}`, // a humanized row, by its label
+  clearSigningAddress: (address: string) => `visualization-address-${address.toLowerCase()}`, // a humanized address, by its full address
   switchAccountButton: 'switch-account-button',
   switchAccountDenyButton: 'switch-account-deny-button',
   rejectRequestOptionCurrent: 'reject-request-option-current',
