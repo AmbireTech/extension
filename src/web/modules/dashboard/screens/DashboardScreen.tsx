@@ -15,7 +15,6 @@ import PendingActionWindowModal from '@common/modules/dashboard/components/Pendi
 import getStyles from '@common/modules/dashboard/screens/styles'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
-import MobileAppPromoBanner from '@web/modules/dashboard/components/MobileAppPromoBanner'
 import PrivacyPoolsDashboardShell from '@web/modules/privacy-pools/components/PrivacyPoolsDashboardShell'
 import PrivacyPoolsDashboardScreen from '@web/modules/privacy-pools/screens/PrivacyPoolsDashboardScreen'
 import commonWebStyles from '@web/styles/utils/common'
@@ -91,7 +90,6 @@ const AccountDashboardScreen = () => {
                 onOverviewCollapseChange={setOverviewCollapse}
               />
             </View>
-            <MobileAppPromoBanner />
           </View>
         </>
       )}
