@@ -126,7 +126,7 @@ export class TransferPage extends BasePage {
 
   async assertAddedContact(contactName: string, contactAddress: string) {
     const addedContact = this.page
-      .getByTestId(selectors.contactNameText)
+      .getByTestId(selectors.settings.addressBook.contactNameText)
       .filter({ hasText: contactName })
     const addedContactAddress = addedContact.getByTestId(selectors.contactAddressText)
 
