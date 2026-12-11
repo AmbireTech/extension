@@ -40,9 +40,11 @@ export class SettingsPage extends BasePage {
     await this.checkUrl(pagePath)
   }
 
-  async expectSigtoolMessageInSignedMessages() {
+  async expectSigtoolMessagesInSignedMessages(expectedCount: number) {
     await this.openSettingsPage('messages', '/signed-messages')
-    await expect(this.page.locator(selectors.sigtool.signRequestForEVMText).first()).toBeVisible()
+    await expect(this.page.locator(selectors.sigtool.signRequestForEVMText)).toHaveCount(
+      expectedCount
+    )
   }
 
   async expectConfirmedSendInTransactionHistory() {

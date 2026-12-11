@@ -132,7 +132,8 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
 
     await test.step('the signature is listed in Settings > Signed messages', async () => {
       await pages.dashboard.navigateToDashboard()
-      await pages.settings.expectSigtoolMessageInSignedMessages()
+      // Only the first message was signed. The SIWE window above is left unsigned
+      await pages.settings.expectSigtoolMessagesInSignedMessages(1)
     })
   })
 
@@ -176,11 +177,6 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
 
       await signButton.click()
       expect(siweWindowOpened).toBe(false)
-    })
-
-    await test.step('the signature is listed in Settings > Signed messages', async () => {
-      await pages.dashboard.navigateToDashboard()
-      await pages.settings.expectSigtoolMessageInSignedMessages()
     })
   })
 
