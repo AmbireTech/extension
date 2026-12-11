@@ -1,4 +1,6 @@
-import { Locator } from '@playwright/test'
+import selectors from 'constants/selectors'
+
+import { Locator, Page } from '@playwright/test'
 
 /** How long a request window may take to close after the click that closes it */
 export const REQUEST_WINDOW_CLOSE_TIMEOUT = 15000
@@ -25,4 +27,24 @@ export const clickAndWaitForWindowClose = async (
   const closePromise = button.page().waitForEvent('close', { timeout })
 
   await Promise.all([closePromise, clickButtonThatClosesWindow(button)])
+}
+
+/** Rejects the request on screen, picking "only this one" when the wallet offers more options. */
+export const rejectRequest = async (requestWindow: Page, rejectButtonTestID: string) => {
+  const rejectCurrentOption = requestWindow.getByTestId(selectors.rejectRequestOptionCurrent)
+  // Listened for before the click, as the window can close before the click call returns
+  const closePromise = requestWindow.waitForEvent('close', {
+    timeout: REQUEST_WINDOW_CLOSE_TIMEOUT
+  })
+
+  await clickButtonThatClosesWindow(requestWindow.getByTestId(rejectButtonTestID))
+  await Promise.race([
+    closePromise,
+    // When there are no options the window closes and this click can never land
+    rejectCurrentOption.click({ timeout: REQUEST_WINDOW_CLOSE_TIMEOUT }).catch((error) => {
+      if (!requestWindow.isClosed()) throw error
+    })
+  ])
+
+  await closePromise
 }
