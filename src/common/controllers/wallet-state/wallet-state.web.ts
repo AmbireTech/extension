@@ -223,9 +223,9 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
 
   async setAreNotificationsEnabled(enabled: boolean) {
     this.areNotificationsEnabled = enabled
-    await this.#storage.set('areNotificationsEnabled', enabled)
-
     this.emitUpdate()
+
+    await this.#storage.set('areNotificationsEnabled', enabled)
   }
 
   toJSON() {
