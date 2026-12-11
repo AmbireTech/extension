@@ -112,6 +112,7 @@ const selectors = {
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
     historySendTransaction: '//div[contains(text(),"Send")]', // TODO: change once we have id on FE
+    removeAccountBackupCheckbox: 'remove-account-backup-checkbox',
     confirmExtensionPassField: 'passphrase-field',
     confirmExtensionButton: 'button-submit',
     customTokens: {

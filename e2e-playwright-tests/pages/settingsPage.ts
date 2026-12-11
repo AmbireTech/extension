@@ -68,6 +68,15 @@ export class SettingsPage extends BasePage {
     await account.locator('[data-testid^="account-options-"]').click()
 
     await this.page.locator(selectors.settings.removeAccountButton).click({ timeout: 5000 })
+    await this.expectElementVisible(selectors.settings.confirmRemoveAccountButton)
+
+    // The sheet asks for a backup only when the app can't restore the key, which depends on the
+    // test wallet: a key from a saved recovery phrase needs no backup
+    const backupCheckbox = this.page.getByTestId(selectors.settings.removeAccountBackupCheckbox)
+    if (await backupCheckbox.isVisible()) await backupCheckbox.click()
+
+    // Playwright clicks the button even while it is disabled, so the removal would silently not happen
+    await this.expectButtonEnabled(selectors.settings.confirmRemoveAccountButton)
     await this.click(selectors.settings.confirmRemoveAccountButton)
   }
 
