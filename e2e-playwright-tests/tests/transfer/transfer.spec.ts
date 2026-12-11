@@ -1,9 +1,36 @@
 import { BA_ADDRESS, baParams, SA_ADDRESS, saParams } from 'constants/env'
 import selectors from 'constants/selectors'
 import tokens from 'constants/tokens'
+import { getAddress } from 'ethers'
 import { test } from 'fixtures/pageObjects'
 
+import { expect } from '@playwright/test'
+
 import { runBatchTransferFlow, runSimpleTransferFlow } from '../../flows/transferFlow'
+
+// A name whose address has not changed in years
+const ENS_NAME = 'vitalik.eth'
+const ENS_NAME_ADDRESS = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
+const BURN_ERROR = 'You are trying to send tokens to a smart contract. Doing so would burn them.'
+const SEND_TO_SELF_WARNING = "You're about to send funds back to yourself."
+const POISONING_WARNING_START = 'Possible address poisoning'
+// The fewest matching characters that the poisoning check flags, kept on purpose: the check once
+// asked for 8
+const POISONING_PREFIX_CHARS = 4
+const POISONING_SUFFIX_CHARS = 3
+
+const changeHexChar = (char: string) => (char === '0' ? '1' : '0')
+
+/**
+ * Returns an address that shares only the first `prefixChars` and the last `suffixChars`
+ * characters with `address`, like the lookalikes that address poisoning scams use.
+ */
+const getLookalikeAddress = (address: string, prefixChars: number, suffixChars: number) => {
+  const body = address.slice(2).toLowerCase()
+  const middle = [...body.slice(prefixChars, body.length - suffixChars)].map(changeHexChar).join('')
+
+  return getAddress(`0x${body.slice(0, prefixChars)}${middle}${body.slice(-suffixChars)}`)
+}
 
 test.describe('transfer', { tag: '@transfer' }, () => {
   test.setTimeout(120000)
@@ -151,6 +178,73 @@ test.describe('transfer - Smart Account', { tag: '@transfer' }, () => {
       assertNoInitialTx: true,
       holdProceedButton: false,
       broadcast: 'mocked'
+    })
+  })
+
+  // The steps stay on one send form and use soft checks, so one failed check does not hide the
+  // next ones. Each step sets a recipient whose result differs from the step before, so a message
+  // left from the previous recipient cannot pass a check.
+  test('send form checks the recipient', async ({ pages }) => {
+    const { transfer } = pages
+    const sendToken = tokens.usdc.base!
+    const poisonedAddress = getLookalikeAddress(
+      BA_ADDRESS,
+      POISONING_PREFIX_CHARS,
+      POISONING_SUFFIX_CHARS
+    )
+
+    await test.step('open the send form with an amount', async () => {
+      await transfer.navigateToTransfer()
+      await transfer.fillAmount(sendToken)
+      await expect(
+        transfer.addToBatchButton,
+        'Add to batch is on with no recipient'
+      ).toHaveAttribute('aria-disabled', 'true')
+    })
+
+    await test.step('a pasted address with spaces around it is accepted', async () => {
+      await transfer.fillRecipient(`  ${BA_ADDRESS}  `)
+      await expect
+        .soft(transfer.addToBatchButton, 'An address with spaces around it is not accepted')
+        .not.toHaveAttribute('aria-disabled', 'true')
+    })
+
+    await test.step('a token contract address shows that the tokens would burn', async () => {
+      await transfer.fillRecipient(sendToken.address)
+      await expect.soft(transfer.recipientMessage(BURN_ERROR)).toBeVisible()
+      await expect
+        .soft(transfer.addToBatchButton, 'Add to batch is on for a token contract')
+        .toHaveAttribute('aria-disabled', 'true')
+    })
+
+    await test.step('an ENS name resolves to its address', async () => {
+      await transfer.fillRecipient(ENS_NAME)
+      await expect
+        .soft(transfer.resolvedAddressPreview(ENS_NAME_ADDRESS), `${ENS_NAME} is not resolved`)
+        .toBeVisible()
+    })
+
+    await test.step('a lowercase token contract address shows that the tokens would burn', async () => {
+      await transfer.fillRecipient(sendToken.address.toLowerCase())
+      await expect.soft(transfer.recipientMessage(BURN_ERROR)).toBeVisible()
+      await expect
+        .soft(transfer.addToBatchButton, 'Add to batch is on for a lowercase token contract')
+        .toHaveAttribute('aria-disabled', 'true')
+    })
+
+    await test.step('the own address shows the send-to-self warning', async () => {
+      await transfer.fillRecipient(SA_ADDRESS)
+      await expect.soft(transfer.recipientMessage(SEND_TO_SELF_WARNING)).toBeVisible()
+    })
+
+    await test.step('a lookalike of another own account shows the poisoning warning', async () => {
+      await transfer.fillRecipient(poisonedAddress)
+      await expect
+        .soft(transfer.recipientMessage(POISONING_WARNING_START, { exact: false }))
+        .toBeVisible()
+      await expect
+        .soft(transfer.addToAddressBookButton, 'A lookalike address can be saved as a contact')
+        .toHaveCount(0)
     })
   })
 })
