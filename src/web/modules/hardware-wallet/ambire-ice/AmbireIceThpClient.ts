@@ -31,6 +31,8 @@ type HandshakeResult = {
   hostStaticPublicKey: string
   /** The credential the device recognized this host by, if any */
   credential?: string
+  /** Whether that credential lets the host connect without the user allowing it on the device */
+  isAutoconnectCredential: boolean
 }
 
 /**
@@ -95,7 +97,10 @@ export type AmbireIceThpClientOptions = {
    * on: typed in Ambire, or on the device. Without it, it's typed on the device.
    */
   getPassphrase?: () => Promise<{ passphrase: string } | { onDevice: true }>
-  /** Called with new credentials once the device was paired with a code */
+  /**
+   * Called with the credentials to keep: once the device was paired with a code, and when a
+   * known host's credential is replaced with one that connects without asking
+   */
   onPaired?: (pairing: AmbireIcePairing) => Promise<void>
   /**
    * Asks the user for the 6-digit code the device shows while pairing. Without it, a device
@@ -457,11 +462,14 @@ class AmbireIceThpClient {
       encryptedPayload: noise.encryptedPayload
     })
 
+    const credential = noise.credentials?.credential
     return {
       trezorState: completion.state,
       hostStaticKey: noise.staticKey,
       hostStaticPublicKey: noise.hostStaticKeys.publicKey.toString('hex'),
-      credential: noise.credentials?.credential
+      credential,
+      isAutoconnectCredential: !!pairing?.credentials.find((c) => c.credential === credential)
+        ?.autoconnect
     }
   }
 
@@ -482,13 +490,42 @@ class AmbireIceThpClient {
     await this.#pairNewHost(handshake, pairingMethods)
   }
 
-  /** Credential phase for a host the device knows: it asks the user to allow the connection */
-  async #confirmKnownHost({ hostStaticPublicKey, credential }: HandshakeResult) {
-    await this.#callAndAckButtons('ThpCredentialRequest', {
-      autoconnect: false,
-      host_static_public_key: hostStaticPublicKey,
-      credential
-    })
+  /**
+   * Credential phase for a host the device knows. With an autoconnect credential the device
+   * connects without asking. Otherwise it asks the user to allow the connection, and this time
+   * also to let Ambire connect without asking from now on: the credential it then issues
+   * replaces the stored one. Without that, every first connection after the device powers on
+   * is a "Connect?" prompt of its own, and the device goes back to its homescreen before the
+   * request the user is waiting for.
+   */
+  async #confirmKnownHost({
+    hostStaticKey,
+    hostStaticPublicKey,
+    credential,
+    isAutoconnectCredential
+  }: HandshakeResult) {
+    if (!isAutoconnectCredential) {
+      const { message: issued } = await this.#callAndAckButtons('ThpCredentialRequest', {
+        autoconnect: true,
+        host_static_public_key: hostStaticPublicKey,
+        credential
+      })
+      const pairing = await this.#options.getPairing()
+      const otherDevices = (pairing?.credentials ?? []).filter(
+        (c) => c.trezor_static_public_key !== issued.trezor_static_public_key
+      )
+      await this.#options.onPaired?.({
+        staticKey: hostStaticKey.toString('hex'),
+        credentials: [
+          ...otherDevices,
+          {
+            trezor_static_public_key: issued.trezor_static_public_key,
+            credential: issued.credential,
+            autoconnect: true
+          }
+        ]
+      })
+    }
     await this.#callAndAckButtons('ThpEndRequest', {})
   }
 

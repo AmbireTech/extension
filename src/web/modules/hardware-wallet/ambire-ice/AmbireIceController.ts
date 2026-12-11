@@ -7,7 +7,7 @@ import type {
 import AmbireIceThpClient from './AmbireIceThpClient'
 import AmbireIceWalletSDK from './AmbireIceWalletSDK'
 import { isAmbireIceUsbDevice } from './constants'
-import { getAmbireIcePairing } from './pairingStorage'
+import { getAmbireIcePairing, setAmbireIcePairing } from './pairingStorage'
 import { requestAmbireIcePassphrase } from './passphrasePrompt'
 
 /**
@@ -41,6 +41,7 @@ class AmbireIceController implements TrezorControllerInterface {
   constructor() {
     this.#client = new AmbireIceThpClient({
       getPairing: getAmbireIcePairing,
+      onPaired: setAmbireIcePairing,
       getPassphrase: requestAmbireIcePassphrase
     })
     this.walletSDK = new AmbireIceWalletSDK(this.#client) as unknown as TrezorWalletSDK
