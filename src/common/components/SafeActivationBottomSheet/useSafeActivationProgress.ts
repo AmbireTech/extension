@@ -81,7 +81,12 @@ const useSafeActivationProgress = (account: Account | null) => {
       type: 'method',
       params: {
         method: 'updateAccountState',
-        args: [accountAddr, 'latest', doneChainIds.map((chainId) => BigInt(chainId)), true]
+        args: [
+          accountAddr,
+          'latest',
+          doneChainIds.map((chainId) => BigInt(chainId)),
+          { force: true }
+        ]
       }
     })
     // eslint-disable-next-line react-hooks/set-state-in-effect

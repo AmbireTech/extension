@@ -10,9 +10,9 @@ export const MOBILE_CRITICAL_CONTROLLERS: (keyof AllControllersMappingType)[] = 
   'AccountsController',
   'SelectedAccountController',
   'WalletStateController',
-  // The invite gate redirect must be decided before the first paint, otherwise the user gets a
-  // flash of the get-started screen before being sent to the invite screen.
-  'InviteController',
+  // The flags decide what a screen shows and requests (for example, token icons are fetched only
+  // while a flag is on), so no screen may paint before the saved flags are in the store.
+  'FeatureFlagsController',
   // GetStarted crashes without main. Consider removing it and unifying the critical controller
   // logic with web so it's route-driven. (useGetStarted causes the crash)
   'MainController'

@@ -16,6 +16,7 @@ import useTheme from '@common/hooks/useTheme'
 import { QrSigningStep, QrSignRequest } from '@common/modules/hardware-wallets/qr/types'
 import QrSignRequestScreen from '@common/modules/hardware-wallets/screens/QrSignRequestScreen'
 import QrSignResponseScanner from '@common/modules/hardware-wallets/screens/QrSignResponseScanner'
+import MevProtectionWaitingNotice from '@common/modules/sign-account-op/components/MevProtectionWaitingNotice'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
@@ -38,6 +39,11 @@ type Props = {
   submitSignatureResponse: (payload: string | Uint8Array) => void
   onReject: () => void
   handleQrSigningFlowOnBackPressed: () => void
+  /**
+   * A batch sent with MEV protection waits for each transaction to be confirmed before the
+   * next one can be signed, so there's no request to show in between
+   */
+  isWaitingForPreviousTxn?: boolean
 }
 
 const QrSigningFlowScreen = ({
@@ -51,7 +57,8 @@ const QrSigningFlowScreen = ({
   onContinue,
   submitSignatureResponse,
   onReject,
-  handleQrSigningFlowOnBackPressed
+  handleQrSigningFlowOnBackPressed,
+  isWaitingForPreviousTxn = false
 }: Props) => {
   const { ref, open, close } = useSheetRef()
   const { isCompactLayout: withMobileLayout } = useCompactLayout()
@@ -123,7 +130,15 @@ const QrSigningFlowScreen = ({
         handleClose={step === 'scan-response' ? handleQrSigningFlowOnBackPressed : undefined}
       />
 
-      {!request ? (
+      {!request && isWaitingForPreviousTxn ? (
+        <View style={spacings.pbLg}>
+          <MevProtectionWaitingNotice
+            next={(transactionProgress?.current ?? 0) + 1}
+            total={transactionProgress?.total ?? 0}
+          />
+        </View>
+      ) : null}
+      {!request && !isWaitingForPreviousTxn ? (
         <View style={[flexbox.alignCenter, spacings.ptXl, spacings.pbLg]}>
           <Text weight="medium" fontSize={18} style={[flexbox.center, spacings.mbSm]}>
             {t('Unable to start QR signing')}
@@ -144,7 +159,8 @@ const QrSigningFlowScreen = ({
             />
           </FooterGlassView>
         </View>
-      ) : step === 'show-request' ? (
+      ) : null}
+      {!!request && step === 'show-request' ? (
         <QrSignRequestScreen
           urType={request.urType}
           urCborHex={request.urCborHex}
@@ -154,7 +170,8 @@ const QrSigningFlowScreen = ({
           humanization={humanization}
           isTooLargeForDevice={!!request.isTooLargeForDevice}
         />
-      ) : step === 'scan-response' ? (
+      ) : null}
+      {!!request && step === 'scan-response' ? (
         <QrSignResponseScanner onSignatureScanned={(payload) => submitSignatureResponse(payload)} />
       ) : null}
     </BottomSheet>

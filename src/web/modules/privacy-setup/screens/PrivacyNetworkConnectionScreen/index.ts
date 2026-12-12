@@ -1,0 +1,3 @@
+import PrivacyNetworkConnectionScreen from './PrivacyNetworkConnectionScreen'
+
+export default PrivacyNetworkConnectionScreen

@@ -1,4 +1,6 @@
 import { Network } from '@ambire-common/interfaces/network'
+import { isValidURL } from '@ambire-common/services/validations'
+import { fetchRpcChainId, getRpcProvider } from '@ambire-common/services/provider'
 
 export const DISABLED_BUNDLER_DEFAULT = 'Using Pimlico'
 
@@ -160,4 +162,36 @@ export {
   getNetworkFormErrors,
   handleErrors,
   NO_RPC_URL_ERROR
+}
+
+/**
+ * Reads the chain id the RPC endpoint reports. Throws when the endpoint is unreachable
+ * or is not a JSON-RPC node.
+ */
+export const getRpcChainId = async (rpcUrl: string, expectedChainId?: string | number) => {
+  // no need to call the global provider from ambire-common
+  const rpc = getRpcProvider([rpcUrl], expectedChainId ? Number(expectedChainId) : undefined)
+
+  try {
+    // Asked explicitly: with an expected chain id the provider takes it for granted and never
+    // asks the RPC, so an RPC of another chain would pass
+    return await fetchRpcChainId(rpc)
+  } finally {
+    rpc.destroy()
+  }
+}
+
+/** Why an RPC address can't be added, before asking the RPC anything */
+export type RpcUrlFormatError = 'missingProtocol' | 'invalid' | 'alreadyAdded'
+
+/** Checks the form of an RPC address the user typed, and that it isn't added already */
+export const getRpcUrlFormatError = (
+  rpcUrl: string,
+  rpcUrls: string[]
+): RpcUrlFormatError | null => {
+  if (!rpcUrl.startsWith('http')) return 'missingProtocol'
+  if (!isValidURL(rpcUrl)) return 'invalid'
+  if (rpcUrls.includes(rpcUrl)) return 'alreadyAdded'
+
+  return null
 }

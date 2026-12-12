@@ -19,6 +19,7 @@ import useUnsupportedAccountKeys from '@common/hooks/useUnsupportedAccountKeys'
 import useLedger from '@common/modules/hardware-wallets/hooks/useLedger'
 import useOneKey from '@common/modules/hardware-wallets/hooks/useOneKey'
 import useQrSigningFlow from '@common/modules/hardware-wallets/hooks/useQrSigningFlow'
+import { playHaptic } from '@common/services/haptics'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -302,6 +303,7 @@ const useSignMessage = () => {
         signersPendingWarningRef.current = signers
         isSigningPendingWarningRef.current = true
         openWarningModal()
+        playHaptic('warning')
         return
       }
 
@@ -335,6 +337,7 @@ const useSignMessage = () => {
       }
 
       const signWithChosenSigners = () => {
+        playHaptic('commit')
         dispatch({
           type: 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE',
           params: { signers: chosenSigners }
@@ -386,12 +389,16 @@ const useSignMessage = () => {
 
     // Another warning has to be confirmed too. The open confirmation shows it next, once the
     // state that records this one updates
-    if (getWarningToConfirm(humanizedMessage?.warnings, requestId, nextConfirmedWarningKeys)) return
+    if (getWarningToConfirm(humanizedMessage?.warnings, requestId, nextConfirmedWarningKeys)) {
+      playHaptic('warning')
+      return
+    }
 
     const signers = signersPendingWarningRef.current
     signersPendingWarningRef.current = undefined
     isSigningPendingWarningRef.current = false
     closeWarningModal()
+    playHaptic('commit')
     // Continues the signing the warning stopped, with the signers Sign was pressed with
     handleSign(signers, nextConfirmedWarningKeys)
   }, [

@@ -32,7 +32,7 @@ jobs:
           fetch-depth: 1
 
       - name: Add SSH key for private submodule
-        uses: webfactory/ssh-agent@v0.9.1
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.DEPLOY_KEY }}
 

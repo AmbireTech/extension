@@ -7,16 +7,14 @@ import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
 import DragIndicatorIcon from '@common/assets/svg/DragIndicatorIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountKeysBottomSheet from '@common/components/AccountKeysBottomSheet'
-import BottomSheet from '@common/components/BottomSheet'
-import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import { PanelTitle } from '@common/components/Panel/Panel'
+import RemoveAccountBottomSheet from '@common/components/RemoveAccountBottomSheet'
 import SafeActivationBottomSheet from '@common/components/SafeActivationBottomSheet'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
-import { isMobile, isWeb } from '@common/config/env'
+import { isMobile } from '@common/config/env'
 import useAccountsList from '@common/hooks/useAccountsList'
 import useController from '@common/hooks/useController'
 import useElementSize from '@common/hooks/useElementSize'
@@ -27,9 +25,8 @@ import AddAccount from '@common/modules/account-select/components/AddAccount'
 import SyncBottomSheet from '@common/modules/app-data-sync/components/SyncBottomSheet'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_MI, SPACING_SM } from '@common/styles/spacings'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
-import text from '@common/styles/utils/text'
 import {
   MobileLayoutContainer,
   MobileLayoutWrapperMainContent
@@ -70,7 +67,6 @@ const AccountsSettingsScreen = () => {
   const { minElementWidthSize, maxElementWidthSize } = useElementSize(accountsContainerRef)
   const { navigate } = useNavigation()
   const { dispatch: accountsDispatch } = useController('AccountsController')
-  const { dispatch: mainDispatch } = useController('MainController')
   const { theme } = useTheme()
   const isListMounted = useIsAfterFirstFrame()
   const {
@@ -171,18 +167,7 @@ const AccountsSettingsScreen = () => {
     [setExportImportAccount, openAccountSettings, setAccountToRemove]
   )
 
-  const removeAccount = useCallback(() => {
-    if (!accountToRemove) return
-
-    mainDispatch({
-      type: 'method',
-      params: {
-        method: 'removeAccount',
-        args: [accountToRemove.addr]
-      }
-    })
-    closeRemoveAccount()
-  }, [accountToRemove, mainDispatch, closeRemoveAccount])
+  const clearAccountToRemove = useCallback(() => setAccountToRemove(null), [])
 
   const renderItem = useCallback(
     (
@@ -319,55 +304,12 @@ const AccountsSettingsScreen = () => {
           showExportImport
           removableKeys="all"
         />
-        <BottomSheet
-          id="remove-account-seed-sheet"
-          type={isWeb ? 'modal' : 'bottom-sheet'}
+        <RemoveAccountBottomSheet
           sheetRef={sheetRefRemoveAccount}
-          closeBottomSheet={() => {
-            setAccountToRemove(null)
-            closeRemoveAccount()
-          }}
-          onBackdropPress={() => {
-            setAccountToRemove(null)
-            closeRemoveAccount()
-          }}
-          scrollViewProps={isWeb ? { contentContainerStyle: { flex: 1 } } : undefined}
-          containerInnerWrapperStyles={{ flex: 1 }}
-          style={isWeb ? { maxWidth: 432, minHeight: 432, ...spacings.pvLg } : undefined}
-        >
-          <SheetHeaderRow style={spacings.mbLg}>
-            <View
-              style={[
-                flexbox.directionRow,
-                flexbox.alignCenter,
-                common.fullWidth,
-                isWeb && spacings.mbLg
-              ]}
-            >
-              <PanelTitle
-                title={t('Remove {{ label }}', {
-                  label: accountToRemove?.preferences?.label || 'account'
-                })}
-                style={isMobile ? text.center : text.left}
-              />
-            </View>
-          </SheetHeaderRow>
-          <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
-            <Text fontSize={16} weight="medium" style={{ ...spacings.mb, textAlign: 'center' }}>
-              {t('Are you sure you want to remove this account?')}
-            </Text>
-          </View>
-          <View style={isWeb ? flexbox.alignCenter : {}}>
-            <Button
-              testID="confirm-remove-account-button"
-              type="danger"
-              style={spacings.mtTy}
-              hasBottomSpacing={false}
-              text={t('Remove account')}
-              onPress={removeAccount}
-            />
-          </View>
-        </BottomSheet>
+          account={accountToRemove}
+          closeBottomSheet={closeRemoveAccount}
+          onClosed={clearAccountToRemove}
+        />
         <AddAccount sheetRef={sheetRef} closeBottomSheet={closeBottomSheet} />
         <SyncBottomSheet
           sheetRef={syncSheetRef}

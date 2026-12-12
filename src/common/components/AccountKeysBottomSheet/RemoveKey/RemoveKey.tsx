@@ -20,12 +20,18 @@ import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { ACCOUNT_AVATAR_SIZE } from '@common/modules/account-select/components/Account/styles'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import joinNames from '@common/utils/joinNames'
-import { getKeyDeviceName, selectKeys, selectUnsupportedKeys } from '@common/utils/keys'
+import {
+  getKeyDeviceName,
+  isKeyFromSavedSeed,
+  selectKeys,
+  selectUnsupportedKeys
+} from '@common/utils/keys'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -127,10 +133,8 @@ const RemoveKey: FC<Props> = ({
   }
 
   const isPrivateKey = keyToRemove.type === 'internal'
-  const fromSeedId = storedKey?.type === 'internal' ? storedKey.meta.fromSeedId : undefined
   // A key derived from a recovery phrase saved in the app can be added again from it
-  const isSavedAsRecoveryPhrase =
-    isPrivateKey && !!fromSeedId && seeds.some((seed) => seed.id === fromSeedId)
+  const isSavedAsRecoveryPhrase = isPrivateKey && isKeyFromSavedSeed(storedKey, seeds)
   const isLostWithoutBackup = isPrivateKey && !isSavedAsRecoveryPhrase
   const deviceName = getKeyDeviceName(keyToRemove.type)
 
@@ -146,6 +150,7 @@ const RemoveKey: FC<Props> = ({
   )
 
   const handleRemove = useCallback(async () => {
+    playHaptic('commit')
     setIsRemoving(true)
     setPreviewBeforeRemoval({ storedKey: liveStoredKey, affectedAccounts: liveAffectedAccounts })
     try {

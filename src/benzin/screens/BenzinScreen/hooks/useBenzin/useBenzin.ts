@@ -102,7 +102,7 @@ const useBenzin = ({ onOpenExplorer, extensionAccOp, params: directParams }: Pro
     // ambire-common) never gets one. Setting it twice is a no-op.
     if (providers?.[network.chainId.toString()]) return
 
-    providerDispatch({ type: 'method', params: { method: 'setProvider', args: [network] } })
+    providerDispatch({ type: 'method', params: { method: 'syncProvider', args: [network] } })
   }, [network, providers, providerDispatch])
 
   const switcher = useMemo(() => {

@@ -11,7 +11,13 @@ export default function useDappVerificationHoldButtonType(
   return useMemo(() => {
     const safeBanners = banners || []
 
-    if (safeBanners.some((banner) => banner.id === DAPP_VERIFICATION_BANNER_IDS.BLACKLISTED))
+    if (
+      safeBanners.some(
+        (banner) =>
+          banner.id === DAPP_VERIFICATION_BANNER_IDS.BLACKLISTED ||
+          banner.id === WARNINGS.incomingTokenCannotBeSold.id
+      )
+    )
       return 'dangerFilled'
 
     if (
@@ -21,7 +27,8 @@ export default function useDappVerificationHoldButtonType(
           banner.id === DAPP_VERIFICATION_BANNER_IDS.SUSPICIOUS_HOSTING ||
           banner.id === DAPP_VERIFICATION_BANNER_IDS.LOADING ||
           banner.id === DAPP_VERIFICATION_BANNER_IDS.NOT_IN_CATALOG ||
-          banner.id === WARNINGS.significantBalanceDecrease.id
+          banner.id === WARNINGS.significantBalanceDecrease.id ||
+          banner.id === WARNINGS.incomingTokenHighSellFee.id
       )
     )
       return 'warning'

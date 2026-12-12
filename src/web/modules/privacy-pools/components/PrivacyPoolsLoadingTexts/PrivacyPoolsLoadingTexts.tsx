@@ -31,21 +31,33 @@ const REDUCED_MOTION_TEXT_DURATION_MS = 2600
 const FADE_IN_MS = 480
 /** How far a text slides while it fades, upwards like a ticker. */
 const SLIDE_DISTANCE = 6
+/** However soon the wait ends, a text stays up at least this long, so that it can be read */
+const MIN_TEXT_VISIBLE_MS = 1000
+
+interface Props {
+  /** Whether the wait is over. The text then fades out, once it has been up long enough. */
+  isDone: boolean
+  /** Called once the text has faded out after the wait */
+  onDone: () => void
+}
 
 /**
  * Rotating texts shown while a Privacy Pools transfer is being prepared: proving it and pricing
  * it take a while, so this keeps the wait from looking stuck, like an AI assistant's loading
- * texts. Mount it only while loading, so every wait starts from the first text.
+ * texts. Mount it as the wait starts, so every wait starts from the first text, and keep it until
+ * `onDone`, so that its last text fades out instead of being cut off.
  *
  * Each text gets one shimmer sweep and fades out as the band leaves it, both timed from the same
  * constants, so the two never drift apart.
  */
-const PrivacyPoolsLoadingTexts = () => {
+const PrivacyPoolsLoadingTexts = ({ isDone, onDone }: Props) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const [textIndex, setTextIndex] = useState(0)
   const [opacity] = useState(() => new Animated.Value(1))
   const [translateY] = useState(() => new Animated.Value(0))
+  // When the current text appeared, as the one before it started fading in
+  const textShownAt = useRef(0)
 
   const texts = useMemo(
     () => [
@@ -66,25 +78,36 @@ const PrivacyPoolsLoadingTexts = () => {
     () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   )
 
+  /**
+   * Fades the current text out upwards, then calls `onFadedOut`. Starting it again stops the
+   * fade already running, without calling the stopped one's `onFadedOut`.
+   */
+  const fadeOutText = useCallback(
+    (onFadedOut: () => void) => {
+      runningAnimation.current = Animated.parallel([
+        Animated.timing(opacity, {
+          toValue: 0,
+          duration: FADE_OUT_MS,
+          easing: Easing.in(Easing.ease),
+          useNativeDriver: !isWeb
+        }),
+        Animated.timing(translateY, {
+          toValue: -SLIDE_DISTANCE,
+          duration: FADE_OUT_MS,
+          easing: Easing.in(Easing.ease),
+          useNativeDriver: !isWeb
+        })
+      ])
+      runningAnimation.current.start(({ finished }) => {
+        if (finished) onFadedOut()
+      })
+    },
+    [opacity, translateY]
+  )
+
   /** Fades the current text out upwards, then the next one in from below. */
   const showNextText = useCallback(() => {
-    runningAnimation.current = Animated.parallel([
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: FADE_OUT_MS,
-        easing: Easing.in(Easing.ease),
-        useNativeDriver: !isWeb
-      }),
-      Animated.timing(translateY, {
-        toValue: -SLIDE_DISTANCE,
-        duration: FADE_OUT_MS,
-        easing: Easing.in(Easing.ease),
-        useNativeDriver: !isWeb
-      })
-    ])
-    runningAnimation.current.start(({ finished }) => {
-      if (!finished) return
-
+    fadeOutText(() => {
       setTextIndex((index) => (index + 1) % texts.length)
       translateY.setValue(SLIDE_DISTANCE)
       runningAnimation.current = Animated.parallel([
@@ -103,19 +126,33 @@ const PrivacyPoolsLoadingTexts = () => {
       ])
       runningAnimation.current.start()
     })
-  }, [opacity, texts.length, translateY])
+  }, [fadeOutText, opacity, texts.length, translateY])
+
+  // Before the timer below, which reads it in the same commit
+  useEffect(() => {
+    textShownAt.current = Date.now()
+  }, [textIndex])
 
   // Counted from when each text appears, as its sweep starts with it. With no shimmer, a plain timer
   useEffect(() => {
-    const timeoutId = setTimeout(
-      showNextText,
-      prefersReducedMotion ? REDUCED_MOTION_TEXT_DURATION_MS : TEXT_DURATION_MS
-    )
+    if (!isDone) {
+      const timeoutId = setTimeout(
+        showNextText,
+        prefersReducedMotion ? REDUCED_MOTION_TEXT_DURATION_MS : TEXT_DURATION_MS
+      )
+
+      return () => clearTimeout(timeoutId)
+    }
+
+    // Once the wait is over, the text fades out as the ones before it did, as soon as it has been
+    // up long enough. A text already fading out to the next one fades out for good instead
+    const timeLeft = Math.max(0, MIN_TEXT_VISIBLE_MS - (Date.now() - textShownAt.current))
+    const timeoutId = setTimeout(() => fadeOutText(onDone), timeLeft)
 
     return () => clearTimeout(timeoutId)
-  }, [prefersReducedMotion, showNextText, textIndex])
+  }, [fadeOutText, isDone, onDone, prefersReducedMotion, showNextText, textIndex])
 
-  // Stops a fade still running when the wait ends
+  // Stops a fade still running when it is unmounted
   useEffect(() => () => runningAnimation.current?.stop(), [])
 
   // A purple band sweeping over the primary text color - black in the light theme, white in the dark

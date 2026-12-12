@@ -1,4 +1,3 @@
-import { setStringAsync } from 'expo-clipboard'
 import React, { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 
@@ -16,6 +15,7 @@ import useToast from '@common/hooks/useToast'
 import { getTenderlySimulationLink } from '@common/modules/sign-account-op/helpers/tenderlySimulation'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import { setStringAsync } from '@common/utils/clipboard'
 
 import getStyles from './styles'
 

@@ -13,6 +13,12 @@ import TransactionSummary from '@common/modules/sign-account-op/components/Trans
 import spacings from '@common/styles/spacings'
 import DelegationHumanization from '@web/components/DelegationHumanization'
 
+const BANNERS_SHOWN_ON_SIMULATION = [
+  WARNINGS.significantBalanceDecrease.id,
+  WARNINGS.incomingTokenCannotBeSold.id,
+  WARNINGS.incomingTokenHighSellFee.id
+]
+
 interface Props {
   network?: Network
   setDelegation?: boolean
@@ -34,9 +40,10 @@ const PendingTransactions: FC<Props> = ({
   const { isCompactLayout } = useCompactLayout()
   const { humanization, banners } = signAccountOpState || controllerSignAccountOpState || {}
 
-  // The significant balance decrease warning is shown on the simulation's "Assets out" card
+  // The significant balance decrease warning is shown on the simulation's "Assets out" card, and
+  // the incoming token sale warnings on its "Assets in" card
   const visibleBanners = useMemo(
-    () => banners?.filter((banner) => banner.id !== WARNINGS.significantBalanceDecrease.id),
+    () => banners?.filter((banner) => !BANNERS_SHOWN_ON_SIMULATION.includes(banner.id)),
     [banners]
   )
 

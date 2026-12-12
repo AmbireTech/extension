@@ -11,6 +11,7 @@ import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import { THEME_TYPES, ThemeType } from '@common/styles/themeConfig'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 
 const ThemeControlOption = () => {
   const { t } = useTranslation()
@@ -44,8 +45,9 @@ const ThemeControlOption = () => {
 
   return (
     <ControlOption
-      title={t('Theme mode')}
-      description={t('Choose between light, dark or system mode.')}
+      settingsItemId="theme"
+      title={t(SETTINGS_ITEMS.theme.title)}
+      description={t(SETTINGS_ITEMS.theme.description)}
       style={spacings.mbTy}
       renderIcon={
         selectedThemeType === THEME_TYPES.SYSTEM ? (
@@ -68,7 +70,7 @@ const ThemeControlOption = () => {
           })
         }}
         withSearch={false}
-        bottomSheetTitle={t('Theme mode')}
+        bottomSheetTitle={t(SETTINGS_ITEMS.theme.title)}
         options={THEME_SELECT_OPTIONS}
         value={selectedOption}
         selectStyle={isMobile ? { height: 42 } : undefined}

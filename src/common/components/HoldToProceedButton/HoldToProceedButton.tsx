@@ -4,6 +4,7 @@ import { Animated, PanResponder, StyleProp, ViewStyle } from 'react-native'
 import Button, { Props as CommonButtonProps } from '@common/components/Button'
 import { isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 
 export type Props = Omit<
@@ -65,6 +66,7 @@ const HoldToProceedButton: FC<Props> = ({
     holdStartTimeoutRef.current = setTimeout(() => {
       setIsHolding(true)
       isCurrentlyHoldingRef.current = true
+      playHaptic('tap')
 
       // Progress animation
       animationRef.current = Animated.timing(progressAnim, {
@@ -77,6 +79,7 @@ const HoldToProceedButton: FC<Props> = ({
         if (finished && isCurrentlyHoldingRef.current) {
           isCompletedRef.current = true
           setIsCompleted(true)
+          playHaptic('commit')
           // Add a small delay before calling completion handler
           holdTimeoutRef.current = setTimeout(() => {
             onHoldComplete()

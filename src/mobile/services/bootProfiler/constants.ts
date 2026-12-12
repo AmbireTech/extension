@@ -82,6 +82,7 @@ export const BOOT_MARK = {
   rnMainCtrlConstructed: 'rn.mainCtrl.constructed',
   rnWalletStateCtrlConstructed: 'rn.walletStateCtrl.constructed',
   rnAutoLockCtrlConstructed: 'rn.autoLockCtrl.constructed',
+  rnNotificationsStarted: 'rn.notifications.started',
   rnControllersReady: 'rn.controllers.ready',
   rnBootPhaseFull: 'rn.bootPhase.full',
   rnStoreCriticalReady: 'rn.store.criticalReady',

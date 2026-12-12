@@ -16,6 +16,7 @@ import {
   getLatticeErrorMessage,
   getLatticeResponseCode,
   isLatticeRequestFailure,
+  isLatticeUnavailable,
   LATTICE_APP_NAME,
   LATTICE_BASE_URL,
   LATTICE_ERROR_MESSAGES,
@@ -68,6 +69,16 @@ export type LatticePendingPairing = {
   codeShownAt: number | null
 }
 
+/**
+ * What the signing window shows while a signature needs the Lattice1:
+ * - `connecting`: connecting to it before signing
+ * - `needsPairing`: waiting for the user to connect it (there is no saved Lattice1, or it no
+ *   longer knows Ambire)
+ * - `unavailable`: it didn't answer or takes no requests (e.g. it's off, offline or showing
+ *   another screen), waiting for the user to try again
+ */
+export type LatticeSigningStatus = 'connecting' | 'needsPairing' | 'unavailable'
+
 /** A pairing in progress, with the SDK client and the session key it pairs */
 type Pairing = {
   client: GridPlusSDKClient
@@ -82,10 +93,13 @@ const NOT_CONNECTED_FOR_ACCOUNT_LIST_MESSAGE =
   'Your Lattice1 is no longer connected to Ambire. Go back and connect it again.'
 const NOT_CONNECTED_AFTER_PAIRING_MESSAGE =
   'Your Lattice1 is no longer connected to Ambire. Please try signing again.'
-const SIGNING_PAIRING_IN_PROGRESS_MESSAGE =
+const ANOTHER_SIGNATURE_WAITING_MESSAGE =
   'Another signature is waiting for your Lattice1 to connect. Finish or cancel it first.'
 const CONNECTION_CHANGED_MESSAGE =
   'Your Lattice1 connection changed while connecting to it. Please try again.'
+
+/** Connecting failed because the Lattice1 is unavailable, see `isLatticeUnavailable` */
+class LatticeUnavailableError extends ExternalSignerError {}
 
 /** An SDK client for the session, which talks to the Lattice1 once connected */
 const createClient = ({
@@ -144,16 +158,17 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   pendingPairing: LatticePendingPairing | null = null
 
   /**
-   * A signature waiting for the user to connect the Lattice1 in the signing window. Resolved
-   * once a pairing completes, rejected when the user cancels or signing ends.
+   * A signature waiting for the user in the signing window, to connect the Lattice1 or to try
+   * again once it's available. Resolved once a pairing completes or the user tries again,
+   * rejected when the user cancels or signing ends.
    */
-  #signingPairingWait: {
+  #signingWait: {
     resolve: () => void
     reject: (error: ExternalSignerError) => void
   } | null = null
 
-  /** Whether a signature waits for the user to connect the Lattice1, for the signing window */
-  isWaitingForSigningPairing = false
+  /** What the signing window shows for the Lattice1, or null when signing doesn't need it */
+  signingStatus: LatticeSigningStatus | null = null
 
   // Private, behind an accessor, so it is not part of the state sent to the UI (see
   // `EventEmitter.toJSON`): the SDK client holds the session key
@@ -211,24 +226,25 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   /**
    * Connects the Lattice1 for signing. When there is no saved Lattice1, or it no longer knows
    * Ambire (e.g. Ambire was removed from its Permissions), the signing window asks the user to
-   * connect it (see `isWaitingForSigningPairing`), and signing goes on once it is connected.
+   * connect it, and signing goes on once it is connected. When the Lattice1 is unavailable, the
+   * signing window tells what to check and waits for the user to try again (see `signingStatus`).
    */
   async unlock() {
     // Refused before connecting, which could replace the code the other signature waits for
-    if (this.#signingPairingWait) {
-      throw new ExternalSignerError(SIGNING_PAIRING_IN_PROGRESS_MESSAGE)
+    if (this.#signingWait) {
+      throw new ExternalSignerError(ANOTHER_SIGNATURE_WAITING_MESSAGE)
     }
 
     const wasUnlocked = this.isUnlocked()
-    const isSessionPaired = await this.#reconnect()
+    const isSessionPaired = await this.#reconnectForSigning()
     if (isSessionPaired) return wasUnlocked ? 'ALREADY_UNLOCKED' : 'JUST_UNLOCKED'
 
     if (isSessionPaired === false) this.#waitForCodeWithCurrentSession()
-    await this.#waitForSigningPairing()
+    await this.#waitInSigningWindow('needsPairing')
 
     // Connects once more before signing, as the Lattice Connector did. A transaction sent right
     // after pairing, without it, froze the Lattice1 (firmware 0.18.9) in the device tests
-    const isPairedAfterPairing = await this.#reconnect()
+    const isPairedAfterPairing = await this.#reconnectForSigning()
     if (!isPairedAfterPairing) {
       // Not paired, so the Lattice1 shows a code again, which nothing waits for
       if (this.walletSDK) void this.#closeCodeScreen(this.walletSDK)
@@ -296,6 +312,30 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     if (isPaired && this.#unsavedSession) await this.#saveSession(this.#unsavedSession)
 
     return isPaired
+  }
+
+  /**
+   * `#reconnect` for signing, which the signing window shows. When the Lattice1 is unavailable,
+   * waits for the user to try again, then connects again, or fails once the user cancels.
+   */
+  async #reconnectForSigning(): Promise<boolean | null> {
+    this.#setSigningStatus('connecting')
+    try {
+      return await this.#reconnect()
+    } catch (error) {
+      if (!(error instanceof LatticeUnavailableError)) throw error
+    } finally {
+      // Not while waiting for the user, which `#waitInSigningWindow` shows
+      if (this.signingStatus === 'connecting') this.#setSigningStatus(null)
+    }
+
+    await this.#waitInSigningWindow('unavailable')
+    return this.#reconnectForSigning()
+  }
+
+  #setSigningStatus(signingStatus: LatticeSigningStatus | null) {
+    this.signingStatus = signingStatus
+    this.emitUpdate()
   }
 
   /**
@@ -492,20 +532,28 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   }
 
   /**
-   * Stops the signature waiting for the Lattice1 to connect, when the user cancels connecting
-   * it in the signing window
+   * Stops the signature waiting for the user, when the user cancels connecting the Lattice1 in
+   * the signing window
    */
-  cancelSigningPairing(requestId?: string) {
-    this.#stopSigningPairing()
+  cancelSigningConnection(requestId?: string) {
+    this.#stopSigningWait()
+    this.#replyToRequest(requestId, { ok: true })
+  }
+
+  /** Connects again for the signature waiting for an unavailable Lattice1, when the user tries again */
+  retrySigningConnection(requestId?: string) {
+    // Not a signature waiting to pair, which goes on once paired, nor a second press while the
+    // first one connects again
+    if (this.signingStatus === 'unavailable') this.#settleSigningWait()
     this.#replyToRequest(requestId, { ok: true })
   }
 
   /**
-   * Stops a signature waiting for the Lattice1 to connect, when signing is aborted or its window
-   * closes. Signing also calls it when it starts and ends, which leaves everything else as is.
+   * Stops a signature waiting for the user, when signing is aborted or its window closes.
+   * Signing also calls it when it starts and ends, which leaves everything else as is.
    */
   async signingCleanup() {
-    this.#stopSigningPairing()
+    this.#stopSigningWait()
   }
 
   /** Disconnects the Lattice1 and removes its saved session, for "Use another Lattice" */
@@ -584,39 +632,41 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     // Saved even when it reconnects the saved session, which may have been removed in the
     // meantime (e.g. "Use another Lattice1" in another window)
     await this.#saveSession(pairing.session)
-    // A signature waiting for the Lattice1 goes on
-    this.#settleSigningPairingWait()
+    // A signature waiting for the Lattice1 goes on: it connects again when it waited for an
+    // unavailable Lattice1
+    this.#settleSigningWait()
   }
 
-  #waitForSigningPairing(): Promise<void> {
-    if (this.#signingPairingWait) {
-      return Promise.reject(new ExternalSignerError(SIGNING_PAIRING_IN_PROGRESS_MESSAGE))
+  /** Waits for the user in the signing window, which shows `signingStatus` */
+  #waitInSigningWindow(signingStatus: 'needsPairing' | 'unavailable'): Promise<void> {
+    if (this.#signingWait) {
+      return Promise.reject(new ExternalSignerError(ANOTHER_SIGNATURE_WAITING_MESSAGE))
     }
 
     return new Promise((resolve, reject) => {
-      this.#signingPairingWait = { resolve, reject }
-      this.isWaitingForSigningPairing = true
-      this.emitUpdate()
+      this.#signingWait = { resolve, reject }
+      this.#setSigningStatus(signingStatus)
     })
   }
 
   /** Lets the waiting signature go on, or fails it with `error` */
-  #settleSigningPairingWait(error?: ExternalSignerError) {
-    const wait = this.#signingPairingWait
+  #settleSigningWait(error?: ExternalSignerError) {
+    const wait = this.#signingWait
     if (!wait) return
 
-    this.#signingPairingWait = null
-    this.isWaitingForSigningPairing = false
-    this.emitUpdate()
+    this.#signingWait = null
+    this.#setSigningStatus(null)
     if (error) wait.reject(error)
     else wait.resolve()
   }
 
-  #stopSigningPairing() {
-    if (!this.#signingPairingWait) return
+  #stopSigningWait() {
+    if (!this.#signingWait) return
 
-    void this.#cancelPairing()
-    this.#settleSigningPairingWait(new ExternalSignerError(PAIRING_CANCELLED_MESSAGE))
+    // Only the signature's own pairing. While the Lattice1 is unavailable, a pairing in progress
+    // belongs to the connect screen, e.g. in another window
+    if (this.signingStatus === 'needsPairing') void this.#cancelPairing()
+    this.#settleSigningWait(new ExternalSignerError(PAIRING_CANCELLED_MESSAGE))
   }
 
   /** Whether the pairing completed, its client now used for signing */
@@ -848,6 +898,10 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       // for the SDK's 60s timeout.
       isPaired = await this.#connectClient(walletSDK, deviceId, () => this.walletSDK === walletSDK)
     } catch (error) {
+      // Signing waits for the user to try again (see `#reconnectForSigning`)
+      if (isLatticeUnavailable(error)) {
+        throw new LatticeUnavailableError(getLatticeErrorMessage(error).message)
+      }
       throw toLatticeError(error)
     }
     // Replaced while connecting (paired again on the connect screen or forgotten). Not

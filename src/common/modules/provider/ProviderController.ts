@@ -517,11 +517,6 @@ export class ProviderController {
       throw ethErrors.provider.unauthorized()
     }
 
-    const state = this.mainCtrl.accounts.accountStates[accountAddr]
-    if (!state) {
-      throw ethErrors.rpc.invalidParams(`account with address ${accountAddr} does not exist`)
-    }
-
     // PQ1 wallets batch atomically in one userOp, but `getBaseAccount` sees
     // them as EOAs — answer from the PQ1 module instead.
     if (isPq1Key(this.mainCtrl.keystore.keys, accountAddr)) {

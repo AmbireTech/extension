@@ -1,5 +1,6 @@
 import { HARDWARE_WALLET_DEVICE_NAMES } from '@ambire-common/consts/hardwareWallets'
 import { Key } from '@ambire-common/interfaces/keystore'
+import { getKeySeedId } from '@ambire-common/libs/keys/keys'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -17,3 +18,16 @@ export const selectUnsupportedKeys = (state: KeystoreState) => state.unsupported
 /** The name of the device behind a key, e.g. "Ledger", or an empty string for a private key */
 export const getKeyDeviceName = (type: Key['type']): string =>
   type === 'internal' ? '' : HARDWARE_WALLET_DEVICE_NAMES[type] || type
+
+/**
+ * Whether a key comes from a recovery phrase saved in the app, so it can be imported again from
+ * it. False for a hardware wallet key and for a private key imported on its own.
+ */
+export const isKeyFromSavedSeed = (
+  key: Key | undefined,
+  seeds: KeystoreState['seeds']
+): boolean => {
+  const seedId = key && getKeySeedId(key)
+
+  return !!seedId && !!seeds?.some((seed) => seed.id === seedId)
+}

@@ -23,6 +23,7 @@ import RpcCard from './RpcCard'
 type UpdateChainProps = {
   handleRetryWithDifferentRpcUrl: () => void
   areParamsValid: boolean | null
+  /** What the new RPC supports, once it's checked */
   features: NetworkFeature[]
   networkDetails?: AddNetworkRequestParams
   networkAlreadyAdded: Network
@@ -129,6 +130,8 @@ const UpdateChain = ({
                 color={theme.iconPrimary}
               />
             )}
+            {/* The new RPC isn't contacted before the user asks to check it, so what it supports
+            is unknown until then */}
             <RpcCard title="New RPC URL" url={networkDetails.selectedRpcUrl} isNew>
               <NetworkAvailableFeatures
                 hideBackgroundAndBorders
@@ -139,7 +142,7 @@ const UpdateChain = ({
                 handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
                 responsiveSizeMultiplier={responsiveSizeMultiplier}
                 withScroll
-                titleStyle={{ color: theme.success400 }}
+                titleStyle={{ color: theme.successText }}
               />
             </RpcCard>
           </View>
@@ -152,6 +155,7 @@ const UpdateChain = ({
               title={t(
                 'Make sure you trust this site and provider. You can change the RPC URL anytime in the network settings.'
               )}
+              titleFontSize={14}
               type="info"
             />
           </View>

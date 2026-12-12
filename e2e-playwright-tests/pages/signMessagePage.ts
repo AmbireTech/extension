@@ -4,7 +4,10 @@ import { SpeculosDevice } from 'libs/speculos-device'
 
 import { expect } from '@playwright/test'
 
+import { clickAndWaitForWindowClose, clickButtonThatClosesWindow } from '../utils/requestWindow'
 import { BasePage } from './basePage'
+
+const LEDGER_CONNECTION_DETECTION_MS = 5000
 
 export class SignMessagePage extends BasePage {
   async signMessage(
@@ -57,11 +60,9 @@ export class SignMessagePage extends BasePage {
     // treats it as always enabled. RN-Web only renders aria-disabled="true" while disabled and
     // drops the attribute entirely once enabled, so wait for it to no longer be "true".
     await expect(dappConnect).not.toHaveAttribute('aria-disabled', 'true', { timeout: 30000 })
-    await dappConnect.click()
-
     // The connect request window closes once the connection is authorized. Wait for that
     // instead of proceeding immediately, so signing only starts after the wallet is connected.
-    await actionWindowPage.waitForEvent('close', { timeout: 15000 })
+    await clickAndWaitForWindowClose(dappConnect)
 
     await signSubTab.click()
 
@@ -78,11 +79,14 @@ export class SignMessagePage extends BasePage {
     await expect(signMessageButton).toBeVisible({ timeout: 30000 })
 
     // Fixes flakiness caused by the emulator
+    // The app finds out that a Ledger is connected a moment after the window opens, and a press
+    // on Sign before that opens the "connect your Ledger" dialog instead of signing. Nothing in
+    // the window shows that the app found the device, so the wait is fixed.
     if (ledgerSimulatorControls) {
-      await ledgerSimulatorControls.wait(5000)
+      await ledgerSimulatorControls.wait(LEDGER_CONNECTION_DETECTION_MS)
     }
 
-    await signMessageButton.click()
+    await clickButtonThatClosesWindow(signMessageButton)
 
     // The signing authentication (password/biometrics re-confirmation) modal is mobile-only -
     // on web the keystore signs directly once signMessageButton is clicked, with no further

@@ -1,104 +1,97 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import AccountsIcon from '@common/assets/svg/AccountsIcon'
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
-import NetworksIcon from '@common/assets/svg/NetworksIcon'
-import SearchIcon from '@common/assets/svg/SearchIcon'
-import SidebarSecurityIcon from '@common/assets/svg/SidebarSecurityIcon'
-import SwapAndBridgeIcon from '@common/assets/svg/SwapAndBridgeIcon'
-import UnstakeIcon from '@common/assets/svg/UnstakeIcon'
-import ValueIcon from '@common/assets/svg/ValueIcon'
 import ExpandableCard from '@common/components/ExpandableCard'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
-import useTheme from '@common/hooks/useTheme'
+import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
 import OptOutControlOption from '@common/modules/settings/components/PrivacyOptOuts/OptOutControlOption'
+import SettingsSearchHighlight from '@common/modules/settings/components/SettingsSearchHighlight'
+import useSettingsSearchTarget from '@common/modules/settings/hooks/useSettingsSearchTarget'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
+
+// The same padding as the other rows, so the icons and the titles line up
+const HEADER_STYLE = { ...spacings.ph, ...spacings.pvSm }
 
 const AmbireApiOptions = () => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
+  const { targetRef, isHighlighted, endHighlight } = useSettingsSearchTarget('ambireApi')
 
   return (
     <ExpandableCard
       isInitiallyExpanded
       arrowPosition="right"
       style={spacings.mbTy}
+      contentStyle={HEADER_STYLE}
       content={
-        <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvMi, spacings.phTy]}>
-          <View style={spacings.mrTy}>
-            <AmbireLogoSquare width={24} height={24} />
-          </View>
-          <Text fontSize={16} weight="medium">
-            {t('Ambire API')}
+        <View ref={targetRef} style={[flexbox.directionRow, flexbox.alignCenter]}>
+          <PrivacyItemIconTile type="ambire" style={spacings.mrTy} />
+          <Text fontSize={14} weight="medium">
+            {t(SETTINGS_ITEMS.ambireApi.title)}
           </Text>
+          {isHighlighted && <SettingsSearchHighlight onEnd={endHighlight} />}
         </View>
       }
       expandedContent={
-        <View style={[spacings.plTy, spacings.pbTy]}>
+        <View>
           <OptOutControlOption
-            title={t('Networks configuration')}
-            description={t(
-              `Fetch the latest network configuration data that's the most compatible with Ambire.`
-            )}
-            icon={<NetworksIcon width={24} height={24} />}
+            settingsItemId="networkConfig"
+            title={t(SETTINGS_ITEMS.networkConfig.title)}
+            description={t(SETTINGS_ITEMS.networkConfig.description)}
+            icon={<PrivacyItemIconTile type="network" />}
             flag="networkConfig"
           />
           <OptOutControlOption
-            title={t('Tokens, NFTs & DeFi positions auto discovery')}
-            description={t(
-              'Fetch tokens, token icons and positions via Ambire API, using third party providers'
-            )}
-            icon={<SearchIcon width={24} height={24} />}
+            settingsItemId="tokenAndDefiAutoDiscovery"
+            title={t(SETTINGS_ITEMS.tokenAndDefiAutoDiscovery.title)}
+            description={t(SETTINGS_ITEMS.tokenAndDefiAutoDiscovery.description)}
+            icon={<PrivacyItemIconTile type="coins" />}
             flag="tokenAndDefiAutoDiscovery"
           />
           <OptOutControlOption
-            title={t('Token prices')}
-            description={t(
-              `Fetch token prices through Ambire's API. When off, prices are read from the network directly: fewer tokens get a price, and price changes and market data aren't shown.`
-            )}
-            icon={<ValueIcon width={24} height={24} color={theme.iconPrimary} />}
+            settingsItemId="tokenPrices"
+            title={t(SETTINGS_ITEMS.tokenPrices.title)}
+            description={t(SETTINGS_ITEMS.tokenPrices.description)}
+            icon={<PrivacyItemIconTile type="chart" />}
             flag="tokenPrices"
           />
           <OptOutControlOption
-            title={t('Transaction arguments decoding')}
-            description={t(
-              `Use Ambire's API to decode transaction arguments and show action names when signing calls`
-            )}
-            icon={<SearchIcon width={24} height={24} />}
+            settingsItemId="apiForFunctionSelectors"
+            title={t(SETTINGS_ITEMS.apiForFunctionSelectors.title)}
+            description={t(SETTINGS_ITEMS.apiForFunctionSelectors.description)}
+            icon={<PrivacyItemIconTile type="search" />}
             flag="apiForFunctionSelectors"
           />
           <OptOutControlOption
-            title={t('Ambire Smart accounts')}
-            description={t(
-              'Find and manage Ambire V1 smart accounts. Newly created V2 accounts are unaffected'
-            )}
-            icon={<AccountsIcon width={24} height={24} color={theme.iconPrimary} />}
+            settingsItemId="ambireSmartAccounts"
+            title={t(SETTINGS_ITEMS.ambireSmartAccounts.title)}
+            description={t(SETTINGS_ITEMS.ambireSmartAccounts.description)}
+            icon={<PrivacyItemIconTile type="user" />}
             flag="ambireSmartAccounts"
           />
           <OptOutControlOption
-            title={t('Scam & phishing checker')}
-            description={t(`Check websites against Ambire's scam and phishing blocklist`)}
-            icon={<SidebarSecurityIcon width={24} height={24} color={theme.iconPrimary} />}
+            settingsItemId="scamAndPhishingChecker"
+            title={t(SETTINGS_ITEMS.scamAndPhishingChecker.title)}
+            description={t(SETTINGS_ITEMS.scamAndPhishingChecker.description)}
+            icon={<PrivacyItemIconTile type="shield" />}
             flag="scamAndPhishingChecker"
           />
           <OptOutControlOption
-            title={t('Enrich swap and bridge token info & trending tokens')}
-            description={t(
-              'Show the exchanges a token is traded on when picking a token to receive. Show trending tokens. This sends the addresses of the listed tokens to Ambire’s price API.'
-            )}
-            icon={<SwapAndBridgeIcon width={24} height={24} color={theme.iconPrimary} />}
+            settingsItemId="swapAndBridgeTokenInfo"
+            title={t(SETTINGS_ITEMS.swapAndBridgeTokenInfo.title)}
+            description={t(SETTINGS_ITEMS.swapAndBridgeTokenInfo.description)}
+            icon={<PrivacyItemIconTile type="swap" />}
             flag="swapAndBridgeTokenInfo"
           />
           <OptOutControlOption
-            title={t('Find pending $WALLET withdrawals')}
-            description={t(
-              'Automatically find your unstaked $WALLET that is waiting to be withdrawn. This sends your account address to Ambire. If you turn this off, we only check the transactions made from this device, and you can enter the transaction ID of an unstake yourself.'
-            )}
-            icon={<UnstakeIcon width={24} height={24} color={theme.iconPrimary} />}
+            settingsItemId="walletStakingWithdrawalsLookup"
+            title={t(SETTINGS_ITEMS.walletStakingWithdrawalsLookup.title)}
+            description={t(SETTINGS_ITEMS.walletStakingWithdrawalsLookup.description)}
+            icon={<PrivacyItemIconTile type="withdraw" />}
             flag="walletStakingWithdrawalsLookup"
+            style={spacings.mb0}
           />
         </View>
       }

@@ -259,6 +259,7 @@ const RouteStepsPreview = ({
         appearance="secondaryText"
         numberOfLines={1}
         style={[spacings.mlMi, badgeStyle]}
+        testID="route-step-protocol"
       >
         {step.protocol.displayName}
       </Text>

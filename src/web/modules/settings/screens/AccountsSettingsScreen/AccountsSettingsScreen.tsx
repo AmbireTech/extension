@@ -13,6 +13,7 @@ import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import { PanelTitle } from '@common/components/Panel/Panel'
+import RemoveAccountBottomSheet from '@common/components/RemoveAccountBottomSheet'
 import SafeActivationBottomSheet from '@common/components/SafeActivationBottomSheet'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
@@ -113,7 +114,6 @@ const AccountsSettingsScreen = () => {
   const { setCurrentSettingsPage } = useContext(SettingsRoutesContext)
   const { navigate } = useNavigation()
   const { dispatch: accountsDispatch } = useController('AccountsController')
-  const { dispatch: mainDispatch } = useController('MainController')
   const { theme } = useTheme()
   const {
     ref: sheetRefExportImportKey,
@@ -167,6 +167,7 @@ const AccountsSettingsScreen = () => {
   const [activeTab, setActiveTab] = useState<AccountsTab>(
     privacyPoolsAccountId ? 'private' : 'public'
   )
+  const isPrivateTabOpen = isPrivacyPoolsSupported && activeTab === 'private'
   // The order a drag left the list in, shown until the controller sends the reordered accounts
   const [draggedOrder, setDraggedOrder] = useState<{
     from: AccountInterface[]
@@ -240,18 +241,7 @@ const AccountsSettingsScreen = () => {
     [setExportImportAccount, setAccountSettingsAccount, setAccountToRemove]
   )
 
-  const removeAccount = useCallback(() => {
-    if (!accountToRemove) return
-
-    mainDispatch({
-      type: 'method',
-      params: {
-        method: 'removeAccount',
-        args: [accountToRemove.addr]
-      }
-    })
-    closeRemoveAccount()
-  }, [accountToRemove, mainDispatch, closeRemoveAccount])
+  const clearAccountToRemove = useCallback(() => setAccountToRemove(null), [])
 
   const cancelRemovePrivacyPoolsAccount = useCallback(() => {
     setPrivacyPoolsAccountToRemove(null)
@@ -445,7 +435,8 @@ const AccountsSettingsScreen = () => {
               textStyle={{ fontSize: 12 }}
               style={[spacings.phSm, { height: 40 }, !isHeaderRow && flexbox.flex1]}
               hasBottomSpacing={false}
-              onPress={openBottomSheet as any}
+              // The Private tab adds a Privacy Pools account right away
+              onPress={(isPrivateTabOpen ? openPrivacyPoolsBottomSheet : openBottomSheet) as any}
               submitOnEnter={false}
               childrenPosition="left"
             >
@@ -458,7 +449,7 @@ const AccountsSettingsScreen = () => {
         {isPrivacyPoolsSupported && (
           <AccountsTabs activeTab={activeTab} onTabChange={setActiveTab} />
         )}
-        {isPrivacyPoolsSupported && activeTab === 'private' ? (
+        {isPrivateTabOpen ? (
           <ScrollableWrapper
             // Search results are ordered by relevance, so there is no order to rearrange in them
             type={
@@ -515,46 +506,12 @@ const AccountsSettingsScreen = () => {
         showExportImport
         removableKeys="all"
       />
-      <BottomSheet
-        id="remove-account-seed-sheet"
-        type="modal"
+      <RemoveAccountBottomSheet
         sheetRef={sheetRefRemoveAccount}
-        closeBottomSheet={() => {
-          setAccountToRemove(null)
-          closeRemoveAccount()
-        }}
-        onBackdropPress={() => {
-          setAccountToRemove(null)
-          closeRemoveAccount()
-        }}
-        scrollViewProps={{ contentContainerStyle: { flex: 1 } }}
-        containerInnerWrapperStyles={{ flex: 1 }}
-        style={{ maxWidth: 432, minHeight: 432, ...spacings.pvLg }}
-      >
-        <SheetHeaderRow style={spacings.mbLg}>
-          <PanelTitle
-            title={t('Remove {{ label }}', {
-              label: accountToRemove?.preferences?.label || 'account'
-            })}
-            style={text.center}
-          />
-        </SheetHeaderRow>
-        <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
-          <Text fontSize={16} weight="medium" style={{ ...spacings.mb, textAlign: 'center' }}>
-            {t('Are you sure you want to remove this account?')}
-          </Text>
-        </View>
-        <View style={flexbox.alignCenter}>
-          <Button
-            testID="confirm-remove-account-button"
-            hasBottomSpacing={false}
-            type="danger"
-            style={spacings.mtTy}
-            text={t('Remove account')}
-            onPress={removeAccount}
-          />
-        </View>
-      </BottomSheet>
+        account={accountToRemove}
+        closeBottomSheet={closeRemoveAccount}
+        onClosed={clearAccountToRemove}
+      />
       <BottomSheet
         id="remove-privacy-pools-account-sheet"
         type="modal"
@@ -600,7 +557,7 @@ const AccountsSettingsScreen = () => {
       {isPrivacyPoolsSupported && (
         <AddPrivacyPoolsAccountBottomSheet
           // The one nested in `AddAccount` is mounted too, and the ids must differ
-          id="accounts-empty-state-add-privacy-pools-account-bottom-sheet"
+          id="add-privacy-pools-account-sheet"
           sheetRef={privacyPoolsSheetRef}
           closeBottomSheet={closePrivacyPoolsBottomSheet}
           // Closes as the flow moves on to the personalize step

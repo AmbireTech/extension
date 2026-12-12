@@ -6,17 +6,22 @@ import { isMobile } from '@common/config/env'
 import { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
-import HumanizedVisualizationItem from './HumanizedVisualizationItem'
+import StructuredVisualization from './StructuredVisualization/StructuredVisualization'
+import { EditApprovalCallInfo } from './StructuredVisualization/interfaces'
 
 import type { TextWeight } from '@common/components/Text'
 
 import type { FC } from 'react'
 import type { ViewStyle } from 'react-native'
 
-import type { IrCall } from '@ambire-common/libs/humanizer/interfaces'
+import type {
+  HumanizerStructuredVisualization,
+  IrCall
+} from '@ambire-common/libs/humanizer/interfaces'
 
 interface Props {
-  data: IrCall['fullVisualization']
+  /** The visualization of a call or a message */
+  data: HumanizerStructuredVisualization | undefined
   sizeMultiplierSize?: number
   textSize?: number
   chainId: bigint
@@ -25,30 +30,25 @@ interface Props {
   hasPadding?: boolean
   imageSize?: number
   style?: StyleProp<ViewStyle>
-  erc7730Mode?: 'summary' | 'description'
-  showErc7730DescriptionTitle?: boolean
-  erc7730TitleTextSize?: number
-  erc7730LabelTextSize?: number
-  erc7730LabelWeight?: TextWeight
-  hideNestedErc7730Rows?: boolean
-  hideMobileErc7730Title?: boolean
-  isErc7730TransactionSummaryLayout?: boolean
-  erc7730TransactionSummarySection?: 'all' | 'title' | 'rows'
-  hasErc7730TransactionSummaryHeaderRightControl?: boolean
+  mode?: 'summary' | 'description'
+  showDescriptionTitle?: boolean
+  titleTextSize?: number
+  labelTextSize?: number
+  labelWeight?: TextWeight
+  hideNestedRows?: boolean
+  hideMobileTitle?: boolean
+  isTransactionSummaryLayout?: boolean
+  transactionSummarySection?: 'all' | 'title' | 'rows'
+  hasTransactionSummaryHeaderRightControl?: boolean
   disableFlex?: boolean
   inlineDappIcon?: boolean
   dappIconSize?: number
   dapp?: IrCall['dapp']
-  editApprovalCallInfo?: {
-    setter: (arg: string, token: string, tokenChainId: bigint, closeModal: () => void) => void
-    amount: bigint
-    token: string
-    callId?: string
-  }
+  editApprovalCallInfo?: EditApprovalCallInfo
 }
 
 const HumanizedVisualization: FC<Props> = ({
-  data = [],
+  data: visualization,
   editApprovalCallInfo,
   sizeMultiplierSize = 1,
   textSize = 16,
@@ -58,27 +58,28 @@ const HumanizedVisualization: FC<Props> = ({
   hasPadding = true,
   imageSize = 36,
   style,
-  erc7730Mode = 'summary',
-  showErc7730DescriptionTitle = false,
-  erc7730TitleTextSize,
-  erc7730LabelTextSize,
-  erc7730LabelWeight,
-  hideNestedErc7730Rows = false,
-  hideMobileErc7730Title = false,
-  isErc7730TransactionSummaryLayout = false,
-  erc7730TransactionSummarySection = 'all',
-  hasErc7730TransactionSummaryHeaderRightControl = false,
+  mode = 'summary',
+  showDescriptionTitle = false,
+  titleTextSize,
+  labelTextSize,
+  labelWeight,
+  hideNestedRows = false,
+  hideMobileTitle = false,
+  isTransactionSummaryLayout = false,
+  transactionSummarySection = 'all',
+  hasTransactionSummaryHeaderRightControl = false,
   disableFlex = false,
   inlineDappIcon = false,
   dappIconSize = 24 * sizeMultiplierSize,
   dapp
 }) => {
-  const marginRight = SPACING_TY * sizeMultiplierSize
   const horizontalPadding = hasPadding
     ? (isMobile ? SPACING_TY : SPACING_SM) * sizeMultiplierSize
     : 0
   const dappIcon = dapp?.icon || undefined
-  const shouldShowDappIcon = !!dappIcon && !data.some((item) => item?.type === 'erc7730')
+  // A visualization with rows shows the icon of its own dapp, so the one of the call is only
+  // added to a line of parts
+  const shouldShowDappIcon = !!dappIcon && !!visualization && !visualization.fields.length
   const dappIconVisualization = useMemo(
     () =>
       shouldShowDappIcon ? (
@@ -121,33 +122,27 @@ const HumanizedVisualization: FC<Props> = ({
         ]}
       >
         {inlineDappIcon && dappIconVisualization}
-        {data.map((item) =>
-          item ? (
-            <HumanizedVisualizationItem
-              key={item.id}
-              item={item}
-              editApprovalCallInfo={editApprovalCallInfo}
-              sizeMultiplierSize={sizeMultiplierSize}
-              textSize={textSize}
-              chainId={chainId}
-              type={type}
-              imageSize={imageSize}
-              erc7730Mode={erc7730Mode}
-              showErc7730DescriptionTitle={showErc7730DescriptionTitle}
-              erc7730TitleTextSize={erc7730TitleTextSize}
-              erc7730LabelTextSize={erc7730LabelTextSize}
-              erc7730LabelWeight={erc7730LabelWeight}
-              hideNestedErc7730Rows={hideNestedErc7730Rows}
-              hideMobileErc7730Title={hideMobileErc7730Title}
-              isErc7730TransactionSummaryLayout={isErc7730TransactionSummaryLayout}
-              erc7730TransactionSummarySection={erc7730TransactionSummarySection}
-              hasErc7730TransactionSummaryHeaderRightControl={
-                hasErc7730TransactionSummaryHeaderRightControl
-              }
-              dappIconSize={dappIconSize}
-              marginRight={marginRight}
-            />
-          ) : null
+        {!!visualization && (
+          <StructuredVisualization
+            item={visualization}
+            chainId={chainId}
+            sizeMultiplierSize={sizeMultiplierSize}
+            textSize={textSize}
+            type={type}
+            imageSize={imageSize}
+            mode={mode}
+            showDescriptionTitle={showDescriptionTitle}
+            titleTextSize={titleTextSize}
+            labelTextSize={labelTextSize}
+            labelWeight={labelWeight}
+            editApprovalCallInfo={editApprovalCallInfo}
+            hideNestedRows={hideNestedRows}
+            hideMobileSummaryTitle={hideMobileTitle}
+            isTransactionSummaryLayout={isTransactionSummaryLayout}
+            transactionSummarySection={transactionSummarySection}
+            hasTransactionSummaryHeaderRightControl={hasTransactionSummaryHeaderRightControl}
+            dappIconSize={dappIconSize}
+          />
         )}
       </View>
     </>

@@ -6,6 +6,12 @@ import { test } from 'fixtures/pageObjects'
 
 import { BrowserContext, expect, Page } from '@playwright/test'
 
+import {
+  clickAndWaitForWindowClose,
+  clickButtonThatClosesWindow,
+  REQUEST_WINDOW_CLOSE_TIMEOUT
+} from '../../utils/requestWindow'
+
 const SMART_ACCOUNT_ADDR: string = SA_ADDRESS
 const BASIC_ACCOUNT_ADDR: string | undefined = saParams.parsedKeystoreAccounts.find(
   ({ addr }: { addr: string }) => addr !== SMART_ACCOUNT_ADDR
@@ -22,7 +28,6 @@ const MESSAGE_SWITCH_REASON = 'Switch to this account to sign the message.'
 const SWITCH_ACCOUNT_TITLE = 'Switch account request from'
 
 const REQUEST_SCREEN_TIMEOUT = 30000
-const REQUEST_WINDOW_CLOSE_TIMEOUT = 15000
 
 type TransactionMethod = 'eth_sendTransaction' | 'wallet_sendCalls'
 
@@ -64,7 +69,7 @@ const rejectRequest = async (requestWindow: Page, rejectButtonTestID: string) =>
     timeout: REQUEST_WINDOW_CLOSE_TIMEOUT
   })
 
-  await requestWindow.getByTestId(rejectButtonTestID).click()
+  await clickButtonThatClosesWindow(requestWindow.getByTestId(rejectButtonTestID))
   await Promise.race([
     closePromise,
     // When there are no options the window closes and this click can never land
@@ -184,11 +189,7 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
         await expect(startBatchButton).not.toHaveAttribute('aria-disabled', 'true', {
           timeout: REQUEST_SCREEN_TIMEOUT
         })
-        const closePromise = firstRequestWindow.waitForEvent('close', {
-          timeout: REQUEST_WINDOW_CLOSE_TIMEOUT
-        })
-        await startBatchButton.click()
-        await closePromise
+        await clickAndWaitForWindowClose(startBatchButton)
 
         expect(await pages.stubDapp.isRequestPending(firstRequestId)).toBe(true)
       })
@@ -267,7 +268,7 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
       })
 
       await test.step('signing gives the app a signature from the basic account', async () => {
-        await requestWindow.getByTestId(selectors.signMessageButton).click()
+        await clickButtonThatClosesWindow(requestWindow.getByTestId(selectors.signMessageButton))
 
         const outcome = await pages.stubDapp.getRequestOutcome(requestId)
         expect(outcome.status, JSON.stringify(outcome)).toBe('resolved')

@@ -146,6 +146,7 @@ const Modals: FC<ModalsProps> = ({
         submitSignatureResponse={handleQrSigningFlowSubmitSignatureResponse}
         onReject={handleQrSigningFlowOnRejectPressed}
         handleQrSigningFlowOnBackPressed={handleQrSigningFlowOnBackPressed}
+        isWaitingForPreviousTxn={signAccountOpState?.isWaitingForPreviousTxn}
       />
     )
   }
@@ -159,6 +160,7 @@ const Modals: FC<ModalsProps> = ({
         hardwareWalletSigningRequest={signAccountOpState.hardwareWalletSigningRequest}
         humanization={signAccountOpState.humanization}
         isPaymasterSlow={slowPaymasterRequest}
+        isWaitingForPreviousTxn={signAccountOpState.isWaitingForPreviousTxn}
         accountOp={signAccountOpState.accountOp}
         // A Safe owner approval is signed in the Safe request's window, so it isn't moved to one
         actionType={actionType === 'safeOwnerApproval' ? undefined : actionType}

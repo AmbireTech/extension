@@ -11,17 +11,16 @@ import NetworkDetails from '@common/components/NetworkDetails'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
-import { isAmbireNext, isDev } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
+import BatchingControlOption from '@common/modules/settings/components/BatchingControlOption'
+import { isBatchingVisible } from '@common/modules/settings/constants/settingsItems'
 import Network from '@common/modules/settings/components/Networks/Network'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { SettingsRoutesContext } from '@web/modules/settings/contexts/SettingsRoutesContext'
-
-import BatchingControlOption from './BatchingControlOption'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -201,14 +200,18 @@ const NetworksSettings = () => {
             nativeAssetSymbol={selectedNetwork?.nativeAssetSymbol || '-'}
             nativeAssetName={selectedNetwork?.nativeAssetName || '-'}
             explorerUrl={selectedNetwork?.explorerUrl || '-'}
-            batchMaxCount={selectedNetwork ? selectedNetworkProvider?.batchMaxCount : '-'}
+            batchMaxCount={
+              selectedNetwork && !selectedNetwork.disabled
+                ? selectedNetworkProvider?.batchMaxCount
+                : '-'
+            }
             allowRemoveNetwork
           />
         </View>
         {!!selectedNetwork && !!selectedChainId && (
           <NetworkAvailableFeatures features={selectedNetwork.features} chainId={selectedChainId} />
         )}
-        {(isDev || isAmbireNext) && (
+        {isBatchingVisible() && (
           <View style={spacings.mtSm}>
             <BatchingControlOption />
           </View>
