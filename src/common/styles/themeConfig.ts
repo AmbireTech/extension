@@ -48,8 +48,15 @@ const ThemeColors = {
    * @deprecated - please use primaryAccent
    */
   primary: ACCENT_PRIMITIVES.primaryAccent300,
-  primaryAccent: ACCENT_PRIMITIVES.primaryAccent300,
-  primaryAccentHovered: ACCENT_PRIMITIVES.primaryAccent400,
+  /** The action colour: primary buttons, selected states, accent text */
+  primaryAccent: {
+    [THEME_TYPES.LIGHT]: '#2A1866',
+    [THEME_TYPES.DARK]: '#E2D7FF'
+  },
+  primaryAccentHovered: {
+    [THEME_TYPES.LIGHT]: '#443478',
+    [THEME_TYPES.DARK]: '#D0C6EB'
+  },
   secondaryAccent: ACCENT_PRIMITIVES.secondaryAccent500,
   secondaryAccentHovered: ACCENT_PRIMITIVES.secondaryAccent400,
   // --- Feedback tokens ---
@@ -123,17 +130,20 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: '#8B3DFF'
   },
   // --- Redesign tokens ---
-  // Named after the redesign canvas tokens. Each holds today's closest value, so moving
-  // a caller onto one changes nothing; the new values land later in one place.
+  // Named after the redesign canvas tokens (palette in the ambire-design skill). Tokens the
+  // redesign hasn't reached yet hold today's closest value until their values land here.
   /** The bright brand purple, for the logo and rare highlights only. Never a button or a fill */
   brand: ACCENT_PRIMITIVES.primaryAccent300,
   /** Text and icons on a `primaryAccent` fill (primary buttons, selected chips) */
   onAccent: {
     [THEME_TYPES.LIGHT]: '#FFFFFF',
-    [THEME_TYPES.DARK]: '#FFFFFF'
+    [THEME_TYPES.DARK]: '#150D2E'
   },
   /** Background of selected rows, marker circles and accent info cards */
-  accentTint: ACCENT_PRIMITIVES.primaryAccent100,
+  accentTint: {
+    [THEME_TYPES.LIGHT]: '#E5E0F3',
+    [THEME_TYPES.DARK]: '#2E2547'
+  },
   /** Grey buttons and the round X / back / edit buttons */
   fill: NEUTRAL_PRIMITIVES.neutral100,
   /** Cards inside a sheet */
