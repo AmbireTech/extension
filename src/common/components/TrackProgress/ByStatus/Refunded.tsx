@@ -63,7 +63,7 @@ const Refunded: FC<CompletedProps> = ({
               textDecorationColor: theme.primaryAccent,
               textDecorationStyle: 'solid'
             }}
-            appearance="primary"
+            appearance="primaryAccent"
           >
             {openExplorerText}
           </Text>

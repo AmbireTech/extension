@@ -228,7 +228,7 @@ const DeFiPositions: FC<Props> = ({ openTab, initTab, sessionId, dashboardNetwor
                 <Text
                   testID="open-ticket-link"
                   fontSize={14}
-                  appearance="primary"
+                  appearance="primaryAccent"
                   color={theme.linkText}
                   onPress={() => {
                     // eslint-disable-next-line @typescript-eslint/no-floating-promises

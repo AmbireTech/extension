@@ -114,7 +114,7 @@ const SafeCreateForm = ({
           <View style={styles.addOwnerIcon}>
             <AddIcon width={18} height={18} color={theme.primaryAccent} />
           </View>
-          <Text fontSize={14} weight="semiBold" appearance="primary" style={spacings.mlSm}>
+          <Text fontSize={14} weight="semiBold" appearance="primaryAccent" style={spacings.mlSm}>
             {t('Add owner')}
           </Text>
         </HoverablePressable>

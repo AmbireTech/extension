@@ -42,7 +42,7 @@ const MaxButton = ({ onPress, disabled, testID, style }: Props) => {
       onPress={handlePress}
       disabled={disabled}
     >
-      <Text fontSize={12} weight="medium" appearance="primary" testID={testID}>
+      <Text fontSize={12} weight="medium" appearance="primaryAccent" testID={testID}>
         {t('Max')}
       </Text>
     </Pressable>

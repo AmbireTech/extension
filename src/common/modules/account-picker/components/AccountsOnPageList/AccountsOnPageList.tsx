@@ -314,7 +314,7 @@ const AccountsOnPageList = ({
                           <Spinner
                             style={{ width: isMobile ? 14 : 16, height: isMobile ? 14 : 16 }}
                           />
-                          <Text appearance="primary" style={[spacings.mlTy]} fontSize={12}>
+                          <Text appearance="primaryAccent" style={[spacings.mlTy]} fontSize={12}>
                             {t('Loading smart accounts')}
                           </Text>
                         </View>
@@ -324,7 +324,7 @@ const AccountsOnPageList = ({
                           <Spinner
                             style={{ width: isMobile ? 14 : 16, height: isMobile ? 14 : 16 }}
                           />
-                          <Text appearance="primary" style={[spacings.mlTy]} fontSize={12}>
+                          <Text appearance="primaryAccent" style={[spacings.mlTy]} fontSize={12}>
                             {t(`Looking for linked ${!isMobile ? 'smart ' : ''}accounts`)}
                           </Text>
                         </View>
