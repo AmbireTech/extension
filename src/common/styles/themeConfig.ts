@@ -160,7 +160,17 @@ const ThemeColors = {
   /** Switch track when off */
   switchOff: NEUTRAL_PRIMITIVES.neutral600,
   /** The handle at the top of a bottom sheet */
-  grabber: NEUTRAL_PRIMITIVES.neutral600
+  grabber: NEUTRAL_PRIMITIVES.neutral600,
+  /** A dark surface that stays dark in both themes (hardware wallet tiles, the dashboard overview) */
+  surfaceInverse: {
+    [THEME_TYPES.LIGHT]: '#0D0E0F',
+    [THEME_TYPES.DARK]: '#0D0E0F'
+  },
+  /** Text, icons and outlines on `surfaceInverse` */
+  onInverse: {
+    [THEME_TYPES.LIGHT]: '#FFFFFF',
+    [THEME_TYPES.DARK]: '#FFFFFF'
+  }
 } as const
 
 type ThemeProps = {

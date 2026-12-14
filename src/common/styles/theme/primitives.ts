@@ -13,10 +13,6 @@ const ACCENT_PRIMITIVES = {
     [THEME_TYPES.LIGHT]: '#6C38F7',
     [THEME_TYPES.DARK]: '#9D7AFF'
   },
-  primaryAccent400: {
-    [THEME_TYPES.LIGHT]: '#7F52FF',
-    [THEME_TYPES.DARK]: '#7F52FF'
-  },
   primaryAccent500: {
     [THEME_TYPES.LIGHT]: '#2B273D',
     [THEME_TYPES.DARK]: '#2B273D'
