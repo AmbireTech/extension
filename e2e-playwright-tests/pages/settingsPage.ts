@@ -47,12 +47,45 @@ export class SettingsPage extends BasePage {
     )
   }
 
-  async expectConfirmedSendInTransactionHistory() {
+  /** Picks a network in the network filter of Settings > Transaction history */
+  async filterTransactionHistoryByNetwork(networkOptionTestId: string) {
+    await this.click(selectors.settings.historyNetworkFilter)
+    await this.page
+      .getByTestId(selectors.settings.selectMenu)
+      .getByTestId(networkOptionTestId)
+      .click()
+  }
+
+  /**
+   * Expects the account's only transaction, a confirmed send on OP Mainnet, in Settings >
+   * Transaction history, and that the network filter hides it on another network
+   */
+  async expectOnlyConfirmedOptimismSendInTransactionHistory() {
     await this.openSettingsPage('transactions', '/transactions')
-    await expect(this.page.locator(selectors.settings.historySendTransaction).first()).toBeVisible()
+
+    const transactionRows = this.page.getByTestId(selectors.settings.historyTransactionRow)
+    const emptyState = this.page.getByTestId(selectors.settings.historyEmptyState)
+
+    await expect(transactionRows, 'All networks lists exactly the one transaction').toHaveCount(1)
+    await expect(transactionRows.getByText('Send', { exact: true })).toBeVisible()
+    await expect(transactionRows.getByText('Confirmed', { exact: true })).toBeVisible()
+
+    await this.filterTransactionHistoryByNetwork(selectors.settings.customTokens.ethNetworkOption)
+    // The empty state appears only once the filtered result has loaded, so the row count below
+    // can't pass while the list is still loading
     await expect(
-      this.page.locator(selectors.dashboard.activityTabConfirmedPill).first()
+      emptyState,
+      'The Ethereum filter shows no transactions for the send on OP Mainnet'
     ).toBeVisible()
+    await expect(transactionRows).toHaveCount(0)
+
+    await this.filterTransactionHistoryByNetwork(
+      selectors.settings.customTokens.opMainnetNetworkOption
+    )
+    await expect(emptyState).toBeHidden()
+    await expect(transactionRows, 'The OP Mainnet filter lists the send on OP Mainnet').toHaveCount(
+      1
+    )
   }
 
   async openCustomTokensPage() {

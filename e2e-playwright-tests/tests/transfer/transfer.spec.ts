@@ -56,9 +56,9 @@ test.describe('transfer', { tag: '@transfer' }, () => {
       broadcast: 'mocked'
     })
 
-    await test.step('the transaction is listed in Settings > Transaction history', async () => {
+    await test.step('Settings > Transaction history lists the transaction only on its network', async () => {
       await pages.dashboard.navigateToDashboard()
-      await pages.settings.expectConfirmedSendInTransactionHistory()
+      await pages.settings.expectOnlyConfirmedOptimismSendInTransactionHistory()
     })
   })
 

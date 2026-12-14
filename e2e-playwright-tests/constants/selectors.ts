@@ -111,7 +111,10 @@ const selectors = {
     accountOptionsButton: (addr: string) => `account-options-${addr}`, // kebab menu on an account row, unique per address
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
-    historySendTransaction: '//div[contains(text(),"Send")]', // TODO: change once we have id on FE
+    historyTransactionRow: 'submitted-transaction-summary', // one per transaction, also on the dashboard Activity tab
+    historyEmptyState: 'transaction-history-empty',
+    historyNetworkFilter: 'history-network-filter',
+    selectMenu: 'select-menu',
     removeAccountBackupCheckbox: 'remove-account-backup-checkbox',
     confirmExtensionPassField: 'passphrase-field',
     confirmExtensionButton: 'button-submit',
