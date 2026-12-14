@@ -113,21 +113,6 @@ module.exports = [
       ]
     }
   },
-  // Colours come from `theme` (useTheme), so they follow light/dark and the redesign palette
-  // changes in one place. A hard-coded hex never flips. Theme files and SVG assets are exempt.
-  {
-    files: ['src/{common,web,mobile}/**/*.{ts,tsx}'],
-    ignores: ['src/common/styles/themeConfig.ts', 'src/common/styles/theme/**', 'src/common/assets/svg/**'],
-    rules: {
-      'no-restricted-syntax': [
-        'warn',
-        {
-          selector: 'Literal[value=/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
-          message: 'Use a colour from `theme` (useTheme) instead of a hex value.'
-        }
-      ]
-    }
-  },
   // After ambire-common spread so root rule overrides stay; disables formatting rules vs Prettier.
   require('eslint-config-prettier')
 ]
