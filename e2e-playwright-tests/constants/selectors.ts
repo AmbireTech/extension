@@ -350,9 +350,9 @@ const selectors = {
   dappConnectButton: 'dapp-connect-button',
   dappSecurityCheckPassed: 'dapp-security-check-passed',
   signMessageButton: 'button-sign',
-  signMessageRejectButton: 'sign-message-reject-button',
-  switchAccountButton: 'switch-account-button',
-  switchAccountDenyButton: 'switch-account-deny-button',
+  // The buttons of every request screen with the standard footer, such as switch account or add token
+  actionRequestResolveButton: 'action-request-resolve-button',
+  actionRequestRejectButton: 'action-request-reject-button',
   rejectRequestOptionCurrent: 'reject-request-option-current',
   transactionCallDyn: (index: number) => `recipient-address-${index}`, // one card per call on the sign transaction screen
   // The account select in the header of the dapp connect screen
@@ -364,10 +364,6 @@ const selectors = {
   dappConnectTrustButton: 'trust-dapp-button',
   // The toggle of the sign-in request that lets the app sign the user in again without asking
   siweAutoLoginToggle: 'siwe-auto-login-toggle',
-  addNetworkResolveButton: 'add-network-resolve-button',
-  addNetworkRejectButton: 'add-network-reject-button',
-  addTokenResolveButton: 'add-token-resolve-button',
-  addTokenRejectButton: 'add-token-reject-button',
   // Notifications
   networkSuccessfullyAddedSnackbar:
     '(//div[contains(normalize-space(), "Network successfully added!")])[4]', // TODO: snackbar selector finding 8 elements; change once we have ID on FE

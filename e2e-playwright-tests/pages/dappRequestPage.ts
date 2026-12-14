@@ -17,16 +17,19 @@ export class DappRequestPage extends BasePage {
     return requestWindow.getByTestId(selectors.signTransactionButton)
   }
 
-  addNetworkButton(requestWindow: Page) {
-    return requestWindow.getByTestId(selectors.addNetworkResolveButton)
+  /** The approve button of a request screen with the standard footer, such as add network or add token. */
+  resolveButton(requestWindow: Page) {
+    return requestWindow.getByTestId(selectors.actionRequestResolveButton)
   }
 
-  addTokenButton(requestWindow: Page) {
-    return requestWindow.getByTestId(selectors.addTokenResolveButton)
-  }
-
-  /** Rejects the request on screen, picking "only this one" when the wallet offers more options. */
-  async rejectRequest(requestWindow: Page, rejectButtonTestID: string) {
+  /**
+   * Rejects the request on screen, picking "only this one" when the wallet offers more options.
+   * Uses the reject button of the standard footer unless the screen has its own.
+   */
+  async rejectRequest(
+    requestWindow: Page,
+    rejectButtonTestID: string = selectors.actionRequestRejectButton
+  ) {
     const rejectCurrentOption = requestWindow.getByTestId(selectors.rejectRequestOptionCurrent)
     // Listened for before the click, as the window can close before the click call returns
     const closePromise = requestWindow.waitForEvent('close', {

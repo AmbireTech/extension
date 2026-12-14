@@ -158,8 +158,6 @@ const AddOrUpdateNetworkScreen = () => {
           onResolve={handlePrimaryButtonPress}
           holdToProceed={holdToProceed}
           resolveButtonText={resolveButtonText}
-          resolveButtonTestID="add-network-resolve-button"
-          rejectButtonTestID="add-network-reject-button"
           resolveDisabled={
             !areParamsValid ||
             statuses.addNetwork === 'LOADING' ||
