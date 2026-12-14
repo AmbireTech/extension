@@ -35,7 +35,7 @@ const ACCENT_PRIMITIVES = {
   },
   secondaryAccent400: {
     [THEME_TYPES.LIGHT]: '#0B7772',
-    [THEME_TYPES.DARK]: '#7AFFF9'
+    [THEME_TYPES.DARK]: '#40C8E0'
   },
   secondaryAccent500: {
     [THEME_TYPES.LIGHT]: '#DFFEFC',

@@ -58,11 +58,11 @@ const ThemeColors = {
   infoBackground: FEEDBACK_PRIMITIVES.info100,
   successText: {
     [THEME_TYPES.LIGHT]: '#1F7A36',
-    [THEME_TYPES.DARK]: FEEDBACK_PRIMITIVES.success400[THEME_TYPES.DARK]
+    [THEME_TYPES.DARK]: '#30D158'
   },
   successDecorative: {
     [THEME_TYPES.LIGHT]: '#1F7A36',
-    [THEME_TYPES.DARK]: FEEDBACK_PRIMITIVES.success300[THEME_TYPES.DARK]
+    [THEME_TYPES.DARK]: '#30D158'
   },
   successBackground: FEEDBACK_PRIMITIVES.success100,
   warningText: {
@@ -87,6 +87,11 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: '#D70015',
     [THEME_TYPES.DARK]: FEEDBACK_PRIMITIVES.error300[THEME_TYPES.DARK]
   },
+  /** Solid red behind white text (filled destructive buttons), the same in both themes */
+  errorFill: {
+    [THEME_TYPES.LIGHT]: '#D70015',
+    [THEME_TYPES.DARK]: '#D70015'
+  },
   errorBackground: FEEDBACK_PRIMITIVES.error100,
   // --- Privacy Pools tokens ---
   privacyPoolsText: {
@@ -106,7 +111,10 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: '#2F343D',
     [THEME_TYPES.DARK]: '#101114'
   },
-  linkText: ACCENT_PRIMITIVES.primaryAccent300,
+  linkText: {
+    [THEME_TYPES.LIGHT]: ACCENT_PRIMITIVES.primaryAccent300[THEME_TYPES.LIGHT],
+    [THEME_TYPES.DARK]: '#B39BFF'
+  },
   /**
    * @deprecated
    */
@@ -135,7 +143,10 @@ const ThemeColors = {
   /** Secondary label under a sheet title or a row title */
   label2: NEUTRAL_PRIMITIVES.neutral700,
   /** Switch track when on */
-  switchOn: FEEDBACK_PRIMITIVES.success400,
+  switchOn: {
+    [THEME_TYPES.LIGHT]: FEEDBACK_PRIMITIVES.success400[THEME_TYPES.LIGHT],
+    [THEME_TYPES.DARK]: '#30D158'
+  },
   /** Switch track when off */
   switchOff: NEUTRAL_PRIMITIVES.neutral600,
   /** The handle at the top of a bottom sheet */

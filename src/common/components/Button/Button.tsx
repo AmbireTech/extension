@@ -229,8 +229,8 @@ const Button = ({
       dangerFilled: [
         {
           property: 'backgroundColor',
-          from: theme.error200,
-          to: theme.error300
+          from: theme.errorFill,
+          to: hexToRgba(theme.errorFill, 0.85)
         }
       ],
       outline: [
@@ -281,7 +281,7 @@ const Button = ({
     ghost: styles.buttonContainerGhost,
     ghost2: {},
     dangerFilled: {
-      backgroundColor: theme.error200,
+      backgroundColor: theme.errorFill,
       borderWidth: 0
     },
     warning: {
