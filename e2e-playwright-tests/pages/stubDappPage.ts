@@ -11,6 +11,21 @@ export type DappRequestOutcome =
   | { status: 'resolved'; result: unknown }
   | { status: 'rejected'; code: number; message: string }
 
+/** Fails unless the request was approved, and returns what the app got. */
+export const expectRequestResolved = (requestName: string, outcome: DappRequestOutcome) => {
+  expect(outcome.status, `${requestName}: ${JSON.stringify(outcome)}`).toBe('resolved')
+
+  return outcome.status === 'resolved' ? outcome.result : undefined
+}
+
+/** Fails unless the app was told that the user refused the request. */
+export const expectUserRejected = (requestName: string, outcome: DappRequestOutcome) => {
+  expect(outcome, requestName).toMatchObject({
+    status: 'rejected',
+    code: mainConstants.dappErrorCodes.userRejected
+  })
+}
+
 /** The params of a request: a list for most methods, an object for a few such as `wallet_watchAsset`. */
 type DappRequestParams = unknown[] | Record<string, unknown>
 
@@ -104,26 +119,22 @@ export class StubDappPage extends BasePage {
       await clickAndWaitForWindowClose(connectButton)
     }
 
-    const connectOutcome = await this.getRequestOutcome(CONNECT_REQUEST_ID)
-    expect(connectOutcome.status, `connecting the app: ${JSON.stringify(connectOutcome)}`).toBe(
-      'resolved'
-    )
-    if (allowedAccountAddrs && connectOutcome.status === 'resolved') {
-      expect(
-        [...(connectOutcome.result as string[])].sort(),
-        'the accounts the app got when connecting'
-      ).toEqual([...allowedAccountAddrs].sort())
+    const connectedAccountAddrs = expectRequestResolved(
+      'connecting the app',
+      await this.getRequestOutcome(CONNECT_REQUEST_ID)
+    ) as string[]
+    if (allowedAccountAddrs) {
+      expect([...connectedAccountAddrs].sort(), 'the accounts the app got when connecting').toEqual(
+        [...allowedAccountAddrs].sort()
+      )
     }
 
-    const switchNetworkOutcome = await this.sendRequestWithoutPrompt(
-      SWITCH_NETWORK_REQUEST_ID,
-      'wallet_switchEthereumChain',
-      [{ chainId: `0x${chainId.toString(16)}` }]
+    expectRequestResolved(
+      `moving the app to chain ${chainId}`,
+      await this.sendRequestWithoutPrompt(SWITCH_NETWORK_REQUEST_ID, 'wallet_switchEthereumChain', [
+        { chainId: `0x${chainId.toString(16)}` }
+      ])
     )
-    expect(
-      switchNetworkOutcome.status,
-      `moving the app to chain ${chainId}: ${JSON.stringify(switchNetworkOutcome)}`
-    ).toBe('resolved')
   }
 
   /**
