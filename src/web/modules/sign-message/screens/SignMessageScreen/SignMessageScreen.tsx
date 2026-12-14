@@ -130,6 +130,7 @@ const SignMessageScreen = () => {
               resolveButtonText={resolveButtonText}
               resolveDisabled={isResolveActionDisabled}
               resolveButtonTestID="button-sign"
+              rejectButtonTestID="sign-message-reject-button"
               rejectButtonText="Reject"
               withRejectOptions
               rejectOptionsTitle={t('Reject request')}

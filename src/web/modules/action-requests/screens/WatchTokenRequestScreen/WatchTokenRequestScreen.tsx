@@ -74,6 +74,8 @@ const WatchTokenRequestScreen = () => {
           onResolve={handleAddToken}
           holdToProceed={holdToProceed}
           resolveButtonText={isLoading ? t('Adding token...') : t('Add token')}
+          resolveButtonTestID="add-token-resolve-button"
+          rejectButtonTestID="add-token-reject-button"
           resolveDisabled={
             isLoading ||
             showAlreadyInPortfolioMessage ||
