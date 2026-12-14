@@ -6,11 +6,7 @@ import { test } from 'fixtures/pageObjects'
 
 import { BrowserContext, expect, Page } from '@playwright/test'
 
-import {
-  clickAndWaitForWindowClose,
-  clickButtonThatClosesWindow,
-  REQUEST_WINDOW_CLOSE_TIMEOUT
-} from '../../utils/requestWindow'
+import { clickAndWaitForWindowClose, clickButtonThatClosesWindow } from '../../utils/requestWindow'
 
 const SMART_ACCOUNT_ADDR: string = SA_ADDRESS
 const BASIC_ACCOUNT_ADDR: string | undefined = saParams.parsedKeystoreAccounts.find(
@@ -60,26 +56,6 @@ const getOpenRequestWindows = (context: BrowserContext) =>
   context
     .pages()
     .filter((page) => !page.isClosed() && page.url().includes(mainConstants.urls.requestWindow))
-
-/** Rejects the request on screen, picking "only this one" when the wallet offers more options. */
-const rejectRequest = async (requestWindow: Page, rejectButtonTestID: string) => {
-  const rejectCurrentOption = requestWindow.getByTestId(selectors.rejectRequestOptionCurrent)
-  // Listened for before the click, as the window can close before the click call returns
-  const closePromise = requestWindow.waitForEvent('close', {
-    timeout: REQUEST_WINDOW_CLOSE_TIMEOUT
-  })
-
-  await clickButtonThatClosesWindow(requestWindow.getByTestId(rejectButtonTestID))
-  await Promise.race([
-    closePromise,
-    // When there are no options the window closes and this click can never land
-    rejectCurrentOption.click({ timeout: REQUEST_WINDOW_CLOSE_TIMEOUT }).catch((error) => {
-      if (!requestWindow.isClosed()) throw error
-    })
-  ])
-
-  await closePromise
-}
 
 type DenySwitchCase = {
   name: string
@@ -160,7 +136,7 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
         })
 
         await test.step(`${method}: rejecting the transaction tells the app the user refused`, async () => {
-          await rejectRequest(requestWindow, selectors.transactionButtonReject)
+          await pages.dappRequest.rejectRequest(requestWindow, selectors.transactionButtonReject)
 
           expect(await pages.stubDapp.getRequestOutcome(requestId)).toMatchObject({
             status: 'rejected',
@@ -221,7 +197,7 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
       })
 
       await test.step('rejecting the batch tells the app both were refused', async () => {
-        await rejectRequest(requestWindow, selectors.transactionButtonReject)
+        await pages.dappRequest.rejectRequest(requestWindow, selectors.transactionButtonReject)
 
         for (const requestId of [firstRequestId, secondRequestId]) {
           expect(await pages.stubDapp.getRequestOutcome(requestId), requestId).toMatchObject({
@@ -288,7 +264,7 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
           const requestWindow = await pages.stubDapp.sendRequest(requestId, method, getParams())
 
           await expectSwitchAccountPrompt(requestWindow, switchReason)
-          await rejectRequest(requestWindow, selectors.switchAccountDenyButton)
+          await pages.dappRequest.rejectRequest(requestWindow, selectors.switchAccountDenyButton)
         })
 
         await test.step(`the ${name} is refused and the smart account stays selected`, async () => {

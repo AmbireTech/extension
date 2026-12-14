@@ -2,14 +2,28 @@ import { BA_ADDRESS, LEDGER_ADDRESS } from 'constants/env'
 import selectors from 'constants/selectors'
 import { SpeculosDevice } from 'libs/speculos-device'
 
-import { expect } from '@playwright/test'
+import { expect, Page } from '@playwright/test'
 
-import { clickAndWaitForWindowClose, clickButtonThatClosesWindow } from '../utils/requestWindow'
+import {
+  clickAndWaitForWindowClose,
+  clickButtonThatClosesWindow,
+  holdAndWaitForWindowClose
+} from '../utils/requestWindow'
 import { BasePage } from './basePage'
 
 const LEDGER_CONNECTION_DETECTION_MS = 5000
 
 export class SignMessagePage extends BasePage {
+  /** The sign button of a sign message window, which is a hold button when the app is flagged. */
+  signButton(signWindow: Page) {
+    return signWindow.getByTestId(selectors.signMessageButton)
+  }
+
+  /** Signs with the hold button of a flagged app, and waits for the window to close. */
+  async holdToSign(signWindow: Page) {
+    await holdAndWaitForWindowClose(this.signButton(signWindow))
+  }
+
   async signMessage(
     message: string,
     type: 'plain' | 'hex' | 'typed',

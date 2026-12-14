@@ -58,7 +58,8 @@ const SIGN_BUTTON_READY_TIMEOUT_MS = 30000
 const SIGN_OUTCOME_TIMEOUT_MS = 30000
 // The app asks the user to wait a few seconds before trying again
 const BROADCAST_RETRY_DELAY_MS = 5000
-const HOLD_TO_SIGN_DURATION_MS = 2000
+/** Long enough for the hold-to-proceed buttons of the app, which need 1.8 seconds, and to be released before the 2.1 seconds after which they act. */
+export const HOLD_TO_SIGN_DURATION_MS = 2000
 const MAX_UNKNOWN_ERROR_TOASTS = 5
 const BLOCKING_SHEET_TIMEOUT_MS = 5000
 const SIGN_CLICK_TIMEOUT_MS = 5000

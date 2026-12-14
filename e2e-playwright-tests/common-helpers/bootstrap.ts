@@ -6,6 +6,8 @@ import path from 'path'
 
 import { BrowserContext, chromium, Page, Worker } from '@playwright/test'
 
+import { ScamListMockOptions, startScamListMock } from '../utils/scamListMock'
+
 // Mirrors the build output resolution of webpack/env.js, so the tests pick up the
 // extension even when BUILD_DIR moves the builds outside of the repo.
 const buildDir = process.env.BUILD_DIR || path.resolve(__dirname, '../../build')
@@ -170,6 +172,7 @@ async function waitForStorage(serviceWorker: Worker) {
 //----------------------------------------------------------------------------------------------
 export async function bootstrap(namespace: string) {
   const { page, context, extensionURL, serviceWorker } = await initBrowser(namespace)
+  await startScamListMock(context)
   await page.goto(`${extensionURL}${mainConstants.urls.getStarted}`, { waitUntil: 'load' })
 
   await waitForStorage(serviceWorker)
@@ -189,16 +192,22 @@ export async function bootstrap(namespace: string) {
  * @param {string} namespace - The namespace to be used.
  * @param {Object} storageParams - Parameters to configure storage.
  * @param {boolean} [shouldUnlockKeystoreManually=false] - If true, the keystore must be unlocked manually.
+ * @param {ScamListMockOptions} [scamList] - The scam list the app downloads. By default it has no scam sites or addresses.
  *
  * @returns {Promise<void>} - A promise that resolves once the operation completes.
  */
 export async function bootstrapWithStorage(
   namespace: string,
   storageParams: Record<string, unknown>,
-  shouldUnlockKeystoreManually = false
+  shouldUnlockKeystoreManually = false,
+  scamList?: ScamListMockOptions
 ) {
   // Initialize browser and page using bootstrap
   const { page, extensionURL, serviceWorker, context } = await initBrowser(namespace)
+
+  // Before the storage write, as the background starts the controllers, and so the list download,
+  // only after it
+  await startScamListMock(context, scamList)
 
   const {
     parsedKeystoreAccounts: accounts,
