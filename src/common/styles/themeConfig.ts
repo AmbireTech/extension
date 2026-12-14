@@ -26,7 +26,10 @@ const ThemeColors = {
   // --- Text tokens ---
   primaryText: NEUTRAL_PRIMITIVES.neutral900,
   secondaryText: NEUTRAL_PRIMITIVES.neutral700,
-  tertiaryText: NEUTRAL_PRIMITIVES.neutral600,
+  tertiaryText: {
+    [THEME_TYPES.LIGHT]: '#6B717A',
+    [THEME_TYPES.DARK]: NEUTRAL_PRIMITIVES.neutral600[THEME_TYPES.DARK]
+  },
   // --- Border tokens ---
   primaryBorder: NEUTRAL_PRIMITIVES.neutral100,
   secondaryBorder: NEUTRAL_PRIMITIVES.neutral300,
@@ -53,18 +56,37 @@ const ThemeColors = {
   infoText: FEEDBACK_PRIMITIVES.info300,
   infoDecorative: FEEDBACK_PRIMITIVES.info300,
   infoBackground: FEEDBACK_PRIMITIVES.info100,
-  successText: FEEDBACK_PRIMITIVES.success400,
-  successDecorative: FEEDBACK_PRIMITIVES.success300,
+  successText: {
+    [THEME_TYPES.LIGHT]: '#1F7A36',
+    [THEME_TYPES.DARK]: FEEDBACK_PRIMITIVES.success400[THEME_TYPES.DARK]
+  },
+  successDecorative: {
+    [THEME_TYPES.LIGHT]: '#1F7A36',
+    [THEME_TYPES.DARK]: FEEDBACK_PRIMITIVES.success300[THEME_TYPES.DARK]
+  },
   successBackground: FEEDBACK_PRIMITIVES.success100,
-  warningText: FEEDBACK_PRIMITIVES.warning400,
-  warningDecorative: FEEDBACK_PRIMITIVES.warning300,
+  warningText: {
+    [THEME_TYPES.LIGHT]: '#A35600',
+    [THEME_TYPES.DARK]: FEEDBACK_PRIMITIVES.warning400[THEME_TYPES.DARK]
+  },
+  warningDecorative: {
+    [THEME_TYPES.LIGHT]: '#A35600',
+    [THEME_TYPES.DARK]: FEEDBACK_PRIMITIVES.warning300[THEME_TYPES.DARK]
+  },
   warningBackground: FEEDBACK_PRIMITIVES.warning100,
   warningDecorative2: {
     [THEME_TYPES.DARK]: '#FBBA27',
     [THEME_TYPES.LIGHT]: '#FBBA27'
   },
-  errorText: FEEDBACK_PRIMITIVES.error300,
-  errorDecorative: FEEDBACK_PRIMITIVES.error300,
+  errorText: {
+    [THEME_TYPES.LIGHT]: '#C4213A',
+    [THEME_TYPES.DARK]: FEEDBACK_PRIMITIVES.error300[THEME_TYPES.DARK]
+  },
+  /** Red icons and borders */
+  errorDecorative: {
+    [THEME_TYPES.LIGHT]: '#D70015',
+    [THEME_TYPES.DARK]: FEEDBACK_PRIMITIVES.error300[THEME_TYPES.DARK]
+  },
   errorBackground: FEEDBACK_PRIMITIVES.error100,
   // --- Privacy Pools tokens ---
   privacyPoolsText: {
