@@ -85,8 +85,8 @@ const BroadcasterRowComponent = ({
 
   // The same as the selected account
   const selectedStyle = useMemo(
-    () => ({ backgroundColor: theme.primaryAccent100, borderColor: theme.primaryAccent }),
-    [theme.primaryAccent, theme.primaryAccent100]
+    () => ({ backgroundColor: theme.accentTint, borderColor: theme.primaryAccent }),
+    [theme.primaryAccent, theme.accentTint]
   )
 
   return (

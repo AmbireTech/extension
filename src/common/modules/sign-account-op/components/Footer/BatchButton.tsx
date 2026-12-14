@@ -107,7 +107,7 @@ const BatchButton = ({
                 }
               ]}
             >
-              <Text fontSize={10} weight="semiBold" color={theme.primaryBackground}>
+              <Text fontSize={10} weight="semiBold" color={theme.onAccent}>
                 {badgeCount}
               </Text>
             </View>

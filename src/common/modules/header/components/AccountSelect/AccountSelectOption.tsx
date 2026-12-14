@@ -81,7 +81,7 @@ const AccountSelectOption = ({
     : ACCOUNT_INFO_WITHOUT_TOGGLE_STYLE
   // Animated while the account can be picked, so the card changes on hover
   const cardBackgroundColor = isSelected
-    ? theme.primaryAccent100
+    ? theme.accentTint
     : isHidden
       ? theme.secondaryBackground
       : rowHoverStyle.backgroundColor

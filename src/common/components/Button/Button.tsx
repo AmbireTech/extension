@@ -318,8 +318,8 @@ const Button = ({
       primary: [
         {
           property: 'color',
-          from: '#fff',
-          to: '#fff'
+          from: theme.onAccent,
+          to: theme.onAccent
         }
       ],
       secondary: [

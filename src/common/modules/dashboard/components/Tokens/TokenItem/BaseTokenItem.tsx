@@ -199,7 +199,7 @@ const BaseTokenItem = ({
         borderRadius: borderRadius || BORDER_RADIUS_PRIMARY,
         marginBottom: hasBottomSpacing ? SPACING_TY : 0,
         ...(rewardsStyle && {
-          boxShadow: `0 ${isHovered ? 2 : 3}px 0 0 ${String(theme.primaryAccent)}`
+          boxShadow: `0 ${isHovered ? 2 : 3}px 0 0 ${String(theme.brand)}`
         })
       },
       animStyle
@@ -210,7 +210,7 @@ const BaseTokenItem = ({
       hasBottomSpacing,
       rewardsStyle,
       isHovered,
-      theme.primaryAccent,
+      theme.brand,
       animStyle
     ]
   )

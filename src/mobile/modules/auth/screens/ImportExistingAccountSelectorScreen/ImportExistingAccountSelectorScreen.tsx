@@ -107,7 +107,7 @@ const ImportExistingAccountSelectorScreen = () => {
         },
         icon: AmbireLogoSquare,
         // The full Ambire purple, not the logo's default lighter tint
-        iconColor: theme.primaryAccent
+        iconColor: theme.brand
       },
       {
         title: 'Private key',
@@ -138,7 +138,7 @@ const ImportExistingAccountSelectorScreen = () => {
         icon: TrezorLockIcon
       }
     ],
-    [goToNextRoute, theme.primaryAccent]
+    [goToNextRoute, theme.brand]
   )
 
   const safeImportMethods: ImportMethod[] = useMemo(

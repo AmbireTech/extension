@@ -94,7 +94,7 @@ const Banner = React.memo(
           flexbox.alignStart,
           isAccent
             ? {
-                backgroundColor: theme.primaryAccent100,
+                backgroundColor: theme.accentTint,
                 borderWidth: 1,
                 borderColor: theme.primaryAccent
               }

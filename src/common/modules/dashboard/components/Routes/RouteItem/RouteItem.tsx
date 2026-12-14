@@ -132,7 +132,7 @@ const RouteItem: FC<Props> = ({ routeItem, index, routeItemsLength, isNarrowWebL
                       }
                     ]}
                   >
-                    <Text fontSize={9} weight="semiBold" color={theme.neutral100}>
+                    <Text fontSize={9} weight="semiBold" color={theme.onAccent}>
                       {routeItem.badge}
                     </Text>
                   </View>
@@ -154,7 +154,7 @@ const RouteItem: FC<Props> = ({ routeItem, index, routeItemsLength, isNarrowWebL
                   }
                 ]}
               >
-                <Text fontSize={10} weight="semiBold" color={theme.neutral100}>
+                <Text fontSize={10} weight="semiBold" color={theme.onAccent}>
                   {t('New')}
                 </Text>
               </View>

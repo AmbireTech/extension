@@ -54,10 +54,10 @@ const NotificationPermissionSheet = ({ sheetRef, closeBottomSheet, onAllow, isBl
           styles.hero,
           flexbox.center,
           spacings.mbXl,
-          { backgroundColor: hexToRgba(theme.primaryAccent, 0.12) }
+          { backgroundColor: hexToRgba(theme.brand, 0.12) }
         ]}
       >
-        <BellIcon width={44} height={44} color={theme.primaryAccent} />
+        <BellIcon width={44} height={44} color={theme.brand} />
       </View>
       <NotificationInfoRow
         icon={TRANSACTIONS_ICON}

@@ -157,7 +157,7 @@ const ProviderRowComponent = ({
               spacings.pvMi,
               common.borderRadiusSecondary,
               {
-                backgroundColor: theme.primaryAccent100,
+                backgroundColor: theme.accentTint,
                 borderColor: theme.primaryAccent200,
                 borderWidth: 1
               }

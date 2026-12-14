@@ -137,7 +137,7 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: 8,
       borderWidth: 1,
       borderColor: hexToRgba(theme.primaryAccent, 0.16),
-      backgroundColor: theme.primaryAccent100
+      backgroundColor: theme.accentTint
     },
     futureNoncePill: {
       height: 24,
@@ -156,7 +156,7 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: 6,
       borderWidth: 1,
       borderColor: hexToRgba(theme.primaryAccent, 0.4),
-      backgroundColor: theme.primaryAccent100
+      backgroundColor: theme.accentTint
     },
     nonceNavigationButton: {
       width: 24,

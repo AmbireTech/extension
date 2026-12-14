@@ -108,7 +108,7 @@ const ImportExistingAccountSelectorScreen = () => {
         },
         icon: AmbireLogoSquare,
         // The full Ambire purple, not the logo's default lighter tint
-        iconColor: theme.primaryAccent
+        iconColor: theme.brand
       },
       {
         title: 'Private key',
@@ -225,7 +225,7 @@ const ImportExistingAccountSelectorScreen = () => {
         icon: ViewOnlyIcon
       }
     ],
-    [goToNextRoute, addToast, connectHardwareWallet, t, theme.primaryAccent]
+    [goToNextRoute, addToast, connectHardwareWallet, t, theme.brand]
   )
 
   useEffect(() => {

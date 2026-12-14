@@ -160,7 +160,7 @@ const PrivacyPoolsLoadingTexts = ({ isDone, onDone }: Props) => {
     () => ({
       // The purple fades in and out over the middle third, so it has no hard edge
       backgroundImage: `linear-gradient(90deg, ${String(theme.primaryText)} 36%, ${String(
-        theme.primaryAccent
+        theme.brand
       )} 50%, ${String(theme.primaryText)} 64%)`,
       // Set here rather than in the CSS, so the fade above is timed from the same values
       animationDuration: `${SWEEP_MS}ms`,
@@ -169,7 +169,7 @@ const PrivacyPoolsLoadingTexts = ({ isDone, onDone }: Props) => {
       fontSize: 14,
       lineHeight: '20px'
     }),
-    [theme.primaryAccent, theme.primaryText]
+    [theme.brand, theme.primaryText]
   )
 
   return (

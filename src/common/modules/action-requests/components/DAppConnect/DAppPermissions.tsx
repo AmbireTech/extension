@@ -113,7 +113,7 @@ const DAppPermissions: FC<{
         </DAppPermissionText>
       </DAppPermissionWrapper>
       <DAppPermissionWrapper responsiveSizeMultiplier={responsiveSizeMultiplier}>
-        <DAppPermissionIcon backgroundColor={theme.primaryAccent100}>
+        <DAppPermissionIcon backgroundColor={theme.accentTint}>
           <TransactionsIcon
             width={responsiveSizeMultiplier * 18}
             height={responsiveSizeMultiplier * 18}

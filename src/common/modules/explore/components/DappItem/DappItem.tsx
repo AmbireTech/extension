@@ -110,10 +110,10 @@ const DappItem = (dapp: DappItemProps) => {
   const fallbackIcon = useCallback(
     () => (
       <View style={styles.fallbackWrapper}>
-        <Text color={theme.infoText}>{getInitials(name)}</Text>
+        <Text color={theme.onAccent}>{getInitials(name)}</Text>
       </View>
     ),
-    [name, getInitials, styles.fallbackWrapper, theme.infoText]
+    [name, getInitials, styles.fallbackWrapper, theme.onAccent]
   )
 
   const Container = isMobile ? View : 'div'
