@@ -121,10 +121,10 @@ const OptOutControlOption = (opts: Opts) => {
         })}
         type="primaryAccent"
       >
-        <LinkIcon width={14} height={14} color={theme.primaryAccent300} />
+        <LinkIcon width={14} height={14} color={theme.primaryAccent} />
       </Badge>
     )
-  }, [isRequired, requiredBy, t, theme.primaryAccent300])
+  }, [isRequired, requiredBy, t, theme.primaryAccent])
 
   return (
     <>
@@ -155,7 +155,7 @@ const OptOutControlOption = (opts: Opts) => {
             disabled={isRequired}
             trackStyle={spacings.mr0}
           >
-            {isRequired && <LockIcon width={14} height={14} color={theme.primaryAccent300} />}
+            {isRequired && <LockIcon width={14} height={14} color={theme.primaryAccent} />}
           </FatToggle>
         )}
       </ControlOption>

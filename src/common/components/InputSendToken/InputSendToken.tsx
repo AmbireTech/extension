@@ -141,7 +141,7 @@ const InputSendToken = ({
                 ...spacings.mhTy
               }}
             >
-              <FlipIcon width={11} height={11} color={theme.primary} />
+              <FlipIcon width={11} height={11} color={theme.primaryAccent} />
             </View>
             <Text fontSize={12} appearance="primary" weight="medium">
               {amountFieldMode === 'token'

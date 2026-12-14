@@ -30,8 +30,12 @@ const ThemeColors = {
   // --- Border tokens ---
   primaryBorder: NEUTRAL_PRIMITIVES.neutral100,
   secondaryBorder: NEUTRAL_PRIMITIVES.neutral300,
+  /** Borders that must stand out: fields, checkboxes, outlined badges */
+  tertiaryBorder: NEUTRAL_PRIMITIVES.neutral600,
   // --- Icon tokens ---
   iconPrimary: NEUTRAL_PRIMITIVES.neutral700,
+  /** Muted icons and illustration strokes */
+  iconTertiary: NEUTRAL_PRIMITIVES.neutral600,
   /**
    * @deprecated
    */
@@ -87,7 +91,33 @@ const ThemeColors = {
   projectedRewards: {
     [THEME_TYPES.DARK]: '#D7FF00',
     [THEME_TYPES.LIGHT]: '#8B3DFF'
-  }
+  },
+  // --- Redesign tokens ---
+  // Named after the redesign canvas tokens. Each holds today's closest value, so moving
+  // a caller onto one changes nothing; the new values land later in one place.
+  /** The bright brand purple, for the logo and rare highlights only. Never a button or a fill */
+  brand: ACCENT_PRIMITIVES.primaryAccent300,
+  /** Text and icons on a `primaryAccent` fill (primary buttons, selected chips) */
+  onAccent: {
+    [THEME_TYPES.LIGHT]: '#FFFFFF',
+    [THEME_TYPES.DARK]: '#FFFFFF'
+  },
+  /** Background of selected rows, marker circles and accent info cards */
+  accentTint: ACCENT_PRIMITIVES.primaryAccent100,
+  /** Grey buttons and the round X / back / edit buttons */
+  fill: NEUTRAL_PRIMITIVES.neutral100,
+  /** Cards inside a sheet */
+  fill2: NEUTRAL_PRIMITIVES.neutral100,
+  /** Hairlines between rows */
+  separator: NEUTRAL_PRIMITIVES.neutral300,
+  /** Secondary label under a sheet title or a row title */
+  label2: NEUTRAL_PRIMITIVES.neutral700,
+  /** Switch track when on */
+  switchOn: FEEDBACK_PRIMITIVES.success400,
+  /** Switch track when off */
+  switchOff: NEUTRAL_PRIMITIVES.neutral600,
+  /** The handle at the top of a bottom sheet */
+  grabber: NEUTRAL_PRIMITIVES.neutral600
 } as const
 
 type ThemeProps = {

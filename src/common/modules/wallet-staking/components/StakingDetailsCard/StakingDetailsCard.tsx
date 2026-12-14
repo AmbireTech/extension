@@ -42,7 +42,7 @@ const StakingDetailsCard = ({ form }: Props) => {
               text={t('Tier details')}
               type="outline"
               size="tiny"
-              accentColor={theme.primaryAccent300}
+              accentColor={theme.primaryAccent}
               onPress={onOpenFeeInfoBottomSheet}
               hasBottomSpacing={false}
               submitOnEnter={false}
@@ -53,7 +53,7 @@ const StakingDetailsCard = ({ form }: Props) => {
               <RightArrowIcon
                 width={10}
                 height={10}
-                color={theme.primaryAccent300}
+                color={theme.primaryAccent}
                 style={spacings.mlMi}
               />
             </Button>

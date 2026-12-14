@@ -111,7 +111,7 @@ const SettingsLink: FC<Props> = ({
             <Icon
               width={iconSize}
               height={iconSize}
-              color={isSidebarLink && isActive ? theme.primaryAccent300 : theme.iconPrimary}
+              color={isSidebarLink && isActive ? theme.primaryAccent : theme.iconPrimary}
             />
           </View>
         ) : null}

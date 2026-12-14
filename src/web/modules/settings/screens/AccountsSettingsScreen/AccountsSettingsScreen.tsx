@@ -82,7 +82,7 @@ const DragHandle = React.memo(
           ]}
         >
           <DragIndicatorIcon
-            color={isDragging ? theme.primary : theme.iconPrimary}
+            color={isDragging ? theme.primaryAccent : theme.iconPrimary}
             width={DRAG_ICON_WIDTH}
           />
         </Pressable>

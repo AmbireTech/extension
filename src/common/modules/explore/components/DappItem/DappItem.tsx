@@ -237,7 +237,7 @@ const DappItem = (dapp: DappItemProps) => {
                           height: 20,
                           borderLeftWidth: 1,
                           borderRightWidth: 1,
-                          borderColor: hexToRgba(theme.neutral600, 0.4)
+                          borderColor: hexToRgba(theme.tertiaryBorder, 0.4)
                         }
                       ]}
                     >

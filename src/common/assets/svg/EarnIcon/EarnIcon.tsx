@@ -14,7 +14,7 @@ const EarnIcon: React.FC<Props> = ({ width = 30, height = 30, color, strokeWidth
     <Svg width={width} height={height} viewBox="0 0 16 16">
       <G fill="none">
         <G
-          stroke={color || theme.iconSecondary}
+          stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth={strokeWidth}

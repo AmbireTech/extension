@@ -53,7 +53,7 @@ const Checkbox = ({
             {
               borderColor: value
                 ? checkedColor || theme.success400
-                : uncheckedBorderColor || theme.neutral600
+                : uncheckedBorderColor || theme.tertiaryBorder
             },
             !!value && { backgroundColor: checkedColor || theme.success400 }
           ]}

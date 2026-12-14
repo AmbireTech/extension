@@ -207,7 +207,7 @@ const AccountsSettingsScreen = () => {
                 {...attributes}
               >
                 <DragIndicatorIcon
-                  color={isDragging ? theme.primary : theme.iconPrimary}
+                  color={isDragging ? theme.primaryAccent : theme.iconPrimary}
                   width={DRAG_ICON_WIDTH}
                 />
               </Pressable>
@@ -230,7 +230,7 @@ const AccountsSettingsScreen = () => {
     },
     [
       theme.secondaryBackground,
-      theme.primary,
+      theme.primaryAccent,
       theme.iconPrimary,
       shortenAccountAddr,
       accountOptions,

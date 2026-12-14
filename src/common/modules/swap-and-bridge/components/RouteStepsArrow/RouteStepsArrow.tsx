@@ -29,7 +29,7 @@ const RouteStepsArrow = ({
     if (type === 'warning') return theme.warningDecorative
     if (type === 'success') return theme.successDecorative
 
-    return theme.neutral600
+    return theme.iconTertiary
   }, [theme, type])
 
   return (

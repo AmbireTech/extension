@@ -10,7 +10,7 @@ const NetworkStatusIcon: FC<SvgProps> = ({ width = 32, height = 32, color }) => 
     <Svg
       width={width}
       height={height}
-      stroke={color || theme.iconSecondary}
+      stroke={color || theme.iconPrimary}
       strokeLinecap="round"
       viewBox="0 0 24 24"
       strokeLinejoin="round"

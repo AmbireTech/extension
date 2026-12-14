@@ -92,13 +92,13 @@ const AddToAddressBook = ({
               width={isWeb ? 16 : 18}
               height={isWeb ? 16 : 18}
               style={spacings.mrMi}
-              color={theme.primaryAccent300}
+              color={theme.primaryAccent}
             />
             <Text
               fontSize={12}
               weight="medium"
               testID="send-form-add-to-address-book-button"
-              color={theme.primaryAccent300}
+              color={theme.primaryAccent}
             >
               {t('Add to address book')}
             </Text>
