@@ -168,8 +168,8 @@ const TokenAndAmountSelector: FC<Props> = ({
                         styles.switchAmountFieldModeIcon,
                         {
                           backgroundColor: hovered
-                            ? hexToRgba(theme.primaryAccent200, 0.16)
-                            : theme.primaryAccent100
+                            ? hexToRgba(theme.primaryAccent, 0.16)
+                            : theme.accentTint
                         }
                       ]}
                     >

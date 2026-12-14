@@ -54,8 +54,8 @@ const Step: FC<StepProps> = ({
     values: [
       {
         property: 'backgroundColor',
-        from: hexToRgba(theme.primaryAccent100, 0),
-        to: theme.primaryAccent100
+        from: hexToRgba(theme.accentTint, 0),
+        to: theme.accentTint
       },
       {
         property: 'translateX',

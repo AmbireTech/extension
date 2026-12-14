@@ -41,7 +41,7 @@ const PrivacyPoolsAmountChip: FC<Props> = ({
     values: isSelected
       ? {
           from: theme.accentTint,
-          to: hexToRgba(theme.primaryAccent200, SELECTED_HOVER_OPACITY)
+          to: hexToRgba(theme.primaryAccent, SELECTED_HOVER_OPACITY)
         }
       : { from: theme.tertiaryBackground, to: theme.hoverBackground }
   })

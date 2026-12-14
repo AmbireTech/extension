@@ -131,7 +131,7 @@ const AccountSelectOption = ({
             height: ACCOUNT_SELECT_OPTION_HEIGHT - CARD_GAP,
             borderRadius: BORDER_RADIUS_PRIMARY,
             borderWidth: 1.5,
-            borderColor: isSelected ? theme.primaryAccent200 : 'transparent',
+            borderColor: isSelected ? theme.primaryAccent : 'transparent',
             backgroundColor: cardBackgroundColor
           }
         ]}

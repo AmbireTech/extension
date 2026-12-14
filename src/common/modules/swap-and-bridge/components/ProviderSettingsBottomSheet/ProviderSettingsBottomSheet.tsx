@@ -18,7 +18,7 @@ import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common, { BORDER_RADIUS_SECONDARY } from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_SECONDARY, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { SwapProviderInfo } from '@ambire-common/interfaces/swapAndBridge'
@@ -158,7 +158,7 @@ const ProviderRowComponent = ({
               common.borderRadiusSecondary,
               {
                 backgroundColor: theme.accentTint,
-                borderColor: theme.primaryAccent200,
+                borderColor: hexToRgba(theme.primaryAccent, 0.4),
                 borderWidth: 1
               }
             ]}

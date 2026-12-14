@@ -43,8 +43,8 @@ const PrivacyPoolsAccountsEmptyState: FC<Props> = ({ onAddPress }) => {
           addToAddressBookStyles.addressBookButton,
           {
             backgroundColor: hovered
-              ? hexToRgba(theme.primaryAccent200, HOVERED_BUTTON_OPACITY)
-              : theme.primaryAccent100
+              ? hexToRgba(theme.primaryAccent, HOVERED_BUTTON_OPACITY)
+              : theme.accentTint
           }
         ]}
       >

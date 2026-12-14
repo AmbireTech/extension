@@ -43,7 +43,7 @@ const getStyles = (theme: ThemeProps) =>
     fetchButton: {
       height: 34,
       borderRadius: 17,
-      backgroundColor: theme.primaryAccent100
+      backgroundColor: theme.accentTint
     },
     fetchButtonLoading: {
       backgroundColor: theme.tertiaryBackground

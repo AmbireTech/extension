@@ -303,11 +303,11 @@ const DappItem = (dapp: DappItemProps) => {
                   <Badge
                     text={t('Featured')}
                     textStyle={{
-                      color: '#fff'
+                      color: theme.onAccent
                     }}
                     style={{
                       ...spacings.mlTy,
-                      backgroundColor: theme.primaryAccent200,
+                      backgroundColor: theme.primaryAccent,
                       borderWidth: 0
                     }}
                   />

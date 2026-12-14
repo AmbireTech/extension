@@ -81,9 +81,7 @@ const AddToAddressBook = ({
             style={({ hovered }: PressableStateWithHover) => [
               styles.addressBookButton,
               {
-                backgroundColor: hovered
-                  ? hexToRgba(theme.primaryAccent200, 0.16)
-                  : theme.primaryAccent100
+                backgroundColor: hovered ? hexToRgba(theme.primaryAccent, 0.16) : theme.accentTint
               }
             ]}
             onPress={onAddToAddressBookPress}

@@ -28,8 +28,8 @@ const getStyles = (theme: ThemeProps) =>
       borderWidth: 1,
       borderLeftColor: theme.secondaryAccent300,
       borderTopColor: theme.secondaryAccent300,
-      borderRightColor: theme.primaryAccent200,
-      borderBottomColor: theme.primaryAccent200,
+      borderRightColor: theme.brand,
+      borderBottomColor: theme.brand,
       overflow: 'hidden'
     },
     cardGradient: {
