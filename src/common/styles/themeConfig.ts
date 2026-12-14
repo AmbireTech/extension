@@ -100,7 +100,7 @@ const ThemeColors = {
   // --- Other tokens ---
   backdrop: {
     [THEME_TYPES.LIGHT]: hexToRgba('#2C2F33', 0.8),
-    [THEME_TYPES.DARK]: hexToRgba('#2C2F33', 0.8)
+    [THEME_TYPES.DARK]: hexToRgba('#000000', 0.55)
   },
   shadowPrimary: {
     [THEME_TYPES.LIGHT]: '#2F343D',

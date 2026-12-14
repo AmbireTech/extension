@@ -46,7 +46,7 @@ const ACCENT_PRIMITIVES = {
 const NEUTRAL_PRIMITIVES = {
   neutral100: {
     [THEME_TYPES.LIGHT]: '#F2F4F7',
-    [THEME_TYPES.DARK]: '#2C2F33'
+    [THEME_TYPES.DARK]: '#2C2C2E'
   },
   neutral200: {
     [THEME_TYPES.LIGHT]: '#F9FAFB',
@@ -54,15 +54,15 @@ const NEUTRAL_PRIMITIVES = {
   },
   neutral300: {
     [THEME_TYPES.LIGHT]: '#FFFFFF',
-    [THEME_TYPES.DARK]: '#1B1D20'
+    [THEME_TYPES.DARK]: '#1C1C1E'
   },
   neutral400: {
     [THEME_TYPES.LIGHT]: '#E3E6EB',
-    [THEME_TYPES.DARK]: '#0D0E0F'
+    [THEME_TYPES.DARK]: '#000000'
   },
   neutral500: {
     [THEME_TYPES.LIGHT]: '#E9ECF0',
-    [THEME_TYPES.DARK]: '#34383D'
+    [THEME_TYPES.DARK]: '#3A3A3C'
   },
   neutral600: {
     [THEME_TYPES.LIGHT]: '#808EA1',
