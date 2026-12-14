@@ -225,6 +225,14 @@ export const SETTINGS_ITEMS = {
       "Find Safe accounts to import and keep them in sync with the other owners and your other devices. This sends your Safe and owner addresses, what you sign, your signatures and the app that asked for them to Safe's servers.",
     platforms: ['web', 'mobile']
   },
+  dappCatalog: {
+    keywords: ['Explore', 'apps', 'dapps', 'DefiLlama', 'icons'],
+    pageKey: 'opt-outs',
+    title: 'App catalog in Explore',
+    description:
+      "Shows a list of popular apps to browse in Explore. The list is downloaded from DefiLlama, and the app logos load from the apps' own websites and other servers, which can see your IP address. The apps you connected to, added or starred stay either way, without their logos while it's off.",
+    platforms: ['web', 'mobile']
+  },
   swapProvider: {
     keywords: ['swap', 'bridge'],
     pageKey: 'opt-outs',

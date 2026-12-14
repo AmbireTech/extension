@@ -9,6 +9,7 @@ import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { AnimatedPressable } from '@common/hooks/useHover'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import usePrevious from '@common/hooks/usePrevious'
 import useTheme from '@common/hooks/useTheme'
 import AccountPreferences from '@common/modules/explore/components/ManageApp/AccountPreferences'
@@ -38,6 +39,7 @@ interface ManageAppProps {
 const MAX_APP_NAME_LENGTH = 20
 
 const AppData = ({ dapp }: { dapp: Dapp }) => {
+  const isDappIconHidden = useIsDappIconHidden()
   let hostname = ''
   try {
     hostname = new URL(dapp.url).hostname.replace('www.', '')
@@ -53,8 +55,8 @@ const AppData = ({ dapp }: { dapp: Dapp }) => {
         ...spacings.phTy
       }}
     >
-      <DappIcon dapp={dapp} />
-      <View style={[flexbox.flex1, spacings.mlSm]}>
+      {!isDappIconHidden && <DappIcon dapp={dapp} />}
+      <View style={[flexbox.flex1, !isDappIconHidden && spacings.mlSm]}>
         <Text
           weight="medium"
           numberOfLines={1}
