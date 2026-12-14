@@ -129,6 +129,12 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
         timeout: 5000
       })
     })
+
+    await test.step('the signature is listed in Settings > Signed messages', async () => {
+      await pages.dashboard.navigateToDashboard()
+      // Only the first message was signed. The SIWE window above is left unsigned
+      await pages.settings.expectSigtoolMessagesInSignedMessages(1)
+    })
   })
 
   test('Enabling auto-login works', async ({ pages }) => {
@@ -250,6 +256,11 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible({
         timeout: 5000
       })
+
+      await signMessageWindow.locator(selectors.sigtool.rejectButton).click()
+      await expect(pages.basePage.page.locator(selectors.sigtool.error)).toHaveText(
+        'Sign error: User rejected the request.'
+      )
     })
   })
 

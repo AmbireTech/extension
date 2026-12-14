@@ -94,6 +94,7 @@ const selectors = {
   settings: {
     navAccounts: 'settings-nav-accounts',
     navRecoveryPhrases: 'settings-nav-recovery-phrases',
+    navLink: (pageKey: string) => `settings-nav-${pageKey}`, // pageKey is the page's key in SETTINGS_PAGES
     createNewRecoveryPhraseButton: 'create-new-recovery-phrase',
     importAccountButton: 'import-account',
     connectHardwareWallet: 'connect-hardware-wallet',
@@ -110,6 +111,10 @@ const selectors = {
     accountOptionsButton: (addr: string) => `account-options-${addr}`, // kebab menu on an account row, unique per address
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
+    historyTransactionRow: 'submitted-transaction-summary', // one per transaction, also on the dashboard Activity tab
+    historyEmptyState: 'transaction-history-empty',
+    historyNetworkFilter: 'history-network-filter',
+    selectMenu: 'select-menu',
     removeAccountBackupCheckbox: 'remove-account-backup-checkbox',
     confirmExtensionPassField: 'passphrase-field',
     confirmExtensionButton: 'button-submit',
@@ -173,6 +178,7 @@ const selectors = {
     humanMessageTextbox: '.messageInputHeader',
     signButton: '.actionContainer > button > span',
     messageSignatureTitle: '.signatureResult-title',
+    rejectButton: '//div[contains(text(),"Reject")]',
     autoLoginSwitch: 'label > input[type="checkbox"] ~ div',
     signRequestForEVMText: '//div[contains(text(), "SigTool for EVM")]',
     deceptiveAppError: '//span[contains(text(),"Deceptive")]',
