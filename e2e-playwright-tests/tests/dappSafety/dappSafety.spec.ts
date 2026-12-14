@@ -12,7 +12,7 @@ const CHAIN_ID = mainConstants.chainIds.base
 const CONNECT_REQUEST_ID = 'connect'
 const STUB_DAPP_PATH = '/e2e-stub-dapp'
 
-// None of these hosts is served by anyone: the stub app answers for them through a route
+// These sites do not exist. A route serves the stub app on them
 const SCAM_SITE_HOST = 'e2e-scam-site.com'
 const LOOKALIKE_SITE_URL = `https://uniswap-rewards.com${STUB_DAPP_PATH}`
 const SHARED_HOSTING_SITE_URL = `https://e2e-app.vercel.app${STUB_DAPP_PATH}`
@@ -134,7 +134,7 @@ const routeTestNetworkRpc = (context: BrowserContext) =>
     }
   )
 
-// EIP-747 sends this one as an object, not a list
+// wallet_watchAsset takes an object as its params, not a list
 const buildWatchAssetRequest = () => ({
   type: 'ERC20',
   options: { address: AERODROME_TOKEN_ADDR, symbol: 'AERO', decimals: 18 }
@@ -161,7 +161,7 @@ type StoredDapp = {
   blacklisted: string
 }
 
-/** The app as the wallet keeps it after the user connected it, with nothing else in the list. */
+/** The stored record of an app that the user connected. */
 const buildConnectedDapp = (host: string): StoredDapp => ({
   id: host,
   name: host,
@@ -205,8 +205,8 @@ const expectClickDoesNotApprove = async (
   isRequestPending: () => Promise<boolean>
 ) => {
   await button.click()
-  // A click that does nothing leaves no state to wait for, so the approval it might cause gets a
-  // fixed window to close the request window in
+  // A click that does nothing changes nothing on screen, so a wrong approval gets a fixed time to
+  // close the window
   const isClosedByClick = await requestWindow
     .waitForEvent('close', { timeout: CLICK_APPROVAL_WINDOW_MS })
     .then(
@@ -439,7 +439,7 @@ test.describe('dappSafety', { tag: '@dappSafety' }, () => {
     })
     const { stubDapp, dappRequest } = pages
     await stubDapp.open()
-    // The connect button waits for the list, so the list is here when the request comes
+    // Connect turns on only after the scam list loads, so the address check has the list
     await stubDapp.connect(CHAIN_ID)
 
     const requestId = 'transaction'
@@ -482,8 +482,8 @@ test.describe('dappSafety', { tag: '@dappSafety' }, () => {
     expectUserRejected('rejecting the permit', await stubDapp.getRequestOutcome(requestId))
   })
 
-  // Bug: a site on shared hosting stays flagged after the user trusted it, or goes unflagged
-  // without the user's say
+  // Bug: a site on shared hosting keeps its warning after the user trusts it, or loses it without
+  // the user's choice
   test('a site on shared hosting is flagged until the user trusts it', async ({ pages }) => {
     await pages.initWithStorage(baParams)
     const { stubDapp, signMessage, dappRequest } = pages

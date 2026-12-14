@@ -205,8 +205,8 @@ export async function bootstrapWithStorage(
   // Initialize browser and page using bootstrap
   const { page, extensionURL, serviceWorker, context } = await initBrowser(namespace)
 
-  // Before the storage write, as the background starts the controllers, and so the list download,
-  // only after it
+  // The wallet downloads the scam list only after the test storage is written, so the route must
+  // exist first
   await startScamListMock(context, scamList)
 
   const {

@@ -36,7 +36,7 @@ export class DappRequestPage extends BasePage {
     await clickButtonThatClosesWindow(requestWindow.getByTestId(rejectButtonTestID))
     await Promise.race([
       closePromise,
-      // When there are no options the window closes and this click can never land
+      // Without a choice of what to reject, the window closes at once and this option never shows
       rejectCurrentOption.click({ timeout: REQUEST_WINDOW_CLOSE_TIMEOUT }).catch((error) => {
         if (!requestWindow.isClosed()) throw error
       })
