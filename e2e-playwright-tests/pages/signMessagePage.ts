@@ -162,28 +162,37 @@ export class SignMessagePage extends BasePage {
   }
 
   /**
-   * Checks that one element in the scope has exactly this text, so `21USDC` fails a check for
-   * `1USDC`. A token's amount and symbol are separate elements with no space between them, so
-   * `1 USDC` is passed as `1USDC`.
+   * Checks that the scope shows exactly this token amount and symbol, so `21` fails a check for
+   * `1`. They are checked one by one, as the screen shows them in separate elements next to a
+   * USD price and an edit button.
    */
-  async expectClearSigningText(scope: Page | Locator, text: string, message?: string) {
-    await expect(
-      scope.getByText(text, { exact: true }),
-      message ?? `The screen should show exactly "${text}"`
-    ).toBeVisible()
+  async expectClearSigningTokenAmount(
+    scope: Page | Locator,
+    amount: string,
+    symbol: string,
+    message = `The screen should show exactly ${amount} ${symbol}`
+  ) {
+    await expect(scope.getByText(amount, { exact: true }), message).toBeVisible()
+    await expect(scope.getByText(symbol, { exact: true }), message).toBeVisible()
   }
 
   /**
-   * Checks that the humanized row with this label shows exactly this value, in a message or a
-   * transaction. The label is matched by the row's test ID and not by its text, as the summary
-   * layout hides it for token rows. Pass a call card as the scope when the same label can show
-   * more than once.
+   * Checks that the humanized row with this label shows exactly this token amount and symbol, in
+   * a message or a transaction. The label is matched by the row's test ID and not by its text, as
+   * the summary layout hides it for token rows. Pass a call card as the scope when the same label
+   * can show more than once.
    */
-  async expectClearSigningRow(scope: Page | Locator, label: string, value: string) {
-    await this.expectClearSigningText(
+  async expectClearSigningTokenRow(
+    scope: Page | Locator,
+    label: string,
+    amount: string,
+    symbol: string
+  ) {
+    await this.expectClearSigningTokenAmount(
       scope.getByTestId(selectors.clearSigningRow(label)),
-      value,
-      `The "${label}" row should show exactly "${value}"`
+      amount,
+      symbol,
+      `The "${label}" row should show exactly ${amount} ${symbol}`
     )
   }
 

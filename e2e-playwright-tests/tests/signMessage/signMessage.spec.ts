@@ -6,7 +6,8 @@ import { test } from 'fixtures/pageObjects'
 
 import { expect } from '@playwright/test'
 
-const READABLE_HEX_MESSAGE_TEXT = 'Hello, Ambire!'
+// The screen shows each word in its own element, so the joined text has no space
+const READABLE_HEX_MESSAGE_TEXT = 'Hello,Ambire!'
 const READABLE_HEX_MESSAGE = '0x48656c6c6f2c20416d6269726521'
 
 // A 32-byte hash, which the wallet cannot show in a readable form
@@ -38,9 +39,9 @@ test.describe('signMessage', { tag: '@signMessage' }, () => {
     await pages.signMessage.signMessage(READABLE_HEX_MESSAGE, 'hex', undefined, undefined, {
       checkBeforeSign: async (signWindow) => {
         await expect(
-          signWindow.getByText(READABLE_HEX_MESSAGE_TEXT),
+          signWindow.getByTestId(selectors.signMessageContent),
           'A readable hex message should show as text'
-        ).toBeVisible()
+        ).toContainText(READABLE_HEX_MESSAGE_TEXT)
       }
     })
   })
@@ -92,10 +93,11 @@ test.describe('signMessage', { tag: '@signMessage' }, () => {
         ).toBeVisible()
         const messageContent = signWindow.getByTestId(selectors.signMessageContent)
         await pages.signMessage.expectClearSigningAddressRow(messageContent, 'Spender', SA_ADDRESS)
-        await pages.signMessage.expectClearSigningRow(
+        await pages.signMessage.expectClearSigningTokenRow(
           messageContent,
           'Max spending amount',
-          '1USDC'
+          '1',
+          'USDC'
         )
       }
     })

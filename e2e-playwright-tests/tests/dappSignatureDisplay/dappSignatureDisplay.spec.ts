@@ -89,9 +89,10 @@ test.describe('dappSignatureDisplay', { tag: '@dappSignatureDisplay' }, () => {
       SA_ADDRESS,
       `The Permit2 title should name the spender ${SA_ADDRESS}`
     )
-    await sharedPages.signMessage.expectClearSigningText(
+    await sharedPages.signMessage.expectClearSigningTokenAmount(
       messageContent,
-      '1USDC',
+      '1',
+      'USDC',
       'The Permit2 title should show exactly 1 USDC'
     )
 
@@ -139,7 +140,7 @@ test.describe('dappSignatureDisplay', { tag: '@dappSignatureDisplay' }, () => {
     const callCard = requestWindow.getByTestId(selectors.transactionCallDyn(0))
     await expect(callCard).toContainText('Approve')
     await sharedPages.signMessage.expectClearSigningAddressRow(callCard, 'Spender', SA_ADDRESS)
-    await sharedPages.signMessage.expectClearSigningRow(callCard, 'Amount', '1USDC')
+    await sharedPages.signMessage.expectClearSigningTokenRow(callCard, 'Amount', '1', 'USDC')
     // The fee shows only after the estimate is done
     await expect
       .poll(() => sharedPages.basePage.getSelectedFeeUsd(requestWindow), {
