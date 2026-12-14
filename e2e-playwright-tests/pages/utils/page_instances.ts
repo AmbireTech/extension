@@ -15,14 +15,14 @@ import { TransferPage } from 'pages/transferPage'
 
 import { bootstrap, bootstrapWithStorage } from '@helpers/bootstrap'
 
-import { ScamListMockOptions } from '../../utils/scamListMock'
+import { ScamList, ScamListRouteHandler } from '../../utils/scamListMock'
 
 /** What a test can change about how the wallet starts. */
 type InitWithStorageOptions = {
   /** Leaves the keystore locked, for tests that unlock it themselves. */
   shouldUnlockManually?: boolean
-  /** The scam list the app downloads. By default it has no scam sites or addresses. */
-  scamList?: ScamListMockOptions
+  /** The scam list the app downloads, or a route handler that answers it. By default it has no scam sites or addresses. */
+  scamList?: ScamList | ScamListRouteHandler
 }
 
 export class PageManager {

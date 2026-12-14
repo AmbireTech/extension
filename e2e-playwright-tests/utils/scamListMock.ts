@@ -1,9 +1,8 @@
 import { BrowserContext, Route } from '@playwright/test'
 
+import { mockJsonRoute } from './routeMock'
+
 const SCAMCHECKER_BASE_URL = 'https://cena.ambire.com/api/v3/scamchecker'
-const FULL_LIST_PATH = '/data'
-const DELTA_PATH = '/get_update'
-const HTTP_STATUS_OK = 200
 const LIST_VERSION = 1
 
 /**
@@ -20,51 +19,31 @@ export type ScamList = {
 }
 
 /** Answers every request the app sends to the scam list service, for tests that need control over the response. */
-export type ScamListRouteHandler = (route: Route) => Promise<void> | void
-
-/** What a test can pass to serve its own scam list. Pass one of the two, not both. */
-export type ScamListMockOptions = { list: ScamList } | { handler: ScamListRouteHandler }
-
-const isScamListRequest = (url: URL) => url.href.startsWith(SCAMCHECKER_BASE_URL)
-
-const serveList = async (route: Route, { domains = [], addresses = [] }: ScamList) => {
-  const { pathname } = new URL(route.request().url())
-
-  if (pathname.endsWith(DELTA_PATH)) {
-    await route.fulfill({
-      status: HTTP_STATUS_OK,
-      contentType: 'application/json',
-      body: JSON.stringify({ toVersion: LIST_VERSION, domains: [], addresses: [] })
-    })
-    return
-  }
-
-  if (!pathname.endsWith(FULL_LIST_PATH)) {
-    throw new Error(`The scam list mock does not know the request to ${route.request().url()}`)
-  }
-
-  await route.fulfill({
-    status: HTTP_STATUS_OK,
-    contentType: 'application/json',
-    body: JSON.stringify({
-      version: LIST_VERSION,
-      domains: [PLACEHOLDER_DOMAIN, ...domains],
-      addresses
-    })
-  })
-}
+export type ScamListRouteHandler = (route: Route) => Promise<void>
 
 /**
  * Serves the scam list from the test, so no run depends on the live list. The list changes with
- * every scam that gets reported, and a site that a test opens could end up on it. Routes also
- * catch the requests of the extension's service worker, which downloads the list.
+ * every scam that gets reported, and a site that a test opens could end up on it. Pass a route
+ * handler instead of a list to answer the requests yourself, such as with an error.
  */
-export const startScamListMock = async (
+export const mockScamList = async (
   context: BrowserContext,
-  options: ScamListMockOptions = { list: {} }
+  scamList: ScamList | ScamListRouteHandler = {}
 ) => {
-  const handleRoute: ScamListRouteHandler =
-    'handler' in options ? options.handler : (route) => serveList(route, options.list)
+  if (typeof scamList === 'function') {
+    await context.route(`${SCAMCHECKER_BASE_URL}/**`, scamList)
+    return
+  }
 
-  await context.route(isScamListRequest, handleRoute)
+  const { domains = [], addresses = [] } = scamList
+  await mockJsonRoute(context, `${SCAMCHECKER_BASE_URL}/data`, {
+    version: LIST_VERSION,
+    domains: [PLACEHOLDER_DOMAIN, ...domains],
+    addresses
+  })
+  await mockJsonRoute(context, `${SCAMCHECKER_BASE_URL}/get_update*`, {
+    toVersion: LIST_VERSION,
+    domains: [],
+    addresses: []
+  })
 }
