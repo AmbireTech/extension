@@ -350,6 +350,8 @@ const selectors = {
   dappSecurityCheckPassed: 'dapp-security-check-passed',
   signMessageButton: 'button-sign',
   signMessageRejectButton: 'sign-message-button-reject',
+  signMessageContent: 'sign-message-content', // the humanized message and its raw content
+  // Copies of getVisualizationRowTestID and getVisualizationAddressTestID in the app's StructuredVisualization/helpers.ts. Keep them the same
   clearSigningRow: (label: string) =>
     `visualization-row-${label.trim().toLowerCase().split(' ').filter(Boolean).join('-')}`, // a humanized row, by its label
   clearSigningAddress: (address: string) => `visualization-address-${address.toLowerCase()}`, // a humanized address, by its full address

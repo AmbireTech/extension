@@ -2,7 +2,7 @@ import { BA_ADDRESS, LEDGER_ADDRESS } from 'constants/env'
 import selectors from 'constants/selectors'
 import { SpeculosDevice } from 'libs/speculos-device'
 
-import { expect, Page } from '@playwright/test'
+import { expect, Locator, Page } from '@playwright/test'
 
 import { clickAndWaitForWindowClose, clickButtonThatClosesWindow } from '../utils/requestWindow'
 import { BasePage } from './basePage'
@@ -162,26 +162,48 @@ export class SignMessagePage extends BasePage {
   }
 
   /**
-   * Checks that the humanized row with this label starts with the value, in a message or a
-   * transaction. The row text has no spaces between its parts, so `1 USDC` is passed as `1USDC`.
+   * Checks that one element in the scope has exactly this text, so `21USDC` fails a check for
+   * `1USDC`. A token's amount and symbol are separate elements with no space between them, so
+   * `1 USDC` is passed as `1USDC`.
    */
-  async expectClearSigningRow(window: Page, label: string, value: string) {
+  async expectClearSigningText(scope: Page | Locator, text: string, message?: string) {
     await expect(
-      window.getByTestId(selectors.clearSigningRow(label)),
-      `The "${label}" row should show "${value}"`
-    ).toContainText(`${label}${value}`)
+      scope.getByText(text, { exact: true }),
+      message ?? `The screen should show exactly "${text}"`
+    ).toBeVisible()
   }
 
   /**
-   * Checks that the humanized row with this label shows exactly this address. The screen shows it
+   * Checks that the humanized row with this label shows exactly this value, in a message or a
+   * transaction. The label is matched by the row's test ID and not by its text, as the summary
+   * layout hides it for token rows. Pass a call card as the scope when the same label can show
+   * more than once.
+   */
+  async expectClearSigningRow(scope: Page | Locator, label: string, value: string) {
+    await this.expectClearSigningText(
+      scope.getByTestId(selectors.clearSigningRow(label)),
+      value,
+      `The "${label}" row should show exactly "${value}"`
+    )
+  }
+
+  /**
+   * Checks that the humanized visualization shows exactly this address. The screen shows it
    * shortened, so the check reads the full address from the test ID.
    */
-  async expectClearSigningAddressRow(window: Page, label: string, address: string) {
+  async expectClearSigningAddress(scope: Page | Locator, address: string, message?: string) {
     await expect(
-      window
-        .getByTestId(selectors.clearSigningRow(label))
-        .getByTestId(selectors.clearSigningAddress(address)),
-      `The "${label}" row should show ${address}`
+      scope.getByTestId(selectors.clearSigningAddress(address)),
+      message ?? `The screen should show ${address}`
     ).toBeVisible()
+  }
+
+  /** Checks that the humanized row with this label shows exactly this address. */
+  async expectClearSigningAddressRow(scope: Page | Locator, label: string, address: string) {
+    await this.expectClearSigningAddress(
+      scope.getByTestId(selectors.clearSigningRow(label)),
+      address,
+      `The "${label}" row should show ${address}`
+    )
   }
 }

@@ -83,6 +83,17 @@ test.describe('dappSignatureDisplay', { tag: '@dappSignatureDisplay' }, () => {
 
     await expect(requestWindow.getByTestId(selectors.signMessageButton)).toBeVisible()
     await expect(requestWindow.locator('body')).toContainText(NO_RECIPIENT_WARNING)
+    const messageContent = requestWindow.getByTestId(selectors.signMessageContent)
+    await sharedPages.signMessage.expectClearSigningAddress(
+      messageContent,
+      SA_ADDRESS,
+      `The Permit2 title should name the spender ${SA_ADDRESS}`
+    )
+    await sharedPages.signMessage.expectClearSigningText(
+      messageContent,
+      '1USDC',
+      'The Permit2 title should show exactly 1 USDC'
+    )
 
     await rejectRequest(requestWindow, selectors.signMessageRejectButton)
     expect(await sharedPages.stubDapp.getRequestOutcome(requestId)).toMatchObject(
@@ -127,9 +138,14 @@ test.describe('dappSignatureDisplay', { tag: '@dappSignatureDisplay' }, () => {
 
     const callCard = requestWindow.getByTestId(selectors.transactionCallDyn(0))
     await expect(callCard).toContainText('Approve')
-    await sharedPages.signMessage.expectClearSigningAddressRow(requestWindow, 'Spender', SA_ADDRESS)
-    await sharedPages.signMessage.expectClearSigningRow(requestWindow, 'Amount', '1USDC')
-    expect(await sharedPages.basePage.getSelectedFeeUsd(requestWindow)).toBeGreaterThan(0)
+    await sharedPages.signMessage.expectClearSigningAddressRow(callCard, 'Spender', SA_ADDRESS)
+    await sharedPages.signMessage.expectClearSigningRow(callCard, 'Amount', '1USDC')
+    // The fee shows only after the estimate is done
+    await expect
+      .poll(() => sharedPages.basePage.getSelectedFeeUsd(requestWindow), {
+        message: 'The sign screen should show a fee'
+      })
+      .toBeGreaterThan(0)
 
     await rejectRequest(requestWindow, selectors.transactionButtonReject)
     expect(await sharedPages.stubDapp.getRequestOutcome(requestId)).toMatchObject(
