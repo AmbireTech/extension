@@ -2,6 +2,7 @@ import React from 'react'
 import Svg, { G, Path, SvgProps } from 'react-native-svg'
 
 import { FeeSpeed } from '@ambire-common/interfaces/signAccountOp'
+import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 // Degrees from straight up, spread evenly over the dial from left to right
@@ -27,8 +28,10 @@ const GaugeIcon: React.FC<Props> = ({ width = 20, height = 24, color, speed, ...
     <Svg width={width} height={height} viewBox="2 0 20 24" fill="none" {...rest}>
       {/* The dial */}
       <Path
-        d="M3.503 18.462A9.375 9.375 0 1 1 20.497 18.462A0.875 0.875 0 0 1 18.911 17.722A7.625 7.625 0 1 0 5.089 17.722A0.875 0.875 0 0 1 3.503 18.462Z"
-        fill={fill}
+        d="M4.296 18.092A8.5 8.5 0 1 1 19.704 18.092"
+        stroke={fill}
+        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeLinecap="round"
       />
       {/* The needle, drawn pointing up and turned around the center of the dial */}
       <G transform={`rotate(${needleAngle} 12 14.5)`}>

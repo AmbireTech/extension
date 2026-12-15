@@ -29,7 +29,8 @@ const ArrowRightIcon: React.FC<
               stroke={color || '#000'}
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeWidth={getGlyphStrokeWidth(32)}
+              // The arrow is a 20 icon inside the 32 circle, so it takes the line of a 20 icon
+              strokeWidth={getGlyphStrokeWidth(20)}
             />
           </G>
         </G>

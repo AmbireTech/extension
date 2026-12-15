@@ -7,7 +7,7 @@ import SafeIcon, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeIcon'
 import useTheme from '@common/hooks/useTheme'
 
 /**
- * The outline icons of the privacy setup rows, drawn with a 1.8 stroke on a 24x24 grid. Each
+ * The outline icons of the privacy setup rows, drawn with the glyph line on a 24x24 grid. Each
  * fills the same 18x18 area (3 to 21), so all read the same size and weight
  */
 const PATHS = {

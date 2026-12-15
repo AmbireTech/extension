@@ -8,7 +8,6 @@ import useTheme from '@common/hooks/useTheme'
 const SettingsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   width = 24,
   height = 24,
-  // Drawn on a 28 grid, so 1.75 renders as thick as the other icons' 1.5 on their 24 grid,
   color,
   ...rest
 }) => {

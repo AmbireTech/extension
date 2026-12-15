@@ -1,6 +1,8 @@
 import React from 'react'
 import Svg, { G, Path, SvgProps } from 'react-native-svg'
 
+import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+
 import useTheme from '@common/hooks/useTheme'
 
 /** A shield with the Privacy Pools logo inside, the icon of the Privacy Pools accounts. */
@@ -13,7 +15,9 @@ const PrivacyPoolsIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, 
       <G transform="translate(2.75 1.656)">
         <Path
           stroke={iconColor}
+          strokeWidth={GLYPH_STROKE_WIDTH}
           strokeLinecap="round"
+          strokeLinejoin="round"
           d="M10.029 0.602918L17.2597 2.54729C17.6964 2.66474 18 3.06071 18 3.51298V11.3149C18 13.3128 17.0055 15.1796 15.3475 16.2943L9.80791 20.0184C9.47055 20.2452 9.02945 20.2452 8.69208 20.0184L3.15251 16.2943C1.49446 15.1796 0.5 13.3128 0.5 11.3149V3.51298C0.5 3.06071 0.803559 2.66474 1.24032 2.54729L8.47095 0.602918C8.98125 0.465694 9.51875 0.465694 10.029 0.602918Z"
         />
         <Path

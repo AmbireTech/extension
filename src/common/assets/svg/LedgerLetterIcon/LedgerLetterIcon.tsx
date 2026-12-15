@@ -1,23 +1,33 @@
 import React from 'react'
-import Svg, { Path, SvgProps } from 'react-native-svg'
+import Svg, { Circle, Path, SvgProps } from 'react-native-svg'
+
+import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 
-const LedgerLetterIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const LedgerLetterIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
 
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
-      <Path
+      <Circle
+        cx="12"
+        cy="12"
+        r="9"
         stroke={color || theme.iconPrimary}
-        strokeWidth="1.5"
-        d="M12 2.75a9.25 9.25 0 1 1 0 18.5 9.25 9.25 0 0 1 0-18.5Z"
+        strokeWidth={GLYPH_STROKE_WIDTH}
       />
-      <Path stroke={color || theme.iconPrimary} strokeWidth="1.5" d="M10.889 16.222H7V14" />
       <Path
         stroke={color || theme.iconPrimary}
-        strokeWidth="1.2"
-        d="M10.889 7.778H7V10M11.222 9.778v3.888h2.222M13.111 7.778H17V10M13.111 16.222H17V14"
+        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M10 8H8v2M14 8h2v2M10 16H8v-2M14 16h2v-2M11 11v2.5h2"
       />
     </Svg>
   )
