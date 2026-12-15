@@ -154,6 +154,7 @@ const OptOutControlOption = (opts: Opts) => {
             onToggle={handleToggle}
             disabled={isRequired}
             trackStyle={spacings.mr0}
+            testID={`opt-out-${flag}-toggle`}
           >
             {isRequired && <LockIcon width={14} height={14} color={theme.primaryAccent300} />}
           </FatToggle>

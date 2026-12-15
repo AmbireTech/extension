@@ -161,6 +161,7 @@ const AddressBookContact: FC<Props> = ({
               maxLength={32}
               initialValue={name}
               onSave={onSave}
+              testID="contact-name"
             />
           ) : (
             <View

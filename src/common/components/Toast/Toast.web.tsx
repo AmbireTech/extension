@@ -136,6 +136,7 @@ const Toast = ({
               ...animStyle
             }}
             onPress={() => removeToast(id)}
+            testID="toast-close-btn"
           >
             <CloseIcon width={8} height={8} color={theme[`${type}Decorative`]} strokeWidth="2.5" />
           </AnimatedPressable>

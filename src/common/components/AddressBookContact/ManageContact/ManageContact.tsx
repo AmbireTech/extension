@@ -48,7 +48,12 @@ const ManageContact: FC<Props> = ({ address, name }) => {
 
   return (
     <>
-      <Dropdown data={menu} onSelect={onSelect} kebabIconProps={{ width: 28, height: 28 }} />
+      <Dropdown
+        data={menu}
+        onSelect={onSelect}
+        kebabIconProps={{ width: 28, height: 28 }}
+        testID="contact-options-btn"
+      />
       <Dialog
         dialogRef={dialogRef}
         id="delete-contact"
@@ -62,6 +67,7 @@ const ManageContact: FC<Props> = ({ address, name }) => {
             text={t('Delete')}
             type="danger"
             onPress={removeContact}
+            testID="confirm-delete-contact-btn"
           />
         </DialogFooter>
       </Dialog>

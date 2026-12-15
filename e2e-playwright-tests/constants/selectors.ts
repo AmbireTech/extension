@@ -78,6 +78,14 @@ const selectors = {
     tokenBalance: '[data-testid^="token-balance"]',
     // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
     tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,
+    // Only the plain tokens of the network: the Gas Tank and rewards tokens have a suffix
+    // A DeFi app on a network, as `defi-position-<chain id>-<app name>`, and its balance in it
+    defiPosition: (chainId: string, providerName: string) =>
+      `defi-position-${chainId}-${providerName}`,
+    defiPositions: '[data-testid^="defi-position-"]:has([data-testid="defi-position-balance"])',
+    defiPositionBalance: 'defi-position-balance',
+    networkTokenUsdValues: (chainId: string) =>
+      `[data-testid^="token-usd-value-"][data-testid$=".${chainId}"]`,
     // Renders only once every network of the portfolio has loaded
     tokensListFooter: 'tokens-list-footer',
     networkBase: '//div[text()="Base"]',
@@ -109,6 +117,13 @@ const selectors = {
     youDontHaveInfoText: 'you-dont-have-any-text', // there can be multiple on same page,
     manageAccountTreeDotsButton: 'account', // on accounts page, has multiple sam IDs,
     accountOptionsButton: (addr: string) => `account-options-${addr}`, // kebab menu on an account row, unique per address
+    // Inside an account row of Settings > Accounts
+    editAccountNameButton: 'edit-btn-for-edit-account-name',
+    dragHandle: 'drag-handle',
+    subtractLoansToggle: 'borrowed-funds-setting-toggle',
+    // The sheet that renames an account
+    accountNameInput: 'edit-account-name',
+    saveAccountNameButton: 'edit-account-name-save-button',
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
     historyTransactionRow: 'submitted-transaction-summary', // one per transaction, also on the dashboard Activity tab
@@ -136,6 +151,20 @@ const selectors = {
       tokenRemovedSnackbar: '//span[contains(text(),"Token removed")]',
       removeCustomTokenButton: 'remove-button'
     }
+  },
+  privacy: {
+    modeTab: (mode: 'default' | 'max' | 'custom') => `privacy-mode-tab-${mode}`,
+    turnOnMaxPrivacyButton: 'privacy-turn-on-max-btn',
+    maxPrivacyGotItButton: 'max-privacy-got-it-btn',
+    networkConnectionButton: 'privacy-network-connection-btn',
+    networkConnectionRow: (chainId: bigint | number) => `network-connection-${chainId}`,
+    networkConnectionRows: '[data-testid^="network-connection-"]',
+    rpcUrlInput: 'network-rpc-url-input',
+    rpcAddButton: 'network-rpc-add-btn',
+    rpcSaveButton: 'network-rpc-save-btn',
+    // An option of the Custom tab, by the feature flag it sets
+    optOutToggle: (flag: string) => `opt-out-${flag}-toggle`,
+    swapProviderToggles: '[data-testid^="swap-provider-"][data-testid$="-toggle"]'
   },
   transaction: {
     feeTokensSelectDropdown: 'fee-option-select',
@@ -169,7 +198,8 @@ const selectors = {
     bundlerWarning: 'bundler-warning',
     bundlerWarningRetryButton: 'bundler-warning-retry-button',
     // Error toasts get the test ID `error-<toast id>`
-    errorToastTestIdPrefix: 'error-'
+    errorToastTestIdPrefix: 'error-',
+    toastCloseButton: 'toast-close-btn'
   },
   sigtool: {
     connectWalletButton: '.button-connect',
@@ -220,6 +250,12 @@ const selectors = {
   contactNameField: 'contact-name-field',
   contactNameText: 'contact-name-text', // TODO: selector could be more precise
   contactAddressText: 'address',
+  searchContactsInput: 'search-contacts-input',
+  // Inside a contact row of the Address Book
+  editContactNameButton: 'edit-btn-for-contact-name',
+  contactNameInput: 'contact-name',
+  contactOptionsButton: 'contact-options-btn',
+  confirmDeleteContactButton: 'confirm-delete-contact-btn',
   sendFormAddToAddresBook: 'send-form-add-to-address-book-button',
   formAddContactNameField: 'form-contact-name-field',
   formAddToContactsButton: 'form-add-to-contacts-button',
@@ -239,6 +275,8 @@ const selectors = {
   pinExtensionCloseBtn: 'pin-extension-close-btn',
   accountSelectBtn: 'account-select-btn',
   accountRow: (addr: string) => `account-${addr}`, // unique per address, unlike `account`
+  // Every account row, in the order of the list
+  accountRows: '[data-testid^="account-0x"]',
   selectSeedPhraseLength: 'select-seed-phrase-length',
   option24WordsSeedPhrase: 'option-i-have-24-word-phrase',
   selectChangeHdPath: 'select-change-hd-path',
@@ -262,6 +300,8 @@ const selectors = {
   buttonUnlock: 'button-unlock',
   buttonUnlockBiometricsIcon: 'button-unlock-biometrics-icon',
   fullBalance: 'full-balance',
+  // A toggle keeps its state in a hidden checkbox, which `getByRole` doesn't find
+  toggleCheckbox: 'input[type="checkbox"]',
   tabNft: 'tab-nft',
   collectionItem: 'collection-item',
   collectiblePicture: 'collectible-picture',

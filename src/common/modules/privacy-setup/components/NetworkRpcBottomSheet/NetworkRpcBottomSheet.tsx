@@ -263,7 +263,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
                   {isAddingRpcUrl ? t('Checking...') : t('Add')}
                 </Text>
               }
-              buttonProps={{ disabled: isAddButtonDisabled }}
+              buttonProps={{ disabled: isAddButtonDisabled, testID: 'network-rpc-add-btn' }}
               buttonStyle={{
                 ...spacings.phSm,
                 // Not opacity, which the input's hover animation sets

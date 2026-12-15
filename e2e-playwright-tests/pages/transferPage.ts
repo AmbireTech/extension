@@ -136,6 +136,42 @@ export class TransferPage extends BasePage {
     await expect(addedContactAddress).toContainText(contactAddress.slice(-6))
   }
 
+  /** The contact rows the Address Book lists for a search */
+  async searchContacts(search: string) {
+    await this.page.getByTestId(selectors.searchContactsInput).fill(search)
+
+    return this.page.getByTestId(selectors.contactNameText)
+  }
+
+  /** Renames a contact in the Address Book, from its row */
+  async renameContact(contactName: string, newContactName: string) {
+    const contact = this.page
+      .getByTestId(selectors.contactNameText)
+      .filter({ hasText: contactName })
+    await contact.getByTestId(selectors.editContactNameButton).click()
+    // Only the contact being renamed has the field. Not looked up in `contact`, as the name is
+    // the field's value now, which a text filter doesn't see
+    const nameInput = this.page.getByTestId(selectors.contactNameInput)
+    await nameInput.fill(newContactName)
+    await nameInput.press('Enter')
+
+    await expect(this.page.getByText('Successfully renamed contact')).toBeVisible()
+  }
+
+  /** Deletes a contact from the Address Book, through the menu of its row */
+  async deleteContact(contactName: string) {
+    const contact = this.page
+      .getByTestId(selectors.contactNameText)
+      .filter({ hasText: contactName })
+    await contact.getByTestId(selectors.contactOptionsButton).click()
+    await this.page.getByText('Delete Contact', { exact: true }).filter({ visible: true }).click()
+    await this.click(selectors.confirmDeleteContactButton)
+
+    await expect(
+      this.page.getByText(`Successfully deleted ${contactName} from your Address Book.`)
+    ).toBeVisible()
+  }
+
   // TODO: move to dashboard page once POM is refactored
   async checkSendTransactionOnActivityTab() {
     await this.click(selectors.dashboard.activityTabButton)

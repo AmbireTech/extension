@@ -4,6 +4,7 @@ import { AuthPage } from 'pages/authPage'
 import { BasePage } from 'pages/basePage'
 import { DashboardPage } from 'pages/dashboardPage'
 import { GasTankPage } from 'pages/gasTankPage'
+import { PrivacyPage } from 'pages/privacyPage'
 import { RecoveryPhrasesPage } from 'pages/recoveryPhrasesPage'
 import { SettingsPage } from 'pages/settingsPage'
 import { SignMessagePage } from 'pages/signMessagePage'
@@ -12,7 +13,8 @@ import { StubDappPage } from 'pages/stubDappPage'
 import { SwapAndBridgePage } from 'pages/swapAndBridgePage'
 import { TransferPage } from 'pages/transferPage'
 
-import { bootstrap, bootstrapWithStorage } from '@helpers/bootstrap'
+import { bootstrap, bootstrapWithStorage, restartExtensionBackground } from '@helpers/bootstrap'
+import { BrowserContext } from '@playwright/test'
 
 export class PageManager {
   basePage: BasePage
@@ -22,6 +24,8 @@ export class PageManager {
   gasTank: GasTankPage
 
   dashboard: DashboardPage
+
+  privacy: PrivacyPage
 
   settings: SettingsPage
 
@@ -43,6 +47,8 @@ export class PageManager {
 
   extensionURL: string
 
+  context: BrowserContext
+
   private initializePages(bootstrapContext: BootstrapContext): void {
     this.basePage = new BasePage(bootstrapContext)
     this.auth = new AuthPage(bootstrapContext)
@@ -50,6 +56,7 @@ export class PageManager {
     this.gasTank = new GasTankPage(bootstrapContext)
     this.signMessage = new SignMessagePage(bootstrapContext)
     this.dashboard = new DashboardPage(bootstrapContext)
+    this.privacy = new PrivacyPage(bootstrapContext)
     this.swapAndBridge = new SwapAndBridgePage(bootstrapContext)
     this.transfer = new TransferPage(bootstrapContext)
     this.stability = new StabilityPage(bootstrapContext)
@@ -67,6 +74,7 @@ export class PageManager {
 
     this.serviceWorker = serviceWorker
     this.extensionURL = extensionURL
+    this.context = context
 
     const bootstrapContext = { page, context, serviceWorker, extensionURL }
 
@@ -83,5 +91,25 @@ export class PageManager {
     }
 
     this.initializePages(bootstrapContext)
+  }
+
+  /**
+   * Restarts the background of the extension and unlocks the wallet again, to check that a
+   * setting was saved. Stays in the same tab.
+   */
+  async restartExtension(): Promise<void> {
+    const { page } = this.basePage
+    this.serviceWorker = await restartExtensionBackground({
+      page,
+      context: this.context,
+      extensionURL: this.extensionURL
+    })
+
+    this.initializePages({
+      page,
+      context: this.context,
+      serviceWorker: this.serviceWorker,
+      extensionURL: this.extensionURL
+    })
   }
 }

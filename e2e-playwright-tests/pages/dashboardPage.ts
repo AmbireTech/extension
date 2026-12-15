@@ -37,6 +37,83 @@ export class DashboardPage extends BasePage {
       .toBe(accountAddr)
   }
 
+  /** Waits until every network of the portfolio has loaded, and returns the total balance in USD */
+  async getTotalBalanceUsd(): Promise<number> {
+    await expect(this.page.getByTestId(selectors.dashboard.tokensListFooter)).toBeAttached({
+      timeout: PORTFOLIO_READY_TIMEOUT_MS
+    })
+    const totalBalanceText = await this.page.getByTestId(selectors.fullBalance).innerText()
+    const totalBalanceUsd = parseUsdAmount(totalBalanceText)
+    if (!Number.isFinite(totalBalanceUsd)) {
+      throw new Error(`Could not read the total balance (got "${totalBalanceText}")`)
+    }
+
+    return totalBalanceUsd
+  }
+
+  /**
+   * The USD value of each token the dashboard lists on a network, by the token's test ID. Waits
+   * until every network has loaded, so a list without the network's tokens is final.
+   */
+  async getNetworkTokenUsdValues(chainId: string): Promise<Record<string, number>> {
+    await expect(this.page.getByTestId(selectors.dashboard.tokensListFooter)).toBeAttached({
+      timeout: PORTFOLIO_READY_TIMEOUT_MS
+    })
+    const usdValues = await this.page
+      .locator(selectors.dashboard.networkTokenUsdValues(chainId))
+      .evaluateAll((elements) =>
+        elements.map((element) => [element.getAttribute('data-testid'), element.textContent ?? ''])
+      )
+
+    return Object.fromEntries(
+      usdValues.map(([testId, usdValueText]) => {
+        const usdValue = parseUsdAmount(usdValueText ?? '')
+        if (!Number.isFinite(usdValue)) {
+          throw new Error(`Could not read the USD value of ${testId} (got "${usdValueText}")`)
+        }
+
+        return [testId, usdValue]
+      })
+    )
+  }
+
+  /**
+   * The balance in USD of each DeFi app on the DeFi tab, by its test ID. Opens the tab and waits
+   * for the apps in `expectedPositionTestIds`, as the positions load one by one.
+   */
+  async getDefiPositionBalancesUsd(
+    expectedPositionTestIds: string[]
+  ): Promise<Record<string, number>> {
+    await this.click(selectors.dashboard.defiTabButton)
+    await Promise.all(
+      expectedPositionTestIds.map((testId) =>
+        expect(this.page.getByTestId(testId)).toBeVisible({ timeout: PORTFOLIO_READY_TIMEOUT_MS })
+      )
+    )
+
+    const balances = await this.page
+      .locator(selectors.dashboard.defiPositions)
+      .evaluateAll(
+        (positions, balanceTestId) =>
+          positions.map((position) => [
+            position.getAttribute('data-testid') ?? '',
+            position.querySelector(`[data-testid="${balanceTestId}"]`)?.textContent ?? ''
+          ]),
+        selectors.dashboard.defiPositionBalance
+      )
+
+    return Object.fromEntries(
+      balances.map(([testId, balanceText]) => {
+        const balanceUsd = parseUsdAmount(balanceText)
+        if (!Number.isFinite(balanceUsd)) {
+          throw new Error(`Could not read the balance of ${testId} (got "${balanceText}")`)
+        }
+
+        return [testId, balanceUsd]
+      })
+    )
+  }
+
   /** The USD value of a token on the dashboard, or 0 when it has no row there, like with no balance or a collapsed dust amount. Throws when the row shows no price. */
   async getTokenUsdValue(token: Token): Promise<number> {
     const usdValue = this.page.getByTestId(

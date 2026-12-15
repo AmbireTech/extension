@@ -80,6 +80,7 @@ const DragHandle = React.memo(
             // @ts-expect-error: Web style
             { cursor: 'grab', touchAction: 'manipulation' }
           ]}
+          testID="drag-handle"
         >
           <DragIndicatorIcon
             color={isDragging ? theme.primary : theme.iconPrimary}

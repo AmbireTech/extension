@@ -121,6 +121,7 @@ const DeFiPositionHeader: FC<Props> = ({
   return (
     <AnimatedPressable
       onPress={toggleExpanded}
+      testID={`defi-position-${chainId}-${providerName}`}
       style={[
         styles.header,
         animStyle,
@@ -173,6 +174,7 @@ const DeFiPositionHeader: FC<Props> = ({
           numberOfLines={1}
           ellipsizeMode="tail"
           style={spacings.mrSm}
+          testID="defi-position-balance"
         >
           {formattedBalance}
         </Text>
