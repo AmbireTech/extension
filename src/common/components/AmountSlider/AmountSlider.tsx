@@ -11,7 +11,7 @@ import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
 import ThemeColors from '@common/styles/themeConfig'
-import { THEME_TYPES } from '@common/styles/theme/types'
+import { THEME_TYPES, ThemeType } from '@common/styles/theme/types'
 import { snapSliderAmount } from '@common/utils/amountSlider'
 
 import { getSliderMarks, Mark, SLIDER_STEPS } from './getSliderMarks'
@@ -75,6 +75,19 @@ const PROGRESS_TIER_COLORS = {
   [THEME_TYPES.LIGHT]: buildGradient(LIGHT_BRAND_HEX, LIGHT_ACCENT_HEX, 5),
   [THEME_TYPES.DARK]: buildGradient(DARK_BRAND_HEX, DARK_ACCENT_HEX, 5)
 }
+// Without fee tiers the filled track is one shade, the theme's accent, like the thumb
+const UNTIERED_PROGRESS_COLORS = {
+  [THEME_TYPES.LIGHT]: [LIGHT_ACCENT_HEX],
+  [THEME_TYPES.DARK]: [DARK_ACCENT_HEX]
+}
+
+const getProgressColors = (themeType: ThemeType, hasTiers: boolean) => {
+  const colorsByTheme = hasTiers ? PROGRESS_TIER_COLORS : UNTIERED_PROGRESS_COLORS
+
+  return themeType === THEME_TYPES.DARK
+    ? colorsByTheme[THEME_TYPES.DARK]
+    : colorsByTheme[THEME_TYPES.LIGHT]
+}
 
 interface Props {
   value: bigint
@@ -106,10 +119,7 @@ const AmountSlider = ({
   const { t } = useTranslation()
   const { styles, themeType } = useTheme(getStyles)
   // The most staked tier is always the theme's own accent - deep in light, light in dark
-  const progressTierColors =
-    themeType === THEME_TYPES.DARK
-      ? PROGRESS_TIER_COLORS[THEME_TYPES.DARK]
-      : PROGRESS_TIER_COLORS[THEME_TYPES.LIGHT]
+  const progressTierColors = getProgressColors(themeType, !!marks?.length)
   const [width, setWidth] = useState(0)
   const isDisabled = disabled || maximumValue <= 0n
   const clampedValue = value < 0n ? 0n : value > maximumValue ? maximumValue : value
