@@ -1,20 +1,28 @@
 import React from 'react'
 import Svg, { G, Path, SvgProps } from 'react-native-svg'
 
+import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const MARK_SCALE = 0.3676
 const MARK_TRANSFORM = `translate(8.415 5.75) scale(${MARK_SCALE})`
 
-const KeycardIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const KeycardIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   const iconColor = color || theme.iconPrimary
 
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
+        strokeLinecap="round"
+        strokeLinejoin="round"
         stroke={iconColor}
-        strokeWidth="1.5"
+        strokeWidth={GLYPH_STROKE_WIDTH}
         d="M12 2.75a9.25 9.25 0 1 1 0 18.5 9.25 9.25 0 0 1 0-18.5Z"
       />
       <G transform={MARK_TRANSFORM}>

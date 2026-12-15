@@ -1,9 +1,10 @@
 import React from 'react'
 import Svg, { G, Path, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const ErrorFilledIcon: React.FC<SvgProps> = ({ width = 14, height = 14 }) => {
+const ErrorFilledIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({ width = 14, height = 14 }) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} fill="none" viewBox="0 0 20 20">
@@ -20,7 +21,7 @@ const ErrorFilledIcon: React.FC<SvgProps> = ({ width = 14, height = 14 }) => {
           stroke={theme.primaryBackground}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1.5"
+          strokeWidth={getGlyphStrokeWidth(20)}
         />
         <Path
           d="M35.5,115.5l-7-7"
@@ -29,7 +30,7 @@ const ErrorFilledIcon: React.FC<SvgProps> = ({ width = 14, height = 14 }) => {
           stroke={theme.primaryBackground}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1.5"
+          strokeWidth={getGlyphStrokeWidth(20)}
         />
       </G>
     </Svg>

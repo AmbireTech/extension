@@ -1,9 +1,10 @@
 import React from 'react'
 import Svg, { ClipPath, Defs, G, Path, SvgProps } from 'react-native-svg'
 
+import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const AddFromCurrentRecoveryPhraseIcon: React.FC<SvgProps> = ({
+const AddFromCurrentRecoveryPhraseIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   width = 24,
   height = 24,
   color,
@@ -14,9 +15,10 @@ const AddFromCurrentRecoveryPhraseIcon: React.FC<SvgProps> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" {...rest} fill="none">
       <G
+        strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth="1.5"
+        strokeWidth={GLYPH_STROKE_WIDTH}
         clipPath="url(#add-from-recovery-phrase)"
       >
         <Path

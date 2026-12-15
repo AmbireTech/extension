@@ -2,6 +2,8 @@ import React from 'react'
 import { ColorValue } from 'react-native'
 import Svg, { G, Path, Rect, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+
 const ArrowRightIcon: React.FC<
   SvgProps & {
     containerColor?: ColorValue
@@ -27,7 +29,7 @@ const ArrowRightIcon: React.FC<
               stroke={color || '#000'}
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeWidth={1.5}
+              strokeWidth={getGlyphStrokeWidth(32)}
             />
           </G>
         </G>

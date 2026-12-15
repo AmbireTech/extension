@@ -7,6 +7,10 @@
 /** The one line width of every glyph on its 24 grid; it scales with the icon, like a letter */
 export const GLYPH_STROKE_WIDTH = 2
 
+/** The line width of an icon drawn in a `viewBoxSize` box (its longer side), so it matches 2 on the 24 grid */
+export const getGlyphStrokeWidth = (viewBoxSize: number) =>
+  Number(((GLYPH_STROKE_WIDTH * viewBoxSize) / 24).toFixed(3))
+
 export const CHECK_PATH = 'm5 12.5 4.5 4.5L19 7.5'
 export const CHEVRON_RIGHT_PATH = 'm9 6 6 6-6 6'
 export const CHEVRON_LEFT_PATH = 'm15 6-6 6 6 6'

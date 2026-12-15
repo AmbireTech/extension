@@ -1,18 +1,22 @@
 import React, { FC } from 'react'
 import { G, Path, Svg, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-// The arrows sit 0.707 from the viewBox edge, so 1.4 is as thick as they get before their round
-// caps are clipped
-const FlipIcon: FC<SvgProps> = ({ width, height, color, strokeWidth = 1.4, ...rest }) => {
+// Drawn edge to edge, so its line is set as for the 13 box it would fill with the usual margins.
+// The arrows sit 0.707 from the viewBox edge, so the line has to stay under 1.4 or their round caps are clipped
+const STROKE_WIDTH = getGlyphStrokeWidth(13)
+
+const FlipIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({ width, height, color, ...rest }) => {
   const { theme } = useTheme()
   return (
     <Svg viewBox="0 0 11.419 11.414" width={width} height={height} testID="flip-icon" {...rest}>
       <G
+        strokeLinejoin="round"
         fill="none"
         stroke={color || theme.iconPrimary}
-        strokeWidth={strokeWidth}
+        strokeWidth={STROKE_WIDTH}
         strokeLinecap="round"
       >
         <G>

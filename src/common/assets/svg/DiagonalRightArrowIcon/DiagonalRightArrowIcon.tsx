@@ -1,9 +1,10 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const DiagonalRightArrowIcon: React.FC<SvgProps> = ({
+const DiagonalRightArrowIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   width = 24,
   height = 24,
   color,
@@ -14,9 +15,10 @@ const DiagonalRightArrowIcon: React.FC<SvgProps> = ({
   return (
     <Svg width={width} height={height} {...rest} fill="none" viewBox="0 0 20 20">
       <Path
+        strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth="1.5"
+        strokeWidth={getGlyphStrokeWidth(20)}
         d="M14 6v8m0 0H6m8 0L7.333 7.333"
       />
     </Svg>

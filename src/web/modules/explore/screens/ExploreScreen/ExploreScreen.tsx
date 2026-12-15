@@ -159,7 +159,7 @@ const ExploreScreen = () => {
       let actionIcon: React.ReactNode
       let onActionPress: (() => void) | undefined
       if (matching.showTrash) {
-        actionIcon = <DeleteIcon width={24} height={24} strokeWidth="1.75" />
+        actionIcon = <DeleteIcon width={24} height={24} />
         onActionPress = handleClearRecentsPress
       } else if (matching.type === 'connected') {
         actionIcon = <ConnectedIcon width={20} height={20} color={theme.errorDecorative} />

@@ -1,16 +1,24 @@
 import React, { FC } from 'react'
 import { Path, Svg, SvgProps } from 'react-native-svg'
 
+import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const BatchIcon: FC<SvgProps> = ({ width = 24, height = 24, style, color, ...rest }) => {
+const BatchIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  style,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   return (
     <Svg viewBox="0 0 24 24" width={width} height={height} style={style} {...rest} fill="none">
       <Path
+        strokeLinecap="round"
         stroke={color || theme.iconPrimary}
         strokeLinejoin="round"
-        strokeWidth="1.5"
+        strokeWidth={GLYPH_STROKE_WIDTH}
         d="M12 4 5 7l7 3 7-3-7-3Z"
       />
       <Path

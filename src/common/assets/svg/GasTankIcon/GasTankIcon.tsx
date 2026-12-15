@@ -3,7 +3,7 @@ import Svg, { Circle, Path, SvgProps } from 'react-native-svg'
 
 import useTheme from '@common/hooks/useTheme'
 
-interface Props extends SvgProps {
+interface Props extends Omit<SvgProps, 'strokeWidth'> {
   hasError?: boolean
 }
 
@@ -28,6 +28,7 @@ const GasTankIcon: React.FC<Props> = ({
           />
           <Circle cx="18" cy="16" r="6" fill={theme.error200} />
           <Circle
+            strokeLinejoin="round"
             cx="3.6"
             cy="3.6"
             r="3.6"
@@ -35,7 +36,12 @@ const GasTankIcon: React.FC<Props> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
           />
-          <Path d="M15.6 18.4L20.6912 13.3089" stroke={color || theme.iconPrimary} />
+          <Path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15.6 18.4L20.6912 13.3089"
+            stroke={color || theme.iconPrimary}
+          />
         </>
       ) : (
         <Path

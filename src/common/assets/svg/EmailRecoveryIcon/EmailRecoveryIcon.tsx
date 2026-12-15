@@ -1,9 +1,15 @@
 import React from 'react'
 import Svg, { G, Path, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const EmailRecoveryIcon: React.FC<SvgProps> = ({ width = 50, height = 50, color, ...rest }) => {
+const EmailRecoveryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 50,
+  height = 50,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="0 0 50 50" {...rest}>
@@ -12,7 +18,7 @@ const EmailRecoveryIcon: React.FC<SvgProps> = ({ width = 50, height = 50, color,
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="2"
+        strokeWidth={getGlyphStrokeWidth(50)}
       >
         <G>
           <Path d="M49 32.2A16.788 16.788 0 0 1 32.2 49l2.52-4.2" />

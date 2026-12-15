@@ -138,12 +138,7 @@ const PlainAddressWithCopy: FC<Props> = ({
         {...bindAnim}
       >
         {/* The icon is as small as the address next to it, so the default stroke reads as too thick */}
-        <CopyIcon
-          width={iconSize}
-          height={iconSize}
-          color={theme.secondaryText}
-          strokeWidth="1.2"
-        />
+        <CopyIcon width={iconSize} height={iconSize} color={theme.secondaryText} />
       </AnimatedPressable>
       {children}
     </View>

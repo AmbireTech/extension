@@ -451,7 +451,7 @@ const Account = ({
       {renderRightChildren && renderRightChildren()}
       {!isWeb && withCopy && (
         <AnimatedPressable onPress={handleCopy} style={opacityAnimStyle} {...bindOpacityAnim}>
-          <CopyIcon width={ACTION_ICON_SIZE} height={ACTION_ICON_SIZE} strokeWidth="1" />
+          <CopyIcon width={ACTION_ICON_SIZE} height={ACTION_ICON_SIZE} />
         </AnimatedPressable>
       )}
       {withReceive && <ReceiveButton address={addr} fontSize={ACTION_ICON_SIZE - 8} />}

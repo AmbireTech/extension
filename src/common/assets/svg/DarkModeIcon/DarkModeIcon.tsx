@@ -1,9 +1,18 @@
 import React from 'react'
 import Svg, { Circle, G, Path, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const DarkModeIcon: React.FC<SvgProps> = ({ width = 17, height = 17, color, ...rest }) => {
+// Drawn edge to edge, so its line is set as for the 21 box it would fill with the usual margins
+const STROKE_WIDTH = getGlyphStrokeWidth(21)
+
+const DarkModeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 17,
+  height = 17,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="0 0 16.757 16.752" {...rest}>
@@ -16,7 +25,7 @@ const DarkModeIcon: React.FC<SvgProps> = ({ width = 17, height = 17, color, ...r
           stroke={color || theme.primaryAccent}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1.5"
+          strokeWidth={STROKE_WIDTH}
         />
       </G>
     </Svg>

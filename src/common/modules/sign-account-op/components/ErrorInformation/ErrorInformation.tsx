@@ -111,13 +111,7 @@ const ErrorInformation = () => {
               hasBottomSpacing={false}
               size="small"
             >
-              <CopyIcon
-                strokeWidth={1.5}
-                width={20}
-                height={20}
-                color={theme.secondaryText}
-                style={spacings.mrTy}
-              />
+              <CopyIcon width={20} height={20} color={theme.secondaryText} style={spacings.mrTy} />
             </Button>
           </>
         )}

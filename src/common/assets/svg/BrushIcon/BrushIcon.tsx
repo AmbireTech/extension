@@ -1,9 +1,15 @@
 import React from 'react'
 import Svg, { G, Path, Rect, SvgProps } from 'react-native-svg'
 
+import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const BrushIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const BrushIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" {...rest}>
@@ -16,7 +22,7 @@ const BrushIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, ...rest
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1"
+          strokeWidth={GLYPH_STROKE_WIDTH}
         />
         <Path
           d="M13.085,2.64,12.7,9.608a.919.919,0,0,0-.152-.008h-12A.919.919,0,0,0,.4,9.608L.013,2.64A2.4,2.4,0,0,1,2.4,0h8.3A2.4,2.4,0,0,1,13.085,2.64Z"
@@ -25,7 +31,7 @@ const BrushIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, ...rest
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1"
+          strokeWidth={GLYPH_STROKE_WIDTH}
         />
         <Path
           d="M0,0V4"
@@ -34,7 +40,7 @@ const BrushIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, ...rest
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1"
+          strokeWidth={GLYPH_STROKE_WIDTH}
         />
         <Path
           d="M0,0V1.6"
@@ -43,7 +49,7 @@ const BrushIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, ...rest
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1"
+          strokeWidth={GLYPH_STROKE_WIDTH}
         />
       </G>
     </Svg>

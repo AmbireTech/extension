@@ -89,7 +89,7 @@ const useExploreSections = (): ExploreSection[] => {
       {
         type: 'apps',
         title: t('Explore apps'),
-        icon: <ExploreIcon width={ICON_SIZE} height={ICON_SIZE} strokeWidth="1.3" />,
+        icon: <ExploreIcon width={ICON_SIZE} height={ICON_SIZE} />,
         data: featured,
         showTrash: false
       },

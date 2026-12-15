@@ -1,19 +1,25 @@
 import React from 'react'
 import Svg, { G, Path, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-interface Props extends SvgProps {
+interface Props extends Omit<SvgProps, 'strokeWidth'> {
   width?: number
   height?: number
 }
 
-const DepositIcon: React.FC<Props> = ({ width = 24, height = 24, color, strokeWidth = '1.5' }) => {
+const DepositIcon: React.FC<Props> = ({ width = 24, height = 24, color }) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="0 0 16 16">
       <G fill="none">
-        <G stroke={color || theme.iconPrimary} strokeWidth={strokeWidth}>
+        <G
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke={color || theme.iconPrimary}
+          strokeWidth={getGlyphStrokeWidth(16)}
+        >
           <Path
             strokeLinecap="round"
             strokeLinejoin="round"

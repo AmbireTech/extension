@@ -1,9 +1,15 @@
 import React from 'react'
 import Svg, { Circle, G, Path, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const ClockIcon: React.FC<SvgProps> = ({ width = 16, height = 16, color, ...rest }) => {
+const ClockIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 16,
+  height = 16,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="0 0 16 16" {...rest}>
@@ -15,9 +21,16 @@ const ClockIcon: React.FC<SvgProps> = ({ width = 16, height = 16, color, ...rest
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1.5"
+          strokeWidth={getGlyphStrokeWidth(16)}
         />
-        <G transform="translate(738 182)" fill="none" stroke={color} strokeWidth="1.5">
+        <G
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          transform="translate(738 182)"
+          fill="none"
+          stroke={color}
+          strokeWidth={getGlyphStrokeWidth(16)}
+        >
           <Circle cx="8" cy="8" r="8" stroke="none" />
           <Circle cx="8" cy="8" r="7.25" fill="none" />
         </G>
