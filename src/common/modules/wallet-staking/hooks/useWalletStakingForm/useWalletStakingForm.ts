@@ -369,16 +369,16 @@ const useWalletStakingForm = () => {
         key: 'wallet',
         label: '$WALLET',
         valueUsd: Number(formatUnits(projectedWalletBalance, TOKEN_DECIMALS)) * walletPrice,
-        // WALLET and stkWALLET share the accent family (stkWALLET a shade apart, since it's
-        // WALLET once staked); xWALLET is deliberately muted gray instead (see below) since it's
-        // not part of the stake/unstake flow.
+        // WALLET reads the accent and stkWALLET the brand purple, two clearly different purples
+        // since stkWALLET is WALLET once staked; xWALLET is deliberately muted gray instead (see
+        // below) since it's not part of the stake/unstake flow.
         color: theme.primaryAccent
       },
       {
         key: 'stkWallet',
         label: '$stkWALLET',
         valueUsd: Number(formatUnits(projectedStkWalletBalance, TOKEN_DECIMALS)) * walletPrice,
-        color: theme.primaryAccentHovered
+        color: theme.brand
       },
       {
         key: 'xWallet',

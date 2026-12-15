@@ -107,7 +107,7 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
               height: 24,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: theme.neutral200
+              backgroundColor: theme.accentTint
             },
             common.borderRadiusPrimary
           ]}
@@ -126,7 +126,7 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
           withNetworkIcon={false}
         />
       ),
-    [chainId, theme.neutral200, theme.primaryAccent, token.address, token.flags.onGasTank]
+    [chainId, theme.accentTint, theme.primaryAccent, token.address, token.flags.onGasTank]
   )
   const suspiciousTokenWarning = useMemo(
     () =>

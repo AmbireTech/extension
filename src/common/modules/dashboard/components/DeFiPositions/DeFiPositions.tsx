@@ -228,6 +228,7 @@ const DeFiPositions: FC<Props> = ({ openTab, initTab, sessionId, dashboardNetwor
                 <Text
                   testID="open-ticket-link"
                   fontSize={14}
+                  weight="medium"
                   appearance="primaryAccent"
                   color={theme.linkText}
                   onPress={() => {

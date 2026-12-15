@@ -55,11 +55,21 @@ const mixHex = (fromHex: string, toHex: string, amount: number) => {
   return `#${mixChannel(fromRed, toRed)}${mixChannel(fromGreen, toGreen)}${mixChannel(fromBlue, toBlue)}`
 }
 
-// The two ends of the fee-tier gradient below - the dark theme's light accent (least staked) to
-// the light theme's deep accent (most staked). Fixed rather than theme-resolved, so they always
-// stay valid, opaque colors regardless of the active theme.
-const GRADIENT_START_HEX = ThemeColors.primaryAccent[THEME_TYPES.DARK]
-const GRADIENT_END_HEX = ThemeColors.primaryAccent[THEME_TYPES.LIGHT]
+// Each theme's fee-tier gradient runs from a muted accent (least staked) to the full accent (most
+// staked). The muted end is the accent pulled halfway towards the page, so the first tier still
+// stands out from the track. Computed from the theme values once, as plain opaque hex colors.
+const LIGHT_ACCENT_HEX = ThemeColors.primaryAccent[THEME_TYPES.LIGHT]
+const DARK_ACCENT_HEX = ThemeColors.primaryAccent[THEME_TYPES.DARK]
+const LIGHT_MUTED_ACCENT_HEX = mixHex(
+  LIGHT_ACCENT_HEX,
+  ThemeColors.primaryBackground[THEME_TYPES.LIGHT],
+  0.5
+)
+const DARK_MUTED_ACCENT_HEX = mixHex(
+  DARK_ACCENT_HEX,
+  ThemeColors.tertiaryBackground[THEME_TYPES.DARK],
+  0.5
+)
 
 // Evenly spaced hex colors between (and including) the two endpoints above.
 const buildGradient = (fromHex: string, toHex: string, steps: number) =>
@@ -68,8 +78,11 @@ const buildGradient = (fromHex: string, toHex: string, steps: number) =>
   )
 
 // One color per fee tier, plus one more for the very start (5 for the 4 tiers in
-// SWAP_AND_BRIDGE_FEE_TIERS), from the light accent to the deep accent.
-const PROGRESS_TIER_COLORS = buildGradient(GRADIENT_START_HEX, GRADIENT_END_HEX, 5)
+// SWAP_AND_BRIDGE_FEE_TIERS), from the muted accent to the full accent.
+const PROGRESS_TIER_COLORS = {
+  [THEME_TYPES.LIGHT]: buildGradient(LIGHT_MUTED_ACCENT_HEX, LIGHT_ACCENT_HEX, 5),
+  [THEME_TYPES.DARK]: buildGradient(DARK_MUTED_ACCENT_HEX, DARK_ACCENT_HEX, 5)
+}
 
 interface Props {
   value: bigint
@@ -100,13 +113,11 @@ const AmountSlider = ({
 }: Props) => {
   const { t } = useTranslation()
   const { styles, themeType } = useTheme(getStyles)
-  // On a dark background a lighter fill reads as more prominent, so in dark mode the gradient
-  // runs the other way - most staked ends up the light accent instead of the deep one.
-  const progressTierColors = useMemo(
-    () =>
-      themeType === THEME_TYPES.DARK ? [...PROGRESS_TIER_COLORS].reverse() : PROGRESS_TIER_COLORS,
-    [themeType]
-  )
+  // The most staked tier is always the theme's own accent - deep in light, light in dark
+  const progressTierColors =
+    themeType === THEME_TYPES.DARK
+      ? PROGRESS_TIER_COLORS[THEME_TYPES.DARK]
+      : PROGRESS_TIER_COLORS[THEME_TYPES.LIGHT]
   const [width, setWidth] = useState(0)
   const isDisabled = disabled || maximumValue <= 0n
   const clampedValue = value < 0n ? 0n : value > maximumValue ? maximumValue : value
