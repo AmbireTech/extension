@@ -5,69 +5,30 @@ import { test } from 'fixtures/pageObjects'
 
 import { expect } from '@playwright/test'
 
+// These tests leave no state behind, so each worker sets up the wallet once and the tests share it,
+// each in a new tab
 test.describe('dashboard', { tag: '@dashboard' }, () => {
   test.setTimeout(60000)
 
-  test.beforeEach(async ({ pages }) => {
-    await pages.initWithStorage(saParams)
-  })
+  test.use({ sharedStorage: saParams })
 
-  test.afterEach(async ({ context }) => {
-    await context.close()
-  })
-
-  test('should have balance on the dashboard', async ({ pages }) => {
+  test('should have balance on the dashboard', async ({ sharedPages: pages }) => {
     await pages.dashboard.checkBalanceInAccount()
   })
 
-  test('should test if expected tokens are visible on the dashboard', async ({ pages }) => {
+  test('should test if expected tokens are visible on the dashboard', async ({
+    sharedPages: pages
+  }) => {
     await pages.dashboard.checkIfTokensExist()
   })
 
-  test('should test if expected NFTs are visible on the dashboard', async ({ pages }) => {
+  test('should test if expected NFTs are visible on the dashboard', async ({
+    sharedPages: pages
+  }) => {
     await pages.dashboard.checkCollectibleItem()
   })
 
-  test('import whale account via ENS from Dashboard', async ({ pages }) => {
-    await test.step('open add account modal from dashboard', async () => {
-      await pages.basePage.click(selectors.accountSelectBtn)
-      await pages.basePage.click(selectors.buttonAddAccount)
-    })
-
-    await test.step('import vitalik.eth account', async () => {
-      await pages.settings.addReadOnlyAccount('vitalik.eth')
-    })
-
-    await test.step('naigate to dashboard and check view-only account', async () => {
-      await pages.dashboard.navigateToDashboard()
-
-      // assert account name
-      await pages.basePage.compareText(selectors.accountSelectBtn, 'vitalik.eth')
-    })
-  })
-
-  test('Filter Tokens by Network', async ({ pages }) => {
-    // SA should have 5 tokens on Base network - wallet, usdc, usdt, eth, clBtc
-    const wallet = tokens.wallet.base
-    const usdc = tokens.usdc.base
-    const usdt = tokens.usdt.base
-    const eth = tokens.eth.base
-    const clBtc = tokens.clbtc.base
-
-    await test.step('search Tokens by network - Base', async () => {
-      await pages.dashboard.searchByNetworkOnTab('Base', 'tokens')
-    })
-
-    await test.step('assert search result', async () => {
-      await pages.basePage.isVisible(`token-balance-${wallet.address}.${wallet.chainId}`)
-      await pages.basePage.isVisible(`token-balance-${usdc.address}.${usdc.chainId}`)
-      await pages.basePage.isVisible(`token-balance-${usdt.address}.${usdt.chainId}`)
-      await pages.basePage.isVisible(`token-balance-${eth.address}.${eth.chainId}`)
-      await pages.basePage.isVisible(`token-balance-${clBtc.address}.${clBtc.chainId}`)
-    })
-  })
-
-  test('Filter Tokens by token name', async ({ pages }) => {
+  test('Filter Tokens by token name', async ({ sharedPages: pages }) => {
     // SA should have 3 tokens containing USDC - base/optimism/polygon
     const usdcMainnet = tokens.usdc.optimism
     const usdcBase = tokens.usdc.base
@@ -84,7 +45,7 @@ test.describe('dashboard', { tag: '@dashboard' }, () => {
     })
   })
 
-  test('Filter Token using network dropdown', async ({ pages }) => {
+  test('Filter Token using network dropdown', async ({ sharedPages: pages }) => {
     // SA should have 5 tokens on Base network - wallet, usdc, usdt, eth, clBtc
     const wallet = tokens.wallet.base
     const usdc = tokens.usdc.base
@@ -105,7 +66,9 @@ test.describe('dashboard', { tag: '@dashboard' }, () => {
     })
   })
 
-  test('Search for non existing Token returns appropriate message', async ({ pages }) => {
+  test('Search for non existing Token returns appropriate message', async ({
+    sharedPages: pages
+  }) => {
     await test.step('search for non existing Token name - Test', async () => {
       await pages.dashboard.searchByMagnifyingGlassIcon('Test')
     })
@@ -115,7 +78,7 @@ test.describe('dashboard', { tag: '@dashboard' }, () => {
     })
   })
 
-  test('Filter NFTs by Network', async ({ pages }) => {
+  test('Filter NFTs by Network', async ({ sharedPages: pages }) => {
     await test.step('navigate to tab NFTs', async () => {
       await pages.basePage.click(selectors.dashboard.nftTabButton)
     })
@@ -136,7 +99,7 @@ test.describe('dashboard', { tag: '@dashboard' }, () => {
     })
   })
 
-  test('Filter NFTs by token name', async ({ pages }) => {
+  test('Filter NFTs by token name', async ({ sharedPages: pages }) => {
     await test.step('navigate to tab NFTs', async () => {
       await pages.basePage.click(selectors.dashboard.nftTabButton)
     })
@@ -150,28 +113,9 @@ test.describe('dashboard', { tag: '@dashboard' }, () => {
     })
   })
 
-  test('Filter NFTs using network dropdown', async ({ pages }) => {
-    await test.step('navigate to tab NFTs', async () => {
-      await pages.basePage.click(selectors.dashboard.nftTabButton)
-    })
-
-    await test.step('select Base network via dropdown', async () => {
-      await pages.dashboard.searchByNetworkOnTab('Ethereum', 'collectibles')
-    })
-
-    await test.step('assert search result', async () => {
-      // 8 NFTs should be visible for SA
-      const expectedTitles = ['Ambire Rewards']
-
-      const collectibleTitle = pages.basePage.page.getByTestId(selectors.dashboard.nftTitle) // returns all items on page
-
-      for (let i = 0; i < expectedTitles.length; i++) {
-        await expect(collectibleTitle.nth(i)).toHaveText(expectedTitles[i])
-      }
-    })
-  })
-
-  test('Search for non existing NFT returns appropriate message', async ({ pages }) => {
+  test('Search for non existing NFT returns appropriate message', async ({
+    sharedPages: pages
+  }) => {
     await test.step('navigate to tab NFTs', async () => {
       await pages.basePage.click(selectors.dashboard.nftTabButton)
     })
@@ -204,7 +148,9 @@ test.describe('dashboard', { tag: '@dashboard' }, () => {
   // })
   // })
 
-  test('Search for non existing Defi Protocol returns appropriate message', async ({ pages }) => {
+  test('Search for non existing Defi Protocol returns appropriate message', async ({
+    sharedPages: pages
+  }) => {
     await test.step('navigate to tab DeFi', async () => {
       await pages.basePage.click(selectors.dashboard.defiTabButton)
     })
@@ -222,6 +168,38 @@ test.describe('dashboard', { tag: '@dashboard' }, () => {
 
     await test.step('assert suggestion - open a ticket page', async () => {
       await pages.dashboard.checkOpenTicketPage()
+    })
+  })
+})
+
+// These tests change the wallet's state (accounts, hidden tokens, the network filter of the
+// dashboard), so each one starts from a new setup
+test.describe('dashboard', { tag: '@dashboard' }, () => {
+  test.setTimeout(60000)
+
+  test.beforeEach(async ({ pages }) => {
+    await pages.initWithStorage(saParams)
+  })
+
+  test.afterEach(async ({ context }) => {
+    await context.close()
+  })
+
+  test('import whale account via ENS from Dashboard', async ({ pages }) => {
+    await test.step('open add account modal from dashboard', async () => {
+      await pages.basePage.click(selectors.accountSelectBtn)
+      await pages.basePage.click(selectors.buttonAddAccount)
+    })
+
+    await test.step('import vitalik.eth account', async () => {
+      await pages.settings.addReadOnlyAccount('vitalik.eth')
+    })
+
+    await test.step('naigate to dashboard and check view-only account', async () => {
+      await pages.dashboard.navigateToDashboard()
+
+      // assert account name
+      await pages.basePage.compareText(selectors.accountSelectBtn, 'vitalik.eth')
     })
   })
 
@@ -274,6 +252,48 @@ test.describe('dashboard', { tag: '@dashboard' }, () => {
 
     await test.step('assert WALLET token is visible on Dashboard', async () => {
       await pages.settings.isVisible(`token-balance-${wallet.address}.${wallet.chainId}`)
+    })
+  })
+
+  test('Filter Tokens by Network', async ({ pages }) => {
+    // SA should have 5 tokens on Base network - wallet, usdc, usdt, eth, clBtc
+    const wallet = tokens.wallet.base
+    const usdc = tokens.usdc.base
+    const usdt = tokens.usdt.base
+    const eth = tokens.eth.base
+    const clBtc = tokens.clbtc.base
+
+    await test.step('search Tokens by network - Base', async () => {
+      await pages.dashboard.searchByNetworkOnTab('Base', 'tokens')
+    })
+
+    await test.step('assert search result', async () => {
+      await pages.basePage.isVisible(`token-balance-${wallet.address}.${wallet.chainId}`)
+      await pages.basePage.isVisible(`token-balance-${usdc.address}.${usdc.chainId}`)
+      await pages.basePage.isVisible(`token-balance-${usdt.address}.${usdt.chainId}`)
+      await pages.basePage.isVisible(`token-balance-${eth.address}.${eth.chainId}`)
+      await pages.basePage.isVisible(`token-balance-${clBtc.address}.${clBtc.chainId}`)
+    })
+  })
+
+  test('Filter NFTs using network dropdown', async ({ pages }) => {
+    await test.step('navigate to tab NFTs', async () => {
+      await pages.basePage.click(selectors.dashboard.nftTabButton)
+    })
+
+    await test.step('select Base network via dropdown', async () => {
+      await pages.dashboard.searchByNetworkOnTab('Ethereum', 'collectibles')
+    })
+
+    await test.step('assert search result', async () => {
+      // 8 NFTs should be visible for SA
+      const expectedTitles = ['Ambire Rewards']
+
+      const collectibleTitle = pages.basePage.page.getByTestId(selectors.dashboard.nftTitle) // returns all items on page
+
+      for (let i = 0; i < expectedTitles.length; i++) {
+        await expect(collectibleTitle.nth(i)).toHaveText(expectedTitles[i])
+      }
     })
   })
 })
