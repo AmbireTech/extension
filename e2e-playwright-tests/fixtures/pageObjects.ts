@@ -66,12 +66,12 @@ export const test = base.extend<PageFixtures, WorkerFixtures>({
     if (!session) {
       // `bootstrapWithStorage` returns once it clicks Unlock. The session is ready only after the
       // unlock ends, or the next tab would see the unlock screen while it is still loading.
-      session = bootstrapWithStorage('', sharedStorage, false, { isShared: true }).then(
-        async (startedSession) => {
-          await expect(startedSession.page.getByTestId(selectors.accountSelectBtn)).toBeVisible()
-          return startedSession
-        }
-      )
+      session = bootstrapWithStorage('', sharedStorage, false, undefined, {
+        isShared: true
+      }).then(async (startedSession) => {
+        await expect(startedSession.page.getByTestId(selectors.accountSelectBtn)).toBeVisible()
+        return startedSession
+      })
       sharedSessions.set(sharedStorage, session)
     }
 
