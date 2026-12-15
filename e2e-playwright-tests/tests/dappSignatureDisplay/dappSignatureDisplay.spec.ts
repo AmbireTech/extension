@@ -8,7 +8,6 @@ import { test } from 'fixtures/pageObjects'
 import { expect } from '@playwright/test'
 
 import { PageManager } from '../../pages/utils/page_instances'
-import { rejectRequest } from '../../utils/requestWindow'
 
 const PERMIT_2_ADDRESS = '0x000000000022D473030F116dDEE9F6B43aC78BA3'
 const ONE_USDC = '1000000'
@@ -96,7 +95,7 @@ test.describe('dappSignatureDisplay', { tag: '@dappSignatureDisplay' }, () => {
       'The Permit2 title should show exactly 1 USDC'
     )
 
-    await rejectRequest(requestWindow, selectors.signMessageRejectButton)
+    await sharedPages.dappRequest.rejectRequest(requestWindow)
     expect(await sharedPages.stubDapp.getRequestOutcome(requestId)).toMatchObject(
       USER_REJECTED_OUTCOME
     )
@@ -148,7 +147,7 @@ test.describe('dappSignatureDisplay', { tag: '@dappSignatureDisplay' }, () => {
       })
       .toBeGreaterThan(0)
 
-    await rejectRequest(requestWindow, selectors.transactionButtonReject)
+    await sharedPages.dappRequest.rejectRequest(requestWindow, selectors.transactionButtonReject)
     expect(await sharedPages.stubDapp.getRequestOutcome(requestId)).toMatchObject(
       USER_REJECTED_OUTCOME
     )

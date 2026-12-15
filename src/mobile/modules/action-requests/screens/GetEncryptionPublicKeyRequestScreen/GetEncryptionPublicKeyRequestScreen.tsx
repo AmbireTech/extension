@@ -38,7 +38,6 @@ const GetEncryptionPublicKeyRequestScreen = () => {
           holdToProceed={holdToProceed}
           resolveButtonText={t('Provide')}
           resolveDisabled={isDisabled}
-          resolveButtonTestID="button-provide"
           resolveNode={actionFooterResolveNode}
         />
       }

@@ -28,6 +28,8 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
 
   isSidePanelModeEnabled: boolean = false
 
+  areNotificationsEnabled: boolean = true
+
   themeType: ThemeType = THEME_TYPES.SYSTEM
 
   avatarType: AvatarType = 'jazzicons'
@@ -157,6 +159,10 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
 
   async setSidePanelModeEnabled(_enabled: boolean) {
     // Chrome side panel mode is extension-only; no UI or persistence on mobile.
+  }
+
+  async setAreNotificationsEnabled() {
+    // Mobile notifications have their own settings, kept by the NotificationsController.
   }
 
   toJSON() {

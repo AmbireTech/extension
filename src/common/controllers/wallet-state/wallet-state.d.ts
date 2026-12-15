@@ -15,6 +15,8 @@ export declare class WalletStateController extends EventEmitter {
 
   isSidePanelModeEnabled: boolean
 
+  areNotificationsEnabled: boolean
+
   themeType: ThemeType
 
   avatarType: AvatarType
@@ -54,6 +56,8 @@ export declare class WalletStateController extends EventEmitter {
   togglePrivacyMode(): Promise<void>
 
   setSidePanelModeEnabled(enabled: boolean): Promise<void>
+
+  setAreNotificationsEnabled(enabled: boolean): Promise<void>
 
   toJSON(): any
 }
