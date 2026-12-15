@@ -416,6 +416,7 @@ const SignInWithEthereum = ({
                   isOn={isAutoLoginEnabledByUser}
                   onToggle={updateIsAutoLoginEnabled}
                   disabled={isAutoLoginBlockedByScamChecker}
+                  testID="siwe-auto-login-toggle"
                   width={36}
                   height={20}
                 />

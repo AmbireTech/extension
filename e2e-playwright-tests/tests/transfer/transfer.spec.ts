@@ -55,6 +55,11 @@ test.describe('transfer', { tag: '@transfer' }, () => {
       assertNoInitialTx: true,
       broadcast: 'mocked'
     })
+
+    await test.step('Settings > Transaction history lists the transaction only on its network', async () => {
+      await pages.dashboard.navigateToDashboard()
+      await pages.settings.expectOnlyConfirmedOptimismSendInTransactionHistory()
+    })
   })
 
   test('should batch multiple transfer transactions', async ({ pages }) => {
@@ -91,6 +96,16 @@ test.describe('transfer', { tag: '@transfer' }, () => {
       await pages.transfer.openAddressBookPage()
     })
 
+    await test.step('one of your own accounts is not added as a contact', async () => {
+      await pages.transfer.click(selectors.addContactFormButton)
+      await pages.transfer.entertext(selectors.contactNameField, 'My own account')
+      await pages.transfer.entertext(selectors.getStarted.addressEnsField, BA_ADDRESS)
+      await pages.transfer.click(selectors.addToAddressBookButton)
+
+      await expect(pages.transfer.page.getByText('Contact already added')).toBeVisible()
+      await pages.transfer.waitForSheetsClosed()
+    })
+
     await test.step('add new contact', async () => {
       await pages.transfer.click(selectors.addContactFormButton)
       await pages.transfer.entertext(selectors.contactNameField, newContactName)
@@ -100,6 +115,8 @@ test.describe('transfer', { tag: '@transfer' }, () => {
 
     await test.step('newly added address should be visible in Address book section', async () => {
       await pages.transfer.assertAddedContact(newContactName, newContactAddress)
+      // The own account submitted above must not have become a second contact
+      await expect(pages.transfer.page.getByTestId(selectors.contactNameText)).toHaveCount(1)
     })
 
     await test.step('go to dashboard', async () => {

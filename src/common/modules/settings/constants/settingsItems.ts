@@ -84,6 +84,13 @@ export const SETTINGS_ITEMS = {
     description: 'Choose from three unique icon styles to help you identify accounts at a glance.',
     platforms: ['web', 'mobile']
   },
+  browserNotifications: {
+    keywords: ['alerts', 'popups'],
+    pageKey: 'general',
+    title: 'Notifications',
+    description: 'Show browser notifications, like when a transaction is sent or the wallet locks.',
+    platforms: ['web']
+  },
   borrowedFunds: {
     keywords: ['debt', 'loans', 'balance'],
     pageKey: 'general',
