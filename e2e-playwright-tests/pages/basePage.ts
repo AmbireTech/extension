@@ -18,7 +18,9 @@ import {
 import {
   BroadcastMode,
   expectBroadcastMocked,
+  failJsonRpcCalls,
   hasEarlierRealBroadcast,
+  JsonRpcFailure,
   recordRealBroadcast,
   startBroadcastMock,
   waitForMockedNoncesToSettle
@@ -782,6 +784,33 @@ export class BasePage {
         await sign()
       }
     }
+  }
+
+  /**
+   * Presses Sign while the node or the bundler refuses the transaction, and checks that the user
+   * sees `errorText` and can sign again. The broadcast mock has to run already, see `mockBroadcast`.
+   */
+  async expectRefusedBroadcast({
+    signPage,
+    signButton,
+    failure,
+    errorText
+  }: {
+    signPage: Page
+    signButton: Locator
+    failure: JsonRpcFailure
+    errorText: string
+  }) {
+    await retryFailedEstimation(signPage, signButton)
+    await expectSignButtonReady(signButton)
+
+    // Every attempt is refused, as the app repeats a refused transaction of a Basic Account by itself
+    const stopFailing = failJsonRpcCalls(signPage.context(), failure)
+    await pressSignButton(signPage, signButton, false)
+    await expect(getNewErrorToast(signPage, [])).toContainText(errorText)
+    stopFailing()
+
+    await expectSignButtonReady(signButton)
   }
 
   /**
