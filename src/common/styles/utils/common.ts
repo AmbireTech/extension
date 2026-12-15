@@ -91,7 +91,7 @@ export default isWeb ? commonStyles : StyleSheet.create<Styles>(commonStyles)
 // On mobile a drop shadow doesn't separate a floating menu from the dark
 // background behind it, so outline dropdowns with the accent border instead.
 export const getDropdownBorderStyle = (theme: ThemeProps): ViewStyle =>
-  isMobile ? { borderWidth: 1, borderColor: theme.primaryAccent } : {}
+  isMobile ? { borderWidth: 1, borderColor: theme.accentBorder } : {}
 
 export function hexToRgba(hex: string | ColorValue, opacity = 1) {
   let formattedHex = String(hex)

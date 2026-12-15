@@ -144,6 +144,21 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: '#E5E0F3',
     [THEME_TYPES.DARK]: '#2E2547'
   },
+  /** Outline of an accent container (a group card, a callout). Selected states use `primaryAccent` */
+  accentBorder: {
+    [THEME_TYPES.LIGHT]: 'rgba(42, 24, 102, 0.4)',
+    [THEME_TYPES.DARK]: 'rgba(226, 215, 255, 0.45)'
+  },
+  /** Faint outline of a `brandBackground` group card */
+  accentBorderSoft: {
+    [THEME_TYPES.LIGHT]: 'rgba(42, 24, 102, 0.14)',
+    [THEME_TYPES.DARK]: 'rgba(226, 215, 255, 0.14)'
+  },
+  /** Flat brand background of entry screens, header cards and accent group cards */
+  brandBackground: {
+    [THEME_TYPES.LIGHT]: '#EBE3FF',
+    [THEME_TYPES.DARK]: '#150D2E'
+  },
   /** Grey buttons and the round X / back / edit buttons */
   fill: NEUTRAL_PRIMITIVES.neutral100,
   /** Cards inside a sheet */

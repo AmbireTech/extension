@@ -169,6 +169,8 @@ const AccountsOnPageList = ({
             onDeselect={handleDeselectAccount}
             displayTypeBadge={false}
             displayTypePill={getType(acc) === 'linked'}
+            // Smart and linked accounts are listed only inside the smart accounts card
+            isInBrandCard={getType(acc) !== 'basic'}
             // Only show "new" badge for the last unused smart account.
             // Otherwise, multiple smart accounts could be displayed as "new",
             // because they could have identity on the Relayer, but still be unused.

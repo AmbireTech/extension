@@ -77,7 +77,7 @@ const CowSwapAnnouncement = ({ openProviderSettingsModal, isHeaderOverlay = fals
         {
           backgroundColor: theme.secondaryBackground,
           borderWidth: 1,
-          borderColor: theme.primaryAccent,
+          borderColor: theme.accentBorder,
           borderTopRightRadius: topRightRadius,
           width: '90%'
         }
@@ -93,7 +93,7 @@ const CowSwapAnnouncement = ({ openProviderSettingsModal, isHeaderOverlay = fals
           backgroundColor: theme.secondaryBackground,
           borderLeftWidth: 1,
           borderTopWidth: 1,
-          borderColor: theme.primaryAccent,
+          borderColor: theme.accentBorder,
           transform: [{ rotate: '45deg' }]
         }}
       />

@@ -53,6 +53,7 @@ const Account = ({
   shouldBeDisplayedAsNew = false,
   identityDisplayMode = 'responsive',
   selectOnRowPress = true,
+  isInBrandCard = false,
   footer
 }: {
   account: AccountWithNetworkMeta
@@ -75,6 +76,8 @@ const Account = ({
   shouldBeDisplayedAsNew?: boolean
   identityDisplayMode?: 'responsive' | 'compact'
   selectOnRowPress?: boolean
+  /** The row sits on a `brandBackground` group card, so it is drawn as a white card */
+  isInBrandCard?: boolean
   footer?: React.ReactNode
 }) => {
   const { isLoading: isDomainResolving, name: reverseLookupName } = useReverseLookup({
@@ -171,10 +174,11 @@ const Account = ({
   )
 
   const backgroundColor = useMemo(() => {
+    if (isInBrandCard) return theme.primaryBackground
     if (identityDisplayMode === 'compact') return theme.secondaryBackground
 
     return themeType === THEME_TYPES.DARK ? theme.neutral400 : theme.neutral200
-  }, [identityDisplayMode, theme, themeType])
+  }, [isInBrandCard, identityDisplayMode, theme, themeType])
 
   const handleCopyAddress = useCallback(() => {
     setStringAsync(account.addr)
@@ -201,7 +205,7 @@ const Account = ({
       <View
         style={[
           styles.container,
-          { backgroundColor: theme.secondaryBackground },
+          { backgroundColor: isInBrandCard ? theme.primaryBackground : theme.secondaryBackground },
           isMobile && type === 'linked' && { backgroundColor: theme.infoBackground }
         ]}
       >

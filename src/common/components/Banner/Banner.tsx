@@ -96,7 +96,7 @@ const Banner = React.memo(
             ? {
                 backgroundColor: theme.accentTint,
                 borderWidth: 1,
-                borderColor: theme.primaryAccent
+                borderColor: theme.accentBorder
               }
             : { backgroundColor: theme[`${type}Background`] },
           style
