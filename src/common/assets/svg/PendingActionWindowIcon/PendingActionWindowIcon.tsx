@@ -1,7 +1,12 @@
 import React from 'react'
 import Svg, { G, Path, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+
 import useTheme from '@common/hooks/useTheme'
+
+// Drawn edge to edge on a 33.5 grid, so the box is padded to fit the glyph line
+const STROKE_WIDTH = getGlyphStrokeWidth(35)
 
 const PendingActionWindowIcon: React.FC<SvgProps> = ({
   width = 36,
@@ -11,7 +16,7 @@ const PendingActionWindowIcon: React.FC<SvgProps> = ({
 }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 33.5 33.5" {...rest}>
+    <Svg width={width} height={height} viewBox="-0.75 -0.75 35 35" {...rest}>
       <G transform="translate(-23425.25 -6779.25)">
         <G transform="translate(23426 6787.385)">
           <Path
@@ -21,7 +26,7 @@ const PendingActionWindowIcon: React.FC<SvgProps> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth="1.5"
+            strokeWidth={STROKE_WIDTH}
           />
           <Path
             d="M12,17.22V23.1"
@@ -30,7 +35,7 @@ const PendingActionWindowIcon: React.FC<SvgProps> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth="1.5"
+            strokeWidth={STROKE_WIDTH}
           />
           <Path
             d="M7.5,22H22.269"
@@ -39,7 +44,7 @@ const PendingActionWindowIcon: React.FC<SvgProps> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth="1.5"
+            strokeWidth={STROKE_WIDTH}
           />
         </G>
         <G transform="translate(23432.154 6780)">
@@ -50,7 +55,7 @@ const PendingActionWindowIcon: React.FC<SvgProps> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth="1.5"
+            strokeWidth={STROKE_WIDTH}
           />
         </G>
         <G
@@ -108,7 +113,7 @@ const PendingActionWindowIcon: React.FC<SvgProps> = ({
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1.5"
+          strokeWidth={STROKE_WIDTH}
         />
       </G>
     </Svg>
