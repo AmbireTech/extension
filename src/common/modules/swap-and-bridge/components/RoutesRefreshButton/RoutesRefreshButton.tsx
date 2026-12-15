@@ -142,7 +142,7 @@ const RoutesRefreshButton = ({ width = 32, height = 32 }: SvgProps) => {
             d="M18.208,13.461s.634-.312-1.667-.312a4.167,4.167,0,1,0,4.167,4.167"
             transform="translate(-2.042 -2.242)"
             fill="none"
-            stroke="#54597a"
+            stroke={theme.iconPrimary}
             strokeLinecap="round"
             strokeWidth="1"
           />
@@ -152,7 +152,7 @@ const RoutesRefreshButton = ({ width = 32, height = 32 }: SvgProps) => {
             d="M18,10.477l2.083,2.083L18,14.643"
             transform="translate(-3.5 -1.55)"
             fill="none"
-            stroke="#54597a"
+            stroke={theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeWidth="1"
