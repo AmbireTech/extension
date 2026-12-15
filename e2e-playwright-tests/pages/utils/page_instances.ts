@@ -2,6 +2,7 @@ import BootstrapContext from 'interfaces/bootstrapContext'
 import { AccountKeysPage } from 'pages/accountKeysPage'
 import { AuthPage } from 'pages/authPage'
 import { BasePage } from 'pages/basePage'
+import { DappRequestPage } from 'pages/dappRequestPage'
 import { DashboardPage } from 'pages/dashboardPage'
 import { GasTankPage } from 'pages/gasTankPage'
 import { RecoveryPhrasesPage } from 'pages/recoveryPhrasesPage'
@@ -14,6 +15,16 @@ import { TransferPage } from 'pages/transferPage'
 
 import { bootstrap, bootstrapWithStorage } from '@helpers/bootstrap'
 
+import { ScamList, ScamListRouteHandler } from '../../utils/scamListMock'
+
+/** What a test can change about how the wallet starts. */
+type InitWithStorageOptions = {
+  /** Leaves the keystore locked, for tests that unlock it themselves. */
+  shouldUnlockManually?: boolean
+  /** The scam list the app downloads, or a route handler that answers it. By default it has no scam sites or addresses. */
+  scamList?: ScamList | ScamListRouteHandler
+}
+
 export class PageManager {
   basePage: BasePage
 
@@ -22,6 +33,8 @@ export class PageManager {
   gasTank: GasTankPage
 
   dashboard: DashboardPage
+
+  dappRequest: DappRequestPage
 
   settings: SettingsPage
 
@@ -50,6 +63,7 @@ export class PageManager {
     this.gasTank = new GasTankPage(bootstrapContext)
     this.signMessage = new SignMessagePage(bootstrapContext)
     this.dashboard = new DashboardPage(bootstrapContext)
+    this.dappRequest = new DappRequestPage(bootstrapContext)
     this.swapAndBridge = new SwapAndBridgePage(bootstrapContext)
     this.transfer = new TransferPage(bootstrapContext)
     this.stability = new StabilityPage(bootstrapContext)
@@ -58,11 +72,12 @@ export class PageManager {
     this.accountKeys = new AccountKeysPage(bootstrapContext)
   }
 
-  async initWithStorage(param: any, opts?: { shouldUnlockManually?: boolean }): Promise<void> {
+  async initWithStorage(param: any, opts?: InitWithStorageOptions): Promise<void> {
     const { page, context, serviceWorker, extensionURL } = await bootstrapWithStorage(
       '',
       param,
-      opts?.shouldUnlockManually ?? false
+      opts?.shouldUnlockManually ?? false,
+      opts?.scamList
     )
 
     this.serviceWorker = serviceWorker

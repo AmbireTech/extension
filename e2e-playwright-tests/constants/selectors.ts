@@ -356,14 +356,14 @@ const selectors = {
   dappConnectButton: 'dapp-connect-button',
   dappSecurityCheckPassed: 'dapp-security-check-passed',
   signMessageButton: 'button-sign',
-  signMessageRejectButton: 'sign-message-button-reject',
+  // The buttons of every request screen with the standard footer, such as switch account or add token
+  actionRequestResolveButton: 'action-request-resolve-button',
+  actionRequestRejectButton: 'action-request-reject-button',
   signMessageContent: 'sign-message-content', // the humanized message and its raw content
   // Copies of getVisualizationRowTestID and getVisualizationAddressTestID in the app's StructuredVisualization/helpers.ts. Keep them the same
   clearSigningRow: (label: string) =>
     `visualization-row-${label.trim().toLowerCase().split(' ').filter(Boolean).join('-')}`, // a humanized row, by its label
   clearSigningAddress: (address: string) => `visualization-address-${address.toLowerCase()}`, // a humanized address, by its full address
-  switchAccountButton: 'switch-account-button',
-  switchAccountDenyButton: 'switch-account-deny-button',
   rejectRequestOptionCurrent: 'reject-request-option-current',
   transactionCallDyn: (index: number) => `recipient-address-${index}`, // one card per call on the sign transaction screen
   // The account select in the header of the dapp connect screen
@@ -372,6 +372,9 @@ const selectors = {
   dappConnectShowAccount: (addr: string) => `account-select-show-${addr}`,
   dappConnectLimitToSelectedAccount: 'account-select-visible-section-action',
   dappConnectAccountSelectDone: 'account-select-done',
+  dappConnectTrustButton: 'trust-dapp-button',
+  // The toggle of the sign-in request that lets the app sign the user in again without asking
+  siweAutoLoginToggle: 'siwe-auto-login-toggle',
   // Notifications
   networkSuccessfullyAddedSnackbar:
     '(//div[contains(normalize-space(), "Network successfully added!")])[4]', // TODO: snackbar selector finding 8 elements; change once we have ID on FE
