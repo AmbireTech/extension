@@ -697,9 +697,10 @@ const init = async () => {
     }
   })
 
-  // Load them immediately (the optimization is for mobile only). The downloads of Explore (the app
-  // catalog and the trending tokens) still wait for the first render of the dashboard
-  // (`startExploreDownloads`), as the user may opt out of them during onboarding
+  // Load them immediately (the optimization is for mobile only). As the user may opt out of their
+  // downloads during onboarding, the scam list download waits for the first account, and the
+  // downloads of Explore (the app catalog and the trending tokens) for the first render of the
+  // dashboard (`startExploreDownloads`)
   void mainCtrl.phishing.init()
   void mainCtrl.dapps.init()
 
