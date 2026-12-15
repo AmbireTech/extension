@@ -6,7 +6,7 @@ import {
 import CONFIG, { APP_VERSION, isAmbireNext, isDev, isTesting } from '@common/config/env'
 import {
   CrashAnalyticsUnavailableReason,
-  CULTURE_CONTEXT_INTEGRATION_NAME
+  EXCLUDED_WEB_INTEGRATION_NAMES
 } from '@common/constants/crashAnalytics'
 import * as Sentry from '@sentry/react'
 import { IS_FIREFOX } from '@web/constants/common'
@@ -24,9 +24,9 @@ export const CRASH_ANALYTICS_WEB_CONFIG: Sentry.BrowserOptions = {
   release: `extension-${isAmbireNext ? 'next-' : ''}${process.env.WEB_ENGINE}@${APP_VERSION}`,
   // Disables sending personally identifiable information
   sendDefaultPii: false,
-  // The SDK's newer CultureContext default would add the user's locale and timezone to every event
+  // Leaves out the defaults that send more than the crash reports, see `EXCLUDED_WEB_INTEGRATION_NAMES`
   integrations: (defaultIntegrations) =>
-    excludeIntegrationsByName(defaultIntegrations, [CULTURE_CONTEXT_INTEGRATION_NAME]),
+    excludeIntegrationsByName(defaultIntegrations, EXCLUDED_WEB_INTEGRATION_NAMES),
   // Sentry is doing some extra work to make sure the fetch it finds is the right one, but it
   // doesn't work under LavaMoat so we pass it the fetch used in that context.
   transport: (options) => Sentry.makeFetchTransport(options, (...args) => fetch(...args)),

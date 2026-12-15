@@ -49,7 +49,7 @@ import CONFIG, {
 import { controllersNestedInMainMapping } from '@common/constants/controllersMapping'
 import {
   CRASH_REPORT_ACCOUNT_TAG_CONTROLLERS,
-  CULTURE_CONTEXT_INTEGRATION_NAME,
+  EXCLUDED_WEB_INTEGRATION_NAMES,
   PRIVACY_POOLS_CONTROLLER_NAME
 } from '@common/constants/crashAnalytics'
 import { AutoLockController } from '@common/controllers/auto-lock'
@@ -247,7 +247,7 @@ if (CONFIG.SENTRY_DSN_BROWSER_EXTENSION) {
   Sentry.init({
     ...CRASH_ANALYTICS_BACKGROUND_CONFIG,
     integrations: (defaultIntegrations) => [
-      ...excludeIntegrationsByName(defaultIntegrations, [CULTURE_CONTEXT_INTEGRATION_NAME]),
+      ...excludeIntegrationsByName(defaultIntegrations, EXCLUDED_WEB_INTEGRATION_NAMES),
       Sentry.extraErrorDataIntegration()
     ],
     beforeSend(event, hint) {
