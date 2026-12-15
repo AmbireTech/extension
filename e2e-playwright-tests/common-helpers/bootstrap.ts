@@ -276,9 +276,6 @@ export async function bootstrapWithStorage(
 /**
  * Opens a new tab on the dashboard of a session that `bootstrapWithStorage` set up, and closes
  * the tabs and windows that the previous test left open. The wallet's state stays as it was.
- *
- * Chrome stops an idle service worker and starts it again, which locks the keystore,
- * so the keystore is unlocked again when the wallet asks for the password.
  */
 export async function openSessionTab({
   context,
@@ -301,16 +298,12 @@ export async function openSessionTab({
 
   await page.goto(`${extensionURL}/tab.html#/`, { waitUntil: 'load' })
 
-  const passphraseField = page.getByTestId(selectors.passphraseField)
-  const accountSelectButton = page.getByTestId(selectors.accountSelectBtn)
-  await expect(accountSelectButton.or(passphraseField).first()).toBeVisible()
-
-  if (await passphraseField.isVisible()) {
-    await passphraseField.fill(KEYSTORE_PASS)
-    await page.getByTestId(selectors.buttonUnlock).click()
-  }
-
-  await expect(accountSelectButton).toBeVisible()
+  // The open tab of the previous test keeps the background alive, so the wallet must still be
+  // unlocked. A locked wallet here is a bug that users would hit too.
+  await expect(
+    page.getByTestId(selectors.accountSelectBtn),
+    'The wallet should stay unlocked between the tests that share it'
+  ).toBeVisible()
 
   return { page, context, serviceWorker, extensionURL }
 }
