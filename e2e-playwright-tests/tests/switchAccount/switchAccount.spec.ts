@@ -212,7 +212,7 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
   // The app is allowed only an account that isn't selected, so it can only ever ask that one
   test.describe('connected with only the basic account', () => {
     test.beforeEach(async ({ pages }) => {
-      await pages.stubDapp.connect(CHAIN_ID, [BASIC_ACCOUNT_ADDR!])
+      await pages.stubDapp.connect(CHAIN_ID, { allowedAccountAddrs: [BASIC_ACCOUNT_ADDR!] })
       // Connecting picked the basic account for the app, which also selected it in the wallet
       await pages.dashboard.selectAccount(SMART_ACCOUNT_ADDR)
     })

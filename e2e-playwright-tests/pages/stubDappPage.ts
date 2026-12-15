@@ -79,16 +79,11 @@ export class StubDappPage extends BasePage {
    * Connects the app and moves it to the given network. Without `allowedAccountAddrs` the app
    * gets the wallet's selected account, as with a normal connection. With them, the app can see
    * exactly those accounts - see `allowOnlyAccounts` for how the selected account may change.
-   * `holdToConnect` is for apps the wallet warns about, where Connect has to be held down.
    */
-  async connect(
-    chainId: number,
-    allowedAccountAddrs?: string[],
-    { holdToConnect = false }: { holdToConnect?: boolean } = {}
-  ) {
+  async connect(chainId: number, { allowedAccountAddrs }: { allowedAccountAddrs?: string[] } = {}) {
     const connectWindow = await this.requestConnection()
 
-    await this.completeConnection(connectWindow, chainId, { allowedAccountAddrs, holdToConnect })
+    await this.completeConnection(connectWindow, chainId, { allowedAccountAddrs })
   }
 
   /** Asks the wallet to connect the app, and returns the connect window without acting on it. */
@@ -96,7 +91,10 @@ export class StubDappPage extends BasePage {
     return this.sendRequest(CONNECT_REQUEST_ID, 'eth_requestAccounts', [])
   }
 
-  /** Finishes a connection that `requestConnection` started, and moves the app to the given network. */
+  /**
+   * Finishes a connection that `requestConnection` started, and moves the app to the given network.
+   * `holdToConnect` is for apps the wallet warns about, where Connect has to be held down.
+   */
   async completeConnection(
     connectWindow: Page,
     chainId: number,

@@ -31,7 +31,7 @@ const CHAIN_ID = DAPP_REQUEST_CHAIN_ID
 const CONNECT_REQUEST_ID = 'connect'
 const STUB_DAPP_PATH = '/e2e-stub-dapp'
 
-// These sites do not exist. A route serves the stub app on them
+// A route serves the stub app on these sites, so the tests do not depend on the real ones
 const SCAM_SITE_HOST = 'e2e-scam-site.com'
 const LOOKALIKE_SITE_URL = `https://uniswap-rewards.com${STUB_DAPP_PATH}`
 const SHARED_HOSTING_SITE_URL = `https://e2e-app.vercel.app${STUB_DAPP_PATH}`
