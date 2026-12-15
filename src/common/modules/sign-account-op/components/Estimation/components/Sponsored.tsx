@@ -32,11 +32,12 @@ const Sponsored = ({ sponsor, isOneClick }: { sponsor?: Sponsor; isOneClick?: bo
   // more than loading it did: any sponsor that sends it got the same Ambire logo either way
   const isAmbireSponsor = sponsor?.icon === AMBIRE_SPONSOR.icon
   const isDappIconHidden = useIsDappIconHidden()
-  // Without a sponsor icon, the icon of the app that made the request is shown. That one is left
-  // out while app icons are hidden, see `useIsDappIconHidden`
-  const sponsorIcon =
-    sponsor?.icon ||
-    (isDappIconHidden ? '' : currentUserRequest?.dappPromises?.[0]?.session.icon || '')
+  // Without a sponsor icon, the icon of the app that made the request is shown. Both are left out
+  // while app icons are hidden, see `useIsDappIconHidden`: the sponsor's comes from the sponsor
+  // service the app picked, so it's on a server of theirs too. Ambire's is the exception above.
+  const sponsorIcon = isDappIconHidden
+    ? ''
+    : sponsor?.icon || currentUserRequest?.dappPromises?.[0]?.session.icon || ''
   const isIconShown = isAmbireSponsor || !!sponsorIcon || !isDappIconHidden
 
   const iconContainerStyle = useMemo(

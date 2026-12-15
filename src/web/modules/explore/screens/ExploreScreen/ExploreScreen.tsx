@@ -29,6 +29,7 @@ import TrendingTokenItem from '@common/modules/explore/components/TrendingTokenI
 import { MAX_TRENDING_TOKENS_ON_EXPLORE } from '@common/modules/explore/constants/trending'
 import { filterTrendingTokensBySearch } from '@common/modules/explore/helpers/filterTrendingTokens'
 import useDappCatalogSetting from '@common/modules/explore/hooks/useDappCatalogSetting'
+import useStartExploreDownloads from '@common/modules/explore/hooks/useStartExploreDownloads'
 import useExploreSections, {
   ExploreSection
 } from '@common/modules/explore/hooks/useExploreSections'
@@ -60,6 +61,8 @@ const ExploreScreen = () => {
 
   const sections = useExploreSections()
   const { isDappCatalogEnabled } = useDappCatalogSetting()
+  // Explore can load without the dashboard, e.g. when the page is reloaded on it
+  useStartExploreDownloads()
   // While the catalog is off, there may be no apps at all, and that's not a failed download
   const isLoadingDapps = isDappCatalogEnabled
     ? !state.isReadyToDisplayDapps || !state.dapps?.length

@@ -697,7 +697,9 @@ const init = async () => {
     }
   })
 
-  // Load them immediately (the optimization is for mobile only)
+  // Load them immediately (the optimization is for mobile only). The downloads of Explore (the app
+  // catalog and the trending tokens) still wait for the first render of the dashboard
+  // (`startExploreDownloads`), as the user may opt out of them during onboarding
   void mainCtrl.phishing.init()
   void mainCtrl.dapps.init()
 
