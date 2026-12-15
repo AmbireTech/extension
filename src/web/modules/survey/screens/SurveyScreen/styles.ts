@@ -31,7 +31,7 @@ const getStyles = (theme: ThemeProps) =>
     },
 
     radioSelectedInner: {
-      backgroundColor: theme.success400,
+      backgroundColor: theme.successDecorative,
       width: 12,
       height: 12,
       borderRadius: 50

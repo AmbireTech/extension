@@ -82,8 +82,8 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
   }, [token.simulationAmount])
 
   const amountToSendTextColor = useMemo(() => {
-    if (token.simulationAmount! < 0) return theme.error300
-    if (token.simulationAmount! > 0) return theme.success400
+    if (token.simulationAmount! < 0) return theme.errorText
+    if (token.simulationAmount! > 0) return theme.successText
 
     return theme.secondaryText
   }, [token.simulationAmount, theme])

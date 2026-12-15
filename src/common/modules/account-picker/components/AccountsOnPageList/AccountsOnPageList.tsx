@@ -342,7 +342,7 @@ const AccountsOnPageList = ({
                           />
 
                           <WarningIcon
-                            color={theme.warning300}
+                            color={theme.warningText}
                             dataSet={createGlobalTooltipDataSet({
                               id: 'linked-accounts-warning',
                               style: {

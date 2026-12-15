@@ -223,7 +223,7 @@ const Button = ({
         {
           property: 'backgroundColor',
           from: theme.errorBackground,
-          to: theme.error300
+          to: theme.errorDecorative
         }
       ],
       dangerFilled: [
@@ -251,7 +251,7 @@ const Button = ({
         {
           property: 'backgroundColor',
           from: theme.warningBackground,
-          to: theme.warning400
+          to: theme.warningText
         }
       ],
       info: [OPACITY_ANIMATION],

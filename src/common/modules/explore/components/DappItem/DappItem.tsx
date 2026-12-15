@@ -220,7 +220,7 @@ const DappItem = (dapp: DappItemProps) => {
                       <StarIcon
                         width={20}
                         height={20}
-                        color={favorite ? theme.warning400 : theme.iconPrimary}
+                        color={favorite ? theme.warningText : theme.iconPrimary}
                       />
                     </AnimatedPressable>
                   )}

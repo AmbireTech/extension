@@ -123,13 +123,6 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: '#2A1866',
     [THEME_TYPES.DARK]: '#B39BFF'
   },
-  /**
-   * @deprecated
-   */
-  projectedRewards: {
-    [THEME_TYPES.DARK]: '#D7FF00',
-    [THEME_TYPES.LIGHT]: '#8B3DFF'
-  },
   // --- Redesign tokens ---
   // Named after the redesign canvas tokens (palette in the ambire-design skill). Tokens the
   // redesign hasn't reached yet hold today's closest value until their values land here.

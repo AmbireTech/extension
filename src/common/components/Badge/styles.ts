@@ -26,7 +26,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.plTy,
       ...spacings.prMi,
       borderRadius: 64,
-      backgroundColor: theme.success400,
+      backgroundColor: theme.successDecorative,
       borderWidth: 1,
       borderColor: theme.neutral400
     },

@@ -9,6 +9,7 @@ import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import useController from '@common/hooks/useController'
 import usePrevious from '@common/hooks/usePrevious'
 import useTheme from '@common/hooks/useTheme'
+import { hexToRgba } from '@common/styles/utils/common'
 
 const radius = 9.5
 const strokeWidth = 1
@@ -127,7 +128,7 @@ const RoutesRefreshButton = ({ width = 32, height = 32 }: SvgProps) => {
           cx="11"
           cy="11"
           r={radius}
-          stroke="#8B3DFF99"
+          stroke={hexToRgba(theme.primaryAccent, 0.6)}
           fill="none"
           strokeWidth={strokeWidth + 1}
           strokeDasharray={circumference}

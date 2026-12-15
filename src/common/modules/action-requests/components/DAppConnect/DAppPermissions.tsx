@@ -130,7 +130,7 @@ const DAppPermissions: FC<{
           <LockIcon
             width={responsiveSizeMultiplier * 24}
             height={responsiveSizeMultiplier * 24}
-            color={theme.success400}
+            color={theme.successDecorative}
           />
         </DAppPermissionIcon>
         <DAppPermissionText style={spacings.ptMi}>

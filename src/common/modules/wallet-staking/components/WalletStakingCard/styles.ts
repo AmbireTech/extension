@@ -26,8 +26,8 @@ const getStyles = (theme: ThemeProps) =>
     card: {
       ...common.borderRadiusPrimary,
       borderWidth: 1,
-      borderLeftColor: theme.secondaryAccent300,
-      borderTopColor: theme.secondaryAccent300,
+      borderLeftColor: theme.secondaryAccent400,
+      borderTopColor: theme.secondaryAccent400,
       borderRightColor: theme.primaryAccent,
       borderBottomColor: theme.primaryAccent,
       overflow: 'hidden'
