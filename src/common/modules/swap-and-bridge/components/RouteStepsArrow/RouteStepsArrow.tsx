@@ -71,7 +71,7 @@ const RouteStepsArrow = ({
       </View>
       <View style={[styles.arrowTipWrapper]}>
         <View style={[styles.arrowConnector, { borderColor: getArrowColor }]} />
-        <RightArrowIcon color={getArrowColor} height={11} />
+        <RightArrowIcon color={getArrowColor} width={7} height={12} />
       </View>
     </View>
   )

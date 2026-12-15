@@ -43,7 +43,7 @@ const HeaderButton: FC<Props> = (props) => {
       }
     }
     return {
-      icon: <LeftArrowIcon width={8} height={14} color={theme.primaryText} />,
+      icon: <LeftArrowIcon width={7.5} height={13} color={theme.primaryText} />,
       label: t('Back')
     }
   }

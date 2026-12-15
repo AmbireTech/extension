@@ -5,7 +5,6 @@ import { View } from 'react-native'
 import { AddNetworkRequestParams, Network, NetworkFeature } from '@ambire-common/interfaces/network'
 import { UserRequest } from '@ambire-common/interfaces/userRequest'
 import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
 import Alert from '@common/components/Alert'
 import Banner from '@common/components/Banner'
 import NetworkAvailableFeatures from '@common/components/NetworkAvailableFeatures'
@@ -105,19 +104,16 @@ const UpdateChain = ({
               )}
             </RpcCard>
             {isCompactLayout ? (
-              <View
+              // The arrow of the wide layout, turned to point down at the card below
+              <ArrowRightIcon
                 style={{
-                  width: 32,
-                  height: 32,
-                  ...flexbox.center,
-                  backgroundColor: theme.secondaryBackground,
-                  borderRadius: 50,
                   ...spacings.mvSm,
-                  ...flexbox.alignSelfCenter
+                  ...flexbox.alignSelfCenter,
+                  transform: [{ rotate: '90deg' }]
                 }}
-              >
-                <DownArrowIcon color={theme.iconPrimary} />
-              </View>
+                containerColor={theme.secondaryBackground}
+                color={theme.iconPrimary}
+              />
             ) : (
               <ArrowRightIcon
                 style={{

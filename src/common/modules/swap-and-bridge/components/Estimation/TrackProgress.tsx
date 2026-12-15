@@ -228,7 +228,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                       zIndex: 100
                     }}
                   >
-                    <RightArrowIcon color={theme.iconTertiary} />
+                    <RightArrowIcon width={7} height={12} color={theme.iconTertiary} />
                   </View>
                 </View>
                 <RouteStepsToken
