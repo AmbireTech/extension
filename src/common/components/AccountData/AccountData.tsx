@@ -6,7 +6,6 @@ import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
 import Avatar from '@common/components/Avatar'
-import { getHeaderIconStrokeWidth } from '@common/components/HeaderButton/constants'
 import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAvatar'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import Text from '@common/components/Text'
@@ -187,7 +186,6 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
               style={[spacings.mlMi, { marginRight: 2, flexShrink: 0 }]}
               width={12}
               height={7}
-              strokeWidth={String(getHeaderIconStrokeWidth(14.879, 12))}
               color="#E3E6EB"
             />
           )}

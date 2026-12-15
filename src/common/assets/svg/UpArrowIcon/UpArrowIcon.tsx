@@ -1,25 +1,29 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
+import {
+  CHEVRON_UP_PATH,
+  GLYPH_STROKE_WIDTH,
+  VERTICAL_CHEVRON_VIEW_BOX
+} from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-interface Props extends SvgProps {
+interface Props extends Omit<SvgProps, 'strokeWidth'> {
   width?: number
   height?: number
-  strokeWidth?: string
 }
 
-const UpArrowIcon: React.FC<Props> = ({ width = 15, height = 9, strokeWidth = '1.5', color }) => {
+const UpArrowIcon: React.FC<Props> = ({ width = 15, height = 9, color }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 14.879 8.466">
+    <Svg width={width} height={height} viewBox={VERTICAL_CHEVRON_VIEW_BOX}>
       <Path
-        d="M-5813.015-21729.285l-6.348,6.373,6.348,6.385"
-        transform="translate(-21715.467 5820.421) rotate(90)"
+        d={CHEVRON_UP_PATH}
         fill="none"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+        strokeWidth={GLYPH_STROKE_WIDTH}
       />
     </Svg>
   )

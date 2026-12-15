@@ -87,7 +87,7 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
           </View>
           {withClearButton ? (
             <Pressable onPress={() => !!clearValue && clearValue()}>
-              <CloseIcon width={12} height={12} strokeWidth="1.75" />
+              <CloseIcon width={12} height={12} />
             </Pressable>
           ) : (
             <>

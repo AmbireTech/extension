@@ -968,20 +968,10 @@ const NetworkForm = ({
                           })}
                       </Text>
                       {!!showAllRpcUrls && (
-                        <UpArrowIcon
-                          width={12}
-                          height={6}
-                          color={theme.linkText}
-                          strokeWidth="1.7"
-                        />
+                        <UpArrowIcon width={12} height={6} color={theme.linkText} />
                       )}
                       {!showAllRpcUrls && (
-                        <DownArrowIcon
-                          width={12}
-                          height={6}
-                          color={theme.linkText}
-                          strokeWidth="1.7"
-                        />
+                        <DownArrowIcon width={12} height={6} color={theme.linkText} />
                       )}
                     </Pressable>
                   )}

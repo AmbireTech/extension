@@ -198,7 +198,7 @@ const Alert = ({
       }}
       testID="alert-close-button"
     >
-      <CloseIcon color={theme.iconPrimary} strokeWidth="2" width={12} height={12} />
+      <CloseIcon color={theme.iconPrimary} width={12} height={12} />
     </HoverablePressable>
   )
 

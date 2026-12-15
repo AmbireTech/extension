@@ -242,12 +242,8 @@ const NetworkDetails = ({
               number: sortedRpcUrls.length - 1
             })}
         </Text>
-        {!!showAllRpcUrls && (
-          <UpArrowIcon width={12} height={6} color={theme.linkText} strokeWidth="1.7" />
-        )}
-        {!showAllRpcUrls && (
-          <DownArrowIcon width={12} height={6} color={theme.linkText} strokeWidth="1.7" />
-        )}
+        {!!showAllRpcUrls && <UpArrowIcon width={12} height={6} color={theme.linkText} />}
+        {!showAllRpcUrls && <DownArrowIcon width={12} height={6} color={theme.linkText} />}
       </Pressable>
     ) : null
   }, [sortedRpcUrls.length, type, responsiveSizeMultiplier, theme.linkText, showAllRpcUrls, t])

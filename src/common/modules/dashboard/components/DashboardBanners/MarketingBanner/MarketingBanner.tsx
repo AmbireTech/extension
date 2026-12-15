@@ -128,7 +128,7 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
             style={{ width: 24, height: 24, ...flexbox.center }}
             testID="banner-button-reject"
           >
-            <CloseIcon color={theme.iconPrimary} strokeWidth="2" width={12} height={12} />
+            <CloseIcon color={theme.iconPrimary} width={12} height={12} />
           </Pressable>
         </View>
         <Text appearance="secondaryText" fontSize={14} style={spacings.mrLg}>

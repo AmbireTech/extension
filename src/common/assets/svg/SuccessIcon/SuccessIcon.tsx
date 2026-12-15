@@ -1,6 +1,7 @@
 import React, { FC } from 'react'
 import { G, Path, Svg, SvgProps } from 'react-native-svg'
 
+import { CHECK_PATH, GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const SuccessIcon: FC<SvgProps & { withCirc?: boolean }> = ({
@@ -29,9 +30,9 @@ const SuccessIcon: FC<SvgProps & { withCirc?: boolean }> = ({
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1.5"
+          strokeWidth={GLYPH_STROKE_WIDTH}
         >
-          <Path d="M7.75 11.9999L10.58 14.8299L16.25 9.16992" />
+          <Path d={CHECK_PATH} />
         </G>
       )}
     </Svg>

@@ -7,7 +7,6 @@ import HoverablePressable from '@common/components/HoverablePressable'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 
-import { getHeaderIconStrokeWidth } from './constants'
 import HeaderButtonSurface from './HeaderButtonSurface'
 
 type Props = {
@@ -39,26 +38,12 @@ const HeaderButton: FC<Props> = (props) => {
     if ('icon' in props) return { icon: props.icon, label: props.accessibilityLabel }
     if (props.type === 'close') {
       return {
-        icon: (
-          <CloseIcon
-            width={13}
-            height={13}
-            strokeWidth={String(getHeaderIconStrokeWidth(14.121, 13))}
-            color={theme.primaryText}
-          />
-        ),
+        icon: <CloseIcon width={13} height={13} color={theme.primaryText} />,
         label: t('Close')
       }
     }
     return {
-      icon: (
-        <LeftArrowIcon
-          width={8}
-          height={14}
-          strokeWidth={getHeaderIconStrokeWidth(14.879, 14)}
-          color={theme.primaryText}
-        />
-      ),
+      icon: <LeftArrowIcon width={8} height={14} color={theme.primaryText} />,
       label: t('Back')
     }
   }

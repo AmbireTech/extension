@@ -1,0 +1,27 @@
+/**
+ * The shared glyphs of the design (the IconTable on the design canvas), each drawn once on a
+ * 24 grid. Icons copy these paths and never redraw them, so a check or a chevron looks the
+ * same everywhere.
+ */
+
+/** The one line width of every glyph on its 24 grid; it scales with the icon, like a letter */
+export const GLYPH_STROKE_WIDTH = 2
+
+export const CHECK_PATH = 'm5 12.5 4.5 4.5L19 7.5'
+export const CHEVRON_RIGHT_PATH = 'm9 6 6 6-6 6'
+export const CHEVRON_LEFT_PATH = 'm15 6-6 6 6 6'
+export const CHEVRON_DOWN_PATH = 'm6 9 6 6 6-6'
+/** The ⌄ turned over */
+export const CHEVRON_UP_PATH = 'm6 15 6-6 6 6'
+export const CLOSE_PATH = 'M6 6l12 12M18 6 6 18'
+
+/**
+ * The 24 grid cropped to the glyph plus half its line, so an icon fills the box its callers
+ * give it, as the older, tightly drawn icons did
+ */
+export const HORIZONTAL_CHEVRON_VIEW_BOX = '8 5 8 14'
+export const VERTICAL_CHEVRON_VIEW_BOX = '5 8 14 8'
+export const CLOSE_VIEW_BOX = '5 5 14 14'
+
+/** A glyph inside a circle is 2/3 of it, like the 16 check in a 24 circle */
+export const CIRCLED_GLYPH_TRANSFORM = `translate(4 4) scale(${2 / 3})`

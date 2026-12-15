@@ -7,7 +7,6 @@ import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import SuccessIcon from '@common/assets/svg/SuccessIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
-import { getHeaderIconStrokeWidth } from '@common/components/HeaderButton/constants'
 import HoverablePressable from '@common/components/HoverablePressable'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
@@ -182,12 +181,7 @@ const Banner = React.memo(
                     { backgroundColor: bannerColor }
                   ]}
                 />
-                <CloseIcon
-                  width={CLOSE_ICON_SIZE}
-                  height={CLOSE_ICON_SIZE}
-                  strokeWidth={String(getHeaderIconStrokeWidth(14.121, CLOSE_ICON_SIZE))}
-                  color={bannerColor}
-                />
+                <CloseIcon width={CLOSE_ICON_SIZE} height={CLOSE_ICON_SIZE} color={bannerColor} />
               </View>
             </HoverablePressable>
           )}

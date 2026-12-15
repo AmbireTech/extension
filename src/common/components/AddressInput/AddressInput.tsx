@@ -245,7 +245,7 @@ const AddressInput: React.FC<Props> = ({
             <AddressScanButton onScanned={onScanAddress} />
           ) : isClearButtonVisible ? (
             <View style={{ width: 24, height: 24, ...flexbox.center }}>
-              <CloseIcon width={12} height={12} strokeWidth="1.75" />
+              <CloseIcon width={12} height={12} />
             </View>
           ) : null)
         }

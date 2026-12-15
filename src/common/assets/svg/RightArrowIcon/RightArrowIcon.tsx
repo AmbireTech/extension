@@ -1,32 +1,30 @@
 import React from 'react'
 import Svg, { Path } from 'react-native-svg'
 
+import {
+  CHEVRON_RIGHT_PATH,
+  GLYPH_STROKE_WIDTH,
+  HORIZONTAL_CHEVRON_VIEW_BOX
+} from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 import { LegendsSvgProps } from '@legends/types/svg'
 
-interface Props extends LegendsSvgProps {
+interface Props extends Omit<LegendsSvgProps, 'strokeWidth'> {
   width?: number
   height?: number
-  weight?: string
 }
 
-const RightArrowIcon: React.FC<Props> = ({
-  width = 8,
-  height = 15,
-  color,
-  weight = '1.5',
-  ...rest
-}) => {
+const RightArrowIcon: React.FC<Props> = ({ width = 8, height = 15, color, ...rest }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 8.467 14.879" {...rest}>
+    <Svg width={width} height={height} viewBox={HORIZONTAL_CHEVRON_VIEW_BOX} {...rest}>
       <Path
-        d="M-5813.015-21729.285l-6.348,6.373,6.348,6.385"
-        transform="translate(-5811.954 -21715.467) rotate(180)"
+        d={CHEVRON_RIGHT_PATH}
         fill="none"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth={weight}
+        strokeLinejoin="round"
+        strokeWidth={GLYPH_STROKE_WIDTH}
       />
     </Svg>
   )

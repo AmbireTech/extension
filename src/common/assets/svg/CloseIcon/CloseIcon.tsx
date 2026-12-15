@@ -1,46 +1,25 @@
 import React from 'react'
-import Svg, { G, Line, SvgProps } from 'react-native-svg'
+import Svg, { Path, SvgProps } from 'react-native-svg'
 
+import { CLOSE_PATH, CLOSE_VIEW_BOX, GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-interface Props extends SvgProps {
+interface Props extends Omit<SvgProps, 'strokeWidth' | 'strokeLinecap'> {
   width?: number
   height?: number
-  strokeWidth?: string
-  strokeLinecap?: 'butt' | 'round' | 'square'
 }
 
-const CloseIcon: React.FC<Props> = ({
-  width = 14,
-  height = 14,
-  strokeWidth = '1.5',
-  strokeLinecap = 'round',
-  color,
-  ...rest
-}) => {
+const CloseIcon: React.FC<Props> = ({ width = 14, height = 14, color, ...rest }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 14.121 14.121" {...rest}>
-      <G transform="translate(-70.81 -462.818)">
-        <Line
-          x2="12"
-          y2="12"
-          transform="translate(71.871 463.879)"
-          fill="none"
-          stroke={color || theme.iconPrimary}
-          strokeLinecap={strokeLinecap}
-          strokeWidth={strokeWidth}
-        />
-        <Line
-          x1="12"
-          y2="12"
-          transform="translate(71.871 463.879)"
-          fill="none"
-          stroke={color || theme.iconPrimary}
-          strokeLinecap={strokeLinecap}
-          strokeWidth={strokeWidth}
-        />
-      </G>
+    <Svg width={width} height={height} viewBox={CLOSE_VIEW_BOX} {...rest}>
+      <Path
+        d={CLOSE_PATH}
+        fill="none"
+        stroke={color || theme.iconPrimary}
+        strokeLinecap="round"
+        strokeWidth={GLYPH_STROKE_WIDTH}
+      />
     </Svg>
   )
 }

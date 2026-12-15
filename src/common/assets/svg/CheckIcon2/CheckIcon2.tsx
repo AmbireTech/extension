@@ -1,7 +1,8 @@
 import React from 'react'
 import { ColorValue } from 'react-native'
-import Svg, { G, Path, Rect, SvgProps } from 'react-native-svg'
+import Svg, { Circle, G, Path, SvgProps } from 'react-native-svg'
 
+import { CHECK_PATH, CIRCLED_GLYPH_TRANSFORM, GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const CheckIcon2: React.FC<
@@ -11,24 +12,16 @@ const CheckIcon2: React.FC<
 > = ({ width = 18, height = 18, checkColor, color, ...props }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 18 18" {...props}>
-      <Rect
-        width="18"
-        height="18"
-        rx="9"
-        transform="translate(18 18) rotate(180)"
-        fill={color || theme.successDecorative}
-      />
-      <G transform="translate(2.954 4.189)">
+    <Svg width={width} height={height} viewBox="0 0 24 24" {...props}>
+      <Circle cx="12" cy="12" r="12" fill={color || theme.successDecorative} />
+      <G transform={CIRCLED_GLYPH_TRANSFORM}>
         <Path
-          d="M.964,11.679A.964.964,0,0,1,0,10.714V.964a.964.964,0,0,1,1.929,0v9.75A.964.964,0,0,1,.964,11.679Z"
-          transform="translate(11.44 0) rotate(45)"
-          fill={checkColor || theme.primaryBackground}
-        />
-        <Path
-          d="M.964,6.429A.964.964,0,0,1,0,5.464V.964a.964.964,0,0,1,1.929,0v4.5A.964.964,0,0,1,.964,6.429Z"
-          transform="translate(0 5.076) rotate(-45)"
-          fill={checkColor || theme.primaryBackground}
+          d={CHECK_PATH}
+          fill="none"
+          stroke={checkColor || theme.primaryBackground}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={GLYPH_STROKE_WIDTH}
         />
       </G>
     </Svg>
