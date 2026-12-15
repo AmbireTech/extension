@@ -27,7 +27,7 @@ const LedgerLetterIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeWidth={GLYPH_STROKE_WIDTH}
         strokeLinecap="round"
         strokeLinejoin="round"
-        d="M10 8H8v2M14 8h2v2M10 16H8v-2M14 16h2v-2M11 11v2.5h2"
+        d="M9.75 7.75h-2v2M14.25 7.75h2v2M9.75 16.25h-2v-2M14.25 16.25h2v-2M11 10.75v2.5h2.25"
       />
     </Svg>
   )

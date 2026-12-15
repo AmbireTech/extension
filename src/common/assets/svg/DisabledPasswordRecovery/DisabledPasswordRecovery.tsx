@@ -39,25 +39,17 @@ const DisabledPasswordRecovery: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeWidth={GLYPH_STROKE_WIDTH}
         strokeLinecap="round"
       />
-      <Path strokeLinejoin="round" d="M17 14.375H7" stroke="#96A1B1" strokeLinecap="round" />
       <Path
-        d="M12 10L12.179 10.6274L12.8119 10.4688L12.3581 10.9375L12.8119 11.4062L12.179 11.2476L12 11.875L11.821 11.2476L11.1881 11.4062L11.6419 10.9375L11.1881 10.4688L11.821 10.6274L12 10Z"
-        stroke="#96A1B1"
-        strokeLinecap="round"
         strokeLinejoin="round"
-      />
-      <Path
-        d="M7.9375 10L8.11655 10.6274L8.7494 10.4688L8.29559 10.9375L8.7494 11.4062L8.11655 11.2476L7.9375 11.875L7.75845 11.2476L7.1256 11.4062L7.57941 10.9375L7.1256 10.4688L7.75845 10.6274L7.9375 10Z"
+        d="M17 14.375H7"
         stroke="#96A1B1"
+        strokeWidth={GLYPH_STROKE_WIDTH}
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
-      <Path
-        d="M16.0625 10L16.2415 10.6274L16.8744 10.4688L16.4206 10.9375L16.8744 11.4062L16.2415 11.2476L16.0625 11.875L15.8835 11.2476L15.2506 11.4062L15.7044 10.9375L15.2506 10.4688L15.8835 10.6274L16.0625 10Z"
-        stroke="#96A1B1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      {/* The masked password is drawn as dots: its asterisks clog at this line width */}
+      <Circle cx="7.94" cy="10.94" r="1.1" fill="#96A1B1" />
+      <Circle cx="12" cy="10.94" r="1.1" fill="#96A1B1" />
+      <Circle cx="16.06" cy="10.94" r="1.1" fill="#96A1B1" />
       <Circle cx={19} cy={5} r={5} fill="#FF7089" />
       <Circle
         strokeLinejoin="round"

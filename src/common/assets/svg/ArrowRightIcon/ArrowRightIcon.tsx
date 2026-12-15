@@ -10,11 +10,11 @@ const ArrowRightIcon: React.FC<
   }
 > = ({ width = 32, height = 32, color, containerColor, ...props }) => {
   return (
-    <Svg width={32} height={32} viewBox="0 0 32 32" {...props}>
+    <Svg width={width} height={height} viewBox="0 0 32 32" {...props}>
       <G transform="translate(-1225 976) rotate(-90)">
         <Rect
-          width={width}
-          height={height}
+          width={32}
+          height={32}
           rx={16}
           transform="translate(944 1225)"
           fill={containerColor || '#fff'}
