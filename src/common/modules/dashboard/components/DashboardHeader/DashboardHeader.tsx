@@ -82,7 +82,7 @@ const DashboardHeader = () => {
             {...bindBurgerAnim}
           >
             <Animated.View style={burgerAnimStyle}>
-              <BurgerIcon color="#FFFFFF" width={28} height={28} />
+              <BurgerIcon color="#FFFFFF" width={22} height={22} />
             </Animated.View>
           </Pressable>
         </View>

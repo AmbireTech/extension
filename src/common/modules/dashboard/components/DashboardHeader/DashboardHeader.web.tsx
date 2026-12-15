@@ -107,7 +107,7 @@ const DashboardHeader = () => {
               {isSidePanel && isSettingsTabOpen ? (
                 <CloseIcon color="#FFFFFF" width={13} height={13} />
               ) : (
-                <BurgerIcon color="#FFFFFF" width={28} height={28} />
+                <BurgerIcon color="#FFFFFF" width={22} height={22} />
               )}
             </Animated.View>
           </Pressable>
