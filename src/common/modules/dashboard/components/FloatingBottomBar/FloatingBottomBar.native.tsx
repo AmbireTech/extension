@@ -104,7 +104,7 @@ const FloatingBottomBar: React.FC<FloatingBottomBarProps> = ({
             }}
             onPress={handleQrPress}
           >
-            <ScanIcon width={24} height={24} />
+            <ScanIcon width={22} height={22} />
           </Pressable>
           {!!networkFilterTab && <SelectNetwork currentTab={networkFilterTab} />}
         </View>

@@ -86,9 +86,9 @@ const DappWebViewFooter: React.FC<Props> = ({
         ]}
       >
         {showBackButton ? (
-          <LeftArrowIcon width={9} height={16} />
+          <LeftArrowIcon width={8} height={14} />
         ) : (
-          <HomeIcon width={18} height={18} />
+          <HomeIcon width={22} height={22} />
         )}
       </Pressable>
       <View
@@ -110,7 +110,7 @@ const DappWebViewFooter: React.FC<Props> = ({
           disabled={!canGoBack}
           style={[{ width: 28, opacity: canGoBack ? 1 : 0.4 }, flexbox.center]}
         >
-          <LeftArrowIcon width={9} height={16} />
+          <LeftArrowIcon width={8} height={14} />
         </Pressable>
         <Pressable
           onPress={handleOpenSearchModal}
@@ -121,8 +121,8 @@ const DappWebViewFooter: React.FC<Props> = ({
             {url}
           </Text>
         </Pressable>
-        <Pressable onPress={handleRefresh} style={{ width: 28 }}>
-          <RefreshIcon width={28} height={28} color={theme.iconPrimary} />
+        <Pressable onPress={handleRefresh} style={[{ width: 28 }, flexbox.center]}>
+          <RefreshIcon width={20} height={20} color={theme.iconPrimary} />
         </Pressable>
       </View>
       {!!account && (

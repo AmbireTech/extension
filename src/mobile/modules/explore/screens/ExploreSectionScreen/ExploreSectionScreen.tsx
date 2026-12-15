@@ -202,7 +202,7 @@ const ExploreSectionScreen = () => {
     if (sectionType === 'connected') {
       return (
         <HeaderButton
-          icon={<ConnectedIcon width={20} height={20} color={theme.errorDecorative} />}
+          icon={<ConnectedIcon width={22} height={22} color={theme.errorDecorative} />}
           accessibilityLabel={t('Disconnect all apps')}
           onPress={handleDisconnectAllPress}
         />

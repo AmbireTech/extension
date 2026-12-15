@@ -76,7 +76,7 @@ const DashboardHeader = () => {
               {...bindNetworkStatusesAnim}
             >
               <Animated.View style={networkStatusesAnimStyle}>
-                <NetworkStatusesIcon width={20} height={20} color="#FFFFFF" />
+                <NetworkStatusesIcon width={22} height={22} color="#FFFFFF" />
               </Animated.View>
             </Pressable>
           )}

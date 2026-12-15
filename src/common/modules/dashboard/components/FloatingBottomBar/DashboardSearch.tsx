@@ -100,8 +100,8 @@ const DashboardSearch: FC<Props> = ({ control, placeholder }) => {
               }}
             >
               <SearchIcon
-                width={24}
-                height={24}
+                width={22}
+                height={22}
                 color={hovered ? theme.primaryText : theme.iconPrimary}
               />
             </View>
