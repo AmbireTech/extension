@@ -1,5 +1,7 @@
-import React, { useMemo } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { useIsActive, useReorderableDrag } from 'react-native-reorderable-list'
+
+import { playHaptic } from '@common/services/haptics'
 
 import { DraggableItemProps } from './DraggableItem.d'
 
@@ -14,9 +16,14 @@ const DraggableItem = ({ children }: Pick<DraggableItemProps, 'children'>) => {
   const drag = useReorderableDrag()
   const isDragging = useIsActive()
 
+  const pickUp = useCallback(() => {
+    playHaptic('tap')
+    drag()
+  }, [drag])
+
   const listeners = useMemo(
-    () => ({ onLongPress: drag, delayLongPress: DRAG_HANDLE_LONG_PRESS_DELAY }),
-    [drag]
+    () => ({ onLongPress: pickUp, delayLongPress: DRAG_HANDLE_LONG_PRESS_DELAY }),
+    [pickUp]
   )
   const attributes = useMemo(() => ({}), [])
 

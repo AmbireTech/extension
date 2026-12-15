@@ -5,7 +5,13 @@ import { SpeculosDevice } from 'libs/speculos-device/device'
 
 import { expect, Page } from '@playwright/test'
 
-import { BasePage } from './basePage'
+import { BroadcastMode } from '../utils/broadcastMock'
+import { AMBIRE_RPC_URL, BasePage, longPressButton } from './basePage'
+
+const PORTFOLIO_REFRESH_WINDOW_MS = 5000
+const FIRST_TIME_RECIPIENT_WARNING = 'First time sending to this address.'
+const HOLD_TO_PROCEED_TEXT = 'Hold to proceed'
+const HOLD_TO_PROCEED_DURATION_MS = 5000
 
 export class TransferPage extends BasePage {
   async navigateToTransfer() {
@@ -21,10 +27,14 @@ export class TransferPage extends BasePage {
   }
 
   async fillAmount(token: Token) {
-    await this.page.waitForTimeout(2000) // script misses click due to modal animation sometimes
+    const bottomSheet = this.page.getByTestId(selectors.bottomSheet)
+
+    // A sheet keeps its test ID until its close animation ends, and while it is there the
+    // script misses the click or the input
+    await expect(bottomSheet).toHaveCount(0)
     await this.clickOnMenuToken(token)
     // Amount
-    await this.page.waitForTimeout(2000) // script misses input due to modal animation sometimes
+    await expect(bottomSheet).toHaveCount(0)
     await this.entertext(selectors.transaction.amountField, '0.001')
   }
 
@@ -35,16 +45,21 @@ export class TransferPage extends BasePage {
     await this.page.waitForTimeout(1000)
   }
 
-  async holdToProceedForUnknownAddress() {
-    // For unknown addresses, the proceed button becomes a hold-to-proceed button
-    // We need to hold it for the required duration (1600ms) to agree and proceed
-    const holdButton = this.page.getByTestId('proceed-btn')
+  /** Checks that an unknown recipient with no earlier send shows the warning and asks for a hold. */
+  async expectFirstTimeRecipientHold() {
+    await expect(this.page.getByText(FIRST_TIME_RECIPIENT_WARNING)).toBeVisible()
+    await expect(this.page.getByTestId(selectors.transaction.proceedBtn)).toHaveText(
+      HOLD_TO_PROCEED_TEXT
+    )
+  }
 
-    // Press and hold the button for the required duration
-    await holdButton.hover()
-    await this.page.mouse.down()
-    await this.page.waitForTimeout(2000) // Hold for 2 seconds to ensure completion
-    await this.page.mouse.up()
+  /** Checks that a known recipient, such as a contact, needs no hold to proceed. */
+  async expectNoRecipientHold() {
+    const proceedButton = this.page.getByTestId(selectors.transaction.proceedBtn)
+
+    // A missing button would also pass the text check
+    await expect(proceedButton).toBeVisible()
+    await expect(proceedButton).not.toHaveText(HOLD_TO_PROCEED_TEXT)
   }
 
   async fillForm(token: Token, recipientAddress: string) {
@@ -114,20 +129,48 @@ export class TransferPage extends BasePage {
     await this.compareText(selectors.dashboard.activityTransactionConfirmed, 'Confirmed')
   }
 
-  // changing fee speed and checking fee amount, if above 0.1$ transaction won't be signed
+  /**
+   * Goes to the dashboard after transfers were added to the batch and opens the batch's sign
+   * screen from the dashboard banner. Returns the window of the sign screen.
+   */
+  async openBatchSignScreen(): Promise<Page> {
+    await this.click(selectors.goDashboardButton)
+
+    const signScreenPromise = this.page.context().waitForEvent('page')
+    await this.page.getByTestId(selectors.bannerButtonOpen).first().click()
+
+    return signScreenPromise
+  }
+
+  /** Checks that the first call on a sign screen names its recipient `recipientName`. */
+  async expectSignScreenRecipientName(signScreen: Page, recipientName: string) {
+    await expect(signScreen.getByTestId(selectors.transactionCallDyn(0))).toContainText(
+      recipientName
+    )
+  }
+
+  // changing fee speed and checking fee amount, if above 0.1$ the broadcast is mocked
   async signSlowSpeedTransaction({
     sendToken,
+    receiveToken,
     feeToken,
-    payWithGasTank = true, // pay with gas tank by default
+    payWithGasTank = true, // a given fee token is paid from the Gas Tank by default
+    feePayerAddress = baParams.envSelectedAccount,
     message,
     ledgerSimulatorControls,
     holdProceedButton = true,
     awaitConfirmation = true,
-    assertPortfolioRefreshScopedToSendNetwork = true
+    assertPortfolioRefreshScopedToSendNetwork = true,
+    broadcast = 'mocked'
   }: {
     sendToken: Token
+    // The token a swap or bridge receives. A fast bridge can complete inside the refresh window,
+    // and the app then refreshes the portfolio of its network too
+    receiveToken?: Token
     feeToken?: Token
     payWithGasTank?: boolean
+    // The BA pays the fee also for other accounts, so the Ledger BA test covers paying from another account
+    feePayerAddress?: string
     message: string
     ledgerSimulatorControls?: SpeculosDevice
     holdProceedButton?: boolean
@@ -139,11 +182,16 @@ export class TransferPage extends BasePage {
     // session the app's periodic (every 2 min) all-network portfolio refresh can land inside that
     // window and fail the check, so shared-state callers must set this to false.
     assertPortfolioRefreshScopedToSendNetwork?: boolean
-  }): Promise<boolean> {
+    // 'mocked' answers the broadcast without reaching a chain, also when the fee is within the limit
+    broadcast?: BroadcastMode
+  }): Promise<BroadcastMode> {
     // Proceed
     await this.expectButtonEnabled(selectors.transaction.proceedBtn)
     if (holdProceedButton) {
-      await this.longPressButton(selectors.transaction.proceedBtn, 5)
+      await longPressButton(
+        this.page.getByTestId(selectors.transaction.proceedBtn),
+        HOLD_TO_PROCEED_DURATION_MS
+      )
     } else {
       await this.click(selectors.transaction.proceedBtn)
     }
@@ -152,103 +200,86 @@ export class TransferPage extends BasePage {
     await this.handlePriceWarningModals()
 
     // Select slow speed
-    await this.click(selectors.transaction.feeSpeedSelectDropdown)
-    await this.click(selectors.transaction.feeSpeedSlow)
+    await this.selectSlowFeeSpeed(this.page)
 
-    // Select fee token; default Gas Tank
-    if (!payWithGasTank) {
-      await this.selectFeeToken(baParams.envSelectedAccount, feeToken, payWithGasTank)
+    // Select the fee token, from the Gas Tank when payWithGasTank is set. Without a fee token the
+    // app's default fee option pays.
+    if (feeToken) {
+      await this.selectFeeToken(feePayerAddress, feeToken, payWithGasTank)
     }
 
-    const feeSelector = await this.page
-      .getByTestId(selectors.transaction.feeTokensSelectDropdown)
-      .locator(selectors.transaction.feeTokenInDollars)
-      .innerText()
-    const feeDollarsAmount = Number.parseFloat(feeSelector.replace(/[^0-9.]/g, ''))
+    // Sign & Broadcast
+    // The signing authentication (password/biometrics re-confirmation) modal is mobile-only -
+    // on web the keystore signs directly once signButton is clicked, with nothing further to
+    // confirm here.
+    const broadcastMode = await this.signTransaction({
+      signPage: this.page,
+      broadcastMode: broadcast,
+      signButton: this.page.getByTestId(selectors.signButton),
+      successLocator: this.page
+        .getByTestId(selectors.transaction.confirmingYourTransactionText)
+        .or(this.page.getByTestId(selectors.txnStatus)),
+      beforeSignClick: async () => {
+        // Starts at the first press, so a slow signing step can't catch the periodic refresh
+        await this.monitorRequests()
+        await ledgerSimulatorControls?.resetEvents()
+      },
+      afterSignClick: async () => {
+        if (!ledgerSimulatorControls) return
 
-    if (feeDollarsAmount > 0.1) {
-      console.warn(
-        `⚠️ Fee amount ($${feeDollarsAmount}) exceeds the $0.10 limit; transaction signing skipped.`
-      )
-      return false
-    } else {
-      // start monitoring requests
-      await this.monitorRequests()
-
-      // Sign & Broadcast
-      await this.expectButtonEnabled(selectors.signButton)
-      await this.click(selectors.signButton)
-
-      // The signing authentication (password/biometrics re-confirmation) modal is mobile-only -
-      // on web the keystore signs directly once signButton is clicked, with nothing further to
-      // confirm here.
-
-      // Accept dual choice modal if fee difference is below 0.1$
-      const modalTitle = this.page.getByTestId(selectors.transaction.dualChoiceModalTitle)
-
-      const modalAppeared = await modalTitle
-        .waitFor({ state: 'visible', timeout: 5000 })
-        .then(() => true)
-        .catch(() => false)
-
-      if (modalAppeared) {
-        const parseFee = (text: string) => Number.parseFloat(text.replace(/[^0-9.]/g, ''))
-
-        const previousFeeText = await this.page
-          .getByTestId(selectors.transaction.previousFeeAmountText)
-          .innerText()
-        const updatedFeeText = await this.page
-          .getByTestId(selectors.transaction.updatedFeeAmountText)
-          .innerText()
-
-        const previousFee = parseFee(previousFeeText)
-        const updatedFee = parseFee(updatedFeeText)
-        const feeIncrease = updatedFee - previousFee
-
-        if (feeIncrease > 0.1) {
-          console.warn(`⚠️ Gas fee increased by $${feeIncrease}; transaction signing skipped.`)
+        if (payWithGasTank) {
+          await ledgerSimulatorControls.signSmartAccountTransaction()
         } else {
-          await this.click(selectors.transaction.dualChoiceModalAcceptButton)
+          await ledgerSimulatorControls.signTransaction()
         }
       }
+    })
 
-      if (ledgerSimulatorControls && !payWithGasTank) {
-        await ledgerSimulatorControls.signTransaction()
-      } else if (ledgerSimulatorControls && payWithGasTank) {
-        await ledgerSimulatorControls.signSmartAccountTransaction()
-      }
-
-      await this.isVisible(selectors.transaction.confirmingYourTransactionText)
-      // Validate requests
-      const { rpc } = this.getCategorizedRequests()
-
-      this.stopMonitorRequests()
-
-      // Verify that portfolio updates run only for the send token network.
-      // A previous regression was triggering updates on all enabled networks after a broadcast,
-      // which caused a significant performance downgrade.
-      // Skipped in shared state (see assertPortfolioRefreshScopedToSendNetwork above): the
-      // periodic all-network portfolio refresh can overlap the monitoring window there.
-      if (assertPortfolioRefreshScopedToSendNetwork) {
-        expect(
-          rpc.every((req) => req === `https://invictus.ambire.com/${sendToken.chainName}`),
-          `Invalid portfolio update behavior detected.
-   After a broadcast, the portfolio must be refreshed only for *${sendToken.chainName}*.
-   However, RPC requests were also made for other networks: ${rpc.toString()}`
-        ).toEqual(true)
-      }
-
-      if (awaitConfirmation) {
-        // validate success message
-        const timeout = 30000
-        await this.compareText(selectors.txnStatus, message, { timeout })
-      }
-
-      // Close page
-      await this.click(selectors.closeProgressModalButton)
-
-      return true
+    // The refresh starts a moment after the broadcast, so the requests are collected for a fixed
+    // window. A condition wait cannot prove that no other network is refreshed.
+    if (assertPortfolioRefreshScopedToSendNetwork) {
+      await this.page.waitForTimeout(PORTFOLIO_REFRESH_WINDOW_MS)
     }
+
+    // Validate requests
+    const { rpc } = this.getCategorizedRequests()
+
+    this.stopMonitorRequests()
+
+    // Verify that portfolio updates run only for the send token network, and for the receive
+    // token network of a bridge.
+    // A previous regression was triggering updates on all enabled networks after a broadcast,
+    // which caused a significant performance downgrade.
+    // Skipped in shared state (see assertPortfolioRefreshScopedToSendNetwork above): the
+    // periodic all-network portfolio refresh can overlap the monitoring window there.
+    if (assertPortfolioRefreshScopedToSendNetwork) {
+      const refreshedChainNames = [
+        ...new Set(
+          receiveToken ? [sendToken.chainName, receiveToken.chainName] : [sendToken.chainName]
+        )
+      ]
+      const refreshedRpcUrls = refreshedChainNames.map(
+        (chainName) => `${AMBIRE_RPC_URL}/${chainName}`
+      )
+
+      expect(
+        rpc.every((req) => refreshedRpcUrls.includes(req)),
+        `Invalid portfolio update behavior detected.
+   After a broadcast, the portfolio must be refreshed only for *${refreshedChainNames.join(', ')}*.
+   However, RPC requests were also made for other networks: ${rpc.toString()}`
+      ).toEqual(true)
+    }
+
+    if (awaitConfirmation) {
+      // validate success message
+      const timeout = 30000
+      await this.compareText(selectors.txnStatus, message, { timeout })
+    }
+
+    // Close page
+    await this.click(selectors.closeProgressModalButton)
+
+    return broadcastMode
   }
 
   async checkRecepientTransactionOnExplorer({

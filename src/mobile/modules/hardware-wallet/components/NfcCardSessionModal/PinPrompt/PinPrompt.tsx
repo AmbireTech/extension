@@ -6,6 +6,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import { DURATIONS } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -83,6 +84,11 @@ const PinPrompt: React.FC<Props> = ({ error, onSubmit, onCancel }) => {
   }, [])
 
   const handleDelete = useCallback(() => setPin((prevPin) => prevPin.slice(0, -1)), [])
+
+  // The prompt opens again with the card's error after a wrong PIN
+  useEffect(() => {
+    if (error) playHaptic('error')
+  }, [error])
 
   // Submitted from an effect (not from the key press) so the last dot is painted
   // before the sheet moves on to the tap step.

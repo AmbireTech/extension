@@ -9,6 +9,7 @@ import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import { LOG_LEVELS } from '@common/utils/logger'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 
 const LogLevelControlOption = () => {
   const { t } = useTranslation()
@@ -32,8 +33,9 @@ const LogLevelControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
-      title={t('Development logs')}
-      description={t('Expose technical details in your browser console only, never shared.')}
+      settingsItemId="logLevel"
+      title={t(SETTINGS_ITEMS.logLevel.title)}
+      description={t(SETTINGS_ITEMS.logLevel.description)}
       renderIcon={<DevIcon />}
     >
       <FatToggle isOn={logLevel === LOG_LEVELS.DEV} onToggle={handleToggleLogLevel} />

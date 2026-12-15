@@ -1,16 +1,13 @@
 import React, { FC, memo, ReactNode, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, ViewStyle } from 'react-native'
+import { ViewStyle } from 'react-native'
 
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import { textToValidDecimal } from '@ambire-common/utils/numbers/formatters'
-import InfoIcon from '@common/assets/svg/InfoIcon'
 import TokenAndAmountSelector from '@common/components/TokenAndAmountSelector'
 import Select, { SectionedSelect } from '@common/components/Select'
 import { SectionedSelectProps, SelectValue } from '@common/components/Select/types'
-import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import {
@@ -24,6 +21,8 @@ import type { AmountAdjustmentInfo } from '@ambire-common/interfaces/transfer'
 import type { TokenResult } from '@ambire-common/libs/portfolio'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+import AmountAdjustmentIndicator from './AmountAdjustmentIndicator'
 
 const SECTION_MENU_HEADER_HEIGHT = 50
 
@@ -57,6 +56,8 @@ type Props = {
   selectTestId?: string
   maxAmountDisabled?: boolean
   simulationFailed?: boolean
+  /** How much of the max amount was kept for the network fee, shown under the amount. `null` while
+   * the amount isn't adjusted, left out by screens that never show it. */
   amountAdjustmentInfo?: AmountAdjustmentInfo | null
   sections?: SectionedSelectProps['sections']
   renderSectionHeader?: SectionedSelectProps['renderSectionHeader']
@@ -107,7 +108,6 @@ const SendToken: FC<Props> = ({
   customBottomLabel
 }) => {
   const { state: portfolio } = useController('SelectedAccountController', selectPortfolio)
-  const { theme } = useTheme()
   const { t } = useTranslation()
 
   const handleOnChangeTextAndFormat = useCallback(
@@ -121,12 +121,6 @@ const SendToken: FC<Props> = ({
     [fromAmountValue, onFromAmountChange]
   )
 
-  const formattedAdjustedFeeAmount = useMemo(
-    () =>
-      amountAdjustmentInfo ? formatDecimals(Number(amountAdjustmentInfo.feeAmount), 'precise') : '',
-    [amountAdjustmentInfo]
-  )
-
   const nonEmptySections = useMemo(() => sections?.filter((s) => s.data.length > 0), [sections])
 
   // The slider moves whichever amount the field is currently showing, so its axis is the token's
@@ -136,6 +130,16 @@ const SendToken: FC<Props> = ({
   const tokenUsdPrice = fromSelectedToken?.priceIn.find(
     ({ baseCurrency }) => baseCurrency.toLowerCase() === 'usd'
   )?.price
+
+  // Under the amount, which is what the network fee was taken from
+  const amountAdjustmentIndicator = useMemo(
+    () =>
+      amountAdjustmentInfo ? (
+        <AmountAdjustmentIndicator info={amountAdjustmentInfo} tokenUsdPrice={tokenUsdPrice} />
+      ) : undefined,
+    [amountAdjustmentInfo, tokenUsdPrice]
+  )
+
   const maxTokenAmount = parseSliderAmount(maxFromAmount, tokenDecimals)
   const maxSliderAmount =
     fromAmountFieldMode === 'fiat'
@@ -273,39 +277,14 @@ const SendToken: FC<Props> = ({
       amountPresets={amountPresets}
       onMaxPress={handleSetMaxFromAmount}
       isMaxDisabled={maxAmountDisabled || !Number(maxFromAmount)}
+      amountNote={amountAdjustmentIndicator}
+      // Only screens that can show the note pass `amountAdjustmentInfo` (Send, `null` while the
+      // amount isn't adjusted), so they keep room for it. Others leave it out and keep their layout
+      isAmountNoteSpaceReserved={amountAdjustmentInfo !== undefined}
       message={message}
       testIDs={testIDs}
       sliderStyle={sliderStyle}
     >
-      {!!amountAdjustmentInfo && (
-        <View
-          testID="amount-adjustment-info"
-          style={[
-            flexbox.directionRow,
-            flexbox.alignStart,
-            spacings.mtSm,
-            spacings.phSm,
-            spacings.pvSm,
-            {
-              backgroundColor: theme.primaryAccent100,
-              borderRadius: 12
-            }
-          ]}
-        >
-          <InfoIcon width={20} height={20} color={theme.primaryAccent} />
-          <View style={[flexbox.flex1, spacings.mlSm]}>
-            <Text fontSize={12} weight="semiBold">
-              {t('Max amount adjusted')}
-            </Text>
-            <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
-              {t('{{feeAmount}} {{tokenSymbol}} kept for the network fee', {
-                feeAmount: formattedAdjustedFeeAmount,
-                tokenSymbol: amountAdjustmentInfo.tokenSymbol
-              })}
-            </Text>
-          </View>
-        </View>
-      )}
       {customBottomLabel}
     </TokenAndAmountSelector>
   )

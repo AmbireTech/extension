@@ -9,6 +9,7 @@ import useSafeApiSetting from '@common/hooks/useSafeApiSetting'
 import useToast from '@common/hooks/useToast'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
+import { playHaptic } from '@common/services/haptics'
 
 // sometimes safe addresses come like eth:address
 // so we split it, if it has a :, and then we validate
@@ -84,6 +85,7 @@ const useSafeImport = () => {
       setIsLoading(false)
     } catch (e: any) {
       setIsLoading(false)
+      playHaptic('error')
       addToast(
         t(
           `Import unsuccessful. We were unable to fetch the necessary data.${

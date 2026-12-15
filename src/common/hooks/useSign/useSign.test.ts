@@ -355,7 +355,7 @@ describe('useSign - Safe "Sign & Close"', () => {
       feePayerKeyStoreKeys: [],
       threshold: 3,
       safeSmartAccountOwners: [],
-      pendingSafeOwnerApprovals: [],
+      safeOwnerApprovals: { approval: null, pendingOwners: [], requestId: null },
       canBroadcast: false,
       status: { type: SigningStatus.ReadyToSign },
       accountOp: {

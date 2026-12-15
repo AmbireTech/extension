@@ -6,6 +6,7 @@ import { SvgUri } from 'react-native-svg'
 import DAppsIcon from '@common/assets/svg/DAppsIcon'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
@@ -24,44 +25,51 @@ const RequestingDappInfo: FC<Props> = ({ name, icon, intentText }) => {
   const { t } = useTranslation()
   const { styles } = useTheme(getStyles)
   const { responsiveSizeMultiplier } = useResponsiveActionWindow()
+  // Left out, not replaced with the fallback, so it doesn't look like it failed to load
+  const isDappIconHidden = useIsDappIconHidden()
+  const iconSize = 48 * responsiveSizeMultiplier
 
-  return (
-    <View style={[isWeb && flexbox.directionRow, isMobile && flexbox.alignCenter]}>
-      {icon ? (
-        isMobile && icon.toLowerCase().endsWith('.svg') ? (
-          <SvgUri
-            uri={icon}
-            width={48 * responsiveSizeMultiplier}
-            height={48 * responsiveSizeMultiplier}
-          />
-        ) : (
-          <Image
-            source={{ uri: icon }}
-            style={{
-              ...styles.image,
-              width: 48 * responsiveSizeMultiplier,
-              height: 48 * responsiveSizeMultiplier
-            }}
-            resizeMode="contain"
-          />
-        )
-      ) : (
+  const renderIcon = () => {
+    if (!icon) {
+      return (
         <View
           style={{
             ...styles.fallbackIcon,
             ...spacings.pvMi,
             ...spacings.phMi,
-            width: 48 * responsiveSizeMultiplier,
-            height: 48 * responsiveSizeMultiplier,
+            width: iconSize,
+            height: iconSize,
             ...flexbox.center
           }}
         >
-          <DAppsIcon
-            style={{ width: 48 * responsiveSizeMultiplier, height: 48 * responsiveSizeMultiplier }}
-          />
+          <DAppsIcon style={{ width: iconSize, height: iconSize }} />
         </View>
-      )}
-      <View style={[isWeb && flexbox.flex1, isWeb && spacings.mlSm, isMobile && spacings.mtTy]}>
+      )
+    }
+
+    if (isMobile && icon.toLowerCase().endsWith('.svg')) {
+      return <SvgUri uri={icon} width={iconSize} height={iconSize} />
+    }
+
+    return (
+      <Image
+        source={{ uri: icon }}
+        style={{ ...styles.image, width: iconSize, height: iconSize }}
+        resizeMode="contain"
+      />
+    )
+  }
+
+  return (
+    <View style={[isWeb && flexbox.directionRow, isMobile && flexbox.alignCenter]}>
+      {!isDappIconHidden && renderIcon()}
+      <View
+        style={[
+          isWeb && flexbox.flex1,
+          isWeb && !isDappIconHidden && spacings.mlSm,
+          isMobile && !isDappIconHidden && spacings.mtTy
+        ]}
+      >
         <Text
           fontSize={16 * responsiveSizeMultiplier}
           appearance="secondaryText"

@@ -15,19 +15,26 @@ import { TypedMessageUserRequest } from '@ambire-common/interfaces/userRequest'
 import {
   getMessageFromTrezorErrorCode,
   getTrezorErrorMessageFromPayload,
-  normalizeTrezorMessage
+  normalizeTrezorMessage,
+  TREZOR_ACTION_CANCELLED_CODE
 } from '@ambire-common/libs/trezor/trezor'
 import { addHexPrefix } from '@ambire-common/utils/addHexPrefix'
 import { getHdPathFromTemplate } from '@ambire-common/utils/hdPath'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import { stripHexPrefix } from '@ambire-common/utils/stripHexPrefix'
 import wait from '@ambire-common/utils/wait'
+import { TREZOR_SUITE_CANCELLED_MESSAGE } from '@common/modules/hardware-wallet/constants/trezor'
 import { TrezorControllerInterface } from '@common/modules/hardware-wallet/interfaces/trezorController'
 import transformTypedData from '@trezor/connect-plugin-ethereum'
 import type { EthereumTransaction, EthereumTransactionEIP1559 } from '@trezor/connect/lib/types'
 
 const DELAY_BETWEEN_POPUPS = 1000
 const HYPER_EVM_CHAIN_ID = 999n
+
+/** Whether the failed request is the user rejecting it on the device, or in Trezor Suite on mobile */
+const isRejectedByUser = (failurePayload: any) =>
+  failurePayload?.code === TREZOR_ACTION_CANCELLED_CODE ||
+  getTrezorErrorMessageFromPayload(failurePayload) === TREZOR_SUITE_CANCELLED_MESSAGE
 
 /**
  * This is necessary to avoid popup collision between the unlock & sign Trezor popups.
@@ -222,7 +229,8 @@ class TrezorSigner implements KeystoreSignerInterface {
             isHyperEvmForbiddenPath: this.#isHyperEvmChain(txnRequest.chainId),
             deviceName: this.#deviceName
           }
-        )
+        ),
+        { isRejectedOnDevice: isRejectedByUser(res.payload) }
       )
 
     try {
@@ -310,7 +318,8 @@ class TrezorSigner implements KeystoreSignerInterface {
             isHyperEvmForbiddenPath: this.#isHyperEvmChain(_domain.chainId),
             deviceName: this.#deviceName
           }
-        )
+        ),
+        { isRejectedOnDevice: isRejectedByUser(res.payload) }
       )
 
     this.#validateSigningKey(res.payload.address)
@@ -341,7 +350,8 @@ class TrezorSigner implements KeystoreSignerInterface {
           }
         ),
         {
-          sendCrashReport: true
+          sendCrashReport: true,
+          isRejectedOnDevice: isRejectedByUser(res.payload)
         }
       )
 

@@ -25,8 +25,6 @@ import type { SwapProviderInfo } from '@ambire-common/interfaces/swapAndBridge'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-const PROVIDER_ICON_WIDTH = 72
-const PROVIDER_ICON_STYLE = { width: PROVIDER_ICON_WIDTH }
 const SHEET_STYLE = isWeb ? { width: '100%' as const, maxWidth: 480 } : undefined
 const COW_SWAP_PROVIDER_ID = 'cowswap'
 // The grouped list of the design: one card, each logo on a tile, rows split by a line
@@ -135,8 +133,8 @@ const ProviderRowComponent = ({
   }
 
   return (
-    <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}>
-      <View style={[PROVIDER_ICON_STYLE]}>
+    <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm, GROUPED_ROW_STYLE]}>
+      <View style={[GROUPED_ICON_TILE_STYLE, { backgroundColor: theme.primaryBackground }]}>
         <ProviderIcon providerId={provider.id} />
       </View>
       <View style={flexbox.flex1}>

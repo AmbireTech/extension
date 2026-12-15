@@ -26,6 +26,7 @@ import Account from '@common/modules/account-select/components/Account'
 import AddAccount from '@common/modules/account-select/components/AddAccount'
 import SyncBottomSheet from '@common/modules/app-data-sync/components/SyncBottomSheet'
 import { ROUTES } from '@common/modules/router/constants/common'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_MI, SPACING_SM } from '@common/styles/spacings'
 import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -174,6 +175,7 @@ const AccountsSettingsScreen = () => {
   const removeAccount = useCallback(() => {
     if (!accountToRemove) return
 
+    playHaptic('commit')
     mainDispatch({
       type: 'method',
       params: {

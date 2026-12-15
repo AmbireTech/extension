@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { Pressable, View, ViewStyle } from 'react-native'
+import { StyleSheet, View, ViewStyle } from 'react-native'
 
 import { BannerType } from '@ambire-common/interfaces/banner'
 import CloseIcon from '@common/assets/svg/CloseIcon'
@@ -7,8 +7,11 @@ import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import SuccessIcon from '@common/assets/svg/SuccessIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
+import { getHeaderIconStrokeWidth } from '@common/components/HeaderButton/constants'
+import HoverablePressable from '@common/components/HoverablePressable'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
+import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import BannerButton from '@common/modules/dashboard/components/DashboardBanners/DashboardBanner/BannerButton'
 import spacings from '@common/styles/spacings'
@@ -17,6 +20,8 @@ import flexbox from '@common/styles/utils/flexbox'
 import getStyles from './styles'
 
 const ACCENT_TITLE_LINE_HEIGHT = 20
+// The X of the round close button, scaled from the header's 13px in 40 to the banner's 30
+const CLOSE_ICON_SIZE = 10
 
 const ICON_MAP: {
   [key in BannerType]: React.FC<any>
@@ -66,11 +71,14 @@ const Banner = React.memo(
     dismissButtonText,
     onPress
   }: Props) => {
+    const { t } = useTranslation()
     const { styles, theme } = useTheme(getStyles)
     const hasPrimaryAction = !!buttonText && !!onPress
     const hasDismissAction = !!dismissButtonText && !!onDismissButtonPress
     const hasActions = hasPrimaryAction || hasDismissAction
     const accentColor = isAccent ? theme.primaryAccent : undefined
+    // The colour the banner's buttons take, so the close button matches them
+    const bannerColor = accentColor || theme[`${type}Text`]
     const hasContentBelowTitle = !singleRow && (!!text || hasActions)
 
     const Icon = useMemo(() => {
@@ -152,18 +160,36 @@ const Banner = React.memo(
             </BannerButton>
           )}
           {!!onCloseIconPress && (
-            <Pressable
+            <HoverablePressable
               onPress={onCloseIconPress}
               hitSlop={8}
-              style={{
-                width: 24,
-                height: 24,
-                ...flexbox.center
-              }}
+              accessibilityRole="button"
+              accessibilityLabel={t('Close')}
               testID="banner-button-reject"
             >
-              <CloseIcon color={theme.iconPrimary} strokeWidth="2" width={12} height={12} />
-            </Pressable>
+              <View
+                style={[
+                  styles.closeButton,
+                  // Clear of a button on the same row, so a tap meant for one doesn't hit the other
+                  singleRow && hasActions ? spacings.mlSm : spacings.mlTy
+                ]}
+              >
+                {/* A tint of the banner's own colour, as there is no lighter token for it */}
+                <View
+                  style={[
+                    StyleSheet.absoluteFill,
+                    styles.closeButtonTint,
+                    { backgroundColor: bannerColor }
+                  ]}
+                />
+                <CloseIcon
+                  width={CLOSE_ICON_SIZE}
+                  height={CLOSE_ICON_SIZE}
+                  strokeWidth={String(getHeaderIconStrokeWidth(14.121, CLOSE_ICON_SIZE))}
+                  color={bannerColor}
+                />
+              </View>
+            </HoverablePressable>
           )}
         </View>
 

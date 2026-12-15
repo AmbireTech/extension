@@ -21,8 +21,8 @@ const useSafeOwnerApproval = (signAccountOpState: ISignAccountOpController | nul
     isShown: boolean
   } | null>(null)
 
-  const approval = signAccountOpState?.safeOwnerApproval ?? null
-  const isRequestDone = !!request && signAccountOpState?.safeOwnerApprovalRequestId === request.id
+  const approval = signAccountOpState?.safeOwnerApprovals.approval ?? null
+  const isRequestDone = !!request && signAccountOpState?.safeOwnerApprovals.requestId === request.id
   const isApprovalOfRequest =
     isRequestDone && !!approval && approval.account.addr === request.ownerAddr
   const isApprovalEstimated =
@@ -31,7 +31,7 @@ const useSafeOwnerApproval = (signAccountOpState: ISignAccountOpController | nul
       approval.estimation.status === EstimationStatus.Error)
   const hasPickedOwnerApproved =
     !!request &&
-    (!!signAccountOpState?.pendingSafeOwnerApprovals.includes(request.ownerAddr) ||
+    (!!signAccountOpState?.safeOwnerApprovals.pendingOwners.includes(request.ownerAddr) ||
       !!signAccountOpState?.accountOp.signed?.includes(request.ownerAddr))
 
   const isApprovalReady = isApprovalEstimated || (isApprovalOfRequest && !!request?.isShown)
@@ -68,7 +68,7 @@ const useSafeOwnerApproval = (signAccountOpState: ISignAccountOpController | nul
   return {
     /**
      * The owner whose Approve button the user pressed, until the sheet is closed with Back or
-     * the approval is sent. A sent one is in pendingSafeOwnerApprovals until it's confirmed
+     * the approval is sent. A sent one is in safeOwnerApprovals.pendingOwners until it's confirmed
      */
     approvingOwnerAddr: request?.ownerAddr ?? null,
     approvalToReview: isApprovalReady && !hasPickedOwnerApproved ? approval : null,

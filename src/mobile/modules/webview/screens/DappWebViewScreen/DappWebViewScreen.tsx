@@ -28,6 +28,7 @@ import useTheme from '@common/hooks/useTheme'
 import DappItem from '@common/modules/explore/components/DappItem'
 import useDappConnectedAccount from '@common/modules/explore/hooks/useDappConnectedAccount'
 import eventBus from '@common/services/event/eventBus'
+import { playHaptic } from '@common/services/haptics'
 import { setWebViewGoBackHandler } from '@common/services/webview/webViewBackNavigation'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -419,6 +420,7 @@ const DappWebViewScreen = () => {
   const pageBackGesture = useEdgeSwipeBackGesture({ enabled: canGoBack, onBack: handleGoBack })
 
   const handlePullToRefresh = useCallback(() => {
+    playHaptic('tap')
     setIsPullToRefreshing(true)
     webviewRef.current?.reload()
   }, [])

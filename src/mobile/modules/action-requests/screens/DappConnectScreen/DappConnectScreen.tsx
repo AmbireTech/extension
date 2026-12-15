@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { View } from 'react-native'
 
 import HoldToProceedButton from '@common/components/HoldToProceedButton'
@@ -9,6 +9,7 @@ import DAppConnectBody from '@common/modules/action-requests/components/DAppConn
 import DAppConnectHeader from '@common/modules/action-requests/components/DAppConnect/DAppConnectHeader'
 import getStyles from '@common/modules/action-requests/components/DAppConnect/styles'
 import useDappConnect from '@common/modules/action-requests/hooks/useDappConnect'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import {
   MobileLayoutContainer,
@@ -38,6 +39,12 @@ const DappConnectScreen = () => {
     () => ({ dappToConnect: dappToConnect || undefined }),
     [dappToConnect]
   )
+
+  // Once the scam check flags the site, which can land after the screen opens
+  const isBlacklisted = isScamCheckerEnabled && dappToConnect?.blacklisted === 'BLACKLISTED'
+  useEffect(() => {
+    if (isBlacklisted) playHaptic('warning')
+  }, [isBlacklisted])
 
   return (
     <MobileLayoutContainer

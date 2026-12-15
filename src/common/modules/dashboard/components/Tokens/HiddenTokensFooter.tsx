@@ -23,7 +23,7 @@ const HiddenTokensFooter = ({ hiddenTokensCount, isNetworkFiltered }: Props) => 
   const goToManageTokens = useCallback(() => navigate(WEB_ROUTES.manageTokens), [navigate])
 
   return (
-    <View style={hiddenTokensCount ? spacings.ptTy : spacings.ptSm}>
+    <View style={hiddenTokensCount ? spacings.ptTy : spacings.ptSm} testID="tokens-list-footer">
       {!!hiddenTokensCount && (
         <Pressable
           style={[

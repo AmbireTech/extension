@@ -1,9 +1,5 @@
 import { execSync } from 'child_process'
-import { MOBILE_INVITE_CODE } from 'constants/env'
-import selectors from 'constants/selectors'
 import { join } from 'path'
-
-import { expect } from '@mobilewright/test'
 
 import type { Device, Screen } from 'mobilewright'
 
@@ -11,7 +7,7 @@ const ANDROID_HOME = process.env.ANDROID_HOME ?? join(process.env.HOME ?? '', 'L
 const ADB_BIN = join(ANDROID_HOME, 'platform-tools', 'adb')
 
 /**
- * Wipes the app's local state, relaunches it, and clears the mobile invite gate if it appears.
+ * Wipes the app's local state and relaunches it.
  * Extracted from auth.spec.ts's original inline `beforeEach` so every other feature spec
  * (add account, gas tank, transfer, swap & bridge) can start from the same clean slate without
  * duplicating the ADB/simctl reset logic.
@@ -56,39 +52,5 @@ export async function resetAppToCleanState({
       .trim()
     execSync(`rm -rf "${dataContainer}"`)
     await device.launchApp(bundleId)
-  }
-
-  // The invite gate (useMobileInviteGate) is enforced identically on both platforms, with one
-  // shared code for both - must run regardless of which branch above just reset the device.
-  const inviteCodeInput = screen.getByTestId(selectors.invite.codeInput)
-  if (await inviteCodeInput.count()) {
-    if (!MOBILE_INVITE_CODE) {
-      throw new Error(
-        'App is showing the invite gate but MOBILE_INVITE_CODE is not set (see e2e-playwright-tests/constants/env.ts).'
-      )
-    }
-
-    // The verify tap hits the relayer directly (InviteController#verify). A dropped/slow
-    // response - common on Android's virtualized, NAT'd emulator network, rarer on iOS
-    // simulators which share the host's real network - leaves the code input on screen with
-    // InviteController's UNREACHABLE_MESSAGE ("We could not check your code right now...")
-    // rather than rejecting the code itself. Retry the tap a few times before giving up, since
-    // this is transient connectivity, not a wrong code.
-    const VERIFY_RETRY_ATTEMPTS = 3
-    let lastError: unknown
-    for (let attempt = 1; attempt <= VERIFY_RETRY_ATTEMPTS; attempt += 1) {
-      await inviteCodeInput.fill(MOBILE_INVITE_CODE)
-      await screen.getByTestId(selectors.invite.verifyBtn).tap()
-
-      try {
-        await expect(inviteCodeInput).not.toBeVisible({ timeout: 10000 })
-        lastError = undefined
-        break
-      } catch (error) {
-        lastError = error
-      }
-    }
-
-    if (lastError) throw lastError
   }
 }

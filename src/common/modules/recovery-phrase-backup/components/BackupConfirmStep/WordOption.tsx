@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import Text from '@common/components/Text'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -30,7 +31,10 @@ const WordOption = ({
   const { theme } = useTheme()
   const [bindAnim, animStyle] = useHover({ preset: 'opacityInverted' })
 
-  const handlePress = useCallback(() => onSelect(wordIndex, option), [onSelect, wordIndex, option])
+  const handlePress = useCallback(() => {
+    if (!isSelected) playHaptic('selection')
+    onSelect(wordIndex, option)
+  }, [isSelected, onSelect, wordIndex, option])
 
   const selectedBackgroundColor = isCorrect ? theme.successBackground : theme.errorBackground
   const textAppearance = isCorrect ? 'successText' : 'errorText'

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, View } from 'react-native'
 
-import { SigningStatus } from '@ambire-common/controllers/signAccountOp/signAccountOp'
+import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { Key } from '@ambire-common/interfaces/keystore'
 import { CallsUserRequest } from '@ambire-common/interfaces/userRequest'
 import { isSafeRejectionCall } from '@ambire-common/libs/accountOp/accountOp'
@@ -415,7 +415,7 @@ const SignAccountOpScreen = () => {
                     signed={signAccountOpState.accountOp.signed || []}
                     importedKeys={signAccountOpState.accountKeyStoreKeys}
                     smartAccountOwners={signAccountOpState.safeSmartAccountOwners}
-                    pendingApprovalOwners={signAccountOpState.pendingSafeOwnerApprovals}
+                    pendingApprovalOwners={signAccountOpState.safeOwnerApprovals.pendingOwners}
                     approvingOwnerAddr={approvingOwnerAddr}
                     onApprove={startApproval}
                     threshold={signAccountOpState.threshold}

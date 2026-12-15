@@ -1,4 +1,4 @@
-import React, { FC, useCallback } from 'react'
+import React, { FC, useCallback, useEffect } from 'react'
 import { Pressable } from 'react-native'
 
 import OpenIcon from '@common/assets/svg/OpenIcon'
@@ -6,6 +6,7 @@ import WarningIcon from '@common/assets/svg/WarningIcon'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
@@ -25,6 +26,11 @@ const Refunded: FC<CompletedProps> = ({
 }) => {
   const { addToast } = useToast()
   const { theme } = useTheme()
+
+  // A warning, not an error: nothing broke for the user and the money came back
+  useEffect(() => {
+    playHaptic('warning')
+  }, [])
 
   const handleOpenExplorer = useCallback(async () => {
     if (!explorerLink) return

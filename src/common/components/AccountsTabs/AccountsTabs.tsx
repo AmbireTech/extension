@@ -8,6 +8,7 @@ import HoverablePressable from '@common/components/HoverablePressable'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 
 import getStyles from './styles'
 
@@ -61,7 +62,14 @@ const AccountsTabs: FC<Props> = ({ activeTab, onTabChange, disabledTabReasons, s
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive, disabled: !!disabledReason }}
             // Not the `disabled` prop, which would block the tooltip's hover
-            onPress={disabledReason ? undefined : () => onTabChange(id)}
+            onPress={
+              disabledReason
+                ? undefined
+                : () => {
+                    if (!isActive) playHaptic('selection')
+                    onTabChange(id)
+                  }
+            }
             style={[
               styles.tab,
               isActive && styles.activeTab,

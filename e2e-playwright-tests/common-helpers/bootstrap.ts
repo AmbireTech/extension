@@ -34,6 +34,9 @@ const SWAP_PROVIDERS_STORAGE = {
   disabledSwapProviderIds: JSON.stringify(['cowswap'])
 }
 
+// Test builds turn on Sentry's debug logger, and its lines flood the CI log
+const SENTRY_DEBUG_LOG_PREFIX = 'Sentry Logger '
+
 const playwrightArgs = [
   `--disable-extensions-except=${extensionPath}/`,
   `--load-extension=${extensionPath}/`,
@@ -127,7 +130,10 @@ async function initBrowser(namespace: string): Promise<{
   // 4. Attach console logging from service worker; could make debugging easier
   try {
     serviceWorker.on('console', (msg) => {
-      console.log(`[service-worker] ${msg.text()}`)
+      const text = msg.text()
+      if (text.startsWith(SENTRY_DEBUG_LOG_PREFIX)) return
+
+      console.log(`[service-worker] ${text}`)
     })
   } catch (err) {
     console.warn('Console logging for service worker not available:', err)
@@ -235,9 +241,10 @@ export async function bootstrapWithStorage(
 
       await page.getByTestId(selectors.passphraseField).fill(KEYSTORE_PASS)
       await page.getByTestId(selectors.buttonUnlock).click()
-    } catch (e) {
-      console.log(e)
-      process.exit(1)
+    } catch (error) {
+      throw new Error(`Failed to unlock the keystore after setting the storage: ${error.message}`, {
+        cause: error
+      })
     }
   }
 

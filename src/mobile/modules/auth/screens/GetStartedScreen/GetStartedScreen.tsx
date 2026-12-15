@@ -1,22 +1,16 @@
 import React from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
 import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
 import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
-import SettingsIcon from '@common/assets/svg/SettingsIcon'
-import BottomSheet from '@common/components/BottomSheet'
-import ModalHeader from '@common/components/BottomSheet/ModalHeader'
-import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
-import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import useGetStarted from '@common/modules/auth/hooks/useGetStarted'
-import { ROUTES } from '@common/modules/router/constants/common'
+import SetUpPrivacyButton from '@common/modules/privacy-setup/components/SetUpPrivacyButton'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -31,22 +25,7 @@ const GetStartedScreen = () => {
   const { theme } = useTheme(getStyles)
   const insets = useSafeAreaInsets()
   const { t } = useTranslation()
-  const { navigate } = useNavigation()
   const { handleAuthButtonPress, isCreatingNewAccount } = useGetStarted()
-
-  const {
-    ref: customizeSheetRef,
-    open: openCustomizeSheet,
-    close: closeCustomizeSheet
-  } = useSheetRef()
-
-  const handleOptionPress = React.useCallback(
-    (route: string) => {
-      closeCustomizeSheet()
-      navigate(route)
-    },
-    [closeCustomizeSheet, navigate]
-  )
 
   return (
     <MobileLayoutContainer>
@@ -56,21 +35,12 @@ const GetStartedScreen = () => {
         contentContainerStyle={{ paddingBottom: insets.bottom || SPACING_SM }}
       >
         <View style={flexbox.flex1}>
-          <Pressable
-            onPress={openCustomizeSheet as any}
-            // Only as wide as its label - the header row is not pressable as a whole
-            style={[
-              flexbox.directionRow,
-              flexbox.alignCenter,
-              flexbox.alignSelfEnd,
-              { height: 56 }
-            ]}
+          {/* Only as wide as its label - the header row is not pressable as a whole */}
+          <View
+            style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifyEnd, { height: 56 }]}
           >
-            <SettingsIcon width={20} height={20} color={theme.neutral600} style={spacings.mrTy} />
-            <Text fontSize={14} weight="medium" color={theme.neutral600}>
-              {t('Customize')}
-            </Text>
-          </Pressable>
+            <SetUpPrivacyButton />
+          </View>
           {/* The space below the header is split evenly between the logo and the buttons,
           each centered in its half */}
           <View style={[flexbox.flex1, flexbox.justifyCenter, flexbox.alignCenter, spacings.phLg]}>
@@ -109,25 +79,6 @@ const GetStartedScreen = () => {
           </View>
         </View>
       </MobileLayoutWrapperMainContent>
-
-      <BottomSheet
-        id="customize-onboarding"
-        sheetRef={customizeSheetRef}
-        closeBottomSheet={closeCustomizeSheet}
-      >
-        <ModalHeader handleClose={closeCustomizeSheet} title={t('Customize')} />
-        <Button
-          type="secondary"
-          text={t('Network and RPC configuration')}
-          onPress={() => handleOptionPress(ROUTES.networksConfiguration)}
-        />
-        <Button
-          type="secondary"
-          hasBottomSpacing={false}
-          text={t('Privacy Opt-outs configuration')}
-          onPress={() => handleOptionPress(ROUTES.privacyOptOutsConfiguration)}
-        />
-      </BottomSheet>
     </MobileLayoutContainer>
   )
 }

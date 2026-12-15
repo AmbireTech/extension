@@ -53,6 +53,7 @@ const AppData = ({ dapp }: { dapp: Dapp }) => {
         ...spacings.phTy
       }}
     >
+      {/* Shows the initials in place of a hidden logo, and keeps the status dots */}
       <DappIcon dapp={dapp} />
       <View style={[flexbox.flex1, spacings.mlSm]}>
         <Text

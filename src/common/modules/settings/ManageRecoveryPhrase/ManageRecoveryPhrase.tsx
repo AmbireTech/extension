@@ -26,6 +26,7 @@ import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import PasswordConfirmation from '@common/modules/settings/components/PasswordConfirmation'
 import eventBus from '@common/services/event/eventBus'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
@@ -157,6 +158,7 @@ const ManageRecoveryPhrase = ({
 
   const deleteSavedSeed = async () => {
     if (!deleteSeedIsConfirmed) return
+    playHaptic('commit')
     keystoreDispatch({
       type: 'method',
       params: { method: 'deleteSeed', args: [recoveryPhrase.id] }

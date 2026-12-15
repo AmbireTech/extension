@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { StyleProp, View, ViewStyle } from 'react-native'
 
 import HumanizedVisualization, {
-  shouldUseErc7730DetailedLayout
+  shouldUseDetailedLayout
 } from '@common/components/HumanizedVisualization'
 import useTheme from '@common/hooks/useTheme'
 import FallbackVisualization from '@common/modules/sign-account-op/components/TransactionSummary/FallbackVisualization'
@@ -42,10 +42,10 @@ const CompactHumanizedCalls = ({
   const { styles } = useTheme(getStyles)
 
   return humanization.map((call, index) => {
-    const shouldUseDetailedErc7730Layout =
-      call.fullVisualization?.some(
-        (item) => item?.type === 'erc7730' && shouldUseErc7730DetailedLayout(item)
-      ) || false
+    const visualization = call.fullVisualization
+    const hasRows = !!visualization?.fields.length
+    const hasVisualization = !!visualization?.intent.length || hasRows
+    const isDetailedLayout = !!visualization && hasRows && shouldUseDetailedLayout(visualization)
 
     return (
       <View
@@ -58,20 +58,20 @@ const CompactHumanizedCalls = ({
           index !== humanization.length - 1 && spacings.mbTy
         ]}
       >
-        {call.fullVisualization?.length ? (
+        {hasVisualization ? (
           <HumanizedVisualization
-            data={call.fullVisualization}
+            data={visualization}
             chainId={chainId}
             sizeMultiplierSize={0.5}
             textSize={textSize}
             imageSize={textSize}
             hasPadding={false}
-            erc7730Mode={shouldUseDetailedErc7730Layout ? 'description' : 'summary'}
-            showErc7730DescriptionTitle={shouldUseDetailedErc7730Layout}
-            erc7730TitleTextSize={titleTextSize}
-            erc7730LabelTextSize={labelTextSize}
-            erc7730LabelWeight={labelWeight}
-            isErc7730TransactionSummaryLayout={!shouldUseDetailedErc7730Layout}
+            mode={isDetailedLayout ? 'description' : 'summary'}
+            showDescriptionTitle={isDetailedLayout}
+            titleTextSize={titleTextSize}
+            labelTextSize={labelTextSize}
+            labelWeight={labelWeight}
+            isTransactionSummaryLayout={hasRows && !isDetailedLayout}
             disableFlex
             inlineDappIcon
             dappIconSize={dappIconSize}

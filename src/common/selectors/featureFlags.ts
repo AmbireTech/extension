@@ -21,3 +21,10 @@ export const selectIsAutoDiscoveryEnabled = createSelectIsFeatureEnabled(
 
 /** Whether the user hasn't opted out of the Email Vault */
 export const selectIsEmailVaultEnabled = createSelectIsFeatureEnabled('emailVault')
+
+/** Whether the user hasn't opted out of the app catalog in Explore */
+export const selectIsDappCatalogEnabled = createSelectIsFeatureEnabled('dappCatalog')
+
+/** Whether the features added in later versions start off for the user (`maxPrivacy`) */
+export const selectMaxPrivacy = (state: AllControllersMappingType['FeatureFlagsController']) =>
+  state.maxPrivacy

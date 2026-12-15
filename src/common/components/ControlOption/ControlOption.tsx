@@ -7,6 +7,9 @@ import { isMobile, isWeb } from '@common/config/env'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { SettingsItemId } from '@common/modules/settings/constants/settingsItems'
+import SettingsSearchHighlight from '@common/modules/settings/components/SettingsSearchHighlight'
+import useSettingsSearchTarget from '@common/modules/settings/hooks/useSettingsSearchTarget'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -16,14 +19,28 @@ interface Props {
   title: string
   titleAccessory?: React.ReactNode
   description: string
-  /** Overrides the default description size (12 on mobile, 14 on web) */
+  /** Overrides the default description size (12 on mobile or below the title, 14 on web) */
   descriptionFontSize?: number
   forceDescriptionOnMobile?: boolean
+  /**
+   * Puts the title accessory and the description on their own rows under the icon, the title and
+   * the control, so they take the full width instead of a narrow column next to them. With a
+   * smaller title (14) and description (12), as for the many options of the privacy setup
+   */
+  isDescriptionBelow?: boolean
+  testID?: string
   readMoreLink?: string
   renderIcon?: React.ReactNode
   children?: React.ReactNode
+  /**
+   * The options that depend on this one, shown inside it, under its description and next to a
+   * vertical line. Only with `isDescriptionBelow`
+   */
+  subOptions?: React.ReactNode
   style?: ViewStyle
   onPress?: () => void
+  /** The registry row this is, so a settings search result can scroll to it and highlight it */
+  settingsItemId?: SettingsItemId
 }
 
 const ControlOption: FC<Props> = ({
@@ -32,11 +49,15 @@ const ControlOption: FC<Props> = ({
   description,
   descriptionFontSize,
   forceDescriptionOnMobile,
+  isDescriptionBelow,
   readMoreLink,
   children,
+  subOptions,
   renderIcon,
   style,
-  onPress
+  onPress,
+  testID,
+  settingsItemId
 }) => {
   const { theme } = useTheme()
   const { addToast } = useToast()
@@ -46,6 +67,7 @@ const ControlOption: FC<Props> = ({
     values: { from: theme.secondaryBackground, to: theme.tertiaryBackground },
     duration: 200
   })
+  const { targetRef, isHighlighted, endHighlight } = useSettingsSearchTarget(settingsItemId)
 
   const ParentElement = onPress ? AnimatedPressable : View
 
@@ -55,17 +77,50 @@ const ControlOption: FC<Props> = ({
     }).catch(() => addToast(t('Failed to open link')))
   }
 
+  const isDescriptionShown = isWeb || !!forceDescriptionOnMobile
+  const iconElement = isWeb && !!renderIcon && (
+    <View style={{ minWidth: 24, ...flexbox.center }}>{renderIcon}</View>
+  )
+  const titleTextElement = (
+    <Text fontSize={isDescriptionBelow ? 14 : 16} weight="medium">
+      {title}
+    </Text>
+  )
+  const descriptionElement = isDescriptionShown && (
+    <Text
+      appearance="secondaryText"
+      fontSize={descriptionFontSize ?? (isMobile || isDescriptionBelow ? 12 : 14)}
+      style={(isMobile || isDescriptionBelow) && spacings.ptMi}
+    >
+      {description}
+      {!!readMoreLink && ' '}
+      {!!readMoreLink && (
+        <Text
+          fontSize={isMobile ? 12 : 14}
+          color={theme.linkText}
+          style={{ textDecorationLine: 'underline' }}
+          onPress={openReadMoreLink}
+        >
+          {t('Read more')}
+        </Text>
+      )}
+    </Text>
+  )
+
   return (
     <ParentElement
+      ref={targetRef}
       style={[
-        isWeb && spacings.pv,
+        isWeb && (isDescriptionBelow ? spacings.pvSm : spacings.pv),
         isMobile && !!forceDescriptionOnMobile && spacings.pvSm,
         isMobile && !forceDescriptionOnMobile && { height: 66 },
         spacings.ph,
         common.borderRadiusPrimary,
-        flexbox.directionRow,
-        flexbox.alignCenter,
-        flexbox.justifySpaceBetween,
+        !isDescriptionBelow && [
+          flexbox.directionRow,
+          flexbox.alignCenter,
+          flexbox.justifySpaceBetween
+        ],
         {
           backgroundColor: theme.secondaryBackground
         },
@@ -73,42 +128,50 @@ const ControlOption: FC<Props> = ({
         style
       ]}
       onPress={onPress}
+      testID={testID}
       {...(onPress ? bindAnim : {})}
     >
-      <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.pr]}>
-        {isWeb && !!renderIcon && (
-          <View style={{ width: 24, ...flexbox.center }}>{renderIcon}</View>
-        )}
-        <View style={[isWeb && !!renderIcon && spacings.ml, flexbox.flex1]}>
-          <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
-            <Text fontSize={16} weight="medium">
-              {title}
-            </Text>
-            {titleAccessory}
+      {isDescriptionBelow ? (
+        // The accessory and the description start under the title, not under the icon
+        <View style={[flexbox.directionRow, flexbox.alignStart]}>
+          {iconElement}
+          <View style={[!!iconElement && spacings.mlTy, flexbox.flex1]}>
+            <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+              <View style={[flexbox.flex1, spacings.prTy]}>{titleTextElement}</View>
+              {children}
+            </View>
+            {!!titleAccessory && (
+              <View style={[flexbox.directionRow, flexbox.alignSelfStart, spacings.mtTy]}>
+                {titleAccessory}
+              </View>
+            )}
+            {descriptionElement}
+            {!!subOptions && (
+              <View style={[flexbox.directionRow, spacings.mtSm]}>
+                <View
+                  style={{ width: 2, borderRadius: 1, backgroundColor: theme.secondaryBorder }}
+                />
+                <View style={[flexbox.flex1, spacings.plSm]}>{subOptions}</View>
+              </View>
+            )}
           </View>
-          {(isWeb || !!forceDescriptionOnMobile) && (
-            <Text
-              appearance="secondaryText"
-              fontSize={descriptionFontSize ?? (isMobile ? 12 : 14)}
-              style={isMobile && spacings.ptMi}
-            >
-              {description}
-              {!!readMoreLink && ' '}
-              {!!readMoreLink && (
-                <Text
-                  fontSize={isMobile ? 12 : 14}
-                  color={theme.linkText}
-                  style={{ textDecorationLine: 'underline' }}
-                  onPress={openReadMoreLink}
-                >
-                  {t('Read more')}
-                </Text>
-              )}
-            </Text>
-          )}
         </View>
-      </View>
-      {children}
+      ) : (
+        <>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.pr]}>
+            {iconElement}
+            <View style={[!!iconElement && spacings.ml, flexbox.flex1]}>
+              <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
+                {titleTextElement}
+                {titleAccessory}
+              </View>
+              {descriptionElement}
+            </View>
+          </View>
+          {children}
+        </>
+      )}
+      {isHighlighted && <SettingsSearchHighlight onEnd={endHighlight} />}
     </ParentElement>
   )
 }
