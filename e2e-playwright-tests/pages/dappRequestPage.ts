@@ -1,6 +1,6 @@
 import selectors from 'constants/selectors'
 
-import { Page } from '@playwright/test'
+import { expect, Locator, Page } from '@playwright/test'
 
 import { clickButtonThatClosesWindow, REQUEST_WINDOW_CLOSE_TIMEOUT } from '../utils/requestWindow'
 import { BasePage } from './basePage'
@@ -20,6 +20,16 @@ export class DappRequestPage extends BasePage {
   /** The approve button of a request screen with the standard footer, such as add network or add token. */
   resolveButton(requestWindow: Page) {
     return requestWindow.getByTestId(selectors.actionRequestResolveButton)
+  }
+
+  /** Changes the amount of the approval in this call card of the sign transaction screen. */
+  async editApprovalAmount(requestWindow: Page, callCard: Locator, amount: string) {
+    const saveButton = requestWindow.getByTestId(selectors.editApprovalSaveButton)
+
+    await callCard.getByTestId(selectors.editApprovalButton).click()
+    await requestWindow.getByTestId(selectors.editApprovalAmountInput).fill(amount)
+    await saveButton.click()
+    await expect(saveButton).toBeHidden()
   }
 
   /**

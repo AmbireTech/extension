@@ -14,9 +14,10 @@ interface Props {
   onPress: (event: GestureResponderEvent) => void
   style?: StyleProp<ViewStyle>
   iconOnly?: boolean
+  testID?: string
 }
 
-const EditButton = ({ onPress, style, iconOnly = false }: Props) => {
+const EditButton = ({ onPress, style, iconOnly = false, testID }: Props) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const [bindEdit, , isHovered] = useHover({ preset: 'opacityInverted' })
@@ -26,6 +27,7 @@ const EditButton = ({ onPress, style, iconOnly = false }: Props) => {
       style={[flexbox.directionRow, flexbox.alignCenter, style]}
       {...bindEdit}
       onPress={onPress}
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={iconOnly ? t('Edit') : undefined}
     >

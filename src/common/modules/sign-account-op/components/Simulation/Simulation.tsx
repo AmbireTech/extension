@@ -325,6 +325,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
         <View style={[!isCompactLayout && flexbox.directionRow, flexbox.flex1]}>
           {hasAssetsOut && (
             <View
+              testID="simulation-assets-out"
               style={[
                 styles.simulationContainer,
                 !isCompactLayout && styles.simulationContainerWide,
@@ -421,6 +422,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
           )}
           {hasAssetsIn && (
             <View
+              testID="simulation-assets-in"
               style={[
                 styles.simulationContainer,
                 !isCompactLayout && styles.simulationContainerWide,
