@@ -94,6 +94,7 @@ const selectors = {
   settings: {
     navAccounts: 'settings-nav-accounts',
     navRecoveryPhrases: 'settings-nav-recovery-phrases',
+    navLink: (pageKey: string) => `settings-nav-${pageKey}`, // pageKey is the page's key in SETTINGS_PAGES
     createNewRecoveryPhraseButton: 'create-new-recovery-phrase',
     importAccountButton: 'import-account',
     connectHardwareWallet: 'connect-hardware-wallet',
@@ -110,6 +111,11 @@ const selectors = {
     accountOptionsButton: (addr: string) => `account-options-${addr}`, // kebab menu on an account row, unique per address
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
+    historyTransactionRow: 'submitted-transaction-summary', // one per transaction, also on the dashboard Activity tab
+    historyEmptyState: 'transaction-history-empty',
+    historyNetworkFilter: 'history-network-filter',
+    selectMenu: 'select-menu',
+    removeAccountBackupCheckbox: 'remove-account-backup-checkbox',
     confirmExtensionPassField: 'passphrase-field',
     confirmExtensionButton: 'button-submit',
     customTokens: {
@@ -172,6 +178,7 @@ const selectors = {
     humanMessageTextbox: '.messageInputHeader',
     signButton: '.actionContainer > button > span',
     messageSignatureTitle: '.signatureResult-title',
+    rejectButton: '//div[contains(text(),"Reject")]',
     autoLoginSwitch: 'label > input[type="checkbox"] ~ div',
     signRequestForEVMText: '//div[contains(text(), "SigTool for EVM")]',
     deceptiveAppError: '//span[contains(text(),"Deceptive")]',
@@ -349,6 +356,12 @@ const selectors = {
   dappConnectButton: 'dapp-connect-button',
   dappSecurityCheckPassed: 'dapp-security-check-passed',
   signMessageButton: 'button-sign',
+  signMessageRejectButton: 'sign-message-button-reject',
+  signMessageContent: 'sign-message-content', // the humanized message and its raw content
+  // Copies of getVisualizationRowTestID and getVisualizationAddressTestID in the app's StructuredVisualization/helpers.ts. Keep them the same
+  clearSigningRow: (label: string) =>
+    `visualization-row-${label.trim().toLowerCase().split(' ').filter(Boolean).join('-')}`, // a humanized row, by its label
+  clearSigningAddress: (address: string) => `visualization-address-${address.toLowerCase()}`, // a humanized address, by its full address
   switchAccountButton: 'switch-account-button',
   switchAccountDenyButton: 'switch-account-deny-button',
   rejectRequestOptionCurrent: 'reject-request-option-current',

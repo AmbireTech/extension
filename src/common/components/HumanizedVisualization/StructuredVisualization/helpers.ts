@@ -21,6 +21,20 @@ export const hasVisualizationContent = (item?: HumanizerStructuredVisualization)
 /** Keeps the visualization text compact in layouts shared by mobile and the side panel. */
 export const MOBILE_VISUALIZATION_TEXT_SIZE = 14
 
+/**
+ * Test ID of a humanized row, built from its label in kebab case, such as `visualization-row-spender`.
+ * The e2e tests build the same ID in their selectors, so change both together.
+ */
+export const getVisualizationRowTestID = (label: string) =>
+  `visualization-row-${label.trim().toLowerCase().split(' ').filter(Boolean).join('-')}`
+
+/**
+ * Test ID of a humanized address, with the full address in lower case, such as `visualization-address-0xabc...`.
+ * The e2e tests build the same ID in their selectors, so change both together.
+ */
+export const getVisualizationAddressTestID = (address: string) =>
+  `visualization-address-${address.toLowerCase()}`
+
 const labelIncludes = (label: string, needles: string[]) => {
   const normalizedLabel = label.trim().toLowerCase()
 
