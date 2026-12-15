@@ -214,7 +214,7 @@ const ActivityPositions: FC<Props> = ({ openTab, sessionId, initTab, network }) 
                     weight="medium"
                     color={theme.linkText}
                     fontSize={16}
-                    style={{ textDecorationLine: 'none' }}
+                    style={{ textDecorationLine: 'underline' }}
                     onPress={() =>
                       openInTab({
                         url: accountExplorerLink,

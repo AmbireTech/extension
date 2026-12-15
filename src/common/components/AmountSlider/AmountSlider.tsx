@@ -55,21 +55,13 @@ const mixHex = (fromHex: string, toHex: string, amount: number) => {
   return `#${mixChannel(fromRed, toRed)}${mixChannel(fromGreen, toGreen)}${mixChannel(fromBlue, toBlue)}`
 }
 
-// Each theme's fee-tier gradient runs from a muted accent (least staked) to the full accent (most
-// staked). The muted end is the accent pulled halfway towards the page, so the first tier still
-// stands out from the track. Computed from the theme values once, as plain opaque hex colors.
+// Each theme's fee-tier gradient runs from the brand purple (least staked) to the full accent
+// (most staked), so every tier stays a saturated purple that stands out from the gray track.
+// Computed from the theme values once, as plain opaque hex colors.
 const LIGHT_ACCENT_HEX = ThemeColors.primaryAccent[THEME_TYPES.LIGHT]
 const DARK_ACCENT_HEX = ThemeColors.primaryAccent[THEME_TYPES.DARK]
-const LIGHT_MUTED_ACCENT_HEX = mixHex(
-  LIGHT_ACCENT_HEX,
-  ThemeColors.primaryBackground[THEME_TYPES.LIGHT],
-  0.5
-)
-const DARK_MUTED_ACCENT_HEX = mixHex(
-  DARK_ACCENT_HEX,
-  ThemeColors.tertiaryBackground[THEME_TYPES.DARK],
-  0.5
-)
+const LIGHT_BRAND_HEX = ThemeColors.brand[THEME_TYPES.LIGHT]
+const DARK_BRAND_HEX = ThemeColors.brand[THEME_TYPES.DARK]
 
 // Evenly spaced hex colors between (and including) the two endpoints above.
 const buildGradient = (fromHex: string, toHex: string, steps: number) =>
@@ -78,10 +70,10 @@ const buildGradient = (fromHex: string, toHex: string, steps: number) =>
   )
 
 // One color per fee tier, plus one more for the very start (5 for the 4 tiers in
-// SWAP_AND_BRIDGE_FEE_TIERS), from the muted accent to the full accent.
+// SWAP_AND_BRIDGE_FEE_TIERS), from the brand purple to the full accent.
 const PROGRESS_TIER_COLORS = {
-  [THEME_TYPES.LIGHT]: buildGradient(LIGHT_MUTED_ACCENT_HEX, LIGHT_ACCENT_HEX, 5),
-  [THEME_TYPES.DARK]: buildGradient(DARK_MUTED_ACCENT_HEX, DARK_ACCENT_HEX, 5)
+  [THEME_TYPES.LIGHT]: buildGradient(LIGHT_BRAND_HEX, LIGHT_ACCENT_HEX, 5),
+  [THEME_TYPES.DARK]: buildGradient(DARK_BRAND_HEX, DARK_ACCENT_HEX, 5)
 }
 
 interface Props {

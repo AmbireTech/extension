@@ -43,6 +43,7 @@ import {
   toFiatSliderAmount
 } from '@common/utils/amountSlider'
 import { storage } from '@common/services/storage'
+import { hexToRgba } from '@common/styles/utils/common'
 
 import type { Call } from '@ambire-common/libs/accountOp/types'
 import type { WalletStakingMode } from '@common/modules/wallet-staking/constants/staking'
@@ -385,9 +386,9 @@ const useWalletStakingForm = () => {
         label: '$xWALLET',
         valueUsd:
           Number(formatUnits(xWalletBalance, TOKEN_DECIMALS)) * xWalletPrice + unstakedAmountUsd,
-        // Muted gray rather than a brand hue - xWALLET isn't part of the WALLET <-> stkWALLET
+        // Faint gray rather than a brand hue - xWALLET isn't part of the WALLET <-> stkWALLET
         // split this screen moves between, so it reads as a neutral "rest of your balance".
-        color: theme.secondaryText
+        color: hexToRgba(theme.tertiaryText, 0.5)
       }
     ],
     [
