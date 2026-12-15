@@ -13,9 +13,9 @@ type Props = {
   resolveButtonShortText?: string
   resolveDisabled?: boolean
   resolveType?: ButtonProps['type']
-  /** Defaults to `action-request-reject-button`, the ID the e2e tests use on every request screen. */
+  /** Defaults to `ACTION_FOOTER_TEST_IDS.reject`, the ID the e2e tests use on every request screen. */
   rejectButtonTestID?: string
-  /** Defaults to `action-request-resolve-button`, the ID the e2e tests use on every request screen. */
+  /** Defaults to `ACTION_FOOTER_TEST_IDS.resolve`, the ID the e2e tests use on every request screen. */
   resolveButtonTestID?: string
   /**
    * Turns Reject into a button that can also clear the app's whole queue or silence it.

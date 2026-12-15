@@ -12,6 +12,8 @@ import RejectRequestButton from '@common/modules/action-requests/components/Reje
 import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
+import { ACTION_FOOTER_TEST_IDS } from './testIDs'
+
 type Props = {
   onReject?: () => void
   onResolve: () => void
@@ -47,8 +49,8 @@ const ActionFooter = ({
   resolveButtonText,
   resolveDisabled = false,
   resolveType = 'primary',
-  rejectButtonTestID = 'action-request-reject-button',
-  resolveButtonTestID = 'action-request-resolve-button',
+  rejectButtonTestID = ACTION_FOOTER_TEST_IDS.reject,
+  resolveButtonTestID = ACTION_FOOTER_TEST_IDS.resolve,
   withRejectOptions = false,
   rejectOptionsTitle = '',
   rejectOptionText = '',

@@ -20,6 +20,8 @@ import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
+import { ACTION_FOOTER_TEST_IDS } from './testIDs'
+
 // As wide as the resolve button's text, which is inset by the button's padding and border
 const RESOLVE_TEXT_MEASURE_STYLE: ViewStyle = {
   ...StyleSheet.absoluteFill,
@@ -71,8 +73,8 @@ const ActionFooter = ({
   resolveButtonShortText,
   resolveDisabled = false,
   resolveType = 'primary',
-  rejectButtonTestID = 'action-request-reject-button',
-  resolveButtonTestID = 'action-request-resolve-button',
+  rejectButtonTestID = ACTION_FOOTER_TEST_IDS.reject,
+  resolveButtonTestID = ACTION_FOOTER_TEST_IDS.resolve,
   withRejectOptions = false,
   rejectOptionsTitle = '',
   rejectOptionText = '',
