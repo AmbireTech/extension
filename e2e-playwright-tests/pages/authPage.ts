@@ -12,6 +12,8 @@ import { BasePage } from './basePage'
 const ACCOUNT_PICKER_ROW = 'div[data-testid^="add-account-"]'
 const SMART_ACCOUNTS_LOADING_TEXT = 'Loading smart accounts'
 const LINKED_ACCOUNTS_LOADING_TEXT = 'Looking for linked'
+// The selection toggle of an account row. The row's center can hold the copy button of the address
+const ACCOUNT_PICKER_ROW_TOGGLE = 'label[for^="add-account-toggle-"]'
 
 export class AuthPage extends BasePage {
   extensionURL: string
@@ -179,7 +181,7 @@ export class AuthPage extends BasePage {
     await this.click(selectors.getStarted.createNewAccountButton)
     await this.setExtensionPassword()
     await this.click(selectors.getStarted.addMoreAccountsButton)
-    await this.page.locator(locators.smartAccountPicker).click()
+    await this.selectAccountOnPicker(locators.smartAccountPicker)
     // await this.click(selectors.getStarted.smartAccountPicker, 5) // TODO: not working
     await this.click(selectors.getStarted.importAccountButton)
     await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
@@ -199,6 +201,11 @@ export class AuthPage extends BasePage {
     await expect(this.page.locator(ACCOUNT_PICKER_ROW).first()).toBeVisible()
     await expect(this.page.getByText(SMART_ACCOUNTS_LOADING_TEXT)).toBeHidden()
     await expect(this.page.getByText(LINKED_ACCOUNTS_LOADING_TEXT)).toBeHidden()
+  }
+
+  /** Selects the account of the given account picker row with its toggle. */
+  async selectAccountOnPicker(rowLocator: string): Promise<void> {
+    await this.page.locator(rowLocator).locator(ACCOUNT_PICKER_ROW_TOGGLE).click()
   }
 
   async selectHDPath(path: string): Promise<void> {
@@ -223,7 +230,7 @@ export class AuthPage extends BasePage {
     await this.expectButtonEnabled(selectors.getStarted.addMoreAccountsButton)
     await this.click(selectors.getStarted.addMoreAccountsButton)
     await this.selectHDPath(selectors.getStarted.hdPathLegerLive)
-    await this.page.locator(locators.smartAccountPicker).click()
+    await this.selectAccountOnPicker(locators.smartAccountPicker)
     // await this.click(selectors.getStarted.smartAccountPicker, 5) // TODO: not working
     await this.click(selectors.getStarted.importAccountButton)
     await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
@@ -232,7 +239,7 @@ export class AuthPage extends BasePage {
     await this.expectButtonEnabled(selectors.getStarted.addMoreAccountsButton)
     await this.click(selectors.getStarted.addMoreAccountsButton)
     await this.selectHDPath(selectors.getStarted.hdPathLegerLive)
-    await this.page.locator(locators.secondBasicAccountPicker).click()
+    await this.selectAccountOnPicker(locators.secondBasicAccountPicker)
     // await this.click(selectors.getStarted.smartAccountPicker, 5) // TODO: not working
     await this.click(selectors.getStarted.importAccountButton)
     await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)

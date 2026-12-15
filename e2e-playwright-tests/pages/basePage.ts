@@ -58,7 +58,8 @@ const SIGN_BUTTON_READY_TIMEOUT_MS = 30000
 const SIGN_OUTCOME_TIMEOUT_MS = 30000
 // The app asks the user to wait a few seconds before trying again
 const BROADCAST_RETRY_DELAY_MS = 5000
-const HOLD_TO_SIGN_DURATION_MS = 2000
+/** How long tests hold a hold-to-proceed button. The button needs a little under 2 seconds. */
+export const HOLD_TO_SIGN_DURATION_MS = 2000
 const MAX_UNKNOWN_ERROR_TOASTS = 5
 const BLOCKING_SHEET_TIMEOUT_MS = 5000
 const SIGN_CLICK_TIMEOUT_MS = 5000
@@ -473,8 +474,9 @@ export class BasePage {
 
   // assertion methods
   async checkUrl(url: string) {
-    await this.page.waitForURL(`**${url}`, { timeout: 3000 })
-    expect(this.page.url()).toContain(url)
+    await expect(this.page).toHaveURL((currentUrl) => currentUrl.href.includes(url), {
+      timeout: 3000
+    })
   }
 
   async expectElementVisible(selector: string) {

@@ -46,8 +46,6 @@ const SwitchAccountScreen = () => {
           resolveButtonText={isAuthorizing ? t('Switching...') : t('Switch Account')}
           resolveDisabled={isAuthorizing || isRequestBroken}
           rejectButtonText={t('Deny')}
-          resolveButtonTestID="switch-account-button"
-          rejectButtonTestID="switch-account-deny-button"
         />
       )}
       style={{
