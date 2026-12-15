@@ -34,6 +34,10 @@ const useNativeThemeSync = (isSplashHidden: boolean) => {
     // applied with until the next app start.
     Appearance.setColorScheme(selectedThemeType === THEME_TYPES.SYSTEM ? 'unspecified' : themeType)
 
+    // On iOS the native stack screens own the status bar style (the value returned below), so
+    // `StatusBar` would have no effect there.
+    if (isiOS) return
+
     StatusBar.setBarStyle(themeType === THEME_TYPES.DARK ? 'light-content' : 'dark-content', true)
   }, [isSplashHidden, selectedThemeType, themeType])
 
