@@ -2,6 +2,8 @@ import React from 'react'
 import { Pressable } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import { LegendsSvgProps } from '@legends/types/svg'
@@ -33,6 +35,7 @@ const InfoIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
   const icon = (
     <Svg width={width} height={height} viewBox="0 0 16 16" fill="none" {...rest}>
       <Circle
+        strokeWidth={getGlyphStrokeWidth(16)}
         strokeLinecap="round"
         strokeLinejoin="round"
         cx="8"
@@ -41,6 +44,7 @@ const InfoIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
         stroke={color || theme.iconPrimary}
       />
       <Path
+        strokeWidth={getGlyphStrokeWidth(16)}
         strokeLinecap="round"
         strokeLinejoin="round"
         fill={color || theme.iconPrimary}
@@ -48,6 +52,7 @@ const InfoIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
         d="M8.333 5a.333.333 0 1 1-.666 0 .333.333 0 0 1 .666 0Z"
       />
       <Path
+        strokeWidth={getGlyphStrokeWidth(16)}
         strokeLinecap="round"
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}

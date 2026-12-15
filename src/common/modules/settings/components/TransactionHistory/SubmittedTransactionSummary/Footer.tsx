@@ -217,7 +217,7 @@ const Footer: FC<Props> = ({
         ]}
         childrenPosition="left"
       >
-        <RefreshIcon style={spacings.mrMi} width={20} height={20} strokeWidth="2" />
+        <RefreshIcon style={spacings.mrMi} width={20} height={20} />
       </Button>
     </View>
   )

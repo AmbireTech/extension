@@ -1,7 +1,12 @@
 import React from 'react'
 import Svg, { G, Path, SvgProps } from 'react-native-svg'
 
-const PendingToBeConfirmedIcon: React.FC<SvgProps> = ({ width = 24, height = 24 }) => (
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+
+const PendingToBeConfirmedIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24
+}) => (
   <Svg width={width} height={height} viewBox="0 0 20 20">
     <G transform="translate(-2 -2)">
       <G fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -18,7 +23,7 @@ const PendingToBeConfirmedIcon: React.FC<SvgProps> = ({ width = 24, height = 24 
         stroke="#0F71DD"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="1.2"
+        strokeWidth={getGlyphStrokeWidth(20)}
       />
     </G>
   </Svg>

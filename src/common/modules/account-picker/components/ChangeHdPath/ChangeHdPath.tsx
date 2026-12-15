@@ -9,7 +9,7 @@ import { IAccountPickerController } from '@ambire-common/interfaces/accountPicke
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import HeaderButton, { getHeaderIconStrokeWidth } from '@common/components/HeaderButton'
+import HeaderButton from '@common/components/HeaderButton'
 import { SelectValue } from '@common/components/Select/types'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -95,14 +95,7 @@ const ChangeHdPath: React.FC<Props> = ({ disabled, type }) => {
         // Icon only on mobile, where it sits in the screen header
         <HeaderButton
           testID="change-hd-path-btn"
-          icon={
-            <SettingsIcon
-              width={22}
-              height={22}
-              strokeWidth={getHeaderIconStrokeWidth(28, 22)}
-              color={theme.primaryText}
-            />
-          }
+          icon={<SettingsIcon width={22} height={22} color={theme.primaryText} />}
           accessibilityLabel={t('Advanced mode')}
           onPress={openBottomSheet}
           disabled={disabled}

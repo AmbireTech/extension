@@ -141,7 +141,7 @@ const RouteInfo: FC<Props> = ({
           spacings.mtSm
         ]}
       >
-        {isWeb && <WarningIcon strokeWidth={2} width={20} height={20} color={theme.warningText} />}
+        {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
         <Text
           fontSize={isMobile ? 14 : 12}
           weight="medium"
@@ -235,9 +235,7 @@ const RouteInfo: FC<Props> = ({
         <View
           style={[flexbox.directionRow, flexbox.alignCenter, { maxWidth: '100%' }, spacings.mtSm]}
         >
-          {isWeb && (
-            <WarningIcon strokeWidth={2} width={20} height={20} color={theme.warningText} />
-          )}
+          {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
           <Text
             fontSize={isMobile ? 14 : 12}
             weight="medium"
@@ -259,9 +257,7 @@ const RouteInfo: FC<Props> = ({
           ]}
         >
           <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.mrTy]}>
-            {isWeb && (
-              <WarningIcon strokeWidth={2} width={20} height={20} color={theme.warningText} />
-            )}
+            {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
             {disabledSwapProviderIds.length ? (
               <View
                 style={[
@@ -320,9 +316,7 @@ const RouteInfo: FC<Props> = ({
               ]}
             >
               <View style={[flexbox.directionRow, { flexShrink: 1 }, spacings.mrTy]}>
-                {isWeb && (
-                  <WarningIcon strokeWidth={2} width={20} height={20} color={theme.warningText} />
-                )}
+                {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
                 <Text
                   fontSize={isMobile ? 14 : 12}
                   weight="medium"
@@ -364,9 +358,7 @@ const RouteInfo: FC<Props> = ({
               ]}
             >
               <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                {isWeb && (
-                  <WarningIcon strokeWidth={2} width={20} height={20} color={theme.warningText} />
-                )}
+                {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
                 <Text
                   fontSize={isMobile ? 14 : 12}
                   weight="medium"

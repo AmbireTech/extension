@@ -1,19 +1,20 @@
 import React from 'react'
 import Svg, { G, Path, Rect, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+
 import useTheme from '@common/hooks/useTheme'
 
-const SwapAndBridgeIcon: React.FC<SvgProps> = ({
+const SwapAndBridgeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   width = 24,
   height = 24,
   color,
-  strokeWidth = 1.5,
   ...rest
 }) => {
   const { theme } = useTheme()
 
   return (
-    <Svg width={width} height={height} viewBox="0 0 24 24" {...rest}>
+    <Svg width={width} height={height} viewBox="-1.46 -1.46 26.93 26.93" {...rest}>
       <Rect width={width} height={width} transform="translate(24 0) rotate(90)" fill="none" />
       <G transform="translate(3.385 1.23)">
         <Path
@@ -23,7 +24,7 @@ const SwapAndBridgeIcon: React.FC<SvgProps> = ({
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={strokeWidth}
+          strokeWidth={getGlyphStrokeWidth(26.93)}
         />
         <Path
           d="M57.68,10.949l4.308-4.308m0,0L57.68,2.333m4.308,4.308H49.526a3.692,3.692,0,0,0-3.692,3.692v1.692"
@@ -32,7 +33,7 @@ const SwapAndBridgeIcon: React.FC<SvgProps> = ({
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={strokeWidth}
+          strokeWidth={getGlyphStrokeWidth(26.93)}
         />
       </G>
     </Svg>

@@ -12,13 +12,13 @@ const EmailRecoveryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
 }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 50 50" {...rest}>
+    <Svg width={width} height={height} viewBox="-5 -5 60 60" {...rest}>
       <G
         fill="none"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={getGlyphStrokeWidth(50)}
+        strokeWidth={getGlyphStrokeWidth(60)}
       >
         <G>
           <Path d="M49 32.2A16.788 16.788 0 0 1 32.2 49l2.52-4.2" />

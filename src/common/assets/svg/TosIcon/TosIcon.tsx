@@ -1,10 +1,23 @@
 import React, { FC } from 'react'
 import { G, Path, Svg, SvgProps } from 'react-native-svg'
 
-const TosIcon: FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+
+const TosIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   return (
-    <Svg viewBox="0 0 22.568 24.75" width={width} height={height} {...rest}>
-      <G fill="none" stroke={color} strokeWidth="1.5">
+    <Svg viewBox="-2.16 -2.16 26.88 29.06" width={width} height={height} {...rest}>
+      <G
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+        stroke={color}
+        strokeWidth={getGlyphStrokeWidth(29.06)}
+      >
         <Path strokeLinecap="round" strokeLinejoin="round" d="M6.545 15.273H12" />
         <Path strokeLinecap="round" strokeLinejoin="round" d="M6.545 10.909h8.727" />
         <Path

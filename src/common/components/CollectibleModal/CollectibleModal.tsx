@@ -105,13 +105,7 @@ const CollectibleModal = ({
               hasBottomSpacing={false}
               style={flexbox.flex1}
             >
-              <OpenIcon
-                color={theme.primaryText}
-                width={18}
-                height={18}
-                strokeWidth="2"
-                style={spacings.mrTy}
-              />
+              <OpenIcon color={theme.primaryText} width={18} height={18} style={spacings.mrTy} />
             </Button>
           )}
           {shouldDisplayHideCollectionAction && (

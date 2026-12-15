@@ -12,7 +12,7 @@ const ClockIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
 }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 16 16" {...rest}>
+    <Svg width={width} height={height} viewBox="-1.06 -1.06 18.12 18.12" {...rest}>
       <G transform="translate(-738 -182)">
         <Path
           d="M34.894,33.646l-2.48-1.48a1.772,1.772,0,0,1-.784-1.376V27.51"
@@ -21,7 +21,7 @@ const ClockIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={getGlyphStrokeWidth(16)}
+          strokeWidth={getGlyphStrokeWidth(18.12)}
         />
         <G
           strokeLinecap="round"
@@ -29,7 +29,7 @@ const ClockIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
           transform="translate(738 182)"
           fill="none"
           stroke={color}
-          strokeWidth={getGlyphStrokeWidth(16)}
+          strokeWidth={getGlyphStrokeWidth(18.12)}
         >
           <Circle cx="8" cy="8" r="8" stroke="none" />
           <Circle cx="8" cy="8" r="7.25" fill="none" />

@@ -4,9 +4,6 @@ import Svg, { Circle, G, Path, SvgProps } from 'react-native-svg'
 import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-// Drawn edge to edge, so its line is set as for the 21 box it would fill with the usual margins
-const STROKE_WIDTH = getGlyphStrokeWidth(21)
-
 const DarkModeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   width = 17,
   height = 17,
@@ -15,7 +12,7 @@ const DarkModeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
 }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 16.757 16.752" {...rest}>
+    <Svg width={width} height={height} viewBox="-1.43 -1.05 18.94 18.94" {...rest}>
       <G transform="translate(-723.527 -571)">
         <Circle cx="8" cy="8" r="8" transform="translate(724.284 571)" fill="none" />
         <Path
@@ -25,7 +22,7 @@ const DarkModeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
           stroke={color || theme.primaryAccent}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={STROKE_WIDTH}
+          strokeWidth={getGlyphStrokeWidth(18.94)}
         />
       </G>
     </Svg>

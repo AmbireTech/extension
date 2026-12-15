@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Circle, Path, Rect, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const KeyStoreSettingsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -12,7 +12,7 @@ const KeyStoreSettingsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
 }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 24 24" {...rest} fill="none">
+    <Svg width={width} height={height} viewBox="-1.75 -1.75 27.5 27.5" {...rest} fill="none">
       <Rect
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -21,28 +21,29 @@ const KeyStoreSettingsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         x="5"
         y="1"
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(27.5)}
         rx="2"
       />
       <Path
+        strokeWidth={getGlyphStrokeWidth(27.5)}
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         d="M17 14.375H7"
       />
+      {/* The masked password is drawn as dots: its asterisks clog at this line width */}
+      <Circle cx="7.94" cy="10.94" r="1.1" fill={color || theme.iconPrimary} />
+      <Circle cx="12" cy="10.94" r="1.1" fill={color || theme.iconPrimary} />
+      <Circle cx="16.06" cy="10.94" r="1.1" fill={color || theme.iconPrimary} />
       <Path
-        stroke={color || theme.iconPrimary}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="m12 10 .179.627.633-.158-.454.469.454.468-.633-.158-.179.627-.179-.627-.633.158.454-.469-.454-.468.633.158L12 10ZM7.938 10l.179.627.632-.158-.453.469.453.468-.632-.158-.18.627-.179-.627-.632.158.453-.469-.453-.468.632.158.18-.627ZM16.063 10l.178.627.633-.158-.453.469.453.468-.633-.158-.178.627-.18-.627-.632.158.453-.469-.453-.468.633.158.178-.627Z"
-      />
-      <Path
+        strokeWidth={getGlyphStrokeWidth(27.5)}
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         d="M9.5 3.5h5"
       />
       <Circle
+        strokeWidth={getGlyphStrokeWidth(27.5)}
         strokeLinecap="round"
         strokeLinejoin="round"
         cx="12"

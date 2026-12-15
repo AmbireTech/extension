@@ -1,9 +1,11 @@
 import React, { FC, memo } from 'react'
 import { G, Path, Svg, SvgProps } from 'react-native-svg'
 
-const SecurityIcon: FC<SvgProps> = ({ width, height, color = '#fff' }) => {
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+
+const SecurityIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({ width, height, color = '#fff' }) => {
   return (
-    <Svg width={width} height={height} viewBox="0 0 19.33 21.511">
+    <Svg width={width} height={height} viewBox="-1.75 -1.73 22.83 24.99">
       <G transform="translate(-6.336 -5.237)">
         <G transform="translate(3.995 3.997)">
           <Path
@@ -12,7 +14,7 @@ const SecurityIcon: FC<SvgProps> = ({ width, height, color = '#fff' }) => {
             stroke={color}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth="1.5"
+            strokeWidth={getGlyphStrokeWidth(24.99)}
           />
           <Path
             d="M12,10.92h-.13a1.765,1.765,0,1,1,.13,0Z"
@@ -21,7 +23,7 @@ const SecurityIcon: FC<SvgProps> = ({ width, height, color = '#fff' }) => {
             stroke={color}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth="1.5"
+            strokeWidth={getGlyphStrokeWidth(24.99)}
           />
           <Path
             d="M10.01,13.72a1.3,1.3,0,0,0,0,2.33,3.872,3.872,0,0,0,3.97,0,1.3,1.3,0,0,0,0-2.33A3.872,3.872,0,0,0,10.01,13.72Z"
@@ -30,7 +32,7 @@ const SecurityIcon: FC<SvgProps> = ({ width, height, color = '#fff' }) => {
             stroke={color}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth="1.5"
+            strokeWidth={getGlyphStrokeWidth(24.99)}
           />
         </G>
       </G>

@@ -46,8 +46,6 @@ const CONNECTOR_SVG_HEIGHT = CONNECTOR_HEIGHT + CONNECTOR_CENTER
 const CONNECTOR_DASHES = '2 2'
 
 const SEND_ICON_SIZE = 16
-/** The design draws the icon with a 1.5px line at 16px. SendIcon's line is set in its 24px box */
-const SEND_ICON_STROKE_WIDTH = (1.5 * 24) / SEND_ICON_SIZE
 
 interface AccountChipProps {
   type: 'private' | 'public'
@@ -133,12 +131,7 @@ const SendConnector = () => {
         <Text fontSize={12} weight="medium">
           {t('Send')}
         </Text>
-        <SendIcon
-          width={SEND_ICON_SIZE}
-          height={SEND_ICON_SIZE}
-          strokeWidth={SEND_ICON_STROKE_WIDTH}
-          color={theme.primaryText}
-        />
+        <SendIcon width={SEND_ICON_SIZE} height={SEND_ICON_SIZE} color={theme.primaryText} />
       </GlassView>
     </View>
   )

@@ -63,7 +63,7 @@ export const ReceiveButton = memo(function ReceiveButton({
 
   return (
     <AnimatedPressable onPress={handleReceive} style={[spacings.mlTy, animStyle]} {...bindAnim}>
-      <ReceiveIcon width={size} height={size} strokeWidth={size < 24 ? '1.5' : '1.2'} />
+      <ReceiveIcon width={size} height={size} />
     </AnimatedPressable>
   )
 })

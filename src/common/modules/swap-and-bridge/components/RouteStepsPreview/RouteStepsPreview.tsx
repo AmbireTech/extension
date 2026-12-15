@@ -77,7 +77,6 @@ const RouteDetailsRow = ({
             width={14}
             height={14}
             style={spacings.mrMi}
-            strokeWidth={2.2}
           />
         )}
         <Text
