@@ -59,7 +59,7 @@ const SWAP_PROVIDER_HOSTS = ['li.quest', 'dedicated-backend.socket.tech']
 const isRequestToSwapProvider = ({ url }: OutgoingRequest) =>
   SWAP_PROVIDER_HOSTS.includes(url.hostname)
 
-/** The services of `OPT_OUT_SERVICES` and the swap providers, by whether `requests` reached them */
+/** The URLs of `requests` to each service of `OPT_OUT_SERVICES` and to the swap providers */
 const getServicesReached = (requests: OutgoingRequest[]) => ({
   ...Object.fromEntries(
     OPT_OUT_SERVICES.map(({ flag, isRequestToService }) => [
@@ -81,7 +81,7 @@ test.describe('general settings', { tag: '@generalSettings' }, () => {
     await pages.initWithStorage(baParams)
 
     await test.step('turn on max privacy', async () => {
-      await expect(pages.privacy.page.getByTestId(selectors.fullBalance)).toBeVisible()
+      await pages.dashboard.waitForPortfolioLoaded()
       await pages.privacy.openPrivacySettings()
       await pages.privacy.turnOnMaxPrivacy()
     })
@@ -103,7 +103,7 @@ test.describe('general settings', { tag: '@generalSettings' }, () => {
 
     await test.step('restart the wallet', async () => {
       await pages.restartExtension()
-      await pages.dashboard.getTotalBalanceUsd()
+      await pages.dashboard.waitForPortfolioLoaded()
       await pages.privacy.page.waitForTimeout(DASHBOARD_REQUESTS_WINDOW_MS)
     })
 
@@ -131,18 +131,18 @@ test.describe('general settings', { tag: '@generalSettings' }, () => {
     await pages.initWithStorage(saParams)
 
     await test.step('with every option on, the wallet calls each service', async () => {
-      const outgoingRequests = await pages.privacy.recordOutgoingRequests()
+      const requestsWithOptionsOn = await pages.privacy.recordOutgoingRequests()
       await pages.restartExtension()
-      await pages.dashboard.getTotalBalanceUsd()
+      await pages.dashboard.waitForPortfolioLoaded()
 
       // Every service gets a request, or the check after turning them off below proves nothing
       await expect
         .poll(
           () =>
-            Object.entries(getServicesReached(outgoingRequests))
+            Object.entries(getServicesReached(requestsWithOptionsOn))
               .filter(([, requestUrls]) => !requestUrls.length)
               .map(([service]) => service),
-          { message: 'Services the wallet called no more with every option on' }
+          { message: 'Services that got no request with every option on' }
         )
         .toEqual([])
     })
@@ -158,18 +158,18 @@ test.describe('general settings', { tag: '@generalSettings' }, () => {
       await pages.privacy.turnOffSwapProviders()
     })
 
-    const outgoingRequests = await pages.privacy.recordOutgoingRequests()
+    const requestsWithOptionsOff = await pages.privacy.recordOutgoingRequests()
 
     await test.step('restart the wallet', async () => {
       await pages.restartExtension()
-      await pages.dashboard.getTotalBalanceUsd()
+      await pages.dashboard.waitForPortfolioLoaded()
       await pages.privacy.page.waitForTimeout(DASHBOARD_REQUESTS_WINDOW_MS)
     })
 
     await test.step('no turned off service got a request', async () => {
       expect(
         Object.fromEntries(
-          Object.entries(getServicesReached(outgoingRequests)).filter(
+          Object.entries(getServicesReached(requestsWithOptionsOff)).filter(
             ([, requestUrls]) => requestUrls.length
           )
         ),
@@ -212,8 +212,8 @@ let sharedPages: PageManager
 const getBalanceDifference = (balanceUsd: number, otherBalanceUsd: number) =>
   Math.abs(balanceUsd - otherBalanceUsd) / Math.max(balanceUsd, otherBalanceUsd)
 
-// The accounts of one wallet, so the tests share it: the vault the first one adds is the account
-// the second one moves
+// The accounts of one wallet, so the tests share it: both use the vault that `beforeAll` adds as a
+// view-only account
 test.describe('account settings', { tag: '@generalSettings' }, () => {
   test.describe.configure({ mode: 'default' })
 

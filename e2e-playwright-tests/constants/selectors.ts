@@ -78,12 +78,12 @@ const selectors = {
     tokenBalance: '[data-testid^="token-balance"]',
     // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
     tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,
-    // Only the plain tokens of the network: the Gas Tank and rewards tokens have a suffix
     // A DeFi app on a network, as `defi-position-<chain id>-<app name>`, and its balance in it
     defiPosition: (chainId: string, providerName: string) =>
       `defi-position-${chainId}-${providerName}`,
     defiPositions: '[data-testid^="defi-position-"]:has([data-testid="defi-position-balance"])',
     defiPositionBalance: 'defi-position-balance',
+    // Only the plain tokens of the network: the Gas Tank and rewards tokens have a suffix
     networkTokenUsdValues: (chainId: string) =>
       `[data-testid^="token-usd-value-"][data-testid$=".${chainId}"]`,
     // Renders only once every network of the portfolio has loaded
@@ -120,10 +120,10 @@ const selectors = {
     // Inside an account row of Settings > Accounts
     editAccountNameButton: 'edit-btn-for-edit-account-name',
     dragHandle: 'drag-handle',
-    subtractLoansToggle: 'borrowed-funds-setting-toggle',
     // The sheet that renames an account
     accountNameInput: 'edit-account-name',
     saveAccountNameButton: 'edit-account-name-save-button',
+    subtractLoansToggle: 'borrowed-funds-setting-toggle',
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
     historyTransactionRow: 'submitted-transaction-summary', // one per transaction, also on the dashboard Activity tab

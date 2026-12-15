@@ -83,6 +83,7 @@ export class PageManager {
 
   async initWithoutStorage(): Promise<void> {
     const { page, context, extensionURL } = await bootstrap('')
+    this.context = context
 
     const bootstrapContext = {
       page,

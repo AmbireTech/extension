@@ -380,7 +380,7 @@ export class SettingsPage extends BasePage {
   async setSubtractLoansFromBalance(isOn: boolean) {
     await this.openSettingsGeneral()
     const toggle = this.page.getByTestId(selectors.settings.subtractLoansToggle)
-    await toggle.click()
+    if ((await toggle.locator(selectors.toggleCheckbox).isChecked()) !== isOn) await toggle.click()
     await this.expectSubtractLoansFromBalance(isOn)
   }
 

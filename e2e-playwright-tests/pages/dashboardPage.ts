@@ -11,6 +11,26 @@ import { BasePage, parseUsdAmount } from './basePage'
 const SELECT_ACCOUNT_TIMEOUT = 15000
 const PORTFOLIO_READY_TIMEOUT_MS = 60000
 
+/**
+ * Reads a USD amount shown in the app. Throws when it is not a number, so a check never passes on
+ * an amount it could not read.
+ */
+const readShownUsdAmount = (amountText: string, whatItIs: string) => {
+  const amount = parseUsdAmount(amountText)
+  if (!Number.isFinite(amount)) throw new Error(`Could not read ${whatItIs} (got "${amountText}")`)
+
+  return amount
+}
+
+/** Reads the USD amounts shown in the app, by the test ID of the element each is in */
+const readShownUsdAmountsByTestId = (amountTextsByTestId: string[][]): Record<string, number> =>
+  Object.fromEntries(
+    amountTextsByTestId.map(([testId = '', amountText = '']) => [
+      testId,
+      readShownUsdAmount(amountText, testId)
+    ])
+  )
+
 export class DashboardPage extends BasePage {
   extensionURL: string
 
@@ -37,18 +57,19 @@ export class DashboardPage extends BasePage {
       .toBe(accountAddr)
   }
 
-  /** Waits until every network of the portfolio has loaded, and returns the total balance in USD */
-  async getTotalBalanceUsd(): Promise<number> {
+  /** Waits until every network of the portfolio has loaded */
+  async waitForPortfolioLoaded() {
     await expect(this.page.getByTestId(selectors.dashboard.tokensListFooter)).toBeAttached({
       timeout: PORTFOLIO_READY_TIMEOUT_MS
     })
-    const totalBalanceText = await this.page.getByTestId(selectors.fullBalance).innerText()
-    const totalBalanceUsd = parseUsdAmount(totalBalanceText)
-    if (!Number.isFinite(totalBalanceUsd)) {
-      throw new Error(`Could not read the total balance (got "${totalBalanceText}")`)
-    }
+  }
 
-    return totalBalanceUsd
+  /** Waits until every network of the portfolio has loaded, and returns the total balance in USD */
+  async getTotalBalanceUsd(): Promise<number> {
+    await this.waitForPortfolioLoaded()
+    const totalBalanceText = await this.page.getByTestId(selectors.fullBalance).innerText()
+
+    return readShownUsdAmount(totalBalanceText, 'the total balance')
   }
 
   /**
@@ -56,25 +77,17 @@ export class DashboardPage extends BasePage {
    * until every network has loaded, so a list without the network's tokens is final.
    */
   async getNetworkTokenUsdValues(chainId: string): Promise<Record<string, number>> {
-    await expect(this.page.getByTestId(selectors.dashboard.tokensListFooter)).toBeAttached({
-      timeout: PORTFOLIO_READY_TIMEOUT_MS
-    })
+    await this.waitForPortfolioLoaded()
     const usdValues = await this.page
       .locator(selectors.dashboard.networkTokenUsdValues(chainId))
       .evaluateAll((elements) =>
-        elements.map((element) => [element.getAttribute('data-testid'), element.textContent ?? ''])
+        elements.map((element) => [
+          element.getAttribute('data-testid') ?? '',
+          element.textContent ?? ''
+        ])
       )
 
-    return Object.fromEntries(
-      usdValues.map(([testId, usdValueText]) => {
-        const usdValue = parseUsdAmount(usdValueText ?? '')
-        if (!Number.isFinite(usdValue)) {
-          throw new Error(`Could not read the USD value of ${testId} (got "${usdValueText}")`)
-        }
-
-        return [testId, usdValue]
-      })
-    )
+    return readShownUsdAmountsByTestId(usdValues)
   }
 
   /**
@@ -102,16 +115,7 @@ export class DashboardPage extends BasePage {
         selectors.dashboard.defiPositionBalance
       )
 
-    return Object.fromEntries(
-      balances.map(([testId, balanceText]) => {
-        const balanceUsd = parseUsdAmount(balanceText)
-        if (!Number.isFinite(balanceUsd)) {
-          throw new Error(`Could not read the balance of ${testId} (got "${balanceText}")`)
-        }
-
-        return [testId, balanceUsd]
-      })
-    )
+    return readShownUsdAmountsByTestId(balances)
   }
 
   /** The USD value of a token on the dashboard, or 0 when it has no row there, like with no balance or a collapsed dust amount. Throws when the row shows no price. */

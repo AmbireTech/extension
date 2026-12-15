@@ -10,10 +10,10 @@ import { PageManager } from '../../../pages/utils/page_instances'
 const BASE_CHAIN_ID = 8453
 const OPTIMISM_CHAIN_ID = '10'
 const AMBIRE_BASE_RPC_URL = 'https://invictus.ambire.com/base'
+const AMBIRE_ETHEREUM_RPC_URL = 'https://invictus.ambire.com/ethereum'
 // The user's own RPCs, on a domain kept for examples. The test answers them itself
 const OWN_BASE_RPC_URL = 'https://own-rpc.example.com/base'
 const OWN_ETHEREUM_RPC_URL = 'https://own-rpc.example.com/ethereum'
-const AMBIRE_ETHEREUM_RPC_URL = 'https://invictus.ambire.com/ethereum'
 // The prices of the other tokens may move while the test runs
 const TOTAL_BALANCE_TOLERANCE_USD = 1
 
@@ -103,7 +103,7 @@ test.describe('network connection', { tag: '@networkManagement' }, () => {
       ownRpcRequests.length = 0
 
       await sharedPages.restartExtension()
-      await sharedPages.dashboard.getTotalBalanceUsd()
+      await sharedPages.dashboard.waitForPortfolioLoaded()
 
       expect(ownRpcRequests.length, 'The wallet loads Base through the saved RPC').toBeGreaterThan(
         0

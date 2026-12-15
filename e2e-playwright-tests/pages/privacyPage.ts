@@ -4,8 +4,6 @@ import { expect, Route } from '@playwright/test'
 
 import { BasePage } from './basePage'
 
-const TOGGLE_CHECKBOX = selectors.toggleCheckbox
-
 /** A request that left the browser */
 export interface OutgoingRequest {
   url: URL
@@ -59,7 +57,7 @@ export class PrivacyPage extends BasePage {
     await this.click(selectors.privacy.rpcAddButton)
   }
 
-  /** The RPC addresses listed in the open RPC sheet */
+  /** An RPC address in the list of the open RPC sheet */
   getListedRpcUrl(rpcUrl: string) {
     // The sheet's hidden copy, which it measures its height with, lists the same addresses
     return this.page.getByText(rpcUrl, { exact: true }).filter({ visible: true })
@@ -69,19 +67,24 @@ export class PrivacyPage extends BasePage {
   async turnOffOptOut(flag: string) {
     const toggle = this.page.getByTestId(selectors.privacy.optOutToggle(flag))
     await toggle.click()
-    await expect(toggle.locator(TOGGLE_CHECKBOX), `${flag} is turned off`).not.toBeChecked()
+    await expect(
+      toggle.locator(selectors.toggleCheckbox),
+      `${flag} is turned off`
+    ).not.toBeChecked()
   }
 
-  /** Whether an option of the Custom privacy tab is on, by the feature flag it sets */
+  /** The checkbox that is checked while an option of the Custom privacy tab is on */
   getOptOutCheckbox(flag: string) {
-    return this.page.getByTestId(selectors.privacy.optOutToggle(flag)).locator(TOGGLE_CHECKBOX)
+    return this.page
+      .getByTestId(selectors.privacy.optOutToggle(flag))
+      .locator(selectors.toggleCheckbox)
   }
 
   /** The swap providers of the Custom privacy tab that are on */
   getSwapProvidersOn() {
     return this.page
       .locator(selectors.privacy.swapProviderToggles)
-      .locator(`${TOGGLE_CHECKBOX}:checked`)
+      .locator(`${selectors.toggleCheckbox}:checked`)
   }
 
   /** Turns off every swap provider of the Custom privacy tab that is on */
@@ -90,12 +93,9 @@ export class PrivacyPage extends BasePage {
     await expect(toggles.first()).toBeVisible()
 
     for (const toggle of await toggles.all()) {
-      if (await toggle.locator(TOGGLE_CHECKBOX).isChecked()) await toggle.click()
+      if (await toggle.locator(selectors.toggleCheckbox).isChecked()) await toggle.click()
     }
-    await expect(
-      toggles.locator(`${TOGGLE_CHECKBOX}:checked`),
-      'Every swap provider is turned off'
-    ).toHaveCount(0)
+    await expect(this.getSwapProvidersOn(), 'Every swap provider is turned off').toHaveCount(0)
   }
 
   /**
