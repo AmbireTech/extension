@@ -1,8 +1,9 @@
+import selectors from 'constants/selectors'
 import BootstrapContext from 'interfaces/bootstrapContext'
 import { StabilityPage } from 'pages/stabilityPage'
 
 import { bootstrapWithStorage, openSessionTab } from '@helpers/bootstrap'
-import { test as base } from '@playwright/test'
+import { expect, test as base } from '@playwright/test'
 
 import { PageManager } from '../pages/utils/page_instances'
 import { stopBroadcastMocks } from '../utils/broadcastMock'
@@ -63,7 +64,14 @@ export const test = base.extend<PageFixtures, WorkerFixtures>({
 
     let session = sharedSessions.get(sharedStorage)
     if (!session) {
-      session = bootstrapWithStorage('', sharedStorage, false, { isShared: true })
+      // `bootstrapWithStorage` returns once it clicks Unlock. The session is ready only after the
+      // unlock ends, or the next tab would see the unlock screen while it is still loading.
+      session = bootstrapWithStorage('', sharedStorage, false, { isShared: true }).then(
+        async (startedSession) => {
+          await expect(startedSession.page.getByTestId(selectors.accountSelectBtn)).toBeVisible()
+          return startedSession
+        }
+      )
       sharedSessions.set(sharedStorage, session)
     }
 

@@ -78,8 +78,9 @@ async function waitForServiceWorker(context: BrowserContext): Promise<Worker> {
  * Launches the persistent context with the extension loaded and waits for the
  * extension's service worker to come up and returns a fresh page.
  *
- * A shared context is closed by its owner (the `sharedSession` fixture), so launching
- * another context doesn't close it.
+ * A shared context is closed by its owner (the `sharedSessions` fixture), so launching
+ * another context doesn't close it. Launching any context closes the previous non-shared one,
+ * which the test that started it leaves open.
  */
 
 async function initBrowser(
@@ -92,7 +93,7 @@ async function initBrowser(
   context: BrowserContext
 }> {
   // Close any previously opened context before creating a new one
-  if (currentContext && !isShared) {
+  if (currentContext) {
     try {
       await currentContext.close()
     } catch (err) {
