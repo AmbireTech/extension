@@ -105,7 +105,7 @@ const DashboardHeader = () => {
           >
             <Animated.View style={burgerAnimStyle}>
               {isSidePanel && isSettingsTabOpen ? (
-                <CloseIcon color="#FFFFFF" width={15} height={15} />
+                <CloseIcon color="#FFFFFF" width={13} height={13} />
               ) : (
                 <BurgerIcon color="#FFFFFF" width={28} height={28} />
               )}

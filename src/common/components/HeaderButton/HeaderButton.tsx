@@ -17,7 +17,7 @@ type Props = {
   | { type: 'close' | 'back' }
   /**
    * Any other header action, like a settings or scan icon. Draw it about 16px big in
-   * `theme.primaryText`, with `getHeaderIconStrokeWidth` for its stroke, like the iOS toolbar symbols
+   * `theme.primaryText`, at the icons' own stroke, like the iOS toolbar symbols
    */
   | { icon: ReactNode; accessibilityLabel: string }
 )
