@@ -10,7 +10,7 @@ import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
-import { ACCENT_PRIMITIVES } from '@common/styles/theme/primitives'
+import ThemeColors from '@common/styles/themeConfig'
 import { THEME_TYPES } from '@common/styles/theme/types'
 import { snapSliderAmount } from '@common/utils/amountSlider'
 
@@ -55,20 +55,11 @@ const mixHex = (fromHex: string, toHex: string, amount: number) => {
   return `#${mixChannel(fromRed, toRed)}${mixChannel(fromGreen, toGreen)}${mixChannel(fromBlue, toBlue)}`
 }
 
-// The two ends of the fee-tier gradient below - light purple (least staked) to Ambire's primary
-// brand purple, primaryAccent300 (most staked) - pushed a bit past the raw theme constants
-// (lighter start, deeper end) for more visible variation between tiers. Fixed rather than
-// theme-resolved, so they always stay valid, opaque colors regardless of the active theme.
-const GRADIENT_START_HEX = mixHex(
-  ACCENT_PRIMITIVES.primaryAccent200[THEME_TYPES.DARK],
-  '#FFFFFF',
-  0.35
-)
-const GRADIENT_END_HEX = mixHex(
-  ACCENT_PRIMITIVES.primaryAccent300[THEME_TYPES.LIGHT],
-  '#000000',
-  0.28
-)
+// The two ends of the fee-tier gradient below - the dark theme's light accent (least staked) to
+// the light theme's deep accent (most staked). Fixed rather than theme-resolved, so they always
+// stay valid, opaque colors regardless of the active theme.
+const GRADIENT_START_HEX = ThemeColors.primaryAccent[THEME_TYPES.DARK]
+const GRADIENT_END_HEX = ThemeColors.primaryAccent[THEME_TYPES.LIGHT]
 
 // Evenly spaced hex colors between (and including) the two endpoints above.
 const buildGradient = (fromHex: string, toHex: string, steps: number) =>
@@ -77,7 +68,7 @@ const buildGradient = (fromHex: string, toHex: string, steps: number) =>
   )
 
 // One color per fee tier, plus one more for the very start (5 for the 4 tiers in
-// SWAP_AND_BRIDGE_FEE_TIERS), from light purple to Ambire's primary brand purple.
+// SWAP_AND_BRIDGE_FEE_TIERS), from the light accent to the deep accent.
 const PROGRESS_TIER_COLORS = buildGradient(GRADIENT_START_HEX, GRADIENT_END_HEX, 5)
 
 interface Props {
@@ -110,7 +101,7 @@ const AmountSlider = ({
   const { t } = useTranslation()
   const { styles, themeType } = useTheme(getStyles)
   // On a dark background a lighter fill reads as more prominent, so in dark mode the gradient
-  // runs the other way - most staked ends up light purple instead of Ambire purple.
+  // runs the other way - most staked ends up the light accent instead of the deep one.
   const progressTierColors = useMemo(
     () =>
       themeType === THEME_TYPES.DARK ? [...PROGRESS_TIER_COLORS].reverse() : PROGRESS_TIER_COLORS,

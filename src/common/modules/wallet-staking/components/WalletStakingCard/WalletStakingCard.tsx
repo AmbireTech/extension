@@ -32,9 +32,9 @@ const WalletStakingCard = () => {
       [
         hexToRgba(theme.secondaryAccent300, 0.12),
         hexToRgba(theme.secondaryAccent300, 0),
-        hexToRgba(theme.brand, 0.16)
+        hexToRgba(theme.primaryAccent, 0.16)
       ] as const,
-    [theme.brand, theme.secondaryAccent300]
+    [theme.primaryAccent, theme.secondaryAccent300]
   )
   const [bindAnimation, animatedStyle] = useCustomHover({
     property: 'backgroundColor',

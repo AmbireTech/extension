@@ -118,8 +118,9 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: '#2F343D',
     [THEME_TYPES.DARK]: '#101114'
   },
+  /** Text links. Light reads the action accent; the bright brand purple is never body text */
   linkText: {
-    [THEME_TYPES.LIGHT]: ACCENT_PRIMITIVES.primaryAccent300[THEME_TYPES.LIGHT],
+    [THEME_TYPES.LIGHT]: '#2A1866',
     [THEME_TYPES.DARK]: '#B39BFF'
   },
   /**

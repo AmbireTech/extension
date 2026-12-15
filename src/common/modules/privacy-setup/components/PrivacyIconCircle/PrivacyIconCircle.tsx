@@ -30,7 +30,7 @@ const PrivacyIconCircle: FC<Props> = ({ children }) => {
         }
       ]}
     >
-      <PrivacyIcon width={28} height={28} color={theme.brand} />
+      <PrivacyIcon width={28} height={28} color={theme.primaryAccent} />
       {children}
     </View>
   )

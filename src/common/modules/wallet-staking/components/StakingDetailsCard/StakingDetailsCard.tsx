@@ -64,7 +64,7 @@ const StakingDetailsCard = ({ form }: Props) => {
                 {currentFeePercent.toFixed(2)}%
               </Text>
             )}
-            <Text fontSize={22} weight="semiBold" color={theme.brand}>
+            <Text fontSize={22} weight="semiBold" color={theme.primaryAccent}>
               {projectedFeePercent.toFixed(2)}%
             </Text>
           </View>

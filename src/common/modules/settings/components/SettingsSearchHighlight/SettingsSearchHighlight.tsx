@@ -60,8 +60,8 @@ const SettingsSearchHighlight = ({ onEnd }: Props) => {
           pointerEvents: 'none',
           opacity,
           borderWidth: HIGHLIGHT_BORDER_WIDTH,
-          borderColor: theme.brand,
-          backgroundColor: hexToRgba(theme.brand, HIGHLIGHT_BACKGROUND_OPACITY)
+          borderColor: theme.primaryAccent,
+          backgroundColor: hexToRgba(theme.primaryAccent, HIGHLIGHT_BACKGROUND_OPACITY)
         }
       ]}
     />
