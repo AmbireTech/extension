@@ -7,6 +7,7 @@ import { expect } from '@playwright/test'
 import { BasePage } from './basePage'
 
 const PRESENCE_TIMEOUT = 4000
+const SEED_ROW = '[data-testid^="recovery-phrase-row-"]'
 
 const DUMMY_SEED = 'dummy seed phrase canyon pigeon meadow orbit lunch erupt promote silver casino'
 
@@ -35,7 +36,11 @@ export class RecoveryPhrasesPage extends BasePage {
   }
 
   async getSeedCount(): Promise<number> {
-    return this.page.locator('[data-testid^="recovery-phrase-row-"]').count()
+    return this.page.locator(SEED_ROW).count()
+  }
+
+  async expectSeedCount(expectedCount: number) {
+    await expect(this.page.locator(SEED_ROW)).toHaveCount(expectedCount)
   }
 
   async getFirstSeedId(): Promise<string> {

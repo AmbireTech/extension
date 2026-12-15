@@ -289,7 +289,7 @@ const Main = ({
             />
           )}
         </View>
-        <View style={flexbox.flex1}>
+        <View style={flexbox.flex1} testID="sign-message-content">
           <ExpandableCard
             key={messageVisualizationKey}
             enableToggleExpand={visualizeHumanized && !shouldUseTypedMessageCard}
