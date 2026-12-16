@@ -17,6 +17,7 @@
     "auth": "npx playwright test -g @auth",
     "dashboard": "npx playwright test -g @dashboard",
     "gas:tank": "npx playwright test -g @gasTank",
+    "settings:general": "npx playwright test -g @generalSettings",
     "settings:add:account": "npx playwright test -g @addAccount",
     "settings:add:token": "npx playwright test -g @addToken",
     "settings:keystore": "npx playwright test -g @keystore",

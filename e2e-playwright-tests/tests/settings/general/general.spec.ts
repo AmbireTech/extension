@@ -238,6 +238,8 @@ test.describe('account settings', { tag: '@generalSettings' }, () => {
     let totalWithoutLoansUsd = 0
 
     await test.step('with loans counted, read the total and the balance in each DeFi app', async () => {
+      await sharedPages.settings.setSubtractLoansFromBalance(false)
+      await sharedPages.dashboard.navigateToDashboard()
       await sharedPages.dashboard.selectAccount(LOAN_VAULT_ADDRESS)
       totalBalanceUsd = await sharedPages.dashboard.getTotalBalanceUsd()
       defiBalancesUsd = await sharedPages.dashboard.getDefiPositionBalancesUsd([
@@ -253,10 +255,10 @@ test.describe('account settings', { tag: '@generalSettings' }, () => {
 
     await test.step('the total is lower by the loans in each DeFi app', async () => {
       totalWithoutLoansUsd = await sharedPages.dashboard.getTotalBalanceUsd()
-      const defiBalancesWithoutLoansUsd = await sharedPages.dashboard.getDefiPositionBalancesUsd([
-        AAVE_V3_POSITION,
-        MORPHO_POSITION
-      ])
+      // Waits for every DeFi app of the first read, so that one still loading isn't taken for a loan
+      const defiBalancesWithoutLoansUsd = await sharedPages.dashboard.getDefiPositionBalancesUsd(
+        Object.keys(defiBalancesUsd)
+      )
       const loansUsd = Object.fromEntries(
         Object.entries(defiBalancesUsd).map(([position, balanceUsd]) => [
           position,

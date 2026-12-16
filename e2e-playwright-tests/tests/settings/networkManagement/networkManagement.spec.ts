@@ -137,10 +137,12 @@ test.describe('network connection', { tag: '@networkManagement' }, () => {
 
     await test.step('its tokens and their value are gone from the dashboard', async () => {
       const optimismValueUsd = Object.values(optimismTokenUsdValues).reduce((a, b) => a + b, 0)
-      expect(
-        await sharedPages.dashboard.getNetworkTokenUsdValues(OPTIMISM_CHAIN_ID),
-        'Tokens of the disabled OP Mainnet on the dashboard'
-      ).toEqual({})
+      // Polled, as the list can still show the networks from before for a moment
+      await expect
+        .poll(() => sharedPages.dashboard.getNetworkTokenUsdValues(OPTIMISM_CHAIN_ID), {
+          message: 'Tokens of the disabled OP Mainnet on the dashboard'
+        })
+        .toEqual({})
       const totalWithoutOptimismUsd = await sharedPages.dashboard.getTotalBalanceUsd()
       expect(
         Math.abs(totalWithoutOptimismUsd - (totalBalanceUsd - optimismValueUsd)),
@@ -155,10 +157,16 @@ test.describe('network connection', { tag: '@networkManagement' }, () => {
     })
 
     await test.step('its tokens and their value are back', async () => {
-      expect(
-        Object.keys(await sharedPages.dashboard.getNetworkTokenUsdValues(OPTIMISM_CHAIN_ID)).sort(),
-        'The tokens on OP Mainnet once it is enabled again'
-      ).toEqual(Object.keys(optimismTokenUsdValues).sort())
+      // Polled, as OP Mainnet's tokens can load a moment after the list shows as loaded
+      await expect
+        .poll(
+          async () =>
+            Object.keys(
+              await sharedPages.dashboard.getNetworkTokenUsdValues(OPTIMISM_CHAIN_ID)
+            ).sort(),
+          { message: 'The tokens on OP Mainnet once it is enabled again' }
+        )
+        .toEqual(Object.keys(optimismTokenUsdValues).sort())
       const totalWithOptimismUsd = await sharedPages.dashboard.getTotalBalanceUsd()
       expect(
         Math.abs(totalWithOptimismUsd - totalBalanceUsd),

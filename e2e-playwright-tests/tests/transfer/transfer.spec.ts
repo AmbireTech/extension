@@ -121,12 +121,20 @@ test.describe('transfer', { tag: '@transfer' }, () => {
     })
 
     await test.step('the contact is found by its name and by its address', async () => {
-      await expect(await pages.transfer.searchContacts('First')).toHaveCount(1)
-      await expect(await pages.transfer.searchContacts(newContactAddress)).toHaveCount(1)
-      await expect(
-        await pages.transfer.searchContacts('No such contact'),
-        'A search that matches no contact lists none'
-      ).toHaveCount(0)
+      // The list filters a moment after typing and starts with this one contact, so each search
+      // starts from an empty list: only a working search can bring the contact back
+      const expectContactFoundBy = async (search: string, whatItIs: string) => {
+        await expect(
+          await pages.transfer.searchContacts('No such contact'),
+          'A search that matches no contact lists none'
+        ).toHaveCount(0)
+        await expect(
+          await pages.transfer.searchContacts(search),
+          `The contact is found by its ${whatItIs}`
+        ).toHaveCount(1)
+      }
+      await expectContactFoundBy('First', 'name')
+      await expectContactFoundBy(newContactAddress, 'address')
       await pages.transfer.searchContacts('')
     })
 
