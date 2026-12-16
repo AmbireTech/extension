@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Path, Rect, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 
@@ -18,7 +18,7 @@ const SidePanelOpenIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
       <Path
         d="M8.12757 14L6 12L8.12757 10M6 12H11"
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -26,7 +26,7 @@ const SidePanelOpenIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinejoin="round"
         d="M14 5H17C18.8856 5 19.8284 5 20.4142 5.58579C21 6.17157 21 7.11438 21 9V15C21 16.8856 21 17.8284 20.4142 18.4142C19.8284 19 18.8856 19 17 19H14V5Z"
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
       />
       <Rect
@@ -37,7 +37,7 @@ const SidePanelOpenIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         height={14}
         rx={2}
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
     </Svg>
   )

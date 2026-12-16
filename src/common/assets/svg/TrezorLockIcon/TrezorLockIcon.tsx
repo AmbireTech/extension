@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Circle, Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 
@@ -19,11 +19,11 @@ const TrezorLockIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         cy="12"
         r="9"
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
       <Path
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         strokeLinejoin="round"
         d="M15.5 10.5v5L12 17.25 8.5 15.5v-5h7ZM14.25 10.5V9a2.25 2.25 0 0 0-4.5 0v1.5"

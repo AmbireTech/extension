@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 
@@ -17,7 +17,7 @@ const GlobeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
       <Path
         d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9"
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />

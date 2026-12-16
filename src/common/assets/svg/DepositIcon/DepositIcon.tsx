@@ -18,7 +18,7 @@ const DepositIcon: React.FC<Props> = ({ width = 24, height = 24, color }) => {
           strokeLinecap="round"
           strokeLinejoin="round"
           stroke={color || theme.iconPrimary}
-          strokeWidth={getGlyphStrokeWidth(16)}
+          strokeWidth={getGlyphStrokeWidth(16, width)}
         >
           <Path d="m6.146 11.017 1.856-2.012 1.856 2.012" />
           <Path d="M8.002 14V9.005" />

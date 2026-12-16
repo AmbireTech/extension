@@ -20,7 +20,7 @@ const PinIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={getGlyphStrokeWidth(26.87)}
+          strokeWidth={getGlyphStrokeWidth(26.87, width)}
         >
           <Path d="M5.072 15.751a7.025 7.025 0 0 1 3.93-5.324V4.356a5.508 5.508 0 0 1-2.293-3.1h10.584a5.485 5.485 0 0 1-2.287 3.1v6.073a7.017 7.017 0 0 1 3.926 5.323Z" />
           <Path d="M12.002 15.749v7" />

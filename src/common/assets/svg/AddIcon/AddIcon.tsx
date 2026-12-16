@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const AddIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -18,7 +18,7 @@ const AddIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         fill="none"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
     </Svg>
   )

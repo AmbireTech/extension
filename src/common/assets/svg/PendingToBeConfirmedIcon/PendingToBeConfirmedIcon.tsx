@@ -23,7 +23,7 @@ const PendingToBeConfirmedIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         stroke="#0F71DD"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={getGlyphStrokeWidth(20)}
+        strokeWidth={getGlyphStrokeWidth(20, width)}
       />
     </G>
   </Svg>

@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Circle, G, Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const PasswordRecoverySettingsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -18,7 +18,7 @@ const PasswordRecoverySettingsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         stroke={iconColor}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       >
         <Path d="M8.363 16.849H4.727v3.636" />
         <Path d="M20.28 14.218a8.573 8.573 0 0 1-14.941 3.176M15.637 7.151h3.636V3.515" />

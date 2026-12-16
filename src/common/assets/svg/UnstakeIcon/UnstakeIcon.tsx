@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 
@@ -19,7 +19,7 @@ const UnstakeIcon: React.FC<Props> = ({ width = 28, height = 28, color }) => {
       <Path
         d="M17 9L12 14C10.0474 12.0474 8.95262 10.9526 7 9M12 14L12 5"
         stroke={strokeColor}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -27,7 +27,7 @@ const UnstakeIcon: React.FC<Props> = ({ width = 28, height = 28, color }) => {
         strokeLinejoin="round"
         d="M5 16L5 17C5 18.1046 5.89543 19 7 19L17 19C18.1046 19 19 18.1046 19 17V16"
         stroke={strokeColor}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
       />
     </Svg>

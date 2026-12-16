@@ -19,7 +19,7 @@ const NewsletterIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={getGlyphStrokeWidth(30)}
+        strokeWidth={getGlyphStrokeWidth(30, width)}
       >
         <Path d="M.75 6.75c0-4.2 2.4-6 6-6h12c3.6 0 6 1.8 6 6v8.4c0 4.2-2.4 6-6 6h-12" />
         <Path d="m18.75 7.35-3.756 3a3.8 3.8 0 0 1-4.5 0l-3.744-3" />

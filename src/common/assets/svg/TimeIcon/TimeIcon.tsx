@@ -25,13 +25,13 @@ const TimeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         cy="14"
         r="10.3333"
         stroke={iconColor}
-        strokeWidth={getGlyphStrokeWidth(28)}
+        strokeWidth={getGlyphStrokeWidth(28, width)}
       />
       <Path
         strokeLinejoin="round"
         d="M19.25 14H14.25C14.1119 14 14 13.8881 14 13.75V9.91667"
         stroke={iconColor}
-        strokeWidth={getGlyphStrokeWidth(28)}
+        strokeWidth={getGlyphStrokeWidth(28, width)}
         strokeLinecap="round"
       />
     </Svg>

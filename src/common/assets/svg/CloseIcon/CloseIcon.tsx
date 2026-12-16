@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
-import { CLOSE_PATH, CLOSE_VIEW_BOX, GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { CLOSE_PATH, CLOSE_VIEW_BOX, getCroppedGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 interface Props extends Omit<SvgProps, 'strokeWidth' | 'strokeLinecap'> {
@@ -18,7 +18,7 @@ const CloseIcon: React.FC<Props> = ({ width = 14, height = 14, color, ...rest })
         fill="none"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getCroppedGlyphStrokeWidth(width)}
       />
     </Svg>
   )

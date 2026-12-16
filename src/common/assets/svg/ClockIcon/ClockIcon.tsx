@@ -21,7 +21,7 @@ const ClockIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={getGlyphStrokeWidth(18.12)}
+          strokeWidth={getGlyphStrokeWidth(18.12, width)}
         />
         <G
           strokeLinecap="round"
@@ -29,7 +29,7 @@ const ClockIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
           transform="translate(738 182)"
           fill="none"
           stroke={color}
-          strokeWidth={getGlyphStrokeWidth(18.12)}
+          strokeWidth={getGlyphStrokeWidth(18.12, width)}
         >
           <Circle cx="8" cy="8" r="8" stroke="none" />
           <Circle cx="8" cy="8" r="7.25" />

@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 
@@ -20,7 +20,7 @@ const NetworkStatusIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
       strokeLinecap="round"
       viewBox="0 0 24 24"
       strokeLinejoin="round"
-      strokeWidth={GLYPH_STROKE_WIDTH}
+      strokeWidth={getGlyphStrokeWidth(24, width)}
     >
       <Path d="M12 20V10M18 20V4M6 20v-4" />
     </Svg>

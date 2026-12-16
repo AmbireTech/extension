@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Circle, Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 
@@ -30,7 +30,7 @@ const GasTankIcon: React.FC<Props> = ({
           />
           <Circle cx="18" cy="16" r="6" fill={theme.error200} />
           <Circle
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
             cx="3.6"
             cy="3.6"
             r="3.6"
@@ -38,7 +38,7 @@ const GasTankIcon: React.FC<Props> = ({
             stroke={color || theme.iconPrimary}
           />
           <Path
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
             strokeLinecap="round"
             d="M15.6 18.4L20.6912 13.3089"
             stroke={color || theme.iconPrimary}

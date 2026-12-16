@@ -18,7 +18,7 @@ const EarnIcon: React.FC<Props> = ({ width = 30, height = 30, color }) => {
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={getGlyphStrokeWidth(17.5)}
+          strokeWidth={getGlyphStrokeWidth(17.5, width)}
         >
           <Path d="M4.34 10.472a2.5 2.5 0 0 0 2.44 2.557h2.747a2.175 2.175 0 0 0 2.113-2.235 1.93 1.93 0 0 0-1.446-2.119l-4.4-1.534a1.92 1.92 0 0 1-1.446-2.119 2.185 2.185 0 0 1 2.118-2.235H9.22a2.5 2.5 0 0 1 2.44 2.557" />
           <Path d="M7.993 1v14" />

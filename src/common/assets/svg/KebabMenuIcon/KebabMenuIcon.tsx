@@ -19,7 +19,7 @@ const KebabMenuIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         cy="14"
         r="1.167"
         stroke={color || theme.iconPrimary}
-        strokeWidth={getGlyphStrokeWidth(28)}
+        strokeWidth={getGlyphStrokeWidth(28, width)}
         transform="rotate(90 14 14)"
       />
       <Circle
@@ -27,7 +27,7 @@ const KebabMenuIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         cy="7"
         r="1.167"
         stroke={color || theme.iconPrimary}
-        strokeWidth={getGlyphStrokeWidth(28)}
+        strokeWidth={getGlyphStrokeWidth(28, width)}
         transform="rotate(90 14 7)"
       />
       <Circle
@@ -35,7 +35,7 @@ const KebabMenuIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         cy="21"
         r="1.167"
         stroke={color || theme.iconPrimary}
-        strokeWidth={getGlyphStrokeWidth(28)}
+        strokeWidth={getGlyphStrokeWidth(28, width)}
         transform="rotate(90 14 21)"
       />
     </Svg>

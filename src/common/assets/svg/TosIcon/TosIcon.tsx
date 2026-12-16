@@ -9,7 +9,6 @@ import {
 } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const STROKE_WIDTH = getGlyphStrokeWidth(29.06)
 /**
  * The check badge in the cut corner of the page. It is filled with the check cut out of it,
  * because a ring at this line width closes up around the check
@@ -35,7 +34,7 @@ const TosIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinejoin="round"
         fill="none"
         stroke={color}
-        strokeWidth={STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(29.06, height)}
       >
         <Path d="M6.545 15.273H12" />
         <Path d="M6.545 10.909h8.727" />

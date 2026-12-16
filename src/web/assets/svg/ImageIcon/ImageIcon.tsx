@@ -6,7 +6,6 @@ import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 // Padded and centred so the glyph line fits inside the box
-const STROKE_WIDTH = getGlyphStrokeWidth(26.5)
 
 const ImageIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({ width = 24, height = 24, color }) => {
   const { theme } = useTheme()
@@ -17,7 +16,7 @@ const ImageIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({ width = 24, height
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(26.5, width)}
       >
         <Path d="M9.398 25h7.2c6 0 8.4-2.4 8.4-8.4V9.4c0-6-2.4-8.4-8.4-8.4h-7.2c-6 0-8.4 2.4-8.4 8.4v7.2c0 6 2.4 8.4 8.4 8.4Z" />
         <Path d="M9.398 10.6a2.4 2.4 0 1 0-2.4-2.4 2.4 2.4 0 0 0 2.4 2.4Z" />

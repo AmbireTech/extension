@@ -17,7 +17,7 @@ const BurgerIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth={getGlyphStrokeWidth(28)}
+        strokeWidth={getGlyphStrokeWidth(28, width)}
         d="M5.833 8.167h16.334M5.833 14h16.334M5.833 19.833h16.334"
       />
     </Svg>

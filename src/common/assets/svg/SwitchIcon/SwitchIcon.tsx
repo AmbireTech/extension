@@ -26,7 +26,7 @@ export const SwitchIconLeft: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             stroke={color || theme.primaryAccent}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={getGlyphStrokeWidth(20)}
+            strokeWidth={getGlyphStrokeWidth(20, width)}
           />
         </G>
       </G>
@@ -55,7 +55,7 @@ export const SwitchIconRight: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             stroke={color || theme.primaryAccent}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={getGlyphStrokeWidth(20)}
+            strokeWidth={getGlyphStrokeWidth(20, width)}
           />
         </G>
       </G>

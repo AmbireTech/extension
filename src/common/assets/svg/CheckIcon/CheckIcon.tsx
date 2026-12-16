@@ -8,9 +8,8 @@ import {
 } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const STROKE_WIDTH = getGlyphStrokeWidth(20)
 const CIRCLE_RADIUS = 7.5
-const CHECK = getContainedGlyphTransform(10, 10, CIRCLE_RADIUS * 2 + STROKE_WIDTH)
+const CHECK = getContainedGlyphTransform(10, 10, CIRCLE_RADIUS * 2 + getGlyphStrokeWidth(20))
 
 const CheckIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   width = 20,
@@ -19,6 +18,7 @@ const CheckIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   ...props
 }) => {
   const { theme } = useTheme()
+  const strokeWidth = getGlyphStrokeWidth(20, width)
 
   return (
     <Svg width={width} height={height} viewBox="0 0 20 20" {...props} fill="none">
@@ -27,7 +27,7 @@ const CheckIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         cy="10"
         r={CIRCLE_RADIUS}
         stroke={color || theme.successDecorative}
-        strokeWidth={STROKE_WIDTH}
+        strokeWidth={strokeWidth}
       />
       <G transform={CHECK.transform}>
         <Path
@@ -36,7 +36,7 @@ const CheckIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
           strokeLinecap="round"
           strokeLinejoin="round"
           // The circle's line, on the check's 24 grid
-          strokeWidth={STROKE_WIDTH / CHECK.scale}
+          strokeWidth={strokeWidth / CHECK.scale}
         />
       </G>
     </Svg>

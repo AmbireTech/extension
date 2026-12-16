@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Circle, G, Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 
@@ -23,7 +23,7 @@ const PublicAccountsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
       <G
         transform="translate(1.2 -0.9)"
         stroke={iconColor}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         strokeLinejoin="round"
       >

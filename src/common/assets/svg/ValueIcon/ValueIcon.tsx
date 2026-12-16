@@ -18,7 +18,7 @@ const ValueIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={getGlyphStrokeWidth(23.07)}
+        strokeWidth={getGlyphStrokeWidth(23.07, height)}
       />
       <Path
         d="M17.5,7.268a4.342,4.342,0,0,1-.637,2.28A6.169,6.169,0,0,1,11.5,12.207,6.169,6.169,0,0,1,6.137,9.548,4.342,4.342,0,0,1,5.5,7.268,4.887,4.887,0,0,1,7.254,3.585,6.436,6.436,0,0,1,11.5,2.053a6.478,6.478,0,0,1,4.246,1.523A4.921,4.921,0,0,1,17.5,7.268Z"
@@ -26,7 +26,7 @@ const ValueIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={getGlyphStrokeWidth(23.07)}
+        strokeWidth={getGlyphStrokeWidth(23.07, height)}
       />
       <Path
         d="M17.5,7.268v4.615c0,2.88-2.686,4.938-6,4.938s-6-2.058-6-4.938V7.268c0-2.88,2.686-5.215,6-5.215a6.478,6.478,0,0,1,4.246,1.523A4.921,4.921,0,0,1,17.5,7.268Z"
@@ -34,7 +34,7 @@ const ValueIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={getGlyphStrokeWidth(23.07)}
+        strokeWidth={getGlyphStrokeWidth(23.07, height)}
       />
     </G>
   </Svg>

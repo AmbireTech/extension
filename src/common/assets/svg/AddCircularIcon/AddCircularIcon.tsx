@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Circle, G, Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const AddCircularIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -18,13 +18,13 @@ const AddCircularIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         cy="12"
         r="8.25"
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
       <Path
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         d="M12 8v8M16 12H8"
       />
     </Svg>

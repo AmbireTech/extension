@@ -3,7 +3,7 @@ import Svg, { Path } from 'react-native-svg'
 
 import {
   CHEVRON_LEFT_PATH,
-  GLYPH_STROKE_WIDTH,
+  getCroppedGlyphStrokeWidth,
   HORIZONTAL_CHEVRON_VIEW_BOX
 } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
@@ -24,7 +24,7 @@ const LeftArrowIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getCroppedGlyphStrokeWidth(height)}
       />
     </Svg>
   )

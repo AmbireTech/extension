@@ -28,7 +28,7 @@ const InvisibilityIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
-        strokeWidth={getGlyphStrokeWidth(28)}
+        strokeWidth={getGlyphStrokeWidth(28, width)}
         d="M5.833 2.333 24.5 21"
       />
     </Svg>

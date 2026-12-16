@@ -17,14 +17,14 @@ const BulbIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 16 16" fill="none" {...rest}>
       <Path
-        strokeWidth={getGlyphStrokeWidth(16)}
+        strokeWidth={getGlyphStrokeWidth(16, width)}
         strokeLinecap="round"
         stroke={strokeColor}
         strokeLinejoin="round"
         d="M6 11h4v-.6c0-.5.23-.96.6-1.28A4 4 0 1 0 5.4 9.12c.37.32.6.78.6 1.28v.6Z"
       />
       <Path
-        strokeWidth={getGlyphStrokeWidth(16)}
+        strokeWidth={getGlyphStrokeWidth(16, width)}
         stroke={strokeColor}
         strokeLinecap="round"
         d="M6.5 13h3"

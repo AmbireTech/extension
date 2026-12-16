@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { Path, Svg, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const BatchIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -18,7 +18,7 @@ const BatchIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinecap="round"
         stroke={color || theme.iconPrimary}
         strokeLinejoin="round"
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         d="M12 4 5 7l7 3 7-3-7-3Z"
       />
       <Path

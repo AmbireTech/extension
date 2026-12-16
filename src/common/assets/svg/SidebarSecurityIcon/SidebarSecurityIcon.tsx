@@ -14,7 +14,7 @@ const SecurityIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({ width, height, color 
             stroke={color}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={getGlyphStrokeWidth(24.99)}
+            strokeWidth={getGlyphStrokeWidth(24.99, height)}
           />
           <Path
             d="M12,10.92h-.13a1.765,1.765,0,1,1,.13,0Z"
@@ -23,7 +23,7 @@ const SecurityIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({ width, height, color 
             stroke={color}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={getGlyphStrokeWidth(24.99)}
+            strokeWidth={getGlyphStrokeWidth(24.99, height)}
           />
           <Path
             d="M10.01,13.72a1.3,1.3,0,0,0,0,2.33,3.872,3.872,0,0,0,3.97,0,1.3,1.3,0,0,0,0-2.33A3.872,3.872,0,0,0,10.01,13.72Z"
@@ -32,7 +32,7 @@ const SecurityIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({ width, height, color 
             stroke={color}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={getGlyphStrokeWidth(24.99)}
+            strokeWidth={getGlyphStrokeWidth(24.99, height)}
           />
         </G>
       </G>

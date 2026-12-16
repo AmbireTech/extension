@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Circle, Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 const NoEntryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   width = 18,
@@ -16,13 +16,13 @@ const NoEntryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         r="9"
         transform="matrix(-1 0 0 1 21 3)"
         stroke="#96A1B1"
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
       <Path
         strokeLinecap="round"
         d="M6 18L18.7279 5.27208"
         stroke="#96A1B1"
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
     </Svg>
   )

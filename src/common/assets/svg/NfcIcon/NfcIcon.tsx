@@ -1,7 +1,7 @@
 import React, { FC, memo } from 'react'
 import { Path, Svg } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 import { LegendsSvgProps } from '@legends/types/svg'
@@ -21,27 +21,27 @@ const NfcIcon: FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         stroke={stroke}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         d="M12 2.75a9.25 9.25 0 1 1 0 18.5 9.25 9.25 0 0 1 0-18.5Z"
       />
       <Path
         strokeLinejoin="round"
         stroke={stroke}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         d="M8.93 9.7a3 3 0 0 1 0 4.6"
       />
       <Path
         strokeLinejoin="round"
         stroke={stroke}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         d="M10.7 7.6a5.75 5.75 0 0 1 0 8.8"
       />
       <Path
         strokeLinejoin="round"
         stroke={stroke}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         d="M12.47 5.49a8.5 8.5 0 0 1 0 13.02"
       />

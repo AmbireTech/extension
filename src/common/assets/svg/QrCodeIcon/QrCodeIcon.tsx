@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { Path, Rect, Svg, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 
@@ -25,7 +25,7 @@ const QrCodeIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinejoin="round"
         d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M3 17v2a2 2 0 0 0 2 2h2M21 17v2a2 2 0 0 1-2 2h-2"
         stroke={iconColor}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
       />
       <Rect
@@ -36,7 +36,7 @@ const QrCodeIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         height="4.5"
         rx="1.2"
         stroke={iconColor}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
       <Rect
         strokeLinejoin="round"
@@ -46,7 +46,7 @@ const QrCodeIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         height="4.5"
         rx="1.2"
         stroke={iconColor}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
       <Rect
         strokeLinejoin="round"
@@ -56,14 +56,14 @@ const QrCodeIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         height="4.5"
         rx="1.2"
         stroke={iconColor}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
       {/* The broken square in the bottom right corner */}
       <Path
         strokeLinejoin="round"
         d="M13.25 17.75v-3.5a1 1 0 0 1 1-1h1.5M17.75 13.25v3.5a1 1 0 0 1-1 1h-1.5"
         stroke={iconColor}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
       />
       <Rect x="7.75" y="7.75" width="1.5" height="1.5" rx="0.3" fill={iconColor} />

@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const MaximizeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -19,13 +19,13 @@ const MaximizeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinejoin="round"
         d="M4 14V20H10M20 10V4H14"
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
       <Path
         strokeLinejoin="round"
         d="M4 20L9 15M20 4L15 9"
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
       />
     </Svg>

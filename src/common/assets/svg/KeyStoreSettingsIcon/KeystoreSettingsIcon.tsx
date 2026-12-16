@@ -20,11 +20,11 @@ const KeyStoreSettingsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         x="5"
         y="1"
         stroke={color || theme.iconPrimary}
-        strokeWidth={getGlyphStrokeWidth(27.5)}
+        strokeWidth={getGlyphStrokeWidth(27.5, width)}
         rx="2"
       />
       <Path
-        strokeWidth={getGlyphStrokeWidth(27.5)}
+        strokeWidth={getGlyphStrokeWidth(27.5, width)}
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         d="M17 14.375H7"
@@ -34,13 +34,13 @@ const KeyStoreSettingsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
       <Circle cx="12" cy="10.94" r="1.1" fill={color || theme.iconPrimary} />
       <Circle cx="16.06" cy="10.94" r="1.1" fill={color || theme.iconPrimary} />
       <Path
-        strokeWidth={getGlyphStrokeWidth(27.5)}
+        strokeWidth={getGlyphStrokeWidth(27.5, width)}
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         d="M9.5 3.5h5"
       />
       <Circle
-        strokeWidth={getGlyphStrokeWidth(27.5)}
+        strokeWidth={getGlyphStrokeWidth(27.5, width)}
         cx="12"
         cy="20"
         r=".5"

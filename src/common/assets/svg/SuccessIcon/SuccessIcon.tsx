@@ -4,6 +4,7 @@ import { Circle, G, Path, Svg, SvgProps } from 'react-native-svg'
 import {
   CHECK_PATH,
   getContainedGlyphTransform,
+  getGlyphStrokeWidth,
   GLYPH_STROKE_WIDTH
 } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
@@ -18,6 +19,7 @@ const SuccessIcon: FC<Omit<SvgProps, 'strokeWidth'> & { withCirc?: boolean }> = 
   withCirc = true
 }) => {
   const { theme } = useTheme()
+  const strokeWidth = getGlyphStrokeWidth(24, width)
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24">
       {withCirc ? (
@@ -26,11 +28,11 @@ const SuccessIcon: FC<Omit<SvgProps, 'strokeWidth'> & { withCirc?: boolean }> = 
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={GLYPH_STROKE_WIDTH}
+          strokeWidth={strokeWidth}
         >
           <Circle cx="12" cy="12" r={CIRCLE_RADIUS} />
           {/* The circle's line, on the check's 24 grid */}
-          <G transform={CHECK.transform} strokeWidth={GLYPH_STROKE_WIDTH / CHECK.scale}>
+          <G transform={CHECK.transform} strokeWidth={strokeWidth / CHECK.scale}>
             <Path d={CHECK_PATH} />
           </G>
         </G>
@@ -40,7 +42,7 @@ const SuccessIcon: FC<Omit<SvgProps, 'strokeWidth'> & { withCirc?: boolean }> = 
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={GLYPH_STROKE_WIDTH}
+          strokeWidth={strokeWidth}
         >
           <Path d={CHECK_PATH} />
         </G>

@@ -18,7 +18,7 @@ const OpenIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth={getGlyphStrokeWidth(20)}
+        strokeWidth={getGlyphStrokeWidth(20, width)}
         d="M11.2 4H16m0 0v4.8M16 4l-6.4 6.4M8.8 4.8H6a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h7.2a2 2 0 0 0 2-2v-2.8"
       />
     </Svg>

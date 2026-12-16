@@ -24,7 +24,7 @@ const SwapAndBridgeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={getGlyphStrokeWidth(26.93)}
+          strokeWidth={getGlyphStrokeWidth(26.93, width)}
         />
         <Path
           d="M57.68,10.949l4.308-4.308m0,0L57.68,2.333m4.308,4.308H49.526a3.692,3.692,0,0,0-3.692,3.692v1.692"
@@ -33,7 +33,7 @@ const SwapAndBridgeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
           stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={getGlyphStrokeWidth(26.93)}
+          strokeWidth={getGlyphStrokeWidth(26.93, width)}
         />
       </G>
     </Svg>

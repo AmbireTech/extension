@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Path, Rect, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const HWIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -21,14 +21,14 @@ const HWIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         x="4.75"
         y="13.75"
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         rx="1.25"
       />
       <Path
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         d="m5.5 13.814 9.4-9.4a2 2 0 0 1 2.828 0l1.414 1.414a2 2 0 0 1 0 2.829l-2.475 2.475"
       />
     </Svg>

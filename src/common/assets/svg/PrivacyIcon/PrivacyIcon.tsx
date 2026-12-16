@@ -18,7 +18,7 @@ const PrivacyIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
       <Path
         fill="none"
         stroke={iconColor}
-        strokeWidth={getGlyphStrokeWidth(30.01)}
+        strokeWidth={getGlyphStrokeWidth(30.01, width)}
         strokeLinecap="round"
         strokeLinejoin="round"
         d="M12.671 24.901a18.137 18.137 0 0 1-6.8-3.9 12.109 12.109 0 0 1-2.586-3.371 9.421 9.421 0 0 1-1.026-4.27V4.301c.5.041.81.066 1.3.066a14.2 14.2 0 0 0 4.312-.641A23.474 23.474 0 0 0 13 1a23.5 23.5 0 0 0 5.127 2.726 14.2 14.2 0 0 0 4.312.641c.493 0 .8-.024 1.3-.065v9.058a9.421 9.421 0 0 1-1.026 4.27 12.109 12.109 0 0 1-2.583 3.375 18.138 18.138 0 0 1-6.816 3.9l-.316.1Z"

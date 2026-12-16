@@ -4,12 +4,33 @@
  * same everywhere.
  */
 
+import type { NumberProp } from 'react-native-svg'
+
 /** The one line width of every glyph on its 24 grid; it scales with the icon, like a letter */
 export const GLYPH_STROKE_WIDTH = 2
+/**
+ * The thinnest and the thickest line, in points, that an icon is drawn with: a small icon does
+ * not turn hairline and a big one does not turn bold next to the text around it
+ */
+export const MIN_GLYPH_LINE = 1.5
+export const MAX_GLYPH_LINE = 2
 
-/** The line width of an icon drawn in a `viewBoxSize` box (its longer side), so it matches 2 on the 24 grid */
-export const getGlyphStrokeWidth = (viewBoxSize: number) =>
-  Number(((GLYPH_STROKE_WIDTH * viewBoxSize) / 24).toFixed(3))
+/**
+ * The line width of an icon drawn in a `viewBoxSize` box (its longer side): 2 on the 24 grid,
+ * so it grows with the icon, but kept between `MIN_GLYPH_LINE` and `MAX_GLYPH_LINE` once the
+ * box is drawn `drawnSize` points big
+ */
+export const getGlyphStrokeWidth = (viewBoxSize: number, drawnSize?: NumberProp) => {
+  const gridStrokeWidth = (GLYPH_STROKE_WIDTH * viewBoxSize) / 24
+  const pointsPerUnit = Number(drawnSize) / viewBoxSize
+  // A size in percent or none at all: the plain grid width
+  if (!Number.isFinite(pointsPerUnit) || pointsPerUnit <= 0) {
+    return Number(gridStrokeWidth.toFixed(3))
+  }
+
+  const line = Math.min(Math.max(gridStrokeWidth * pointsPerUnit, MIN_GLYPH_LINE), MAX_GLYPH_LINE)
+  return Number((line / pointsPerUnit).toFixed(3))
+}
 
 export const CHECK_PATH = 'm5 12.5 4.5 4.5L19 7.5'
 export const CHEVRON_RIGHT_PATH = 'm9 6 6 6-6 6'
@@ -26,6 +47,13 @@ export const CLOSE_PATH = 'M6 6l12 12M18 6 6 18'
 export const HORIZONTAL_CHEVRON_VIEW_BOX = '8 5 8 14'
 export const VERTICAL_CHEVRON_VIEW_BOX = '5 8 14 8'
 export const CLOSE_VIEW_BOX = '5 5 14 14'
+
+/**
+ * The line width of a glyph drawn in one of the cropped view boxes above, whose longer side, 14
+ * of the 24 grid, is drawn `drawnSize` points big
+ */
+export const getCroppedGlyphStrokeWidth = (drawnSize?: NumberProp) =>
+  getGlyphStrokeWidth(24, (Number(drawnSize) * 24) / 14)
 
 /**
  * Places a glyph inside a shape (a circle, a shield) at 2/3 of the shape's outer size, like the

@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Circle, Path, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const ImportAccountIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -17,13 +17,13 @@ const ImportAccountIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         cy="9"
         r="3.25"
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
       <Path
         strokeLinecap="round"
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         d="M12.409 8.409a2.25 2.25 0 1 1-.464 2.506"
       />
       <Path
@@ -34,7 +34,7 @@ const ImportAccountIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         d="M9 15c3.572 0 4.592 2.551 4.883 4.009.109.541-.33.991-.883.991H5c-.552 0-.992-.45-.883-.991C4.408 17.55 5.428 15 9 15ZM19 3v4M21 5h-4"
       />
     </Svg>

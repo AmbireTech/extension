@@ -18,7 +18,7 @@ const CopyIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={getGlyphStrokeWidth(20)}
+        strokeWidth={getGlyphStrokeWidth(20, width)}
         d="M11.667 5.833c0-.464 0-.697-.039-.89a2 2 0 0 0-1.571-1.571c-.193-.039-.426-.039-.89-.039H7.333c-1.885 0-2.828 0-3.414.586s-.586 1.529-.586 3.414v1.834c0 .464 0 .697.039.89a2 2 0 0 0 1.571 1.571c.193.039.426.039.89.039"
       />
       <Rect
@@ -28,7 +28,7 @@ const CopyIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
         x="8.333"
         y="8.333"
         stroke={color || theme.iconPrimary}
-        strokeWidth={getGlyphStrokeWidth(20)}
+        strokeWidth={getGlyphStrokeWidth(20, width)}
         rx="2"
       />
     </Svg>

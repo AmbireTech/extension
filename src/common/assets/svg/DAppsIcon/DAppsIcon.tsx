@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { G, Path, Rect, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const DAppsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -29,7 +29,7 @@ const DAppsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             transform="translate(10.385)"
             fill="none"
             stroke={color || theme.iconPrimary}
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Path
             strokeLinejoin="round"
@@ -38,7 +38,7 @@ const DAppsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             fill="none"
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Path
             strokeLinejoin="round"
@@ -47,7 +47,7 @@ const DAppsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             fill="none"
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Path
             strokeLinejoin="round"
@@ -56,7 +56,7 @@ const DAppsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             fill="none"
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
         </G>
       </G>

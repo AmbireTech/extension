@@ -15,7 +15,7 @@ const SingleKeyIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 16 16" fill="none" {...rest}>
       <Circle
-        strokeWidth={getGlyphStrokeWidth(16)}
+        strokeWidth={getGlyphStrokeWidth(16, width)}
         cx="5.94873"
         cy="10.0513"
         r="3.28204"
@@ -23,7 +23,7 @@ const SingleKeyIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
       />
       <Path
         strokeLinejoin="round"
-        strokeWidth={getGlyphStrokeWidth(16)}
+        strokeWidth={getGlyphStrokeWidth(16, width)}
         d="M8.41028 7.58974L11.2821 4.71795M12.5128 3.48718L11.2821 4.71795M11.2821 4.71795L13.3333 6.76923"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"

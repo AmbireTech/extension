@@ -2,7 +2,7 @@ import React from 'react'
 import Svg, { Circle, G, Path, SvgProps } from 'react-native-svg'
 
 import { FeeSpeed } from '@ambire-common/interfaces/signAccountOp'
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 // Degrees from straight up, spread evenly over the dial from left to right
@@ -50,7 +50,7 @@ const GaugeIcon: React.FC<Props> = ({ width = 20, height = 24, color, speed, ...
         cy={DIAL_CENTER}
         r={9}
         stroke={fill}
-        strokeWidth={GLYPH_STROKE_WIDTH}
+        strokeWidth={getGlyphStrokeWidth(24, height)}
       />
       {/* The needle takes the place of the dot of the picked speed */}
       {SPEED_DOTS.filter(({ speed: dotSpeed }) => dotSpeed !== speed).map(

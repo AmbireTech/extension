@@ -20,7 +20,7 @@ const FlipIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({ width, height, color, ...
         strokeLinejoin="round"
         fill="none"
         stroke={color || theme.iconPrimary}
-        strokeWidth={getGlyphStrokeWidth(12.51)}
+        strokeWidth={getGlyphStrokeWidth(12.51, width)}
         strokeLinecap="round"
       >
         <G>

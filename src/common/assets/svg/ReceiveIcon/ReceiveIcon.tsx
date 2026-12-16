@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { G, Path, Rect, SvgProps } from 'react-native-svg'
 
-import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 
@@ -31,7 +31,7 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Path
             d="M0,0H.56V.56H0Z"
@@ -40,7 +40,7 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Path
             d="M0,0H.56V.56H0Z"
@@ -49,7 +49,7 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Path
             d="M0,0H.56V.56H0Z"
@@ -58,7 +58,7 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Path
             d="M0,0H.56V.56H0Z"
@@ -67,7 +67,7 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Path
             d="M0,0H.56V.56H0Z"
@@ -76,7 +76,7 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Rect
             strokeLinejoin="round"
@@ -85,7 +85,7 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             rx={1}
             fill="none"
             stroke={color || theme.iconPrimary}
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Path
             d="M0,0H.56V.56H0Z"
@@ -94,7 +94,7 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Rect
             strokeLinejoin="round"
@@ -104,7 +104,7 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             transform="translate(0 9.778)"
             fill="none"
             stroke={color || theme.iconPrimary}
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Path
             d="M0,0H.56V.56H0Z"
@@ -113,7 +113,7 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
           <Rect
             strokeLinejoin="round"
@@ -123,7 +123,7 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             transform="translate(9.778)"
             fill="none"
             stroke={color || theme.iconPrimary}
-            strokeWidth={GLYPH_STROKE_WIDTH}
+            strokeWidth={getGlyphStrokeWidth(24, width)}
           />
         </G>
       </G>
