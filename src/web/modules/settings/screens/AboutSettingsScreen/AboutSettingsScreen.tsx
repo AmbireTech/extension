@@ -90,7 +90,7 @@ const AboutSettingsScreen = () => {
               <>
                 <Icon
                   style={spacings.mrSm}
-                  color={hovered ? theme.iconSecondary : theme.iconPrimary}
+                  color={hovered ? theme.iconPrimary : theme.iconPrimary}
                 />
                 <Text
                   fontSize={14}

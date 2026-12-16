@@ -71,7 +71,7 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
         onPress={onNetworkConnectionPress}
         testID="privacy-network-connection-btn"
       >
-        <RightArrowIcon color={theme.iconSecondary} />
+        <RightArrowIcon color={theme.iconPrimary} />
       </ControlOption>
       <PrivacyOptOutsList />
     </View>

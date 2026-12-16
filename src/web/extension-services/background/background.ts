@@ -56,8 +56,10 @@ import { AutoLockController } from '@common/controllers/auto-lock'
 import { WalletStateController } from '@common/controllers/wallet-state'
 import LedgerSigner from '@common/modules/hardware-wallet/libs/LedgerSigner'
 import TrezorSigner from '@common/modules/hardware-wallet/libs/TrezorSigner'
+import LatticeController from '@common/modules/hardware-wallets/controllers/LatticeController'
 import QrHardwareController from '@common/modules/hardware-wallets/controllers/QrHardwareController/QrHardwareController'
 import UrQrProtocolAdapter from '@common/modules/hardware-wallets/qr/protocol/UrQrProtocolAdapter'
+import LatticeSigner from '@common/modules/hardware-wallets/signers/LatticeSigner'
 import QrHardwareSigner from '@common/modules/hardware-wallets/signers/QrHardwareSigner'
 import handleProviderRequests from '@common/modules/provider/handleProviderRequests'
 import { resolveViewRoute } from '@common/modules/router/helpers'
@@ -113,12 +115,10 @@ import {
 } from '@web/extension-services/privacy-pools-prover/offscreenPrivacyPools'
 import AmbireIceController from '@web/modules/hardware-wallet/ambire-ice/AmbireIceController'
 import AmbireIceSigner from '@web/modules/hardware-wallet/ambire-ice/AmbireIceSigner'
-import LatticeController from '@web/modules/hardware-wallet/controllers/LatticeController'
 import LedgerController from '@web/modules/hardware-wallet/controllers/LedgerController'
 import OneKeyController from '@web/modules/hardware-wallet/controllers/OneKeyController'
 import PQ1Controller from '@web/modules/hardware-wallet/controllers/PQ1Controller'
 import TrezorController from '@web/modules/hardware-wallet/controllers/TrezorController'
-import LatticeSigner from '@web/modules/hardware-wallet/libs/LatticeSigner'
 import OneKeySigner from '@web/modules/hardware-wallet/libs/OneKeySigner'
 import PQ1Signer from '@web/modules/hardware-wallet/libs/PQ1Signer'
 import { providerRequestTransport } from '@web/modules/provider/providerRequestTransport'
@@ -517,7 +517,8 @@ const init = async () => {
       set: (session) => mainCtrl.keystore.saveLatticeSession(session),
       clear: () => mainCtrl.keystore.removeLatticeSession()
     },
-    sendUiMessage: (reply) => mainCtrl.ui.message.sendUiMessage(reply)
+    sendUiMessage: (reply) => mainCtrl.ui.message.sendUiMessage(reply),
+    captureException: captureBackgroundException
   })
   // Created before mainCtrl, which takes it as an external signer controller. The callbacks
   // only run once the user imports PQ1 accounts from a view, long after mainCtrl exists.

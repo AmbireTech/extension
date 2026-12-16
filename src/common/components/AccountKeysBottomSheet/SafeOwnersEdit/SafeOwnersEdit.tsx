@@ -259,7 +259,7 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
           <View style={styles.addOwnerIcon}>
             <AddIcon width={18} height={18} color={theme.primary} />
           </View>
-          <Text fontSize={14} weight="semiBold" appearance="primary" style={spacings.mlSm}>
+          <Text fontSize={14} weight="semiBold" appearance="primaryAccent" style={spacings.mlSm}>
             {t('Add owner')}
           </Text>
         </HoverablePressable>

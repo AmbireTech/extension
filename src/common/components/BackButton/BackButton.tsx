@@ -48,7 +48,7 @@ const BackButton: FC<Props> = ({ onPress, fallbackBackRoute, type = 'primary', s
       text={t('Back')}
       style={style}
     >
-      <LeftArrowIcon color={theme.primary} style={spacings.mrTy} />
+      <LeftArrowIcon color={theme.primaryAccent} style={spacings.mrTy} />
     </Button>
   ) : (
     <AnimatedPressable

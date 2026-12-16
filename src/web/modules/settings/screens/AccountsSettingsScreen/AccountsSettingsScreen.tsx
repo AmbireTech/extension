@@ -82,7 +82,7 @@ const DragHandle = React.memo(
           ]}
         >
           <DragIndicatorIcon
-            color={isDragging ? theme.primary : theme.iconPrimary}
+            color={isDragging ? theme.primaryAccent : theme.iconPrimary}
             width={DRAG_ICON_WIDTH}
           />
         </Pressable>
@@ -440,7 +440,12 @@ const AccountsSettingsScreen = () => {
               submitOnEnter={false}
               childrenPosition="left"
             >
-              <AddCircularIcon color="#fff" width={20} height={20} style={spacings.mrMi} />
+              <AddCircularIcon
+                color={theme.onAccent}
+                width={20}
+                height={20}
+                style={spacings.mrMi}
+              />
             </Button>
           </View>
         </>

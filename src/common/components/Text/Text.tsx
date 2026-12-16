@@ -25,7 +25,7 @@ export type TextWeight =
   | 'number_black'
   | 'mono_regular'
 export type TextAppearance =
-  | 'primary'
+  | 'primaryAccent'
   | 'primaryText'
   | 'secondaryText'
   | 'tertiaryText'

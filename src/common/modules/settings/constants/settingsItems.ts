@@ -99,6 +99,14 @@ export const SETTINGS_ITEMS = {
       'Your total balance will subtract the money you owe to apps like Aave, Morpho or Compound.',
     platforms: ['web', 'mobile']
   },
+  nameServices: {
+    keywords: ['ENS', 'WNS', 'GNS', 'Namoshi', 'domains', 'names'],
+    pageKey: 'general',
+    title: 'Name services',
+    description:
+      'Choose which name services the wallet uses to show names for addresses and to send to names.',
+    platforms: ['web', 'mobile']
+  },
   logLevel: {
     keywords: ['debug', 'console'],
     pageKey: 'general',
@@ -198,6 +206,12 @@ export const SETTINGS_ITEMS = {
     pageKey: 'opt-outs',
     title: 'ERC-7702 smart account features',
     description: `Do not upgrade standard EOA accounts to smart accounts (disabling this doesn't auto revoke any delegations you have set up on your accounts)`,
+    platforms: ['web', 'mobile']
+  },
+  namePrivacy: {
+    keywords: ['ENS', 'WNS', 'GNS', 'Namoshi', 'names', 'name service'],
+    pageKey: 'opt-outs',
+    title: 'Name services',
     platforms: ['web', 'mobile']
   },
   domainsLookupAllAccounts: {

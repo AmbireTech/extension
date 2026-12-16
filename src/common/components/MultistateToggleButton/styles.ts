@@ -34,7 +34,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     activeElement: {
       backgroundColor: theme.primaryBackground,
-      color: themeType === THEME_TYPES.DARK ? theme.primary : theme.primaryText,
+      color: themeType === THEME_TYPES.DARK ? theme.primaryAccent : theme.primaryText,
       shadowColor: theme.tertiaryText,
       shadowOffset: { width: 0, height: 1 },
       shadowRadius: 4,

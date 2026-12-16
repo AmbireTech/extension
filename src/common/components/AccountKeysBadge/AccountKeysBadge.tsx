@@ -70,7 +70,7 @@ const ViewOnlyBadge = React.memo(({ style }: { style?: ViewStyle }) => {
           height: BADGE_HEIGHT,
           borderRadius: BADGE_HEIGHT / 2,
           borderWidth: 1,
-          borderColor: theme.neutral600,
+          borderColor: theme.tertiaryBorder,
           overflow: 'hidden'
         },
         style

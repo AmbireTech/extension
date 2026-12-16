@@ -43,8 +43,7 @@ import {
   toFiatSliderAmount
 } from '@common/utils/amountSlider'
 import { storage } from '@common/services/storage'
-import { ACCENT_PRIMITIVES } from '@common/styles/theme/primitives'
-import { THEME_TYPES } from '@common/styles/theme/types'
+import { hexToRgba } from '@common/styles/utils/common'
 
 import type { Call } from '@ambire-common/libs/accountOp/types'
 import type { WalletStakingMode } from '@common/modules/wallet-staking/constants/staking'
@@ -371,28 +370,25 @@ const useWalletStakingForm = () => {
         key: 'wallet',
         label: '$WALLET',
         valueUsd: Number(formatUnits(projectedWalletBalance, TOKEN_DECIMALS)) * walletPrice,
-        // Fixed (not mode-toggled) Ambire brand purples, chosen for contrast against the ring's
-        // track and against each other - the semantic theme tokens (e.g. secondaryAccent400) turn
-        // into a muted dark teal in light theme and don't read well at this small a size. WALLET
-        // and stkWALLET share the primary-purple family (stkWALLET a shade lighter, since it's
-        // WALLET once staked); xWALLET is deliberately muted gray instead (see below) since it's
-        // not part of the stake/unstake flow.
-        color: ACCENT_PRIMITIVES.primaryAccent300[THEME_TYPES.LIGHT]
+        // WALLET reads the accent and stkWALLET the brand purple, two clearly different purples
+        // since stkWALLET is WALLET once staked; xWALLET is deliberately muted gray instead (see
+        // below) since it's not part of the stake/unstake flow.
+        color: theme.primaryAccent
       },
       {
         key: 'stkWallet',
         label: '$stkWALLET',
         valueUsd: Number(formatUnits(projectedStkWalletBalance, TOKEN_DECIMALS)) * walletPrice,
-        color: ACCENT_PRIMITIVES.primaryAccent200[THEME_TYPES.LIGHT]
+        color: theme.brand
       },
       {
         key: 'xWallet',
         label: '$xWALLET',
         valueUsd:
           Number(formatUnits(xWalletBalance, TOKEN_DECIMALS)) * xWalletPrice + unstakedAmountUsd,
-        // Muted gray rather than a brand hue - xWALLET isn't part of the WALLET <-> stkWALLET
+        // Faint gray rather than a brand hue - xWALLET isn't part of the WALLET <-> stkWALLET
         // split this screen moves between, so it reads as a neutral "rest of your balance".
-        color: theme.secondaryText
+        color: hexToRgba(theme.tertiaryText, 0.5)
       }
     ],
     [

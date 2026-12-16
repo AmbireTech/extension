@@ -105,7 +105,7 @@ const NestedImportMethod = React.memo(
               {t(title)}
             </Text>
           </View>
-          <RightArrowIcon color={theme.iconSecondary} />
+          <RightArrowIcon color={theme.iconPrimary} />
         </View>
       </AnimatedPressable>
     )

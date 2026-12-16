@@ -59,7 +59,7 @@ const NetworkConnectionRow: FC<{
           {connectionLabel}
         </Text>
       </View>
-      <RightArrowIcon color={theme.iconSecondary} />
+      <RightArrowIcon color={theme.iconPrimary} />
     </HoverablePressable>
   )
 }

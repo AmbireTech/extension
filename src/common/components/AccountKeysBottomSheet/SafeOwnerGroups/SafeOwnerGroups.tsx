@@ -77,7 +77,7 @@ const SafeOwnerGroupCard = ({ group, renderOwner, onEditPress }: GroupProps) => 
           style={[flexbox.center, spacings.pvSm, editAnimStyle]}
           testID={`safe-owner-group-edit-${group.chainIds.join('-')}`}
         >
-          <Text fontSize={14} weight="semiBold" appearance="primary">
+          <Text fontSize={14} weight="semiBold" appearance="primaryAccent">
             {t('Edit owners')}
           </Text>
         </AnimatedPressable>

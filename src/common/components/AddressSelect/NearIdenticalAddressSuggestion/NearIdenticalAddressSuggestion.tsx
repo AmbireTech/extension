@@ -41,12 +41,12 @@ const NearIdenticalAddressSuggestion = ({ suggestedAddress, setAddress }: Props)
       {/* On mobile the button spans the whole row */}
       <View style={isWeb ? flexbox.alignEnd : flexbox.flex1}>
         <AnimatedPressable
-          style={[styles.addressBookButton, { backgroundColor: theme.primaryAccent100 }, animStyle]}
+          style={[styles.addressBookButton, { backgroundColor: theme.accentTint }, animStyle]}
           onPress={handlePress}
           testID="send-form-use-near-identical-address-button"
           {...bindAnim}
         >
-          <Text fontSize={12} weight="medium" color={theme.primaryAccent300}>
+          <Text fontSize={12} weight="medium" color={theme.primaryAccent}>
             {t('Use {{address}}', {
               address: isValidAddress(suggestedAddress)
                 ? shortenAddress(suggestedAddress, 17, 6)

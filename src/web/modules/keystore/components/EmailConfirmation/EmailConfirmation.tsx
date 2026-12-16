@@ -30,7 +30,7 @@ const EmailConfirmation: FC<Props> = ({ email }) => {
         {t('We sent an email to {{email}}, please check your inbox and click Verify.', { email })}
       </Text>
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-        <Text fontSize={14} appearance="primary" style={[text.center, spacings.mrTy]}>
+        <Text fontSize={14} appearance="primaryAccent" style={[text.center, spacings.mrTy]}>
           {t('Waiting for email confirmation')}
         </Text>
         <Spinner style={{ width: 16, height: 16 }} />

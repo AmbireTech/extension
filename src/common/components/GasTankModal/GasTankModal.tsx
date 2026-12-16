@@ -213,7 +213,7 @@ const GasTankModal = ({ modalRef, handleClose, portfolio, account }: Props) => {
             onPress={() => navigate('top-up-gas-tank')}
             childrenPosition="left"
           >
-            <TopUpIcon color="#fff" width={24} height={24} style={spacings.mrMi} />
+            <TopUpIcon color={theme.onAccent} width={24} height={24} style={spacings.mrMi} />
           </Button>
         </FooterGlassView>
       )}

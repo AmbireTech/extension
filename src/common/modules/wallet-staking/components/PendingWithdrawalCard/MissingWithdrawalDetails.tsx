@@ -107,7 +107,7 @@ const MissingWithdrawalDetails = ({
               <Text
                 fontSize={13}
                 weight="medium"
-                color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
+                color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
               >
                 {t('enable lookup')}
               </Text>

@@ -135,8 +135,8 @@ const SeedPhraseInput = ({
   )
 
   const inputWrapperStyle = useMemo(
-    () => ({ backgroundColor: 'transparent', borderColor: theme.neutral600 }),
-    [theme.neutral600]
+    () => ({ backgroundColor: 'transparent', borderColor: theme.tertiaryBorder }),
+    [theme.tertiaryBorder]
   )
 
   return (

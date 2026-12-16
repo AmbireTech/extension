@@ -63,7 +63,7 @@ const SwapAndBridgeFeeCardContent = () => {
             text={t('View fee tiers')}
             type="outline"
             size="small"
-            accentColor={theme.primaryAccent300}
+            accentColor={theme.primaryAccent}
             onPress={handleViewFeeTiers}
             hasBottomSpacing={false}
             submitOnEnter={false}

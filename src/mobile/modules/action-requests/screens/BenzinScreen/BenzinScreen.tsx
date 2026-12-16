@@ -139,7 +139,7 @@ const BenzinScreen = () => {
           >
             {!!pendingRequests.length && (
               <View style={spacings.pl}>
-                <RightArrowIcon color="#fff" />
+                <RightArrowIcon color={theme.onAccent} />
               </View>
             )}
           </Button>

@@ -13,7 +13,7 @@ const DarkModeIcon: React.FC<SvgProps> = ({ width = 17, height = 17, color, ...r
           d="M2.025,89.891a7.887,7.887,0,0,0,14.236,4.014c.617-.841.286-1.4-.745-1.212a7.012,7.012,0,0,1-8.265-6.8,6.779,6.779,0,0,1,.564-2.765c.406-.939-.083-1.386-1.023-.985A7.806,7.806,0,0,0,2.025,89.891Z"
           transform="translate(722.281 489.853)"
           fill="none"
-          stroke={color || theme.primary}
+          stroke={color || theme.primaryAccent}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth="1.5"
