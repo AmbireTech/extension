@@ -8,14 +8,13 @@ import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 const ICON_CIRCLE_SIZE = 40
-/** The longer side of each row's drawing, and its line width, on screen */
+/** The longer side of each row's drawing on screen */
 const DRAWING_SIZE = 18
-const STROKE_WIDTH = 1.5
 
 /**
  * An icon of a row. The icons are drawn on canvases of different sizes, some with padding
- * around the drawing and some without, so the same size would draw them at different sizes
- * and line widths. Each is scaled by its drawing instead.
+ * around the drawing and some without, so the same size would draw them at different sizes.
+ * Each is scaled by its drawing instead, and its line scales with it.
  */
 export interface NotificationInfoRowIcon {
   Icon: React.FC<SvgProps>
@@ -28,8 +27,7 @@ const getIconProps = ({ viewBox, drawingSize }: NotificationInfoRowIcon) => {
   const scale = DRAWING_SIZE / drawingSize
   return {
     width: viewBox.width * scale,
-    height: viewBox.height * scale,
-    strokeWidth: STROKE_WIDTH / scale
+    height: viewBox.height * scale
   }
 }
 

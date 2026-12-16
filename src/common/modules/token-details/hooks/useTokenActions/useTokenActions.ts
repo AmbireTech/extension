@@ -62,14 +62,12 @@ const WALLET_STAKING_ACTIONS: Record<
   {
     text: 'Withdraw' | 'Unstake'
     icon: typeof EarnIcon
-    strokeWidth?: number
     mode: WalletStakingMode
   }
 > = {
   [WALLET_STAKING_ADDR.toLowerCase()]: {
     text: 'Withdraw',
     icon: WithdrawIcon,
-    strokeWidth: 1,
     mode: 'unstake'
   },
   [STK_WALLET.toLowerCase()]: { text: 'Unstake', icon: UnstakeIcon, mode: 'unstake' }
@@ -298,7 +296,6 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
             : isAmountZero && noBalanceSendTooltip
               ? noBalanceSendTooltip
               : '',
-          strokeWidth: 1.5,
           testID: 'token-send'
         },
         {
@@ -321,8 +318,7 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
             ? unavailableBecauseGasTankOrRewardsTokenTooltipText
             : network?.isNotSupported
               ? network?.notSupportedReason
-              : '',
-          strokeWidth: 1.5
+              : ''
         },
         // TODO: Temporarily hidden as of v4.49.0, because displaying it disabled
         // causes confusion. It's planned to be displayed again when the feature is implemented.
@@ -331,8 +327,7 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
         //   text: t('Deposit'),
         //   icon: DepositIcon,
         //   onPress: () => {},
-        //   isDisabled: true,
-        //   strokeWidth: 1
+        //   isDisabled: true
         // },
         // TODO: Temporarily moved to the "Deposit" place as of v4.49.0, due to aesthetic reasons solely.
         // Note: Earn is not implemented yet, so it is disabled.
@@ -342,8 +337,7 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
         //   icon: EarnIcon,
         //   onPress: () => {},
         //   isDisabled: true,
-        //   tooltipText: notImplementedYetTooltipText,
-        //   strokeWidth: 1
+        //   tooltipText: notImplementedYetTooltipText
         // },
         {
           id: 'top-up',
@@ -362,7 +356,6 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
           },
           isDisabled: !!topUpDisabledTooltipText,
           tooltipText: topUpDisabledTooltipText,
-          strokeWidth: 1,
           testID: 'top-up-button'
         },
         {
@@ -384,7 +377,6 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
           testID: 'wallet-staking-button',
           text: t(walletStakingAction.text),
           icon: walletStakingAction.icon,
-          strokeWidth: walletStakingAction.strokeWidth,
           onPress: () =>
             navigate(ROUTES.walletStaking, { state: { mode: walletStakingAction.mode } })
         }

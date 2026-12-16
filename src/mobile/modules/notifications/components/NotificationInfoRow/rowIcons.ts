@@ -9,12 +9,12 @@ import type { NotificationInfoRowIcon } from './NotificationInfoRow'
 /** The icons of NotificationInfoRow, each with the size of its drawing in its viewBox */
 export const TRANSACTIONS_ICON: NotificationInfoRowIcon = {
   Icon: TransactionsIcon,
-  viewBox: { width: 17.5, height: 18.121 },
+  viewBox: { width: 20, height: 20 },
   drawingSize: 16
 }
 export const NEWS_ICON: NotificationInfoRowIcon = {
   Icon: NewsletterIcon,
-  viewBox: { width: 25.5, height: 21.9 },
+  viewBox: { width: 30, height: 26.4 },
   drawingSize: 24
 }
 export const SAFE_SIGNATURES_ICON: NotificationInfoRowIcon = {
@@ -29,6 +29,6 @@ export const TIME_ICON: NotificationInfoRowIcon = {
 }
 export const BRIDGES_ICON: NotificationInfoRowIcon = {
   Icon: SwapAndBridgeIcon,
-  viewBox: { width: 24, height: 24 },
+  viewBox: { width: 26.93, height: 26.93 },
   drawingSize: 21.5
 }
