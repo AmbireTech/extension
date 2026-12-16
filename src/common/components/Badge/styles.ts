@@ -32,7 +32,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     outlineBadge: {
       borderWidth: 1,
-      borderColor: theme.neutral600
+      borderColor: theme.tertiaryBorder
     }
   })
 

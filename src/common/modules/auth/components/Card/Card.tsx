@@ -54,11 +54,11 @@ const Card: React.FC<Props> = ({
     property: 'borderColor',
     values: {
       from: isSecondary ? theme.secondaryBorder : theme.primaryBackground,
-      to: theme.primary
+      to: theme.primaryAccent
     }
   })
   const { t } = useTranslation()
-  const hoveredIconColor = isSecondary ? theme.primary : theme.primaryText
+  const hoveredIconColor = isSecondary ? theme.primaryAccent : theme.primaryText
 
   return (
     <AnimatedPressable

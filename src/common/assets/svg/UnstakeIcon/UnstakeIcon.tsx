@@ -10,7 +10,7 @@ interface Props extends SvgProps {
 
 const UnstakeIcon: React.FC<Props> = ({ width = 28, height = 28, color, strokeWidth = '1.5' }) => {
   const { theme } = useTheme()
-  const strokeColor = color || theme.iconSecondary
+  const strokeColor = color || theme.iconPrimary
 
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">

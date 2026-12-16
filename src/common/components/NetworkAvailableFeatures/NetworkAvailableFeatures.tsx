@@ -279,7 +279,7 @@ const NetworkAvailableFeatures = ({
                             weight="medium"
                             underline
                             fontSize={14 * responsiveSizeMultiplier}
-                            color={theme.primary}
+                            color={theme.primaryAccent}
                             onPress={handleDeploy}
                           >
                             {t('Deploy Contracts')}

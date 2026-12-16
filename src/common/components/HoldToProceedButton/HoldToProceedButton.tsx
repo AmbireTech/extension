@@ -44,7 +44,7 @@ const HoldToProceedButton: FC<Props> = ({
   const isCompletedRef = useRef(false)
 
   const progressColorMap = {
-    primary: theme.primaryAccent300,
+    primary: theme.primaryAccent,
     dangerFilled: theme.error100,
     warning: theme.warning100
   }

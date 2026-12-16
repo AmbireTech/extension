@@ -98,10 +98,7 @@ const SparklesIcon: FC<SvgProps> = ({ width = 24, height = 24, style }) => {
             gradientUnits="userSpaceOnUse"
           >
             <Stop stopColor={theme.secondaryAccent400 as string} />
-            <Stop
-              offset={GRADIENT_SECOND_STOP_OFFSET}
-              stopColor={theme.primaryAccent300 as string}
-            />
+            <Stop offset={GRADIENT_SECOND_STOP_OFFSET} stopColor={theme.brand as string} />
           </LinearGradient>
         ))}
       </Defs>

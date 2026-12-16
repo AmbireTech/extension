@@ -15,7 +15,7 @@ const EmailVaultIcon: React.FC<SvgProps> = ({
       <G>
         <Path
           fill="none"
-          stroke={color || theme.iconSecondary}
+          stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth={strokeWidth}
@@ -23,7 +23,7 @@ const EmailVaultIcon: React.FC<SvgProps> = ({
         />
         <Path
           fill="none"
-          stroke={color || theme.iconSecondary}
+          stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth={strokeWidth}
@@ -32,7 +32,7 @@ const EmailVaultIcon: React.FC<SvgProps> = ({
         <G>
           <G
             fill="none"
-            stroke={color || theme.iconSecondary}
+            stroke={color || theme.iconPrimary}
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeWidth={strokeWidth}

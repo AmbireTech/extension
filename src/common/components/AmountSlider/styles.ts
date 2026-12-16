@@ -88,7 +88,7 @@ const getStyles = (theme: ThemeProps) =>
       width: THUMB_SIZE - 6,
       height: THUMB_SIZE - 6,
       borderRadius: THUMB_SIZE / 2,
-      backgroundColor: theme.primaryAccent300
+      backgroundColor: theme.primaryAccent
     }
   })
 

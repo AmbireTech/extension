@@ -78,7 +78,7 @@ const NetworkIcon = ({
             {
               width: size * iconScale,
               height: size * iconScale,
-              backgroundColor: theme.primary,
+              backgroundColor: theme.primaryAccent,
               borderRadius: 50
             },
             flexbox.alignCenter,

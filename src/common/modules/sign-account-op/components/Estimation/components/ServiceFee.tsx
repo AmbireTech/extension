@@ -56,7 +56,7 @@ const ServiceFee = ({
                     openInTab({ url: 'https://help.ambire.com/en/articles/13752133-bridge-fees' })
                   }}
                 >
-                  <Text fontSize={14} weight="medium" appearance="primary">
+                  <Text fontSize={14} weight="medium" appearance="primaryAccent">
                     {t('Learn more')}
                   </Text>
                 </Pressable>

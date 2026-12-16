@@ -38,7 +38,7 @@ const StakingApy = () => {
         <Text
           fontSize={14}
           weight="medium"
-          appearance="primary"
+          appearance="primaryAccent"
           onPress={handleOpenStakingApyProposal}
           style={isWeb ? { cursor: 'pointer' } : undefined}
         >

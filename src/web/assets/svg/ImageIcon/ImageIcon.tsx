@@ -9,7 +9,7 @@ const ImageIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color }) => {
     <Svg width={width} height={height} viewBox="0 0 26.41 26">
       <G
         fill="none"
-        stroke={color || theme.iconSecondary}
+        stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="1.5"

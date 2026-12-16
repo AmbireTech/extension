@@ -52,10 +52,10 @@ const AccountBadges: FC<Props> = ({
           style={{
             ...(withSpacing ? spacings.mlTy : {}),
             borderWidth: 1,
-            borderColor: theme.neutral600
+            borderColor: theme.tertiaryBorder
           }}
         >
-          <ViewOnlyIcon width={14} height={14} color={theme.neutral600} />
+          <ViewOnlyIcon width={14} height={14} color={theme.iconTertiary} />
         </BadgeWithPreset>
       )}
 

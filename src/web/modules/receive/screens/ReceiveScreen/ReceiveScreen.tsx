@@ -202,7 +202,7 @@ const ReceiveScreen: FC = () => {
                   }}
                 >
                   <DiagonalRightArrowIcon
-                    color={theme.neutral600}
+                    color={theme.iconTertiary}
                     height={20}
                     width={20}
                     style={{

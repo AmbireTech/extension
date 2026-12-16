@@ -186,7 +186,7 @@ const RouteInfo: FC<Props> = ({
             <Text appearance="secondaryText" fontSize={12} weight="medium">
               {t('Ambire fee')}
             </Text>
-            <Text appearance="primary" fontSize={12} weight="semiBold" style={spacings.mlMi}>
+            <Text appearance="primaryAccent" fontSize={12} weight="semiBold" style={spacings.mlMi}>
               {`${displayedFeePercent}%`}
             </Text>
           </View>

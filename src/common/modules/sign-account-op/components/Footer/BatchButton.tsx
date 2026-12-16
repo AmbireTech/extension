@@ -88,7 +88,7 @@ const BatchButton = ({
             // Crops the icon's padding and fills a square, so the layers read wider and flatter
             viewBox={BATCH_ICON_GLYPH_VIEW_BOX}
             preserveAspectRatio="none"
-            color={theme.primary}
+            color={theme.primaryAccent}
           />
           {hasBadge && (
             <View
@@ -103,7 +103,7 @@ const BatchButton = ({
                   height: 16,
                   paddingHorizontal: 4,
                   borderRadius: 8,
-                  backgroundColor: theme.primary
+                  backgroundColor: theme.primaryAccent
                 }
               ]}
             >
