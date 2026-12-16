@@ -77,8 +77,12 @@ export const CLOCK_PATH = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5V12h3.5'
 /** An open eye */
 export const EYE_PATH =
   'M2.5 12C4.5 7.5 8 5 12 5s7.5 2.5 9.5 7c-2 4.5-5.5 7-9.5 7s-7.5-2.5-9.5-7ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0'
-/** The shield of the security and privacy icons */
-export const SHIELD_PATH = 'M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z'
+/** The one shield of every shield icon (security, privacy, keys, recovery phrases) */
+export const SHIELD_PATH =
+  'M10.9 3.45a3 3 0 0 1 2.2 0l5.2 2.1A2 2 0 0 1 19.5 7.4v4.1c0 4.6-3.2 8.4-7.5 9.5-4.3-1.1-7.5-4.9-7.5-9.5V7.4a2 2 0 0 1 1.2-1.85l5.2-2.1Z'
+/** `SHIELD_PATH` open at its top-right corner, to make room for a badge such as a plus */
+export const SHIELD_OPEN_TOP_RIGHT_PATH =
+  'M13.1 3.45a3 3 0 0 0-2.2 0L5.7 5.55A2 2 0 0 0 4.5 7.4v4.1c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5v-.5'
 /** A shield with a crossed-out eye, for privacy */
 export const PRIVACY_SHIELD_PATH = `${SHIELD_PATH}M8 12.5c1-1.7 2.4-2.5 4-2.5s3 .8 4 2.5c-1 1.7-2.4 2.5-4 2.5s-3-.8-4-2.5ZM9 9l6 7`
 /** Two coins, one in front of the other */
