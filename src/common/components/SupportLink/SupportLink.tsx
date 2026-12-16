@@ -26,7 +26,7 @@ const SupportLink = ({ label, fontSize = 14 }: Props) => {
       <Text
         fontSize={fontSize}
         weight="medium"
-        color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
+        color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
       >
         {label || t('contact Support')}
       </Text>

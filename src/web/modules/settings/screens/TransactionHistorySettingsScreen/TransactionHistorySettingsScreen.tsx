@@ -27,6 +27,7 @@ const AccountOpHistory: FC<{ network?: Network; account: Account; sessionId: str
   if (!items.length) {
     return (
       <View
+        testID="transaction-history-empty"
         style={[StyleSheet.absoluteFill, flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}
       >
         <Trans>

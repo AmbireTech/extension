@@ -175,6 +175,10 @@ export const handleActions = async (
     case 'INIT_DEFERRED_CONTROLLERS': {
       void mainCtrl.phishing.init()
       setTimeout(() => {
+        // Before the load, so the load brings the catalog. Without it neither the catalog nor the
+        // trending tokens are downloaded, e.g. when a WalletConnect session loads the stored apps
+        // first.
+        mainCtrl.dapps.startExploreDownloads()
         void mainCtrl.dapps.init()
       }, 0)
       console.log(

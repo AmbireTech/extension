@@ -65,11 +65,10 @@ const STROKE_WIDTH = 1.5
 const GRADIENT_SECOND_STOP_OFFSET = 0.697115
 
 /**
- * Three sparkles with a gradient from the secondary to the primary accent color.
+ * Three sparkles with a gradient from the secondary accent to the action accent color.
  * The drawing is a little bigger than its box, by the width of its outline, like in the design.
- * Its colors come from the theme, so `color` is not used. The design is dark and uses #7AFFF9 and
- * #9D7AFF, so the tokens are the ones that have those colors in the dark theme and darker ones in
- * the light theme, where the light colors would hardly show on a light background.
+ * Its colors come from the theme, so `color` is not used. Both tokens are darker in the light
+ * theme, where light colors would hardly show on a light background.
  */
 const SparklesIcon: FC<SvgProps> = ({ width = 24, height = 24, style }) => {
   const { theme } = useTheme()
@@ -98,10 +97,7 @@ const SparklesIcon: FC<SvgProps> = ({ width = 24, height = 24, style }) => {
             gradientUnits="userSpaceOnUse"
           >
             <Stop stopColor={theme.secondaryAccent400 as string} />
-            <Stop
-              offset={GRADIENT_SECOND_STOP_OFFSET}
-              stopColor={theme.primaryAccent300 as string}
-            />
+            <Stop offset={GRADIENT_SECOND_STOP_OFFSET} stopColor={theme.primaryAccent as string} />
           </LinearGradient>
         ))}
       </Defs>

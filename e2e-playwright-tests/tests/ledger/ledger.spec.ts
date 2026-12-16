@@ -60,7 +60,6 @@ test.describe('ledger', { tag: '@ledgerTests' }, () => {
     })
 
     await test.step('make sure account is imported', async () => {
-      await page.waitForTimeout(1000)
       await pages.auth.goToDashboard()
       await page.getByTestId(selectors.accountSelectBtn).click()
 

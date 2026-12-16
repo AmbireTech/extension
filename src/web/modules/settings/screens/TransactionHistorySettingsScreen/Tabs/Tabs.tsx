@@ -66,7 +66,7 @@ const Tabs = ({
                 }
               ]}
               fontSize={16}
-              appearance={isSelected ? 'primary' : 'secondaryText'}
+              appearance={isSelected ? 'primaryAccent' : 'secondaryText'}
             >
               {tab.label}
             </Text>

@@ -49,7 +49,7 @@ import CONFIG, {
 import { controllersNestedInMainMapping } from '@common/constants/controllersMapping'
 import {
   CRASH_REPORT_ACCOUNT_TAG_CONTROLLERS,
-  CULTURE_CONTEXT_INTEGRATION_NAME,
+  EXCLUDED_WEB_INTEGRATION_NAMES,
   PRIVACY_POOLS_CONTROLLER_NAME
 } from '@common/constants/crashAnalytics'
 import { AutoLockController } from '@common/controllers/auto-lock'
@@ -96,7 +96,7 @@ import {
   handleKeepBridgeContentScriptAcrossSessions,
   handleRegisterScripts
 } from '@web/extension-services/background/handlers/handleScripting'
-import { notificationManager } from '@web/extension-services/background/webapi/notification'
+import { getNotificationManager } from '@web/extension-services/background/webapi/notification'
 import {
   getDappTabFocusDispatcher,
   getPanelManager,
@@ -230,6 +230,7 @@ let isInitialized = false
 const bridgeMessenger = initializeMessenger({ connect: 'inpage' })
 let mainCtrl: MainController
 let walletStateCtrl: WalletStateController
+const notificationManager = getNotificationManager(() => walletStateCtrl.areNotificationsEnabled)
 let autoLockCtrl: AutoLockController
 // Hoisted so the `onConnect` listener below (which must be registered synchronously at the
 // top level of the script - see the comment above it) can close over them once `init()` has
@@ -247,7 +248,7 @@ if (CONFIG.SENTRY_DSN_BROWSER_EXTENSION) {
   Sentry.init({
     ...CRASH_ANALYTICS_BACKGROUND_CONFIG,
     integrations: (defaultIntegrations) => [
-      ...excludeIntegrationsByName(defaultIntegrations, [CULTURE_CONTEXT_INTEGRATION_NAME]),
+      ...excludeIntegrationsByName(defaultIntegrations, EXCLUDED_WEB_INTEGRATION_NAMES),
       Sentry.extraErrorDataIntegration()
     ],
     beforeSend(event, hint) {
@@ -698,7 +699,10 @@ const init = async () => {
     }
   })
 
-  // Load them immediately (the optimization is for mobile only)
+  // Load them immediately (the optimization is for mobile only). As the user may opt out of their
+  // downloads during onboarding, the scam list download waits for the first account, and the
+  // downloads of Explore (the app catalog and the trending tokens) for the first render of the
+  // dashboard (`startExploreDownloads`)
   void mainCtrl.phishing.init()
   void mainCtrl.dapps.init()
 

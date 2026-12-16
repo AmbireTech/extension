@@ -6,6 +6,7 @@ import Button from '@common/components/Button'
 import ControlOption from '@common/components/ControlOption'
 import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
+import useTheme from '@common/hooks/useTheme'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
 
@@ -17,6 +18,7 @@ const selectHasPasswordSecret = (state: AllControllersMappingType['KeystoreContr
 
 const LockAmbireControlOption = () => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const { navigate } = useNavigation()
   const { state: hasPasswordSecret } = useController('KeystoreController', selectHasPasswordSecret)
   const { dispatch: mainDispatch } = useController('MainController')
@@ -50,7 +52,7 @@ const LockAmbireControlOption = () => {
         text={hasPasswordSecret ? t('Lock') : 'Create'}
         onPress={hasPasswordSecret ? handleLockAmbire : handleGoToDevicePasswordSet}
       >
-        <LockIcon width={20} height={20} color="#fff" style={spacings.mrMi} />
+        <LockIcon width={20} height={20} color={theme.onAccent} style={spacings.mrMi} />
       </Button>
     </ControlOption>
   )

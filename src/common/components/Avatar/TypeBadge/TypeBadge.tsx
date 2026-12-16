@@ -66,8 +66,9 @@ const TypeBadge: FC<Props> = ({
         }}
       >
         <Text
-          // Light on the green in both themes, where the primary background would be dark
-          color={themeType === THEME_TYPES.DARK ? theme.primaryText : theme.primaryBackground}
+          // The page colour reads on the green in both themes: light on the dark light-theme green,
+          // dark on the bright dark-theme green
+          color={theme.primaryBackground}
           weight="semiBold"
           fontSize={size === 'big' ? 10 : 9}
         >

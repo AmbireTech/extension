@@ -42,6 +42,7 @@ export const ContactWrapper = ({ children }: { children: React.ReactNode }) => {
 
 const ContactsList = () => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const {
     ref: addContactFormRef,
     open: openAddContactForm,
@@ -95,7 +96,7 @@ const ContactsList = () => {
             submitOnEnter={false}
             childrenPosition="left"
           >
-            <AddCircularIcon color="#fff" width={20} height={20} style={spacings.mrMi} />
+            <AddCircularIcon color={theme.onAccent} width={20} height={20} style={spacings.mrMi} />
           </Button>
         </>
       </SettingsPageHeader>

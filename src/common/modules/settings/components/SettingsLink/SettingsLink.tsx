@@ -92,8 +92,9 @@ const SettingsLink: FC<Props> = ({
         },
         style,
         animStyle,
+        // The open page in the sidebar takes the selected tint, so it doesn't rely on the icon colour
         isActive && {
-          backgroundColor: isSidebarLink ? theme.primaryBackground : theme.secondaryBackground
+          backgroundColor: isSidebarLink ? theme.accentTint : theme.secondaryBackground
         },
         isDisabled ? { opacity: 0.6 } : {}
       ]}
@@ -111,7 +112,7 @@ const SettingsLink: FC<Props> = ({
             <Icon
               width={iconSize}
               height={iconSize}
-              color={isSidebarLink && isActive ? theme.primaryAccent300 : theme.iconPrimary}
+              color={isSidebarLink && isActive ? theme.primaryAccent : theme.iconPrimary}
             />
           </View>
         ) : null}

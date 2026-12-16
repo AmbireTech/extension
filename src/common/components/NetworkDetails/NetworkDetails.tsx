@@ -327,9 +327,9 @@ const NetworkDetails = ({
     return networkData?.isColibriEnabled ? (
       <CheckIcon width={iconSize} height={iconSize} />
     ) : (
-      <ErrorIcon color={theme.error300} width={iconSize} height={iconSize} />
+      <ErrorIcon color={theme.errorDecorative} width={iconSize} height={iconSize} />
     )
-  }, [networkData?.isColibriEnabled, responsiveSizeMultiplier, theme.error300])
+  }, [networkData?.isColibriEnabled, responsiveSizeMultiplier, theme.errorDecorative])
 
   return (
     <>

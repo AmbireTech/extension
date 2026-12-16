@@ -66,10 +66,10 @@ const CoingeckoConfirmedBadge = ({ text, address, network, containerStyle }: Pro
 
   return (
     <Pressable style={[styles.container, containerStyle]} onPress={onCoingeckoBadgePress}>
-      <Text weight="medium" fontSize={10} color={theme.success400} style={spacings.mrMi}>
+      <Text weight="medium" fontSize={10} color={theme.successText} style={spacings.mrMi}>
         {text}
       </Text>
-      <SuccessIcon color={theme.success400} width={20} height={20} withCirc={false} />
+      <SuccessIcon color={theme.successDecorative} width={20} height={20} withCirc={false} />
       <CoingeckoIcon width={20} height={20} />
     </Pressable>
   )

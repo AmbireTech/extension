@@ -26,13 +26,13 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.plTy,
       ...spacings.prMi,
       borderRadius: 64,
-      backgroundColor: theme.success400,
+      backgroundColor: theme.successDecorative,
       borderWidth: 1,
       borderColor: theme.neutral400
     },
     outlineBadge: {
       borderWidth: 1,
-      borderColor: theme.neutral600
+      borderColor: theme.tertiaryBorder
     }
   })
 

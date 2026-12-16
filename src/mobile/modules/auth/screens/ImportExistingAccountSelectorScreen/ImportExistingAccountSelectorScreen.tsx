@@ -108,7 +108,7 @@ const ImportExistingAccountSelectorScreen = () => {
         },
         icon: AmbireLogoSquare,
         // The full Ambire purple, not the logo's default lighter tint
-        iconColor: theme.primary
+        iconColor: theme.brand
       },
       {
         title: 'Private key',
@@ -146,7 +146,7 @@ const ImportExistingAccountSelectorScreen = () => {
         icon: LatticeIcon
       }
     ],
-    [goToNextRoute, theme.primary]
+    [goToNextRoute, theme.brand]
   )
 
   const safeImportMethods: ImportMethod[] = useMemo(

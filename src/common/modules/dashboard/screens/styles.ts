@@ -18,9 +18,6 @@ const getStyles = (theme: ThemeProps) =>
     container: {
       ...flexbox.flex1,
       ...spacings.ptSm,
-      // Anchors MobileAppPromoBanner's `position: 'absolute'`, so it floats within
-      // this popup/side-panel/tab content box instead of an unrelated ancestor.
-      position: 'relative',
       backgroundColor: theme.primaryBackground
     },
     // Laid under the pager, which slides over the part of the overview that collapses

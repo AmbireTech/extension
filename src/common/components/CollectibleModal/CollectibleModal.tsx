@@ -131,8 +131,8 @@ const CollectibleModal = ({
             text={t('Send')}
             hasBottomSpacing={false}
           >
-            {/* The same white as the text of a primary button, in both themes */}
-            <SendIcon style={spacings.mlTy} color="#fff" width={26} height={26} />
+            {/* The same colour as the text of a primary button */}
+            <SendIcon style={spacings.mlTy} color={theme.onAccent} width={26} height={26} />
           </Button>
         )}
       </View>

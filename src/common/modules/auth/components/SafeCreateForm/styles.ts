@@ -44,7 +44,7 @@ const getStyles = (theme: ThemeProps) =>
       width: ADD_OWNER_ICON_SIZE,
       height: ADD_OWNER_ICON_SIZE,
       borderRadius: ADD_OWNER_ICON_SIZE / 2,
-      backgroundColor: theme.primaryAccent100
+      backgroundColor: theme.accentTint
     },
     stepper: {
       ...flexbox.directionRow,

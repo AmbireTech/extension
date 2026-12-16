@@ -215,7 +215,10 @@ if (isExtension) {
     'filterAccountsOps',
     'filterSignedMessages',
     'resetAccountsOpsFilters',
-    'resetSignedMessagesFilters'
+    'resetSignedMessagesFilters',
+    // Sent once, when the dashboard first renders, which may be in a tab that's not in front.
+    // Asking again does nothing, so other tabs asking too is harmless.
+    'startExploreDownloads'
   ]
 
   globalDispatch = (action, windowId?: number) => {

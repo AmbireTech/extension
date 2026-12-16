@@ -13,10 +13,12 @@ const mainConstants = {
     stubDapp: 'https://sigtool.ambire.com/e2e-stub-dapp'
   },
   chainIds: {
+    ethereum: 1,
     base: 8453
   },
   dappErrorCodes: {
-    userRejected: 4001
+    userRejected: 4001,
+    invalidRequest: -32600
   },
   /** The tag of the tests that may send a real transaction. They run in a queued CI job, one at a time per account. */
   txTestTag: '@tx',

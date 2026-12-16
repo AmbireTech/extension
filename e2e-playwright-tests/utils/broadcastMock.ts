@@ -16,6 +16,7 @@ import { BrowserContext, Request, Route, test, TestInfo } from '@playwright/test
 
 import { CONFIRMED_NONCE_SETTLE_MS } from '../../src/ambire-common/src/consts/activity'
 import { MOCKED_BROADCAST_ANNOTATION } from '../constants/annotations'
+import { HTTP_STATUS_OK } from './routeMock'
 
 /** How a test sends its transaction: for real, or answered by the broadcast mock so nothing reaches a chain. */
 export type BroadcastMode = 'real' | 'mocked'
@@ -44,7 +45,6 @@ const COW_SWAP_HOST_SUFFIX = 'cow.fi'
 const COW_SWAP_ORDERS_SEGMENT = 'orders'
 
 const HTTP_POST = 'POST'
-const HTTP_STATUS_OK = 200
 const JSON_RPC_VERSION = '2.0'
 const JSON_RPC_INTERNAL_ERROR = -32603
 const BLOCK_NUMBER_REQUEST_ID = 1
@@ -503,12 +503,12 @@ class BroadcastMock {
       ...blockFields,
       from: transaction.from,
       to: transaction.to,
-      contractAddress: null,
+      contractAddress: null as string | null,
       cumulativeGasUsed: toQuantity(0),
       gasUsed: toQuantity(0),
       effectiveGasPrice: toQuantity(0),
       logs,
-      logsBloom: null,
+      logsBloom: null as string | null,
       status: RECEIPT_STATUS_SUCCESS,
       type: RECEIPT_TYPE_EIP1559
     }

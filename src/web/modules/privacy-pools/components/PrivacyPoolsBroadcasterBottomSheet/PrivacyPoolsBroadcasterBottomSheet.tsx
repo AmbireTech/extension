@@ -85,8 +85,8 @@ const BroadcasterRowComponent = ({
 
   // The same as the selected account
   const selectedStyle = useMemo(
-    () => ({ backgroundColor: theme.primaryAccent100, borderColor: theme.primaryAccent }),
-    [theme.primaryAccent, theme.primaryAccent100]
+    () => ({ backgroundColor: theme.accentTint, borderColor: theme.primaryAccent }),
+    [theme.primaryAccent, theme.accentTint]
   )
 
   return (
@@ -130,7 +130,7 @@ const BroadcasterRowComponent = ({
               height: RADIO_SIZE,
               borderRadius: RADIO_SIZE / 2,
               borderWidth: 2,
-              borderColor: isSelected ? theme.primary : theme.secondaryBorder
+              borderColor: isSelected ? theme.primaryAccent : theme.secondaryBorder
             }
           ]}
         >
@@ -140,7 +140,7 @@ const BroadcasterRowComponent = ({
                 width: RADIO_DOT_SIZE,
                 height: RADIO_DOT_SIZE,
                 borderRadius: RADIO_DOT_SIZE / 2,
-                backgroundColor: theme.primary
+                backgroundColor: theme.primaryAccent
               }}
             />
           )}

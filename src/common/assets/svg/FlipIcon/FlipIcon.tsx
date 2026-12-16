@@ -11,7 +11,7 @@ const FlipIcon: FC<SvgProps> = ({ width, height, color, strokeWidth = 1.4, ...re
     <Svg viewBox="0 0 11.419 11.414" width={width} height={height} testID="flip-icon" {...rest}>
       <G
         fill="none"
-        stroke={color || theme.iconSecondary}
+        stroke={color || theme.iconPrimary}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
       >

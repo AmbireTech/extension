@@ -34,7 +34,7 @@ const MaxButton = ({ onPress, disabled, testID, style }: Props) => {
         styles.maxButton,
         {
           backgroundColor:
-            hovered && !disabled ? hexToRgba(theme.primaryAccent200, 0.16) : theme.primaryAccent100
+            hovered && !disabled ? hexToRgba(theme.primaryAccent, 0.16) : theme.accentTint
         },
         disabled && styles.maxButtonDisabled,
         style
@@ -42,7 +42,7 @@ const MaxButton = ({ onPress, disabled, testID, style }: Props) => {
       onPress={handlePress}
       disabled={disabled}
     >
-      <Text fontSize={12} weight="medium" appearance="primary" testID={testID}>
+      <Text fontSize={12} weight="medium" appearance="primaryAccent" testID={testID}>
         {t('Max')}
       </Text>
     </Pressable>

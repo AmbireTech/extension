@@ -1,62 +1,15 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
-import TrezorConnect from '@trezor/connect'
+import TrezorConnect, { UI } from '@trezor/connect'
 import { TrezorUserEnvLink } from '@trezor/trezor-user-env-link/libDev/src/websocket-client.js'
 
-const UI = {
-  RECEIVE_PERMISSION: 'ui-receive_permission',
-  RECEIVE_CONFIRMATION: 'ui-receive_confirmation',
-  RECEIVE_PIN: 'ui-receive_pin',
-  RECEIVE_PASSPHRASE: 'ui-receive_passphrase',
-  RECEIVE_DEVICE: 'ui-receive_device',
-  RECEIVE_ACCOUNT: 'ui-receive_account',
-  RECEIVE_FEE: 'ui-receive_fee',
-  RECEIVE_WORD: 'ui-receive_word',
-  INVALID_PASSPHRASE_ACTION: 'ui-invalid_passphrase_action',
-  CHANGE_SETTINGS: 'ui-change_settings',
-  LOGIN_CHALLENGE_RESPONSE: 'ui-login_challenge_response',
-  TRANSPORT: 'ui-no_transport',
-  BOOTLOADER: 'ui-device_bootloader_mode',
-  NOT_IN_BOOTLOADER: 'ui-device_not_in_bootloader_mode',
-  REQUIRE_MODE: 'ui-device_require_mode',
-  INITIALIZE: 'ui-device_not_initialized',
-  SEEDLESS: 'ui-device_seedless',
-  FIRMWARE_OLD: 'ui-device_firmware_old',
-  FIRMWARE_OUTDATED: 'ui-device_firmware_outdated',
-  FIRMWARE_NOT_SUPPORTED: 'ui-device_firmware_unsupported',
-  FIRMWARE_NOT_COMPATIBLE: 'ui-device_firmware_not_compatible',
-  FIRMWARE_NOT_INSTALLED: 'ui-device_firmware_not_installed',
-  FIRMWARE_PROGRESS: 'ui-firmware-progress',
-
-  /** connect is waiting for device to be automatically reconnected */
-  FIRMWARE_RECONNECT: 'ui-firmware_reconnect',
-
-  DEVICE_NEEDS_BACKUP: 'ui-device_needs_backup',
-
-  REQUEST_UI_WINDOW: 'ui-request_window',
-  CLOSE_UI_WINDOW: 'ui-close_window',
-
-  REQUEST_PERMISSION: 'ui-request_permission',
-  REQUEST_CONFIRMATION: 'ui-request_confirmation',
-  REQUEST_PIN: 'ui-request_pin',
-  INVALID_PIN: 'ui-invalid_pin',
-  REQUEST_PASSPHRASE: 'ui-request_passphrase',
-  REQUEST_PASSPHRASE_ON_DEVICE: 'ui-request_passphrase_on_device',
-  INVALID_PASSPHRASE: 'ui-invalid_passphrase',
-  CONNECT: 'ui-connect',
-  LOADING: 'ui-loading',
-  SET_OPERATION: 'ui-set_operation',
-  SELECT_DEVICE: 'ui-select_device',
-  SELECT_ACCOUNT: 'ui-select_account',
-  SELECT_FEE: 'ui-select_fee',
-  UPDATE_CUSTOM_FEE: 'ui-update_custom_fee',
-  INSUFFICIENT_FUNDS: 'ui-insufficient_funds',
-  REQUEST_BUTTON: 'ui-button',
-  REQUEST_WORD: 'ui-request_word',
-
-  LOGIN_CHALLENGE_REQUEST: 'ui-login_challenge_request',
-  BUNDLE_PROGRESS: 'ui-bundle_progress',
-  ADDRESS_VALIDATION: 'ui-address_validation',
-  IFRAME_FAILURE: 'ui-iframe_failure'
+/** Options for `setup`. `mnemonic` is a key of `MNEMONICS` or a whole phrase. */
+type EmulatorOptions = {
+  version?: string
+  model?: string
+  mnemonic?: string
+  pin?: string
+  passphrase_protection?: boolean
+  label?: string
+  settings?: Record<string, unknown>
 }
 
 const MNEMONICS = {
@@ -67,6 +20,7 @@ const MNEMONICS = {
 }
 
 const TREZOR_CONNECT_MANIFEST = {
+  appName: 'Ambire Wallet',
   email: 'wallet@ambire.com',
   appUrl: 'https://wallet.ambire.com'
 }
@@ -79,7 +33,10 @@ export const getController = () => {
   return TrezorUserEnvLink
 }
 
-export const setup = async (trezorUserEnvLink, options) => {
+export const setup = async (
+  trezorUserEnvLink: typeof TrezorUserEnvLink,
+  options?: EmulatorOptions
+) => {
   await trezorUserEnvLink.connect()
 
   if (!options) {
@@ -96,7 +53,7 @@ export const setup = async (trezorUserEnvLink, options) => {
   const mnemonic =
     typeof options.mnemonic === 'string' && options.mnemonic.indexOf(' ') > 0
       ? options.mnemonic
-      : MNEMONICS[options.mnemonic] || MNEMONICS.mnemonic_all
+      : MNEMONICS[options.mnemonic as keyof typeof MNEMONICS] || MNEMONICS.mnemonic_all
 
   await trezorUserEnvLink.api.setupEmu({
     ...options,
@@ -115,13 +72,13 @@ export const setup = async (trezorUserEnvLink, options) => {
     }
   }
 
-  // eslint-disable-next-line no-param-reassign
-  trezorUserEnvLink.state = options
-
   await trezorUserEnvLink.api.startBridge()
 }
 
-export const initTrezorConnect = async (trezorUserEnvLink, options?) => {
+export const initTrezorConnect = async (
+  trezorUserEnvLink: typeof TrezorUserEnvLink,
+  options?: Partial<Parameters<typeof TrezorConnect.init>[0]>
+) => {
   // Ensure stale singleton state from a previous test run is cleared.
   TrezorConnect.dispose()
   TrezorConnect.removeAllListeners()

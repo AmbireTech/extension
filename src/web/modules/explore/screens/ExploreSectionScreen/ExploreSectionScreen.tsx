@@ -17,9 +17,11 @@ import useController from '@common/hooks/useController'
 import useDebounce from '@common/hooks/useDebounce'
 import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
+import DappCatalogOffCard from '@common/modules/explore/components/DappCatalogOffCard'
 import DappItem from '@common/modules/explore/components/DappItem'
 import WalletStakingCard from '@common/modules/wallet-staking/components/WalletStakingCard'
 import { shouldShowWalletStaking } from '@common/modules/wallet-staking/helpers/shouldShowWalletStaking'
+import useDappCatalogSetting from '@common/modules/explore/hooks/useDappCatalogSetting'
 import useExploreFilteredDapps from '@common/modules/explore/hooks/useExploreFilteredDapps'
 import { ExploreSectionType } from '@common/modules/explore/hooks/useExploreSections'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
@@ -70,6 +72,9 @@ const ExploreSectionScreen = () => {
     category
   })
   const isWalletStakingVisible = shouldShowWalletStaking(network?.chainId ?? null, category)
+  const { isDappCatalogEnabled } = useDappCatalogSetting()
+  // Below the user's own apps, which are all that is listed while the catalog is off
+  const isDappCatalogOffCardVisible = sectionType === 'apps' && !isDappCatalogEnabled
 
   const ALL_NETWORKS_OPTION = useMemo(
     () => ({
@@ -228,6 +233,7 @@ const ExploreSectionScreen = () => {
           ListHeaderComponent={
             sectionType === 'apps' && isWalletStakingVisible ? WalletStakingCard : undefined
           }
+          ListFooterComponent={isDappCatalogOffCardVisible ? DappCatalogOffCard : undefined}
           style={spacings.phSm}
           contentContainerStyle={spacings.pr0}
           ListEmptyComponent={

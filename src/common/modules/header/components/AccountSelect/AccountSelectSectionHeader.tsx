@@ -46,7 +46,7 @@ const SectionAction = React.memo(function SectionAction({ type, text, onPress }:
       testID={`account-select-${type}-section-action`}
       style={[flexbox.center, spacings.phSm, { height: ROW_HEIGHT, borderRadius: 8 }, hoverStyle]}
     >
-      <Text fontSize={13} weight="medium" appearance="primary">
+      <Text fontSize={13} weight="medium" appearance="primaryAccent">
         {text}
       </Text>
     </AnimatedPressable>

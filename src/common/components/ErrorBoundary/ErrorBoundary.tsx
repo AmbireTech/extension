@@ -160,7 +160,7 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
           <Text
             fontSize={12}
             underline
-            color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
+            color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
           >
             {t('Show Details')}
           </Text>

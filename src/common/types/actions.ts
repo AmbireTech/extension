@@ -287,7 +287,8 @@ type FlushBootProfileAction = {
 }
 
 // Mobile-only. Loads the dapp catalog and phishing lists after the dashboard has
-// rendered, keeping them off the boot path. Idempotent.
+// rendered, keeping them off the boot path. Idempotent. The extension loads them on start,
+// and only asks for the downloads of Explore from the dashboard (`useStartExploreDownloads`).
 type InitDeferredControllersAction = {
   type: 'INIT_DEFERRED_CONTROLLERS'
 }

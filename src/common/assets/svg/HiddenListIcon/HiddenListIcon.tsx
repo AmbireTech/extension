@@ -7,7 +7,7 @@ const HiddenListIcon: React.FC<SvgProps> = ({ width = 48, height = 48, color, ..
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="0 0 48 48" {...rest}>
-      <G fill="none" stroke={color || theme.iconSecondary} strokeWidth="1.5">
+      <G fill="none" stroke={color || theme.iconPrimary} strokeWidth="1.5">
         <G>
           <Path d="M8 0h32a8 8 0 0 1 8 8v32a8 8 0 0 1-8 8H0V8a8 8 0 0 1 8-8Z" stroke="none" />
           <Path d="M8 .75h32A7.25 7.25 0 0 1 47.25 8v32A7.25 7.25 0 0 1 40 47.25H1.5a.75.75 0 0 1-.75-.75V8A7.25 7.25 0 0 1 8 .75Z" />
