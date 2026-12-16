@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react'
 import { ColorValue, TouchableOpacity, View, ViewProps } from 'react-native'
 
-import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
+import CheckIcon from '@common/assets/svg/CheckIcon'
 import Text, { Props as TextProps } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
@@ -62,12 +62,9 @@ const Checkbox = ({
           activeOpacity={0.6}
           disabled={isDisabled}
         >
-          {!!value && (
-            <CheckCircleFilledIcon
-              color={checkedColor || theme.successDecorative}
-              checkColor={theme.neutral100}
-            />
-          )}
+          {/* Drawn larger than the box, so the check fills about 3/4 of it. A stopgap until the
+          checkbox redesign */}
+          {!!value && <CheckIcon width={20} height={20} color={theme.neutral100} />}
         </TouchableOpacity>
       </View>
       {/* Without a label or children this would be an empty `flex: 1` view, taking up
