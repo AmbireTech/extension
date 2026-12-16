@@ -12,6 +12,7 @@ import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import ManifestImage from '@common/components/ManifestImage'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING, SPACING_LG, SPACING_MD, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -36,6 +37,10 @@ type Props = Partial<DappProviderRequest['session']> & {
   /** Whether the site pretends to be a well-known app it is not */
   isImpersonating?: boolean
 }
+
+/** Where a badge goes: on the icon's corner, or next to the domain when there's no icon */
+const getBadgePositionStyle = (isIconHidden: boolean, top: number) =>
+  isIconHidden ? undefined : { position: 'absolute' as const, right: -9, top }
 
 /**
  * Splits a hostname into its subdomain part and its root domain (e.g. "app." and "uniswap.org"),
@@ -64,6 +69,8 @@ const DAppConnectHeader: FC<Props> = ({
   isImpersonating = false
 }) => {
   const { t } = useTranslation()
+  // Without the icon, the security badge goes next to the domain
+  const isIconHidden = useIsDappIconHidden()
   const { styles, theme } = useTheme(getStyles)
 
   // When the checker is enabled, a user-trusted app is no longer flagged for its hosting. It still
@@ -73,6 +80,8 @@ const DAppConnectHeader: FC<Props> = ({
   const isBlacklisted = isScamCheckerEnabled && securityCheck === 'BLACKLISTED'
   const hasFailedToGet = isScamCheckerEnabled && securityCheck === 'FAILED_TO_GET'
   const hasWarning = isSuspiciousHosting || hasFailedToGet || isImpersonating
+  const hasVerifiedBadge = isScamCheckerEnabled && securityCheck === 'VERIFIED' && !!isInAppCatalog
+  const hasIconOrBadge = !isIconHidden || hasVerifiedBadge || isBlacklisted || hasWarning
 
   const { subdomainPrefix, rootDomain } = useMemo(() => splitByRootDomain(id ?? ''), [id])
 
@@ -112,65 +121,58 @@ const DAppConnectHeader: FC<Props> = ({
         {title ?? t('Connection request from')}
       </Text>
       <View style={[isWeb && flexbox.directionRow, flexbox.alignCenter]}>
-        <View style={[isWeb && spacings.mr, isMobile && spacings.mbTy]}>
-          <ManifestImage
-            key={icon}
-            uri={icon}
-            size={responsiveSizeMultiplier * 56}
-            fallback={() => (
-              <ManifestFallbackIcon
-                width={responsiveSizeMultiplier * 56}
-                height={responsiveSizeMultiplier * 56}
+        {hasIconOrBadge && (
+          <View
+            style={[
+              isWeb && (isIconHidden ? spacings.mrTy : spacings.mr),
+              isMobile && spacings.mbTy
+            ]}
+          >
+            {!isIconHidden && (
+              <ManifestImage
+                key={icon}
+                uri={icon}
+                size={responsiveSizeMultiplier * 56}
+                fallback={() => (
+                  <ManifestFallbackIcon
+                    width={responsiveSizeMultiplier * 56}
+                    height={responsiveSizeMultiplier * 56}
+                  />
+                )}
               />
             )}
-          />
 
-          {isScamCheckerEnabled && securityCheck === 'VERIFIED' && !!isInAppCatalog && (
-            <View
-              style={{
-                position: 'absolute',
-                right: -9,
-                top: -5
-              }}
-              dataSet={createGlobalTooltipDataSet({
-                id: `verified-${id}`,
-                content: t('Verified app'),
-                delayShow: 250,
-                border: `1px solid ${theme.successDecorative as string}`,
-                style: {
-                  fontSize: 12,
-                  backgroundColor: theme.successBackground as string,
-                  padding: SPACING_TY,
-                  color: theme.successDecorative as string
-                }
-              })}
-            >
-              <TrustedIcon />
-            </View>
-          )}
-          {isBlacklisted && (
-            <View
-              style={{
-                position: 'absolute',
-                right: -9,
-                top: -4
-              }}
-            >
-              <ErrorFilledIcon width={18} height={18} />
-            </View>
-          )}
-          {hasWarning && (
-            <View
-              style={{
-                position: 'absolute',
-                right: -9,
-                top: -4
-              }}
-            >
-              <WarningFilledIcon width={18} height={18} />
-            </View>
-          )}
-        </View>
+            {hasVerifiedBadge && (
+              <View
+                style={getBadgePositionStyle(isIconHidden, -5)}
+                dataSet={createGlobalTooltipDataSet({
+                  id: `verified-${id}`,
+                  content: t('Verified app'),
+                  delayShow: 250,
+                  border: `1px solid ${theme.successDecorative as string}`,
+                  style: {
+                    fontSize: 12,
+                    backgroundColor: theme.successBackground as string,
+                    padding: SPACING_TY,
+                    color: theme.successDecorative as string
+                  }
+                })}
+              >
+                <TrustedIcon />
+              </View>
+            )}
+            {isBlacklisted && (
+              <View style={getBadgePositionStyle(isIconHidden, -4)}>
+                <ErrorFilledIcon width={18} height={18} />
+              </View>
+            )}
+            {hasWarning && (
+              <View style={getBadgePositionStyle(isIconHidden, -4)}>
+                <WarningFilledIcon width={18} height={18} />
+              </View>
+            )}
+          </View>
+        )}
         <View style={isWeb ? flexbox.flex1 : { flexGrow: 1 }}>
           {/* Only the domain is shown - the name is chosen by the site itself, so a phishing site
               can simply copy it. In the browser the domain can't be faked, but over WalletConnect

@@ -9,6 +9,7 @@ import ManifestFallbackIcon from '@common/assets/svg/ManifestFallbackIcon'
 import ManifestImage from '@common/components/ManifestImage'
 import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -30,6 +31,14 @@ const Sponsored = ({ sponsor, isOneClick }: { sponsor?: Sponsor; isOneClick?: bo
   // Shown from the app's own logo, so it needs no network request. Matching the URL trusts it no
   // more than loading it did: any sponsor that sends it got the same Ambire logo either way
   const isAmbireSponsor = sponsor?.icon === AMBIRE_SPONSOR.icon
+  const isDappIconHidden = useIsDappIconHidden()
+  // Without a sponsor icon, the icon of the app that made the request is shown. Both are left out
+  // while app icons are hidden, see `useIsDappIconHidden`: the sponsor's comes from the sponsor
+  // service the app picked, so it's on a server of theirs too. Ambire's is the exception above.
+  const sponsorIcon = isDappIconHidden
+    ? ''
+    : sponsor?.icon || currentUserRequest?.dappPromises?.[0]?.session.icon || ''
+  const isIconShown = isAmbireSponsor || !!sponsorIcon || !isDappIconHidden
 
   const iconContainerStyle = useMemo(
     () => [
@@ -46,7 +55,7 @@ const Sponsored = ({ sponsor, isOneClick }: { sponsor?: Sponsor; isOneClick?: bo
         !isOneClick ? [flexbox.directionRow, spacings.pt] : spacings.pvXl
       ]}
     >
-      {isAmbireSponsor ? (
+      {isAmbireSponsor && (
         <View
           style={[
             {
@@ -62,9 +71,10 @@ const Sponsored = ({ sponsor, isOneClick }: { sponsor?: Sponsor; isOneClick?: bo
           {/* Sized like the symbol inside the remote SVG it replaces */}
           <AmbireLogo width={29} height={44} />
         </View>
-      ) : (
+      )}
+      {!isAmbireSponsor && isIconShown && (
         <ManifestImage
-          uri={sponsor?.icon || currentUserRequest?.dappPromises?.[0]?.session.icon || ''}
+          uri={sponsorIcon}
           size={SPONSOR_ICON_SIZE}
           isRound
           containerStyle={iconContainerStyle}
@@ -73,7 +83,8 @@ const Sponsored = ({ sponsor, isOneClick }: { sponsor?: Sponsor; isOneClick?: bo
       )}
       <View
         style={[
-          isOneClick ? flexbox.alignCenter : spacings.ml,
+          isOneClick && flexbox.alignCenter,
+          !isOneClick && isIconShown && spacings.ml,
           // Without these the row won't let this text wrap - a long dapp name (or the
           // fallback text) runs past the edge of the screen instead
           !isOneClick && { flexShrink: 1, minWidth: 0 }

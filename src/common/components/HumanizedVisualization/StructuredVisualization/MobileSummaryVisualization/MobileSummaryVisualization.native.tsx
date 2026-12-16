@@ -13,6 +13,7 @@ import Text from '@common/components/Text'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 
 import { Props } from './MobileSummaryVisualization'
 
@@ -26,7 +27,9 @@ const MobileSummaryVisualization = ({
   dappIconSize
 }: Props) => {
   const subtitleTextSize = Math.max(textSize - 3, 11)
-  const dappIconUri = item.dapp?.icon
+  const isDappIconHidden = useIsDappIconHidden()
+  // The icon of the app that made the request, see `useIsDappIconHidden`
+  const dappIconUri = isDappIconHidden ? undefined : item.dapp?.icon
   const dappIconStyle = useMemo(
     () => ({
       width: dappIconSize,
