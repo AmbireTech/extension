@@ -8,7 +8,7 @@ import OpenIcon from '@common/assets/svg/OpenIcon'
 import PublicAccountsIcon from '@common/assets/svg/PublicAccountsIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
-import StarsIcon from '@common/assets/svg/StarsIcon'
+import SparklesOutlineIcon from '@common/assets/svg/SparklesOutlineIcon'
 
 /** A menu option's icon and the size it is drawn at */
 export type MenuIcon = { Icon: FC<SvgProps>; size: number }
@@ -19,7 +19,7 @@ export type MenuIcon = { Icon: FC<SvgProps>; size: number }
  */
 export const MENU_ICONS = {
   rename: { Icon: EditPenIcon, size: 30 },
-  smartSettings: { Icon: StarsIcon, size: 20 },
+  smartSettings: { Icon: SparklesOutlineIcon, size: 26 },
   settings: { Icon: SettingsIcon, size: 24 },
   keys: { Icon: SingleKeyIcon, size: 28 },
   owners: { Icon: PublicAccountsIcon, size: 30 },
