@@ -1,52 +1,25 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { View } from 'react-native'
 
 import Button from '@common/components/Button'
 import Input from '@common/components/Input'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
+import { PAIRING_CODE_LENGTH } from '@common/modules/hardware-wallets/controllers/LatticeController/latticePairing'
 import spacings from '@common/styles/spacings'
-import {
-  PAIRING_CODE_LENGTH,
-  PAIRING_CODE_LIFETIME_MS
-} from '@web/modules/hardware-wallet/controllers/LatticeController/latticePairing'
 
-import type { LatticePendingPairing } from '@web/modules/hardware-wallet/controllers/LatticeController'
-const SECOND_MS = 1000
+import type { LatticePendingPairing } from '@common/modules/hardware-wallets/controllers/LatticeController'
+
+import { LATTICE_SECONDARY_BUTTON_TYPE, LatticeStepParts } from './latticeStepLayout'
+import usePairingCodeSecondsLeft from './usePairingCodeSecondsLeft'
+
 // The input shows its info label at 10px, too small for the time left, which the user must notice
 const CODE_STATUS_STYLE = { fontSize: 12 }
 
-const getSecondsLeft = (codeShownAt: number | null) => {
-  if (!codeShownAt) return 0
-
-  const msLeft = codeShownAt + PAIRING_CODE_LIFETIME_MS - Date.now()
-  return Math.max(0, Math.ceil(msLeft / SECOND_MS))
-}
-
-/**
- * Seconds until the code shown since `codeShownAt` expires, ticking down. 0 when none is shown.
- * Reads `codeShownAt` once: the form is remounted for each code (see `LatticePairingCodeForm`).
- */
-const useSecondsLeft = (codeShownAt: number | null) => {
-  const [secondsLeft, setSecondsLeft] = useState(() => getSecondsLeft(codeShownAt))
-
-  useEffect(() => {
-    if (!codeShownAt) return
-
-    const interval = setInterval(() => {
-      const nextSecondsLeft = getSecondsLeft(codeShownAt)
-      setSecondsLeft(nextSecondsLeft)
-      if (!nextSecondsLeft) clearInterval(interval)
-    }, SECOND_MS)
-    return () => clearInterval(interval)
-  }, [codeShownAt])
-
-  return secondsLeft
-}
-
-type Props = {
+type Params = {
+  /** The pairing waiting for a code, or null when the code step isn't shown */
   pendingPairing: LatticePendingPairing | null
-  /** Whether the parent shows an error, which then tells what to do instead of the code status */
+  /** Whether the steps show an error, which then tells what to do instead of the code status */
   hasError: boolean
   isBusy: boolean
   onSubmit: (code: string) => void
@@ -57,25 +30,31 @@ type Props = {
 
 /**
  * Asks for the code the Lattice1 shows, with the time left until it expires. Letters are
- * uppercased, as the Lattice1 shows them. Render it with `key={pendingPairing?.codeShownAt}`,
- * so a new code starts with an empty field and a new countdown. Errors are shown by the parent.
+ * uppercased, as the Lattice1 shows them. Each new code starts with an empty field and a new
+ * countdown. Errors are shown by the steps. A hook, not a component, so a screen can place the
+ * buttons apart from the field without being rendered again from scratch (see `LatticeStepLayout`)
  */
-const LatticePairingCodeForm = ({
+const useLatticePairingCodeForm = ({
   pendingPairing,
   hasError,
   isBusy,
   onSubmit,
   onRequestNewCode,
   onLeave
-}: Props) => {
+}: Params): LatticeStepParts => {
   const { t } = useTranslation()
-  const [code, setCode] = useState('')
   const codeShownAt = pendingPairing?.codeShownAt ?? null
-  const secondsLeft = useSecondsLeft(codeShownAt)
+  // Kept with the code it was typed for, so a new code starts with an empty field
+  const [typedCode, setTypedCode] = useState({ codeShownAt, code: '' })
+  const code = typedCode.codeShownAt === codeShownAt ? typedCode.code : ''
+  const secondsLeft = usePairingCodeSecondsLeft(codeShownAt)
   const isReconnect = !!pendingPairing?.isReconnect
   const canSubmit = !isBusy && secondsLeft > 0 && code.trim().length === PAIRING_CODE_LENGTH
 
-  const handleChangeCode = useCallback((text: string) => setCode(text.toUpperCase()), [])
+  const handleChangeCode = useCallback(
+    (text: string) => setTypedCode({ codeShownAt, code: text.toUpperCase() }),
+    [codeShownAt]
+  )
 
   const handleSubmit = useCallback(() => {
     if (!canSubmit) return
@@ -94,7 +73,7 @@ const LatticePairingCodeForm = ({
   }
   const codeStatus = getCodeStatus()
 
-  return (
+  const content = (
     <View>
       <Text fontSize={14} weight="medium" style={spacings.mbLg}>
         {isReconnect
@@ -104,6 +83,8 @@ const LatticePairingCodeForm = ({
           : t('Enter the code shown on your Lattice1.')}
       </Text>
       <Input
+        // Focused again for each new code
+        key={codeShownAt ?? 'no-code'}
         label={t('Pairing code')}
         value={code}
         onChangeText={handleChangeCode}
@@ -116,6 +97,10 @@ const LatticePairingCodeForm = ({
         bottomLabelStyle={CODE_STATUS_STYLE}
         testID="lattice-pairing-code"
       />
+    </View>
+  )
+  const actions = (
+    <View>
       <Button
         text={isBusy ? t('Connecting...') : t('Connect')}
         disabled={!canSubmit}
@@ -123,7 +108,7 @@ const LatticePairingCodeForm = ({
         testID="lattice-pairing-code-button"
       />
       <Button
-        type="outline"
+        type={LATTICE_SECONDARY_BUTTON_TYPE}
         text={t('Get a new code')}
         // While a code is shown, the Lattice1 refuses to show another one
         disabled={isBusy || secondsLeft > 0}
@@ -131,8 +116,10 @@ const LatticePairingCodeForm = ({
         testID="lattice-new-code-button"
       />
       <Button
-        type="outline"
-        text={isReconnect ? t('Use another Lattice1') : t('Back')}
+        type={LATTICE_SECONDARY_BUTTON_TYPE}
+        // Not "Back", which the screen's header already has to leave the screen: this goes back
+        // to the device ID and password
+        text={isReconnect ? t('Use another Lattice1') : t('Change device ID')}
         disabled={isBusy}
         onPress={onLeave}
         hasBottomSpacing={false}
@@ -140,6 +127,8 @@ const LatticePairingCodeForm = ({
       />
     </View>
   )
+
+  return { content, actions }
 }
 
-export default React.memo(LatticePairingCodeForm)
+export default useLatticePairingCodeForm

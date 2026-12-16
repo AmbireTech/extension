@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native'
 
 import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
 import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
+import LatticeIcon from '@common/assets/svg/LatticeIcon'
 import LedgerLetterIcon from '@common/assets/svg/LedgerLetterIcon'
 import NfcIcon from '@common/assets/svg/NfcIcon'
 import PrivateKeyIcon from '@common/assets/svg/PrivateKeyIcon'
@@ -136,6 +137,13 @@ const ImportExistingAccountSelectorScreen = () => {
           goToNextRoute(ROUTES.trezorConnect)
         },
         icon: TrezorLockIcon
+      },
+      {
+        title: 'GridPlus',
+        onPress: () => {
+          goToNextRoute(ROUTES.latticeConnect)
+        },
+        icon: LatticeIcon
       }
     ],
     [goToNextRoute, theme.brand]

@@ -5,11 +5,11 @@ import Alert from '@common/components/Alert'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
+import { LATTICE_REQUEST_TIMEOUT_MS } from '@common/modules/hardware-wallets/controllers/LatticeController/latticePairing'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
-import { LATTICE_REQUEST_TIMEOUT_MS } from '@web/modules/hardware-wallet/controllers/LatticeController/latticePairing'
 
-const SMALL_SPINNER_STYLE = { width: 20, height: 20 }
+const SMALL_SPINNER_STYLE = { width: 18, height: 18 }
 const REQUEST_TIMEOUT_SECONDS = LATTICE_REQUEST_TIMEOUT_MS / 1000
 
 type Props = {
