@@ -52,10 +52,10 @@ const Checkbox = ({
             styles.webCheckbox,
             {
               borderColor: value
-                ? checkedColor || theme.success400
+                ? checkedColor || theme.successDecorative
                 : uncheckedBorderColor || theme.tertiaryBorder
             },
-            !!value && { backgroundColor: checkedColor || theme.success400 }
+            !!value && { backgroundColor: checkedColor || theme.successDecorative }
           ]}
           testID={testID}
           onPress={onChange}
@@ -63,7 +63,10 @@ const Checkbox = ({
           disabled={isDisabled}
         >
           {!!value && (
-            <CheckIcon2 color={checkedColor || theme.success400} checkColor={theme.neutral100} />
+            <CheckIcon2
+              color={checkedColor || theme.successDecorative}
+              checkColor={theme.neutral100}
+            />
           )}
         </TouchableOpacity>
       </View>

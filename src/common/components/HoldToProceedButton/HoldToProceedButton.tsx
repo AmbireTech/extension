@@ -44,7 +44,8 @@ const HoldToProceedButton: FC<Props> = ({
   const isCompletedRef = useRef(false)
 
   const progressColorMap = {
-    primary: theme.primaryAccent,
+    // The held button already shows the accent, so the progress is drawn in its text colour
+    primary: theme.onAccent,
     dangerFilled: theme.error100,
     warning: theme.warning100
   }

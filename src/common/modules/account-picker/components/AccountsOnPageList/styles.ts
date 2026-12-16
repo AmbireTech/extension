@@ -22,7 +22,8 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.phSm,
       ...spacings.pbSm,
       borderWidth: 1,
-      borderColor: theme.primaryAccent
+      borderColor: theme.accentBorderSoft,
+      backgroundColor: theme.brandBackground
     }
   })
 

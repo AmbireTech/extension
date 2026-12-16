@@ -50,7 +50,7 @@ export const BalanceChangeToken = ({ change }: { change: DisplayBalanceChange })
   if (change.iconType === 'gasTank') {
     return (
       <View style={spacings.mlTy}>
-        <View style={[stylesForIcons.balanceIconWrapper, { backgroundColor: theme.neutral200 }]}>
+        <View style={[stylesForIcons.balanceIconWrapper, { backgroundColor: theme.accentTint }]}>
           <GasTankIcon width={10} height={10} color={theme.primaryAccent} />
         </View>
       </View>

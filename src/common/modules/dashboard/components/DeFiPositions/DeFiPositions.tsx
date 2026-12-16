@@ -228,8 +228,10 @@ const DeFiPositions: FC<Props> = ({ openTab, initTab, sessionId, dashboardNetwor
                 <Text
                   testID="open-ticket-link"
                   fontSize={14}
+                  weight="medium"
                   appearance="primaryAccent"
                   color={theme.linkText}
+                  style={{ textDecorationLine: 'underline' }}
                   onPress={() => {
                     // eslint-disable-next-line @typescript-eslint/no-floating-promises
                     openInTab({ url: 'https://help.ambire.com/en' })

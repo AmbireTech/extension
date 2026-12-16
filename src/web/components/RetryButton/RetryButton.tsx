@@ -26,8 +26,8 @@ const RetryButton: FC<Props> = ({ onPress, label, disabled, isLarge }) => {
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     values: {
-      from: hexToRgba(theme.primaryAccent100, 1),
-      to: hexToRgba(theme.primaryAccent200, 0.16)
+      from: theme.accentTint,
+      to: hexToRgba(theme.primaryAccent, 0.16)
     }
   })
 

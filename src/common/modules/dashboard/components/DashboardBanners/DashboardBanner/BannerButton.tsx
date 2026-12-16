@@ -30,8 +30,8 @@ const BannerButton: FC<Props> = ({
   const { theme } = useTheme()
   const [bindAnim, animStyle] = useHover({ preset: 'opacityInverted' })
   const color = accentColor || theme[`${colorType}Text`]
-  // The accent is a bright purple in both themes, so its text has to stay light in both
-  const primaryTextColor = accentColor ? theme.neutral200 : theme.neutral100
+  // Text on an accent fill reads onAccent: the dark theme's accent is light, so white would vanish
+  const primaryTextColor = accentColor ? theme.onAccent : theme.neutral100
 
   const typeStyle: ViewStyle = useMemo(() => {
     if (type === 'primary') {

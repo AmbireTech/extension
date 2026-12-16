@@ -134,7 +134,7 @@ const BatchAdded: FC<Props> = ({
               spacings.pvTy,
               {
                 borderRadius: 64,
-                backgroundColor: theme.primaryAccent100
+                backgroundColor: theme.accentTint
               }
             ]}
           >

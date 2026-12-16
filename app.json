@@ -22,7 +22,7 @@
         "image": "./src/mobile/assets/splash-icon.png",
         "dark": {
           "image": "./src/mobile/assets/splash-icon-dark.png",
-          "backgroundColor": "#1B1D20"
+          "backgroundColor": "#1C1C1E"
         },
         "imageWidth": 80
       }

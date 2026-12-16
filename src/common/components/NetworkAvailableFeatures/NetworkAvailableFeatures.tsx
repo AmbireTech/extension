@@ -251,10 +251,10 @@ const NetworkAvailableFeatures = ({
                   )}
                   {feature.level === 'success' && <CheckIcon width={iconSize} height={iconSize} />}
                   {feature.level === 'warning' && (
-                    <WarningIcon color={theme.warning400} width={iconSize} height={iconSize} />
+                    <WarningIcon color={theme.warningText} width={iconSize} height={iconSize} />
                   )}
                   {feature.level === 'danger' && (
-                    <ErrorIcon color={theme.error300} width={iconSize} height={iconSize} />
+                    <ErrorIcon color={theme.errorDecorative} width={iconSize} height={iconSize} />
                   )}
                 </View>
                 <View style={[flexbox.directionRow, flexbox.flex1, flexbox.alignCenter]}>

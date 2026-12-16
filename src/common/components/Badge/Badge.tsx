@@ -43,7 +43,7 @@ const getBadgeTypes = (theme: ThemeProps) => ({
   },
   primaryAccent: {
     color: theme.primaryAccent,
-    backgroundColor: theme.primaryAccent100
+    backgroundColor: theme.accentTint
   },
   secondaryAccent: {
     color: theme.secondaryAccent400,

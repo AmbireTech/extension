@@ -58,7 +58,12 @@ const GetStartedScreen = () => {
               disabled={isCreatingNewAccount}
               childrenPosition="left"
             >
-              <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrMi} />
+              <AddCircularIcon
+                width={24}
+                height={24}
+                color={theme.onAccent}
+                style={spacings.mrMi}
+              />
             </Button>
             <Button
               testID="import-existing-account-btn"

@@ -27,7 +27,7 @@ body,
 html.theme-dark,
 html.theme-dark body,
 html.theme-dark #root {
-  background-color: #1b1d20;
+  background-color: #1c1c1e;
 }
 
 html.theme-light,
@@ -40,7 +40,7 @@ html.theme-light #root {
   html:not(.theme-light):not(.theme-dark),
   html:not(.theme-light):not(.theme-dark) body,
   html:not(.theme-light):not(.theme-dark) #root {
-    background-color: #1b1d20;
+    background-color: #1c1c1e;
   }
 }
 

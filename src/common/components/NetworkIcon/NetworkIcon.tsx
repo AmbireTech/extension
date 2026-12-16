@@ -85,7 +85,7 @@ const NetworkIcon = ({
             flexbox.justifyCenter
           ]}
         >
-          <Text weight="medium" fontSize={size * 0.4} color="#fff">
+          <Text weight="medium" fontSize={size * 0.4} color={theme.onAccent}>
             {firstCharOfNetworkName}
           </Text>
         </View>

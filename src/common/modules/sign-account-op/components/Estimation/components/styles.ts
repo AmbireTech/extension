@@ -15,7 +15,7 @@ const getStyles = (theme: ThemeProps) =>
       width: 32,
       height: 32,
       borderRadius: 30,
-      backgroundColor: theme.neutral200,
+      backgroundColor: theme.accentTint,
       ...flexbox.alignCenter,
       ...flexbox.justifyCenter
     }

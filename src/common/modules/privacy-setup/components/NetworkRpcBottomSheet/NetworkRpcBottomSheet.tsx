@@ -258,7 +258,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
               disabled={isRpcSectionDisabled}
               error={newRpcUrlError}
               button={
-                <Text fontSize={14} weight="medium" color="#fff">
+                <Text fontSize={14} weight="medium" color={theme.onAccent}>
                   {isAddingRpcUrl ? t('Checking...') : t('Add')}
                 </Text>
               }

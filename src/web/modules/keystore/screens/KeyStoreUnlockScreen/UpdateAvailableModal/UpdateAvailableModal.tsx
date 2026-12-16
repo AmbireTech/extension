@@ -37,7 +37,7 @@ const UpdateAvailableModal = () => {
       autoOpen
       sheetRef={sheetRef}
       closeBottomSheet={closeBottomSheet}
-      backgroundColor="primaryAccent100"
+      backgroundColor="accentTint"
       style={styles.modal}
     >
       {/* Just the sheet's X, floating over the top of the card */}

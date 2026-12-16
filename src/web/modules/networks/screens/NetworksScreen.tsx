@@ -14,6 +14,7 @@ import Search from '@common/components/Search'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation/useNavigation.web'
+import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
 import AddNetworkBottomSheet from '@common/modules/networks/components/AddNetworkBottomSheet'
@@ -30,6 +31,7 @@ import getExplorerLink from '@common/utils/getExplorerLink'
 
 const NetworksScreen = () => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const { addToast } = useToast()
   const { isNarrowWebLayout } = useCompactLayout()
   // Reserves exactly as much scroll space as the floating footer occupies, so the last
@@ -173,7 +175,7 @@ const NetworksScreen = () => {
             childrenPosition="left"
             onPress={handleOpenAddNetworkBottomSheet}
           >
-            <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrMi} />
+            <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrMi} />
           </Button>
         </FooterGlassView>
       </View>

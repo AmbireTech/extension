@@ -203,7 +203,12 @@ const RouteInfo: FC<Props> = ({
             style={[spacings.phTy, { height: 'auto', paddingTop: 2, paddingBottom: 2 }]}
             childrenPosition="right"
           >
-            <RightArrowIcon width={10} height={10} color="#fff" style={spacings.mlMi} />
+            <RightArrowIcon
+              width={10}
+              height={10}
+              color={isFeeSuccess ? theme.primaryBackground : theme.onAccent}
+              style={spacings.mlMi}
+            />
           </Button>
         </View>
 
