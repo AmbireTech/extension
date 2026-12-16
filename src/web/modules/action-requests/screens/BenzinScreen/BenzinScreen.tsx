@@ -76,11 +76,7 @@ const BenzinScreen = () => {
       size={isNarrowWebLayout ? 'regular' : 'large'}
       text={pendingRequests.length ? t('Proceed to Next Request') : t('Close')}
     >
-      {!!pendingRequests.length && (
-        <View style={spacings.pl}>
-          <ChevronRightIcon color={theme.onAccent} />
-        </View>
-      )}
+      {!!pendingRequests.length && <ChevronRightIcon color={theme.onAccent} />}
     </Button>
   )
 

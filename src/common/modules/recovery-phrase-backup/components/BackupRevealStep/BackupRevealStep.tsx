@@ -56,7 +56,7 @@ const BackupRevealStep = ({ seedWords, onCopyPress, onContinuePress }: Props) =>
             testID="copy-recovery-phrase"
             onPress={onCopyPress}
           >
-            <CopyIcon style={spacings.mlTy} color={theme.iconPrimary} />
+            <CopyIcon width={20} height={20} color={theme.iconPrimary} />
           </Button>
         </View>
       </View>

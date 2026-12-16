@@ -164,7 +164,7 @@ const QrReaderScreen = () => {
         containerStyle={{ height: 44 }}
         style={{ height: 44 }}
       >
-        <EditPenIcon width={24} height={24} style={spacings.mrMi} />
+        <EditPenIcon width={20} height={20} />
       </Button>
     </View>
   ) : (

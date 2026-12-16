@@ -63,7 +63,7 @@ const SyncBottomSheet = ({ sheetRef, closeBottomSheet, onExportPress, onImportPr
         childrenPosition="left"
         testID="sync-export-option"
       >
-        <ExportIcon width={20} height={20} style={spacings.mrTy} />
+        <ExportIcon width={20} height={20} />
       </Button>
       <Button
         type="tertiary"
@@ -73,7 +73,7 @@ const SyncBottomSheet = ({ sheetRef, closeBottomSheet, onExportPress, onImportPr
         hasBottomSpacing={false}
         testID="sync-import-option"
       >
-        <ImportIcon width={20} height={20} style={spacings.mrTy} />
+        <ImportIcon width={20} height={20} />
       </Button>
     </BottomSheet>
   )

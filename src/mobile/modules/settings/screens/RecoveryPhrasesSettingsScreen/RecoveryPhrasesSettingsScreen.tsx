@@ -99,7 +99,7 @@ const RecoveryPhrasesSettingsScreen = () => {
             // Secondary buttons share the card's background on mobile, so it takes the web one
             style={{ backgroundColor: theme.primaryBackground }}
           >
-            <SettingsIcon width={20} height={20} style={spacings.mrMi} color={theme.primaryText} />
+            <SettingsIcon width={16} height={16} color={theme.primaryText} />
           </Button>
         </View>
         {associatedAccounts.map((a, accountIndex) => {

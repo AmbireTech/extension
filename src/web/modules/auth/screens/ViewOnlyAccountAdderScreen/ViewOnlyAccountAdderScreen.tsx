@@ -76,12 +76,7 @@ const ViewOnlyAccountAdderScreen = () => {
                   childrenPosition="left"
                   text={t('Add another address')}
                 >
-                  <PlusCircleIcon
-                    width={20}
-                    height={20}
-                    color={theme.primaryText}
-                    style={spacings.mrMi}
-                  />
+                  <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
                 </Button>
               </View>
             </ScrollView>

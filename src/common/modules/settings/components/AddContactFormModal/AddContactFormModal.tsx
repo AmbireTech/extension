@@ -223,7 +223,7 @@ const AddContactFormModal = ({ id, sheetRef, closeBottomSheet }: Props) => {
             disabled={!isValid || isSubmitting}
             style={{ flexGrow: 1, ...spacings.phSm }}
           >
-            <PlusCircleIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
+            <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
           </Button>
         </View>
       </View>

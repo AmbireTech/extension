@@ -96,7 +96,7 @@ const ContactsList = () => {
             submitOnEnter={false}
             childrenPosition="left"
           >
-            <PlusCircleIcon color={theme.onAccent} width={20} height={20} style={spacings.mrMi} />
+            <PlusCircleIcon color={theme.onAccent} width={20} height={20} />
           </Button>
         </>
       </SettingsPageHeader>

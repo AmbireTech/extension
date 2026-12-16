@@ -141,12 +141,7 @@ const SavedSeedPhrasesBottomSheet = ({
             // On mobile secondary buttons share the card's background, so it takes the web one
             style={isMobile ? { backgroundColor: theme.primaryBackground } : undefined}
           >
-            <PlusCircleIcon
-              width={20}
-              height={20}
-              color={theme.primaryText}
-              style={spacings.mrMi}
-            />
+            <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
           </Button>
         </View>
         {seedAccounts.map((a, accountIndex) => {

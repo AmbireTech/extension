@@ -265,7 +265,7 @@ const AccountKey: React.FC<Props> = ({
             style={{ height: 32 }}
             hasBottomSpacing={false}
           >
-            <ImportIcon style={spacings.mlTy} color={theme.primaryAccent} width={16} height={16} />
+            <ImportIcon color={theme.primaryAccent} width={16} height={16} />
           </Button>
         </View>
       )}

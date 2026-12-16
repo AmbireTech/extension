@@ -377,12 +377,7 @@ const KeyStoreUnlockScreen = () => {
                 }}
                 childrenPosition="left"
               >
-                <FingerprintIcon
-                  width={20}
-                  height={20}
-                  color={theme.primaryText}
-                  style={spacings.mrSm}
-                />
+                <FingerprintIcon width={20} height={20} color={theme.primaryText} />
               </Button>
             )}
 

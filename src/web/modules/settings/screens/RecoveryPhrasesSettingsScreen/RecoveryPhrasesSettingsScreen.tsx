@@ -100,7 +100,7 @@ const RecoveryPhraseSettingsScreen = () => {
             hasBottomSpacing={false}
             onPress={() => setRecoveryPhraseToManage(item)}
           >
-            <SettingsIcon width={20} height={20} style={spacings.mrMi} color={theme.primaryText} />
+            <SettingsIcon width={16} height={16} color={theme.primaryText} />
           </Button>
         </View>
         {associatedAccounts.map((a, accIdx) => {

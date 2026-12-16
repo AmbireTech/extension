@@ -21,6 +21,9 @@ import { setStringAsync } from '@common/utils/clipboard'
 import getStyles from './styles'
 
 // Dummy value shown blurred before the real key is revealed, so the box doesn't look empty
+// The buttons are small on web and full height on mobile
+const BUTTON_ICON_SIZE = isWeb ? 16 : 20
+
 const PLACEHOLDER_PRIVATE_KEY = `0x${'0123456789abcdef'.repeat(4)}`
 
 interface Props {
@@ -121,7 +124,11 @@ const PrivateKeyExport: FC<Props> = ({ privateKey, blurred, setBlurred, openConf
                   // @ts-ignore react-native-web supports `cursor`, but it's missing from React Native StyleProp<ViewStyle> types
                   style={isWeb && { cursor: !privateKey ? 'default' : 'pointer' }}
                 >
-                  <CopyIcon style={spacings.mlTy} width={18} color={theme.iconPrimary} />
+                  <CopyIcon
+                    width={BUTTON_ICON_SIZE}
+                    height={BUTTON_ICON_SIZE}
+                    color={theme.iconPrimary}
+                  />
                 </Button>
               </View>
               {isMobile && <View style={{ width: SPACING_SM }} />}
@@ -137,9 +144,17 @@ const PrivateKeyExport: FC<Props> = ({ privateKey, blurred, setBlurred, openConf
               text={visibilityButtonText}
             >
               {blurred ? (
-                <EyeIcon color={theme.iconPrimary} style={spacings.mlTy} width={18} />
+                <EyeIcon
+                  color={theme.iconPrimary}
+                  width={BUTTON_ICON_SIZE}
+                  height={BUTTON_ICON_SIZE}
+                />
               ) : (
-                <EyeSlashIcon color={theme.iconPrimary} style={spacings.mlTy} width={18} />
+                <EyeSlashIcon
+                  color={theme.iconPrimary}
+                  width={BUTTON_ICON_SIZE}
+                  height={BUTTON_ICON_SIZE}
+                />
               )}
             </Button>
           </View>

@@ -50,7 +50,7 @@ const NetworksSettingsScreen = () => {
             style={{ height: 48, ...spacings.mbTy }}
             childrenPosition="left"
           >
-            <ChainlistLogo width={24} height={24} style={spacings.mrTy} />
+            <ChainlistLogo width={20} height={20} />
           </Button>
           <Button
             type="secondary"
@@ -62,7 +62,7 @@ const NetworksSettingsScreen = () => {
             style={{ height: 48 }}
             childrenPosition="left"
           >
-            <PlusIcon style={spacings.mrTy} />
+            <PlusIcon width={20} height={20} />
           </Button>
         </>
       }

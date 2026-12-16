@@ -241,12 +241,7 @@ const KeyStoreUnlockScreen = () => {
                 style={spacings.mtSm}
                 childrenPosition="left"
               >
-                <BiometricsIcon
-                  width={24}
-                  height={24}
-                  color={theme.primaryText}
-                  style={spacings.mrSm}
-                />
+                <BiometricsIcon width={20} height={20} color={theme.primaryText} />
               </Button>
             )}
           </>

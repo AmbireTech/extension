@@ -8,7 +8,6 @@ import useTheme from '@common/hooks/useTheme'
 import ViewOnlyAccountAdderAddressField from '@common/modules/auth/components/ViewOnlyAccountAdderAddressField'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import useViewOnlyAccountAdder from '@common/modules/auth/hooks/useViewOnlyAccountAdder'
-import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
@@ -83,12 +82,7 @@ const ViewOnlyAccountAdderScreen = () => {
               childrenPosition="left"
               text={t('Add another address')}
             >
-              <PlusCircleIcon
-                width={20}
-                height={20}
-                color={theme.primaryText}
-                style={spacings.mrMi}
-              />
+              <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
             </Button>
           </View>
         </View>

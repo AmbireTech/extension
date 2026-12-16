@@ -48,7 +48,7 @@ const BackButton: FC<Props> = ({ onPress, fallbackBackRoute, type = 'primary', s
       text={t('Back')}
       style={style}
     >
-      <ChevronLeftIcon color={theme.primaryAccent} style={spacings.mrTy} />
+      <ChevronLeftIcon color={theme.primaryAccent} />
     </Button>
   ) : (
     <AnimatedPressable

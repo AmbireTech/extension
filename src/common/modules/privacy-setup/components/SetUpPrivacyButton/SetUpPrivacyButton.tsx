@@ -1,5 +1,5 @@
 import React, { FC, useCallback, useMemo } from 'react'
-import { View, ViewStyle } from 'react-native'
+import { ViewStyle } from 'react-native'
 
 import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
 import PrivacyIcon from '@common/assets/svg/PrivacyIcon'
@@ -10,9 +10,18 @@ import useTheme from '@common/hooks/useTheme'
 import usePrivacyMode from '@common/modules/privacy-setup/hooks/usePrivacyMode'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 
 type Props = {
   style?: ViewStyle
+}
+
+// A 44 pill that holds a 20 icon, with less room on the icon's side so the pill looks even
+const PILL_STYLE: ViewStyle = {
+  height: 44,
+  borderRadius: getPillRadius(44),
+  ...spacings.plSm,
+  ...spacings.pr
 }
 
 /**
@@ -45,16 +54,14 @@ const SetUpPrivacyButton: FC<Props> = ({ style }) => {
       onPress={openPrivacySetup}
       hasBottomSpacing={false}
       childrenPosition="left"
-      style={style}
+      style={[PILL_STYLE, style]}
       testID="set-up-privacy-btn"
     >
-      <View style={spacings.mrTy}>
-        {privacyMode === 'default' ? (
-          <PrivacyIcon width={18} height={18} color={theme.iconPrimary} />
-        ) : (
-          <CheckCircleFilledIcon width={18} height={18} />
-        )}
-      </View>
+      {privacyMode === 'default' ? (
+        <PrivacyIcon width={20} height={20} color={theme.iconPrimary} />
+      ) : (
+        <CheckCircleFilledIcon width={20} height={20} />
+      )}
     </Button>
   )
 }

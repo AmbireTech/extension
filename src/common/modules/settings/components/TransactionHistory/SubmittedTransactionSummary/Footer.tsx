@@ -181,7 +181,7 @@ const Footer: FC<Props> = ({
         childrenPosition="left"
         testID="view-transaction-link"
       >
-        <OpenIcon style={spacings.mrMi} width={20} height={20} />
+        <OpenIcon width={20} height={20} />
       </Button>
     </View>
   )
@@ -217,7 +217,7 @@ const Footer: FC<Props> = ({
         ]}
         childrenPosition="left"
       >
-        <RefreshIcon style={spacings.mrMi} width={20} height={20} />
+        <RefreshIcon width={20} height={20} />
       </Button>
     </View>
   )
@@ -248,7 +248,7 @@ const Footer: FC<Props> = ({
         ]}
         childrenPosition="left"
       >
-        <CopyIcon style={spacings.mrMi} width={20} height={20} />
+        <CopyIcon width={20} height={20} />
       </Button>
     </View>
   )

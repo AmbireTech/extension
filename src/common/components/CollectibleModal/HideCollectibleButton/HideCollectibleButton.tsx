@@ -5,7 +5,6 @@ import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
 import Button from '@common/components/Button'
 import useTheme from '@common/hooks/useTheme'
 import useManageAsset from '@common/modules/settings/hooks/useManageAsset'
-import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -43,7 +42,7 @@ const HideCollectibleButton: FC<Props> = ({ address, chainId, tokenId, handleClo
       hasBottomSpacing={false}
       style={flexbox.flex1}
     >
-      <EyeSlashIcon color={theme.primaryText} width={20} height={20} style={spacings.mrMi} />
+      <EyeSlashIcon color={theme.primaryText} width={20} height={20} />
     </Button>
   )
 }

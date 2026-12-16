@@ -250,7 +250,7 @@ const AccountsSettingsScreen = () => {
             childrenPosition="left"
             style={{ ...flexbox.alignSelfCenter, width: '100%' }}
           >
-            <PlusCircleIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
+            <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
           </Button>
           <Button
             testID="button-sync-with-extension"
@@ -262,7 +262,7 @@ const AccountsSettingsScreen = () => {
             childrenPosition="left"
             style={{ ...flexbox.alignSelfCenter, width: '100%' }}
           >
-            <SyncIcon width={24} height={24} color={theme.primaryText} style={spacings.mrTy} />
+            <SyncIcon width={20} height={20} color={theme.primaryText} />
           </Button>
         </>
       }

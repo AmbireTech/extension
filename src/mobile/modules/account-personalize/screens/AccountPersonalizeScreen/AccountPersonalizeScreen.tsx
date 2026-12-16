@@ -93,12 +93,7 @@ const AccountPersonalizeScreen = () => {
                 hasBottomSpacing={false}
                 childrenPosition="left"
               >
-                <PlusCircleIcon
-                  width={20}
-                  height={20}
-                  color={theme.primaryText}
-                  style={spacings.mrMi}
-                />
+                <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
               </Button>
             )}
           </>

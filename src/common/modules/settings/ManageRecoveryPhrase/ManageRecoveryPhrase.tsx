@@ -38,6 +38,9 @@ import { setStringAsync } from '@common/utils/clipboard'
 import EditRecoveryPhraseNameBottomSheet from './EditRecoveryPhraseNameBottomSheet'
 import getStyles from './styles'
 
+// The buttons are small on web and full height on mobile
+const BUTTON_ICON_SIZE = isWeb ? 16 : 20
+
 const DUMMY_SEED = 'dummy seed phrase canyon pigeon meadow orbit lunch erupt promote silver casino'
 
 const ManageRecoveryPhrase = ({
@@ -304,7 +307,7 @@ const ManageRecoveryPhrase = ({
               // @ts-expect-error react-native-web supports `cursor`, but it's missing from React Native StyleProp<ViewStyle> types
               style={isWeb && { cursor: isSeedRevealed ? 'pointer' : 'default' }}
             >
-              <CopyIcon style={spacings.mlTy} width={18} />
+              <CopyIcon width={BUTTON_ICON_SIZE} height={BUTTON_ICON_SIZE} />
             </Button>
           </View>
           {isMobile && <View style={{ width: isSeedRevealed ? SPACING_SM : 0 }} />}
@@ -319,9 +322,9 @@ const ManageRecoveryPhrase = ({
               text={visibilityButtonText}
             >
               {blurred ? (
-                <EyeIcon style={spacings.mlTy} width={18} />
+                <EyeIcon width={BUTTON_ICON_SIZE} height={BUTTON_ICON_SIZE} />
               ) : (
-                <EyeSlashIcon style={spacings.mlTy} width={18} />
+                <EyeSlashIcon width={BUTTON_ICON_SIZE} height={BUTTON_ICON_SIZE} />
               )}
             </Button>
           </View>

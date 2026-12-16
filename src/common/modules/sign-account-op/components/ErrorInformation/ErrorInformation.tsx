@@ -111,7 +111,7 @@ const ErrorInformation = () => {
               hasBottomSpacing={false}
               size="small"
             >
-              <CopyIcon width={20} height={20} color={theme.secondaryText} style={spacings.mrTy} />
+              <CopyIcon width={16} height={16} color={theme.secondaryText} />
             </Button>
           </>
         )}
@@ -126,7 +126,7 @@ const ErrorInformation = () => {
             size="small"
             style={[spacings.prSm, hasDeveloperInformation ? spacings.mtTy : undefined]}
             childrenContainerStyle={{ width: 32, ...flexbox.alignCenter }}
-            icon={<RefreshIcon width={18} height={18} />}
+            icon={<RefreshIcon width={16} height={16} />}
           />
         )}
       </View>

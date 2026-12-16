@@ -424,7 +424,7 @@ const AccountsSettingsScreen = () => {
               submitOnEnter={false}
               childrenPosition="left"
             >
-              <SyncIcon color={theme.primaryText} width={20} height={20} style={spacings.mrMi} />
+              <SyncIcon color={theme.primaryText} width={20} height={20} />
             </Button>
             <Button
               testID="add-account-modal"
@@ -439,7 +439,7 @@ const AccountsSettingsScreen = () => {
               submitOnEnter={false}
               childrenPosition="left"
             >
-              <PlusCircleIcon color={theme.onAccent} width={20} height={20} style={spacings.mrMi} />
+              <PlusCircleIcon color={theme.onAccent} width={20} height={20} />
             </Button>
           </View>
         </>

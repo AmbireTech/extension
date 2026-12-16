@@ -154,7 +154,7 @@ const RejectRequestButton = ({
         childrenPosition="right"
         {...buttonProps}
       >
-        {hasOptions ? <ChevronDownIcon style={spacings.mlTy} /> : null}
+        {hasOptions ? <ChevronDownIcon /> : null}
       </Button>
       {!!hasOptions && (
         <BottomSheet

@@ -116,7 +116,7 @@ const Filters: FC<Props> = ({
           disabled={isAddDisabled}
           hasBottomSpacing={false}
         >
-          <PlusCircleIcon width={20} height={20} style={spacings.mrMi} />
+          <PlusCircleIcon width={20} height={20} />
         </Button>
       </View>
     </View>

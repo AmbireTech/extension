@@ -203,10 +203,7 @@ const RouteInfo: FC<Props> = ({
             style={[spacings.phTy, { height: 'auto', paddingTop: 2, paddingBottom: 2 }]}
             childrenPosition="right"
           >
-            <ChevronRightIcon
-              color={isFeeSuccess ? theme.primaryBackground : theme.onAccent}
-              style={spacings.mlMi}
-            />
+            <ChevronRightIcon color={isFeeSuccess ? theme.primaryBackground : theme.onAccent} />
           </Button>
         </View>
 

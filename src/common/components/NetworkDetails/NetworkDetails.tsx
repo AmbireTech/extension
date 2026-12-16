@@ -378,7 +378,7 @@ const NetworkDetails = ({
               hasBottomSpacing={false}
               childrenPosition="left"
             >
-              <EditPenIcon width={20} height={20} color={theme.primaryText} style={spacings.mrMi} />
+              <EditPenIcon width={20} height={20} color={theme.primaryText} />
             </Button>
           )}
           {!!shouldDisplayDisableButton && isWeb && (
@@ -437,12 +437,7 @@ const NetworkDetails = ({
                   childrenPosition="left"
                   style={{ height: 44, backgroundColor: theme.neutral400 }}
                 >
-                  <EditPenIcon
-                    width={20}
-                    height={20}
-                    color={theme.primaryText}
-                    style={spacings.mrMi}
-                  />
+                  <EditPenIcon width={20} height={20} color={theme.primaryText} />
                 </Button>
               </View>
             )}

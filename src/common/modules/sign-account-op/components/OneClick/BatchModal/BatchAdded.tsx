@@ -59,7 +59,7 @@ const BatchAdded: FC<Props> = ({
       childrenPosition="left"
       style={isWideWebLayout ? spacings.mr : flexbox.flex1}
     >
-      <PlusCircleIcon width={24} height={24} color={theme.primaryText} />
+      <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
     </Button>
   )
 

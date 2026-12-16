@@ -247,7 +247,7 @@ const AccountSelectScreen = () => {
       childrenPosition="left"
       style={isNarrowWebLayout ? { width: '100%' } : flexbox.flex1}
     >
-      <PlusCircleIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
+      <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
     </Button>
   )
   const syncWithMobileButton = (
@@ -263,7 +263,7 @@ const AccountSelectScreen = () => {
       // rows. The primary action next to it takes whatever is left.
       style={isNarrowWebLayout ? { width: '100%' } : spacings.mr}
     >
-      <SyncIcon width={24} height={24} color={theme.primaryText} style={spacings.mrTy} />
+      <SyncIcon width={20} height={20} color={theme.primaryText} />
     </Button>
   )
 

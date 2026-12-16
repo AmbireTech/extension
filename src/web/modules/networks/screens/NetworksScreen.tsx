@@ -175,7 +175,7 @@ const NetworksScreen = () => {
             childrenPosition="left"
             onPress={handleOpenAddNetworkBottomSheet}
           >
-            <PlusCircleIcon width={24} height={24} color={theme.onAccent} style={spacings.mrMi} />
+            <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
           </Button>
         </FooterGlassView>
       </View>

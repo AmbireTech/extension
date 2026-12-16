@@ -58,7 +58,7 @@ const GetStartedScreen = () => {
               disabled={isCreatingNewAccount}
               childrenPosition="left"
             >
-              <PlusCircleIcon width={24} height={24} color={theme.onAccent} style={spacings.mrMi} />
+              <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
             </Button>
             <Button
               testID="import-existing-account-btn"
@@ -69,12 +69,7 @@ const GetStartedScreen = () => {
               childrenPosition="left"
               hasBottomSpacing={false}
             >
-              <PersonPlusIcon
-                width={24}
-                height={24}
-                color={theme.primaryText}
-                style={spacings.mrMi}
-              />
+              <PersonPlusIcon width={20} height={20} color={theme.primaryText} />
             </Button>
           </View>
         </View>
