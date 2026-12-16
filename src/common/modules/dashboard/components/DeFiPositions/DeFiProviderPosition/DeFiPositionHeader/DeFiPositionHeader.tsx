@@ -3,7 +3,7 @@ import { Animated, View } from 'react-native'
 
 import { PositionsByProvider } from '@ambire-common/libs/defiPositions/types'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
@@ -177,7 +177,7 @@ const DeFiPositionHeader: FC<Props> = ({
           {formattedBalance}
         </Text>
         <Animated.View style={{ transform: [{ rotate: isExpanded ? '180deg' : '0deg' }] }}>
-          <DownArrowIcon color={theme.secondaryText} />
+          <ChevronDownIcon color={theme.secondaryText} />
         </Animated.View>
       </View>
     </AnimatedPressable>

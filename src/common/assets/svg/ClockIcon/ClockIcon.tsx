@@ -5,8 +5,8 @@ import { CLOCK_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const ClockIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
-  width = 16,
-  height = 16,
+  width = 24,
+  height = 24,
   color,
   ...rest
 }) => {

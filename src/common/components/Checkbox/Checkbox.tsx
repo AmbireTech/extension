@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react'
 import { ColorValue, TouchableOpacity, View, ViewProps } from 'react-native'
 
-import CheckIcon2 from '@common/assets/svg/CheckIcon2'
+import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
 import Text, { Props as TextProps } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
@@ -63,7 +63,7 @@ const Checkbox = ({
           disabled={isDisabled}
         >
           {!!value && (
-            <CheckIcon2
+            <CheckCircleFilledIcon
               color={checkedColor || theme.successDecorative}
               checkColor={theme.neutral100}
             />

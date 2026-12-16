@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, ColorValue, Linking, View } from 'react-native'
 
 import Alert from '@common/components/Alert'
-import DiagonalRightArrowIcon from '@common/assets/svg/DiagonalRightArrowIcon'
+import ArrowUpRightIcon from '@common/assets/svg/ArrowUpRightIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import Panel from '@common/components/Panel'
@@ -314,7 +314,7 @@ const QrConnectScreen = () => {
                       ]
                     }}
                   >
-                    <DiagonalRightArrowIcon
+                    <ArrowUpRightIcon
                       color={theme.iconPrimary}
                       height={20}
                       width={20}

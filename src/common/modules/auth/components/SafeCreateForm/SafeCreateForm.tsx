@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
 import { Hex } from '@ambire-common/interfaces/hex'
-import AddIcon from '@common/assets/svg/AddIcon'
+import PlusIcon from '@common/assets/svg/PlusIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import HoverablePressable from '@common/components/HoverablePressable'
 import Text from '@common/components/Text'
@@ -112,7 +112,7 @@ const SafeCreateForm = ({
           ]}
         >
           <View style={styles.addOwnerIcon}>
-            <AddIcon width={18} height={18} color={theme.primaryAccent} />
+            <PlusIcon width={18} height={18} color={theme.primaryAccent} />
           </View>
           <Text fontSize={14} weight="semiBold" appearance="primaryAccent" style={spacings.mlSm}>
             {t('Add owner')}
@@ -168,7 +168,7 @@ const SafeCreateForm = ({
               accessibilityLabel={t('Increase required confirmations')}
               testID="safe-create-increase-confirmations"
             >
-              <AddIcon
+              <PlusIcon
                 width={STEPPER_ICON_SIZE}
                 height={STEPPER_ICON_SIZE}
                 color={theme.primaryText}

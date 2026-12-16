@@ -4,7 +4,7 @@ import { SvgProps } from 'react-native-svg'
 
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import Button, { Props as ButtonProps } from '@common/components/Button'
 import useTheme from '@common/hooks/useTheme'
@@ -32,7 +32,7 @@ interface Props {
 const ICON_MAP = {
   error: ErrorIcon,
   warning: WarningIcon,
-  success: SuccessIcon,
+  success: CheckCircleIcon,
   info: InfoIcon
 }
 

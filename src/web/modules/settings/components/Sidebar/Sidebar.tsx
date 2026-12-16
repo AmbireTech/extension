@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, ViewStyle } from 'react-native'
 
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import AmbireLogoMono from '@common/assets/svg/AmbireLogoMono'
 import DashboardIcon from '@common/assets/svg/DashboardIcon'
 import GlassView from '@common/components/GlassView'
 import HeaderButton from '@common/components/HeaderButton'
@@ -67,7 +67,7 @@ const Sidebar = ({ activeLink }: { activeLink?: string }) => {
       <GlassView cssStyle={glassViewStyle} style={glassViewStyle}>
         <View style={styles.settingsTitleWrapper}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <AmbireLogoSquare width={28} height={28} color={theme.neutral900} />
+            <AmbireLogoMono width={28} height={28} color={theme.neutral900} />
             <Text fontSize={20} style={spacings.mlMi} weight="semiBold">
               {t('Settings')}
             </Text>

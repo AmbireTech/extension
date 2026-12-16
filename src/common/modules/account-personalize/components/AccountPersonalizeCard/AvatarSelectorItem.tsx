@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react'
 import { Image, TouchableOpacity, View } from 'react-native'
 
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
@@ -28,7 +28,7 @@ const AvatarsSelectorItem: React.FC<Props> = ({ id, isSelected, source, setSelec
       <View style={spacings.mrTy} key={id}>
         <Image source={source} style={styles.pfpSelectorItem} resizeMode="contain" />
         {isSelected && (
-          <CheckIcon
+          <CheckCircleIcon
             width={14}
             height={14}
             color={theme.successDecorative}

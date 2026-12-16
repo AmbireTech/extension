@@ -5,7 +5,7 @@ import { BannerType } from '@ambire-common/interfaces/banner'
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
@@ -27,7 +27,7 @@ const ICON_MAP: {
 } = {
   error: ErrorIcon,
   warning: WarningIcon,
-  success: SuccessIcon,
+  success: CheckCircleIcon,
   info: InfoIcon
 }
 

@@ -2,7 +2,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, ViewStyle } from 'react-native'
 
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
@@ -54,7 +54,7 @@ const TrustAppButton = ({ onPress, fontSize = 12, style }: Props) => {
       style={[BUTTON_STYLE, style]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-        <CheckIcon width={16} height={16} color={theme.warningDecorative} />
+        <CheckCircleIcon width={16} height={16} color={theme.warningDecorative} />
         <Text
           fontSize={fontSize}
           weight="medium"

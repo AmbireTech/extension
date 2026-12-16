@@ -2,7 +2,7 @@ import React from 'react'
 import { View } from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
-import AmbireLogoHorizontalMonochrome from '@common/assets/svg/AmbireLogoHorizontalMonochrome'
+import AmbireLogoTextMono from '@common/assets/svg/AmbireLogoTextMono'
 import useController from '@common/hooks/useController'
 import usePrevious from '@common/hooks/usePrevious'
 import ConfettiAnimation from '@common/modules/dashboard/components/ConfettiAnimation'
@@ -25,7 +25,7 @@ const AmbireLogoHorizontalWithOG: React.FC<Props & SvgProps> = ({ withOG, ...res
   const hasJustBecomeOG = prevIsOG !== undefined && isOG && !prevIsOG
 
   if (!withOG) {
-    return <AmbireLogoHorizontalMonochrome {...rest} />
+    return <AmbireLogoTextMono {...rest} />
   }
 
   return (

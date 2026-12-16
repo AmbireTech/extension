@@ -6,13 +6,12 @@ import { ETHEREUM_CHAIN_ID } from '@ambire-common/consts/networks'
 import { TokenResult } from '@ambire-common/libs/portfolio'
 import { getTokenAmount } from '@ambire-common/libs/portfolio/helpers'
 import EarnIcon from '@common/assets/svg/EarnIcon'
-import InvisibilityIcon from '@common/assets/svg/InvisibilityIcon'
+import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
 import SendIcon from '@common/assets/svg/SendIcon'
 import SwapAndBridgeIcon from '@common/assets/svg/SwapAndBridgeIcon'
-import TopUpIcon from '@common/assets/svg/TopUpIcon'
-import UnstakeIcon from '@common/assets/svg/UnstakeIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import WithdrawIcon from '@common/assets/svg/WithdrawIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
@@ -70,7 +69,7 @@ const WALLET_STAKING_ACTIONS: Record<
     icon: WithdrawIcon,
     mode: 'unstake'
   },
-  [STK_WALLET.toLowerCase()]: { text: 'Unstake', icon: UnstakeIcon, mode: 'unstake' }
+  [STK_WALLET.toLowerCase()]: { text: 'Unstake', icon: WithdrawIcon, mode: 'unstake' }
 }
 
 /**
@@ -342,7 +341,7 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
         {
           id: 'top-up',
           text: t('Top up gas tank'),
-          icon: TopUpIcon,
+          icon: PlusCircleIcon,
           onPress: async ({ chainId, address }: TokenResult) => {
             if (!gasTankAssets || gasTankAssetsError) return
 
@@ -368,7 +367,7 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
               ? t("You don't hold this token, so there's nothing to hide.")
               : undefined,
           text: isHidden ? t('Unhide') : t('Hide'),
-          icon: isHidden ? VisibilityIcon : InvisibilityIcon,
+          icon: isHidden ? EyeIcon : EyeSlashIcon,
           // @TODO: Handle unhide and make the UX good
           onPress: handleHideTokenFromButton
         },

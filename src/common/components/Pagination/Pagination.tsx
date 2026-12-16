@@ -1,8 +1,8 @@
 import React, { FC } from 'react'
 import { View, ViewStyle } from 'react-native'
 
-import LeftArrowIcon from '@common/assets/svg/LeftArrowIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronLeftIcon from '@common/assets/svg/ChevronLeftIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import IconButton from '@common/components/IconButton'
 import { useTranslation } from '@common/config/localization'
 import usePagination, { DOTS } from '@common/hooks/usePagination'
@@ -85,8 +85,8 @@ const Pagination: FC<Props> = ({
         style={spacings.mrMi}
         icon={
           <View style={flexbox.directionRow}>
-            <LeftArrowIcon {...ARROW_SIZE} color={theme.secondaryText} />
-            <LeftArrowIcon {...ARROW_SIZE} color={theme.secondaryText} />
+            <ChevronLeftIcon {...ARROW_SIZE} color={theme.secondaryText} />
+            <ChevronLeftIcon {...ARROW_SIZE} color={theme.secondaryText} />
           </View>
         }
       />
@@ -95,7 +95,7 @@ const Pagination: FC<Props> = ({
         onPress={handleSmallPageStepDecrement}
         disabled={isPrevBlocked}
         accessibilityLabel={t('Previous page')}
-        icon={<LeftArrowIcon {...ARROW_SIZE} color={theme.secondaryText} />}
+        icon={<ChevronLeftIcon {...ARROW_SIZE} color={theme.secondaryText} />}
       />
       <View style={[flexbox.directionRow, spacings.phTy]}>
         {paginationRange.map((pageNumber) => {
@@ -120,7 +120,7 @@ const Pagination: FC<Props> = ({
         disabled={isNextBlocked}
         accessibilityLabel={t('Next page')}
         style={spacings.mrMi}
-        icon={<RightArrowIcon {...ARROW_SIZE} color={theme.secondaryText} />}
+        icon={<ChevronRightIcon {...ARROW_SIZE} color={theme.secondaryText} />}
       />
       <IconButton
         size="small"
@@ -129,8 +129,8 @@ const Pagination: FC<Props> = ({
         accessibilityLabel={t('Forward {{count}} pages', { count: LARGE_PAGE_STEP })}
         icon={
           <View style={flexbox.directionRow}>
-            <RightArrowIcon {...ARROW_SIZE} color={theme.secondaryText} />
-            <RightArrowIcon {...ARROW_SIZE} color={theme.secondaryText} />
+            <ChevronRightIcon {...ARROW_SIZE} color={theme.secondaryText} />
+            <ChevronRightIcon {...ARROW_SIZE} color={theme.secondaryText} />
           </View>
         }
       />

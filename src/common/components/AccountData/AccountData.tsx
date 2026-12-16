@@ -4,7 +4,7 @@ import { View } from 'react-native'
 
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import Avatar from '@common/components/Avatar'
 import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAvatar'
 import SkeletonLoader from '@common/components/SkeletonLoader'
@@ -182,7 +182,7 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
           </View>
 
           {!!withArrowDownIcon && (
-            <DownArrowIcon
+            <ChevronDownIcon
               style={[spacings.mlMi, { marginRight: 2, flexShrink: 0 }]}
               color="#E3E6EB"
             />

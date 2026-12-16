@@ -1,7 +1,7 @@
 import React, { FC, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import InvisibilityIcon from '@common/assets/svg/InvisibilityIcon'
+import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
 import Button from '@common/components/Button'
 import useTheme from '@common/hooks/useTheme'
 import useManageAsset from '@common/modules/settings/hooks/useManageAsset'
@@ -43,7 +43,7 @@ const HideCollectibleButton: FC<Props> = ({ address, chainId, tokenId, handleClo
       hasBottomSpacing={false}
       style={flexbox.flex1}
     >
-      <InvisibilityIcon color={theme.primaryText} width={20} height={20} style={spacings.mrMi} />
+      <EyeSlashIcon color={theme.primaryText} width={20} height={20} style={spacings.mrMi} />
     </Button>
   )
 }

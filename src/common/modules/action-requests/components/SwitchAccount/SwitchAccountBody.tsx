@@ -2,7 +2,7 @@ import React, { FC, useMemo } from 'react'
 import { View } from 'react-native'
 
 import { Account as AccountType } from '@ambire-common/interfaces/account'
-import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
+import ArrowRightCircleFilledIcon from '@common/assets/svg/ArrowRightCircleFilledIcon'
 import Alert from '@common/components/Alert'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
@@ -68,7 +68,7 @@ const SwitchAccountBody: FC<Props> = ({
       >
         {!!account && <Account {...account} style={ACCOUNT_STYLE} />}
         {/* The circled arrow of the other requests that go from one item to another, turned down */}
-        <ArrowRightIcon
+        <ArrowRightCircleFilledIcon
           width={32 * responsiveSizeMultiplier}
           height={32 * responsiveSizeMultiplier}
           style={[spacings.mvTy, { transform: [{ rotate: '90deg' }] }]}

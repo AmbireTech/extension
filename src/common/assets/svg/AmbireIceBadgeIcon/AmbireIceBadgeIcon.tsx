@@ -16,7 +16,7 @@ const AmbireIceBadgeIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
         <Circle cx="12" cy="12" r="10" fill="white" />
-        {/* The flame of `AmbireLogoSquare` */}
+        {/* The flame of `AmbireLogoMono` */}
         <G transform="translate(4.128 4.784) scale(0.656)">
           <Path
             fill="black"

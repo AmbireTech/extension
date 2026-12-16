@@ -1,7 +1,7 @@
 import React from 'react'
 import { Pressable, PressableStateCallbackType, View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -86,7 +86,7 @@ const AddToAddressBook = ({
             ]}
             onPress={onAddToAddressBookPress}
           >
-            <AddCircularIcon
+            <PlusCircleIcon
               width={isWeb ? 16 : 18}
               height={isWeb ? 16 : 18}
               style={spacings.mrMi}

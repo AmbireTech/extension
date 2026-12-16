@@ -1,7 +1,7 @@
 import React, { FC, useEffect, useRef } from 'react'
 import { Animated, View } from 'react-native'
 
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import HoverablePressable from '@common/components/HoverablePressable'
 import { isMobile } from '@common/config/env/env'
 import useTheme from '@common/hooks/useTheme'
@@ -55,12 +55,12 @@ const AnimatedDownArrow: FC<{
       {onPress ? (
         <HoverablePressable onPress={onPress}>
           <View style={iconContainerStyle}>
-            <DownArrowIcon />
+            <ChevronDownIcon />
           </View>
         </HoverablePressable>
       ) : (
         <View style={iconContainerStyle}>
-          <DownArrowIcon />
+          <ChevronDownIcon />
         </View>
       )}
     </Animated.View>

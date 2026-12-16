@@ -7,7 +7,7 @@ import { View } from 'react-native'
 import { Dapp, TrendingToken } from '@ambire-common/interfaces/dapp'
 import { isValidHostname, isValidURL } from '@ambire-common/services/validations'
 import GlobeIcon from '@common/assets/svg/GlobeIcon'
-import GoogleIcon from '@common/assets/svg/GoogleIcon'
+import GoogleLogo from '@common/assets/svg/GoogleLogo'
 import ScanIcon from '@common/assets/svg/ScanIcon'
 import HeaderButton from '@common/components/HeaderButton'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
@@ -182,7 +182,7 @@ const ExploreScreen = () => {
                 }
               ]}
             >
-              <GoogleIcon />
+              <GoogleLogo />
             </View>
             <Text weight="medium" appearance="secondaryText" style={flexbox.flex1}>
               {t('Search Google for "{{query}}"', { query: item.query })}

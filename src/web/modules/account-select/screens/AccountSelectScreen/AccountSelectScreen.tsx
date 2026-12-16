@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LayoutChangeEvent, View } from 'react-native'
 
 import { Account as AccountType } from '@ambire-common/interfaces/account'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
@@ -247,7 +247,7 @@ const AccountSelectScreen = () => {
       childrenPosition="left"
       style={isNarrowWebLayout ? { width: '100%' } : flexbox.flex1}
     >
-      <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
+      <PlusCircleIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
     </Button>
   )
   const syncWithMobileButton = (

@@ -2,7 +2,7 @@ import React, { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import BatchIcon from '@common/assets/svg/BatchIcon'
 import BatchIconAnimated from '@common/components/BatchIconAnimated'
 import Button from '@common/components/Button'
@@ -59,7 +59,7 @@ const BatchAdded: FC<Props> = ({
       childrenPosition="left"
       style={isWideWebLayout ? spacings.mr : flexbox.flex1}
     >
-      <AddCircularIcon width={24} height={24} color={theme.primaryText} />
+      <PlusCircleIcon width={24} height={24} color={theme.primaryText} />
     </Button>
   )
 

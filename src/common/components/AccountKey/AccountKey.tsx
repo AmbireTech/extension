@@ -7,9 +7,9 @@ import { Account } from '@ambire-common/interfaces/account'
 import { Key } from '@ambire-common/interfaces/keystore'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import ImportArrowIcon from '@common/assets/svg/ImportArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ImportIcon from '@common/assets/svg/ImportIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import AccountKeyIcon from '@common/components/AccountKeyIcon'
 import AccountKeyDetails from '@common/components/AccountKeysBottomSheet/AccountKeyDetails'
@@ -231,7 +231,7 @@ const AccountKey: React.FC<Props> = ({
       {...bindKeyDetailsAnim}
     >
       <Animated.View style={keyDetailsAnimStyles}>
-        {isShowingDetails ? <UpArrowIcon /> : <DownArrowIcon />}
+        {isShowingDetails ? <ChevronUpIcon /> : <ChevronDownIcon />}
       </Animated.View>
     </AnimatedPressable>
   )
@@ -265,12 +265,7 @@ const AccountKey: React.FC<Props> = ({
             style={{ height: 32 }}
             hasBottomSpacing={false}
           >
-            <ImportArrowIcon
-              style={spacings.mlTy}
-              color={theme.primaryAccent}
-              width={16}
-              height={16}
-            />
+            <ImportIcon style={spacings.mlTy} color={theme.primaryAccent} width={16} height={16} />
           </Button>
         </View>
       )}

@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { View } from 'react-native'
 
 import { Network } from '@ambire-common/interfaces/network'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import NetworksIcon from '@common/assets/svg/NetworksIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
@@ -125,7 +125,7 @@ const ManageTokensSettingsScreen = () => {
           hasBottomSpacing={false}
           style={{ ...flexbox.alignSelfCenter, width: '100%' }}
         >
-          <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
+          <PlusCircleIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
         </Button>
       }
     >

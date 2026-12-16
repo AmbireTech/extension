@@ -8,9 +8,9 @@ import { getAddressFromAddressState, getResolvedDomainName } from '@ambire-commo
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import EnsIcon from '@common/assets/svg/EnsIcon'
-import GnsIcon from '@common/assets/svg/GnsIcon'
-import NamoshiIcon from '@common/assets/svg/NamoshiIcon'
+import EnsLogo from '@common/assets/svg/EnsLogo'
+import GnsLogo from '@common/assets/svg/GnsLogo'
+import NamoshiLogo from '@common/assets/svg/NamoshiLogo'
 import AddressBookContact from '@common/components/AddressBookContact'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
 import IconButton, { IconButtonSurface } from '@common/components/IconButton'
@@ -232,9 +232,9 @@ const AddressInput: React.FC<Props> = ({
                   <View style={[styles.domainIcons, rest.button ? spacings.pr0 : spacings.prSm]}>
                     {!!resolvedAddressType && (
                       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                        {resolvedAddressType === 'ens' && <EnsIcon state="fresh" />}
-                        {resolvedAddressType === 'namoshi' && <NamoshiIcon isActive />}
-                        {resolvedAddressType === 'gns' && <GnsIcon isActive />}
+                        {resolvedAddressType === 'ens' && <EnsLogo state="fresh" />}
+                        {resolvedAddressType === 'namoshi' && <NamoshiLogo isActive />}
+                        {resolvedAddressType === 'gns' && <GnsLogo isActive />}
                       </View>
                     )}
                   </View>

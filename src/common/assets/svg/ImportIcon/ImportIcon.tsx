@@ -4,6 +4,7 @@ import Svg, { Path } from 'react-native-svg'
 import { BOX_ARROW_DOWN_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
+// The counterpart of ExportIcon: same box, but its arrow points into the box instead of out of it
 const ImportIcon: React.FC<any> = ({ width = 24, height = 24, color, ...rest }) => {
   const { theme } = useTheme()
   return (

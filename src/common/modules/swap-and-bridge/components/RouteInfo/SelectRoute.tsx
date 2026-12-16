@@ -2,7 +2,7 @@ import React, { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable } from 'react-native'
 
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
@@ -42,7 +42,7 @@ const SelectRoute: FC<Props> = ({ shouldEnableRoutesSelection, openRoutesModal }
       >
         {t('Select route')}
       </Text>
-      <RightArrowIcon color={theme.linkText} />
+      <ChevronRightIcon color={theme.linkText} />
     </Pressable>
   )
 }

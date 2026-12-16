@@ -2,9 +2,9 @@ import React from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
-import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
+import PersonPlusIcon from '@common/assets/svg/PersonPlusIcon'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -44,7 +44,7 @@ const GetStartedScreen = () => {
           {/* The space below the header is split evenly between the logo and the buttons,
           each centered in its half */}
           <View style={[flexbox.flex1, flexbox.justifyCenter, flexbox.alignCenter, spacings.phLg]}>
-            <AmbireLogoWithBackgroundAndLogotype />
+            <AmbireLogoTile />
             <Text style={[spacings.mtLg, text.center]} weight="medium" appearance="secondaryText">
               {t('The Web3 wallet that makes self-custody easy and secure.')}
             </Text>
@@ -58,12 +58,7 @@ const GetStartedScreen = () => {
               disabled={isCreatingNewAccount}
               childrenPosition="left"
             >
-              <AddCircularIcon
-                width={24}
-                height={24}
-                color={theme.onAccent}
-                style={spacings.mrMi}
-              />
+              <PlusCircleIcon width={24} height={24} color={theme.onAccent} style={spacings.mrMi} />
             </Button>
             <Button
               testID="import-existing-account-btn"
@@ -74,7 +69,7 @@ const GetStartedScreen = () => {
               childrenPosition="left"
               hasBottomSpacing={false}
             >
-              <ImportAccountIcon
+              <PersonPlusIcon
                 width={24}
                 height={24}
                 color={theme.primaryText}

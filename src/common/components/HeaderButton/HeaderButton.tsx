@@ -2,7 +2,7 @@ import React, { FC, ReactNode } from 'react'
 import { View } from 'react-native'
 
 import CloseIcon from '@common/assets/svg/CloseIcon'
-import LeftArrowIcon from '@common/assets/svg/LeftArrowIcon'
+import ChevronLeftIcon from '@common/assets/svg/ChevronLeftIcon'
 import HoverablePressable from '@common/components/HoverablePressable'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
@@ -43,7 +43,7 @@ const HeaderButton: FC<Props> = (props) => {
       }
     }
     return {
-      icon: <LeftArrowIcon width={8} height={14} color={theme.primaryText} />,
+      icon: <ChevronLeftIcon width={8} height={14} color={theme.primaryText} />,
       label: t('Back')
     }
   }

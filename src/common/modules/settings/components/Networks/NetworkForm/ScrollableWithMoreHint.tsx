@@ -9,7 +9,7 @@ import {
   ViewStyle
 } from 'react-native'
 
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import HoverablePressable from '@common/components/HoverablePressable'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
@@ -116,7 +116,7 @@ const ScrollableWithMoreHint = ({ children, backgroundColor }: Props) => {
             <Text fontSize={12} weight="medium" style={spacings.mrTy}>
               {t('More settings')}
             </Text>
-            <DownArrowIcon color={theme.primaryText} />
+            <ChevronDownIcon color={theme.primaryText} />
           </HoverablePressable>
         </View>
       )}

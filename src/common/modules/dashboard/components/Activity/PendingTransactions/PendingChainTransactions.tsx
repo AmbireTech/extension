@@ -3,8 +3,8 @@ import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Animated, Easing, LayoutChangeEvent, View } from 'react-native'
 
 import { isSafeRejectionCall } from '@ambire-common/libs/accountOp/accountOp'
-import LeftArrowIcon from '@common/assets/svg/LeftArrowIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronLeftIcon from '@common/assets/svg/ChevronLeftIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import IconButton from '@common/components/IconButton'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
@@ -200,7 +200,7 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
               disabled={!hasPrevNonce}
               onPress={handlePrevNonce}
               style={spacings.mlTy}
-              icon={<LeftArrowIcon width={6} height={10} color={theme.secondaryText} />}
+              icon={<ChevronLeftIcon width={6} height={10} color={theme.secondaryText} />}
             />
             <Text fontSize={16} weight="semiBold" color={nonceColor} style={spacings.mhTy}>
               {nonceGroup.nonce.toString()}
@@ -213,7 +213,7 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
               accessibilityState={{ disabled: !hasNextNonce }}
               disabled={!hasNextNonce}
               onPress={handleNextNonce}
-              icon={<RightArrowIcon width={6} height={10} color={theme.secondaryText} />}
+              icon={<ChevronRightIcon width={6} height={10} color={theme.secondaryText} />}
             />
           </View>
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtTy]}>

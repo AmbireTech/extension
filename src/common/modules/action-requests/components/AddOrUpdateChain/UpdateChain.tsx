@@ -4,7 +4,7 @@ import { View } from 'react-native'
 
 import { AddNetworkRequestParams, Network, NetworkFeature } from '@ambire-common/interfaces/network'
 import { UserRequest } from '@ambire-common/interfaces/userRequest'
-import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
+import ArrowRightCircleFilledIcon from '@common/assets/svg/ArrowRightCircleFilledIcon'
 import Alert from '@common/components/Alert'
 import Banner from '@common/components/Banner'
 import NetworkAvailableFeatures from '@common/components/NetworkAvailableFeatures'
@@ -105,7 +105,7 @@ const UpdateChain = ({
             </RpcCard>
             {isCompactLayout ? (
               // The arrow of the wide layout, turned to point down at the card below
-              <ArrowRightIcon
+              <ArrowRightCircleFilledIcon
                 style={{
                   ...spacings.mvSm,
                   ...flexbox.alignSelfCenter,
@@ -115,7 +115,7 @@ const UpdateChain = ({
                 color={theme.iconPrimary}
               />
             ) : (
-              <ArrowRightIcon
+              <ArrowRightCircleFilledIcon
                 style={{
                   // Align-self center, instead of aligning the parent, to avoid weird behaviour when the
                   // container is scrollable

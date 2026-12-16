@@ -2,7 +2,7 @@ import React, { FC, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import NetworksIcon from '@common/assets/svg/NetworksIcon'
 import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
@@ -116,7 +116,7 @@ const Filters: FC<Props> = ({
           disabled={isAddDisabled}
           hasBottomSpacing={false}
         >
-          <AddCircularIcon width={20} height={20} style={spacings.mrMi} />
+          <PlusCircleIcon width={20} height={20} style={spacings.mrMi} />
         </Button>
       </View>
     </View>

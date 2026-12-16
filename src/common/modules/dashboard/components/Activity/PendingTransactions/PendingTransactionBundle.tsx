@@ -1,7 +1,7 @@
 import { memo, useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
@@ -102,7 +102,7 @@ const PendingTransactionBundle: FC<Props> = ({ request, isCurrentNonce }) => {
                 spacings.mrTy
               ]}
             >
-              <CheckIcon width={12} height={12} color={theme.successText} />
+              <CheckCircleIcon width={12} height={12} color={theme.successText} />
               <Text fontSize={11} weight="medium" color={theme.successText} style={spacings.mlMi}>
                 {t('Ready to execute')}
               </Text>

@@ -5,12 +5,12 @@ import { HARDWARE_WALLET_DEVICE_NAMES } from '@ambire-common/consts/hardwareWall
 import { ExternalKey } from '@ambire-common/interfaces/keystore'
 import { HardwareWalletSigningRequest } from '@ambire-common/interfaces/signAccountOp'
 import type { IrCall } from '@ambire-common/libs/humanizer/interfaces'
-import AmbireDevice from '@common/assets/svg/AmbireDevice'
+import AmbireDeviceIcon from '@common/assets/svg/AmbireDeviceIcon'
 import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
 import DriveIcon from '@common/assets/svg/DriveIcon'
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
-import LeftPointerArrowIcon from '@common/assets/svg/LeftPointerArrowIcon'
+import ArrowLeftIcon from '@common/assets/svg/ArrowLeftIcon'
 import OneKeyBadgeIcon from '@common/assets/svg/OneKeyBadgeIcon'
 import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
@@ -48,7 +48,7 @@ const iconByKeyType = {
   ambire: AmbireIceBadgeIcon,
   onekey: OneKeyBadgeIcon,
   ledger: LedgerBadgeIcon,
-  lattice: GridPlusIcon,
+  lattice: GridPlusBadgeIcon,
   pq1: PQ1BadgeIcon
 }
 
@@ -150,13 +150,13 @@ const HardwareWalletSigningModal = ({
             >
               <DriveIcon style={spacings.mrLg} />
               <View style={spacings.mrLg}>
-                <LeftPointerArrowIcon color={theme.successDecorative} />
-                <LeftPointerArrowIcon
+                <ArrowLeftIcon color={theme.successDecorative} />
+                <ArrowLeftIcon
                   color={theme.successDecorative}
                   style={[spacings.mtMi, { transform: [{ rotate: '180deg' }] }]}
                 />
               </View>
-              <AmbireDevice />
+              <AmbireDeviceIcon />
             </View>
           }
         >

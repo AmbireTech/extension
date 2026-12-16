@@ -8,7 +8,7 @@ import {
   OpenExplorerButton
 } from '@benzin/screens/BenzinScreen/components/Buttons/Buttons'
 import useBenzin from '@benzin/screens/BenzinScreen/hooks/useBenzin'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
 import useCompactLayout from '@common/hooks/useCompactLayout'
@@ -78,7 +78,7 @@ const BenzinScreen = () => {
     >
       {!!pendingRequests.length && (
         <View style={spacings.pl}>
-          <RightArrowIcon color={theme.onAccent} />
+          <ChevronRightIcon color={theme.onAccent} />
         </View>
       )}
     </Button>

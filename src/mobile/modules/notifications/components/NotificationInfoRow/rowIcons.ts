@@ -1,7 +1,7 @@
 import NewsletterIcon from '@common/assets/svg/NewsletterIcon'
 import SignedMessageIcon from '@common/assets/svg/SignedMessageIcon'
 import SwapAndBridgeIcon from '@common/assets/svg/SwapAndBridgeIcon'
-import TimeIcon from '@common/assets/svg/TimeIcon'
+import ClockIcon from '@common/assets/svg/ClockIcon'
 import TransactionsIcon from '@common/assets/svg/TransactionsIcon'
 
 import type { NotificationInfoRowIcon } from './NotificationInfoRow'
@@ -23,7 +23,7 @@ export const SAFE_SIGNATURES_ICON: NotificationInfoRowIcon = {
   drawingSize: 18
 }
 export const TIME_ICON: NotificationInfoRowIcon = {
-  Icon: TimeIcon,
+  Icon: ClockIcon,
   viewBox: { width: 28, height: 28 },
   drawingSize: 20.7
 }

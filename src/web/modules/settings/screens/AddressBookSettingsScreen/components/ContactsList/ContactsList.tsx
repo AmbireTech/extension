@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import AddressBookIcon from '@common/assets/svg/AddressBookIcon'
 import WalletIcon from '@common/assets/svg/WalletIcon'
 import AddressBookContact from '@common/components/AddressBookContact'
@@ -96,7 +96,7 @@ const ContactsList = () => {
             submitOnEnter={false}
             childrenPosition="left"
           >
-            <AddCircularIcon color={theme.onAccent} width={20} height={20} style={spacings.mrMi} />
+            <PlusCircleIcon color={theme.onAccent} width={20} height={20} style={spacings.mrMi} />
           </Button>
         </>
       </SettingsPageHeader>

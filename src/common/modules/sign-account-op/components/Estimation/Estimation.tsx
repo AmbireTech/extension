@@ -19,15 +19,15 @@ import { ZERO_ADDRESS } from '@ambire-common/services/socket/constants'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import AssetIcon from '@common/assets/svg/AssetIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import FeeIcon from '@common/assets/svg/FeeIcon'
 import GaugeIcon from '@common/assets/svg/GaugeIcon'
 import LinkIcon from '@common/assets/svg/LinkIcon'
 import MultiKeysIcon from '@common/assets/svg/MultiKeysIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import Alert from '@common/components/Alert'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
@@ -445,7 +445,7 @@ const Estimation = ({
       // "Other" only makes sense next to the owners and linked groups. Alone, it gets no title,
       // unless the account's own tokens are listed above it and need to be told apart from it
       let notLinkedTitle: { icon: typeof AssetIcon; text: string } | undefined = {
-        icon: VisibilityIcon,
+        icon: EyeIcon,
         text: t('Other')
       }
       if (!hasSafeLinkedFeePayerGroups) {
@@ -796,7 +796,9 @@ const Estimation = ({
             >
               {isCustomFeeSpeedSelected ? t('Custom') : t(getFeeSpeedLabelText(selectedFee.speed))}
             </Text>
-            <View style={spacings.mlTy}>{isMenuOpen ? <UpArrowIcon /> : <DownArrowIcon />}</View>
+            <View style={spacings.mlTy}>
+              {isMenuOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
+            </View>
           </View>
         </HoverablePressable>
       )

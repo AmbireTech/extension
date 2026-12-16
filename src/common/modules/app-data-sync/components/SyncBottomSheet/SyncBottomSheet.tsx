@@ -2,7 +2,7 @@ import React from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import ExportIcon from '@common/assets/svg/ExportIcon'
-import ImportArrowIcon from '@common/assets/svg/ImportArrowIcon'
+import ImportIcon from '@common/assets/svg/ImportIcon'
 import SyncDevicesIcon from '@common/assets/svg/SyncDevicesIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
@@ -73,7 +73,7 @@ const SyncBottomSheet = ({ sheetRef, closeBottomSheet, onExportPress, onImportPr
         hasBottomSpacing={false}
         testID="sync-import-option"
       >
-        <ImportArrowIcon width={20} height={20} style={spacings.mrTy} />
+        <ImportIcon width={20} height={20} style={spacings.mrTy} />
       </Button>
     </BottomSheet>
   )

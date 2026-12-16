@@ -6,7 +6,7 @@ import {
   isAmbireV1LinkedAccount as getIsAmbireV1LinkedAccount,
   isSmartAccount as getIsSmartAccount
 } from '@ambire-common/libs/account/account'
-import ViewOnlyIcon from '@common/assets/svg/ViewOnlyIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 
@@ -55,7 +55,7 @@ const AccountBadges: FC<Props> = ({
             borderColor: theme.tertiaryBorder
           }}
         >
-          <ViewOnlyIcon width={14} height={14} color={theme.iconTertiary} />
+          <EyeIcon width={14} height={14} color={theme.iconTertiary} />
         </BadgeWithPreset>
       )}
 

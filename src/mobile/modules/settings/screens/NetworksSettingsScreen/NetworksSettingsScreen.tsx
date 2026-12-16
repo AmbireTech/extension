@@ -3,8 +3,8 @@ import { PortalHost } from '@gorhom/portal'
 import React, { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import AddIcon from '@common/assets/svg/AddIcon'
-import ChainlistIcon from '@common/assets/svg/ChainlistIcon'
+import PlusIcon from '@common/assets/svg/PlusIcon'
+import ChainlistLogo from '@common/assets/svg/ChainlistLogo'
 import BottomSheet from '@common/components/BottomSheet'
 import Button from '@common/components/Button'
 import { isWeb } from '@common/config/env'
@@ -50,7 +50,7 @@ const NetworksSettingsScreen = () => {
             style={{ height: 48, ...spacings.mbTy }}
             childrenPosition="left"
           >
-            <ChainlistIcon width={24} height={24} style={spacings.mrTy} />
+            <ChainlistLogo width={24} height={24} style={spacings.mrTy} />
           </Button>
           <Button
             type="secondary"
@@ -62,7 +62,7 @@ const NetworksSettingsScreen = () => {
             style={{ height: 48 }}
             childrenPosition="left"
           >
-            <AddIcon style={spacings.mrTy} />
+            <PlusIcon style={spacings.mrTy} />
           </Button>
         </>
       }

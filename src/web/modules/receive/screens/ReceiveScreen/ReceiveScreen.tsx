@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Animated, View } from 'react-native'
 import QRCode from 'react-native-qrcode-svg'
 
-import DiagonalRightArrowIcon from '@common/assets/svg/DiagonalRightArrowIcon/DiagonalRightArrowIcon'
+import ArrowUpRightIcon from '@common/assets/svg/ArrowUpRightIcon'
 import AccountAddress from '@common/components/AccountAddress'
 import Alert from '@common/components/Alert'
 import Avatar from '@common/components/Avatar/Avatar'
@@ -201,7 +201,7 @@ const ReceiveScreen: FC = () => {
                     ]
                   }}
                 >
-                  <DiagonalRightArrowIcon
+                  <ArrowUpRightIcon
                     color={theme.iconTertiary}
                     height={20}
                     width={20}

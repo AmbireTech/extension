@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 
-import InvisibilityIcon from '@common/assets/svg/InvisibilityIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import IconButton from '@common/components/IconButton'
 import Input, { InputProps } from '@common/components/Input'
 import { useTranslation } from '@common/config/localization'
@@ -16,7 +16,7 @@ const InputPassword: React.FC<Props> = ({ onChangeText, ...rest }) => {
   const [secureTextEntry, setSecureTextEntry] = useState(true)
 
   const handleToggleSecureTextEntry = () => setSecureTextEntry(!secureTextEntry)
-  const VisibilityToggleIcon = secureTextEntry ? VisibilityIcon : InvisibilityIcon
+  const VisibilityToggleIcon = secureTextEntry ? EyeIcon : EyeSlashIcon
 
   return (
     <Input

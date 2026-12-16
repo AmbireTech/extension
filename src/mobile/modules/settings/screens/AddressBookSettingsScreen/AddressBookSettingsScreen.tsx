@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import AddressBookIcon from '@common/assets/svg/AddressBookIcon'
 import WalletIcon from '@common/assets/svg/WalletIcon'
 import AddressBookContact from '@common/components/AddressBookContact'
@@ -77,7 +77,7 @@ const AddressBookSettingsScreen = () => {
           hasBottomSpacing={false}
           style={{ ...flexbox.alignSelfCenter, width: '100%' }}
         >
-          <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
+          <PlusCircleIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
         </Button>
       }
     >

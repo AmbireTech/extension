@@ -1,7 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react'
 import { View } from 'react-native'
 
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import Text from '@common/components/Text'
@@ -93,7 +93,7 @@ const LatticeConnectScreen = () => {
           {/* Left out of a narrow window (e.g. the side panel), to leave room for the steps */}
           {!isNarrowWebLayout && (
             <View style={[flexbox.alignCenter, spacings.mbXl]}>
-              <GridPlusIcon width={ICON_SIZE} height={ICON_SIZE} />
+              <GridPlusBadgeIcon width={ICON_SIZE} height={ICON_SIZE} />
             </View>
           )}
           <LatticePairingSteps

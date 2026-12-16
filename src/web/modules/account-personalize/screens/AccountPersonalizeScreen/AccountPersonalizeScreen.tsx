@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 
 import { isExtensionOverlayView } from '@ambire-common/interfaces/ui'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import EditAccountIcon from '@common/assets/svg/EditAccountIcon'
 import RemoveAccountIcon from '@common/assets/svg/RemoveAccountIcon'
 import Button from '@common/components/Button'
@@ -278,7 +278,7 @@ const AccountPersonalizeScreen = () => {
                   hasBottomSpacing={false}
                   childrenPosition="left"
                 >
-                  <AddCircularIcon
+                  <PlusCircleIcon
                     width={20}
                     height={20}
                     color={theme.primaryText}

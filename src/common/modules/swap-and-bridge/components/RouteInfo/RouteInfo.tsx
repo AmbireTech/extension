@@ -7,7 +7,7 @@ import { EstimationStatus } from '@ambire-common/controllers/estimation/types'
 import { SwapAndBridgeFormStatus } from '@ambire-common/libs/swapAndBridge/constants'
 import { getIsBridgeRoute } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
@@ -203,7 +203,7 @@ const RouteInfo: FC<Props> = ({
             style={[spacings.phTy, { height: 'auto', paddingTop: 2, paddingBottom: 2 }]}
             childrenPosition="right"
           >
-            <RightArrowIcon
+            <ChevronRightIcon
               color={isFeeSuccess ? theme.primaryBackground : theme.onAccent}
               style={spacings.mlMi}
             />

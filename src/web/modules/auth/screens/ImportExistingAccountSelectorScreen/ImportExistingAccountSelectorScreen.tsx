@@ -2,22 +2,22 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, LayoutChangeEvent, ScrollView, View } from 'react-native'
 
 import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
-import DiagonalRightArrowIcon from '@common/assets/svg/DiagonalRightArrowIcon'
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
-import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
+import AmbireLogoMono from '@common/assets/svg/AmbireLogoMono'
+import ArrowUpRightIcon from '@common/assets/svg/ArrowUpRightIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
+import PersonPlusIcon from '@common/assets/svg/PersonPlusIcon'
 import ImportJsonIcon from '@common/assets/svg/ImportJsonIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
 import OneKeyBadgeIcon from '@common/assets/svg/OneKeyBadgeIcon'
 import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import PrivateKeyIcon from '@common/assets/svg/PrivateKeyIcon'
 import QrBadgeIcon from '@common/assets/svg/QrBadgeIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
-import SafeIcon from '@common/assets/svg/SafeIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
+import SafeLogo from '@common/assets/svg/SafeLogo'
 import SeedPhraseIcon from '@common/assets/svg/SeedPhraseIcon'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
-import ViewOnlyIcon from '@common/assets/svg/ViewOnlyIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import Text from '@common/components/Text'
@@ -107,7 +107,7 @@ const ImportExistingAccountSelectorScreen = () => {
         onPress: () => {
           goToNextRoute(WEB_ROUTES.importFromMobile)
         },
-        icon: AmbireLogoSquare,
+        icon: AmbireLogoMono,
         // The full Ambire purple, not the logo's default lighter tint
         iconColor: theme.brand
       },
@@ -171,11 +171,11 @@ const ImportExistingAccountSelectorScreen = () => {
         onPress: () => {
           goToNextRoute(WEB_ROUTES.latticeConnect)
         },
-        icon: GridPlusIcon
+        icon: GridPlusBadgeIcon
       },
       {
         title: 'Safe',
-        icon: SafeIcon,
+        icon: SafeLogo,
         iconSize: 20,
         options: [
           // The same text and icons as the Safe options of the add account menu
@@ -184,7 +184,7 @@ const ImportExistingAccountSelectorScreen = () => {
             onPress: () => {
               goToNextRoute(WEB_ROUTES.safeImportAddress)
             },
-            icon: ImportAccountIcon,
+            icon: PersonPlusIcon,
             testID: getImportMethodTestID('Safe by address')
           },
           {
@@ -223,7 +223,7 @@ const ImportExistingAccountSelectorScreen = () => {
         onPress: () => {
           goToNextRoute(WEB_ROUTES.viewOnlyAccountAdder)
         },
-        icon: ViewOnlyIcon
+        icon: EyeIcon
       }
     ],
     [goToNextRoute, addToast, connectHardwareWallet, t, theme.brand]
@@ -305,7 +305,7 @@ const ImportExistingAccountSelectorScreen = () => {
               {t(title)}
             </Text>
           </View>
-          <RightArrowIcon color={theme.iconPrimary} />
+          <ChevronRightIcon color={theme.iconPrimary} />
         </Button>
       )
     },
@@ -367,7 +367,7 @@ const ImportExistingAccountSelectorScreen = () => {
                     ]
                   }}
                 >
-                  <DiagonalRightArrowIcon
+                  <ArrowUpRightIcon
                     color={theme.iconPrimary}
                     height={20}
                     width={20}

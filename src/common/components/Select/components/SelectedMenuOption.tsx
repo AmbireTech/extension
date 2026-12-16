@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 
 import CloseIcon from '@common/assets/svg/CloseIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
@@ -95,8 +95,8 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
             />
           ) : (
             <>
-              {!!isMenuOpen && <UpArrowIcon />}
-              {!isMenuOpen && <DownArrowIcon />}
+              {!!isMenuOpen && <ChevronUpIcon />}
+              {!isMenuOpen && <ChevronDownIcon />}
             </>
           )}
         </View>

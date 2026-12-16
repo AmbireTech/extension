@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { View, ViewStyle } from 'react-native'
 
 import { getTimeAgo } from '@ambire-common/services/validations/validate'
-import EnsIcon from '@common/assets/svg/EnsIcon'
+import EnsLogo from '@common/assets/svg/EnsLogo'
 import ReceiveIcon from '@common/assets/svg/ReceiveIcon'
 import PlainAddress from '@common/components/AccountAddress/PlainAddress'
 import PlainAddressWithCopy from '@common/components/AccountAddress/PlainAddressWithCopy'
@@ -185,7 +185,7 @@ const AccountAddress: FC<Props> = ({
                 )
               })}
             >
-              <EnsIcon width={16} height={16} color={theme.iconPrimary} state="none" />
+              <EnsLogo width={16} height={16} color={theme.iconPrimary} state="none" />
             </View>
           ) : null}
           {withCopy ? (

@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { View, ViewStyle } from 'react-native'
 
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import PrivacyItemIcon, { PrivacyItemIconType } from '@common/assets/svg/PrivacyItemIcon'
 import useTheme from '@common/hooks/useTheme'
 import flexbox from '@common/styles/utils/flexbox'
@@ -23,7 +23,7 @@ const PrivacyItemIconTile: FC<Props> = ({ type, style }) => {
   if (type === 'ambire') {
     return (
       <View style={style}>
-        <AmbireLogoWithBackgroundAndLogotype width={TILE_SIZE} withText={false} />
+        <AmbireLogoTile width={TILE_SIZE} withText={false} />
       </View>
     )
   }

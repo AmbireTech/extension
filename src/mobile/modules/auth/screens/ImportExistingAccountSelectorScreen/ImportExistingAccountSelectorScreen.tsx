@@ -1,15 +1,15 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
-import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
+import AmbireLogoMono from '@common/assets/svg/AmbireLogoMono'
+import PersonPlusIcon from '@common/assets/svg/PersonPlusIcon'
 import LedgerLetterIcon from '@common/assets/svg/LedgerLetterIcon'
 import NfcIcon from '@common/assets/svg/NfcIcon'
 import PrivateKeyIcon from '@common/assets/svg/PrivateKeyIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
-import SafeIcon from '@common/assets/svg/SafeIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
+import SafeLogo from '@common/assets/svg/SafeLogo'
 import ScanIcon from '@common/assets/svg/ScanIcon'
-import ViewOnlyIcon from '@common/assets/svg/ViewOnlyIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import SeedPhraseIcon from '@common/assets/svg/SeedPhraseIcon'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
 import TrezorLockIcon from '@common/assets/svg/TrezorLockIcon'
@@ -76,7 +76,7 @@ const ImportMethodButton = React.memo(
             {t(title)}
           </Text>
         </View>
-        <RightArrowIcon color={theme.iconPrimary} />
+        <ChevronRightIcon color={theme.iconPrimary} />
       </Button>
     )
   }
@@ -105,7 +105,7 @@ const ImportExistingAccountSelectorScreen = () => {
         onPress: () => {
           goToNextRoute(ROUTES.importFromExtension)
         },
-        icon: AmbireLogoSquare,
+        icon: AmbireLogoMono,
         // The full Ambire purple, not the logo's default lighter tint
         iconColor: theme.brand
       },
@@ -149,7 +149,7 @@ const ImportExistingAccountSelectorScreen = () => {
         onPress: () => {
           goToNextRoute(ROUTES.safeImportAddress)
         },
-        icon: ImportAccountIcon,
+        icon: PersonPlusIcon,
         testID: getImportMethodTestID('Safe by address')
       },
       {
@@ -204,7 +204,7 @@ const ImportExistingAccountSelectorScreen = () => {
             ))}
             <ExpandableImportMethod
               title="Safe"
-              icon={SafeIcon}
+              icon={SafeLogo}
               iconSize={20}
               options={safeImportMethods}
               isExpanded={expandedMethodTitle === 'Safe'}
@@ -221,7 +221,7 @@ const ImportExistingAccountSelectorScreen = () => {
             <ImportMethodButton
               title="Watch an address"
               onPress={goToViewOnlyAccountAdder}
-              icon={ViewOnlyIcon}
+              icon={EyeIcon}
             />
           </ScrollView>
         </View>

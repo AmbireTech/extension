@@ -1,7 +1,7 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -50,7 +50,7 @@ const StakingDetailsCard = ({ form }: Props) => {
               testID="wallet-staking-fee-details-button"
               childrenPosition="right"
             >
-              <RightArrowIcon color={theme.primaryAccent} style={spacings.mlMi} />
+              <ChevronRightIcon color={theme.primaryAccent} style={spacings.mlMi} />
             </Button>
           </View>
           <View style={styles.feePreviewValues}>

@@ -4,7 +4,7 @@ import { Image, Pressable, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 
 import { isValidPassword } from '@ambire-common/services/validations'
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import LockIcon from '@common/assets/svg/LockIcon'
 import Button, { BUTTON_HEIGHT } from '@common/components/Button'
 import InputPassword from '@common/components/InputPassword'
@@ -154,7 +154,7 @@ const KeyStoreUnlockScreen = () => {
               </Text>
               <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
             </View>
-            <AmbireLogoWithBackgroundAndLogotype color="#fff" style={spacings.mbXl} />
+            <AmbireLogoTile color="#fff" style={spacings.mbXl} />
             <Text weight="medium" color="#B9BFC9" style={text.center}>
               {t('Easy and secure self-custody for the\nEthereum ecosystem')}
             </Text>

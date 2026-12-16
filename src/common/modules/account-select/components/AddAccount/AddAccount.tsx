@@ -1,12 +1,12 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import AddFromCurrentRecoveryPhraseIcon from '@common/assets/svg/AddFromCurrentRecoveryPhraseIcon'
 import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
-import HWIcon from '@common/assets/svg/HWIcon'
-import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
+import HardwareWalletIcon from '@common/assets/svg/HardwareWalletIcon'
+import PersonPlusIcon from '@common/assets/svg/PersonPlusIcon'
 import ImportJsonIcon from '@common/assets/svg/ImportJsonIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
 import NfcIcon from '@common/assets/svg/NfcIcon'
@@ -19,7 +19,7 @@ import SafeBadgeIcon, { SAFE_BRAND_GREEN } from '@common/assets/svg/SafeBadgeIco
 import SeedPhraseIcon from '@common/assets/svg/SeedPhraseIcon'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
-import ViewOnlyIcon from '@common/assets/svg/ViewOnlyIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
@@ -169,7 +169,7 @@ const AddAccount = ({
       {
         key: 'lattice',
         text: t('GridPlus'),
-        icon: GridPlusIcon,
+        icon: GridPlusBadgeIcon,
         onPress: () => {
           goToNextRoute(WEB_ROUTES.latticeConnect)
         },
@@ -218,7 +218,7 @@ const AddAccount = ({
             {
               key: 'create-safe',
               text: t('Create'),
-              icon: AddCircularIcon,
+              icon: PlusCircleIcon,
               onPress: () => goToNextRoute(ROUTES.safeCreate),
               testID: 'create-safe'
             }
@@ -227,7 +227,7 @@ const AddAccount = ({
       {
         key: 'import-safe-by-address',
         text: t('Import by address'),
-        icon: ImportAccountIcon,
+        icon: PersonPlusIcon,
         onPress: () => goToNextRoute(ROUTES.safeImportAddress),
         testID: 'import-safe-by-address'
       },
@@ -308,7 +308,7 @@ const AddAccount = ({
         {!showImportOnly && (
           <Option
             text={t('Create new recovery phrase')}
-            icon={AddCircularIcon}
+            icon={PlusCircleIcon}
             onPress={createNewSeedAccount}
             testID="create-new-recovery-phrase"
             status="none"
@@ -327,7 +327,7 @@ const AddAccount = ({
         )}
         <ExpandableOptionSection
           dropdownText={t('Import an account')}
-          dropdownIcon={ImportAccountIcon}
+          dropdownIcon={PersonPlusIcon}
           dropdownTestID="import-account"
           options={optionsImportAccount}
           scrollViewRef={scrollViewRef}
@@ -337,7 +337,7 @@ const AddAccount = ({
         {!!optionsHW.length && (
           <ExpandableOptionSection
             dropdownText={t('Connect a hardware wallet')}
-            dropdownIcon={HWIcon}
+            dropdownIcon={HardwareWalletIcon}
             dropdownTestID="connect-hardware-wallet"
             options={optionsHW}
             scrollViewRef={scrollViewRef}
@@ -370,7 +370,7 @@ const AddAccount = ({
         {!showImportOnly && (
           <Option
             text={t('Watch an address')}
-            icon={ViewOnlyIcon}
+            icon={EyeIcon}
             onPress={() => goToNextRoute(ROUTES.viewOnlyAccountAdder)}
             testID="watch-an-address-button"
             status="none"

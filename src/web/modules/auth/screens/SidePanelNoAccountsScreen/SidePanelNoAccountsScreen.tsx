@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import LayoutWrapper from '@common/components/LayoutWrapper'
 import { useTranslation } from '@common/config/localization'
 import useNavigation from '@common/hooks/useNavigation'
@@ -54,7 +54,7 @@ const SidePanelNoAccountsScreen = () => {
       {/* Push content into the upper third of the panel */}
       <SidePanelEmptyState
         isInUpperThird
-        icon={<AddCircularIcon width={48} height={48} color={theme.primaryText} />}
+        icon={<PlusCircleIcon width={48} height={48} color={theme.primaryText} />}
         title={t('No accounts found')}
         description={t(
           'Create a new account or import an existing one to load it in the side panel.'

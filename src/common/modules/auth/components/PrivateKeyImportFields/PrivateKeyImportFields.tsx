@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { Control } from 'react-hook-form'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import Button from '@common/components/Button'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
@@ -64,7 +64,7 @@ const PrivateKeyImportFields: FC<Props> = ({
         text={t('Add another private key')}
         hasBottomSpacing={false}
       >
-        <AddCircularIcon width={20} height={20} color={theme.primaryText} style={spacings.mrMi} />
+        <PlusCircleIcon width={20} height={20} color={theme.primaryText} style={spacings.mrMi} />
       </Button>
     </>
   )

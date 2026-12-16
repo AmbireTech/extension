@@ -6,8 +6,8 @@ import { StyleSheet, View } from 'react-native'
 import { HD_PATH_TEMPLATE_TYPE } from '@ambire-common/consts/derivation'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
-import InvisibilityIcon from '@common/assets/svg/InvisibilityIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
 import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
@@ -319,9 +319,9 @@ const ManageRecoveryPhrase = ({
               text={visibilityButtonText}
             >
               {blurred ? (
-                <VisibilityIcon style={spacings.mlTy} width={18} />
+                <EyeIcon style={spacings.mlTy} width={18} />
               ) : (
-                <InvisibilityIcon style={spacings.mlTy} width={18} />
+                <EyeSlashIcon style={spacings.mlTy} width={18} />
               )}
             </Button>
           </View>

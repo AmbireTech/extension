@@ -1,7 +1,7 @@
 import React, { FC, useCallback, useMemo } from 'react'
 import { View, ViewStyle } from 'react-native'
 
-import CheckIcon2 from '@common/assets/svg/CheckIcon2'
+import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
 import PrivacyIcon from '@common/assets/svg/PrivacyIcon'
 import Button from '@common/components/Button'
 import { useTranslation } from '@common/config/localization'
@@ -52,7 +52,7 @@ const SetUpPrivacyButton: FC<Props> = ({ style }) => {
         {privacyMode === 'default' ? (
           <PrivacyIcon width={18} height={18} color={theme.iconPrimary} />
         ) : (
-          <CheckIcon2 width={18} height={18} />
+          <CheckCircleFilledIcon width={18} height={18} />
         )}
       </View>
     </Button>

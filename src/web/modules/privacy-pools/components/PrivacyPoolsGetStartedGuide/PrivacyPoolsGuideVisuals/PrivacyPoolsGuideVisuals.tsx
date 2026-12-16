@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import { Line, Path, Svg } from 'react-native-svg'
 
 import SendIcon from '@common/assets/svg/SendIcon'
-import TimeIcon from '@common/assets/svg/TimeIcon'
+import ClockIcon from '@common/assets/svg/ClockIcon'
 import Blockies from '@common/components/Avatar/Blockies'
 import Badge from '@common/components/Badge'
 import GlassView from '@common/components/GlassView'
@@ -164,7 +164,7 @@ export const PrivacyPoolsGuideVerifyingToken = () => {
   return (
     <View style={flexbox.alignCenter}>
       <GlassView cssStyle={glassCssStyles.clock}>
-        <TimeIcon />
+        <ClockIcon width={28} height={28} />
       </GlassView>
       <GlassView cssStyle={glassCssStyles.tokenRow}>
         <View style={styles.tokenDetails}>

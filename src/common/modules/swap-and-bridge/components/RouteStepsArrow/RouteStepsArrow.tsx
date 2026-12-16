@@ -1,12 +1,12 @@
 import React, { ReactNode, useMemo } from 'react'
 import { View, ViewStyle } from 'react-native'
 
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Spinner from '@common/components/Spinner'
 import useTheme from '@common/hooks/useTheme'
 
 import getStyles from './styles'
-import CheckIcon2 from '@common/assets/svg/CheckIcon2'
+import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
 
 const RouteStepsArrow = ({
   containerStyle,
@@ -45,7 +45,7 @@ const RouteStepsArrow = ({
           <View>
             {type === 'success' ? (
               <View style={[styles.arrowStatus, { borderColor: getArrowColor }]}>
-                <CheckIcon2 width={14} height={14} color={theme.successDecorative} />
+                <CheckCircleFilledIcon width={14} height={14} color={theme.successDecorative} />
               </View>
             ) : (
               <View style={[styles.arrowStatus, { borderColor: getArrowColor }]}>
@@ -71,7 +71,7 @@ const RouteStepsArrow = ({
       </View>
       <View style={[styles.arrowTipWrapper]}>
         <View style={[styles.arrowConnector, { borderColor: getArrowColor }]} />
-        <RightArrowIcon color={getArrowColor} />
+        <ChevronRightIcon color={getArrowColor} />
       </View>
     </View>
   )

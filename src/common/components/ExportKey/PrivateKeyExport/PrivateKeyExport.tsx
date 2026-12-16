@@ -3,8 +3,8 @@ import React, { FC, useCallback, useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import InvisibilityIcon from '@common/assets/svg/InvisibilityIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import Alert from '@common/components/Alert'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
@@ -137,9 +137,9 @@ const PrivateKeyExport: FC<Props> = ({ privateKey, blurred, setBlurred, openConf
               text={visibilityButtonText}
             >
               {blurred ? (
-                <VisibilityIcon color={theme.iconPrimary} style={spacings.mlTy} width={18} />
+                <EyeIcon color={theme.iconPrimary} style={spacings.mlTy} width={18} />
               ) : (
-                <InvisibilityIcon color={theme.iconPrimary} style={spacings.mlTy} width={18} />
+                <EyeSlashIcon color={theme.iconPrimary} style={spacings.mlTy} width={18} />
               )}
             </Button>
           </View>

@@ -6,7 +6,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { BenzinNetworksContextProvider } from '@benzin/contexts/benzinNetworksContext'
 import { ControllersMiddlewareProvider } from '@benzin/contexts/controllersMiddlewareContext'
 import BenzinScreen from '@benzin/screens/BenzinScreen'
-import AmbireLogoWithText from '@common/assets/svg/AmbireLogoWithText'
+import AmbireLogoText from '@common/assets/svg/AmbireLogoText'
 import ErrorComponent from '@common/components/ErrorBoundary'
 import { GlobalTooltip } from '@common/components/GlobalTooltip'
 import SupportLink from '@common/components/SupportLink'
@@ -37,7 +37,7 @@ const BenzinErrorComponent = ({ error }: { error: Error }) => {
       }
       logo={
         <View style={spacings.mbXl}>
-          <AmbireLogoWithText width={110} height={36} />
+          <AmbireLogoText width={110} height={36} />
         </View>
       }
     />

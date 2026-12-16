@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
 import { View } from 'react-native'
 
-import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
@@ -56,7 +55,7 @@ const SectionHeader = ({ icon, title, onPress, actionIcon, actionLabel, onAction
           {title}
         </Text>
 
-        <RightArrowIcon style={spacings.mlSm} />
+        <ChevronRightIcon style={spacings.mlSm} />
       </AnimatedPressable>
       {!!actionIcon && !!actionLabel && !!onActionPress && isHovered && (
         <IconButton icon={actionIcon} accessibilityLabel={actionLabel} onPress={onActionPress} />

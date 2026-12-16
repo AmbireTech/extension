@@ -1,7 +1,7 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import Button from '@common/components/Button'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
@@ -83,7 +83,7 @@ const ViewOnlyAccountAdderScreen = () => {
               childrenPosition="left"
               text={t('Add another address')}
             >
-              <AddCircularIcon
+              <PlusCircleIcon
                 width={20}
                 height={20}
                 color={theme.primaryText}

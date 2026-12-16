@@ -2,10 +2,10 @@ import React, { FC } from 'react'
 import { View } from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
-import AaveIcon from '@common/assets/svg/AaveIcon'
+import AaveLogo from '@common/assets/svg/AaveLogo'
 import AmbireLogo from '@common/assets/svg/AmbireLogo'
-import MorphoIcon from '@common/assets/svg/MorphoIcon'
-import UniswapIcon from '@common/assets/svg/UniswapIcon'
+import MorphoLogo from '@common/assets/svg/MorphoLogo'
+import UniswapLogo from '@common/assets/svg/UniswapLogo'
 import NetworkIcon from '@common/components/NetworkIcon'
 import TokenIcon from '@common/components/TokenIcon'
 import useTheme from '@common/hooks/useTheme'
@@ -16,15 +16,15 @@ const POSITION_TO_ICON: {
   [key: string]: FC<SvgProps>
 } = {
   Ambire: AmbireLogo,
-  'Uniswap V3': UniswapIcon,
-  'Uniswap V2': UniswapIcon,
-  'AAVE v3': AaveIcon,
-  'AAVE v2': AaveIcon,
-  'AAVE v1': AaveIcon,
+  'Uniswap V3': UniswapLogo,
+  'Uniswap V2': UniswapLogo,
+  'AAVE v3': AaveLogo,
+  'AAVE v2': AaveLogo,
+  'AAVE v1': AaveLogo,
   // For the positions read on-chain (auto discovery off), which have no icon URL
-  'AAVE v4': AaveIcon,
-  'Uniswap V4': UniswapIcon,
-  Morpho: MorphoIcon
+  'AAVE v4': AaveLogo,
+  'Uniswap V4': UniswapLogo,
+  Morpho: MorphoLogo
 }
 
 const ProtocolIcon = ({

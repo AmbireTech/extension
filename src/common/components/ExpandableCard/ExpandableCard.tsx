@@ -1,8 +1,8 @@
 import React, { ReactNode, useMemo, useState } from 'react'
 import { View, ViewStyle } from 'react-native'
 
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import { isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import { AnimatedPressable } from '@common/hooks/useHover'
@@ -72,7 +72,7 @@ const ExpandableCard = ({
           ...flexbox.center
         }}
       >
-        {isExpanded ? <UpArrowIcon /> : <DownArrowIcon />}
+        {isExpanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
       </View>
     ),
     [enableToggleExpand, isExpanded]

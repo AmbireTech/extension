@@ -7,11 +7,11 @@ import { Image, ImageSourcePropType, Pressable, View, ViewStyle } from 'react-na
 import { isMevProtectionSupported } from '@ambire-common/libs/mevProtection/mevProtection'
 import { isColibriProviderAvailable } from '@ambire-common/libs/networks/colibri'
 import colibriLogo from '@common/assets/images/colibri-logo.png'
-import CheckIcon from '@common/assets/svg/CheckIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import Button from '@common/components/Button'
 import Dialog from '@common/components/Dialog'
@@ -242,8 +242,8 @@ const NetworkDetails = ({
               number: sortedRpcUrls.length - 1
             })}
         </Text>
-        {!!showAllRpcUrls && <UpArrowIcon color={theme.linkText} />}
-        {!showAllRpcUrls && <DownArrowIcon color={theme.linkText} />}
+        {!!showAllRpcUrls && <ChevronUpIcon color={theme.linkText} />}
+        {!showAllRpcUrls && <ChevronDownIcon color={theme.linkText} />}
       </Pressable>
     ) : null
   }, [sortedRpcUrls.length, type, responsiveSizeMultiplier, theme.linkText, showAllRpcUrls, t])
@@ -321,7 +321,7 @@ const NetworkDetails = ({
     const iconSize = 20 * responsiveSizeMultiplier
 
     return networkData?.isColibriEnabled ? (
-      <CheckIcon width={iconSize} height={iconSize} />
+      <CheckCircleIcon width={iconSize} height={iconSize} />
     ) : (
       <ErrorIcon color={theme.errorDecorative} width={iconSize} height={iconSize} />
     )

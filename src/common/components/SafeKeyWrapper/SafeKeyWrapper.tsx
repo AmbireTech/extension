@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { View, ViewProps } from 'react-native'
 
 import { Key } from '@ambire-common/interfaces/keystore'
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import NoEntryIcon from '@common/assets/svg/NoEntryIcon/NoEntryIcon'
 import Text from '@common/components/Text'
 import useCompactLayout from '@common/hooks/useCompactLayout'
@@ -78,7 +78,7 @@ const SafeKeyWrapper = ({
       <View style={[flexbox.directionRow, flexbox.alignCenter, isDisabled && { opacity: 0.6 }]}>
         <View style={[flexbox.flex1, { minWidth: 0 }]}>{children}</View>
         {hasSigned && (
-          <CheckIcon color={theme.success300} style={styles.icon} width={18} height={18} />
+          <CheckCircleIcon color={theme.success300} style={styles.icon} width={18} height={18} />
         )}
         {!isDisabled && !hasSigned && !!onSign && (
           <ButtonWithLoader

@@ -3,7 +3,7 @@ import { Path, Svg, SvgProps } from 'react-native-svg'
 
 import { getGlyphStrokeWidth, PEOPLE_PATH, SHIELD_PATH } from '@common/assets/svg/glyphs'
 
-import SafeIcon, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeIcon'
+import SafeLogo, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeLogo'
 import useTheme from '@common/hooks/useTheme'
 
 /**
@@ -43,7 +43,7 @@ const PrivacyItemIcon: FC<Props> = ({ type, width = 20, height = 20, color, ...r
 
   if (type === 'safe') {
     return (
-      <SafeIcon
+      <SafeLogo
         width={Number(width) * SAFE_ICON_INLINE_SCALE}
         height={Number(height) * SAFE_ICON_INLINE_SCALE}
       />
