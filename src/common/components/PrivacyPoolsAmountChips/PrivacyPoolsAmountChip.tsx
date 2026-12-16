@@ -70,7 +70,7 @@ const PrivacyPoolsAmountChip: FC<Props> = ({
       <Text
         fontSize={12}
         weight={isSelected ? 'semiBold' : 'medium'}
-        appearance={isSelected ? 'primary' : 'primaryText'}
+        appearance={isSelected ? 'primaryAccent' : 'primaryText'}
       >
         {label}
       </Text>

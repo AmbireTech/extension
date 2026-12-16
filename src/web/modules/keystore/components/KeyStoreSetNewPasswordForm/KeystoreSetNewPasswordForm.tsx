@@ -64,7 +64,7 @@ const KeystoreSetNewPasswordForm = () => {
         <View style={[styles.currentEmailContainer, spacings.mbLg]}>
           <Text style={text.center} fontSize={14} appearance="secondaryText">
             {t('The recovery email for current extension is')}{' '}
-            <Text appearance="primary" fontSize={14} weight="medium">
+            <Text appearance="primaryAccent" fontSize={14} weight="medium">
               {email}
             </Text>
           </Text>

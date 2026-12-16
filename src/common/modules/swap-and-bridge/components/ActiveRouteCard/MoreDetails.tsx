@@ -33,7 +33,7 @@ const MoreDetails = ({
         <Text
           fontSize={12}
           weight="medium"
-          color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
+          color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
         >
           {t('More details')}
         </Text>

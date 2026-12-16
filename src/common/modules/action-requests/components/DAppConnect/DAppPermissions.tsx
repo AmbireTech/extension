@@ -117,7 +117,7 @@ const DAppPermissions: FC<{
           <TransactionsIcon
             width={responsiveSizeMultiplier * 18}
             height={responsiveSizeMultiplier * 18}
-            color={theme.primaryAccent300}
+            color={theme.primaryAccent}
           />
         </DAppPermissionIcon>
         <DAppPermissionText style={spacings.ptMi}>

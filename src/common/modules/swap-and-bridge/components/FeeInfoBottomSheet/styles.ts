@@ -31,7 +31,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     currentTierCard: {
       backgroundColor: theme.secondaryBackground,
-      borderColor: theme.neutral600,
+      borderColor: theme.tertiaryBorder,
       borderWidth: 1
     },
     currentMaximumTierCard: {

@@ -23,6 +23,7 @@ import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
@@ -104,6 +105,9 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
   type = 'default',
   imageSize = 36
 }) => {
+  const isDappIconHidden = useIsDappIconHidden()
+  // The icon of the app that made the request, see `useIsDappIconHidden`
+  const dappIcon = isDappIconHidden ? undefined : item.dapp?.icon
   const { isCompactLayout: withMobileLayout, isNarrowWebLayout } = useCompactLayout()
   const nestedRowIndent = isNarrowWebLayout ? 0 : SPACING_SM
   // A `call` row the legacy modules humanized renders as one flat line, so it has no nested
@@ -617,9 +621,9 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 }
               ]}
             >
-              {!!item.dapp?.icon && (
+              {!!dappIcon && (
                 <ManifestImage
-                  uri={item.dapp.icon}
+                  uri={dappIcon}
                   containerStyle={spacings.mrTy}
                   size={dappIconSize}
                   skeletonAppearance="secondaryBackground"
@@ -767,9 +771,9 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
             }
           ]}
         >
-          {!!item.dapp?.icon && (
+          {!!dappIcon && (
             <ManifestImage
-              uri={item.dapp.icon}
+              uri={dappIcon}
               containerStyle={{ marginRight: SPACING_TY }}
               size={dappIconSize}
               skeletonAppearance="secondaryBackground"

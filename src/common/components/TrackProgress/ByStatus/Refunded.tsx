@@ -55,15 +55,15 @@ const Refunded: FC<CompletedProps> = ({
           onPress={handleOpenExplorer}
           style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifyCenter]}
         >
-          <OpenIcon color={theme.primary} width={16} height={16} style={spacings.mrTy} />
+          <OpenIcon color={theme.primaryAccent} width={16} height={16} style={spacings.mrTy} />
           <Text
             weight="medium"
             style={{
               textDecorationLine: 'underline',
-              textDecorationColor: theme.primary,
+              textDecorationColor: theme.primaryAccent,
               textDecorationStyle: 'solid'
             }}
-            appearance="primary"
+            appearance="primaryAccent"
           >
             {openExplorerText}
           </Text>

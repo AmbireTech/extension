@@ -94,12 +94,17 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
           >
             <StarsIcon width={14} height={14} />
             {feePaidWith.isSponsored ? (
-              <Text style={spacings.mlTy} appearance="primary" weight="medium" fontSize={12}>
+              <Text style={spacings.mlTy} appearance="primaryAccent" weight="medium" fontSize={12}>
                 Sponsored
               </Text>
             ) : (
               <>
-                <Text style={spacings.mlTy} appearance="primary" weight="medium" fontSize={12}>
+                <Text
+                  style={spacings.mlTy}
+                  appearance="primaryAccent"
+                  weight="medium"
+                  fontSize={12}
+                >
                   Paid with {feePaidWith.amount}
                 </Text>
                 <TokenIcon
@@ -112,7 +117,12 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                   height={18}
                   withNetworkIcon={false}
                 />
-                <Text style={spacings.mlMi} appearance="primary" weight="medium" fontSize={12}>
+                <Text
+                  style={spacings.mlMi}
+                  appearance="primaryAccent"
+                  weight="medium"
+                  fontSize={12}
+                >
                   {feePaidWith.symbol}
                   {feeUsdValueLabel ? ` (${feeUsdValueLabel})` : null}
                 </Text>

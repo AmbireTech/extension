@@ -19,6 +19,7 @@ import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useTheme from '@common/hooks/useTheme'
 import CompactHumanizedCalls from '@common/modules/sign-account-op/components/CompactHumanizedCalls/lazyCompactHumanizedCalls'
 import spacings from '@common/styles/spacings'
@@ -61,6 +62,10 @@ const selectAccountStates = (state: AllControllersMappingType['AccountsControlle
 
 const selectHumanizedMessage = (state: AllControllersMappingType['SignMessageController']) =>
   state.humanizedMessage
+
+/** Whether the request came from an app, so its icon is the app's own */
+const getIsDappRequest = (request: UserRequest) =>
+  !getIsSafeRequest(request) && !getIsAmbireWalletRequest(request)
 
 const RequestIcon = React.memo(function RequestIcon({
   request,
@@ -109,6 +114,9 @@ const RequestCard = React.memo(function RequestCard({
 }) {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
+  const isDappIconHidden = useIsDappIconHidden()
+  // An app's icon is left out, see `useIsDappIconHidden`
+  const isRequestIconShown = !isDappIconHidden || !getIsDappRequest(request)
   const { title, description, networkLabel, requestChainId } = useMemo(() => {
     return {
       title: getRequestTitle(request, t),
@@ -142,9 +150,11 @@ const RequestCard = React.memo(function RequestCard({
     <View style={[styles.card, isLast && spacings.mb0]}>
       <View style={styles.cardHeader}>
         <View style={styles.cardHeaderLeft}>
-          <View style={styles.cardIcon}>
-            <RequestIcon request={request} size={24} />
-          </View>
+          {isRequestIconShown && (
+            <View style={styles.cardIcon}>
+              <RequestIcon request={request} size={24} />
+            </View>
+          )}
           <Text weight="semiBold" fontSize={16} style={styles.cardTitle}>
             {title}
           </Text>
@@ -260,11 +270,17 @@ const PendingRequests = ({ style }: Props) => {
 
     return visibleUserRequests.filter(({ id }) => id !== currentUserRequest.id)
   }, [currentUserRequest, visibleUserRequests])
+  const isDappIconHidden = useIsDappIconHidden()
   const previewRequests = useMemo(() => {
     if (!currentUserRequest) return []
 
-    return getUniquePreviewRequestsByIcon(visibleUserRequests)
-  }, [currentUserRequest, visibleUserRequests])
+    // The icons of apps are left out, see `useIsDappIconHidden`. Safe and Ambire ones stay
+    const requestsWithShownIcon = isDappIconHidden
+      ? visibleUserRequests.filter((request) => !getIsDappRequest(request))
+      : visibleUserRequests
+
+    return getUniquePreviewRequestsByIcon(requestsWithShownIcon)
+  }, [currentUserRequest, visibleUserRequests, isDappIconHidden])
   const handleClose = useCallback(() => closeBottomSheet(), [closeBottomSheet])
   const handleSheetOpen = useCallback(() => setShouldRenderHumanization(true), [])
   const handleSheetClosed = useCallback(() => setShouldRenderHumanization(false), [])
@@ -301,18 +317,19 @@ const PendingRequests = ({ style }: Props) => {
     [handleClose, styles.sheetHeader, t]
   )
   const previewIcons = useMemo(
-    () => (
-      <View style={styles.iconStack}>
-        {previewRequests.map((request, index) => (
-          <View
-            key={String(request.id)}
-            style={[styles.summaryIcon, index > 0 && { marginLeft: -12, zIndex: index }]}
-          >
-            <RequestIcon request={request} size={22} />
-          </View>
-        ))}
-      </View>
-    ),
+    () =>
+      !!previewRequests.length && (
+        <View style={styles.iconStack}>
+          {previewRequests.map((request, index) => (
+            <View
+              key={String(request.id)}
+              style={[styles.summaryIcon, index > 0 && { marginLeft: -12, zIndex: index }]}
+            >
+              <RequestIcon request={request} size={22} />
+            </View>
+          ))}
+        </View>
+      ),
     [previewRequests, styles.iconStack, styles.summaryIcon]
   )
 

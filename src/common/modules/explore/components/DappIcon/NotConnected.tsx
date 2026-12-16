@@ -13,7 +13,12 @@ const NotConnected: FC<{
 
   return (
     <Svg width={width} height={height} viewBox="0 0 8 8" fill="none" style={style}>
-      <Circle cx="4" cy="4" r="4" fill={isBlacklisted ? theme.errorDecorative : theme.neutral600} />
+      <Circle
+        cx="4"
+        cy="4"
+        r="4"
+        fill={isBlacklisted ? theme.errorDecorative : theme.iconTertiary}
+      />
       <Path d="M6 6L2 2" stroke="white" />
       <Path d="M2 6L6 2" stroke="white" />
     </Svg>

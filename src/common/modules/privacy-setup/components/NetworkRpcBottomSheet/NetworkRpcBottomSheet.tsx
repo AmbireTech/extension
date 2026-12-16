@@ -28,7 +28,6 @@ import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-
 const selectAllNetworks = (state: AllControllersMappingType['NetworksController']) =>
   state.allNetworks
 
@@ -268,8 +267,8 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
                 ...spacings.phSm,
                 // Not opacity, which the input's hover animation sets
                 backgroundColor: isAddButtonDisabled
-                  ? hexToRgba(String(theme.primary), 0.5)
-                  : theme.primary
+                  ? hexToRgba(String(theme.primaryAccent), 0.5)
+                  : theme.primaryAccent
               }}
               backgroundColor={theme.secondaryBackground}
               onButtonPress={handleAddRpcUrl}

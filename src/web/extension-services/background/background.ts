@@ -49,7 +49,7 @@ import CONFIG, {
 import { controllersNestedInMainMapping } from '@common/constants/controllersMapping'
 import {
   CRASH_REPORT_ACCOUNT_TAG_CONTROLLERS,
-  CULTURE_CONTEXT_INTEGRATION_NAME,
+  EXCLUDED_WEB_INTEGRATION_NAMES,
   PRIVACY_POOLS_CONTROLLER_NAME
 } from '@common/constants/crashAnalytics'
 import { AutoLockController } from '@common/controllers/auto-lock'
@@ -248,7 +248,7 @@ if (CONFIG.SENTRY_DSN_BROWSER_EXTENSION) {
   Sentry.init({
     ...CRASH_ANALYTICS_BACKGROUND_CONFIG,
     integrations: (defaultIntegrations) => [
-      ...excludeIntegrationsByName(defaultIntegrations, [CULTURE_CONTEXT_INTEGRATION_NAME]),
+      ...excludeIntegrationsByName(defaultIntegrations, EXCLUDED_WEB_INTEGRATION_NAMES),
       Sentry.extraErrorDataIntegration()
     ],
     beforeSend(event, hint) {
@@ -698,7 +698,10 @@ const init = async () => {
     }
   })
 
-  // Load them immediately (the optimization is for mobile only)
+  // Load them immediately (the optimization is for mobile only). As the user may opt out of their
+  // downloads during onboarding, the scam list download waits for the first account, and the
+  // downloads of Explore (the app catalog and the trending tokens) for the first render of the
+  // dashboard (`startExploreDownloads`)
   void mainCtrl.phishing.init()
   void mainCtrl.dapps.init()
 

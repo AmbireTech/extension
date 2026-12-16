@@ -60,7 +60,7 @@ const Toggle: React.FC<ToggleProps> = ({
           height: '12px',
           borderRadius: '13px',
           transition: 'border 0.2s',
-          background: hexToRgba(String(isOn ? theme.success400 : theme.neutral600)),
+          background: hexToRgba(String(isOn ? theme.success400 : theme.switchOff)),
           ...(trackStyle as React.CSSProperties)
         }}
       >

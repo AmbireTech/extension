@@ -154,7 +154,7 @@ const AccountAddress: FC<Props> = ({
               <Text
                 fontSize={fontSize}
                 weight="semiBold"
-                appearance={isEnsOlderThanOneDay ? 'secondaryText' : 'primary'}
+                appearance={isEnsOlderThanOneDay ? 'secondaryText' : 'primaryAccent'}
                 numberOfLines={1}
                 style={[spacings.mrMi, { flexShrink: 1, minWidth: 0 }]}
                 dataSet={createGlobalTooltipDataSet({

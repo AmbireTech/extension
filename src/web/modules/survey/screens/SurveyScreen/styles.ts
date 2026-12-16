@@ -27,7 +27,7 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.alignCenter,
       ...flexbox.justifyCenter,
       ...spacings.mrTy,
-      borderColor: theme.neutral600
+      borderColor: theme.tertiaryBorder
     },
 
     radioSelectedInner: {

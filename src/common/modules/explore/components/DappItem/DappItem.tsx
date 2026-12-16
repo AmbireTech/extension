@@ -14,6 +14,7 @@ import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import TrustedIcon from '@common/modules/action-requests/components/DAppConnect/TrustedIcon'
@@ -67,6 +68,9 @@ const DappItem = (dapp: DappItemProps) => {
   } = dapp
   const { styles, theme } = useTheme(getStyles)
   const { dispatch: dappsDispatch } = useController('DappsController')
+  const isDappIconHidden = useIsDappIconHidden()
+  // The initials show in place of a hidden icon, see `useIsDappIconHidden`
+  const shownIcon = isDappIconHidden ? '' : icon || ''
   const { t } = useTranslation()
   const navigation = useNavigation()
 
@@ -179,7 +183,7 @@ const DappItem = (dapp: DappItemProps) => {
                 </View>
               )}
               <ManifestImage
-                uri={icon || ''}
+                uri={shownIcon}
                 size={40}
                 fallback={fallbackIcon}
                 containerStyle={{ backgroundColor: theme.primaryBackground, borderRadius: 8 }}
@@ -237,7 +241,7 @@ const DappItem = (dapp: DappItemProps) => {
                           height: 20,
                           borderLeftWidth: 1,
                           borderRightWidth: 1,
-                          borderColor: hexToRgba(theme.neutral600, 0.4)
+                          borderColor: hexToRgba(theme.tertiaryBorder, 0.4)
                         }
                       ]}
                     >

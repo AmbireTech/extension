@@ -20,6 +20,16 @@ interface Styles {
 export const BORDER_RADIUS_PRIMARY = 16
 export const BORDER_RADIUS_SECONDARY = 12
 export const BORDER_RADIUS_TERTIARY = 2
+// Redesign radii by role. They hold today's value for now; the redesign values
+// (sheet 38, card 24, inner card 16) land when each shape is updated.
+/** Top corners of a bottom sheet */
+export const BORDER_RADIUS_SHEET = BORDER_RADIUS_PRIMARY
+/** A card on a screen, such as a grouped list */
+export const BORDER_RADIUS_CARD = BORDER_RADIUS_PRIMARY
+/** A card nested inside another card */
+export const BORDER_RADIUS_INNER_CARD = BORDER_RADIUS_PRIMARY
+/** Pill shape (buttons, fields, badges): half the element's height */
+export const getPillRadius = (height: number) => height / 2
 /**
  * Opacity of the theme's `backdrop` behind a popover (a tooltip or a menu). The theme's
  * backdrop is for sheets, so a popover dims the screen only slightly.
