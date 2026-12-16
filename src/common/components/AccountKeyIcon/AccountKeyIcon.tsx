@@ -2,14 +2,14 @@ import React from 'react'
 import { ColorValue } from 'react-native'
 
 import { Key } from '@ambire-common/interfaces/keystore'
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
 import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
 import NfcIcon from '@common/assets/svg/NfcIcon'
 import NoKeysIcon from '@common/assets/svg/NoKeysIcon'
-import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
+import OneKeyBadgeIcon from '@common/assets/svg/OneKeyBadgeIcon'
 import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
-import QrCodeIcon from '@common/assets/svg/QrCodeIcon'
+import QrBadgeIcon from '@common/assets/svg/QrBadgeIcon'
 import SafeIcon, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeIcon'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
@@ -33,8 +33,8 @@ const AccountKeyIcon = ({
 
   if (type === 'lattice') return <GridPlusIcon {...props} />
   if (type === 'trezor') return <TrezorBadgeIcon {...props} />
-  if (type === 'ambire') return <AmbireLogoSquare {...props} />
-  if (type === 'onekey') return <OneKeyIcon {...props} />
+  if (type === 'ambire') return <AmbireIceBadgeIcon {...props} />
+  if (type === 'onekey') return <OneKeyBadgeIcon {...props} />
   if (type === 'ledger') return <LedgerBadgeIcon {...props} />
   if (type === 'none') return <NoKeysIcon {...props} />
   if (type === 'safe') {
@@ -42,7 +42,7 @@ const AccountKeyIcon = ({
 
     return <SafeIcon width={safeIconSize} height={safeIconSize} />
   }
-  if (type === 'qr') return <QrCodeIcon {...props} />
+  if (type === 'qr') return <QrBadgeIcon {...props} />
   if (type === 'nfc') return <NfcIcon {...props} />
   if (type === 'pq1') return <PQ1BadgeIcon {...props} />
 

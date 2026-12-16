@@ -1,16 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, LayoutChangeEvent, ScrollView, View } from 'react-native'
 
+import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
 import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
 import DiagonalRightArrowIcon from '@common/assets/svg/DiagonalRightArrowIcon'
 import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
 import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
 import ImportJsonIcon from '@common/assets/svg/ImportJsonIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
-import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
+import OneKeyBadgeIcon from '@common/assets/svg/OneKeyBadgeIcon'
 import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import PrivateKeyIcon from '@common/assets/svg/PrivateKeyIcon'
-import ReceiveIcon from '@common/assets/svg/ReceiveIcon'
+import QrBadgeIcon from '@common/assets/svg/QrBadgeIcon'
 import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
 import SafeIcon from '@common/assets/svg/SafeIcon'
 import SeedPhraseIcon from '@common/assets/svg/SeedPhraseIcon'
@@ -131,7 +132,7 @@ const ImportExistingAccountSelectorScreen = () => {
               onPress: () => {
                 goToNextRoute(WEB_ROUTES.ambireIceConnect)
               },
-              icon: AmbireLogoSquare
+              icon: AmbireIceBadgeIcon
             }
           ]
         : []),
@@ -163,7 +164,7 @@ const ImportExistingAccountSelectorScreen = () => {
         onPress: () => {
           goToNextRoute(WEB_ROUTES.oneKeyConnect)
         },
-        icon: OneKeyIcon
+        icon: OneKeyBadgeIcon
       },
       {
         title: 'Grid Plus',
@@ -201,7 +202,7 @@ const ImportExistingAccountSelectorScreen = () => {
         onPress: () => {
           goToNextRoute(WEB_ROUTES.qrConnect)
         },
-        icon: ReceiveIcon
+        icon: QrBadgeIcon
       },
       {
         title: 'PQ1 (post-quantum)',
