@@ -52,6 +52,7 @@ const selectors = {
     noCollectiblesText: 'no-collectibles-text',
     defiTabButton: 'tab-defi',
     noProtocolsText: 'no-protocols-text',
+    defiPendingUpdateBanner: 'defi-pending-update-banner',
     suggestProtocolText: 'suggest-protocol-text',
     openTicketLink: 'open-ticket-link',
     activityTabButton: 'tab-activity',
@@ -81,6 +82,10 @@ const selectors = {
     tokenBalance: '[data-testid^="token-balance"]',
     // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
     tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,
+    tokenBalanceDyn: (address: string, chainId: string) => `token-balance-${address}.${chainId}`,
+    // The amount that the transactions waiting for a signature move
+    tokenAwaitingSignature: (address: string, chainId: string) =>
+      `token-awaiting-signature-${address}.${chainId}`,
     // The amount of a sent transaction that is not confirmed yet
     tokenConfirming: (address: string, chainId: string) => `token-confirming-${address}.${chainId}`,
     // Renders only once every network of the portfolio has loaded

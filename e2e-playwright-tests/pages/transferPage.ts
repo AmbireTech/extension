@@ -8,7 +8,7 @@ import { expect, Page } from '@playwright/test'
 import { BroadcastMode } from '../utils/broadcastMock'
 import { AMBIRE_RPC_URL, BasePage, longPressButton } from './basePage'
 
-const DEFAULT_SEND_AMOUNT = '0.001'
+export const DEFAULT_SEND_AMOUNT = '0.001'
 const PORTFOLIO_REFRESH_WINDOW_MS = 5000
 const FIRST_TIME_RECIPIENT_WARNING = 'First time sending to this address.'
 const HOLD_TO_PROCEED_TEXT = 'Hold to proceed'
