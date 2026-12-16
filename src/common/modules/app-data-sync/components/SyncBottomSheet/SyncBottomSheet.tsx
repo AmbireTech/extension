@@ -1,5 +1,5 @@
 import React from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import ExportIcon from '@common/assets/svg/ExportIcon'
 import ImportArrowIcon from '@common/assets/svg/ImportArrowIcon'
@@ -9,12 +9,20 @@ import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import Button from '@common/components/Button'
 import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
+import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-// ExportIcon rotates itself into an up arrow, which is not the icon of the design.
-// Overriding the style undoes it, leaving the arrow that leaves the box to the right.
-const EXPORT_ICON_STYLE = { ...spacings.mrTy, transform: [{ rotate: '0deg' }] }
+const HERO_SIZE = 88
+const styles = StyleSheet.create({
+  hero: {
+    width: HERO_SIZE,
+    height: HERO_SIZE,
+    borderRadius: HERO_SIZE / 2,
+    alignSelf: 'center'
+  }
+})
 
 interface Props {
   sheetRef: React.RefObject<any>
@@ -30,6 +38,7 @@ interface Props {
  */
 const SyncBottomSheet = ({ sheetRef, closeBottomSheet, onExportPress, onImportPress }: Props) => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
 
   return (
     <BottomSheet id="app-data-sync" sheetRef={sheetRef} closeBottomSheet={closeBottomSheet}>
@@ -37,8 +46,15 @@ const SyncBottomSheet = ({ sheetRef, closeBottomSheet, onExportPress, onImportPr
         handleClose={closeBottomSheet}
         title={isMobile ? t('Sync with extension') : t('Sync with mobile')}
       />
-      <View style={[flexbox.alignCenter, spacings.mb2Xl]}>
-        <SyncDevicesIcon />
+      <View
+        style={[
+          styles.hero,
+          flexbox.center,
+          spacings.mbXl,
+          { backgroundColor: hexToRgba(theme.primaryAccent, 0.12) }
+        ]}
+      >
+        <SyncDevicesIcon width={HERO_SIZE / 2} height={HERO_SIZE / 2} color={theme.primaryAccent} />
       </View>
       <Button
         type="tertiary"
@@ -47,7 +63,7 @@ const SyncBottomSheet = ({ sheetRef, closeBottomSheet, onExportPress, onImportPr
         childrenPosition="left"
         testID="sync-export-option"
       >
-        <ExportIcon width={20} height={20} style={EXPORT_ICON_STYLE} />
+        <ExportIcon width={20} height={20} style={spacings.mrTy} />
       </Button>
       <Button
         type="tertiary"
