@@ -75,6 +75,7 @@ const selectors = {
     nftNetworkDropdownButton: 'networks-dropdown-collectibles',
     defiNetworkDropdownButton: 'networks-dropdown-defi',
     activityNetworkDropdownButton: 'networks-dropdown-activity',
+    allNetworksOption: 'all-networks-option',
     tokenBalance: '[data-testid^="token-balance"]',
     // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
     tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,

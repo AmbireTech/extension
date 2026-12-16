@@ -8,19 +8,16 @@ import { runSwapBatchFlow, runSwapFlow, runSwapProceedFlow } from 'flows/swapAnd
 // so it does not wait for the bridge to deliver the tokens
 const BRIDGE_TEST_TIMEOUT_MS = 120000
 
+// These tests only fill in the form, which resets when Swap & Bridge opens again, so each worker
+// sets up the wallet once and the tests share it, each in a new tab
 test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
-  test.beforeEach(async ({ pages }) => {
-    await pages.initWithStorage(saParams)
-  })
+  test.use({ sharedStorage: saParams })
 
-  test.afterEach(async ({ context }) => {
-    await context.close()
-  })
   // These are pure UI/UX checks that don't submit a transaction. Each page-object method below
   // self-resets the form via openSwapAndBridge() (which reloads when already on the page), so they
   // can safely share a single extension instance and run as sub-steps of one test instead of
   // bootstrapping a fresh isolated environment for every assertion.
-  test('Swap & Bridge UI/UX checks with a Smart Account', async ({ pages }) => {
+  test('Swap & Bridge UI/UX checks with a Smart Account', async ({ sharedPages: pages }) => {
     test.setTimeout(180000)
 
     await test.step('should switch from token amount to USD value and vise-versa', async () => {
@@ -67,18 +64,8 @@ test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
     })
   })
 
-  test('should "reject" (ie cancel) Swap & Bridge from the Pending Route component with a Smart Account', async ({
-    pages
-  }) => {
-    const usdc = tokens.usdc.base
-    const wallet = tokens.wallet.base
-    await pages.swapAndBridge.openSwapAndBridge()
-    await pages.swapAndBridge.prepareSwapAndBridge(1, usdc, wallet) // ~ 0,1$
-    await pages.swapAndBridge.rejectTransaction()
-  })
-
   test('should auto-refresh active route after 60s during Swap & Bridge with a Smart Account', async ({
-    pages
+    sharedPages: pages
   }) => {
     const usdc = tokens.usdc.base
     const wallet = tokens.wallet.base
@@ -88,13 +75,35 @@ test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
   })
 
   test('should select a different route when Swap & Bridge with a Smart Account', async ({
-    pages
+    sharedPages: pages
   }) => {
     const usdc = tokens.usdc.base
     const wallet = tokens.wallet.base
 
     await pages.swapAndBridge.prepareSwapAndBridge(0.01, usdc, wallet) // ~ 0.1$
     await pages.swapAndBridge.clickOnSecondRoute()
+  })
+})
+
+// These tests change the wallet's state (a batch, transactions on Activity), so each one starts
+// from a new setup
+test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
+  test.beforeEach(async ({ pages }) => {
+    await pages.initWithStorage(saParams)
+  })
+
+  test.afterEach(async ({ context }) => {
+    await context.close()
+  })
+
+  test('should "reject" (ie cancel) Swap & Bridge from the Pending Route component with a Smart Account', async ({
+    pages
+  }) => {
+    const usdc = tokens.usdc.base
+    const wallet = tokens.wallet.base
+    await pages.swapAndBridge.openSwapAndBridge()
+    await pages.swapAndBridge.prepareSwapAndBridge(1, usdc, wallet) // ~ 0,1$
+    await pages.swapAndBridge.rejectTransaction()
   })
 
   test.describe('sends a transaction', { tag: ['@tx', '@txSmartAccount'] }, () => {
