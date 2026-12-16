@@ -22,7 +22,7 @@ const NetworkStatusIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
       strokeLinejoin="round"
       strokeWidth={getGlyphStrokeWidth(24, width)}
     >
-      <Path d="M12 20V10M18 20V4M6 20v-4" />
+      <Path d="M7 18v-4M12 18v-8M17 18V6" />
     </Svg>
   )
 }
