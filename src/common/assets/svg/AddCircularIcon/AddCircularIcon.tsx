@@ -16,7 +16,7 @@ const AddCircularIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
       <Circle
         cx="12"
         cy="12"
-        r="8.25"
+        r="9"
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(24, width)}
       />

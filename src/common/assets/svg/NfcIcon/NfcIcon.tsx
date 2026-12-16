@@ -22,7 +22,7 @@ const NfcIcon: FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
         strokeLinejoin="round"
         stroke={stroke}
         strokeWidth={getGlyphStrokeWidth(24, width)}
-        d="M12 2.75a9.25 9.25 0 1 1 0 18.5 9.25 9.25 0 0 1 0-18.5Z"
+        d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z"
       />
       <Path
         strokeLinejoin="round"
