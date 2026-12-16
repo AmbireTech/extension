@@ -21,8 +21,6 @@ const TimeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 28 28" fill="none" {...rest}>
       <Circle
-        strokeLinecap="round"
-        strokeLinejoin="round"
         cx="14"
         cy="14"
         r="10.3333"

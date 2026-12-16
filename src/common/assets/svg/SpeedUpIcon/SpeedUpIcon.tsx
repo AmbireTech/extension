@@ -19,14 +19,12 @@ const SpeedUpIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinecap="round"
       />
       <Path
-        strokeLinejoin="round"
         d="M12 14L12 11"
         stroke={color}
         strokeWidth={GLYPH_STROKE_WIDTH}
         strokeLinecap="round"
       />
       <Path
-        strokeLinejoin="round"
         d="M17.7582 7.83651L19.2418 6.16348"
         stroke={color}
         strokeWidth={GLYPH_STROKE_WIDTH}
@@ -40,7 +38,6 @@ const SpeedUpIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinecap="round"
       />
       <Line
-        strokeLinejoin="round"
         x1="7.25"
         y1="10.75"
         x2="3.75"
@@ -50,7 +47,6 @@ const SpeedUpIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinecap="round"
       />
       <Line
-        strokeLinejoin="round"
         x1="7.25"
         y1="14.25"
         x2="1.75"
@@ -60,7 +56,6 @@ const SpeedUpIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinecap="round"
       />
       <Line
-        strokeLinejoin="round"
         x1="7.25"
         y1="17.75"
         x2="3.75"

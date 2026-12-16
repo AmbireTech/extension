@@ -14,7 +14,6 @@ const DashboardIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg fill="none" viewBox="0 0 24 24" width={width} height={height} {...rest}>
       <Rect
-        strokeLinecap="round"
         width="6"
         height="7"
         x="4"
@@ -25,7 +24,6 @@ const DashboardIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         rx="1"
       />
       <Rect
-        strokeLinecap="round"
         width="6"
         height="5"
         x="4"
@@ -36,7 +34,6 @@ const DashboardIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         rx="1"
       />
       <Rect
-        strokeLinecap="round"
         width="6"
         height="5"
         x="14"
@@ -47,7 +44,6 @@ const DashboardIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         rx="1"
       />
       <Rect
-        strokeLinecap="round"
         width="6"
         height="7"
         x="14"

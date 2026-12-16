@@ -23,7 +23,6 @@ const ErrorIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
       <Path
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeLinejoin="round"
         strokeWidth={GLYPH_STROKE_WIDTH}
         d="M12 16.2v.1"
       />

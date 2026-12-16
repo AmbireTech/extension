@@ -13,12 +13,10 @@ const AccountsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
       <Circle
-        strokeLinejoin="round"
         cx="9"
         cy="9"
         r="3.25"
         stroke={color || theme.iconPrimary}
-        strokeLinecap="round"
         strokeWidth={GLYPH_STROKE_WIDTH}
       />
       <Path

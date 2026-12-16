@@ -14,8 +14,6 @@ const ExploreIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="-1.18 -1.18 19.29 19.29" {...rest}>
       <Circle
-        strokeLinecap="round"
-        strokeLinejoin="round"
         cx="8.46429"
         cy="8.46429"
         r="7.71429"
@@ -32,7 +30,6 @@ const ExploreIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         fill="transparent"
       />
       <Path
-        strokeLinejoin="round"
         d="M8.46484 8.46436H8.47484"
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(19.29)}

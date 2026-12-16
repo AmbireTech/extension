@@ -137,7 +137,6 @@ const PlainAddressWithCopy: FC<Props> = ({
         style={[animStyle, isNarrowWebLayout && [spacings.mlMi, { flexShrink: 0 }]]}
         {...bindAnim}
       >
-        {/* The icon is as small as the address next to it, so the default stroke reads as too thick */}
         <CopyIcon width={iconSize} height={iconSize} color={theme.secondaryText} />
       </AnimatedPressable>
       {children}

@@ -28,8 +28,6 @@ const SettingsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         r="3.5"
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(28)}
-        strokeLinecap="round"
-        strokeLinejoin="round"
       />
     </Svg>
   )

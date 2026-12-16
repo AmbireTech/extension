@@ -85,7 +85,6 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             rx={1}
             fill="none"
             stroke={color || theme.iconPrimary}
-            strokeLinecap="round"
             strokeWidth={GLYPH_STROKE_WIDTH}
           />
           <Path
@@ -105,7 +104,6 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             transform="translate(0 9.778)"
             fill="none"
             stroke={color || theme.iconPrimary}
-            strokeLinecap="round"
             strokeWidth={GLYPH_STROKE_WIDTH}
           />
           <Path
@@ -125,7 +123,6 @@ const ReceiveIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             transform="translate(9.778)"
             fill="none"
             stroke={color || theme.iconPrimary}
-            strokeLinecap="round"
             strokeWidth={GLYPH_STROKE_WIDTH}
           />
         </G>

@@ -11,18 +11,15 @@ const NoEntryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...props}>
       <Circle
-        strokeLinejoin="round"
         cx="9"
         cy="9"
         r="9"
         transform="matrix(-1 0 0 1 21 3)"
         stroke="#96A1B1"
         strokeWidth={GLYPH_STROKE_WIDTH}
-        strokeLinecap="round"
       />
       <Path
         strokeLinecap="round"
-        strokeLinejoin="round"
         d="M6 18L18.7279 5.27208"
         stroke="#96A1B1"
         strokeWidth={GLYPH_STROKE_WIDTH}

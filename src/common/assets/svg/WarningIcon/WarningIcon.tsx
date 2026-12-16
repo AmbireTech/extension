@@ -24,7 +24,6 @@ const WarningIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
       <Path
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeLinejoin="round"
         strokeWidth={GLYPH_STROKE_WIDTH}
         d="M11.995 17h.009"
       />

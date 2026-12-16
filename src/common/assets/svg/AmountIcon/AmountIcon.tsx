@@ -35,7 +35,6 @@ const AmountIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         fill="none"
         stroke={color}
         strokeLinecap="round"
-        strokeLinejoin="round"
         strokeWidth={getGlyphStrokeWidth(24.92)}
       />
     </G>

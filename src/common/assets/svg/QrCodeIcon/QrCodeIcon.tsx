@@ -29,7 +29,6 @@ const QrCodeIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinecap="round"
       />
       <Rect
-        strokeLinecap="round"
         strokeLinejoin="round"
         x="6.25"
         y="6.25"
@@ -40,7 +39,6 @@ const QrCodeIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeWidth={GLYPH_STROKE_WIDTH}
       />
       <Rect
-        strokeLinecap="round"
         strokeLinejoin="round"
         x="13.25"
         y="6.25"
@@ -51,7 +49,6 @@ const QrCodeIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeWidth={GLYPH_STROKE_WIDTH}
       />
       <Rect
-        strokeLinecap="round"
         strokeLinejoin="round"
         x="6.25"
         y="13.25"

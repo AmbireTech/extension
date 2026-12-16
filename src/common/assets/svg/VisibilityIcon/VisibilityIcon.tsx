@@ -15,8 +15,6 @@ const VisibilityIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} fill="none" height={height} viewBox="0 0 28 28" {...rest}>
       <Circle
-        strokeLinecap="round"
-        strokeLinejoin="round"
         cx="14"
         cy="14"
         r="3.917"

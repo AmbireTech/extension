@@ -20,7 +20,6 @@ const TransactionHistoryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(25.92)}
         strokeLinecap="round"
-        fill="none"
       />
       <Path
         strokeLinejoin="round"
@@ -29,7 +28,6 @@ const TransactionHistoryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeWidth={getGlyphStrokeWidth(25.92)}
         strokeLinecap="round"
         strokeDasharray="0.5 3"
-        fill="none"
       />
       <Path
         strokeLinejoin="round"
@@ -37,7 +35,6 @@ const TransactionHistoryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(25.92)}
         strokeLinecap="round"
-        fill="none"
       />
       <Path
         strokeLinejoin="round"
@@ -45,7 +42,6 @@ const TransactionHistoryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(25.92)}
         strokeLinecap="round"
-        fill="none"
       />
     </Svg>
   )

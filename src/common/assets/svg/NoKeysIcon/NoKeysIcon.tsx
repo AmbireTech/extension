@@ -10,8 +10,6 @@ const NoKeysIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({ width = 24, height = 24
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
       <Circle
-        strokeLinecap="round"
-        strokeLinejoin="round"
         cx="8.923"
         cy="15.077"
         r="4.923"
@@ -27,13 +25,11 @@ const NoKeysIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({ width = 24, height = 24
       />
       <Circle cx="7" cy="7" r="5" fill="#ff7089" />
       <Circle
-        strokeLinejoin="round"
         strokeWidth={GLYPH_STROKE_WIDTH}
         cx="3"
         cy="3"
         r="3"
         stroke="#fff"
-        strokeLinecap="round"
         transform="matrix(-1 0 0 1 10 4)"
       />
       <Path

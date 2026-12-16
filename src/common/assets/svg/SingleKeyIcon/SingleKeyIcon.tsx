@@ -15,8 +15,6 @@ const SingleKeyIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 16 16" fill="none" {...rest}>
       <Circle
-        strokeLinecap="round"
-        strokeLinejoin="round"
         strokeWidth={getGlyphStrokeWidth(16)}
         cx="5.94873"
         cy="10.0513"

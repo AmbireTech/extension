@@ -29,7 +29,6 @@ const DAppsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
             transform="translate(10.385)"
             fill="none"
             stroke={color || theme.iconPrimary}
-            strokeLinecap="round"
             strokeWidth={GLYPH_STROKE_WIDTH}
           />
           <Path

@@ -15,17 +15,13 @@ const AvatarIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} fill="none" viewBox="0 0 24 24" {...rest}>
       <Circle
-        strokeLinejoin="round"
         cx="12"
         cy="10"
         r="3"
         stroke={color || theme.iconPrimary}
-        strokeLinecap="round"
         strokeWidth={GLYPH_STROKE_WIDTH}
       />
       <Circle
-        strokeLinecap="round"
-        strokeLinejoin="round"
         cx="12"
         cy="12"
         r="9"

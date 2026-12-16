@@ -15,7 +15,6 @@ const HWIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Rect
-        strokeLinecap="round"
         strokeLinejoin="round"
         width="14.5"
         height="6.5"

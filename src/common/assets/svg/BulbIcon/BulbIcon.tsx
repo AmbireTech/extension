@@ -25,7 +25,6 @@ const BulbIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
       />
       <Path
         strokeWidth={getGlyphStrokeWidth(16)}
-        strokeLinejoin="round"
         stroke={strokeColor}
         strokeLinecap="round"
         d="M6.5 13h3"

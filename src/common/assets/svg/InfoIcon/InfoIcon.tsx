@@ -36,8 +36,6 @@ const InfoIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
     <Svg width={width} height={height} viewBox="0 0 16 16" fill="none" {...rest}>
       <Circle
         strokeWidth={getGlyphStrokeWidth(16)}
-        strokeLinecap="round"
-        strokeLinejoin="round"
         cx="8"
         cy="8"
         r="6"
@@ -54,7 +52,6 @@ const InfoIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
       <Path
         strokeWidth={getGlyphStrokeWidth(16)}
         strokeLinecap="round"
-        strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         d="M8 11.333V6.667"
       />

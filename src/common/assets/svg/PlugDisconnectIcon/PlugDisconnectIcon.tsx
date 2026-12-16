@@ -17,7 +17,6 @@ const PlugDisconnectIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
     <Svg width={width} height={height} viewBox="0 0 20 20" fill="none" {...rest}>
       <Path
         strokeLinecap="round"
-        strokeLinejoin="round"
         strokeWidth={getGlyphStrokeWidth(20)}
         d="M10 2.5L10 7.5"
         stroke={color || theme.iconPrimary}

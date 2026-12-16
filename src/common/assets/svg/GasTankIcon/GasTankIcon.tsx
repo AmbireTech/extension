@@ -31,18 +31,15 @@ const GasTankIcon: React.FC<Props> = ({
           <Circle cx="18" cy="16" r="6" fill={theme.error200} />
           <Circle
             strokeWidth={GLYPH_STROKE_WIDTH}
-            strokeLinejoin="round"
             cx="3.6"
             cy="3.6"
             r="3.6"
             transform="matrix(-1 0 0 1 21.6 12.4)"
             stroke={color || theme.iconPrimary}
-            strokeLinecap="round"
           />
           <Path
             strokeWidth={GLYPH_STROKE_WIDTH}
             strokeLinecap="round"
-            strokeLinejoin="round"
             d="M15.6 18.4L20.6912 13.3089"
             stroke={color || theme.iconPrimary}
           />

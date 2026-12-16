@@ -16,8 +16,6 @@ const SearchIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Circle
-        strokeLinecap="round"
-        strokeLinejoin="round"
         cx="11"
         cy="11"
         r="7"

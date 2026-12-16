@@ -40,7 +40,6 @@ const DisabledPasswordRecovery: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeLinecap="round"
       />
       <Path
-        strokeLinejoin="round"
         d="M17 14.375H7"
         stroke="#96A1B1"
         strokeWidth={GLYPH_STROKE_WIDTH}
@@ -51,16 +50,8 @@ const DisabledPasswordRecovery: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
       <Circle cx="12" cy="10.94" r="1.1" fill="#96A1B1" />
       <Circle cx="16.06" cy="10.94" r="1.1" fill="#96A1B1" />
       <Circle cx={19} cy={5} r={5} fill="#FF7089" />
-      <Circle
-        strokeLinejoin="round"
-        cx={3}
-        cy={3}
-        r={3}
-        transform="matrix(-1 0 0 1 22 2)"
-        stroke="white"
-        strokeLinecap="round"
-      />
-      <Path strokeLinecap="round" strokeLinejoin="round" d="M17 7L21.2426 2.75736" stroke="white" />
+      <Circle cx={3} cy={3} r={3} transform="matrix(-1 0 0 1 22 2)" stroke="white" />
+      <Path strokeLinecap="round" d="M17 7L21.2426 2.75736" stroke="white" />
     </Svg>
   )
 }

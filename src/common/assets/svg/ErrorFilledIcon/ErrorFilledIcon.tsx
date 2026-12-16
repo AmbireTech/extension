@@ -17,19 +17,15 @@ const ErrorFilledIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({ width = 14, 
         <Path
           d="M28.5,115.5l7-7"
           transform="translate(595.949 1584.25)"
-          fill="none"
           stroke={theme.primaryBackground}
           strokeLinecap="round"
-          strokeLinejoin="round"
           strokeWidth={getGlyphStrokeWidth(20)}
         />
         <Path
           d="M35.5,115.5l-7-7"
           transform="translate(595.949 1584.25)"
-          fill="none"
           stroke={theme.primaryBackground}
           strokeLinecap="round"
-          strokeLinejoin="round"
           strokeWidth={getGlyphStrokeWidth(20)}
         />
       </G>

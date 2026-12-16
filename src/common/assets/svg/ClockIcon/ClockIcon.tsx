@@ -32,7 +32,7 @@ const ClockIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
           strokeWidth={getGlyphStrokeWidth(18.12)}
         >
           <Circle cx="8" cy="8" r="8" stroke="none" />
-          <Circle cx="8" cy="8" r="7.25" fill="none" />
+          <Circle cx="8" cy="8" r="7.25" />
         </G>
       </G>
     </Svg>

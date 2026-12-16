@@ -14,7 +14,6 @@ const AddressBookIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 20 20" fill="none" {...props}>
       <Rect
-        strokeLinecap="round"
         strokeLinejoin="round"
         x="4.16663"
         y="3.33325"
@@ -25,34 +24,29 @@ const AddressBookIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         strokeWidth={getGlyphStrokeWidth(20)}
       />
       <Path
-        strokeLinejoin="round"
         d="M2.5 6.66675H5.83333"
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(20)}
         strokeLinecap="round"
       />
       <Path
-        strokeLinejoin="round"
         d="M2.5 10H5.83333"
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(20)}
         strokeLinecap="round"
       />
       <Path
-        strokeLinejoin="round"
         d="M2.5 13.3333H5.83333"
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(20)}
         strokeLinecap="round"
       />
       <Circle
-        strokeLinejoin="round"
         cx="11.6668"
         cy="7.66667"
         r="1.91667"
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(20)}
-        strokeLinecap="round"
       />
       <Path
         strokeLinejoin="round"

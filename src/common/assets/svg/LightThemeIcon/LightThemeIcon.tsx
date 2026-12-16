@@ -14,8 +14,6 @@ const LightThemeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} fill="none" viewBox="0 0 24 24" {...rest}>
       <Circle
-        strokeLinecap="round"
-        strokeLinejoin="round"
         cx="12"
         cy="12"
         r="3.25"

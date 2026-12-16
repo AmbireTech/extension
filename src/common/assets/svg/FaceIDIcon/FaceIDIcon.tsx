@@ -14,14 +14,12 @@ const FaceIDIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 64 64" fill="none" {...rest}>
       <Path
-        strokeLinejoin="round"
         d="M20.2676 21.3335V28.0002"
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(64)}
         strokeLinecap="round"
       />
       <Path
-        strokeLinejoin="round"
         d="M43.1992 21.3335V28.0002"
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(64)}

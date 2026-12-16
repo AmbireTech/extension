@@ -38,7 +38,6 @@ const SidePanelIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         rx={2}
         stroke={color || theme.iconPrimary}
         strokeWidth={GLYPH_STROKE_WIDTH}
-        strokeLinecap="round"
       />
     </Svg>
   )
