@@ -99,9 +99,13 @@ export const TRAY_ARROW_DOWN_PATH = 'M12 3v12M7 10l5 5 5-5M3 15v4a2 2 0 0 0 2 2h
 /** A fuel pump, for Gas Tank and fees */
 export const FUEL_PUMP_PATH =
   'M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 10h1.5a2 2 0 0 1 2 2v4.5a1.25 1.25 0 0 0 2.5 0V8l-3-3M8 8h4'
-/** A person with a plus, for adding accounts */
-export const PERSON_PLUS_PATH =
-  'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M3 20c1.1-3.3 3.3-5 6-5s4.9 1.7 6 5M19 6v6M16 9h6'
+/** One person, head and shoulders, on the left of the grid so a badge or a second person fits */
+export const PERSON_PATH =
+  'M5.5 8.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M3.5 19.5c1-2.9 3-4.5 5.5-4.5s4.5 1.6 5.5 4.5'
+/** The person with a plus, for adding accounts */
+export const PERSON_PLUS_PATH = `${PERSON_PATH}M18.5 7v6M15.5 10h6`
+/** The person with a second one behind, for people and the public accounts */
+export const PEOPLE_PATH = `${PERSON_PATH}M15 5.1a3.5 3.5 0 0 1 0 6.8M17 15.4c1.6.7 2.8 2 3.5 4.1`
 /** Three lines of words inside a shield, for recovery phrases */
 export const RECOVERY_PHRASE_WORDS_PATH = 'M8.5 9.5h7M8.5 12.5h7M8.5 15.5h4.5'
 /** An arrow leaving a door, for logging out and taking funds back out */
