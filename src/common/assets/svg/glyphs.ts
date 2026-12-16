@@ -27,5 +27,16 @@ export const HORIZONTAL_CHEVRON_VIEW_BOX = '8 5 8 14'
 export const VERTICAL_CHEVRON_VIEW_BOX = '5 8 14 8'
 export const CLOSE_VIEW_BOX = '5 5 14 14'
 
-/** A glyph inside a circle is 2/3 of it, like the 16 check in a 24 circle */
-export const CIRCLED_GLYPH_TRANSFORM = `translate(4 4) scale(${2 / 3})`
+/**
+ * Places a glyph inside a shape (a circle, a shield) at 2/3 of the shape's outer size, like the
+ * 16 check in a 24 circle. Inside the transform the glyph is on its 24 grid, so its line is
+ * `GLYPH_STROKE_WIDTH` on a filled shape and the shape's own line ÷ `scale` on an outline one.
+ */
+export const getContainedGlyphTransform = (cx: number, cy: number, outerSize: number) => {
+  const scale = (outerSize * 2) / 3 / 24
+  const round = (value: number) => Number(value.toFixed(3))
+  return {
+    transform: `translate(${round(cx - 12 * scale)} ${round(cy - 12 * scale)}) scale(${round(scale)})`,
+    scale
+  }
+}
