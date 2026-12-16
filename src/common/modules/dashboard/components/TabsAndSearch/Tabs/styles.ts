@@ -23,7 +23,7 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: 9,
       borderWidth: 2,
       borderColor: hexToRgba(theme.primaryAccent, 0.4),
-      backgroundColor: theme.primaryAccent100
+      backgroundColor: theme.accentTint
     }
   })
 

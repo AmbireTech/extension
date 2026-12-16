@@ -108,7 +108,7 @@ const ImportExistingAccountSelectorScreen = () => {
         },
         icon: AmbireLogoSquare,
         // The full Ambire purple, not the logo's default lighter tint
-        iconColor: theme.primary
+        iconColor: theme.brand
       },
       {
         title: 'Private key',
@@ -166,7 +166,7 @@ const ImportExistingAccountSelectorScreen = () => {
         icon: OneKeyIcon
       },
       {
-        title: 'Grid Plus',
+        title: 'GridPlus',
         onPress: () => {
           goToNextRoute(WEB_ROUTES.latticeConnect)
         },
@@ -225,7 +225,7 @@ const ImportExistingAccountSelectorScreen = () => {
         icon: ViewOnlyIcon
       }
     ],
-    [goToNextRoute, addToast, connectHardwareWallet, t, theme.primary]
+    [goToNextRoute, addToast, connectHardwareWallet, t, theme.brand]
   )
 
   useEffect(() => {

@@ -130,6 +130,13 @@ const PrivacyOptOutsList = () => {
         flag="safeApi"
         disableConfirmation={safeApiDisableConfirmation}
       />
+      <OptOutControlOption
+        settingsItemId="dappCatalog"
+        title={t(SETTINGS_ITEMS.dappCatalog.title)}
+        description={t(SETTINGS_ITEMS.dappCatalog.description)}
+        icon={<PrivacyItemIconTile type="search" />}
+        flag="dappCatalog"
+      />
       <SwapProviderControlOption />
       <CrashAnalyticsControlOption />
       <OptOutControlOption

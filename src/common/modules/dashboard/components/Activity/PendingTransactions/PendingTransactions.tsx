@@ -103,7 +103,7 @@ const PendingTransactions = () => {
             style={[styles.fetchButton, flexbox.directionRow, flexbox.alignCenter, spacings.phSm]}
           >
             <RefreshIcon width={16} height={16} color={theme.linkText} style={spacings.mrMi} />
-            <Text fontSize={14} appearance="linkText">
+            <Text fontSize={14} weight="medium" appearance="linkText">
               {t('Refresh')}
             </Text>
           </HoverablePressable>

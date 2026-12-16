@@ -17,9 +17,9 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.pvTy,
       ...flexbox.flex1,
       ...spacings.phSm,
-      ...spacings.pvSm,
       width: '100%',
-      height: 48
+      // One height for every row, so a row with a badge under the address matches the others
+      height: 64
     },
     networkIcon: {
       borderRadius: 50,

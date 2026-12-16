@@ -9,7 +9,7 @@ const DefaultWalletIcon: FC<SvgProps> = ({ width = 25.5, height = 24.8, color })
     <Svg width={width} height={height} viewBox="0 0 25.5 24.844">
       <G
         fill="none"
-        stroke={color || theme.iconSecondary}
+        stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="1.5"

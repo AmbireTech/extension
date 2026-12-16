@@ -23,7 +23,7 @@ const RecoveryPhraseWords = ({ words }: { words: string[] }) => {
         ...flexbox.wrap,
         ...flexbox.justifyCenter,
         borderWidth: 1,
-        borderColor: theme.neutral600,
+        borderColor: theme.tertiaryBorder,
         ...common.borderRadiusPrimary,
         // The grid never sits at the screen bottom, so the wrapper's safe area inset would
         // only add dead space between the last row and the border
@@ -73,7 +73,7 @@ const RecoveryPhraseWords = ({ words }: { words: string[] }) => {
                 bottom: 0,
                 right: 0,
                 width: 1,
-                backgroundColor: theme.neutral600
+                backgroundColor: theme.tertiaryBorder
               }}
             />
           )}
@@ -85,7 +85,7 @@ const RecoveryPhraseWords = ({ words }: { words: string[] }) => {
                 right: 0,
                 bottom: 0,
                 height: 1,
-                backgroundColor: theme.neutral600
+                backgroundColor: theme.tertiaryBorder
               }}
             />
           )}

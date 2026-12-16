@@ -130,7 +130,12 @@ const KeyStoreSetupScreen = () => {
                     I agree to the{' '}
                   </Text>
                   <TouchableOpacity testID="terms-of-service-btn" onPress={() => openTermsModal()}>
-                    <Text fontSize={12} color={theme.linkText}>
+                    <Text
+                      fontSize={12}
+                      weight="medium"
+                      color={theme.linkText}
+                      style={{ textDecorationLine: 'underline' }}
+                    >
                       Terms of Service
                     </Text>
                   </TouchableOpacity>

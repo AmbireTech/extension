@@ -247,7 +247,7 @@ const AccountSelectScreen = () => {
       childrenPosition="left"
       style={isNarrowWebLayout ? { width: '100%' } : flexbox.flex1}
     >
-      <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrTy} />
+      <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
     </Button>
   )
   const syncWithMobileButton = (

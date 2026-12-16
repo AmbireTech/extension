@@ -23,6 +23,7 @@ import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
@@ -38,6 +39,8 @@ import {
   getDetailedValueLines,
   getIntentText,
   getRowInlineValues,
+  getVisualizationAddressTestID,
+  getVisualizationRowTestID,
   getSpenderRow,
   getSummaryRows,
   getNestedCallVisualization,
@@ -102,6 +105,9 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
   type = 'default',
   imageSize = 36
 }) => {
+  const isDappIconHidden = useIsDappIconHidden()
+  // The icon of the app that made the request, see `useIsDappIconHidden`
+  const dappIcon = isDappIconHidden ? undefined : item.dapp?.icon
   const { isCompactLayout: withMobileLayout, isNarrowWebLayout } = useCompactLayout()
   const nestedRowIndent = isNarrowWebLayout ? 0 : SPACING_SM
   // A `call` row the legacy modules humanized renders as one flat line, so it has no nested
@@ -297,6 +303,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 chainId={valueItem.chainId || chainId}
                 fontSize={overrideTextSize}
                 actionsMode="inline"
+                testID={getVisualizationAddressTestID(valueItem.address)}
                 isLocalLabelOnly={valueItem.isLocalLabelOnly}
                 verification={valueItem.verification}
               />
@@ -313,6 +320,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
             actionsMode="inline"
             shouldWrapInlineActions={false}
             hideLogo
+            testID={getVisualizationAddressTestID(valueItem.address)}
             isLocalLabelOnly={valueItem.isLocalLabelOnly}
             verification={valueItem.verification}
           />
@@ -613,9 +621,9 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 }
               ]}
             >
-              {!!item.dapp?.icon && (
+              {!!dappIcon && (
                 <ManifestImage
-                  uri={item.dapp.icon}
+                  uri={dappIcon}
                   containerStyle={spacings.mrTy}
                   size={dappIconSize}
                   skeletonAppearance="secondaryBackground"
@@ -658,6 +666,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                     />
                   )}
                   <View
+                    testID={getVisualizationRowTestID(getRowLabel(row))}
                     style={[
                       flexbox.directionRow,
                       flexbox.alignCenter,
@@ -762,9 +771,9 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
             }
           ]}
         >
-          {!!item.dapp?.icon && (
+          {!!dappIcon && (
             <ManifestImage
-              uri={item.dapp.icon}
+              uri={dappIcon}
               containerStyle={{ marginRight: SPACING_TY }}
               size={dappIconSize}
               skeletonAppearance="secondaryBackground"
@@ -783,6 +792,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
             {renderTitleParts(textSize + 2)}
             {spenderRow && (
               <View
+                testID={getVisualizationRowTestID(getRowLabel(spenderRow))}
                 style={[
                   flexbox.directionRow,
                   flexbox.alignCenter,
@@ -834,6 +844,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
               key={`${item.id}-summary-${getRowLabel(row)}-${getRowValues(row)
                 .map((value) => value.id)
                 .join('-')}`}
+              testID={getVisualizationRowTestID(getRowLabel(row))}
               style={[
                 flexbox.directionRow,
                 flexbox.alignCenter,
@@ -900,7 +911,11 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
         const nestedCallVisualization = getNestedCallVisualization(row)
         if (nestedCallVisualization) {
           return (
-            <View key={rowKey} style={{ width: '100%', paddingVertical: SPACING_TY }}>
+            <View
+              key={rowKey}
+              testID={getVisualizationRowTestID(getRowLabel(row))}
+              style={{ width: '100%', paddingVertical: SPACING_TY }}
+            >
               {!!getRowLabel(row).trim() && (
                 <Text
                   fontSize={labelTextSize}
@@ -922,6 +937,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
           return (
             <View
               key={rowKey}
+              testID={getVisualizationRowTestID(getRowLabel(row))}
               style={[
                 flexbox.directionRow,
                 flexbox.justifySpaceBetween,
@@ -972,6 +988,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
         return (
           <View
             key={rowKey}
+            testID={getVisualizationRowTestID(getRowLabel(row))}
             style={[
               flexbox.directionRow,
               flexbox.justifySpaceBetween,

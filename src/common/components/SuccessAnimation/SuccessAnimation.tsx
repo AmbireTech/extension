@@ -55,7 +55,7 @@ const SuccessAnimation = ({
         {isLoading ? (
           <Spinner style={{ width: 20, height: 20 }} />
         ) : (
-          <SuccessIcon width={size * 0.66} height={size * 0.66} color={theme.success400} />
+          <SuccessIcon width={size * 0.66} height={size * 0.66} color={theme.successDecorative} />
         )}
       </Animated.View>
     </View>

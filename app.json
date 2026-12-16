@@ -1,7 +1,7 @@
 {
   "name": "Ambire",
   "slug": "ambire-mobile-wallet",
-  "version": "7.2.1",
+  "version": "7.3.0",
   "assetBundlePatterns": ["**/*"],
   "runtimeVersion": "11",
   "updates": {
@@ -22,7 +22,7 @@
         "image": "./src/mobile/assets/splash-icon.png",
         "dark": {
           "image": "./src/mobile/assets/splash-icon-dark.png",
-          "backgroundColor": "#1B1D20"
+          "backgroundColor": "#1C1C1E"
         },
         "imageWidth": 80
       }

@@ -14,7 +14,7 @@ const getFeeFooterContainerStyle = (theme: ThemeProps): ViewStyle => ({
   borderTopEndRadius: BORDER_RADIUS_PRIMARY,
   ...(isiOS && {
     shadowOffset: { width: 0, height: -2 },
-    shadowColor: theme.primaryAccent400,
+    shadowColor: theme.primaryAccent,
     shadowOpacity: 1,
     shadowRadius: 0
   }),
@@ -22,7 +22,7 @@ const getFeeFooterContainerStyle = (theme: ThemeProps): ViewStyle => ({
     borderTopWidth: 2,
     borderLeftWidth: 2,
     borderRightWidth: 2,
-    borderColor: theme.primaryAccent400,
+    borderColor: theme.primaryAccent,
     marginHorizontal: -2
   }),
   backgroundColor: theme.primaryBackground,

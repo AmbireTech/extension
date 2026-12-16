@@ -6,7 +6,6 @@ import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useNavigation from '@common/hooks/useNavigation'
-import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import OverviewBackdropBlur, {
   OverviewBackdropContext
@@ -14,6 +13,7 @@ import OverviewBackdropBlur, {
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import alert from '@common/services/alert'
 import spacings from '@common/styles/spacings'
+import ThemeColors, { THEME_TYPES } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
@@ -39,6 +39,11 @@ interface Props {
   isNarrowWebLayout: boolean
 }
 
+// The overview behind these buttons is dark in both themes, so their badges always take the
+// dark theme's accent pair
+const BADGE_FILL = ThemeColors.primaryAccent[THEME_TYPES.DARK]
+const BADGE_TEXT = ThemeColors.onAccent[THEME_TYPES.DARK]
+
 const ITEM_HEIGHT = 40
 const ICON_SIZE = 24
 // GlassView's default
@@ -48,7 +53,6 @@ const RouteItem: FC<Props> = ({ routeItem, index, routeItemsLength, isNarrowWebL
   const { t } = useTranslation()
   const { navigate } = useNavigation()
   const { addToast } = useToast()
-  const { theme } = useTheme()
   const overviewBackdrop = useContext(OverviewBackdropContext)
   // On the overview card, web blurs a copy of the card's background instead of what is behind
   // the button: the pages slide over it, and a backdrop filter under them makes them flicker
@@ -128,11 +132,11 @@ const RouteItem: FC<Props> = ({ routeItem, index, routeItemsLength, isNarrowWebL
                         minWidth: 14,
                         height: 14,
                         borderRadius: 7,
-                        backgroundColor: theme.primaryAccent
+                        backgroundColor: BADGE_FILL
                       }
                     ]}
                   >
-                    <Text fontSize={9} weight="semiBold" color={theme.neutral100}>
+                    <Text fontSize={9} weight="semiBold" color={BADGE_TEXT}>
                       {routeItem.badge}
                     </Text>
                   </View>
@@ -150,11 +154,11 @@ const RouteItem: FC<Props> = ({ routeItem, index, routeItemsLength, isNarrowWebL
                     height: 16,
                     paddingHorizontal: 6,
                     borderRadius: 8,
-                    backgroundColor: theme.primaryAccent
+                    backgroundColor: BADGE_FILL
                   }
                 ]}
               >
-                <Text fontSize={10} weight="semiBold" color={theme.neutral100}>
+                <Text fontSize={10} weight="semiBold" color={BADGE_TEXT}>
                   {t('New')}
                 </Text>
               </View>

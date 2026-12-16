@@ -473,7 +473,7 @@ const Account = ({
   // The background the avatar sits on, so the ring of its badge blends into it
   const getAvatarBadgeRingColor = () => {
     if (isMarkedSelected)
-      return !inverseInteractionColors ? theme.primaryAccent100 : theme.primaryBackground
+      return !inverseInteractionColors ? theme.accentTint : theme.primaryBackground
     // Animated, so that it changes along with the row on hover
     if (isSelectable) return animStyle.backgroundColor
 
@@ -498,7 +498,7 @@ const Account = ({
         isOnSecondaryBackground && { backgroundColor: theme.primaryBackground },
         isMarkedSelected &&
           (!inverseInteractionColors
-            ? { backgroundColor: theme.primaryAccent100, borderColor: theme.primaryAccent }
+            ? { backgroundColor: theme.accentTint, borderColor: theme.primaryAccent }
             : { backgroundColor: theme.primaryBackground })
       ]}
     >

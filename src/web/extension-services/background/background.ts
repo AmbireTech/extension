@@ -49,15 +49,17 @@ import CONFIG, {
 import { controllersNestedInMainMapping } from '@common/constants/controllersMapping'
 import {
   CRASH_REPORT_ACCOUNT_TAG_CONTROLLERS,
-  CULTURE_CONTEXT_INTEGRATION_NAME,
+  EXCLUDED_WEB_INTEGRATION_NAMES,
   PRIVACY_POOLS_CONTROLLER_NAME
 } from '@common/constants/crashAnalytics'
 import { AutoLockController } from '@common/controllers/auto-lock'
 import { WalletStateController } from '@common/controllers/wallet-state'
 import LedgerSigner from '@common/modules/hardware-wallet/libs/LedgerSigner'
 import TrezorSigner from '@common/modules/hardware-wallet/libs/TrezorSigner'
+import LatticeController from '@common/modules/hardware-wallets/controllers/LatticeController'
 import QrHardwareController from '@common/modules/hardware-wallets/controllers/QrHardwareController/QrHardwareController'
 import UrQrProtocolAdapter from '@common/modules/hardware-wallets/qr/protocol/UrQrProtocolAdapter'
+import LatticeSigner from '@common/modules/hardware-wallets/signers/LatticeSigner'
 import QrHardwareSigner from '@common/modules/hardware-wallets/signers/QrHardwareSigner'
 import handleProviderRequests from '@common/modules/provider/handleProviderRequests'
 import { resolveViewRoute } from '@common/modules/router/helpers'
@@ -94,7 +96,7 @@ import {
   handleKeepBridgeContentScriptAcrossSessions,
   handleRegisterScripts
 } from '@web/extension-services/background/handlers/handleScripting'
-import { notificationManager } from '@web/extension-services/background/webapi/notification'
+import { getNotificationManager } from '@web/extension-services/background/webapi/notification'
 import {
   getDappTabFocusDispatcher,
   getPanelManager,
@@ -113,12 +115,10 @@ import {
 } from '@web/extension-services/privacy-pools-prover/offscreenPrivacyPools'
 import AmbireIceController from '@web/modules/hardware-wallet/ambire-ice/AmbireIceController'
 import AmbireIceSigner from '@web/modules/hardware-wallet/ambire-ice/AmbireIceSigner'
-import LatticeController from '@web/modules/hardware-wallet/controllers/LatticeController'
 import LedgerController from '@web/modules/hardware-wallet/controllers/LedgerController'
 import OneKeyController from '@web/modules/hardware-wallet/controllers/OneKeyController'
 import PQ1Controller from '@web/modules/hardware-wallet/controllers/PQ1Controller'
 import TrezorController from '@web/modules/hardware-wallet/controllers/TrezorController'
-import LatticeSigner from '@web/modules/hardware-wallet/libs/LatticeSigner'
 import OneKeySigner from '@web/modules/hardware-wallet/libs/OneKeySigner'
 import PQ1Signer from '@web/modules/hardware-wallet/libs/PQ1Signer'
 import { providerRequestTransport } from '@web/modules/provider/providerRequestTransport'
@@ -230,6 +230,7 @@ let isInitialized = false
 const bridgeMessenger = initializeMessenger({ connect: 'inpage' })
 let mainCtrl: MainController
 let walletStateCtrl: WalletStateController
+const notificationManager = getNotificationManager(() => walletStateCtrl.areNotificationsEnabled)
 let autoLockCtrl: AutoLockController
 // Hoisted so the `onConnect` listener below (which must be registered synchronously at the
 // top level of the script - see the comment above it) can close over them once `init()` has
@@ -247,7 +248,7 @@ if (CONFIG.SENTRY_DSN_BROWSER_EXTENSION) {
   Sentry.init({
     ...CRASH_ANALYTICS_BACKGROUND_CONFIG,
     integrations: (defaultIntegrations) => [
-      ...excludeIntegrationsByName(defaultIntegrations, [CULTURE_CONTEXT_INTEGRATION_NAME]),
+      ...excludeIntegrationsByName(defaultIntegrations, EXCLUDED_WEB_INTEGRATION_NAMES),
       Sentry.extraErrorDataIntegration()
     ],
     beforeSend(event, hint) {
@@ -515,7 +516,8 @@ const init = async () => {
       set: (session) => mainCtrl.keystore.saveLatticeSession(session),
       clear: () => mainCtrl.keystore.removeLatticeSession()
     },
-    sendUiMessage: (reply) => mainCtrl.ui.message.sendUiMessage(reply)
+    sendUiMessage: (reply) => mainCtrl.ui.message.sendUiMessage(reply),
+    captureException: captureBackgroundException
   })
   // Created before mainCtrl, which takes it as an external signer controller. The callbacks
   // only run once the user imports PQ1 accounts from a view, long after mainCtrl exists.
@@ -697,7 +699,10 @@ const init = async () => {
     }
   })
 
-  // Load them immediately (the optimization is for mobile only)
+  // Load them immediately (the optimization is for mobile only). As the user may opt out of their
+  // downloads during onboarding, the scam list download waits for the first account, and the
+  // downloads of Explore (the app catalog and the trending tokens) for the first render of the
+  // dashboard (`startExploreDownloads`)
   void mainCtrl.phishing.init()
   void mainCtrl.dapps.init()
 

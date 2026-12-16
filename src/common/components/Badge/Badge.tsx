@@ -22,11 +22,11 @@ const getBadgeTypes = (theme: ThemeProps) => ({
     backgroundColor: theme.infoBackground
   },
   default: {
-    color: theme.neutral600,
+    color: theme.tertiaryText,
     backgroundColor: theme.secondaryBackground
   },
   outline: {
-    color: theme.neutral600,
+    color: theme.tertiaryText,
     backgroundColor: 'transparent'
   },
   success: {
@@ -42,8 +42,8 @@ const getBadgeTypes = (theme: ThemeProps) => ({
     backgroundColor: theme.errorBackground
   },
   primaryAccent: {
-    color: theme.primaryAccent300,
-    backgroundColor: theme.primaryAccent100
+    color: theme.primaryAccent,
+    backgroundColor: theme.accentTint
   },
   secondaryAccent: {
     color: theme.secondaryAccent400,

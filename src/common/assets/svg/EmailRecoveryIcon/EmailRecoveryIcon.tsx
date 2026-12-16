@@ -9,7 +9,7 @@ const EmailRecoveryIcon: React.FC<SvgProps> = ({ width = 50, height = 50, color,
     <Svg width={width} height={height} viewBox="0 0 50 50" {...rest}>
       <G
         fill="none"
-        stroke={color || theme.iconSecondary}
+        stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="2"

@@ -16,7 +16,7 @@ const getStyles = (theme: ThemeProps) =>
       borderTopStartRadius: BORDER_RADIUS_PRIMARY,
       borderTopEndRadius: BORDER_RADIUS_PRIMARY,
       shadowOffset: { width: 0, height: -2 },
-      shadowColor: theme.primaryAccent400,
+      shadowColor: theme.primaryAccent,
       shadowOpacity: 1,
       shadowRadius: 0,
       backgroundColor: theme.secondaryBackground,

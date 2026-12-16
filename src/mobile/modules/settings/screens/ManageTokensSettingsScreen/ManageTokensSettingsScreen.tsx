@@ -125,7 +125,7 @@ const ManageTokensSettingsScreen = () => {
           hasBottomSpacing={false}
           style={{ ...flexbox.alignSelfCenter, width: '100%' }}
         >
-          <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrTy} />
+          <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
         </Button>
       }
     >

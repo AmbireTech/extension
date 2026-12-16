@@ -3,13 +3,31 @@ import selectors from 'constants/selectors'
 
 import { expect, Page } from '@playwright/test'
 
-import { clickAndWaitForWindowClose } from '../utils/requestWindow'
+import { clickAndWaitForWindowClose, holdAndWaitForWindowClose } from '../utils/requestWindow'
 import { BasePage } from './basePage'
 
 /** What the app was told when one of its requests settled. */
 export type DappRequestOutcome =
   | { status: 'resolved'; result: unknown }
   | { status: 'rejected'; code: number; message: string }
+
+/** Fails unless the request was approved, and returns what the app got. */
+export const expectRequestResolved = (requestName: string, outcome: DappRequestOutcome) => {
+  expect(outcome.status, `${requestName}: ${JSON.stringify(outcome)}`).toBe('resolved')
+
+  return outcome.status === 'resolved' ? outcome.result : undefined
+}
+
+/** Fails unless the app was told that the user refused the request. */
+export const expectUserRejected = (requestName: string, outcome: DappRequestOutcome) => {
+  expect(outcome, requestName).toMatchObject({
+    status: 'rejected',
+    code: mainConstants.dappErrorCodes.userRejected
+  })
+}
+
+/** The params of a request: a list for most methods, an object for a few such as `wallet_watchAsset`. */
+type DappRequestParams = unknown[] | Record<string, unknown>
 
 const STUB_DAPP_HTML =
   '<!doctype html><html><head><title>Ambire e2e app</title></head><body></body></html>'
@@ -29,14 +47,17 @@ const DAPP_SECURITY_CHECK_TIMEOUT = 30000
 export class StubDappPage extends BasePage {
   dappPage: Page
 
-  /** Opens the app in its own tab, leaving the extension tab free for wallet actions. */
-  async open() {
-    await this.context.route(mainConstants.urls.stubDapp, (route) =>
+  /**
+   * Opens the app in its own tab, leaving the extension tab free for wallet actions. The app runs
+   * on `siteUrl`, which is a site the wallet already trusts unless a test passes another one.
+   */
+  async open(siteUrl: string = mainConstants.urls.stubDapp) {
+    await this.context.route(siteUrl, (route) =>
       route.fulfill({ contentType: 'text/html', body: STUB_DAPP_HTML })
     )
 
     this.dappPage = await this.context.newPage()
-    await this.dappPage.goto(mainConstants.urls.stubDapp)
+    await this.dappPage.goto(siteUrl)
     await this.dappPage.waitForFunction(() => Boolean((window as any).ethereum), undefined, {
       timeout: PROVIDER_INJECTION_TIMEOUT
     })
@@ -59,8 +80,29 @@ export class StubDappPage extends BasePage {
    * gets the wallet's selected account, as with a normal connection. With them, the app can see
    * exactly those accounts - see `allowOnlyAccounts` for how the selected account may change.
    */
-  async connect(chainId: number, allowedAccountAddrs?: string[]) {
-    const connectWindow = await this.sendRequest(CONNECT_REQUEST_ID, 'eth_requestAccounts', [])
+  async connect(chainId: number, { allowedAccountAddrs }: { allowedAccountAddrs?: string[] } = {}) {
+    const connectWindow = await this.requestConnection()
+
+    await this.completeConnection(connectWindow, chainId, { allowedAccountAddrs })
+  }
+
+  /** Asks the wallet to connect the app, and returns the connect window without acting on it. */
+  async requestConnection(): Promise<Page> {
+    return this.sendRequest(CONNECT_REQUEST_ID, 'eth_requestAccounts', [])
+  }
+
+  /**
+   * Finishes a connection that `requestConnection` started, and moves the app to the given network.
+   * `holdToConnect` is for apps the wallet warns about, where Connect has to be held down.
+   */
+  async completeConnection(
+    connectWindow: Page,
+    chainId: number,
+    {
+      allowedAccountAddrs,
+      holdToConnect = false
+    }: { allowedAccountAddrs?: string[]; holdToConnect?: boolean } = {}
+  ) {
     const connectButton = connectWindow.getByTestId(selectors.dappConnectButton)
 
     if (allowedAccountAddrs) await this.allowOnlyAccounts(connectWindow, allowedAccountAddrs)
@@ -69,35 +111,35 @@ export class StubDappPage extends BasePage {
     await expect(connectButton).not.toHaveAttribute('aria-disabled', 'true', {
       timeout: DAPP_SECURITY_CHECK_TIMEOUT
     })
-    await clickAndWaitForWindowClose(connectButton)
-
-    const connectOutcome = await this.getRequestOutcome(CONNECT_REQUEST_ID)
-    expect(connectOutcome.status, `connecting the app: ${JSON.stringify(connectOutcome)}`).toBe(
-      'resolved'
-    )
-    if (allowedAccountAddrs && connectOutcome.status === 'resolved') {
-      expect(
-        [...(connectOutcome.result as string[])].sort(),
-        'the accounts the app got when connecting'
-      ).toEqual([...allowedAccountAddrs].sort())
+    if (holdToConnect) {
+      await holdAndWaitForWindowClose(connectButton)
+    } else {
+      await clickAndWaitForWindowClose(connectButton)
     }
 
-    const switchNetworkOutcome = await this.sendRequestWithoutPrompt(
-      SWITCH_NETWORK_REQUEST_ID,
-      'wallet_switchEthereumChain',
-      [{ chainId: `0x${chainId.toString(16)}` }]
+    const connectedAccountAddrs = expectRequestResolved(
+      'connecting the app',
+      await this.getRequestOutcome(CONNECT_REQUEST_ID)
+    ) as string[]
+    if (allowedAccountAddrs) {
+      expect([...connectedAccountAddrs].sort(), 'the accounts the app got when connecting').toEqual(
+        [...allowedAccountAddrs].sort()
+      )
+    }
+
+    expectRequestResolved(
+      `moving the app to chain ${chainId}`,
+      await this.sendRequestWithoutPrompt(SWITCH_NETWORK_REQUEST_ID, 'wallet_switchEthereumChain', [
+        { chainId: `0x${chainId.toString(16)}` }
+      ])
     )
-    expect(
-      switchNetworkOutcome.status,
-      `moving the app to chain ${chainId}: ${JSON.stringify(switchNetworkOutcome)}`
-    ).toBe('resolved')
   }
 
   /**
    * Sends a request the wallet has to show to the user, and returns the request window it
    * opens. The request itself settles later, read it with `getRequestOutcome`.
    */
-  async sendRequest(requestId: string, method: string, params: unknown[]): Promise<Page> {
+  async sendRequest(requestId: string, method: string, params: DappRequestParams): Promise<Page> {
     const requestWindowPromise = this.context.waitForEvent('page', {
       timeout: REQUEST_WINDOW_TIMEOUT
     })
@@ -114,7 +156,7 @@ export class StubDappPage extends BasePage {
   async sendRequestWithoutPrompt(
     requestId: string,
     method: string,
-    params: unknown[]
+    params: DappRequestParams
   ): Promise<DappRequestOutcome> {
     await this.startRequest(requestId, method, params)
 
@@ -171,7 +213,7 @@ export class StubDappPage extends BasePage {
     await expect(doneButton).toBeHidden()
   }
 
-  private async startRequest(requestId: string, method: string, params: unknown[]) {
+  private async startRequest(requestId: string, method: string, params: DappRequestParams) {
     // Not awaited inside the page, as the request only settles once the user acts on it
     await this.dappPage.evaluate(
       ({ id, requestMethod, requestParams }) => {

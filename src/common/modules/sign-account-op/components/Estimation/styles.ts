@@ -21,7 +21,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     selectedFee: {
       borderWidth: 1,
       borderStyle: 'solid',
-      borderColor: theme.primary
+      borderColor: theme.primaryAccent
     },
     gasTankContainer: {
       ...flexbox.directionRow,

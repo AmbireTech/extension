@@ -3,7 +3,6 @@ import { StyleProp, View, ViewStyle } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 
 import useTheme from '@common/hooks/useTheme'
-import { hexToRgba } from '@common/styles/utils/common'
 
 // Monotonicity is enforced at the render layer: the displayed width is
 // `max(current, target)`, so the bar never visually rewinds within a load.
@@ -41,7 +40,7 @@ const DappProgressBar = ({
       style={[
         {
           height: 2,
-          backgroundColor: hexToRgba(theme.info200, 0.3)
+          backgroundColor: theme.accentTint
         },
         style
       ]}
@@ -50,7 +49,7 @@ const DappProgressBar = ({
         style={[
           {
             height: 2,
-            backgroundColor: theme.info200
+            backgroundColor: theme.primaryAccent
           },
           animatedStyle
         ]}

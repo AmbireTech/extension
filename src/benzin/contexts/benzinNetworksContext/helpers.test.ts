@@ -204,11 +204,9 @@ describe('getBuildTimeNetworks', () => {
     expect(mapOne(BNB_CHAIN).predefined).toBe(true)
   })
 
-  it('covers the chains that are missing from the networks predefined in ambire-common', () => {
+  it('uses the chains of the relayer config instead of the networks predefined in ambire-common', () => {
     const networks = getBuildTimeNetworks({ '56': BNB_CHAIN, '100': GNOSIS, '43114': AVALANCHE })
-    const predefinedChainIds = predefinedNetworks.map((network) => network.chainId)
 
-    expect(predefinedChainIds).not.toContain(100n)
-    expect(networks.map((network) => network.chainId)).toContain(100n)
+    expect(networks.map((network) => network.chainId)).toEqual([56n, 100n, 43114n])
   })
 })

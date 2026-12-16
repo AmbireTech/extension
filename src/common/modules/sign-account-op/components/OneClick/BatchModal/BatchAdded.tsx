@@ -134,12 +134,12 @@ const BatchAdded: FC<Props> = ({
               spacings.pvTy,
               {
                 borderRadius: 64,
-                backgroundColor: theme.primaryAccent100
+                backgroundColor: theme.accentTint
               }
             ]}
           >
-            <BatchIcon width={24} height={24} color={theme.primaryAccent300} />
-            <Text style={[spacings.mlSm]} color={theme.primaryAccent300}>
+            <BatchIcon width={24} height={24} color={theme.primaryAccent} />
+            <Text style={[spacings.mlSm]} color={theme.primaryAccent}>
               {callsCount === 1
                 ? t('1 transaction in batch')
                 : t('{{ callsCount }} transactions in batch', { callsCount })}

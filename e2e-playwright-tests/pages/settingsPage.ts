@@ -33,6 +33,61 @@ export class SettingsPage extends BasePage {
     await this.checkUrl('/settings/accounts')
   }
 
+  /** Opens a settings page through its sidebar link. Starts from the dashboard. */
+  async openSettingsPage(pageKey: string, pagePath: string) {
+    await this.openSettingsGeneral()
+    await this.click(selectors.settings.navLink(pageKey))
+    await this.checkUrl(pagePath)
+  }
+
+  async expectSigtoolMessagesInSignedMessages(expectedCount: number) {
+    await this.openSettingsPage('messages', '/signed-messages')
+    await expect(this.page.locator(selectors.sigtool.signRequestForEVMText)).toHaveCount(
+      expectedCount
+    )
+  }
+
+  /** Picks a network in the network filter of Settings > Transaction history */
+  async filterTransactionHistoryByNetwork(networkOptionTestId: string) {
+    await this.click(selectors.settings.historyNetworkFilter)
+    await this.page
+      .getByTestId(selectors.settings.selectMenu)
+      .getByTestId(networkOptionTestId)
+      .click()
+  }
+
+  /**
+   * Expects the account's only transaction, a confirmed send on OP Mainnet, in Settings >
+   * Transaction history, and that the network filter hides it on another network
+   */
+  async expectOnlyConfirmedOptimismSendInTransactionHistory() {
+    await this.openSettingsPage('transactions', '/transactions')
+
+    const transactionRows = this.page.getByTestId(selectors.settings.historyTransactionRow)
+    const emptyState = this.page.getByTestId(selectors.settings.historyEmptyState)
+
+    await expect(transactionRows, 'All networks lists exactly the one transaction').toHaveCount(1)
+    await expect(transactionRows.getByText('Send', { exact: true })).toBeVisible()
+    await expect(transactionRows.getByText('Confirmed', { exact: true })).toBeVisible()
+
+    await this.filterTransactionHistoryByNetwork(selectors.settings.customTokens.ethNetworkOption)
+    // The empty state appears only once the filtered result has loaded, so the row count below
+    // can't pass while the list is still loading
+    await expect(
+      emptyState,
+      'The Ethereum filter shows no transactions for the send on OP Mainnet'
+    ).toBeVisible()
+    await expect(transactionRows).toHaveCount(0)
+
+    await this.filterTransactionHistoryByNetwork(
+      selectors.settings.customTokens.opMainnetNetworkOption
+    )
+    await expect(emptyState).toBeHidden()
+    await expect(transactionRows, 'The OP Mainnet filter lists the send on OP Mainnet').toHaveCount(
+      1
+    )
+  }
+
   async openCustomTokensPage() {
     await this.openSettingsGeneral()
 
@@ -46,6 +101,15 @@ export class SettingsPage extends BasePage {
     await account.locator('[data-testid^="account-options-"]').click()
 
     await this.page.locator(selectors.settings.removeAccountButton).click({ timeout: 5000 })
+    await this.expectElementVisible(selectors.settings.confirmRemoveAccountButton)
+
+    // The sheet asks for a backup only when the app can't restore the key, which depends on the
+    // test wallet: a key from a saved recovery phrase needs no backup
+    const backupCheckbox = this.page.getByTestId(selectors.settings.removeAccountBackupCheckbox)
+    if (await backupCheckbox.isVisible()) await backupCheckbox.click()
+
+    // Playwright clicks the button even while it is disabled, so the removal would silently not happen
+    await this.expectButtonEnabled(selectors.settings.confirmRemoveAccountButton)
     await this.click(selectors.settings.confirmRemoveAccountButton)
   }
 
