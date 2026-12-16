@@ -343,6 +343,7 @@ const BaseTokenItem = ({
                   amount={pendingToBeSigned}
                   amountFormatted={pendingToBeSignedFormatted}
                   label="awaiting signature"
+                  testID={`token-awaiting-signature-${tokenId}`}
                   backgroundColor={theme.warningBackground}
                   textColor={theme.warningText}
                   Icon={BatchIcon}

@@ -197,6 +197,7 @@ const DeFiPositions: FC<Props> = ({ openTab, initTab, sessionId, dashboardNetwor
             CustomIcon={HourglassIconAnimated}
             title={t('Updating after your recent transaction.')}
             text={t('This may take a minute...')}
+            testID="defi-pending-update-banner"
           />
         )
       }

@@ -51,6 +51,7 @@ export interface Props {
   onCloseIconPress?: () => void
   dismissButtonText?: string
   onDismissButtonPress?: () => void
+  testID?: string
 }
 
 const Banner = React.memo(
@@ -69,7 +70,8 @@ const Banner = React.memo(
     onCloseIconPress,
     onDismissButtonPress,
     dismissButtonText,
-    onPress
+    onPress,
+    testID
   }: Props) => {
     const { t } = useTranslation()
     const { styles, theme } = useTheme(getStyles)
@@ -89,6 +91,7 @@ const Banner = React.memo(
 
     return (
       <View
+        testID={testID}
         style={[
           styles.container,
           flexbox.alignStart,
