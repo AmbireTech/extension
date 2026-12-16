@@ -1,5 +1,6 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
+import { ICON_BUTTON_SIZES } from '@common/components/IconButton'
 import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
@@ -15,9 +16,12 @@ interface Style {
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
+    // The grey circle of the icon buttons, which ends a row
     button: {
-      width: 24,
-      height: 24,
+      width: ICON_BUTTON_SIZES.large,
+      height: ICON_BUTTON_SIZES.large,
+      borderRadius: ICON_BUTTON_SIZES.large / 2,
+      backgroundColor: theme.hoverBackground,
       position: 'relative',
       ...flexbox.justifyCenter,
       ...flexbox.alignCenter

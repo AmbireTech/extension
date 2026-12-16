@@ -114,7 +114,6 @@ const ContactsList = () => {
               >
                 <AddressBookContact
                   fontSize={16}
-                  height={24}
                   testID={`name-${contact.name.toLowerCase().replace(/\s+/g, '-')}`}
                   name={contact.name}
                   address={contact.address}

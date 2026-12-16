@@ -100,7 +100,6 @@ const AddressBookSettingsScreen = () => {
                 <ContactWrapper key={`${contact.address}-wallet`}>
                   <AddressBookContact
                     fontSize={16}
-                    height={24}
                     withCopy={false}
                     plainAddressMaxLength={32}
                     testID={`name-${contact.name.toLowerCase().replace(/\s+/g, '-')}`}

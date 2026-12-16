@@ -9,7 +9,6 @@ import {
   TextStyle,
   View
 } from 'react-native'
-import { SvgProps } from 'react-native-svg'
 
 import KebabMenuIcon from '@common/assets/svg/KebabMenuIcon'
 import AboveSheetsOverlay from '@common/components/AboveSheetsOverlay'
@@ -17,6 +16,7 @@ import { openBottomSheetsCount } from '@common/components/BottomSheet/bottomShee
 import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
 import usePressedElementScreenPosition from '@common/components/BottomSheet/usePressedElementScreenPosition'
 import FadeInView from '@common/components/FadeInView'
+import { ICON_BUTTON_SIZES } from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -30,7 +30,6 @@ const DROPDOWN_ITEM_HEIGHT = 40
 const VIEWPORT_MARGIN = 8
 
 interface Props {
-  kebabIconProps?: SvgProps
   data: Array<{ label: string; value: string; style?: TextStyle }>
   externalPosition?: { x: number; y: number }
   setExternalPosition?: React.Dispatch<React.SetStateAction<{ x: number; y: number }>>
@@ -38,14 +37,7 @@ interface Props {
   testID?: string
 }
 
-const Dropdown: FC<Props> = ({
-  data,
-  externalPosition,
-  kebabIconProps = {},
-  setExternalPosition,
-  onSelect,
-  testID
-}) => {
+const Dropdown: FC<Props> = ({ data, externalPosition, setExternalPosition, onSelect, testID }) => {
   const DropdownButton = useRef(null)
   const { styles, theme } = useTheme(getStyles)
   const { t } = useTranslation()
@@ -178,10 +170,17 @@ const Dropdown: FC<Props> = ({
 
   return (
     <>
-      <Pressable onPress={toggleDropdown} ref={DropdownButton} testID={testID}>
+      <Pressable
+        onPress={toggleDropdown}
+        ref={DropdownButton}
+        testID={testID}
+        hitSlop={(44 - ICON_BUTTON_SIZES.large) / 2}
+        accessibilityRole="button"
+        accessibilityLabel={t('More options')}
+      >
         {/* The button takes the touch, which its position on mobile is read from */}
         <View style={styles.button} pointerEvents="none">
-          <KebabMenuIcon {...kebabIconProps} />
+          <KebabMenuIcon width={20} height={20} color={theme.secondaryText} />
         </View>
       </Pressable>
       {isOpen && (

@@ -244,7 +244,6 @@ const AccountKey: React.FC<Props> = ({
                 externalPosition={menuPosition}
                 setExternalPosition={setMenuPosition}
                 onSelect={handleMenuSelect}
-                kebabIconProps={{ width: 24, height: 24 }}
                 testID={`key-options-${addr}-${type}`}
               />
             </View>

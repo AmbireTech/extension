@@ -15,12 +15,12 @@ import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import Checkbox from '@common/components/Checkbox'
+import IconButton from '@common/components/IconButton'
 import { PanelTitle } from '@common/components/Panel/Panel'
 import PassphraseBadge from '@common/components/PassphraseBadge'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
-import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import usePrivacyPoolsAccounts from '@common/hooks/usePrivacyPoolsAccounts'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
@@ -72,7 +72,6 @@ const ManageRecoveryPhrase = ({
   const blurTargetRef = useRef<View>(null)
   const { t } = useTranslation()
   const { accounts: privacyPoolsAccounts } = usePrivacyPoolsAccounts()
-  const [bindEditAnim, editAnimStyle] = useHover({ preset: 'opacityInverted' })
   const [isEditNameSheetMounted, setIsEditNameSheetMounted] = useState(false)
   // The prop is a snapshot taken when the phrase was opened, so a rename shows only through state
   const savedSeed = useMemo(
@@ -194,16 +193,14 @@ const ManageRecoveryPhrase = ({
             <Text fontSize={16} weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
               {label}
             </Text>
-            <AnimatedPressable
+            <IconButton
+              size="small"
               onPress={openEditNameSheet}
-              style={[spacings.mlTy, editAnimStyle]}
-              {...bindEditAnim}
-              accessibilityRole="button"
               accessibilityLabel={t('Edit name')}
               testID="edit-recovery-phrase-name-button"
-            >
-              <EditPenIcon color={theme.iconPrimary} width={20} height={20} />
-            </AnimatedPressable>
+              style={spacings.mlTy}
+              icon={<EditPenIcon width={16} height={16} color={theme.secondaryText} />}
+            />
           </View>
           {!!savedSeed?.withPassphrase && (
             <PassphraseBadge passphraseLabel={savedSeed.passphraseLabel} style={spacings.mtMi} />

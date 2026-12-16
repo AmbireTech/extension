@@ -12,6 +12,7 @@ import AccountKeysBadge from '@common/components/AccountKeysBadge'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
 import Dropdown from '@common/components/Dropdown'
+import EditAccountNameBottomSheet from '@common/components/EditAccountNameBottomSheet'
 import IconButton, { ICON_BUTTON_SIZES } from '@common/components/IconButton'
 import EditableAccountName from '@common/components/EditableAccountName'
 import NetworkIcon from '@common/components/NetworkIcon'
@@ -175,6 +176,9 @@ const Account = ({
   })
 
   const [dropdownPosition, setDropdownPosition] = useState({ x: 0, y: 0 })
+  // Mounted only while open, as the screen renders one row per account
+  const [isRenameSheetMounted, setIsRenameSheetMounted] = useState(false)
+  const unmountRenameSheet = useCallback(() => setIsRenameSheetMounted(false), [])
 
   const safeDeployedChainIds = useSafeDeployedChainIds(account)
   const pendingRequestsCount = usePendingRequestsCount(account)
@@ -281,6 +285,11 @@ const Account = ({
   )
 
   const onDropdownSelect = (item: { label: string; value: string }) => {
+    if (item.value === 'rename') {
+      setIsRenameSheetMounted(true)
+      return
+    }
+
     if (item.value === 'remove') {
       !!options.setAccountToRemove && options.setAccountToRemove(account)
       return
@@ -315,7 +324,7 @@ const Account = ({
         ? [{ label: t('Smart settings'), value: 'toSmarter' }]
         : []
 
-    return [...settingsOption, ...commonSubmenuOptions]
+    return [{ label: t('Rename'), value: 'rename' }, ...settingsOption, ...commonSubmenuOptions]
   }, [account, accountKeys, options.withOptionsButton, t, theme.errorDecorative])
 
   const handleCopy = async () => {
@@ -327,22 +336,29 @@ const Account = ({
     }
   }
 
-  const label = !withSettings ? (
-    // A read-only label needs no row around it, and this screen mounts one of
-    // these per account
-    <Text fontSize={14} weight="medium" numberOfLines={1} style={styles.label}>
-      {account.preferences.label}
-    </Text>
-  ) : (
-    <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mrTy]}>
-      <EditableAccountName
-        account={account}
-        name={account.preferences.label}
-        onSave={onSave}
-        textProps={NAME_TEXT_PROPS}
-      />
-    </View>
-  )
+  // With a menu, the name is renamed from it, so it shows no pencil of its own
+  const label =
+    !withSettings || options.withOptionsButton ? (
+      // A read-only label needs no row around it, and this screen mounts one of
+      // these per account. Settings rows keep the size of the name they rename
+      <Text
+        fontSize={withSettings ? 16 : 14}
+        weight="medium"
+        numberOfLines={1}
+        style={styles.label}
+      >
+        {account.preferences.label}
+      </Text>
+    ) : (
+      <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mrTy]}>
+        <EditableAccountName
+          account={account}
+          name={account.preferences.label}
+          onSave={onSave}
+          textProps={NAME_TEXT_PROPS}
+        />
+      </View>
+    )
 
   // With no label, e.g. a key that is not an account of the wallet, the address is the title
   const hasLabel = !!preferences.label
@@ -459,8 +475,15 @@ const Account = ({
           externalPosition={dropdownPosition}
           setExternalPosition={setDropdownPosition}
           onSelect={onDropdownSelect}
-          kebabIconProps={{ width: 28, height: 28 }}
           testID={`account-options-${addr}`}
+        />
+      )}
+      {isRenameSheetMounted && (
+        <EditAccountNameBottomSheet
+          account={account}
+          currentName={account.preferences.label}
+          onSave={onSave}
+          onClosed={unmountRenameSheet}
         />
       )}
     </View>

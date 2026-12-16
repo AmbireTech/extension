@@ -4,9 +4,9 @@ import { View } from 'react-native'
 import { Account } from '@ambire-common/interfaces/account'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import EditAccountNameBottomSheet from '@common/components/EditAccountNameBottomSheet'
+import IconButton from '@common/components/IconButton'
 import Text, { Props as TextProps } from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
-import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -38,7 +38,6 @@ const EditableAccountName = ({
 }: Props) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const [bindEditAnim, editAnimStyle] = useHover({ preset: 'opacityInverted' })
   // The sheet is mounted only while open, as some screens render one of these per account
   const [isSheetMounted, setIsSheetMounted] = useState(false)
 
@@ -57,16 +56,14 @@ const EditableAccountName = ({
         {name || t('Not labeled')}
       </Text>
       {!disabled && (
-        <AnimatedPressable
+        <IconButton
+          size="small"
           onPress={openSheet}
-          style={[spacings.mlTy, editAnimStyle]}
-          {...bindEditAnim}
-          accessibilityRole="button"
           accessibilityLabel={t('Edit account name')}
           testID={`edit-btn-for-${testID}`}
-        >
-          <EditPenIcon color={theme.iconPrimary} width={20} height={20} />
-        </AnimatedPressable>
+          style={spacings.mlTy}
+          icon={<EditPenIcon width={16} height={16} color={theme.secondaryText} />}
+        />
       )}
       {isSheetMounted && (
         <EditAccountNameBottomSheet
