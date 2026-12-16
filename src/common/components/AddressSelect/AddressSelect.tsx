@@ -612,10 +612,11 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
               ? undefined
               : { private: t('A view-only account cannot send to a private account.') }
           }
-          style={spacings.mvTy}
+          // The dropdown's rows run to its edges, so the tabs line up with their content instead
+          style={isNarrowWebLayout ? spacings.mvTy : { ...spacings.mvTy, ...spacings.phTy }}
         />
       ) : undefined,
-    [activeTab, canSendToPrivacyPoolsAccounts, hasAccountsTabs, t]
+    [activeTab, canSendToPrivacyPoolsAccounts, hasAccountsTabs, isNarrowWebLayout, t]
   )
 
   const renderSectionHeader = useCallback(
