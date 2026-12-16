@@ -11,7 +11,13 @@ interface Styles {
   modalButtonsContainerCompact: ViewStyle
   button: ViewStyle
   buttonCompact: ViewStyle
+  hero: ViewStyle
+  sheetButtonsContainer: ViewStyle
 }
+
+const HERO_SIZE = 88
+/** The icon inside the hero circle of a sheet, at half the circle's size. */
+export const HERO_ICON_SIZE = HERO_SIZE / 2
 
 const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Styles>({
@@ -53,6 +59,21 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       flexGrow: 1,
       minWidth: 0,
       ...spacings.phSm
+    },
+    // The same hero circle as the notifications sheet
+    hero: {
+      width: HERO_SIZE,
+      height: HERO_SIZE,
+      borderRadius: HERO_SIZE / 2,
+      alignSelf: 'center',
+      ...flexbox.center,
+      ...spacings.mbXl
+    },
+    // Full width, 24 below the text, with the gap of buttons side by side
+    sheetButtonsContainer: {
+      ...flexbox.directionRow,
+      ...spacings.ptLg,
+      gap: SPACING_TY
     }
   })
 

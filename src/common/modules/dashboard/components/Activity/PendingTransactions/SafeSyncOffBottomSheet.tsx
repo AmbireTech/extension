@@ -5,7 +5,6 @@ import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
 import DualChoiceModal from '@common/components/DualChoiceModal'
 import { useTranslation } from '@common/config/localization'
 import useSafeApiSetting from '@common/hooks/useSafeApiSetting'
-import spacings from '@common/styles/spacings'
 
 interface Props {
   sheetRef: React.RefObject<SheetRef | null>
@@ -30,7 +29,7 @@ const SafeSyncOffBottomSheet = ({ sheetRef, closeBottomSheet }: Props) => {
       id="safe-sync-off"
       sheetRef={sheetRef}
       closeBottomSheet={closeBottomSheet}
-      style={{ overflow: 'hidden', ...spacings.ph0, ...spacings.pv0 }}
+      style={{ overflow: 'hidden' }}
       type="modal"
     >
       <DualChoiceModal

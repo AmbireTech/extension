@@ -10,9 +10,11 @@ import Text from '@common/components/Text'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { hexToRgba } from '@common/styles/utils/common'
+import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
-import getStyles from './styles'
+import getStyles, { HERO_ICON_SIZE } from './styles'
 
 export interface Props {
   title?: string | ReactNode
@@ -51,18 +53,53 @@ const DualChoiceModal: FC<Props> = ({
   const { isCompactLayout } = useCompactLayout()
   const isInSheet = useIsInsideBottomSheet()
 
+  // In a sheet it uses the sheet's own padding and header, whose X replaces the close icon,
+  // with the icon as a centered picture under the title, like the other sheets
+  if (isInSheet) {
+    return (
+      <View style={style}>
+        {!hideHeader && (
+          <SheetHeaderRow style={spacings.mbSm}>
+            <Text weight="semiBold" fontSize={18} style={text.center}>
+              {title}
+            </Text>
+          </SheetHeaderRow>
+        )}
+        {!!Icon && (
+          <View style={[styles.hero, { backgroundColor: hexToRgba(theme.primaryAccent, 0.12) }]}>
+            <Icon width={HERO_ICON_SIZE} height={HERO_ICON_SIZE} color={theme.primaryAccent} />
+          </View>
+        )}
+        <Text appearance="secondaryText" fontSize={14} style={!!Icon && text.center}>
+          {description}
+        </Text>
+        <View style={[styles.sheetButtonsContainer, buttonsContainerStyle]}>
+          {!!secondaryButtonText && !!onSecondaryButtonPress && (
+            <Button
+              text={secondaryButtonText}
+              onPress={onSecondaryButtonPress}
+              type="tertiary"
+              hasBottomSpacing={false}
+              style={flexbox.flex1}
+              testID={secondaryButtonTestID}
+            />
+          )}
+          <Button
+            text={primaryButtonText}
+            onPress={onPrimaryButtonPress}
+            hasBottomSpacing={false}
+            style={flexbox.flex1}
+            testID={primaryButtonTestID}
+            disabled={primaryButtonDisabled}
+          />
+        </View>
+      </View>
+    )
+  }
+
   return (
     <View>
-      {/* In a sheet the title goes to the sheet's fixed header row, whose X replaces
-      the close icon */}
-      {!hideHeader && isInSheet && (
-        <SheetHeaderRow>
-          <Text weight="medium" fontSize={20} style={text.center}>
-            {title}
-          </Text>
-        </SheetHeaderRow>
-      )}
-      {!hideHeader && !isInSheet && (
+      {!hideHeader && (
         <View style={styles.modalHeader}>
           <Text weight="medium" fontSize={20}>
             {title}
