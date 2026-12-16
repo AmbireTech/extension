@@ -47,7 +47,6 @@ const DecryptRequestScreen = () => {
             holdToProceed={holdToProceed}
             resolveButtonText={t('Decrypt')}
             resolveDisabled={isDisabled}
-            resolveButtonTestID="button-decrypt"
             resolveNode={actionFooterResolveNode}
           />
         )}

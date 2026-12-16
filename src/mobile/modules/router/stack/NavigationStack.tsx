@@ -38,6 +38,8 @@ const TRANSITION_FALLBACK_MS = 400
 type Props = {
   /** Called with the pathname of the screen the platform has finished transitioning to. */
   onScreenSettled?: (pathname: string) => void
+  /** The status bar style every screen declares (iOS only, see `useNativeThemeSync`). */
+  statusBarStyle?: 'light' | 'dark'
 }
 
 /**
@@ -47,7 +49,7 @@ type Props = {
  * stack is derived from its history, and the one case where the platform acts first
  * (a swipe, the native back button) is reconciled in `onDismissed`.
  */
-const NavigationStack = ({ onScreenSettled }: Props) => {
+const NavigationStack = ({ onScreenSettled, statusBarStyle }: Props) => {
   const entries = useStackEntries()
   const history = useRouterHistory()
   const isSheetOpen = useOpenBottomSheetsCount() > 0
@@ -159,6 +161,7 @@ const NavigationStack = ({ onScreenSettled }: Props) => {
           isSettled={entry.cardKey === settledCardKey}
           canGoBack={index > 0}
           gestureEnabled={index > 0 && !isSheetOpen && !isBrowserWalkingItsOwnHistory}
+          statusBarStyle={statusBarStyle}
           onDismissed={handleDismissed}
         />
       ))}

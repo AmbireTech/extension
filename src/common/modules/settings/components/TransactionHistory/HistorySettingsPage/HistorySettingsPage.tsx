@@ -27,7 +27,6 @@ import useControllerSession from '@common/hooks/useControllerSession'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import spacings from '@common/styles/spacings'
-import { THEME_TYPES } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
 import SettingsPageHeader from '@web/modules/settings/components/SettingsPageHeader'
 import { SettingsRoutesContext } from '@web/modules/settings/contexts/SettingsRoutesContext'
@@ -72,7 +71,7 @@ const HistorySettingsPage: FC<Props> = ({
   const { maxWidthSize } = useWindowSize()
   const { setCurrentSettingsPage } = useContext(SettingsRoutesContext)
   const [, setSearchParams] = useSearchParams()
-  const { theme, themeType } = useTheme()
+  const { theme } = useTheme()
 
   const ALL_NETWORKS_OPTION = useMemo(
     () => ({
@@ -287,6 +286,7 @@ const HistorySettingsPage: FC<Props> = ({
         />
         {historyType !== 'messages' && (
           <Select
+            testID="history-network-filter"
             setValue={handleSetNetworkValue}
             containerStyle={{ width: 260 }}
             options={networksOptions}

@@ -2,11 +2,6 @@ import { buildSelector } from '@helpers/buildSelector'
 
 // TODO: this should be refactored; we should have single file with selector IDs
 const selectors = {
-  invite: {
-    codeInput: 'invite-code-input',
-    pasteBtn: 'paste-invite-code-btn',
-    verifyBtn: 'verify-invite-code-btn'
-  },
   getStarted: {
     createNewAccountButton: 'create-new-account-btn',
     importAccountButton: 'button-import-account',
@@ -99,6 +94,7 @@ const selectors = {
   settings: {
     navAccounts: 'settings-nav-accounts',
     navRecoveryPhrases: 'settings-nav-recovery-phrases',
+    navLink: (pageKey: string) => `settings-nav-${pageKey}`, // pageKey is the page's key in SETTINGS_PAGES
     createNewRecoveryPhraseButton: 'create-new-recovery-phrase',
     importAccountButton: 'import-account',
     connectHardwareWallet: 'connect-hardware-wallet',
@@ -115,6 +111,11 @@ const selectors = {
     accountOptionsButton: (addr: string) => `account-options-${addr}`, // kebab menu on an account row, unique per address
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
+    historyTransactionRow: 'submitted-transaction-summary', // one per transaction, also on the dashboard Activity tab
+    historyEmptyState: 'transaction-history-empty',
+    historyNetworkFilter: 'history-network-filter',
+    selectMenu: 'select-menu',
+    removeAccountBackupCheckbox: 'remove-account-backup-checkbox',
     confirmExtensionPassField: 'passphrase-field',
     confirmExtensionButton: 'button-submit',
     customTokens: {
@@ -154,6 +155,8 @@ const selectors = {
     },
     closeSheetButton: 'bottom-sheet-close-button',
     amountField: 'amount-field',
+    // The `$` before the amount field while it takes dollars
+    amountFieldDollarSign: 'amount-field-dollar-sign',
     proceedBtn: 'proceed-btn',
     transactionError: '//span[contains(text(),"Error")]', // e.g. snackbar when relayer is down,
     dualChoiceModalAcceptButton: 'dual-choice-modal-primary-button',
@@ -175,6 +178,7 @@ const selectors = {
     humanMessageTextbox: '.messageInputHeader',
     signButton: '.actionContainer > button > span',
     messageSignatureTitle: '.signatureResult-title',
+    rejectButton: '//div[contains(text(),"Reject")]',
     autoLoginSwitch: 'label > input[type="checkbox"] ~ div',
     signRequestForEVMText: '//div[contains(text(), "SigTool for EVM")]',
     deceptiveAppError: '//span[contains(text(),"Deceptive")]',
@@ -352,8 +356,14 @@ const selectors = {
   dappConnectButton: 'dapp-connect-button',
   dappSecurityCheckPassed: 'dapp-security-check-passed',
   signMessageButton: 'button-sign',
-  switchAccountButton: 'switch-account-button',
-  switchAccountDenyButton: 'switch-account-deny-button',
+  // The buttons of every request screen with the standard footer, such as switch account or add token
+  actionRequestResolveButton: 'action-request-resolve-button',
+  actionRequestRejectButton: 'action-request-reject-button',
+  signMessageContent: 'sign-message-content', // the humanized message and its raw content
+  // Copies of getVisualizationRowTestID and getVisualizationAddressTestID in the app's StructuredVisualization/helpers.ts. Keep them the same
+  clearSigningRow: (label: string) =>
+    `visualization-row-${label.trim().toLowerCase().split(' ').filter(Boolean).join('-')}`, // a humanized row, by its label
+  clearSigningAddress: (address: string) => `visualization-address-${address.toLowerCase()}`, // a humanized address, by its full address
   rejectRequestOptionCurrent: 'reject-request-option-current',
   transactionCallDyn: (index: number) => `recipient-address-${index}`, // one card per call on the sign transaction screen
   // The account select in the header of the dapp connect screen
@@ -362,6 +372,9 @@ const selectors = {
   dappConnectShowAccount: (addr: string) => `account-select-show-${addr}`,
   dappConnectLimitToSelectedAccount: 'account-select-visible-section-action',
   dappConnectAccountSelectDone: 'account-select-done',
+  dappConnectTrustButton: 'trust-dapp-button',
+  // The toggle of the sign-in request that lets the app sign the user in again without asking
+  siweAutoLoginToggle: 'siwe-auto-login-toggle',
   // Notifications
   networkSuccessfullyAddedSnackbar:
     '(//div[contains(normalize-space(), "Network successfully added!")])[4]', // TODO: snackbar selector finding 8 elements; change once we have ID on FE
@@ -388,7 +401,9 @@ type SelectorKey = keyof typeof selectors
 type Selectors = { [K in SelectorKey]?: string }
 
 export const SELECTORS: Selectors = Object.fromEntries(
-  Object.entries(selectors).map(([key, value]) => [key, buildSelector(value)])
+  Object.entries(selectors)
+    .filter((entry): entry is [SelectorKey, string] => typeof entry[1] === 'string')
+    .map(([key, value]) => [key, buildSelector(value)])
 )
 
 export default selectors

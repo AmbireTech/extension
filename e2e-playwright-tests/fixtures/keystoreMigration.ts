@@ -23,7 +23,7 @@ const STORAGE = {
 // NEVER USE THESE SEEDS FOR ANYTHING MEANINGFUL AS THEY
 // ARE LEAKED ON GITHUB. ALL ACCOUNTS ARE EMPTY AND USED
 // SOLELY FOR THE PURPOSE OF THIS MIGRATION TEST
-const EXPECTED_SEEDS = {
+const EXPECTED_SEEDS: Record<string, { seed: string; passPhrase: string | null }> = {
   'c1f3b1df-2c57-4b76-bc38-e1716e30694e': {
     seed: 'trim carry struggle grain couple settle punch shed festival swap cost sail',
     passPhrase: null

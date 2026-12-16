@@ -236,6 +236,9 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
               contentContainerStyle
             ]}
             bottomOffset={200}
+            // "layout" adds the keyboard space as a spacer view, so -1000 clamps it to 0 (the container
+            // already shrinks). The default "insets" mode would set a negative inset and block scrolling
+            mode="layout"
             extraKeyboardSpace={isInsideKeyboardAwareContainer ? -1000 : 0}
             keyboardShouldPersistTaps="handled"
             bounces={false}

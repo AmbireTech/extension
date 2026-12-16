@@ -27,7 +27,7 @@ test.describe.skip('Mock Relayer down', { tag: ['@relayer', '@tx', '@txBasicAcco
     await pages.initWithStorage(baParams)
 
     await test.step('block relayer route', async () => {
-      await pages.stability.blockRoute('**/relayer.ambire.com/**')
+      await pages.stability.blockRouteAndUnlock('**/relayer.ambire.com/**')
     })
 
     await test.step('assert no transaction on Activity tab', async () => {
@@ -73,11 +73,9 @@ test.describe.skip('Mock Relayer down', { tag: ['@relayer', '@tx', '@txBasicAcco
 
     await test.step('set token to USDC on OP', async () => {
       await pages.basePage.clickOnMenuToken(sendTokenUsdcOp)
-      await pages.basePage.page.getByTestId(selectors.flipIcon).click()
-
       // Switching to dollars takes a few milliseconds for the controller to update,
       // and if the amount is filled at the same time, sometimes the amount is not set in the UI or in the controller.
-      await pages.basePage.page.waitForTimeout(1000)
+      await pages.basePage.switchAmountFieldToDollars()
 
       // Amount
       await pages.basePage.entertext(selectors.transaction.amountField, '0.0001')
@@ -151,11 +149,9 @@ test.describe.skip('Mock Relayer down', { tag: ['@relayer', '@tx', '@txBasicAcco
 
     await test.step('set token to USDC on OP', async () => {
       await pages.basePage.clickOnMenuToken(sendTokenUsdcOp)
-      await pages.basePage.page.getByTestId(selectors.flipIcon).click()
-
       // Switching to dollars takes a few milliseconds for the controller to update,
       // and if the amount is filled at the same time, sometimes the amount is not set in the UI or in the controller.
-      await pages.basePage.page.waitForTimeout(1000)
+      await pages.basePage.switchAmountFieldToDollars()
 
       // Amount
       await pages.basePage.entertext(selectors.transaction.amountField, '0.0001')

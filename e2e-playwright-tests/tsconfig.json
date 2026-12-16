@@ -11,6 +11,7 @@
       "skipLibCheck": true,
       "noEmit": true,
       "strict": false,
+      "noImplicitAny": true,
       "forceConsistentCasingInFileNames": true,
       "baseUrl": ".",
       "paths": {
@@ -19,5 +20,5 @@
       },
     },
     "include": ["."],
-    "exclude": ["node_modules"]
+    "exclude": ["node_modules", "e2e-mobile-tests"]
   }
