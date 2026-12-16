@@ -1,4 +1,4 @@
-import React, { FC, memo, RefObject, useCallback, useMemo } from 'react'
+import React, { memo, RefObject, useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 
 import {
@@ -6,14 +6,11 @@ import {
   NAME_SERVICE_LABELS,
   NameServiceId
 } from '@ambire-common/services/nameResolvers'
-import EnsIcon from '@common/assets/svg/EnsIcon'
-import GnsIcon from '@common/assets/svg/GnsIcon'
-import NamoshiIcon from '@common/assets/svg/NamoshiIcon'
-import WnsIcon from '@common/assets/svg/WnsIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
-import FatToggle from '@common/components/FatToggle'
+import GroupedToggleRow, { GROUPED_CARD_STYLE } from '@common/components/GroupedToggleRow'
+import NameServiceIcon from '@common/components/NameServiceIcon'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -23,29 +20,10 @@ import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_SECONDARY } from '@common/styles/utils/common'
+import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 const SHEET_STYLE = isWeb ? { width: '100%' as const, maxWidth: 480 } : undefined
-const ICON_SIZE = 24
-// The same grouped card as the swap provider sheet: one card, each logo on a tile, rows split by a line
-const GROUPED_CARD_RADIUS = 24
-const ICON_TILE_STYLE = {
-  width: 40,
-  height: 40,
-  borderRadius: BORDER_RADIUS_SECONDARY,
-  ...flexbox.center
-}
-const ROW_STYLE = { columnGap: SPACING_SM }
-const SEPARATOR_STYLE = { position: 'absolute' as const, top: 0, left: 0, right: 0, height: 1 }
-
-const NAME_SERVICE_ICONS: Record<NameServiceId, FC> = {
-  ens: () => <EnsIcon width={ICON_SIZE} height={ICON_SIZE} />,
-  namoshi: () => <NamoshiIcon width={ICON_SIZE} height={ICON_SIZE} isActive />,
-  gns: () => <GnsIcon width={ICON_SIZE} height={ICON_SIZE} isActive />,
-  wns: () => <WnsIcon width={ICON_SIZE} height={ICON_SIZE} isActive />
-}
 
 /** Examples of the names each service owns, so the user knows which one a name belongs to */
 const NAME_SERVICE_EXAMPLES: Record<NameServiceId, string> = {
@@ -67,37 +45,21 @@ const NameServiceRowComponent = ({
   setNameServiceEnabled: (id: NameServiceId, isEnabled: boolean) => void
 }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const onToggle = useCallback(
     (nextIsEnabled: boolean) => setNameServiceEnabled(id, nextIsEnabled),
     [id, setNameServiceEnabled]
   )
-  const Icon = NAME_SERVICE_ICONS[id]
 
   return (
-    <View style={[flexbox.directionRow, flexbox.alignCenter, ROW_STYLE]}>
-      <View style={[ICON_TILE_STYLE, { backgroundColor: theme.primaryBackground }]}>
-        <Icon />
-      </View>
-      {/* The line starts after the logo, like an inset list separator */}
-      <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}>
-        {!isFirst && <View style={[SEPARATOR_STYLE, { backgroundColor: theme.hoverBackground }]} />}
-        <View style={[flexbox.flex1, spacings.mrSm]}>
-          <Text fontSize={15} weight="medium">
-            {NAME_SERVICE_LABELS[id]}
-          </Text>
-          <Text fontSize={13} appearance="secondaryText" style={spacings.mtMi}>
-            {t('Names like {{examples}}', { examples: NAME_SERVICE_EXAMPLES[id] })}
-          </Text>
-        </View>
-        <FatToggle
-          testID={`name-service-${id}-toggle`}
-          isOn={isEnabled}
-          onToggle={onToggle}
-          trackStyle={spacings.mr0}
-        />
-      </View>
-    </View>
+    <GroupedToggleRow
+      icon={<NameServiceIcon id={id} />}
+      title={NAME_SERVICE_LABELS[id]}
+      subtitle={t('Names like {{examples}}', { examples: NAME_SERVICE_EXAMPLES[id] })}
+      isFirst={isFirst}
+      isOn={isEnabled}
+      onToggle={onToggle}
+      toggleTestID={`name-service-${id}-toggle`}
+    />
   )
 }
 
@@ -140,13 +102,7 @@ const NameServicesBottomSheet = ({
       <Text fontSize={13} appearance="secondaryText" style={spacings.mbTy}>
         {t(SETTINGS_ITEMS.nameServices.description)}
       </Text>
-      <View
-        style={[
-          spacings.plSm,
-          spacings.pr,
-          { borderRadius: GROUPED_CARD_RADIUS, backgroundColor: theme.secondaryBackground }
-        ]}
-      >
+      <View style={[GROUPED_CARD_STYLE, { backgroundColor: theme.secondaryBackground }]}>
         {NAME_SERVICE_IDS.map((id, index) => (
           <NameServiceRow
             key={id}
