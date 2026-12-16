@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { Account } from '@ambire-common/interfaces/account'
 import { Key } from '@ambire-common/interfaces/keystore'
 import useController from '@common/hooks/useController'
+import useSigningKeyAddrs from '@common/hooks/useSigningKeyAddrs'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -15,10 +16,11 @@ const selectKeys = (state: AllControllersMappingType['KeystoreController']) => s
  */
 const useAccountKeys = (account?: Account | null): Key[] => {
   const { state: keys } = useController('KeystoreController', selectKeys)
+  const signingKeyAddrs = useSigningKeyAddrs(account)
 
   return useMemo(
-    () => keys.filter((key) => !!account?.associatedKeys.includes(key.addr)),
-    [account, keys]
+    () => keys.filter((key) => signingKeyAddrs.includes(key.addr)),
+    [keys, signingKeyAddrs]
   )
 }
 

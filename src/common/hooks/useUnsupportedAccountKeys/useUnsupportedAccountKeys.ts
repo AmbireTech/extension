@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react'
 import { Account } from '@ambire-common/interfaces/account'
 import { Key } from '@ambire-common/interfaces/keystore'
 import useController from '@common/hooks/useController'
+import useSigningKeyAddrs from '@common/hooks/useSigningKeyAddrs'
 import { selectUnsupportedKeys } from '@common/utils/keys'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -27,14 +28,13 @@ const useUnsupportedAccountKeys = (account: Account | null | undefined, chainId?
   )
   const { state: chainSigners } = useController('AccountsController', selectChainSigners)
   const { state: unsupportedKeys } = useController('KeystoreController', selectUnsupportedKeys)
+  const signingKeyAddrs = useSigningKeyAddrs(account)
 
   return useMemo(() => {
     if (!account) return NO_KEYS
-    const signers = new Set(
-      (chainSigners || account.associatedKeys).map((addr) => addr.toLowerCase())
-    )
+    const signers = new Set((chainSigners || signingKeyAddrs).map((addr) => addr.toLowerCase()))
     return unsupportedKeys.filter((key) => signers.has(key.addr.toLowerCase()))
-  }, [account, chainSigners, unsupportedKeys])
+  }, [account, chainSigners, unsupportedKeys, signingKeyAddrs])
 }
 
 export default useUnsupportedAccountKeys

@@ -13,6 +13,7 @@ import Alert from '@common/components/Alert'
 import { INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
 import useAddressInput from '@common/hooks/useAddressInput'
 import useController from '@common/hooks/useController'
+import useGetSigningKeyAddrs from '@common/hooks/useGetSigningKeyAddrs'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
@@ -47,6 +48,7 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
 }) => {
   const accountsState = useController('AccountsController').state
   const keystoreState = useController('KeystoreController').state
+  const getSigningKeyAddrs = useGetSigningKeyAddrs()
   const accounts = watch('accounts')
   const value = watch(`accounts.${index}`)
   const { t } = useTranslation()
@@ -86,7 +88,7 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
         )
 
         // Check if this address is associated with the current account
-        const isAssociatedWithAccount = (account.associatedKeys || []).some(
+        const isAssociatedWithAccount = getSigningKeyAddrs(account).some(
           (key) => key?.toLowerCase() === currentAddress
         )
 
@@ -95,7 +97,7 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
       .map((account) => account.addr)
 
     return [...new Set(addressesWithSharedKey)]
-  }, [accountsState.accounts, keystoreState.keys, value])
+  }, [accountsState.accounts, keystoreState.keys, value, getSigningKeyAddrs])
 
   const overwriteValidation: Validation | null = useMemo(() => {
     if (duplicateAccountsIndexes.includes(index))

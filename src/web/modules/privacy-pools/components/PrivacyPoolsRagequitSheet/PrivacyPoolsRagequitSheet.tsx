@@ -12,6 +12,7 @@ import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useGetSigningKeyAddrs from '@common/hooks/useGetSigningKeyAddrs'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { privateValue } from '@common/utils/ui'
@@ -59,6 +60,7 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
   )
   const { state: accounts } = useController('AccountsController', selectAccounts)
   const { state: keys } = useController('KeystoreController', selectKeys)
+  const getSigningKeyAddrs = useGetSigningKeyAddrs()
   const { state: isPrivacyModeEnabled } = useController(
     'WalletStateController',
     selectIsPrivacyModeEnabled
@@ -117,7 +119,7 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
         return {
           ...deposit,
           account,
-          isViewOnly: !!account && getIsViewOnly(keys || [], account.associatedKeys),
+          isViewOnly: !!account && getIsViewOnly(keys || [], getSigningKeyAddrs(account)),
           amountFormatted: `${
             privateValue(
               formatDecimals(Number(formatUnits(deposit.amount, decimals)), 'amount'),
@@ -126,7 +128,7 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
           } ${symbol}`
         }
       }),
-    [accounts, decimals, deposits, isPrivacyModeEnabled, keys, symbol]
+    [accounts, decimals, deposits, isPrivacyModeEnabled, keys, symbol, getSigningKeyAddrs]
   )
   const isSubmitting = ragequitStatus === 'LOADING'
   const handleRagequit = useCallback(

@@ -5,6 +5,7 @@ import { Animated, View, ViewStyle } from 'react-native'
 import { AMBIRE_V1_QUICK_ACC_MANAGER } from '@ambire-common/consts/addresses'
 import { Account } from '@ambire-common/interfaces/account'
 import { Key } from '@ambire-common/interfaces/keystore'
+import { isSmartAccount } from '@ambire-common/libs/account/account'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
@@ -75,6 +76,11 @@ type Props = AccountKeyType & {
   name?: string
   /** The wallet account at the key's address, if there is one, with `withNameAndAddress` */
   ownerAccount?: Account
+  /**
+   * Whether the arrow that opens the key's details is shown. Without it, pressing the row still
+   * opens them. On by default
+   */
+  withDetailsToggle?: boolean
 }
 
 const MENU_VALUES = { export: 'export', remove: 'remove' } as const
@@ -124,7 +130,8 @@ const AccountKey: React.FC<Props> = ({
   isSupported = true,
   withNameAndAddress = false,
   name,
-  ownerAccount
+  ownerAccount,
+  withDetailsToggle = true
 }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
@@ -144,6 +151,16 @@ const AccountKey: React.FC<Props> = ({
   const canExportOrImportKey = showExportImport && !isKeyAmbireV1
   const [isShowingDetails, setIsShowingDetails] = useState<boolean>(false)
   const [menuPosition, setMenuPosition] = useState({ x: 0, y: 0 })
+
+  // The row is what changes color on hover, so it takes the corners of the container, e.g.
+  // none as a row of a card, for the hover to fill it
+  const accountRowContainerStyle = useMemo(
+    () => ({
+      ...spacings.mb0,
+      borderRadius: containerStyle?.borderRadius ?? BORDER_RADIUS_PRIMARY
+    }),
+    [containerStyle?.borderRadius]
+  )
 
   const handleCopy = useCallback(async () => {
     try {
@@ -177,23 +194,23 @@ const AccountKey: React.FC<Props> = ({
   }, [])
 
   // Hardware wallet keys never leave the device, so only private keys can be exported.
-  // A Safe's keys are its owners, so they are named so in its menu
+  // A Safe's keys are its owners, which are changed onchain from the owners edit screen. Its
+  // owners' keys are exported or removed from the owner accounts themselves, so it has no menu.
+  // Except for removing a key this device can't sign with, which the alert on the sign screen
+  // sends the user here for
   const menuItems = useMemo(() => {
     const isSafeOwner = !!account.safeCreation
     const items: { label: string; value: string; style?: { color: string } }[] = []
-    if (canExportKey)
+    if (canExportKey && !isSafeOwner)
+      items.push({ label: t('Export key'), value: MENU_VALUES.export })
+    if (onRemoveKeyPress && (!isSafeOwner || !isSupported))
       items.push({
-        label: isSafeOwner ? t('Export owner') : t('Export key'),
-        value: MENU_VALUES.export
-      })
-    if (onRemoveKeyPress)
-      items.push({
-        label: isSafeOwner ? t('Remove owner') : t('Remove key'),
+        label: t('Remove key'),
         value: MENU_VALUES.remove,
         style: { color: theme.errorDecorative as string }
       })
     return items
-  }, [account.safeCreation, canExportKey, onRemoveKeyPress, t, theme.errorDecorative])
+  }, [account.safeCreation, canExportKey, isSupported, onRemoveKeyPress, t, theme.errorDecorative])
 
   const handleMenuSelect = useCallback(
     ({ value }: { value: string }) => {
@@ -219,6 +236,7 @@ const AccountKey: React.FC<Props> = ({
   // The owners of a Safe have details even when they are not imported, e.g. its networks
   const safeAccount = account.safeCreation ? account : undefined
   const hasDetails = !!canExportOrImportKey && (isImported || !!safeAccount)
+  const hasDetailsToggle = hasDetails && withDetailsToggle
   // First in the row, like the expand arrow of the calls on the sign transaction screen
   const detailsToggle = (
     <AnimatedPressable
@@ -233,7 +251,10 @@ const AccountKey: React.FC<Props> = ({
       </Animated.View>
     </AnimatedPressable>
   )
-  const keyActions = !!canExportOrImportKey && (
+  // A smart account or a Safe in the wallet that owns another Safe has no key of its own, so
+  // there is none to import
+  const isOwnerSmartAccount = !isImported && isSmartAccount(ownerAccount)
+  const keyActions = !!canExportOrImportKey && !isOwnerSmartAccount && (
     <View>
       {isImported ? (
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -334,11 +355,14 @@ const AccountKey: React.FC<Props> = ({
           // Pressing anywhere on the row opens the details, not only on the arrow
           isSelectable={hasDetails}
           onSelect={hasDetails ? handleToggleDetails : undefined}
-          renderLeftChildren={hasDetails ? renderDetailsToggle : undefined}
+          renderLeftChildren={hasDetailsToggle ? renderDetailsToggle : undefined}
           switchAccountOnPress={false}
           withBalance={false}
           maxAccountAddrLength={
-            isImported ? KEY_ADDRESS_MAX_LENGTH : NOT_IMPORTED_KEY_ADDRESS_MAX_LENGTH
+            // Without the Import button next to it, there is room for the whole address
+            isImported || isOwnerSmartAccount
+              ? KEY_ADDRESS_MAX_LENGTH
+              : NOT_IMPORTED_KEY_ADDRESS_MAX_LENGTH
           }
           renderRightChildren={renderKeyActions}
           // On mobile the copy button would sit next to the key's menu, so the menu is left alone
@@ -346,7 +370,7 @@ const AccountKey: React.FC<Props> = ({
           renderExtraBadges={renderOwnerNetworksBadge}
           withAccountStatus={false}
           badgeKeys={badgeKeys}
-          containerStyle={spacings.mb0}
+          containerStyle={accountRowContainerStyle}
         />
       ) : (
         <View
@@ -369,7 +393,7 @@ const AccountKey: React.FC<Props> = ({
               actionsSpacing
             ]}
           >
-            {hasDetails && detailsToggle}
+            {hasDetailsToggle && detailsToggle}
             {!!isImported && (
               <View style={spacings.mrMi}>
                 <AccountKeyIcon iconSize={24} type={type || 'internal'} color={keyIconColor} />
