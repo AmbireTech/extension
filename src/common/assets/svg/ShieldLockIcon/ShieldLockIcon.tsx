@@ -4,7 +4,7 @@ import Svg, { Path, SvgProps } from 'react-native-svg'
 import { SHIELD_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-interface Props extends SvgProps {
+interface Props extends Omit<SvgProps, 'strokeWidth'> {
   width?: number
   height?: number
   props?: SvgProps

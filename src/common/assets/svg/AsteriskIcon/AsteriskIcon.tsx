@@ -5,7 +5,12 @@ import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 import { LegendsSvgProps } from '@legends/types/svg'
 
-const AsteriskIcon: FC<LegendsSvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const AsteriskIcon: FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   const iconColor = color || theme.iconPrimary
   return (

@@ -5,7 +5,12 @@ import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import SlashedGlyph from '@common/assets/svg/SlashedGlyph/SlashedGlyph'
 import useTheme from '@common/hooks/useTheme'
 
-const FailedToConnectIcon: React.FC<SvgProps> = ({ width = 40, height = 40, color, ...rest }) => {
+const FailedToConnectIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 40,
+  height = 40,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   const iconColor = color || theme.warningDecorative
   const strokeWidth = getGlyphStrokeWidth(24, width)

@@ -8,7 +8,12 @@ import useTheme from '@common/hooks/useTheme'
  * A big four-point star with two small plus-shaped sparks, drawn as an outline in one colour.
  * `SparklesIcon` is the filled brand version with the gradient.
  */
-const SparklesOutlineIcon: FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const SparklesOutlineIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
 
   return (

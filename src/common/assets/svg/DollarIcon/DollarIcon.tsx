@@ -4,7 +4,12 @@ import Svg, { Path, SvgProps } from 'react-native-svg'
 import { DOLLAR_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const DollarIcon: React.FC<SvgProps> = ({ width = 20, height = 20, color, ...rest }) => {
+const DollarIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 20,
+  height = 20,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   const iconColor = color || theme.iconSecondary
   return (

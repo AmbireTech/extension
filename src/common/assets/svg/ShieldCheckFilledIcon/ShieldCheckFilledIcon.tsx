@@ -9,7 +9,7 @@ import useTheme from '@common/hooks/useTheme'
  * line, so it fills the narrow boxes it is given; the shield is filled and outlined in one
  * colour, so it is as big as the outline shields
  */
-const ShieldCheckFilledIcon: FC<SvgProps> = ({ width, height, color }) => {
+const ShieldCheckFilledIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({ width, height, color }) => {
   const { theme } = useTheme()
   const iconColor = color || theme.successDecorative
   return (
