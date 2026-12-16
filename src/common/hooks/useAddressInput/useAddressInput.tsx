@@ -1,13 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { AddressState, AddressStateOptional } from '@ambire-common/interfaces/domains'
+import {
+  AddressState,
+  AddressStateOptional,
+  ResolveDomainErrorId
+} from '@ambire-common/interfaces/domains'
 import { Validation } from '@ambire-common/services/validations'
 import { getAddressFromAddressState } from '@ambire-common/utils/domains'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+import useController from '../useController'
 import useEnabledNameServices from '../useEnabledNameServices'
-import useResolveDomain from '../useResolveDomain'
+import useResolveDomain, { ResolveDomainError } from '../useResolveDomain'
 import { getCanBeDomain, getTurnedOffNameServiceId } from './utils/nameServices'
 import getAddressInputValidation from './utils/validation'
+
+const selectAreOffchainNamesEnabled = (
+  state: AllControllersMappingType['FeatureFlagsController']
+) => state.flags.domainsCcipRead
 
 interface Props {
   addressState: AddressState
@@ -50,9 +61,17 @@ const useAddressInput = ({
   // 4. The user is stuck with the error from 2.
   const lastResolvedFieldValueRef = useRef<string | null>(null)
   const fieldValue = addressState.fieldValue
-  const [hasDomainResolveFailed, setHasDomainResolveFailed] = useState(false)
-  const [domainResolveError, setDomainResolveError] = useState('')
+  const [resolveError, setResolveError] = useState<ResolveDomainError | null>(null)
   const { resolveDomain } = useResolveDomain()
+  const { state: areOffchainNamesEnabled } = useController(
+    'FeatureFlagsController',
+    selectAreOffchainNamesEnabled
+  )
+  // Whether the setting that each failure needs is on by now
+  const isErrorFixed: Record<ResolveDomainErrorId, boolean> = {
+    name_stored_offchain: areOffchainNamesEnabled
+  }
+  const shouldResolveAgain = !!resolveError?.id && isErrorFixed[resolveError.id]
   const { enabledNameServiceLabels, disabledNameServiceIds } = useEnabledNameServices()
   // A name of a service the user turned off is not sent for resolution at all
   const turnedOffNameServiceId = useMemo(
@@ -75,8 +94,7 @@ const useAddressInput = ({
         isRecipientDomainResolving: addressState.isDomainResolving,
         resolvedAddressType: addressState.resolvedAddressType,
         isDomainVerifiedByColibri,
-        hasDomainResolveFailed,
-        domainResolveError,
+        resolveError,
         overwriteValidation,
         enabledNameServiceLabels,
         turnedOffNameServiceId
@@ -87,8 +105,7 @@ const useAddressInput = ({
       addressState.isDomainResolving,
       addressState.resolvedAddressType,
       isDomainVerifiedByColibri,
-      hasDomainResolveFailed,
-      domainResolveError,
+      resolveError,
       overwriteValidation,
       enabledNameServiceLabels,
       turnedOffNameServiceId
@@ -133,13 +150,14 @@ const useAddressInput = ({
   ])
 
   useEffect(() => {
+    // The user has just turned on the setting this name failed without
+    if (shouldResolveAgain) lastResolvedFieldValueRef.current = null
     if (lastResolvedFieldValueRef.current && lastResolvedFieldValueRef.current === fieldValue)
       return
     const trimmedAddress = fieldValue.trim()
     const canBeDomain = getCanBeDomain(trimmedAddress)
 
-    setHasDomainResolveFailed(false)
-    setDomainResolveError('')
+    setResolveError(null)
 
     // Not marked as resolved, so turning the service on resolves the name again
     if (!trimmedAddress || !canBeDomain || turnedOffNameServiceId) {
@@ -172,11 +190,10 @@ const useAddressInput = ({
           })
           lastResolvedFieldValueRef.current = fieldValue
         })
-        .catch((error) => {
+        .catch((error: ResolveDomainError) => {
           if (isOutdated) return
 
-          setHasDomainResolveFailed(true)
-          setDomainResolveError(error?.message || '')
+          setResolveError(error)
           setAddressState({
             fieldValue,
             resolvedAddress: '',
@@ -192,7 +209,7 @@ const useAddressInput = ({
       isOutdated = true
       clearTimeout(timeout)
     }
-  }, [fieldValue, setAddressState, resolveDomain, turnedOffNameServiceId])
+  }, [fieldValue, setAddressState, resolveDomain, turnedOffNameServiceId, shouldResolveAgain])
 
   useEffect(() => {
     latestFieldValueRef.current = addressState.fieldValue

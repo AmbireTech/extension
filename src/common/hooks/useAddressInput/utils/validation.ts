@@ -1,5 +1,6 @@
 import { getAddress } from 'ethers'
 
+import { ResolveDomainFailure } from '@ambire-common/interfaces/domains'
 import { isValidAddress } from '@ambire-common/services/address'
 import {
   getNameService,
@@ -13,8 +14,8 @@ type AddressInputValidation = {
   isRecipientDomainResolving: boolean
   resolvedAddressType: NameServiceId | null
   isDomainVerifiedByColibri?: boolean
-  hasDomainResolveFailed: boolean
-  domainResolveError?: string
+  /** Why the last resolution of the name failed. Null when it didn't */
+  resolveError: ResolveDomainFailure | null
   overwriteValidation?: Validation | null
   /** Labels of the name services the user has not turned off */
   enabledNameServiceLabels: string[]
@@ -34,9 +35,8 @@ type AddressInputValidation = {
 const getAddressInputValidation = ({
   address,
   isRecipientDomainResolving,
-  hasDomainResolveFailed = false,
   resolvedAddressType,
-  domainResolveError,
+  resolveError,
   isDomainVerifiedByColibri,
   overwriteValidation,
   enabledNameServiceLabels,
@@ -66,14 +66,15 @@ const getAddressInputValidation = ({
     }
   }
 
-  if (hasDomainResolveFailed) {
+  if (resolveError) {
     const serviceLabel = NAME_SERVICE_LABELS[getNameService(address)?.id ?? 'ens']
 
     return {
       message:
-        domainResolveError ||
+        resolveError.message ||
         `Failed to resolve ${serviceLabel} domain. Please try again later or enter a hex address.`,
-      severity: 'error'
+      severity: 'error',
+      id: resolveError.id
     }
   }
 

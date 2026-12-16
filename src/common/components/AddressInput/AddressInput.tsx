@@ -3,29 +3,26 @@ import { useTranslation } from 'react-i18next'
 import { TextInput, View } from 'react-native'
 
 import { AddressState } from '@ambire-common/interfaces/domains'
-import { NAME_SERVICE_LABELS } from '@ambire-common/services/nameResolvers'
 import { validateAddress, Validation } from '@ambire-common/services/validations'
 import { getAddressFromAddressState, getResolvedDomainName } from '@ambire-common/utils/domains'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import EnsIcon from '@common/assets/svg/EnsIcon'
-import GnsIcon from '@common/assets/svg/GnsIcon'
-import NamoshiIcon from '@common/assets/svg/NamoshiIcon'
-import WnsIcon from '@common/assets/svg/WnsIcon'
 import AddressBookContact from '@common/components/AddressBookContact'
+import AddressInputFixNotice, {
+  isFixableErrorId
+} from '@common/components/AddressInput/AddressInputFixNotice'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
 import Input, { InputProps } from '@common/components/Input'
+import NameServiceIcon from '@common/components/NameServiceIcon'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import { NO_AUTOFILL_PROPS } from '@common/constants/textInput'
-import { getTurnedOffNameServiceId } from '@common/hooks/useAddressInput/utils/nameServices'
 import useController from '@common/hooks/useController'
 import useEnabledNameServices from '@common/hooks/useEnabledNameServices'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
-import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
@@ -93,15 +90,9 @@ const AddressInput: React.FC<Props> = ({
   const { styles } = useTheme(getStyles)
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: domains } = useController('DomainsController', selectDomains)
-  const { addressInputLabel, disabledNameServiceIds, setNameServiceEnabled } =
-    useEnabledNameServices()
+  const { addressInputLabel } = useEnabledNameServices()
   const { message, severity } = validation
   const isError = severity === 'error'
-  // The validation is debounced, so it may still be about the previous value
-  const turnedOffNameServiceId =
-    validation.id === 'name_service_turned_off'
-      ? getTurnedOffNameServiceId(value || '', disabledNameServiceIds)
-      : null
   const isSuccessShown = !(isSuccessHidden && severity === 'success')
 
   const isValidationInDomainResolvingState = message === 'Resolving domain...'
@@ -129,32 +120,8 @@ const AddressInput: React.FC<Props> = ({
 
   const isClearButtonVisible = !rest.button && !!value && !!withDetails
 
-  const turnOnNameService = useCallback(() => {
-    if (!turnedOffNameServiceId) return
-
-    playHaptic('selection')
-    setNameServiceEnabled(turnedOffNameServiceId, true)
-  }, [turnedOffNameServiceId, setNameServiceEnabled])
-
-  const [bindTurnOnAnim, turnOnAnimStyle] = useHover({ preset: 'opacityInverted' })
-  const nameServiceTurnedOffNotice = !!turnedOffNameServiceId && (
-    <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
-      <Text fontSize={12} appearance="errorText" style={spacings.mrTy}>
-        {t('{{service}} names are turned off', {
-          service: NAME_SERVICE_LABELS[turnedOffNameServiceId]
-        })}
-      </Text>
-      <AnimatedPressable
-        onPress={turnOnNameService}
-        style={turnOnAnimStyle}
-        testID="address-input-turn-on-name-service"
-        {...bindTurnOnAnim}
-      >
-        <Text fontSize={12} weight="medium" style={{ textDecorationLine: 'underline' }}>
-          {t('Turn on')}
-        </Text>
-      </AnimatedPressable>
-    </View>
+  const fixNotice = isFixableErrorId(validation.id) && (
+    <AddressInputFixNotice errorId={validation.id} message={message} value={value || ''} />
   )
 
   const handleClear = useCallback(() => {
@@ -197,8 +164,8 @@ const AddressInput: React.FC<Props> = ({
         }
         validLabelAppearance={severity ? `${severity}Text` : undefined}
         // The notice takes the place of the error, as it carries a button to fix it
-        error={isError && !turnedOffNameServiceId ? message : ''}
-        customBottomLabel={nameServiceTurnedOffNotice || customBottomLabel}
+        error={isError && !fixNotice ? message : ''}
+        customBottomLabel={fixNotice || customBottomLabel}
         isValid={!isError && !isValidationInDomainResolvingState && isSuccessShown}
         placeholder={placeholder || addressInputLabel}
         bottomLabelStyle={styles.bottomLabel}
@@ -246,10 +213,7 @@ const AddressInput: React.FC<Props> = ({
                   <View style={[styles.domainIcons, rest.button ? spacings.pr0 : spacings.prSm]}>
                     {!!resolvedAddressType && (
                       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                        {resolvedAddressType === 'ens' && <EnsIcon state="fresh" />}
-                        {resolvedAddressType === 'namoshi' && <NamoshiIcon isActive />}
-                        {resolvedAddressType === 'gns' && <GnsIcon isActive />}
-                        {resolvedAddressType === 'wns' && <WnsIcon isActive />}
+                        <NameServiceIcon id={resolvedAddressType} />
                       </View>
                     )}
                   </View>

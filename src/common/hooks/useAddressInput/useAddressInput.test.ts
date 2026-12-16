@@ -3,6 +3,7 @@ import TestRenderer, { act } from 'react-test-renderer'
 
 import { DomainsController } from '@ambire-common/controllers/domains/domains'
 import { AddressState, AddressStateOptional } from '@ambire-common/interfaces/domains'
+import { OffchainNameError } from '@ambire-common/services/ensDomains/ensDomains'
 
 import useAddressInput from './useAddressInput'
 
@@ -11,6 +12,12 @@ import useAddressInput from './useAddressInput'
 
 /** The state the UI has, which is a copy of the last one the controller sent, as in the extension */
 let mockUiState: any
+let mockAreOffchainNamesOn: boolean
+/** Kept the same between reads, as the store requires */
+const mockFlagsStates: Record<string, any> = {
+  true: { flags: { domainsCcipRead: true } },
+  false: { flags: { domainsCcipRead: false } }
+}
 let mockSubscribers: Set<() => void>
 let mockDispatch: (action: any) => void
 
@@ -19,14 +26,17 @@ jest.mock('@common/config/localization', () => ({
 }))
 jest.mock('@common/hooks/useController', () => ({
   __esModule: true,
-  default: function useController(_name: string, selector = (state: any) => state) {
+  default: function useController(name: string, selector = (state: any) => state) {
     const state = selector(
       useSyncExternalStore(
         (onChange) => {
           mockSubscribers.add(onChange)
           return () => mockSubscribers.delete(onChange)
         },
-        () => mockUiState
+        () =>
+          name === 'FeatureFlagsController'
+            ? mockFlagsStates[`${mockAreOffchainNamesOn}`]
+            : mockUiState
       )
     )
     return { state, dispatch: mockDispatch }
@@ -59,6 +69,7 @@ describe('useAddressInput with several fields on the screen', () => {
   beforeEach(() => {
     jest.useFakeTimers()
     areAvatarsOn = true
+    mockAreOffchainNamesOn = true
     resolve = jest.fn(async (name: string, _ctx: unknown, options: { resolveAvatar: boolean }) => {
       await new Promise((done) => {
         setTimeout(done, RESOLVE_TIME_MS)
@@ -87,7 +98,10 @@ describe('useAddressInput with several fields on the screen', () => {
       providers: { '1': {} as any },
       resolvers: [wns as any],
       featureFlags: {
-        isFeatureEnabled: (flag: string) => flag !== 'domainsAvatars' || areAvatarsOn,
+        isFeatureEnabled: (flag: string) => {
+          if (flag === 'domainsCcipRead') return mockAreOffchainNamesOn
+          return flag !== 'domainsAvatars' || areAvatarsOn
+        },
         onUpdate: () => () => {}
       } as any,
       getNetwork: () => ({ disabled: false }) as any
@@ -115,6 +129,7 @@ describe('useAddressInput with several fields on the screen', () => {
     let fields: (AddressState & { id: number })[] = []
     let setFields: React.Dispatch<React.SetStateAction<typeof fields>> = () => {}
     const messages: Record<number, string[]> = {}
+    const validationIds: Record<number, string | undefined> = {}
 
     const Field = ({ index, id }: { index: number; id: number }) => {
       const setAddressState = useCallback(
@@ -128,6 +143,7 @@ describe('useAddressInput with several fields on the screen', () => {
         [index]
       )
       const { validation } = useAddressInput({ addressState: fields[index]!, setAddressState })
+      validationIds[id] = validation.id
       const shown = (messages[id] ||= [])
       if (shown[shown.length - 1] !== validation.message) shown.push(validation.message)
       return null
@@ -151,6 +167,7 @@ describe('useAddressInput with several fields on the screen', () => {
       addresses: () => fields.map(({ resolvedAddress }) => resolvedAddress),
       /** Every message a field has shown, in order. A repeated one means that the field flashed */
       messages: (id: number) => messages[id],
+      validationId: (id: number) => validationIds[id],
       type: (index: number, fieldValue: string) =>
         act(() =>
           setFields((prev) => prev.map((f, i) => (i === index ? { ...f, fieldValue } : f)))
@@ -240,6 +257,30 @@ describe('useAddressInput with several fields on the screen', () => {
     await wait(SETTLE_TIME_MS)
 
     expect(form.addresses()).toEqual([ADDRESSES['geek.wei']])
+  })
+
+  it('resolves a name stored offchain once its requests are turned on, without typing it again', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    const resolveOnchain = resolve.getMockImplementation()!
+    resolve.mockImplementation(async (name, ctx, options) => {
+      if (!ctx.ccipRead) throw new OffchainNameError()
+      return resolveOnchain(name, ctx, options)
+    })
+    mockAreOffchainNamesOn = false
+    const form = renderFields(1)
+    form.type(0, 'geek.wei')
+    await wait(SETTLE_TIME_MS * 5)
+    expect(form.validationId(0)).toBe('name_stored_offchain')
+    expect(form.addresses()).toEqual([''])
+    expect(resolvedNames()).toHaveLength(1)
+
+    mockAreOffchainNamesOn = true
+    act(() => mockSubscribers.forEach((onChange) => onChange()))
+    await wait(SETTLE_TIME_MS * 5)
+
+    expect(form.addresses()).toEqual([ADDRESSES['geek.wei']])
+    expect(form.validationId(0)).toBeUndefined()
+    expect(resolvedNames()).toHaveLength(2)
   })
 
   it('ignores the result of a name that was replaced while it resolved', async () => {

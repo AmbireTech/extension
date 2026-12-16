@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 
+import { ResolveDomainErrorId } from '@ambire-common/interfaces/domains'
 import { NameServiceId } from '@ambire-common/services/nameResolvers'
 import useController from '@common/hooks/useController'
 
@@ -11,6 +12,17 @@ interface Props {
 type Resolver = {
   resolve: (result: { address: string | undefined; type: NameServiceId } | undefined) => void
   reject: (reason?: any) => void
+}
+
+/** Why a name did not resolve. The id is set only for a failure the user can fix from the field. */
+export class ResolveDomainError extends Error {
+  id?: ResolveDomainErrorId
+
+  constructor(message: string, id?: ResolveDomainErrorId) {
+    super(message)
+    this.name = 'ResolveDomainError'
+    this.id = id
+  }
 }
 
 const useResolveDomain = () => {
@@ -38,7 +50,10 @@ const useResolveDomain = () => {
         delete requests.current[domain]
       } else if (status === 'FAILED') {
         resolver.reject(
-          new Error(resolveDomainsErrors[domain] || `Failed to resolve domain: ${domain}`)
+          new ResolveDomainError(
+            resolveDomainsErrors[domain]?.message || `Failed to resolve domain: ${domain}`,
+            resolveDomainsErrors[domain]?.id
+          )
         )
         delete requests.current[domain]
       }
