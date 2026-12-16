@@ -86,7 +86,13 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
 
       if (!pendingData || !pendingData.isReady || !pendingData.result) return []
 
-      return tokens.filter((token) => token.chainId === network.chainId && !!token.simulationAmount)
+      // Dust is left out here, so a transaction that only adds dust shows "No changes"
+      return tokens.filter(
+        (token) =>
+          token.chainId === network.chainId &&
+          !!token.simulationAmount &&
+          !isNegligibleSimulationReceive(token)
+      )
     }
     return []
   }, [isCurrentAccountOpSimulated, network, portfolioState, signAccountOpState?.accountOp, tokens])
@@ -140,10 +146,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
   ])
 
   const pendingReceiveTokens = useMemo(
-    () =>
-      pendingTokens.filter(
-        (token) => token.simulationAmount! > 0 && !isNegligibleSimulationReceive(token)
-      ),
+    () => pendingTokens.filter((token) => token.simulationAmount! > 0),
     [pendingTokens]
   )
 
