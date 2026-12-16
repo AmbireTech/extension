@@ -496,6 +496,7 @@ const CustomGasPrice = ({
                   : { width: 100 }
             }
             size="regular"
+            testID="save-custom-gas-button"
           />
         </FooterGlassView>
       )}

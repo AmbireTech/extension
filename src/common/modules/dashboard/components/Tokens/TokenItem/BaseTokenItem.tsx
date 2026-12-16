@@ -357,6 +357,7 @@ const BaseTokenItem = ({
                   amount={pendingToBeConfirmed}
                   amountFormatted={pendingToBeConfirmedFormatted}
                   label="confirming"
+                  testID={`token-confirming-${tokenId}`}
                   backgroundColor={theme.infoBackground}
                   textColor={theme.infoText}
                   Icon={PendingToBeConfirmedIcon}
