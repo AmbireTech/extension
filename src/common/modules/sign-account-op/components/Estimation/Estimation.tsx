@@ -32,6 +32,7 @@ import Alert from '@common/components/Alert'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import HoverablePressable from '@common/components/HoverablePressable'
+import IconButton from '@common/components/IconButton'
 import Select, { SectionedSelect } from '@common/components/Select'
 import { RenderSelectedOptionParams, SelectValue } from '@common/components/Select/types'
 import Text from '@common/components/Text'
@@ -57,7 +58,6 @@ import flexbox from '@common/styles/utils/flexbox'
 
 import { NO_FEE_OPTIONS } from './consts'
 import { getFeeOptionValue, groupSafeFeeOptions, mapFeeOptions, sortFeeOptions } from './helpers'
-import getStyles from './styles'
 import { DispatchUpdate, Props } from './types'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -145,7 +145,7 @@ const Estimation = ({
     selectBroadcastedButNotConfirmed
   )
   const { t } = useTranslation()
-  const { theme, styles } = useTheme(getStyles)
+  const { theme } = useTheme()
   const {
     ref: customGasPriceSheetRef,
     open: openCustomGasPriceSheet,
@@ -964,17 +964,13 @@ const Estimation = ({
           {renderFeeSpeedSelect()}
           {signAccountOpState.canAccountBroadcastByItself && (
             <>
-              {/* Only separates the speed select from the gear, so it goes away with the select */}
-              {!!selectedFee && <View style={[styles.feeHeaderDivider, spacings.mhSm]} />}
-              <HoverablePressable
+              <IconButton
                 onPress={openAdvancedOptions}
-                hitSlop={8}
-                accessibilityRole="button"
+                style={!!selectedFee && spacings.mlTy}
                 accessibilityLabel={t('Advanced fee settings')}
                 testID="advanced-options-button"
-              >
-                <SettingsIcon width={20} height={20} color={theme.secondaryText} />
-              </HoverablePressable>
+                icon={<SettingsIcon width={20} height={20} color={theme.secondaryText} />}
+              />
             </>
           )}
         </View>

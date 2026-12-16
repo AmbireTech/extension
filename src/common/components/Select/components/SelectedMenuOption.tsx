@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native'
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
 import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
@@ -86,9 +87,12 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
             )}
           </View>
           {withClearButton ? (
-            <Pressable onPress={() => !!clearValue && clearValue()}>
-              <CloseIcon width={12} height={12} />
-            </Pressable>
+            <IconButton
+              size="small"
+              onPress={() => !!clearValue && clearValue()}
+              accessibilityLabel={t('Clear')}
+              icon={<CloseIcon width={8} height={8} color={theme.secondaryText} />}
+            />
           ) : (
             <>
               {!!isMenuOpen && <UpArrowIcon />}

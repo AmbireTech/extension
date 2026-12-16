@@ -10,10 +10,10 @@ import shortenAddress from '@ambire-common/utils/shortenAddress'
 import DeleteIcon from '@common/assets/svg/DeleteIcon'
 import AddressInput from '@common/components/AddressInput'
 import Alert from '@common/components/Alert'
+import IconButton from '@common/components/IconButton'
 import { INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
 import useAddressInput from '@common/hooks/useAddressInput'
 import useController from '@common/hooks/useController'
-import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -51,7 +51,6 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
   const value = watch(`accounts.${index}`)
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const [bindRemoveAnim, removeAnimStyle] = useHover({ preset: 'opacityInverted' })
 
   const setAddressState = useCallback(
     (newState: AddressStateOptional) => {
@@ -161,18 +160,12 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
               onSubmitEditing={disabled ? undefined : handleSubmit}
             />
             {accounts.length > 1 && (
-              <AnimatedPressable
-                style={[
-                  removeAnimStyle,
-                  spacings.mlTy,
-                  flexbox.justifyCenter,
-                  { height: INPUT_WRAPPER_HEIGHT }
-                ]}
+              <IconButton
+                style={[spacings.mlTy, flexbox.justifyCenter, { height: INPUT_WRAPPER_HEIGHT }]}
                 onPress={() => remove(index)}
-                {...bindRemoveAnim}
-              >
-                <DeleteIcon width={24} height={24} />
-              </AnimatedPressable>
+                accessibilityLabel={t('Remove address')}
+                icon={<DeleteIcon width={20} height={20} color={theme.secondaryText} />}
+              />
             )}
           </View>
           {addressesInAssociatedKeys?.length > 0 &&

@@ -5,11 +5,13 @@ import { PositionsByProvider } from '@ambire-common/libs/defiPositions/types'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
+import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
+import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
-import useHover, { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
+import { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import getStyles from '@common/modules/dashboard/components/DeFiPositions/DeFiProviderPosition/styles'
@@ -80,9 +82,7 @@ const DeFiPositionHeader: FC<Props> = ({
       }
     ]
   })
-  const [bindOpenIconAnim, openIconAnimStyle] = useHover({
-    preset: 'opacityInverted'
-  })
+  const { t } = useTranslation()
 
   const dappUrl = useMemo(() => {
     if (siteUrl) return siteUrl
@@ -147,13 +147,12 @@ const DeFiPositionHeader: FC<Props> = ({
               {providerName}
             </Text>
             {dappUrl && (
-              <AnimatedPressable
+              <IconButton
+                size="small"
                 onPress={openDAppUrl}
-                style={openIconAnimStyle}
-                {...bindOpenIconAnim}
-              >
-                <OpenIcon width={14} height={14} color={theme.secondaryText} />
-              </AnimatedPressable>
+                accessibilityLabel={t('Open app')}
+                icon={<OpenIcon width={16} height={16} color={theme.secondaryText} />}
+              />
             )}
           </View>
           {shouldStackHealthRateBadge && !!healthRate && (

@@ -8,7 +8,8 @@ import InfoIcon from '@common/assets/svg/InfoIcon'
 import SuccessIcon from '@common/assets/svg/SuccessIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import Button, { Props as ButtonProps } from '@common/components/Button'
-import HoverablePressable from '@common/components/HoverablePressable'
+import IconButton from '@common/components/IconButton'
+import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import { THEME_TYPES } from '@common/styles/themeConfig'
 import spacings from '@common/styles/spacings'
@@ -140,6 +141,7 @@ const Alert = ({
   testID
 }: Props) => {
   const Icon = ICON_MAP[type]
+  const { t } = useTranslation()
   const { theme } = useTheme()
   const isSmall = size === 'sm' || isPopup
   const fontSize = !isSmall ? DEFAULT_MD_FONT_SIZE : DEFAULT_SM_FONT_SIZE
@@ -188,18 +190,13 @@ const Alert = ({
   )
 
   const closeButton = !!onClose && (
-    <HoverablePressable
+    <IconButton
+      size="small"
       onPress={onClose}
-      hitSlop={8}
-      style={{
-        width: 24,
-        height: 24,
-        ...flexbox.center
-      }}
+      accessibilityLabel={t('Close')}
       testID="alert-close-button"
-    >
-      <CloseIcon color={theme.iconPrimary} width={12} height={12} />
-    </HoverablePressable>
+      icon={<CloseIcon color={theme.secondaryText} width={10} height={10} />}
+    />
   )
 
   const titleContent = !!title && (

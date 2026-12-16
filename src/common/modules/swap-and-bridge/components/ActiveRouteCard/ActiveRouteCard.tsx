@@ -1,13 +1,14 @@
 import { formatUnits } from 'ethers'
 import React, { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { SwapAndBridgeActiveRoute } from '@ambire-common/interfaces/swapAndBridge'
 import { getIsBridgeRoute, isTxnBridge } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import Button from '@common/components/Button'
+import IconButton from '@common/components/IconButton'
 import Panel from '@common/components/Panel'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
@@ -125,9 +126,12 @@ const ActiveRouteCard = ({ activeRoute }: { activeRoute: SwapAndBridgeActiveRout
   return (
     <Panel spacingsSize="small" style={getPanelContainerStyle()}>
       {(activeRoute.routeStatus === 'completed' || activeRoute.routeStatus === 'refunded') && (
-        <Pressable style={styles.closeIcon} onPress={handleRejectActiveRoute}>
-          <CloseIcon />
-        </Pressable>
+        <IconButton
+          style={styles.closeIcon}
+          onPress={handleRejectActiveRoute}
+          accessibilityLabel={t('Close')}
+          icon={<CloseIcon width={12} height={12} color={theme.secondaryText} />}
+        />
       )}
       <Text
         appearance="secondaryText"

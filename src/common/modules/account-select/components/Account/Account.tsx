@@ -12,6 +12,7 @@ import AccountKeysBadge from '@common/components/AccountKeysBadge'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
 import Dropdown from '@common/components/Dropdown'
+import IconButton, { ICON_BUTTON_SIZES } from '@common/components/IconButton'
 import EditableAccountName from '@common/components/EditableAccountName'
 import NetworkIcon from '@common/components/NetworkIcon'
 import PendingRequestsBadge from '@common/components/PendingRequestsBadge'
@@ -21,7 +22,7 @@ import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useAccountKeys from '@common/hooks/useAccountKeys'
 import useController from '@common/hooks/useController'
-import useHover, { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
+import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import usePendingRequestsCount from '@common/hooks/usePendingRequestsCount'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useSafeDeployedChainIds from '@common/hooks/useSafeDeployedChainIds'
@@ -38,7 +39,6 @@ import getStyles, { ACCOUNT_AVATAR_SIZE, ACCOUNT_SELECT_ACCOUNT_HEIGHT } from '.
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-const ACTION_ICON_SIZE = isMobile ? 32 : 24
 const NAME_TEXT_PROPS = { weight: 'medium' } as const
 /** The chain icons in the Safe badge, smaller than in the account picker to fit in a badge */
 const SAFE_CHAIN_ICON_SIZE = 14
@@ -172,10 +172,6 @@ const Account = ({
       from: theme.secondaryBackground,
       to: !inverseInteractionColors ? theme.hoverBackground : theme.primaryBackground
     }
-  })
-
-  const [bindOpacityAnim, opacityAnimStyle] = useHover({
-    preset: 'opacityInverted'
   })
 
   const [dropdownPosition, setDropdownPosition] = useState({ x: 0, y: 0 })
@@ -450,11 +446,13 @@ const Account = ({
     <View style={[flexbox.directionRow, flexbox.alignCenter, !isMobile && spacings.mlTy]}>
       {renderRightChildren && renderRightChildren()}
       {!isWeb && withCopy && (
-        <AnimatedPressable onPress={handleCopy} style={opacityAnimStyle} {...bindOpacityAnim}>
-          <CopyIcon width={ACTION_ICON_SIZE} height={ACTION_ICON_SIZE} />
-        </AnimatedPressable>
+        <IconButton
+          onPress={handleCopy}
+          accessibilityLabel={t('Copy address')}
+          icon={<CopyIcon width={20} height={20} color={theme.secondaryText} />}
+        />
       )}
-      {withReceive && <ReceiveButton address={addr} fontSize={ACTION_ICON_SIZE - 8} />}
+      {withReceive && <ReceiveButton address={addr} size="large" />}
       {!!options.withOptionsButton && (
         <Dropdown
           data={submenu}
@@ -540,7 +538,7 @@ const Account = ({
               {renderBadgesEndChildren ? (
                 <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                   <View style={flexbox.flex1}>{badges}</View>
-                  <View style={[flexbox.alignCenter, { width: ACTION_ICON_SIZE }]}>
+                  <View style={[flexbox.alignCenter, { width: ICON_BUTTON_SIZES.large }]}>
                     {renderBadgesEndChildren()}
                   </View>
                 </View>

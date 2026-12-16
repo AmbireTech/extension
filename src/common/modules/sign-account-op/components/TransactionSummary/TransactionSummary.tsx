@@ -28,6 +28,7 @@ import HumanizedVisualization, {
   shouldUseDetailedLayout
 } from '@common/components/HumanizedVisualization'
 import HumanizerAddress from '@common/components/HumanizerAddress'
+import IconButton from '@common/components/IconButton'
 import Label from '@common/components/Label'
 import ManifestImage from '@common/components/ManifestImage'
 import Text from '@common/components/Text'
@@ -589,18 +590,16 @@ const TransactionSummary = ({
     return (
       <>
         {shouldShowDeleteControl && (
-          <AnimatedPressable
-            style={[
-              deleteIconAnimStyle,
+          <IconButton
+            style={
               shouldUseTransactionSummaryLayout ? flexbox.alignSelfStart : flexbox.alignSelfCenter
-            ]}
+            }
             onPress={handleRemoveCall}
             disabled={isCallRemovedOptimistic}
-            {...bindDeleteIconAnim}
+            accessibilityLabel={t('Remove')}
             testID={`delete-txn-call-${index}`}
-          >
-            <DeleteIcon width={withMobileLayout ? 24 : 26} height={withMobileLayout ? 24 : 26} />
-          </AnimatedPressable>
+            icon={<DeleteIcon width={20} height={20} color={theme.secondaryText} />}
+          />
         )}
         {shouldShowRightControl && (
           <AnimatedPressable
@@ -621,7 +620,6 @@ const TransactionSummary = ({
   }, [
     bindDeleteIconAnim,
     deleteIconAnimStyle,
-    withMobileLayout,
     handleRemoveCall,
     index,
     isCallRemovedOptimistic,
@@ -629,7 +627,9 @@ const TransactionSummary = ({
     rightIcon,
     shouldShowDeleteControl,
     shouldShowRightControl,
-    shouldUseTransactionSummaryLayout
+    shouldUseTransactionSummaryLayout,
+    t,
+    theme.secondaryText
   ])
   const shouldRenderRightControlInDetailedHeader =
     !withMobileLayout && isDetailedLayout && !!rightControl
