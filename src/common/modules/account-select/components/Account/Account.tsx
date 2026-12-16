@@ -11,7 +11,7 @@ import AccountBadges from '@common/components/AccountBadges'
 import AccountKeysBadge from '@common/components/AccountKeysBadge'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
-import Dropdown from '@common/components/Dropdown'
+import Dropdown, { DropdownItem, MENU_ICONS } from '@common/components/Dropdown'
 import EditAccountNameBottomSheet from '@common/components/EditAccountNameBottomSheet'
 import IconButton, { ICON_BUTTON_SIZES } from '@common/components/IconButton'
 import EditableAccountName from '@common/components/EditableAccountName'
@@ -314,18 +314,24 @@ const Account = ({
     if (!options.withOptionsButton) return []
 
     const add7702Option = canBecomeSmarter(account, accountKeys)
-    const commonSubmenuOptions = [
-      { label: account.safeCreation ? t('Manage owners') : t('Manage keys'), value: 'keys' },
-      { label: t('Remove account'), value: 'remove', style: { color: theme.errorDecorative } }
+    const commonSubmenuOptions: DropdownItem[] = [
+      account.safeCreation
+        ? { label: t('Manage owners'), value: 'keys', icon: MENU_ICONS.owners }
+        : { label: t('Manage keys'), value: 'keys', icon: MENU_ICONS.keys },
+      { label: t('Remove account'), value: 'remove', icon: MENU_ICONS.remove, isDestructive: true }
     ]
     const settingsOption = account.safeCreation
-      ? [{ label: t('Activation settings'), value: 'deploySettings' }]
+      ? [{ label: t('Activation settings'), value: 'deploySettings', icon: MENU_ICONS.settings }]
       : add7702Option
-        ? [{ label: t('Smart settings'), value: 'toSmarter' }]
+        ? [{ label: t('Smart settings'), value: 'toSmarter', icon: MENU_ICONS.smartSettings }]
         : []
 
-    return [{ label: t('Rename'), value: 'rename' }, ...settingsOption, ...commonSubmenuOptions]
-  }, [account, accountKeys, options.withOptionsButton, t, theme.errorDecorative])
+    return [
+      { label: t('Rename'), value: 'rename', icon: MENU_ICONS.rename },
+      ...settingsOption,
+      ...commonSubmenuOptions
+    ]
+  }, [account, accountKeys, options.withOptionsButton, t])
 
   const handleCopy = async () => {
     try {

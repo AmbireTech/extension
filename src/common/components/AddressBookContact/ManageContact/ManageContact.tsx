@@ -7,7 +7,7 @@ import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Dialog from '@common/components/Dialog'
 import DialogButton from '@common/components/Dialog/DialogButton'
 import DialogFooter from '@common/components/Dialog/DialogFooter'
-import Dropdown from '@common/components/Dropdown'
+import Dropdown, { DropdownItem, MENU_ICONS } from '@common/components/Dropdown'
 import EditNameBottomSheet from '@common/components/EditNameBottomSheet'
 import Input from '@common/components/Input'
 import Text from '@common/components/Text'
@@ -43,13 +43,20 @@ const ManageContact: FC<Props> = ({ address, name, canRename, canDelete }) => {
   const [newName, setNewName] = useState(name)
 
   const menu = useMemo(
-    () => [
-      ...(canRename ? [{ label: t('Rename'), value: 'rename' }] : []),
+    (): DropdownItem[] => [
+      ...(canRename ? [{ label: t('Rename'), value: 'rename', icon: MENU_ICONS.rename }] : []),
       ...(canDelete
-        ? [{ label: t('Delete Contact'), value: 'delete', style: { color: theme.errorDecorative } }]
+        ? [
+            {
+              label: t('Delete Contact'),
+              value: 'delete',
+              icon: MENU_ICONS.remove,
+              isDestructive: true
+            }
+          ]
         : [])
     ],
-    [canDelete, canRename, t, theme.errorDecorative]
+    [canDelete, canRename, t]
   )
 
   const onSelect = (item: { label: string; value: string }) => {

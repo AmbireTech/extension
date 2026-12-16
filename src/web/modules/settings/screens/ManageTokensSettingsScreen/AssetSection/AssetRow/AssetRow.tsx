@@ -10,7 +10,7 @@ import shortenCollectibleId from '@common/utils/shortenCollectibleId'
 import Badge from '@common/components/Badge'
 import Button from '@common/components/Button'
 import CollectionThumbnail from '@common/components/CollectionThumbnail'
-import Dropdown from '@common/components/Dropdown'
+import Dropdown, { MENU_ICONS } from '@common/components/Dropdown'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import TokenIcon from '@common/components/TokenIcon'
@@ -54,7 +54,8 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
     return [
       {
         label: 'View on block explorer',
-        value: 'explorer'
+        value: 'explorer',
+        icon: MENU_ICONS.open
       }
     ]
   }, [tokenExplorerLink])

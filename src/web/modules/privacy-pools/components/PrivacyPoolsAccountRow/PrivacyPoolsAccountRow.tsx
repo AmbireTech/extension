@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { View, ViewStyle } from 'react-native'
 
 import BadgeWithPreset from '@common/components/BadgeWithPreset'
-import Dropdown from '@common/components/Dropdown'
+import Dropdown, { DropdownItem, MENU_ICONS } from '@common/components/Dropdown'
 import EditAccountNameBottomSheet from '@common/components/EditAccountNameBottomSheet'
 import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAvatar'
 import PrivacyPoolsAccountIdentity from '@common/components/PrivacyPoolsAccountIdentity'
@@ -105,19 +105,22 @@ const PrivacyPoolsAccountRow = ({
   }, [account.seedId, isSelected, mainDispatch, onSelect])
 
   const menuOptions = useMemo(
-    () => [
-      ...(withRename ? [{ label: t('Rename'), value: RENAME_OPTION_VALUE }] : []),
+    (): DropdownItem[] => [
+      ...(withRename
+        ? [{ label: t('Rename'), value: RENAME_OPTION_VALUE, icon: MENU_ICONS.rename }]
+        : []),
       ...(onRemove
         ? [
             {
               label: t('Remove account'),
               value: REMOVE_OPTION_VALUE,
-              style: { color: theme.errorDecorative }
+              icon: MENU_ICONS.remove,
+              isDestructive: true
             }
           ]
         : [])
     ],
-    [onRemove, t, theme.errorDecorative, withRename]
+    [onRemove, t, withRename]
   )
 
   const handleMenuSelect = useCallback(

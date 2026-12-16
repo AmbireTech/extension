@@ -6,7 +6,6 @@ import {
   ListRenderItemInfo,
   Pressable,
   StyleSheet,
-  TextStyle,
   View
 } from 'react-native'
 
@@ -24,16 +23,31 @@ import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import { Portal } from '@gorhom/portal'
 
-import getStyles from './styles'
+import DropdownSurface from './DropdownSurface'
+import { MenuIcon } from './menuIcons'
+import getStyles, {
+  DROPDOWN_ITEM_HEIGHT,
+  DROPDOWN_VERTICAL_PADDING,
+  MENU_ICON_SIZE
+} from './styles'
 
-const DROPDOWN_ITEM_HEIGHT = 40
 const VIEWPORT_MARGIN = 8
 
+/** An option of the menu, drawn like an iOS pull-down menu item */
+export type DropdownItem = {
+  label: string
+  value: string
+  /** The leading icon, one of `MENU_ICONS`, drawn in the option's color */
+  icon: MenuIcon
+  /** Draws the option in red, for an option that removes or deletes something */
+  isDestructive?: boolean
+}
+
 interface Props {
-  data: Array<{ label: string; value: string; style?: TextStyle }>
+  data: DropdownItem[]
   externalPosition?: { x: number; y: number }
   setExternalPosition?: React.Dispatch<React.SetStateAction<{ x: number; y: number }>>
-  onSelect: (item: { label: string; value: string }) => void
+  onSelect: (item: DropdownItem) => void
   testID?: string
 }
 
@@ -64,7 +78,13 @@ const Dropdown: FC<Props> = ({ data, externalPosition, setExternalPosition, onSe
 
   const dropdownHeight = useMemo(
     () =>
-      Math.max(0, Math.min(data.length * DROPDOWN_ITEM_HEIGHT, windowHeight - VIEWPORT_MARGIN * 2)),
+      Math.max(
+        0,
+        Math.min(
+          data.length * DROPDOWN_ITEM_HEIGHT + DROPDOWN_VERTICAL_PADDING * 2,
+          windowHeight - VIEWPORT_MARGIN * 2
+        )
+      ),
     [data.length, windowHeight]
   )
 
@@ -149,24 +169,33 @@ const Dropdown: FC<Props> = ({ data, externalPosition, setExternalPosition, onSe
     [closeDropdown, onSelect]
   )
 
-  const renderItem = ({ item }: ListRenderItemInfo<NonNullable<Props['data']>[number]>) => (
-    <Pressable onPress={() => onItemPress(item)}>
-      {({ hovered }: any) => (
-        <View
-          style={[
-            styles.item,
-            hovered && {
-              backgroundColor: theme.secondaryBackground
-            }
-          ]}
-        >
-          <Text fontSize={14} shouldScale={false} style={item.style}>
-            {item.label}
-          </Text>
-        </View>
-      )}
-    </Pressable>
-  )
+  const renderItem = ({ item }: ListRenderItemInfo<DropdownItem>) => {
+    const color = item.isDestructive ? theme.errorDecorative : theme.primaryText
+    const { Icon, size } = item.icon
+    // The icon may be drawn past its 24px slot, so every label starts at the same place
+    const iconOverflow = (size - MENU_ICON_SIZE) / 2
+
+    return (
+      <Pressable onPress={() => onItemPress(item)} accessibilityRole="menuitem">
+        {({ hovered }: any) => (
+          <View style={[styles.item, hovered && styles.itemHovered]}>
+            <View style={styles.iconSlot}>
+              <Icon width={size} height={size} color={color} style={{ margin: -iconOverflow }} />
+            </View>
+            <Text
+              fontSize={17}
+              shouldScale={false}
+              color={color}
+              numberOfLines={1}
+              style={styles.itemLabel}
+            >
+              {item.label}
+            </Text>
+          </View>
+        )}
+      </Pressable>
+    )
+  }
 
   return (
     <>
@@ -202,19 +231,26 @@ const Dropdown: FC<Props> = ({ data, externalPosition, setExternalPosition, onSe
               style={[
                 styles.dropdown,
                 {
-                  right: windowWidth - position.x,
+                  // Opens over the button like an iOS pull-down menu, right edges lined up
+                  right: Math.max(
+                    VIEWPORT_MARGIN,
+                    windowWidth - position.x - ICON_BUTTON_SIZES.large
+                  ),
                   top: dropdownTop,
                   zIndex
                 }
               ]}
               ref={modalRef}
             >
-              <FlatList
-                data={data}
-                renderItem={renderItem}
-                keyExtractor={(_, index) => index.toString()}
-                style={{ maxHeight: dropdownHeight }}
-              />
+              <DropdownSurface>
+                <FlatList
+                  data={data}
+                  renderItem={renderItem}
+                  keyExtractor={(item) => item.value}
+                  style={{ maxHeight: dropdownHeight }}
+                  contentContainerStyle={styles.list}
+                />
+              </DropdownSurface>
             </View>
           </AboveSheetsOverlay>
         </Portal>

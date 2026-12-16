@@ -17,7 +17,7 @@ import Badge from '@common/components/Badge'
 import BottomSheet from '@common/components/BottomSheet'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import Dropdown from '@common/components/Dropdown'
+import Dropdown, { DropdownItem, MENU_ICONS } from '@common/components/Dropdown'
 import ExportKey from '@common/components/ExportKey'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import NetworkIcon from '@common/components/NetworkIcon'
@@ -180,20 +180,22 @@ const AccountKey: React.FC<Props> = ({
   // A Safe's keys are its owners, so they are named so in its menu
   const menuItems = useMemo(() => {
     const isSafeOwner = !!account.safeCreation
-    const items: { label: string; value: string; style?: { color: string } }[] = []
+    const items: DropdownItem[] = []
     if (canExportKey)
       items.push({
         label: isSafeOwner ? t('Export owner') : t('Export key'),
-        value: MENU_VALUES.export
+        value: MENU_VALUES.export,
+        icon: MENU_ICONS.export
       })
     if (onRemoveKeyPress)
       items.push({
         label: isSafeOwner ? t('Remove owner') : t('Remove key'),
         value: MENU_VALUES.remove,
-        style: { color: theme.errorDecorative as string }
+        icon: MENU_ICONS.remove,
+        isDestructive: true
       })
     return items
-  }, [account.safeCreation, canExportKey, onRemoveKeyPress, t, theme.errorDecorative])
+  }, [account.safeCreation, canExportKey, onRemoveKeyPress, t])
 
   const handleMenuSelect = useCallback(
     ({ value }: { value: string }) => {
