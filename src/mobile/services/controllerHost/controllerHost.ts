@@ -105,7 +105,8 @@ const fetchWithAnalytics: Fetch = (input, init) => {
     !!getAccountKeysCount({
       accountAddr: currentAccount.addr,
       keys: mainCtrl.keystore.keys,
-      accounts: mainCtrl.accounts.accounts
+      accounts: mainCtrl.accounts.accounts,
+      accountStates: mainCtrl.accounts.accountStates
     })
 
   const urlWithHint =

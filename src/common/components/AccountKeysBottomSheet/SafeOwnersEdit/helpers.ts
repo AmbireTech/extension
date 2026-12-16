@@ -1,6 +1,10 @@
 import { AccountOnchainState } from '@ambire-common/interfaces/account'
 import { Call } from '@ambire-common/libs/accountOp/types'
-import { getSafeOwnerChangeCalls, SafeOwnerSetup } from '@ambire-common/libs/safe/ownerChanges'
+import {
+  getSafeOwnerChangeCalls,
+  isSafeOwnerChangeCall,
+  SafeOwnerSetup
+} from '@ambire-common/libs/safe/ownerChanges'
 
 /** The calls that change a Safe's owners on one network, sent there as one request */
 export type SafeOwnerChange = { chainId: bigint; calls: Call[] }
@@ -19,6 +23,16 @@ export type SentSafeOwnerChange = {
 }
 
 const isSameAddress = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
+
+/** Chain ids as a sorted JSON list, so a selector or a memo returns a value compared by content */
+export const toChainIdsKey = (chainIds: string[]) => JSON.stringify([...new Set(chainIds)].sort())
+
+/** The items of a JSON list, e.g. made by `toChainIdsKey`, or none when there is no list */
+export const parseList = <T>(key: string | undefined): T[] => (key ? (JSON.parse(key) as T[]) : [])
+
+/** Whether any of `calls` changes the owners or the approvals needed of the Safe */
+export const hasAnySafeOwnerChangeCall = (safeAddr: string, calls: Pick<Call, 'to' | 'data'>[]) =>
+  calls.some((call) => isSafeOwnerChangeCall(safeAddr, call))
 
 /**
  * The changes that give the Safe the `target` owners and approvals needed on each network,

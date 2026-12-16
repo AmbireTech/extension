@@ -19,7 +19,13 @@ import {
 } from '@common/modules/auth/hooks/useSafeCreate/helpers'
 import { playHaptic } from '@common/services/haptics'
 
-import { getSafeOwnerChanges, SentSafeOwnerChange } from './helpers'
+import {
+  getSafeOwnerChanges,
+  hasAnySafeOwnerChangeCall,
+  parseList,
+  SentSafeOwnerChange,
+  toChainIdsKey
+} from './helpers'
 import useAddSafeOwnerChangeRequests from './useAddSafeOwnerChangeRequests'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -54,6 +60,45 @@ const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
     [account.addr]
   )
   const { state: safeStates } = useController('AccountsController', selectSafeStates)
+  // The networks where an owner change of the Safe isn't done yet: one waiting to be signed,
+  // e.g. added before, or made in the Safe app, or one sent that isn't confirmed yet
+  const selectRequestedChangeChainIdsKey = useCallback(
+    (state: AllControllersMappingType['RequestsController']) => {
+      const chainIds: string[] = []
+      state.userRequests.forEach((request) => {
+        if (request.kind !== 'calls' || !isSameAddress(request.meta.accountAddr, account.addr))
+          return
+        if (hasAnySafeOwnerChangeCall(account.addr, request.signAccountOp.accountOp.calls))
+          chainIds.push(request.meta.chainId.toString())
+      })
+      state.userRequestsWaitingAccountSwitch.forEach((request) => {
+        if (request.kind !== 'calls' || !isSameAddress(request.meta.accountAddr, account.addr))
+          return
+        if (hasAnySafeOwnerChangeCall(account.addr, request.calls))
+          chainIds.push(request.meta.chainId.toString())
+      })
+
+      return toChainIdsKey(chainIds)
+    },
+    [account.addr]
+  )
+  const selectSentChangeChainIdsKey = useCallback(
+    (state: AllControllersMappingType['ActivityController']) =>
+      toChainIdsKey(
+        (state.broadcastedButNotConfirmed[account.addr] || [])
+          .filter((accountOp) => hasAnySafeOwnerChangeCall(account.addr, accountOp.calls))
+          .map((accountOp) => accountOp.chainId.toString())
+      ),
+    [account.addr]
+  )
+  const { state: requestedChangeChainIdsKey } = useController(
+    'RequestsController',
+    selectRequestedChangeChainIdsKey
+  )
+  const { state: sentChangeChainIdsKey } = useController(
+    'ActivityController',
+    selectSentChangeChainIdsKey
+  )
   const addRequests = useAddSafeOwnerChangeRequests(account.addr)
   const [removedOwners, setRemovedOwners] = useState<string[]>([])
   const [selectedRequiredConfirmations, setSelectedRequiredConfirmations] = useState(
@@ -205,6 +250,20 @@ const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
   )
   const leftOutNetworksCount = group.chainIds.length - chainIdsToChange.length
 
+  // A new change is built on the owners the Safe has now, so it would fail after one that isn't
+  // done yet. When added to the same network, it's even sent with it, in the same transaction
+  const unfinishedChangeChainIds = useMemo(() => {
+    const chainIds = [
+      ...parseList<string>(requestedChangeChainIdsKey),
+      ...parseList<string>(sentChangeChainIdsKey)
+    ]
+
+    return group.chainIds.filter((chainId) => chainIds.includes(chainId.toString()))
+  }, [requestedChangeChainIdsKey, sentChangeChainIdsKey, group.chainIds])
+  const hasUnfinishedChangeOnChosenNetworks = chainIdsToChange.some((chainId) =>
+    unfinishedChangeChainIds.includes(chainId)
+  )
+
   // The change is approved by the Safe as it is now, so its current owners and approvals count
   const currentOwnersWhoCanSignCount = useMemo(
     () => group.owners.filter((owner) => getOwnerDetails(owner as Hex).canSign).length,
@@ -216,10 +275,23 @@ const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
     currentOwnersWhoCanSignCount > 0 &&
     currentOwnersWhoCanSignCount < group.threshold
 
-  const hasChanges =
-    !!removedOwners.length ||
-    !!newOwnerAddresses.length ||
-    requiredConfirmations !== group.threshold
+  // What the user can still sign for the Safe once the change goes through. The change is
+  // allowed either way, as giving the Safe to other owners can be what the user wants
+  const nextOwnersWhoCanSignCount = useMemo(
+    () =>
+      [...keptOwners, ...newOwnerAddresses].filter((owner) => getOwnerDetails(owner as Hex).canSign)
+        .length,
+    [keptOwners, newOwnerAddresses, getOwnerDetails]
+  )
+  const hasOwnerChanges = !!removedOwners.length || !!newOwnerAddresses.length
+  const willLoseAllSigners = hasOwnerChanges && nextOwnersWhoCanSignCount === 0
+  // Only when the user approves alone now, as otherwise other owners already approve too
+  const willNeedOtherOwners =
+    !willLoseAllSigners &&
+    currentOwnersWhoCanSignCount >= group.threshold &&
+    nextOwnersWhoCanSignCount < requiredConfirmations
+
+  const hasChanges = hasOwnerChanges || requiredConfirmations !== group.threshold
   const isReviewDisabled =
     !hasChanges ||
     // A Safe needs at least one owner, also when the new owner was the last one left
@@ -227,7 +299,8 @@ const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
     !chainIdsToChange.length ||
     !areAllOwnerFieldsValid ||
     !!duplicateOwnerIndexes.length ||
-    shouldShowSyncOffAlert
+    shouldShowSyncOffAlert ||
+    hasUnfinishedChangeOnChosenNetworks
 
   const handleReview = useCallback(() => {
     if (isReviewDisabled) return
@@ -304,7 +377,10 @@ const useSafeOwnersEdit = ({ account, group, onRequestsAdded }: Params) => {
     toggleNetwork,
     chainIdsToChange,
     leftOutNetworksCount,
+    unfinishedChangeChainIds,
     shouldShowSyncOffAlert,
+    willLoseAllSigners,
+    willNeedOtherOwners,
     isReviewDisabled,
     handleReview
   }

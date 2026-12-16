@@ -5,6 +5,7 @@ import { Account } from '@ambire-common/interfaces/account'
 import { Hex } from '@ambire-common/interfaces/hex'
 import { SafeOwnerGroup } from '@ambire-common/libs/safe/ownerChanges'
 import AddIcon from '@common/assets/svg/AddIcon'
+import Alert from '@common/components/Alert'
 import SafeOwnerGroupHeader from '@common/components/AccountKeysBottomSheet/SafeOwnerGroupHeader'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import Button from '@common/components/Button'
@@ -63,6 +64,24 @@ const getWholeGroupDescription = ({
   return t('{{count}} networks · {{count}} requests', { count })
 }
 
+const getUnfinishedChangeText = ({
+  t,
+  networkNames,
+  canLeaveThemOut
+}: {
+  t: TFunction
+  networkNames: string
+  canLeaveThemOut: boolean
+}) => {
+  const text = t(
+    'An owner change on {{networks}} is still waiting to be signed or confirmed. Finish or reject it first, as a new one made now would fail.',
+    { networks: networkNames }
+  )
+  if (!canLeaveThemOut) return text
+
+  return `${text} ${t('Or leave these networks out to change the others.')}`
+}
+
 const getReviewButtonText = (t: TFunction, requestsCount: number) => {
   if (!requestsCount) return t('Choose at least one network')
   if (requestsCount === 1) return t('Review 1 request')
@@ -107,7 +126,10 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
     toggleNetwork,
     chainIdsToChange,
     leftOutNetworksCount,
+    unfinishedChangeChainIds,
     shouldShowSyncOffAlert,
+    willLoseAllSigners,
+    willNeedOtherOwners,
     isReviewDisabled,
     handleReview
   } = useSafeOwnersEdit({ account, group, onRequestsAdded: setSentChange })
@@ -133,6 +155,14 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
     count: group.chainIds.length
   })
   const reviewButtonText = getReviewButtonText(t, chainIdsToChange.length)
+  const unfinishedChangeNetworkNames = useMemo(
+    () =>
+      groupNetworks
+        .filter(({ chainId }) => unfinishedChangeChainIds.includes(chainId))
+        .map(({ name }) => name)
+        .join(', '),
+    [groupNetworks, unfinishedChangeChainIds]
+  )
 
   if (sentChange)
     return (
@@ -170,6 +200,22 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
           text={t(
             "Other owners need to sign this too. With sync off, you can't send it to them or get their signatures back. Turn it on to continue."
           )}
+        />
+      )}
+
+      {!!unfinishedChangeChainIds.length && (
+        <Alert
+          type="warning"
+          isTypeLabelHidden
+          style={spacings.mtSm}
+          title={t("An owner change isn't finished yet")}
+          titleWeight="semiBold"
+          text={getUnfinishedChangeText({
+            t,
+            networkNames: unfinishedChangeNetworkNames,
+            canLeaveThemOut: unfinishedChangeChainIds.length < group.chainIds.length
+          })}
+          testID="safe-owners-edit-unfinished-change"
         />
       )}
 
@@ -273,6 +319,31 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
             </Text>
           )}
         </>
+      )}
+
+      {willLoseAllSigners && (
+        <Alert
+          type="warning"
+          isTypeLabelHidden
+          style={spacings.mtLg}
+          title={t("You won't be able to use this Safe account here")}
+          titleWeight="semiBold"
+          text={t(
+            "None of these owners can sign in this wallet. Once the change goes through, you won't be able to send anything from this Safe account here."
+          )}
+          testID="safe-owners-edit-no-signers"
+        />
+      )}
+      {willNeedOtherOwners && (
+        <Alert
+          type="info"
+          isTypeLabelHidden
+          style={spacings.mtLg}
+          text={t(
+            "Once the change goes through, other owners will need to approve what you send from this Safe account, as you can't sign for enough owners here."
+          )}
+          testID="safe-owners-edit-needs-other-owners"
+        />
       )}
 
       <Button

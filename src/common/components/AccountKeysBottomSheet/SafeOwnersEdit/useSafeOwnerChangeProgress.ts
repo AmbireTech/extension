@@ -16,7 +16,9 @@ import {
   getSafeOwnerChanges,
   hasSafeOwnerChangeCalls,
   hasSafeOwnerSetup,
-  SafeOwnerChange
+  parseList,
+  SafeOwnerChange,
+  toChainIdsKey
 } from './helpers'
 import useAddSafeOwnerChangeRequests from './useAddSafeOwnerChangeRequests'
 
@@ -106,11 +108,6 @@ const withItems = (prev: string[], next: string[]) => {
 /** `prev` without the items of `items`, or `prev` itself when it has none of them */
 const withoutItems = (prev: string[], items: string[]) =>
   prev.some((item) => items.includes(item)) ? prev.filter((item) => !items.includes(item)) : prev
-
-const parseList = <T>(key: string | undefined): T[] => (key ? (JSON.parse(key) as T[]) : [])
-
-/** Chain ids as a sorted JSON list, so a selector or a memo returns a value compared by content */
-const toChainIdsKey = (chainIds: string[]) => JSON.stringify([...new Set(chainIds)].sort())
 
 const selectCurrentRequestId = (state: AllControllersMappingType['RequestsController']) =>
   state.currentUserRequest?.id ?? null
