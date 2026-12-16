@@ -98,9 +98,8 @@ export const FUEL_PUMP_PATH =
 /** A person with a plus, for adding accounts */
 export const PERSON_PLUS_PATH =
   'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M3 20c1.1-3.3 3.3-5 6-5s4.9 1.7 6 5M19 6v6M16 9h6'
-/** A card with a numbered list of words, for recovery phrases */
-export const WORD_LIST_PATH =
-  'M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM7 9h.01M10.5 9H17M7 12h.01M10.5 12H17M7 15h.01M10.5 15H17'
+/** Three lines of words inside a shield, for recovery phrases */
+export const RECOVERY_PHRASE_WORDS_PATH = 'M8.5 9.5h7M8.5 12.5h7M8.5 15.5h4.5'
 /** An arrow leaving a door, for logging out and taking funds back out */
 export const DOOR_ARROW_OUT_PATH =
   'M14 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7M10 12h11M17.5 8.5 21 12l-3.5 3.5'
