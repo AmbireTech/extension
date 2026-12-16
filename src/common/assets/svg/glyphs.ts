@@ -68,3 +68,46 @@ export const getContainedGlyphTransform = (cx: number, cy: number, outerSize: nu
     scale
   }
 }
+
+// Drawings shared by more than one icon, on the 24 grid with the glyph line, so icons that mean
+// the same thing look the same
+
+/** A clock with its hands at twelve and three */
+export const CLOCK_PATH = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5V12h3.5'
+/** An open eye */
+export const EYE_PATH =
+  'M2.5 12C4.5 7.5 8 5 12 5s7.5 2.5 9.5 7c-2 4.5-5.5 7-9.5 7s-7.5-2.5-9.5-7ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0'
+/** The shield of the security and privacy icons */
+export const SHIELD_PATH = 'M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z'
+/** A shield with a crossed-out eye, for privacy */
+export const PRIVACY_SHIELD_PATH = `${SHIELD_PATH}M8 12.5c1-1.7 2.4-2.5 4-2.5s3 .8 4 2.5c-1 1.7-2.4 2.5-4 2.5s-3-.8-4-2.5ZM9 9l6 7`
+/** Two coins, one in front of the other */
+export const COINS_PATH =
+  'M9.5 8a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M8.14 8.14A6.5 6.5 0 1 1 15.86 15.86'
+/** A dollar sign */
+export const DOLLAR_PATH =
+  'M12 3v18M16.5 7.5C16 6 14.3 5 12 5 9.4 5 7.5 6.3 7.5 8.25S9.4 11.2 12 12s4.5 1.8 4.5 3.75S14.6 19 12 19c-2.3 0-4-1-4.5-2.5'
+/** A closed padlock with a keyhole dot */
+export const LOCK_PATH =
+  'M7 10.5h10a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6.5a2 2 0 0 1 2-2ZM8 10.5v-3a4 4 0 0 1 8 0v3M12 15.75h.01'
+/** An arrow down into an open tray, for money coming in */
+export const TRAY_ARROW_DOWN_PATH = 'M12 3v12M7 10l5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4'
+/** A fuel pump, for Gas Tank and fees */
+export const FUEL_PUMP_PATH =
+  'M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 10h1.5a2 2 0 0 1 2 2v4.5a1.25 1.25 0 0 0 2.5 0V8l-3-3M8 8h4'
+/** A person with a plus, for adding accounts */
+export const PERSON_PLUS_PATH =
+  'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M3 20c1.1-3.3 3.3-5 6-5s4.9 1.7 6 5M19 6v6M16 9h6'
+/** A card with a numbered list of words, for recovery phrases */
+export const WORD_LIST_PATH =
+  'M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM7 9h.01M10.5 9H17M7 12h.01M10.5 12H17M7 15h.01M10.5 15H17'
+/** An arrow leaving a door, for logging out and taking funds back out */
+export const DOOR_ARROW_OUT_PATH =
+  'M14 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7M10 12h11M17.5 8.5 21 12l-3.5 3.5'
+/** An arrow down into a box open at the top, for importing */
+export const BOX_ARROW_DOWN_PATH =
+  'M8 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1M12 3v12M9 12l3 3 3-3'
+/** A circle arrow turning anticlockwise, open at the top left, for retrying and going back */
+export const COUNTERCLOCKWISE_ARROW_PATH = 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3M6.7 2.7v4h4'
+/** The set's straight arrow, pointing right */
+export const ARROW_RIGHT_PATH = 'M5 12h14M13 6l6 6-6 6'

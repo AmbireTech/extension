@@ -12,27 +12,13 @@ const DeleteIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
 }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 28 28" fill="none" {...rest}>
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
-        strokeLinejoin="round"
+        d="M4 6h16M9.5 6V4.5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5V6M6 6l.85 12.7A2.5 2.5 0 0 0 9.35 21h5.3a2.5 2.5 0 0 0 2.5-2.3L18 6"
         stroke={color || theme.iconPrimary}
-        strokeLinecap="round"
-        strokeWidth={getGlyphStrokeWidth(28, width)}
-        d="M11.667 17.5V14M16.333 17.5V14"
-      />
-      <Path
-        stroke={color || theme.iconPrimary}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={getGlyphStrokeWidth(28, width)}
-        d="M3.5 8.167h21c-1.404 0-2.107 0-2.611.337a2 2 0 0 0-.552.552C21 9.56 21 10.263 21 11.667v7.667c0 1.885 0 2.828-.586 3.414-.586.586-1.528.586-3.414.586h-6c-1.886 0-2.828 0-3.414-.586C7 22.162 7 21.219 7 19.334v-7.667c0-1.405 0-2.107-.337-2.611a2 2 0 0 0-.552-.552c-.504-.337-1.207-.337-2.611-.337Z"
-      />
-      <Path
-        strokeLinejoin="round"
-        stroke={color || theme.iconPrimary}
-        strokeLinecap="round"
-        strokeWidth={getGlyphStrokeWidth(28, width)}
-        d="M11.746 3.932c.133-.124.426-.233.833-.311.408-.079.907-.121 1.421-.121s1.013.042 1.42.12c.408.079.7.188.834.312"
       />
     </Svg>
   )

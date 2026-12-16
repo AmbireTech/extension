@@ -11,15 +11,14 @@ const DiagonalRightArrowIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   ...rest
 }) => {
   const { theme } = useTheme()
-
   return (
-    <Svg width={width} height={height} {...rest} fill="none" viewBox="3.1 3.1 13.79 13.79">
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
-        strokeLinejoin="round"
+        d="M7 17 17 7M8 7h9v9"
         stroke={color || theme.iconPrimary}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
-        strokeWidth={getGlyphStrokeWidth(13.79, width)}
-        d="M14 6v8m0 0H6m8 0L7.333 7.333"
+        strokeLinejoin="round"
       />
     </Svg>
   )

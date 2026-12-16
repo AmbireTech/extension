@@ -1,5 +1,5 @@
 import React, { FC, memo } from 'react'
-import { Circle, Path, Svg } from 'react-native-svg'
+import Svg, { Path } from 'react-native-svg'
 
 import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
@@ -13,29 +13,14 @@ const GalleryIcon: FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
 }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="-1.75 -1.75 25 25" fill="none" {...rest}>
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
-        strokeLinejoin="round"
-        d="M2.25 14.75H6.75V19.25M6.75 14.75L1.75 19.75"
+        d="M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM7.5 9a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M3.5 17l5-5 5.5 5.5M13 16l2.5-2.5 5 5"
         stroke={color || theme.iconPrimary}
-        strokeWidth={getGlyphStrokeWidth(25, width)}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
-      />
-      <Path
         strokeLinejoin="round"
-        d="M10.75 20.75H16.75C18.9591 20.75 20.75 18.9591 20.75 16.75V4.75C20.75 2.54086 18.9591 0.75 16.75 0.75H4.75C2.54086 0.75 0.75 2.54086 0.75 4.75V10.75"
-        stroke={color || theme.iconPrimary}
-        strokeWidth={getGlyphStrokeWidth(25, width)}
-        strokeLinecap="round"
       />
-      <Path
-        strokeLinejoin="round"
-        d="M6.75 6.75L10.3736 12.3044C11.0255 13.3037 12.4016 13.5136 13.3218 12.7541L14.998 11.3706C15.8105 10.6999 17.0041 10.7747 17.7267 11.5415L20.75 14.75"
-        stroke={color || theme.iconPrimary}
-        strokeWidth={getGlyphStrokeWidth(25, width)}
-        strokeLinecap="round"
-      />
-      <Circle cx="15.25" cy="6.25" r="1.5" fill={color || theme.iconPrimary} />
     </Svg>
   )
 }

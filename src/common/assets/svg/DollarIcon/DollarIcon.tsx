@@ -1,14 +1,23 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
-const DollarIcon: React.FC<SvgProps> = ({ width = 9, height = 16, color = '#767dad', ...rest }) => (
-  <Svg width={width} height={height} viewBox="0 0 9 16" {...rest}>
-    <Path
-      d="M9.971-3.347a3.494,3.494,0,0,1-.45,1.727A3.787,3.787,0,0,1,8.2-.261,4.6,4.6,0,0,1,6.132.4V1.888H4.938V.4A4.867,4.867,0,0,1,2.145-.684,3.045,3.045,0,0,1,1.08-3.109H3.321A1.994,1.994,0,0,0,3.78-1.924a1.887,1.887,0,0,0,1.157.6V-5.368a14.827,14.827,0,0,1-2-.634,3.208,3.208,0,0,1-1.313-1.02,3.041,3.041,0,0,1-.542-1.91,3.318,3.318,0,0,1,1.065-2.526,4.581,4.581,0,0,1,2.792-1.166v-1.488H6.132v1.488a4.4,4.4,0,0,1,2.6,1.02,3.452,3.452,0,0,1,1.111,2.4H7.6a1.8,1.8,0,0,0-.441-1.02,1.954,1.954,0,0,0-1.029-.615v3.968a13.482,13.482,0,0,1,2,.615,3.171,3.171,0,0,1,1.3,1.01A3.038,3.038,0,0,1,9.971-3.347ZM3.211-9.042a1.534,1.534,0,0,0,.45,1.176,3.255,3.255,0,0,0,1.277.68V-10.9a2.027,2.027,0,0,0-1.258.569A1.757,1.757,0,0,0,3.211-9.042ZM6.132-1.327A2.049,2.049,0,0,0,7.4-1.979a1.843,1.843,0,0,0,.459-1.258,1.481,1.481,0,0,0-.45-1.148,3.331,3.331,0,0,0-1.277-.67Z"
-      transform="translate(-1.08 14.112)"
-      fill={color}
-    />
-  </Svg>
-)
+import { DOLLAR_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+import useTheme from '@common/hooks/useTheme'
+
+const DollarIcon: React.FC<SvgProps> = ({ width = 20, height = 20, color, ...rest }) => {
+  const { theme } = useTheme()
+  const iconColor = color || theme.iconSecondary
+  return (
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
+      <Path
+        d={DOLLAR_PATH}
+        stroke={iconColor}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  )
+}
 
 export default React.memo(DollarIcon)

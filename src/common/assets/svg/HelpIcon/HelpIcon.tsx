@@ -11,22 +11,14 @@ const HelpIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   ...rest
 }) => {
   const { theme } = useTheme()
-
   return (
-    <Svg width={width} height={height} viewBox="0 0 24 24" {...rest} fill="none">
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
-        strokeLinecap="round"
+        d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.4 2.33c-.55.22-.9.75-.9 1.34v.33M12 17h.01"
         stroke={color || theme.iconPrimary}
-        strokeLinejoin="round"
         strokeWidth={getGlyphStrokeWidth(24, width)}
-        d="M16.5 9.75H18a3 3 0 0 1 3 3v1.875a3 3 0 0 1-3 3h-1.5V9.75ZM3 12.75a3 3 0 0 1 3-3h1.5v7.875H6a3 3 0 0 1-3-3V12.75Z"
-      />
-      <Path
-        stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={getGlyphStrokeWidth(24, width)}
-        d="M18.75 17.625V21M18.75 21h-5.625M18.75 9.75a6.75 6.75 0 0 0-13.5 0"
       />
     </Svg>
   )

@@ -1,8 +1,7 @@
 import React, { FC } from 'react'
-import { G, Path, Svg, SvgProps } from 'react-native-svg'
+import Svg, { Path, SvgProps } from 'react-native-svg'
 
 import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
-
 import useTheme from '@common/hooks/useTheme'
 
 const NewsletterIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -13,19 +12,14 @@ const NewsletterIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
 }) => {
   const { theme } = useTheme()
   return (
-    <Svg viewBox="-2.25 -2.25 30 26.4" width={width} height={height} {...rest}>
-      <G
-        fill="none"
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
+      <Path
+        d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7ZM3.5 6.5 12 13l8.5-6.5"
         stroke={color || theme.iconPrimary}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={getGlyphStrokeWidth(30, width)}
-      >
-        <Path d="M.75 6.75c0-4.2 2.4-6 6-6h12c3.6 0 6 1.8 6 6v8.4c0 4.2-2.4 6-6 6h-12" />
-        <Path d="m18.75 7.35-3.756 3a3.8 3.8 0 0 1-4.5 0l-3.744-3" />
-        <Path d="M.75 16.35h7.2" />
-        <Path d="M.75 11.55h3.6" />
-      </G>
+      />
     </Svg>
   )
 }

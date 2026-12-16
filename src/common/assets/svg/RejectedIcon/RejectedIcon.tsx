@@ -24,7 +24,7 @@ const RejectedIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         <Path
           d={CLOSE_PATH}
           fill="none"
-          stroke="#fff"
+          stroke={theme.primaryBackground}
           strokeLinecap="round"
           strokeWidth={GLYPH_STROKE_WIDTH}
         />

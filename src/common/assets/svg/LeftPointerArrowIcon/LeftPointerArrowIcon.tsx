@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
-import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+import { ARROW_RIGHT_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 interface Props extends Omit<SvgProps, 'strokeWidth'> {}
@@ -17,7 +17,7 @@ const LeftPointerArrowIcon: React.FC<Props> = ({
     // The arrow of the design's icon set, on its 24 grid cropped to the arrow
     <Svg width={width} height={height} viewBox="4 5 16 14" {...props}>
       <Path
-        d="M5 12h14M13 6l6 6-6 6"
+        d={ARROW_RIGHT_PATH}
         fill="none"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
