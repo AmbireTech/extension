@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 
 import AmbireLogoMono from '@common/assets/svg/AmbireLogoMono'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
 import PersonPlusIcon from '@common/assets/svg/PersonPlusIcon'
 import LedgerLetterIcon from '@common/assets/svg/LedgerLetterIcon'
 import NfcIcon from '@common/assets/svg/NfcIcon'
@@ -136,6 +137,13 @@ const ImportExistingAccountSelectorScreen = () => {
           goToNextRoute(ROUTES.trezorConnect)
         },
         icon: TrezorLockIcon
+      },
+      {
+        title: 'GridPlus',
+        onPress: () => {
+          goToNextRoute(ROUTES.latticeConnect)
+        },
+        icon: GridPlusBadgeIcon
       }
     ],
     [goToNextRoute, theme.brand]

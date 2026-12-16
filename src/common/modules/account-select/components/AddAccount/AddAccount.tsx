@@ -115,6 +115,15 @@ const AddAccount = ({
           testID: 'trezor-option'
         },
         {
+          key: 'lattice',
+          text: t('GridPlus'),
+          icon: GridPlusBadgeIcon,
+          onPress: () => {
+            goToNextRoute(ROUTES.latticeConnect)
+          },
+          testID: 'lattice-option'
+        },
+        {
           key: 'qr',
           text: t('QR-based'),
           icon: QrBadgeIcon,

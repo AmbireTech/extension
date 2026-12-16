@@ -8,17 +8,19 @@ import { getAddressFromAddressState, getResolvedDomainName } from '@ambire-commo
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import EnsLogo from '@common/assets/svg/EnsLogo'
-import GnsLogo from '@common/assets/svg/GnsLogo'
-import NamoshiLogo from '@common/assets/svg/NamoshiLogo'
 import AddressBookContact from '@common/components/AddressBookContact'
+import AddressInputFixNotice, {
+  isFixableErrorId
+} from '@common/components/AddressInput/AddressInputFixNotice'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
 import IconButton, { IconButtonSurface } from '@common/components/IconButton'
 import Input, { InputProps } from '@common/components/Input'
+import NameServiceIcon from '@common/components/NameServiceIcon'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import { NO_AUTOFILL_PROPS } from '@common/constants/textInput'
 import useController from '@common/hooks/useController'
+import useEnabledNameServices from '@common/hooks/useEnabledNameServices'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
@@ -79,6 +81,7 @@ const AddressInput: React.FC<Props> = ({
   onScanAddress,
   plainAddressMaxLength,
   isSuccessHidden = false,
+  customBottomLabel,
   // Without the success label, the line kept for messages would be empty most of the time
   preventJumpOnValidationChange = !isSuccessHidden,
   ...rest
@@ -91,6 +94,7 @@ const AddressInput: React.FC<Props> = ({
     rest.backgroundColor && rest.backgroundColor !== theme.primaryBackground ? 'filled' : 'white'
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: domains } = useController('DomainsController', selectDomains)
+  const { addressInputLabel } = useEnabledNameServices()
   const { message, severity } = validation
   const isError = severity === 'error'
   const isSuccessShown = !(isSuccessHidden && severity === 'success')
@@ -119,6 +123,10 @@ const AddressInput: React.FC<Props> = ({
   })
 
   const isClearButtonVisible = !rest.button && !!value && !!withDetails
+
+  const fixNotice = isFixableErrorId(validation.id) && (
+    <AddressInputFixNotice errorId={validation.id} message={message} value={value || ''} />
+  )
 
   const handleClear = useCallback(() => {
     !!onChangeText && onChangeText('')
@@ -184,9 +192,11 @@ const AddressInput: React.FC<Props> = ({
             : ''
         }
         validLabelAppearance={severity ? `${severity}Text` : undefined}
-        error={isError ? message : ''}
+        // The notice takes the place of the error, as it carries a button to fix it
+        error={isError && !fixNotice ? message : ''}
+        customBottomLabel={fixNotice || customBottomLabel}
         isValid={!isError && !isValidationInDomainResolvingState && isSuccessShown}
-        placeholder={placeholder || t('Address / ENS / GNS / Namoshi')}
+        placeholder={placeholder || addressInputLabel}
         bottomLabelStyle={styles.bottomLabel}
         info={
           !isError && severity === 'info'
@@ -232,9 +242,7 @@ const AddressInput: React.FC<Props> = ({
                   <View style={[styles.domainIcons, rest.button ? spacings.pr0 : spacings.prSm]}>
                     {!!resolvedAddressType && (
                       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                        {resolvedAddressType === 'ens' && <EnsLogo state="fresh" />}
-                        {resolvedAddressType === 'namoshi' && <NamoshiLogo isActive />}
-                        {resolvedAddressType === 'gns' && <GnsLogo isActive />}
+                        <NameServiceIcon id={resolvedAddressType} />
                       </View>
                     )}
                   </View>

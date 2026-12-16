@@ -12,7 +12,7 @@ const NO_KEYS: Key[] = []
 
 /**
  * The account's imported keys that can't sign on this device, as they were synced from a device
- * that supports them (e.g. a GridPlus key on mobile). With a network, only its signers there, as
+ * that supports them (e.g. a OneKey key on mobile). With a network, only its signers there, as
  * they may differ per network (a Safe's owners, an Ambire v1 account's signers). Before the
  * account state loads, the keys the account was imported with
  */

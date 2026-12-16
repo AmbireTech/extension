@@ -4,8 +4,9 @@ import { isHexString } from 'ethers'
 import { LATTICE_APP_NAME } from './latticePairing'
 
 /**
- * Where the saved Lattice1 session is kept. In the extension these are the keystore methods,
- * which keep it encrypted with the main key.
+ * Where the saved Lattice1 session is kept. In the extension and the mobile app these are the
+ * keystore methods, which keep it encrypted with the main key. It isn't part of the data the
+ * two sync, so each pairs on its own.
  */
 export type LatticeSessionStore = {
   /**
@@ -64,8 +65,10 @@ export const parseLatticeSession = (saved: string): LatticeSession | null => {
 }
 
 /**
- * The session key Ambire pairs with, the same one the Lattice Connector pairs: the same device
- * ID and password give the same key, so a Lattice1 paired before stays paired.
+ * The session key Ambire pairs with, from the device ID, the password and `LATTICE_APP_NAME`.
+ * In the extension it's the same key the Lattice Connector paired with, so a Lattice1 paired
+ * before stays paired. The mobile app pairs under its own name, so its key differs and its first
+ * connection asks for the code the Lattice1 shows.
  */
 export const deriveLatticeSessionKey = (password: string, deviceId: string): Buffer =>
   crypto

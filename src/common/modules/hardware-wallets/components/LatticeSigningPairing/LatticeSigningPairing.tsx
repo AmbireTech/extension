@@ -1,41 +1,47 @@
 import React, { useCallback } from 'react'
 import { View } from 'react-native'
 
-import Button, { BUTTON_HEIGHT } from '@common/components/Button'
-import FooterGlassView from '@common/components/FooterGlassView'
+import type { ExternalKey } from '@ambire-common/interfaces/keystore'
+import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
-import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
-import CompactFooterButtons from '@common/modules/sign-account-op/components/Footer/CompactFooterButtons'
+import {
+  LatticePairingStatus,
+  LatticePairingSteps
+} from '@common/modules/hardware-wallets/components/LatticePairing'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
-import {
-  LatticePairingStatus,
-  LatticePairingSteps
-} from '@web/modules/hardware-wallet/components/LatticePairing'
 
-import type { LatticeSigningPairingProps } from './LatticeSigningPairing'
-
-/** The wide layout keeps `smaller` buttons, but as tall as the compact ones, like `Estimation` */
-const WIDE_BUTTON_STYLE = { height: BUTTON_HEIGHT }
-const WIDE_CANCEL_BUTTON_STYLE = { ...WIDE_BUTTON_STYLE, ...spacings.mrLg }
+type Props = {
+  /** The type of the key signing, as only a Lattice1 key can need pairing */
+  keyType: ExternalKey['type']
+  /** The signing window's content, shown unless signing waits for the Lattice1 */
+  children: React.ReactNode
+  /**
+   * The picture of the device connecting to Ambire. Shown above the content, or below the steps
+   * of what to check, like in the Ledger connect sheet
+   */
+  illustration: React.ReactNode
+}
 
 const selectSigningStatus = (state: AllControllersMappingType['LatticeController']) =>
   state.signingStatus
 
-const LatticeSigningPairing = ({ keyType, children, illustration }: LatticeSigningPairingProps) => {
+/**
+ * In the hardware wallet signing window, shows that Ambire connects to the Lattice1 before
+ * signing. When a signature waits for it, asks the user to connect it (there is no saved
+ * Lattice1, or it no longer knows Ambire), or tells what to check and offers to try again (it's
+ * off, offline or showing another screen). Otherwise shows `children`. The signing window's
+ * "Cancel request" stops a signature waiting for the Lattice1. Once the Lattice1 shows the
+ * request, it stops signing in Ambire only: the Lattice1 can't cancel a request it shows.
+ */
+const LatticeSigningPairing = ({ keyType, children, illustration }: Props) => {
   const { t } = useTranslation()
   const { state: signingStatus, dispatch } = useController('LatticeController', selectSigningStatus)
-  const { isCompactLayout } = useCompactLayout()
-
-  const cancelSigning = useCallback(
-    () => dispatch({ type: 'method', params: { method: 'cancelSigningConnection', args: [] } }),
-    [dispatch]
-  )
 
   const retryConnecting = useCallback(
     () => dispatch({ type: 'method', params: { method: 'retrySigningConnection', args: [] } }),
@@ -64,28 +70,6 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: LatticeSigni
   }
 
   if (signingStatus === 'unavailable') {
-    const cancelButton = (
-      <Button
-        type="danger"
-        text={t('Cancel signing')}
-        onPress={cancelSigning}
-        hasBottomSpacing={false}
-        size={isCompactLayout ? 'regular' : 'smaller'}
-        style={isCompactLayout ? flexbox.flex1 : WIDE_CANCEL_BUTTON_STYLE}
-        testID="lattice-cancel-signing-button"
-      />
-    )
-    const tryAgainButton = (
-      <Button
-        text={t('Try again')}
-        onPress={retryConnecting}
-        hasBottomSpacing={false}
-        size={isCompactLayout ? 'regular' : 'smaller'}
-        style={isCompactLayout ? common.fullWidth : WIDE_BUTTON_STYLE}
-        testID="lattice-retry-signing-button"
-      />
-    )
-
     return (
       <View style={common.fullWidth}>
         <Text fontSize={16} weight="medium" style={[text.center, spacings.mbLg]}>
@@ -104,19 +88,12 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: LatticeSigni
           </Text>
         </View>
         {illustration}
-        {/* Like the buttons under the fee on the sign screen (see `Estimation`) */}
-        {isCompactLayout ? (
-          <CompactFooterButtons
-            isEvenSplit
-            secondaryActions={cancelButton}
-            primaryAction={tryAgainButton}
-          />
-        ) : (
-          <FooterGlassView size="sm" absolute={false} isSimpleBlur={false}>
-            {cancelButton}
-            {tryAgainButton}
-          </FooterGlassView>
-        )}
+        <Button
+          text={t('Try again')}
+          onPress={retryConnecting}
+          hasBottomSpacing={false}
+          testID="lattice-retry-signing-button"
+        />
       </View>
     )
   }
@@ -129,14 +106,6 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: LatticeSigni
       </Text>
       {/* Once connected, signing goes on by itself */}
       <LatticePairingSteps />
-      <Button
-        type="danger"
-        text={t('Cancel signing')}
-        onPress={cancelSigning}
-        hasBottomSpacing={false}
-        style={spacings.mtLg}
-        testID="lattice-cancel-signing-button"
-      />
     </View>
   )
 }

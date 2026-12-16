@@ -4,6 +4,7 @@ import { IEventEmitterRegistryController } from '@ambire-common/interfaces/event
 import { getDappIdFromUrl, getNormalizedHostnameFromUrl } from '@ambire-common/libs/dapps/helpers'
 import LedgerKeyIterator from '@common/modules/hardware-wallet/libs/ledgerKeyIterator'
 import TrezorKeyIterator from '@common/modules/hardware-wallet/libs/trezorKeyIterator'
+import LatticeKeyIterator from '@common/modules/hardware-wallets/libs/latticeKeyIterator'
 import NfcKeyIterator from '@common/modules/hardware-wallets/libs/nfcKeyIterator'
 import QrKeyIterator from '@common/modules/hardware-wallets/libs/qrKeyIterator'
 import handleProviderRequests from '@common/modules/provider/handleProviderRequests'
@@ -321,6 +322,10 @@ export const handleActions = async (
 
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR': {
       return await mainCtrl.handleAccountPickerInitTrezor(TrezorKeyIterator, params?.requestId)
+    }
+
+    case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_LATTICE': {
+      return await mainCtrl.handleAccountPickerInitLattice(LatticeKeyIterator, params?.requestId)
     }
 
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_QR_WALLET': {

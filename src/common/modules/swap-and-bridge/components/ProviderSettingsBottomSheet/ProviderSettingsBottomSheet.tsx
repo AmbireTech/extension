@@ -11,6 +11,7 @@ import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
 import FatToggle from '@common/components/FatToggle'
+import GroupedToggleRow, { GROUPED_CARD_STYLE } from '@common/components/GroupedToggleRow'
 import HeaderButton from '@common/components/HeaderButton'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
@@ -27,16 +28,15 @@ import type { AllControllersMappingType } from '@common/constants/controllersMap
 
 const SHEET_STYLE = isWeb ? { width: '100%' as const, maxWidth: 480 } : undefined
 const COW_SWAP_PROVIDER_ID = 'cowswap'
-// The grouped list of the design: one card, each logo on a tile, rows split by a line
-const GROUPED_CARD_RADIUS = 24
-const GROUPED_ICON_TILE_STYLE = {
-  width: 64,
+// Wide enough for the Bungee and LI.FI logos
+const ICON_TILE_WIDTH = 64
+const ICON_TILE_STYLE = {
+  width: ICON_TILE_WIDTH,
   height: 40,
   borderRadius: BORDER_RADIUS_SECONDARY,
   ...flexbox.center
 }
-const GROUPED_ROW_STYLE = { columnGap: SPACING_SM }
-const SEPARATOR_STYLE = { position: 'absolute' as const, top: 0, left: 0, right: 0, height: 1 }
+const ROW_STYLE = { columnGap: SPACING_SM }
 
 const selectSwapProviders = (state: AllControllersMappingType['SwapAndBridgeController']) =>
   state.swapProviders
@@ -76,65 +76,48 @@ const ProviderRowComponent = ({
     (nextIsEnabled: boolean) => setProviderEnabled(provider.id, nextIsEnabled),
     [provider.id, setProviderEnabled]
   )
-  const toggle = (
-    <FatToggle
-      testID={`swap-provider-${provider.id}-toggle`}
-      isOn={isEnabled}
-      onToggle={onValueChange}
-      trackStyle={spacings.mr0}
-    />
-  )
+  const toggleTestID = `swap-provider-${provider.id}-toggle`
 
   if (isGrouped) {
     const isCowSwap = provider.id === COW_SWAP_PROVIDER_ID
 
     return (
-      <View style={[flexbox.directionRow, flexbox.alignCenter, GROUPED_ROW_STYLE]}>
-        <View style={[GROUPED_ICON_TILE_STYLE, { backgroundColor: theme.primaryBackground }]}>
-          <ProviderIcon providerId={provider.id} />
-        </View>
-        {/* The line starts after the logo, like an inset list separator */}
-        <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}>
-          {!isFirst && (
-            <View style={[SEPARATOR_STYLE, { backgroundColor: theme.hoverBackground }]} />
-          )}
-          <View style={[flexbox.flex1, spacings.mrSm]}>
-            <Text fontSize={15} weight="medium">
-              {provider.name}
-            </Text>
-            {!isCowSwap && (
-              <Text fontSize={13} appearance="secondaryText" style={spacings.mtMi}>
-                {t('No MEV protection')}
+      <GroupedToggleRow
+        icon={<ProviderIcon providerId={provider.id} />}
+        iconTileWidth={ICON_TILE_WIDTH}
+        title={provider.name}
+        subtitle={isCowSwap ? undefined : t('No MEV protection')}
+        badge={
+          isCowSwap && (
+            <View
+              style={[
+                flexbox.directionRow,
+                flexbox.alignCenter,
+                flexbox.alignSelfStart,
+                spacings.mtMi,
+                spacings.phTy,
+                common.borderRadiusSecondary,
+                { backgroundColor: theme.successBackground, paddingVertical: 2 }
+              ]}
+            >
+              <ShieldCheckFilledIcon width={10} height={12} color={theme.successText} />
+              <Text fontSize={12} weight="medium" color={theme.successText} style={spacings.mlMi}>
+                {t('MEV protected')}
               </Text>
-            )}
-            {isCowSwap && (
-              <View
-                style={[
-                  flexbox.directionRow,
-                  flexbox.alignCenter,
-                  flexbox.alignSelfStart,
-                  spacings.mtMi,
-                  spacings.phTy,
-                  common.borderRadiusSecondary,
-                  { backgroundColor: theme.successBackground, paddingVertical: 2 }
-                ]}
-              >
-                <ShieldCheckFilledIcon width={10} height={12} color={theme.successText} />
-                <Text fontSize={12} weight="medium" color={theme.successText} style={spacings.mlMi}>
-                  {t('MEV protected')}
-                </Text>
-              </View>
-            )}
-          </View>
-          {toggle}
-        </View>
-      </View>
+            </View>
+          )
+        }
+        isFirst={isFirst}
+        isOn={isEnabled}
+        onToggle={onValueChange}
+        toggleTestID={toggleTestID}
+      />
     )
   }
 
   return (
-    <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm, GROUPED_ROW_STYLE]}>
-      <View style={[GROUPED_ICON_TILE_STYLE, { backgroundColor: theme.primaryBackground }]}>
+    <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm, ROW_STYLE]}>
+      <View style={[ICON_TILE_STYLE, { backgroundColor: theme.primaryBackground }]}>
         <ProviderIcon providerId={provider.id} />
       </View>
       <View style={flexbox.flex1}>
@@ -170,7 +153,12 @@ const ProviderRowComponent = ({
           </View>
         )}
       </View>
-      {toggle}
+      <FatToggle
+        testID={toggleTestID}
+        isOn={isEnabled}
+        onToggle={onValueChange}
+        trackStyle={spacings.mr0}
+      />
     </View>
   )
 }
@@ -230,13 +218,9 @@ const SwapProviderSettingsComponent = ({
       <View
         style={
           isGrouped && [
-            spacings.plSm,
-            spacings.pr,
-            {
-              borderRadius: GROUPED_CARD_RADIUS,
-              // Filled like the account rows, so the card's edges show in the sheet
-              backgroundColor: theme.secondaryBackground
-            }
+            GROUPED_CARD_STYLE,
+            // Filled like the account rows, so the card's edges show in the sheet
+            { backgroundColor: theme.secondaryBackground }
           ]
         }
       >

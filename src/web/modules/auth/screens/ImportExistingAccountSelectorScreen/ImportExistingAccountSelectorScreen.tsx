@@ -167,7 +167,7 @@ const ImportExistingAccountSelectorScreen = () => {
         icon: OneKeyBadgeIcon
       },
       {
-        title: 'Grid Plus',
+        title: 'GridPlus',
         onPress: () => {
           goToNextRoute(WEB_ROUTES.latticeConnect)
         },
