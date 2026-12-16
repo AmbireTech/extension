@@ -268,7 +268,10 @@ test.describe('dappSignatureDisplay', { tag: '@dappSignatureDisplay' }, () => {
     )
 
     const swapCard = requestWindow.getByTestId(selectors.transactionCallDyn(2))
-    await expect(swapCard).toContainText('Swap')
+    // The card of a Uniswap swap names the tokens only, the amount is in the simulation below
+    await expect(swapCard, 'The swap should sell USDC and buy WETH').toContainText(
+      /Swap\s*USDC\s*for\s*WETH/
+    )
     await sharedPages.signMessage.expectClearSigningAddress(
       swapCard,
       SA_ADDRESS,

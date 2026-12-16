@@ -22,12 +22,15 @@ export class DappRequestPage extends BasePage {
     return requestWindow.getByTestId(selectors.actionRequestResolveButton)
   }
 
-  /** Changes the amount of the approval in this call card of the sign transaction screen. */
+  /** Opens the approval editor of this call card and saves the new amount. */
   async editApprovalAmount(requestWindow: Page, callCard: Locator, amount: string) {
+    const amountInput = requestWindow.getByTestId(selectors.editApprovalAmountInput)
     const saveButton = requestWindow.getByTestId(selectors.editApprovalSaveButton)
 
     await callCard.getByTestId(selectors.editApprovalButton).click()
-    await requestWindow.getByTestId(selectors.editApprovalAmountInput).fill(amount)
+    // The field shows 0 until the token loads, and then the current amount replaces what was typed
+    await expect(amountInput, 'The editor should load the current amount').not.toHaveValue('0')
+    await amountInput.fill(amount)
     await saveButton.click()
     await expect(saveButton).toBeHidden()
   }
