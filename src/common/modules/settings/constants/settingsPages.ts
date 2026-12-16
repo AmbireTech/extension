@@ -65,7 +65,6 @@ export interface SettingsPage {
   label: PlatformText
   path: string
   Icon: FC<SvgProps>
-  iconSize?: number
   isExternal?: boolean
   /** Extra words the settings search matches, not shown */
   keywords?: string[]
@@ -170,7 +169,6 @@ export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
   'rate-us': {
     label: 'Rate us',
     Icon: StarFilledIcon,
-    iconSize: 18,
     path: EXTENSION_STORE_REVIEWS_URL,
     isExternal: true
   },

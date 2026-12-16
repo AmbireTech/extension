@@ -199,16 +199,14 @@ const Dropdown: FC<Props> = ({
 
   const renderItem = ({ item }: ListRenderItemInfo<DropdownItem>) => {
     const color = item.isDestructive ? theme.errorDecorative : theme.primaryText
-    const { Icon, size } = item.icon
-    // The icon may be drawn past its 24px slot, so every label starts at the same place
-    const iconOverflow = (size - MENU_ICON_SIZE) / 2
+    const Icon = item.icon
 
     return (
       <Pressable onPress={() => onItemPress(item)} accessibilityRole="menuitem">
         {({ hovered }: any) => (
           <View style={[styles.item, hovered && styles.itemHovered]}>
             <View style={styles.iconSlot}>
-              <Icon width={size} height={size} color={color} style={{ margin: -iconOverflow }} />
+              <Icon width={MENU_ICON_SIZE} height={MENU_ICON_SIZE} color={color} />
             </View>
             <Text
               fontSize={17}

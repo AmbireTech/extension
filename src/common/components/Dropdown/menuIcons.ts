@@ -11,21 +11,21 @@ import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
 import SparklesOutlineIcon from '@common/assets/svg/SparklesOutlineIcon'
 
-/** A menu option's icon and the size it is drawn at */
-export type MenuIcon = { Icon: FC<SvgProps>; size: number }
+/** A menu option's icon, drawn at `MENU_ICON_SIZE` */
+export type MenuIcon = FC<SvgProps>
 
 /**
- * The icons of the menu options. Each fills a different share of its box, so each is drawn at
- * the size that makes its ink about 18pt, like an SF Symbol in an iOS menu.
+ * The icons of the menu options. Every icon is drawn on the same 24 grid with the same share of
+ * its box, so all of them are drawn at one size, like the SF Symbols of an iOS menu.
  */
 export const MENU_ICONS = {
-  rename: { Icon: EditPenIcon, size: 30 },
-  details: { Icon: ReceiveIcon, size: 26 },
-  smartSettings: { Icon: SparklesOutlineIcon, size: 26 },
-  settings: { Icon: SettingsIcon, size: 24 },
-  keys: { Icon: SingleKeyIcon, size: 28 },
-  owners: { Icon: PublicAccountsIcon, size: 30 },
-  export: { Icon: ExportIcon, size: 28 },
-  open: { Icon: OpenIcon, size: 30 },
-  remove: { Icon: DeleteIcon, size: 26 }
+  rename: EditPenIcon,
+  details: ReceiveIcon,
+  smartSettings: SparklesOutlineIcon,
+  settings: SettingsIcon,
+  keys: SingleKeyIcon,
+  owners: PublicAccountsIcon,
+  export: ExportIcon,
+  open: OpenIcon,
+  remove: DeleteIcon
 } satisfies Record<string, MenuIcon>

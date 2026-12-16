@@ -12,13 +12,13 @@ const BurgerIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
 }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 28 28" fill="none" {...rest}>
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth={getGlyphStrokeWidth(28, width)}
-        d="M5.833 8.167h16.334M5.833 14h16.334M5.833 19.833h16.334"
+        strokeWidth={getGlyphStrokeWidth(24, width)}
+        d="M4 6h16M4 12h16M4 18h16"
       />
     </Svg>
   )

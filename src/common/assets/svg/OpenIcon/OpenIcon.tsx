@@ -13,13 +13,13 @@ const OpenIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
 }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 20 20" {...rest} fill="none">
+    <Svg width={width} height={height} viewBox="0 0 24 24" {...rest} fill="none">
       <Path
         strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth={getGlyphStrokeWidth(20, width)}
-        d="M11.2 4H16m0 0v4.8M16 4l-6.4 6.4M8.8 4.8H6a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h7.2a2 2 0 0 0 2-2v-2.8"
+        strokeWidth={getGlyphStrokeWidth(24, width)}
+        d="M14 3.5h6.5V10M20.5 3.5l-9 9M10 4.5H5.5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V14"
       />
     </Svg>
   )

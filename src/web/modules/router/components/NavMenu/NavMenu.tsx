@@ -73,7 +73,6 @@ const OTHER_LINKS = [
   {
     key: 'rate-us',
     Icon: StarFilledIcon,
-    iconSize: 18,
     label: 'Rate us',
     path: EXTENSION_STORE_REVIEWS_URL,
     isExternal: true
