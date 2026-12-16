@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { TextInput, View } from 'react-native'
 
 import { AddressState } from '@ambire-common/interfaces/domains'
-import { getNameService, NAME_SERVICE_LABELS } from '@ambire-common/services/nameResolvers'
+import { NAME_SERVICE_LABELS } from '@ambire-common/services/nameResolvers'
 import { validateAddress, Validation } from '@ambire-common/services/validations'
 import { getAddressFromAddressState, getResolvedDomainName } from '@ambire-common/utils/domains'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
@@ -19,6 +19,7 @@ import Input, { InputProps } from '@common/components/Input'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import { NO_AUTOFILL_PROPS } from '@common/constants/textInput'
+import { getTurnedOffNameServiceId } from '@common/hooks/useAddressInput/utils/nameServices'
 import useController from '@common/hooks/useController'
 import useEnabledNameServices from '@common/hooks/useEnabledNameServices'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
@@ -92,13 +93,15 @@ const AddressInput: React.FC<Props> = ({
   const { styles } = useTheme(getStyles)
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: domains } = useController('DomainsController', selectDomains)
-  const { addressInputLabel, setNameServiceEnabled } = useEnabledNameServices()
+  const { addressInputLabel, disabledNameServiceIds, setNameServiceEnabled } =
+    useEnabledNameServices()
   const { message, severity } = validation
   const isError = severity === 'error'
+  // The validation is debounced, so it may still be about the previous value
   const turnedOffNameServiceId =
     validation.id === 'name_service_turned_off'
-      ? getNameService((value || '').trim())?.id
-      : undefined
+      ? getTurnedOffNameServiceId(value || '', disabledNameServiceIds)
+      : null
   const isSuccessShown = !(isSuccessHidden && severity === 'success')
 
   const isValidationInDomainResolvingState = message === 'Resolving domain...'

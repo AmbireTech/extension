@@ -1,20 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { AddressState, AddressStateOptional } from '@ambire-common/interfaces/domains'
-import { getNameService } from '@ambire-common/services/nameResolvers'
 import { Validation } from '@ambire-common/services/validations'
 import { getAddressFromAddressState } from '@ambire-common/utils/domains'
 
 import useEnabledNameServices from '../useEnabledNameServices'
 import useResolveDomain from '../useResolveDomain'
+import { getCanBeDomain, getTurnedOffNameServiceId } from './utils/nameServices'
 import getAddressInputValidation from './utils/validation'
-
-/** Whether the value has a dot that is not its first or last character, so it may be a name */
-const getCanBeDomain = (trimmedValue: string) => {
-  const dotIndex = trimmedValue.indexOf('.')
-
-  return dotIndex !== -1 && dotIndex !== 0 && dotIndex !== trimmedValue.length - 1
-}
 
 interface Props {
   addressState: AddressState
@@ -62,15 +55,10 @@ const useAddressInput = ({
   const { resolveDomain } = useResolveDomain()
   const { enabledNameServiceLabels, disabledNameServiceIds } = useEnabledNameServices()
   // A name of a service the user turned off is not sent for resolution at all
-  const turnedOffNameServiceId = useMemo(() => {
-    const trimmedValue = fieldValue.trim()
-    if (!getCanBeDomain(trimmedValue)) return null
-
-    const nameServiceId = getNameService(trimmedValue)?.id
-    if (!nameServiceId || !disabledNameServiceIds.includes(nameServiceId)) return null
-
-    return nameServiceId
-  }, [fieldValue, disabledNameServiceIds])
+  const turnedOffNameServiceId = useMemo(
+    () => getTurnedOffNameServiceId(fieldValue, disabledNameServiceIds),
+    [fieldValue, disabledNameServiceIds]
+  )
   const [debouncedValidation, setDebouncedValidation] = useState<Validation>({
     severity: 'error',
     message: ''
