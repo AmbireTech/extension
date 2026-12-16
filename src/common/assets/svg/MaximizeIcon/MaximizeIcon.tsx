@@ -17,7 +17,7 @@ const MaximizeIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
       <Path
         strokeLinecap="round"
         strokeLinejoin="round"
-        d="M4 14V20H10M20 10V4H14"
+        d="M4 15v5h5M20 9V4h-5"
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(24, width)}
       />

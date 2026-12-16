@@ -27,7 +27,7 @@ const UploadIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeWidth={getGlyphStrokeWidth(24, width)}
-        d="M9.3 11 12 8.4m0 0 2.7 2.6M12 8.4v10.8"
+        d="M8.5 11.9 12 8.4l3.5 3.5M12 8.4v10.8"
       />
     </Svg>
   )

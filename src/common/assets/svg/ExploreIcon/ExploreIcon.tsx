@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Circle, Path, SvgProps } from 'react-native-svg'
 
-import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+import { dotPath, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const ExploreIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -30,7 +30,7 @@ const ExploreIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
         fill="transparent"
       />
       <Path
-        d="M8.46484 8.46436H8.47484"
+        d={dotPath(8.46484, 8.46436)}
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(19.29, width)}
         strokeLinecap="round"

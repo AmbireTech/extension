@@ -1,7 +1,7 @@
 import React, { FC, memo } from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
-import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+import { CLOCKWISE_ARROW_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const RefreshIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -15,7 +15,7 @@ const RefreshIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
-        d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M17.3 2.7v4h-4"
+        d={CLOCKWISE_ARROW_PATH}
         stroke={iconColor}
         strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"

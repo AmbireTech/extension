@@ -1,8 +1,8 @@
 import React from 'react'
 import { Pressable } from 'react-native'
-import Svg, { Circle, Path } from 'react-native-svg'
+import Svg, { Path } from 'react-native-svg'
 
-import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+import { CIRCLE_PATH, getGlyphStrokeWidth, INFO_MARK_PATH } from '@common/assets/svg/glyphs'
 
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
@@ -33,27 +33,13 @@ const InfoIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
   }, [rest])
 
   const icon = (
-    <Svg width={width} height={height} viewBox="0 0 16 16" fill="none" {...rest}>
-      <Circle
-        strokeWidth={getGlyphStrokeWidth(16, width)}
-        cx="8"
-        cy="8"
-        r="6"
-        stroke={color || theme.iconPrimary}
-      />
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
-        strokeWidth={getGlyphStrokeWidth(16, width)}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         strokeLinejoin="round"
-        fill={color || theme.iconPrimary}
         stroke={color || theme.iconPrimary}
-        d="M8.333 5a.333.333 0 1 1-.666 0 .333.333 0 0 1 .666 0Z"
-      />
-      <Path
-        strokeWidth={getGlyphStrokeWidth(16, width)}
-        strokeLinecap="round"
-        stroke={color || theme.iconPrimary}
-        d="M8 11.333V6.667"
+        d={`${CIRCLE_PATH}${INFO_MARK_PATH}`}
       />
     </Svg>
   )

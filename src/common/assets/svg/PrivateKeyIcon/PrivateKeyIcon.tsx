@@ -1,10 +1,19 @@
 import React from 'react'
-import Svg, { Circle, ClipPath, Defs, G, Path, SvgProps } from 'react-native-svg'
+import Svg, { G, Path, SvgProps } from 'react-native-svg'
 
-import { getGlyphStrokeWidth, SHIELD_PATH } from '@common/assets/svg/glyphs'
+import {
+  getContainedGlyphTransform,
+  getGlyphStrokeWidth,
+  KEY_PATH,
+  SHIELD_PATH
+} from '@common/assets/svg/glyphs'
 
 import useTheme from '@common/hooks/useTheme'
 
+// The shield's outer size, its middle a little below the grid's
+const KEY = getContainedGlyphTransform(12, 12.25, 17)
+
+/** `KEY_PATH` inside `SHIELD_PATH` */
 const PrivateKeyIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   width = 24,
   height = 24,
@@ -12,25 +21,28 @@ const PrivateKeyIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   ...rest
 }) => {
   const { theme } = useTheme()
+  const iconColor = color || theme.iconPrimary
+  const strokeWidth = getGlyphStrokeWidth(24, width)
 
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" {...rest} fill="none">
-      <G
+      <Path
+        d={SHIELD_PATH}
+        stroke={iconColor}
+        strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
-        stroke={color || theme.iconPrimary}
-        strokeWidth={getGlyphStrokeWidth(24, width)}
-        clipPath="url(#private-key-icon)"
-      >
-        <Path d={SHIELD_PATH} />
-        <Circle cx="10.256" cy="13.513" r="2.256" />
-        <Path d="m11.949 11.82 1.974-1.974M14.77 9l-.846.846m0 0 1.41 1.41" />
+      />
+      <G transform={KEY.transform}>
+        <Path
+          d={KEY_PATH}
+          stroke={iconColor}
+          // The shield's line, on the key's 24 grid
+          strokeWidth={strokeWidth / KEY.scale}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </G>
-      <Defs>
-        <ClipPath id="private-key-icon">
-          <Path fill="#fff" d="M0 0h24v24H0z" />
-        </ClipPath>
-      </Defs>
     </Svg>
   )
 }

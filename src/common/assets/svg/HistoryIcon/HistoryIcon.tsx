@@ -1,7 +1,11 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
-import { COUNTERCLOCKWISE_ARROW_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+import {
+  CLOCK_HANDS_PATH,
+  COUNTERCLOCKWISE_ARROW_PATH,
+  getGlyphStrokeWidth
+} from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const HistoryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -14,7 +18,7 @@ const HistoryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
-        d={`${COUNTERCLOCKWISE_ARROW_PATH}M12 8v4l3 2`}
+        d={`${COUNTERCLOCKWISE_ARROW_PATH}${CLOCK_HANDS_PATH}`}
         stroke={color || theme.iconPrimary}
         strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"

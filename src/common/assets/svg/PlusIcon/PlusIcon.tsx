@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
-import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+import { getGlyphStrokeWidth, PLUS_PATH } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
 const PlusIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
@@ -14,7 +14,7 @@ const PlusIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" {...rest}>
       <Path
-        d="M12 5v14M5 12h14"
+        d={PLUS_PATH}
         fill="none"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
