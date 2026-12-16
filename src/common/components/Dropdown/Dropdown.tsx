@@ -15,7 +15,11 @@ import { openBottomSheetsCount } from '@common/components/BottomSheet/bottomShee
 import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
 import usePressedElementScreenPosition from '@common/components/BottomSheet/usePressedElementScreenPosition'
 import FadeInView from '@common/components/FadeInView'
-import { ICON_BUTTON_SIZES } from '@common/components/IconButton'
+import {
+  getIconButtonBackground,
+  ICON_BUTTON_SIZES,
+  IconButtonSurface
+} from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -28,10 +32,13 @@ import { MenuIcon } from './menuIcons'
 import getStyles, {
   DROPDOWN_ITEM_HEIGHT,
   DROPDOWN_VERTICAL_PADDING,
+  DROPDOWN_WIDTH,
   MENU_ICON_SIZE
 } from './styles'
 
 const VIEWPORT_MARGIN = 8
+/** The space between the button and the menu */
+const MENU_GAP = 8
 
 /** An option of the menu, drawn like an iOS pull-down menu item */
 export type DropdownItem = {
@@ -48,10 +55,19 @@ interface Props {
   externalPosition?: { x: number; y: number }
   setExternalPosition?: React.Dispatch<React.SetStateAction<{ x: number; y: number }>>
   onSelect: (item: DropdownItem) => void
+  /** What the ⋮ circle sits on, see `IconButtonSurface` */
+  buttonSurface?: IconButtonSurface
   testID?: string
 }
 
-const Dropdown: FC<Props> = ({ data, externalPosition, setExternalPosition, onSelect, testID }) => {
+const Dropdown: FC<Props> = ({
+  data,
+  externalPosition,
+  setExternalPosition,
+  onSelect,
+  buttonSurface = 'white',
+  testID
+}) => {
   const DropdownButton = useRef(null)
   const { styles, theme } = useTheme(getStyles)
   const { t } = useTranslation()
@@ -101,13 +117,25 @@ const Dropdown: FC<Props> = ({ data, externalPosition, setExternalPosition, onSe
     [isOpen]
   )
 
-  const dropdownTop = useMemo(
-    () =>
-      Math.min(
-        Math.max(VIEWPORT_MARGIN, position.y),
-        windowHeight - dropdownHeight - VIEWPORT_MARGIN
-      ),
-    [dropdownHeight, position.y, windowHeight]
+  // Below the button, or above it when there is no room below, so the button stays free to
+  // close the menu. A menu taller than both falls back to being clamped inside the screen.
+  const dropdownTop = useMemo(() => {
+    const below = position.y + ICON_BUTTON_SIZES.large + MENU_GAP
+    if (below + dropdownHeight <= windowHeight - VIEWPORT_MARGIN) return below
+
+    const above = position.y - MENU_GAP - dropdownHeight
+    if (above >= VIEWPORT_MARGIN) return above
+
+    return Math.min(
+      Math.max(VIEWPORT_MARGIN, position.y),
+      windowHeight - dropdownHeight - VIEWPORT_MARGIN
+    )
+  }, [dropdownHeight, position.y, windowHeight])
+
+  // Right edges lined up with the button, kept inside the screen on both sides
+  const dropdownRight = Math.min(
+    Math.max(VIEWPORT_MARGIN, windowWidth - position.x - ICON_BUTTON_SIZES.large),
+    windowWidth - DROPDOWN_WIDTH - VIEWPORT_MARGIN
   )
 
   // close menu on click outside (web)
@@ -208,7 +236,13 @@ const Dropdown: FC<Props> = ({ data, externalPosition, setExternalPosition, onSe
         accessibilityLabel={t('More options')}
       >
         {/* The button takes the touch, which its position on mobile is read from */}
-        <View style={styles.button} pointerEvents="none">
+        <View
+          style={[
+            styles.button,
+            { backgroundColor: getIconButtonBackground(theme, buttonSurface) }
+          ]}
+          pointerEvents="none"
+        >
           <KebabMenuIcon width={20} height={20} color={theme.secondaryText} />
         </View>
       </Pressable>
@@ -231,11 +265,7 @@ const Dropdown: FC<Props> = ({ data, externalPosition, setExternalPosition, onSe
               style={[
                 styles.dropdown,
                 {
-                  // Opens over the button like an iOS pull-down menu, right edges lined up
-                  right: Math.max(
-                    VIEWPORT_MARGIN,
-                    windowWidth - position.x - ICON_BUTTON_SIZES.large
-                  ),
+                  right: dropdownRight,
                   top: dropdownTop,
                   zIndex
                 }

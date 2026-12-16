@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
 import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -15,10 +16,11 @@ type Props = {
   onPress: () => void
   // Icon-button revealed on hover (e.g. clear recents, disconnect connected apps)
   actionIcon?: React.ReactNode
+  actionLabel?: string
   onActionPress?: () => void
 }
 
-const SectionHeader = ({ icon, title, onPress, actionIcon, onActionPress }: Props) => {
+const SectionHeader = ({ icon, title, onPress, actionIcon, actionLabel, onActionPress }: Props) => {
   const { theme } = useTheme()
   const [isHovered, setIsHovered] = useState(false)
   const [bindAnim, animStyle] = useCustomHover({
@@ -56,10 +58,8 @@ const SectionHeader = ({ icon, title, onPress, actionIcon, onActionPress }: Prop
 
         <RightArrowIcon style={spacings.mlSm} />
       </AnimatedPressable>
-      {actionIcon && onActionPress && isHovered && (
-        <Pressable onPress={onActionPress} hitSlop={8}>
-          {actionIcon}
-        </Pressable>
+      {!!actionIcon && !!actionLabel && !!onActionPress && isHovered && (
+        <IconButton icon={actionIcon} accessibilityLabel={actionLabel} onPress={onActionPress} />
       )}
     </View>
   )

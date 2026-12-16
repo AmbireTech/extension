@@ -192,6 +192,7 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
               {t('Nonce')}
             </Text>
             <IconButton
+              surface="filled"
               size="small"
               testID={`pending-transactions-prev-nonce-${group.network.chainId.toString()}`}
               accessibilityLabel={t('Show previous nonce')}
@@ -205,6 +206,7 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
               {nonceGroup.nonce.toString()}
             </Text>
             <IconButton
+              surface="filled"
               size="small"
               testID={`pending-transactions-next-nonce-${group.network.chainId.toString()}`}
               accessibilityLabel={t('Show next nonce')}

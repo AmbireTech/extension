@@ -149,7 +149,7 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
           hasBottomSpacing={false}
         />
         {!!dropdownOptions.length && (
-          <Dropdown data={dropdownOptions} onSelect={onDropdownSelect} />
+          <Dropdown data={dropdownOptions} onSelect={onDropdownSelect} buttonSurface="filled" />
         )}
       </View>
     </View>

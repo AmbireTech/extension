@@ -171,6 +171,7 @@ const DashboardSearch: FC<Props> = ({ control, placeholder }) => {
                 )}
                 {isSearchFullyExpanded && (
                   <IconButton
+                    surface="filled"
                     size="small"
                     onPress={handleClose}
                     accessibilityLabel={t('Close search')}

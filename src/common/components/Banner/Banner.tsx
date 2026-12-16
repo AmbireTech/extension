@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { StyleSheet, View, ViewStyle } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 
 import { BannerType } from '@ambire-common/interfaces/banner'
 import CloseIcon from '@common/assets/svg/CloseIcon'
@@ -7,7 +7,7 @@ import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import SuccessIcon from '@common/assets/svg/SuccessIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
-import HoverablePressable from '@common/components/HoverablePressable'
+import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -76,8 +76,6 @@ const Banner = React.memo(
     const hasDismissAction = !!dismissButtonText && !!onDismissButtonPress
     const hasActions = hasPrimaryAction || hasDismissAction
     const accentColor = isAccent ? theme.primaryAccent : undefined
-    // The colour the banner's buttons take, so the close button matches them
-    const bannerColor = accentColor || theme[`${type}Text`]
     const hasContentBelowTitle = !singleRow && (!!text || hasActions)
 
     const Icon = useMemo(() => {
@@ -159,31 +157,22 @@ const Banner = React.memo(
             </BannerButton>
           )}
           {!!onCloseIconPress && (
-            <HoverablePressable
+            <IconButton
+              surface="filled"
+              size="small"
               onPress={onCloseIconPress}
-              hitSlop={8}
-              accessibilityRole="button"
               accessibilityLabel={t('Close')}
               testID="banner-button-reject"
-            >
-              <View
-                style={[
-                  styles.closeButton,
-                  // Clear of a button on the same row, so a tap meant for one doesn't hit the other
-                  singleRow && hasActions ? spacings.mlSm : spacings.mlTy
-                ]}
-              >
-                {/* A tint of the banner's own colour, as there is no lighter token for it */}
-                <View
-                  style={[
-                    StyleSheet.absoluteFill,
-                    styles.closeButtonTint,
-                    { backgroundColor: bannerColor }
-                  ]}
+              // Clear of a button on the same row, so a tap meant for one doesn't hit the other
+              style={singleRow && hasActions ? spacings.mlSm : spacings.mlTy}
+              icon={
+                <CloseIcon
+                  width={CLOSE_ICON_SIZE}
+                  height={CLOSE_ICON_SIZE}
+                  color={theme.secondaryText}
                 />
-                <CloseIcon width={CLOSE_ICON_SIZE} height={CLOSE_ICON_SIZE} color={bannerColor} />
-              </View>
-            </HoverablePressable>
+              }
+            />
           )}
         </View>
 

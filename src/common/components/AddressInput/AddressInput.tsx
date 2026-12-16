@@ -13,6 +13,7 @@ import GnsIcon from '@common/assets/svg/GnsIcon'
 import NamoshiIcon from '@common/assets/svg/NamoshiIcon'
 import AddressBookContact from '@common/components/AddressBookContact'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
+import IconButton, { IconButtonSurface } from '@common/components/IconButton'
 import Input, { InputProps } from '@common/components/Input'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
@@ -84,7 +85,10 @@ const AddressInput: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation()
   const { addToast } = useToast()
-  const { styles } = useTheme(getStyles)
+  const { styles, theme } = useTheme(getStyles)
+  // The field is white unless the caller fills it
+  const fieldButtonSurface: IconButtonSurface =
+    rest.backgroundColor && rest.backgroundColor !== theme.primaryBackground ? 'filled' : 'white'
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: domains } = useController('DomainsController', selectDomains)
   const { message, severity } = validation
@@ -129,6 +133,31 @@ const AddressInput: React.FC<Props> = ({
     () => getResolvedDomainName(domains, { resolvedAddress, resolvedAddressType }),
     [domains, resolvedAddress, resolvedAddressType]
   )
+
+  // Scan while empty, clear once filled, unless the caller brings its own button
+  const renderFieldButton = () => {
+    if (rest.button) return null
+    if (!value && onScanAddress)
+      return (
+        <AddressScanButton
+          onScanned={onScanAddress}
+          surface={fieldButtonSurface}
+          style={spacings.mrTy}
+        />
+      )
+    if (!isClearButtonVisible) return null
+
+    return (
+      <IconButton
+        size="small"
+        surface={fieldButtonSurface}
+        onPress={handleClear}
+        accessibilityLabel={t('Clear')}
+        style={spacings.mrTy}
+        icon={<CloseIcon width={8} height={8} color={theme.secondaryText} />}
+      />
+    )
+  }
 
   return (
     <>
@@ -211,6 +240,7 @@ const AddressInput: React.FC<Props> = ({
                   </View>
                 </>
               ))}
+            {renderFieldButton()}
           </>
         }
         customInputContent={
@@ -238,19 +268,6 @@ const AddressInput: React.FC<Props> = ({
               />
             </View>
           ) : null
-        }
-        button={
-          rest.button ||
-          (!value && onScanAddress ? (
-            <AddressScanButton onScanned={onScanAddress} />
-          ) : isClearButtonVisible ? (
-            <View style={{ width: 24, height: 24, ...flexbox.center }}>
-              <CloseIcon width={12} height={12} />
-            </View>
-          ) : null)
-        }
-        buttonProps={
-          isClearButtonVisible ? { ...rest.buttonProps, onPress: handleClear } : rest.buttonProps
         }
       />
     </>

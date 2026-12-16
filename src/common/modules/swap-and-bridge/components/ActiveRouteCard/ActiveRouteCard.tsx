@@ -127,6 +127,7 @@ const ActiveRouteCard = ({ activeRoute }: { activeRoute: SwapAndBridgeActiveRout
     <Panel spacingsSize="small" style={getPanelContainerStyle()}>
       {(activeRoute.routeStatus === 'completed' || activeRoute.routeStatus === 'refunded') && (
         <IconButton
+          surface="filled"
           style={styles.closeIcon}
           onPress={handleRejectActiveRoute}
           accessibilityLabel={t('Close')}

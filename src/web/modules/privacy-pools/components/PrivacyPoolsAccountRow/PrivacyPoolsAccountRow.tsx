@@ -166,6 +166,7 @@ const PrivacyPoolsAccountRow = ({
           {menuOptions.length > 0 && (
             <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
               <Dropdown
+                buttonSurface="filled"
                 data={menuOptions}
                 externalPosition={dropdownPosition}
                 setExternalPosition={setDropdownPosition}

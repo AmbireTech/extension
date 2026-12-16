@@ -13,7 +13,7 @@ import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
 import Dropdown, { DropdownItem, MENU_ICONS } from '@common/components/Dropdown'
 import EditAccountNameBottomSheet from '@common/components/EditAccountNameBottomSheet'
-import IconButton, { ICON_BUTTON_SIZES } from '@common/components/IconButton'
+import IconButton, { ICON_BUTTON_SIZES, IconButtonSurface } from '@common/components/IconButton'
 import EditableAccountName from '@common/components/EditableAccountName'
 import NetworkIcon from '@common/components/NetworkIcon'
 import PendingRequestsBadge from '@common/components/PendingRequestsBadge'
@@ -343,6 +343,15 @@ const Account = ({
   }
 
   // With a menu, the name is renamed from it, so it shows no pencil of its own
+  // The row's buttons are one step off its background
+  const getButtonSurface = (): IconButtonSurface => {
+    if (isOnSecondaryBackground && !isSelectable) return 'white'
+    // Turns from grey to white on hover, which only the web has
+    if (inverseInteractionColors && isWeb) return 'changing'
+    return 'filled'
+  }
+  const buttonSurface = getButtonSurface()
+
   const label =
     !withSettings || options.withOptionsButton ? (
       // A read-only label needs no row around it, and this screen mounts one of
@@ -362,6 +371,7 @@ const Account = ({
           name={account.preferences.label}
           onSave={onSave}
           textProps={NAME_TEXT_PROPS}
+          buttonSurface={buttonSurface}
         />
       </View>
     )
@@ -469,18 +479,20 @@ const Account = ({
       {renderRightChildren && renderRightChildren()}
       {!isWeb && withCopy && (
         <IconButton
+          surface={buttonSurface}
           onPress={handleCopy}
           accessibilityLabel={t('Copy address')}
           icon={<CopyIcon width={20} height={20} color={theme.secondaryText} />}
         />
       )}
-      {withReceive && <ReceiveButton address={addr} size="large" />}
+      {withReceive && <ReceiveButton address={addr} size="large" surface={buttonSurface} />}
       {!!options.withOptionsButton && (
         <Dropdown
           data={submenu}
           externalPosition={dropdownPosition}
           setExternalPosition={setDropdownPosition}
           onSelect={onDropdownSelect}
+          buttonSurface={buttonSurface}
           testID={`account-options-${addr}`}
         />
       )}

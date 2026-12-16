@@ -191,6 +191,7 @@ const Alert = ({
 
   const closeButton = !!onClose && (
     <IconButton
+      surface="filled"
       size="small"
       onPress={onClose}
       accessibilityLabel={t('Close')}

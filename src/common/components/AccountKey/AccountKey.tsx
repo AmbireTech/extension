@@ -242,6 +242,7 @@ const AccountKey: React.FC<Props> = ({
           {!!menuItems.length && (
             <View>
               <Dropdown
+                buttonSurface="filled"
                 data={menuItems}
                 externalPosition={menuPosition}
                 setExternalPosition={setMenuPosition}

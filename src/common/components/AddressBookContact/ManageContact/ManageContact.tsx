@@ -7,6 +7,7 @@ import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Dialog from '@common/components/Dialog'
 import DialogButton from '@common/components/Dialog/DialogButton'
 import DialogFooter from '@common/components/Dialog/DialogFooter'
+import { isWeb } from '@common/config/env'
 import Dropdown, { DropdownItem, MENU_ICONS } from '@common/components/Dropdown'
 import EditNameBottomSheet from '@common/components/EditNameBottomSheet'
 import Input from '@common/components/Input'
@@ -94,7 +95,12 @@ const ManageContact: FC<Props> = ({ address, name, canRename, canDelete }) => {
 
   return (
     <>
-      <Dropdown data={menu} onSelect={onSelect} />
+      <Dropdown
+        data={menu}
+        onSelect={onSelect}
+        // The contact row turns grey on hover, which only the web has
+        buttonSurface={isWeb ? 'changing' : 'white'}
+      />
       {isRenameSheetMounted && (
         <EditNameBottomSheet
           id="edit-contact-name"

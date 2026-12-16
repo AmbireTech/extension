@@ -9,7 +9,7 @@ import PlainAddress from '@common/components/AccountAddress/PlainAddress'
 import PlainAddressWithCopy from '@common/components/AccountAddress/PlainAddressWithCopy'
 import DomainBadge from '@common/components/Avatar/DomainBadge'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
-import IconButton, { IconButtonSize } from '@common/components/IconButton'
+import IconButton, { IconButtonSize, IconButtonSurface } from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
@@ -45,10 +45,12 @@ interface Props extends Omit<ReturnType<typeof useReverseLookup>, 'updatedAt' | 
 
 export const ReceiveButton = memo(function ReceiveButton({
   address,
-  size = 'small'
+  size = 'small',
+  surface
 }: {
   address: string
   size?: IconButtonSize
+  surface?: IconButtonSurface
 }) {
   const { t } = useTranslation()
   const { theme } = useTheme()
@@ -63,6 +65,7 @@ export const ReceiveButton = memo(function ReceiveButton({
   return (
     <IconButton
       size={size}
+      surface={surface}
       onPress={handleReceive}
       accessibilityLabel={t('Receive')}
       style={spacings.mlTy}

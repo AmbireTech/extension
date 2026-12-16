@@ -28,12 +28,11 @@ interface Style {
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
-    // The grey circle of the icon buttons, which ends a row
+    // The circle of the icon buttons, which ends a row. Its color comes from what it sits on
     button: {
       width: ICON_BUTTON_SIZES.large,
       height: ICON_BUTTON_SIZES.large,
       borderRadius: ICON_BUTTON_SIZES.large / 2,
-      backgroundColor: theme.hoverBackground,
       position: 'relative',
       ...flexbox.justifyCenter,
       ...flexbox.alignCenter

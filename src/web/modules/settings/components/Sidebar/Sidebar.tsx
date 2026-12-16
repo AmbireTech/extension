@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View, ViewStyle } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 
 import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
 import DashboardIcon from '@common/assets/svg/DashboardIcon'
 import GlassView from '@common/components/GlassView'
+import HeaderButton from '@common/components/HeaderButton'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
 import useNavigation from '@common/hooks/useNavigation'
@@ -14,7 +15,6 @@ import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import SettingsLink from '@common/modules/settings/components/SettingsLink'
 import SettingsSearch from '@common/modules/settings/components/SettingsSearch'
 import useSettingsPages from '@common/modules/settings/hooks/useSettingsPages'
-import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -73,16 +73,13 @@ const Sidebar = ({ activeLink }: { activeLink?: string }) => {
             </Text>
           </View>
           {!!validBackRoute && (
-            <Pressable
-              style={{ width: BUTTON_HEIGHT, height: BUTTON_HEIGHT, ...flexbox.center }}
+            <HeaderButton
+              icon={<DashboardIcon width={24} height={24} color={theme.primaryText} />}
+              accessibilityLabel={t('Dashboard')}
               onPress={() => {
                 navigate(WEB_ROUTES.dashboard)
               }}
-            >
-              {({ hovered }: any) => (
-                <DashboardIcon color={hovered ? theme.primaryText : theme.iconPrimary} />
-              )}
-            </Pressable>
+            />
           )}
         </View>
         <SettingsSearch style={SETTINGS_SEARCH_STYLE}>

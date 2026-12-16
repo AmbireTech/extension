@@ -148,6 +148,7 @@ const DeFiPositionHeader: FC<Props> = ({
             </Text>
             {dappUrl && (
               <IconButton
+                surface="filled"
                 size="small"
                 onPress={openDAppUrl}
                 accessibilityLabel={t('Open app')}

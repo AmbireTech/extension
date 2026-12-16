@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import { Account } from '@ambire-common/interfaces/account'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import EditAccountNameBottomSheet from '@common/components/EditAccountNameBottomSheet'
-import IconButton from '@common/components/IconButton'
+import IconButton, { IconButtonSurface } from '@common/components/IconButton'
 import Text, { Props as TextProps } from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
@@ -21,6 +21,8 @@ type Props = {
   onSave: (name: string) => Promise<void>
   textProps?: TextProps
   disabled?: boolean
+  /** What the pencil's circle sits on. Grey by default, the personalize cards */
+  buttonSurface?: IconButtonSurface
   testID?: string
 }
 
@@ -34,6 +36,7 @@ const EditableAccountName = ({
   onSave,
   textProps,
   disabled,
+  buttonSurface = 'filled',
   testID = 'edit-account-name'
 }: Props) => {
   const { t } = useTranslation()
@@ -58,6 +61,7 @@ const EditableAccountName = ({
       {!disabled && (
         <IconButton
           size="small"
+          surface={buttonSurface}
           onPress={openSheet}
           accessibilityLabel={t('Edit account name')}
           testID={`edit-btn-for-${testID}`}

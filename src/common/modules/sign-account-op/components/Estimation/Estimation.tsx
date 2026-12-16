@@ -965,6 +965,7 @@ const Estimation = ({
           {signAccountOpState.canAccountBroadcastByItself && (
             <>
               <IconButton
+                surface="filled"
                 onPress={openAdvancedOptions}
                 style={!!selectedFee && spacings.mlTy}
                 accessibilityLabel={t('Advanced fee settings')}
