@@ -5,6 +5,8 @@ import { Page } from '@playwright/test'
 import { clickButtonThatClosesWindow, REQUEST_WINDOW_CLOSE_TIMEOUT } from '../utils/requestWindow'
 import { BasePage } from './basePage'
 
+const CUSTOM_FEE_PLACEHOLDER = '0'
+
 /** The request windows that an app opens, other than connecting and signing a message. */
 export class DappRequestPage extends BasePage {
   /** The button of the sign transaction screen that must be held down when the app or the recipient is flagged. */
@@ -20,6 +22,36 @@ export class DappRequestPage extends BasePage {
   /** The approve button of a request screen with the standard footer, such as add network or add token. */
   resolveButton(requestWindow: Page) {
     return requestWindow.getByTestId(selectors.actionRequestResolveButton)
+  }
+
+  /** The mark of the fee speed select while a fee that the user typed is in use. */
+  customFeeMark(signScreen: Page) {
+    return signScreen
+      .getByTestId(selectors.transaction.feeSpeedSelectDropdown)
+      .getByTestId(selectors.transaction.feeSpeedCustom)
+  }
+
+  /** Opens the sheet for a custom fee and returns the sheet, its max fee field and its Save button. */
+  async openCustomFeeSheet(signScreen: Page) {
+    await signScreen.getByTestId(selectors.transaction.advancedOptionsButton).click()
+    const sheet = signScreen.getByTestId(selectors.bottomSheet)
+
+    return {
+      sheet,
+      // The fields have no test ID, and the max fee is the first one
+      maxFeeField: sheet.getByPlaceholder(CUSTOM_FEE_PLACEHOLDER, { exact: true }).first(),
+      saveButton: signScreen.getByTestId(selectors.transaction.saveCustomGasButton)
+    }
+  }
+
+  /** Signs the transaction on a sign screen with a mocked broadcast, and closes the window. */
+  async signAndClose(signScreen: Page) {
+    await this.signTransaction({
+      signPage: signScreen,
+      signButton: this.transactionClickButton(signScreen),
+      successLocator: signScreen.getByTestId(selectors.transaction.explorer.txnSignedStep)
+    })
+    await signScreen.close()
   }
 
   /**

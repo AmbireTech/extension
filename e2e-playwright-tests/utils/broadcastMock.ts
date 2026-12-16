@@ -26,6 +26,7 @@ export const RPC_METHODS = {
   sendUserOperation: 'eth_sendUserOperation',
   estimateUserOperationGas: 'eth_estimateUserOperationGas',
   getTransactionReceipt: 'eth_getTransactionReceipt',
+  getTransactionByHash: 'eth_getTransactionByHash',
   getTransactionCount: 'eth_getTransactionCount',
   estimateGas: 'eth_estimateGas',
   blockNumber: 'eth_blockNumber',
@@ -106,6 +107,10 @@ type MockedTransaction = {
   hash: string
   from: string
   to: string
+  /** Missing for a user operation, as the bundler signs its transaction */
+  signedTransaction?: Transaction
+  /** A pending transaction has no receipt and its nonce is not used yet */
+  isPending: boolean
   userOperation?: MockedUserOperation
   /** The latest block when the receipt was first asked for, so the app can load that block */
   blockNumber?: number
@@ -149,6 +154,37 @@ const jsonRpcResult = (call: JsonRpcCall, result: unknown): JsonRpcResponse => (
   result
 })
 
+/** The answer of a node for a transaction that waits in its mempool. */
+const toPendingTransactionResponse = (transaction: Transaction) => {
+  const { signature } = transaction
+  if (!signature) throw new Error('the pending transaction has no signature')
+
+  return {
+    hash: transaction.hash,
+    type: toQuantity(transaction.type ?? 0),
+    chainId: toQuantity(transaction.chainId),
+    nonce: toQuantity(transaction.nonce),
+    from: transaction.from,
+    to: transaction.to,
+    value: toQuantity(transaction.value),
+    input: transaction.data,
+    gas: toQuantity(transaction.gasLimit),
+    gasPrice: toQuantity(transaction.gasPrice ?? transaction.maxFeePerGas ?? 0),
+    ...(transaction.maxFeePerGas !== null && {
+      maxFeePerGas: toQuantity(transaction.maxFeePerGas),
+      maxPriorityFeePerGas: toQuantity(transaction.maxPriorityFeePerGas ?? 0)
+    }),
+    accessList: transaction.accessList ?? [],
+    r: signature.r,
+    s: signature.s,
+    v: toQuantity(signature.v),
+    yParity: toQuantity(signature.yParity),
+    blockHash: null as string | null,
+    blockNumber: null as string | null,
+    transactionIndex: null as string | null
+  }
+}
+
 const isFailureOf = (failure: JsonRpcFailure, call: JsonRpcCall, url: URL) =>
   (!failure.url || `${url.host}${url.pathname}`.startsWith(failure.url)) &&
   (!failure.methods || failure.methods.includes(call.method))
@@ -179,7 +215,10 @@ class BroadcastMock {
 
   #transactionsByUserOperationHash = new Map<string, MockedTransaction>()
 
-  #noncesBySender = new Map<string, number[]>()
+  /** Every raw transaction the app sent, in order, also the ones that were replaced */
+  readonly signedTransactions: Transaction[] = []
+
+  #isHoldingTransactions = false
 
   #hasSeenBackgroundRequest = false
 
@@ -236,6 +275,38 @@ class BroadcastMock {
     return () => {
       this.#failures.delete(failure)
     }
+  }
+
+  /** Keeps every raw transaction sent from now on pending until `confirmTransaction` runs for it. */
+  holdTransactions() {
+    this.#isHoldingTransactions = true
+  }
+
+  /** Confirms a pending transaction. The ones it takes the place of are gone from the chain. */
+  confirmTransaction({ hash }: Transaction) {
+    const transaction = this.#transactionsByHash.get(toLowerHash(hash))
+    if (!transaction?.isPending) {
+      throw new Error(`The broadcast mock holds no pending transaction ${hash}`)
+    }
+
+    transaction.isPending = false
+    this.#transactionsByHash.forEach((other, key) => {
+      const isReplaced =
+        other.isPending &&
+        other.from === transaction.from &&
+        other.signedTransaction?.nonce === transaction.signedTransaction?.nonce
+      if (isReplaced) this.#transactionsByHash.delete(key)
+    })
+  }
+
+  #getSentNonces(sender: unknown, { onlyConfirmed = false } = {}) {
+    return [...this.#transactionsByHash.values()].flatMap(
+      ({ from, isPending, signedTransaction }) => {
+        if (!signedTransaction || toLowerHash(from) !== toLowerHash(sender)) return []
+
+        return onlyConfirmed && isPending ? [] : [signedTransaction.nonce]
+      }
+    )
   }
 
   #findFailure(call: JsonRpcCall, url: URL) {
@@ -374,8 +445,20 @@ class BroadcastMock {
       case RPC_METHODS.getTransactionReceipt: {
         const transaction = this.#transactionsByHash.get(toLowerHash(params[0]))
         if (!transaction) return FORWARD
+        if (transaction.isPending) return { kind: 'answer', getResult: async () => null }
 
         return { kind: 'answer', getResult: () => this.#getReceipt(transaction, route) }
+      }
+
+      case RPC_METHODS.getTransactionByHash: {
+        const transaction = this.#transactionsByHash.get(toLowerHash(params[0]))
+        const signedTransaction = transaction?.signedTransaction
+        if (!transaction?.isPending || !signedTransaction) return FORWARD
+
+        return {
+          kind: 'answer',
+          getResult: async () => toPendingTransactionResponse(signedTransaction)
+        }
       }
 
       case RPC_METHODS.getUserOperationReceipt: {
@@ -409,8 +492,8 @@ class BroadcastMock {
       }
 
       case RPC_METHODS.getTransactionCount: {
-        const nonces = this.#noncesBySender.get(toLowerHash(params[0]))
-        if (!nonces) return FORWARD
+        const nonces = this.#getSentNonces(params[0], { onlyConfirmed: true })
+        if (!nonces.length) return FORWARD
 
         // The chain never counts a mocked transaction, so count it here
         const nextNonce = BigInt(Math.max(...nonces) + 1)
@@ -423,11 +506,11 @@ class BroadcastMock {
 
       case RPC_METHODS.estimateGas: {
         const { from, nonce } = params[0] ?? {}
-        const nonces = this.#noncesBySender.get(toLowerHash(from))
+        const nonces = this.#getSentNonces(from)
         // A call after a mocked one of the same sender runs on a chain that misses the mocked
         // one, e.g. a swap whose approval never landed, so the chain cannot estimate it
         const isAfterMockedTransaction =
-          !!nonces && nonce !== undefined && Number(nonce) > Math.min(...nonces)
+          !!nonces.length && nonce !== undefined && Number(nonce) > Math.min(...nonces)
         if (!isAfterMockedTransaction) return FORWARD
 
         return { kind: 'answer', getResult: async () => toQuantity(MOCKED_GAS_LIMIT) }
@@ -450,13 +533,11 @@ class BroadcastMock {
     this.#transactionsByHash.set(hash.toLowerCase(), {
       hash,
       from,
-      to: transaction.to ?? ZeroAddress
+      to: transaction.to ?? ZeroAddress,
+      signedTransaction: transaction,
+      isPending: this.#isHoldingTransactions
     })
-    const senderKey = from.toLowerCase()
-    this.#noncesBySender.set(senderKey, [
-      ...(this.#noncesBySender.get(senderKey) ?? []),
-      transaction.nonce
-    ])
+    this.signedTransactions.push(transaction)
     this.answeredBroadcastCount += 1
 
     return hash
@@ -472,6 +553,7 @@ class BroadcastMock {
       hash: keccak256(userOperationHash),
       from: MOCKED_BUNDLER_ADDRESS,
       to: ERC_4337_ENTRYPOINT,
+      isPending: false,
       userOperation: {
         hash: userOperationHash,
         sender: userOperation.sender,
@@ -615,6 +697,33 @@ export const failJsonRpcCalls = (context: BrowserContext, failure: JsonRpcFailur
 /** How many transactions the mock in `context` accepted. A refused one does not count. */
 export const getMockedBroadcastCount = (context: BrowserContext) =>
   getActiveMock(context).answeredBroadcastCount
+
+/**
+ * Keeps the raw transactions that the app in `context` sends from now on pending, until
+ * `confirmMockedTransaction` runs for each. User operations are still confirmed at once.
+ */
+export const holdMockedTransactions = (context: BrowserContext) =>
+  getActiveMock(context).holdTransactions()
+
+/**
+ * Confirms a pending transaction of `context` and drops the ones with the same sender and nonce.
+ * Throws when the transaction is not pending.
+ */
+export const confirmMockedTransaction = (context: BrowserContext, transaction: Transaction) =>
+  getActiveMock(context).confirmTransaction(transaction)
+
+/** The last raw transaction that the app in `context` sent. Throws unless it sent `expectedCount` so far. */
+export const getLastMockedTransaction = (context: BrowserContext, expectedCount: number) => {
+  const { signedTransactions } = getActiveMock(context)
+  const transaction = signedTransactions.at(-1)
+  if (!transaction || signedTransactions.length !== expectedCount) {
+    throw new Error(
+      `The app sent ${signedTransactions.length} raw transactions instead of ${expectedCount}`
+    )
+  }
+
+  return transaction
+}
 
 /** Throws when the mock in `context` blocked a request, or answered no broadcast after signing. */
 export const expectBroadcastMocked = (context: BrowserContext) => {

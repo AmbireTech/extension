@@ -4,7 +4,7 @@ import BootstrapContext from 'interfaces/bootstrapContext'
 import Tabs from 'interfaces/tabs'
 import Token from 'interfaces/token'
 
-import { expect } from '@playwright/test'
+import { expect, Page } from '@playwright/test'
 
 import { BasePage, parseUsdAmount } from './basePage'
 
@@ -141,6 +141,39 @@ export class DashboardPage extends BasePage {
       selectors.dashboard.noTransactionOnActivityTab,
       "Ambire doesn't retrieve transactions made before installing the extension, but you can check your address on etherscan.io."
     )
+  }
+
+  /** The mark on a token that shows how much of it a pending transaction moves. */
+  confirmingMark(token: Token) {
+    return this.page.getByTestId(selectors.dashboard.tokenConfirming(token.address, token.chainId))
+  }
+
+  /** Opens Activity and checks that its only transaction shows each of `texts`. */
+  async expectSingleActivityRow(...texts: string[]) {
+    await this.navigateToDashboard()
+    await this.click(selectors.dashboard.activityTabButton)
+    const row = this.page.getByTestId(selectors.settings.historyTransactionRow)
+
+    for (const text of texts) {
+      await expect(row.first(), `the Activity row shows "${text}"`).toContainText(text)
+    }
+    await expect(row, 'transactions in Activity').toHaveCount(1)
+  }
+
+  /** Opens the details of the only transaction in Activity, which has to be open already. */
+  async openActivityDetails() {
+    await this.page.getByTestId(selectors.settings.historyTransactionRow).click()
+    const details = this.page.getByTestId(selectors.dashboard.activityTransactionDetails)
+    await expect(details).toBeVisible()
+
+    return details
+  }
+
+  /** Presses Speed up or Cancel of the pending transaction in Activity. Returns the sign screen. */
+  async openReplacement(buttonTestId: string): Promise<Page> {
+    await this.openActivityDetails()
+
+    return this.handleNewPage(this.page.getByTestId(buttonTestId))
   }
 
   // TODO: use this method to check activity tab after POM refactor
