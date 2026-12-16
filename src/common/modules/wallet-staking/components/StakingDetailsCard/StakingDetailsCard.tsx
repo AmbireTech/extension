@@ -50,12 +50,7 @@ const StakingDetailsCard = ({ form }: Props) => {
               testID="wallet-staking-fee-details-button"
               childrenPosition="right"
             >
-              <RightArrowIcon
-                width={10}
-                height={10}
-                color={theme.primaryAccent}
-                style={spacings.mlMi}
-              />
+              <RightArrowIcon color={theme.primaryAccent} style={spacings.mlMi} />
             </Button>
           </View>
           <View style={styles.feePreviewValues}>

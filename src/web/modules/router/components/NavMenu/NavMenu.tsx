@@ -144,8 +144,8 @@ const NavMenu = () => {
                     id: expandViewTooltipId,
                     content: t('Expand view')
                   })}
-                  width={22}
-                  height={22}
+                  width={24}
+                  height={24}
                 />
               }
               accessibilityLabel={t('Expand view')}

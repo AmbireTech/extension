@@ -796,13 +796,7 @@ const Estimation = ({
             >
               {isCustomFeeSpeedSelected ? t('Custom') : t(getFeeSpeedLabelText(selectedFee.speed))}
             </Text>
-            <View style={spacings.mlTy}>
-              {isMenuOpen ? (
-                <UpArrowIcon width={12} height={7} />
-              ) : (
-                <DownArrowIcon width={12} height={7} />
-              )}
-            </View>
+            <View style={spacings.mlTy}>{isMenuOpen ? <UpArrowIcon /> : <DownArrowIcon />}</View>
           </View>
         </HoverablePressable>
       )

@@ -205,7 +205,7 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
                 !hasPrevNonce && styles.nonceNavigationButtonDisabled
               ]}
             >
-              <LeftArrowIcon width={6} height={11} color={theme.tertiaryText} />
+              <LeftArrowIcon color={theme.tertiaryText} />
             </HoverablePressable>
             <Text fontSize={16} weight="semiBold" color={nonceColor} style={spacings.mhTy}>
               {nonceGroup.nonce.toString()}
@@ -223,7 +223,7 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
                 !hasNextNonce && styles.nonceNavigationButtonDisabled
               ]}
             >
-              <RightArrowIcon width={6} height={11} color={theme.tertiaryText} />
+              <RightArrowIcon color={theme.tertiaryText} />
             </HoverablePressable>
           </View>
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtTy]}>

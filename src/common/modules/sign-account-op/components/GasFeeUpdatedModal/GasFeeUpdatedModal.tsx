@@ -128,7 +128,7 @@ const GasFeeUpdatedModal = ({ signAccountOpState, onAccept, onCancel }: Props) =
               <FeeValue fee={signAccountOpState.previousFee} token={token} />
             </View>
             <View style={[styles.arrowColumn, flexbox.center]}>
-              <RightArrowIcon color={theme.secondaryText} width={8} height={15} />
+              <RightArrowIcon color={theme.secondaryText} />
             </View>
             <View testID="updated-fee-amount" style={[flexbox.flex1]}>
               <FeeValue fee={updatedFee} token={token} />

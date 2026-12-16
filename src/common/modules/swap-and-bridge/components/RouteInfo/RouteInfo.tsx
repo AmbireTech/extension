@@ -204,8 +204,6 @@ const RouteInfo: FC<Props> = ({
             childrenPosition="right"
           >
             <RightArrowIcon
-              width={10}
-              height={10}
               color={isFeeSuccess ? theme.primaryBackground : theme.onAccent}
               style={spacings.mlMi}
             />

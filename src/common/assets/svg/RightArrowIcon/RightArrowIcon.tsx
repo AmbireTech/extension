@@ -14,7 +14,7 @@ interface Props extends Omit<LegendsSvgProps, 'strokeWidth'> {
   height?: number
 }
 
-const RightArrowIcon: React.FC<Props> = ({ width = 8, height = 15, color, ...rest }) => {
+const RightArrowIcon: React.FC<Props> = ({ width = 7, height = 12, color, ...rest }) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox={HORIZONTAL_CHEVRON_VIEW_BOX} {...rest}>

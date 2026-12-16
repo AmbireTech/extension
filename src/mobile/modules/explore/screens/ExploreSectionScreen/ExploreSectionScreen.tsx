@@ -193,7 +193,7 @@ const ExploreSectionScreen = () => {
     if (sectionType === 'recent') {
       return (
         <HeaderButton
-          icon={<DeleteIcon width={22} height={22} color={theme.primaryText} />}
+          icon={<DeleteIcon width={24} height={24} color={theme.primaryText} />}
           accessibilityLabel={t('Clear recent apps')}
           onPress={handleClearRecentPress}
         />
@@ -202,7 +202,7 @@ const ExploreSectionScreen = () => {
     if (sectionType === 'connected') {
       return (
         <HeaderButton
-          icon={<ConnectedIcon width={22} height={22} color={theme.errorDecorative} />}
+          icon={<ConnectedIcon width={24} height={24} color={theme.errorDecorative} />}
           accessibilityLabel={t('Disconnect all apps')}
           onPress={handleDisconnectAllPress}
         />

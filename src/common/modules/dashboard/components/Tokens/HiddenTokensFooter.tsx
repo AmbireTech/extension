@@ -48,7 +48,7 @@ const HiddenTokensFooter = ({ hiddenTokensCount, isNetworkFiltered }: Props) => 
             })}{' '}
             {isNetworkFiltered && t('on this network')}
           </Text>
-          <RightArrowIcon height={12} color={theme.secondaryText as string} />
+          <RightArrowIcon color={theme.secondaryText as string} />
         </Pressable>
       )}
     </View>

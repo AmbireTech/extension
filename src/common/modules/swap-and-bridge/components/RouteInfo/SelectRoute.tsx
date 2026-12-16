@@ -42,7 +42,7 @@ const SelectRoute: FC<Props> = ({ shouldEnableRoutesSelection, openRoutesModal }
       >
         {t('Select route')}
       </Text>
-      <RightArrowIcon width={10} height={10} color={theme.linkText} />
+      <RightArrowIcon color={theme.linkText} />
     </Pressable>
   )
 }

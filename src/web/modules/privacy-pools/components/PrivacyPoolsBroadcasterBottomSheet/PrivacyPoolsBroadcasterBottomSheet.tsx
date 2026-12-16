@@ -158,7 +158,7 @@ const PrivacyPoolsBroadcasterButtonComponent = ({ onPress }: { onPress: () => vo
 
   return (
     <HeaderButton
-      icon={<SettingsIcon width={22} height={22} color={theme.primaryText} />}
+      icon={<SettingsIcon width={24} height={24} color={theme.primaryText} />}
       accessibilityLabel={t('Send settings')}
       onPress={onPress}
       testID="privacy-pools-broadcaster-settings-button"

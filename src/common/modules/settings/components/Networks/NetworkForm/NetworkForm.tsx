@@ -967,12 +967,8 @@ const NetworkForm = ({
                             number: rpcUrls.length - COLLAPSED_RPC_URLS_COUNT
                           })}
                       </Text>
-                      {!!showAllRpcUrls && (
-                        <UpArrowIcon width={12} height={6} color={theme.linkText} />
-                      )}
-                      {!showAllRpcUrls && (
-                        <DownArrowIcon width={12} height={6} color={theme.linkText} />
-                      )}
+                      {!!showAllRpcUrls && <UpArrowIcon color={theme.linkText} />}
+                      {!showAllRpcUrls && <DownArrowIcon color={theme.linkText} />}
                     </Pressable>
                   )}
                 </View>

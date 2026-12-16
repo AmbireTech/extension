@@ -68,7 +68,7 @@ const DashboardHeader = () => {
               {...bindNetworkStatusesAnim}
             >
               <Animated.View style={networkStatusesAnimStyle}>
-                <NetworkStatusesIcon width={22} height={22} color="#FFFFFF" />
+                <NetworkStatusesIcon width={24} height={24} color="#FFFFFF" />
               </Animated.View>
             </Pressable>
           )}
@@ -82,7 +82,7 @@ const DashboardHeader = () => {
             {...bindBurgerAnim}
           >
             <Animated.View style={burgerAnimStyle}>
-              <BurgerIcon color="#FFFFFF" width={22} height={22} />
+              <BurgerIcon color="#FFFFFF" width={24} height={24} />
             </Animated.View>
           </Pressable>
         </View>

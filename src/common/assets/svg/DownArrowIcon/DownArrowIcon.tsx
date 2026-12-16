@@ -15,7 +15,7 @@ interface Props extends Omit<SvgProps, 'strokeWidth'> {
   color?: ColorValue
 }
 
-const DownArrowIcon: React.FC<Props> = ({ width = 15, height = 9, color, ...rest }) => {
+const DownArrowIcon: React.FC<Props> = ({ width = 12, height = 7, color, ...rest }) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox={VERTICAL_CHEVRON_VIEW_BOX} {...rest}>

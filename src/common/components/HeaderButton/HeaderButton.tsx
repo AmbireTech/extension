@@ -16,7 +16,7 @@ type Props = {
 } & (
   | { type: 'close' | 'back' }
   /**
-   * Any other header action, like a settings or scan icon. Draw it 22px big in
+   * Any other header action, like a settings or scan icon. Draw it 24px big in
    * `theme.primaryText`, at the icons' own stroke, like the iOS toolbar symbols
    */
   | { icon: ReactNode; accessibilityLabel: string }
@@ -38,12 +38,12 @@ const HeaderButton: FC<Props> = (props) => {
     if ('icon' in props) return { icon: props.icon, label: props.accessibilityLabel }
     if (props.type === 'close') {
       return {
-        icon: <CloseIcon width={13} height={13} color={theme.primaryText} />,
+        icon: <CloseIcon width={14} height={14} color={theme.primaryText} />,
         label: t('Close')
       }
     }
     return {
-      icon: <LeftArrowIcon width={7.5} height={13} color={theme.primaryText} />,
+      icon: <LeftArrowIcon width={8} height={14} color={theme.primaryText} />,
       label: t('Back')
     }
   }

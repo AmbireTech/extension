@@ -147,7 +147,7 @@ const QrReaderScreen = () => {
 
   const rightIcon = permissionGranted ? (
     <HeaderButton
-      icon={<GalleryIcon width={22} height={22} color={theme.primaryText} />}
+      icon={<GalleryIcon width={24} height={24} color={theme.primaryText} />}
       accessibilityLabel={t('Scan from an image')}
       onPress={handleGalleryPress}
     />

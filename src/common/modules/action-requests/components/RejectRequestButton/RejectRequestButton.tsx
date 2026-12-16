@@ -154,7 +154,7 @@ const RejectRequestButton = ({
         childrenPosition="right"
         {...buttonProps}
       >
-        {hasOptions ? <DownArrowIcon width={12} height={7} style={spacings.mlTy} /> : null}
+        {hasOptions ? <DownArrowIcon style={spacings.mlTy} /> : null}
       </Button>
       {!!hasOptions && (
         <BottomSheet

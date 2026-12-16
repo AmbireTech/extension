@@ -10,8 +10,8 @@ import useTheme from '@common/hooks/useTheme'
 import { LegendsSvgProps } from '@legends/types/svg'
 
 const LeftArrowIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
-  width = 8,
-  height = 15,
+  width = 7,
+  height = 12,
   color,
   ...rest
 }) => {

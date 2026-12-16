@@ -184,8 +184,6 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
           {!!withArrowDownIcon && (
             <DownArrowIcon
               style={[spacings.mlMi, { marginRight: 2, flexShrink: 0 }]}
-              width={12}
-              height={7}
               color="#E3E6EB"
             />
           )}

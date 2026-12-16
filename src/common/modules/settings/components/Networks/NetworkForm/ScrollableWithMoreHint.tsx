@@ -116,7 +116,7 @@ const ScrollableWithMoreHint = ({ children, backgroundColor }: Props) => {
             <Text fontSize={12} weight="medium" style={spacings.mrTy}>
               {t('More settings')}
             </Text>
-            <DownArrowIcon width={12} height={6} color={theme.primaryText} />
+            <DownArrowIcon color={theme.primaryText} />
           </HoverablePressable>
         </View>
       )}

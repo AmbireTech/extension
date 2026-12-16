@@ -95,7 +95,7 @@ const ChangeHdPath: React.FC<Props> = ({ disabled, type }) => {
         // Icon only on mobile, where it sits in the screen header
         <HeaderButton
           testID="change-hd-path-btn"
-          icon={<SettingsIcon width={22} height={22} color={theme.primaryText} />}
+          icon={<SettingsIcon width={24} height={24} color={theme.primaryText} />}
           accessibilityLabel={t('Advanced mode')}
           onPress={openBottomSheet}
           disabled={disabled}

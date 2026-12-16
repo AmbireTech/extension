@@ -183,7 +183,7 @@ const ProviderSettingsButtonComponent = ({ onPress }: { onPress: () => void }) =
 
   return (
     <HeaderButton
-      icon={<SettingsIcon width={22} height={22} color={theme.primaryText} />}
+      icon={<SettingsIcon width={24} height={24} color={theme.primaryText} />}
       accessibilityLabel={t('Swap provider settings')}
       onPress={onPress}
       testID="swap-provider-settings-button"

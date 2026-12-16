@@ -265,7 +265,7 @@ const ExploreScreen = () => {
         onBackButtonPress={() => navigate(ROUTES.dashboard)}
         rightIcon={
           <HeaderButton
-            icon={<ScanIcon width={22} height={22} color={theme.primaryText} />}
+            icon={<ScanIcon width={24} height={24} color={theme.primaryText} />}
             accessibilityLabel={t('Scan QR code')}
             onPress={handleQrPress}
           />
