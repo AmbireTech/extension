@@ -1,6 +1,7 @@
 import { Contact } from '@ambire-common/interfaces/addressBook'
 import { ConnectionSource, Dapp } from '@ambire-common/interfaces/dapp'
 import { Key } from '@ambire-common/interfaces/keystore'
+import { Message } from '@ambire-common/interfaces/userRequest'
 import { NfcExportedKey } from '@common/modules/hardware-wallets/nfc/types'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -101,7 +102,11 @@ type MainControllerAccountPickerInitNfcWalletAction = {
 }
 type MainControllerHandleSignMessage = {
   type: 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE'
-  params: { signers: { addr: Key['addr']; type: Key['type'] }[] }
+  params: {
+    /** The request of the message shown on screen when the user approved it */
+    fromRequestId: Message['fromRequestId']
+    signers: { addr: Key['addr']; type: Key['type'] }[]
+  }
 }
 
 type DappsControllerRemoveConnectedSiteAction = {

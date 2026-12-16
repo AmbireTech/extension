@@ -336,11 +336,15 @@ const useSignMessage = () => {
         return
       }
 
+      const fromRequestId = signMessageState.messageToSign?.fromRequestId
+      // No message on screen to approve
+      if (fromRequestId === undefined) return
+
       const signWithChosenSigners = () => {
         playHaptic('commit')
         dispatch({
           type: 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE',
-          params: { signers: chosenSigners }
+          params: { fromRequestId, signers: chosenSigners }
         })
       }
 
