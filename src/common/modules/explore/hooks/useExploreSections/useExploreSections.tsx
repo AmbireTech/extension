@@ -8,6 +8,7 @@ import RecentIcon from '@common/assets/svg/RecentIcon'
 import StarIcon from '@common/assets/svg/StarIcon'
 import TrendingIcon from '@common/assets/svg/TrendingIcon'
 import useController from '@common/hooks/useController'
+import useDappCatalogSetting from '@common/modules/explore/hooks/useDappCatalogSetting'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -39,6 +40,7 @@ const ICON_SIZE = 20
  * Builds the sections shown on the main Explore screen.
  * Trending/Recent/Connected/Favorites sections are hidden when empty; "Explore apps" is always present.
  * "apps" surfaces only featured dapps on the main screen — the sub-screen shows the full catalog.
+ * While the user has opted out of the catalog, "apps" is empty, as the screens show that it's off.
  */
 const selectDapps = (state: AllControllersMappingType['DappsController']) => state.dapps
 const selectRecentDapps = (state: AllControllersMappingType['DappsController']) => state.recentDapps
@@ -50,6 +52,7 @@ const useExploreSections = (): ExploreSection[] => {
   const { state: dapps } = useController('DappsController', selectDapps)
   const { state: recentDapps } = useController('DappsController', selectRecentDapps)
   const { state: dappsTrendingTokens } = useController('DappsController', selectTrendingTokens)
+  const { isDappCatalogEnabled } = useDappCatalogSetting()
 
   const trendingTokens: TrendingToken[] = useMemo(
     () => dappsTrendingTokens || [],
@@ -61,7 +64,10 @@ const useExploreSections = (): ExploreSection[] => {
     [dapps]
   )
   const favorites: Dapp[] = useMemo(() => (dapps || []).filter((d: Dapp) => !!d.favorite), [dapps])
-  const featured: Dapp[] = useMemo(() => (dapps || []).filter((d: Dapp) => !!d.isFeatured), [dapps])
+  const featured: Dapp[] = useMemo(
+    () => (isDappCatalogEnabled ? (dapps || []).filter((d: Dapp) => !!d.isFeatured) : []),
+    [dapps, isDappCatalogEnabled]
+  )
 
   return useMemo(() => {
     const all: ExploreSection[] = [

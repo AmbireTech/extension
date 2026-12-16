@@ -19,18 +19,20 @@ import useDebounce from '@common/hooks/useDebounce'
 import { AnimatedPressable } from '@common/hooks/useHover'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
+import DappCatalogOffCard from '@common/modules/explore/components/DappCatalogOffCard'
 import DappItem from '@common/modules/explore/components/DappItem'
 import DappsSkeletonLoader from '@common/modules/explore/components/DappsSkeletonLoader'
 import HorizontalDappsRow from '@common/modules/explore/components/HorizontalDappsRow'
 import SectionHeader from '@common/modules/explore/components/SectionHeader'
 import TrendingTokenItem from '@common/modules/explore/components/TrendingTokenItem'
-import WalletStakingCard from '@common/modules/wallet-staking/components/WalletStakingCard'
 import { MAX_TRENDING_TOKENS_ON_EXPLORE } from '@common/modules/explore/constants/trending'
 import { filterTrendingTokensBySearch } from '@common/modules/explore/helpers/filterTrendingTokens'
+import useDappCatalogSetting from '@common/modules/explore/hooks/useDappCatalogSetting'
 import useExploreSections, {
   ExploreSection
 } from '@common/modules/explore/hooks/useExploreSections'
 import { ROUTES } from '@common/modules/router/constants/common'
+import WalletStakingCard from '@common/modules/wallet-staking/components/WalletStakingCard'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import {
@@ -49,6 +51,7 @@ type SectionItem =
   | { kind: 'row'; dapps: Dapp[] }
   | { kind: 'trendingToken'; token: TrendingToken }
   | { kind: 'walletStaking' }
+  | { kind: 'dappCatalogOff' }
 
 const ExploreScreen = () => {
   const { control, watch, setValue } = useForm({ defaultValues: { search: '' } })
@@ -62,6 +65,11 @@ const ExploreScreen = () => {
   const debouncedSearch = useDebounce({ value: search, delay: 350 })
 
   const sections = useExploreSections()
+  const { isDappCatalogEnabled } = useDappCatalogSetting()
+  // While the catalog is off, there may be no apps at all, and that's not a failed download
+  const isLoadingDapps = isDappCatalogEnabled
+    ? !state.isReadyToDisplayDapps || !state.dapps?.length
+    : !state.isReady
 
   const handleQrPress = useCallback(() => navigate(ROUTES.qrReader), [navigate])
 
@@ -201,23 +209,21 @@ const ExploreScreen = () => {
               .map((token) => ({ kind: 'trendingToken' as const, token }))
           }
         }
-        return {
-          ...s,
-          // For horizontal sections we pass a single sentinel item; the carousel renders all dapps internally.
-          data:
-            s.type === 'apps'
-              ? [
-                  { kind: 'walletStaking' as const },
-                  ...s.data.map((d) => ({ kind: 'dapp' as const, dapp: d }))
-                ]
-              : [{ kind: 'row' as const, dapps: s.data }]
+        if (s.type === 'apps') {
+          const appItems: SectionItem[] = isDappCatalogEnabled
+            ? s.data.map((d) => ({ kind: 'dapp' as const, dapp: d }))
+            : [{ kind: 'dappCatalogOff' as const }]
+          return { ...s, data: [{ kind: 'walletStaking' as const }, ...appItems] }
         }
+        // For horizontal sections we pass a single sentinel item; the carousel renders all dapps internally.
+        return { ...s, data: [{ kind: 'row' as const, dapps: s.data }] }
       }),
-    [sections]
+    [sections, isDappCatalogEnabled]
   )
 
   const renderSectionItem = useCallback(({ item }: { item: SectionItem }) => {
     if (item.kind === 'walletStaking') return <WalletStakingCard />
+    if (item.kind === 'dappCatalogOff') return <DappCatalogOffCard />
     if (item.kind === 'row') return <HorizontalDappsRow data={item.dapps} />
     if (item.kind === 'trendingToken') return <TrendingTokenItem token={item.token} />
     return <DappItem {...item.dapp} />
@@ -248,6 +254,7 @@ const ExploreScreen = () => {
 
   const sectionKeyExtractor = useCallback((item: SectionItem, index: number) => {
     if (item.kind === 'walletStaking') return 'wallet-staking'
+    if (item.kind === 'dappCatalogOff') return 'dapp-catalog-off'
     if (item.kind === 'dapp') return item.dapp.id
     if (item.kind === 'trendingToken') return `trending-${item.token.id}`
     return `row-${index}`
@@ -272,7 +279,7 @@ const ExploreScreen = () => {
         }
         withScroll={false}
       >
-        {!state.isReadyToDisplayDapps || !state.dapps?.length ? (
+        {isLoadingDapps ? (
           <DappsSkeletonLoader />
         ) : (
           <View style={flexbox.flex1}>

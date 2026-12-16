@@ -23,15 +23,17 @@ import useTheme from '@common/hooks/useTheme'
 import ClearRecentsBottomSheet, {
   ClearRecentsBottomSheetHandle
 } from '@common/modules/explore/components/ClearRecentsBottomSheet'
+import DappCatalogOffCard from '@common/modules/explore/components/DappCatalogOffCard'
 import DappItem from '@common/modules/explore/components/DappItem'
 import DisconnectAllBottomSheet, {
   DisconnectAllBottomSheetHandle
 } from '@common/modules/explore/components/DisconnectAllBottomSheet'
-import WalletStakingCard from '@common/modules/wallet-staking/components/WalletStakingCard'
-import { shouldShowWalletStaking } from '@common/modules/wallet-staking/helpers/shouldShowWalletStaking'
+import useDappCatalogSetting from '@common/modules/explore/hooks/useDappCatalogSetting'
 import useExploreFilteredDapps from '@common/modules/explore/hooks/useExploreFilteredDapps'
 import { ExploreSectionType } from '@common/modules/explore/hooks/useExploreSections'
 import { ROUTES } from '@common/modules/router/constants/common'
+import WalletStakingCard from '@common/modules/wallet-staking/components/WalletStakingCard'
+import { shouldShowWalletStaking } from '@common/modules/wallet-staking/helpers/shouldShowWalletStaking'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -87,6 +89,9 @@ const ExploreSectionScreen = () => {
     category
   })
   const isWalletStakingVisible = shouldShowWalletStaking(network?.chainId ?? null, category)
+  const { isDappCatalogEnabled } = useDappCatalogSetting()
+  // Below the user's own apps, which are all that is listed while the catalog is off
+  const isDappCatalogOffCardVisible = sectionType === 'apps' && !isDappCatalogEnabled
 
   // Drive header-button visibility from the section's underlying items (not the search/filter
   // result) so the button hides only when the section is truly empty (e.g. after deletion).
@@ -296,6 +301,7 @@ const ExploreSectionScreen = () => {
             ListHeaderComponent={
               sectionType === 'apps' && isWalletStakingVisible ? WalletStakingCard : undefined
             }
+            ListFooterComponent={isDappCatalogOffCardVisible ? DappCatalogOffCard : undefined}
             ListEmptyComponent={
               sectionType === 'apps' ? null : (
                 <View style={[flexbox.center, spacings.pv]}>
