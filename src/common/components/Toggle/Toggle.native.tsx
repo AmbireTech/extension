@@ -57,14 +57,14 @@ const Toggle = ({ isOn, onToggle, label, style, disabled, trackStyle, toggleStyl
           height: 12,
           padding: 0,
           ...spacings.mrSm,
-          backgroundColor: hexToRgba(String(theme.success400)),
+          backgroundColor: hexToRgba(String(theme.switchOn)),
           ...trackStyle
         }}
         trackOffStyle={{
           width: 28,
           height: 12,
           padding: 0,
-          backgroundColor: hexToRgba(String(theme.neutral600)),
+          backgroundColor: hexToRgba(String(theme.switchOff)),
           ...spacings.mrSm,
           ...trackStyle
         }}

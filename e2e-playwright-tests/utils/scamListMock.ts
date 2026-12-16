@@ -36,7 +36,9 @@ export const mockScamList = async (
   }
 
   const { domains = [], addresses = [] } = scamList
-  await mockJsonRoute(context, `${SCAMCHECKER_BASE_URL}/data`, {
+  // `*` also matches the query, e.g. the balance hint that the app adds to its cena requests once
+  // the account is loaded. Without it, the request goes to the live list
+  await mockJsonRoute(context, `${SCAMCHECKER_BASE_URL}/data*`, {
     version: LIST_VERSION,
     domains: [PLACEHOLDER_DOMAIN, ...domains],
     addresses

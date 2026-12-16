@@ -158,7 +158,7 @@ const ExportToExtensionSheet = ({ sheetRef, closeBottomSheet }: Props) => {
                 fontSize={14}
                 weight="medium"
                 underline
-                color={theme.primary}
+                color={theme.primaryAccent}
                 onPress={openSelectSheet as any}
               >
                 {t('Edit')}

@@ -207,7 +207,7 @@ const AccountsSettingsScreen = () => {
                 {...attributes}
               >
                 <DragIndicatorIcon
-                  color={isDragging ? theme.primary : theme.iconPrimary}
+                  color={isDragging ? theme.primaryAccent : theme.iconPrimary}
                   width={DRAG_ICON_WIDTH}
                 />
               </Pressable>
@@ -230,7 +230,7 @@ const AccountsSettingsScreen = () => {
     },
     [
       theme.secondaryBackground,
-      theme.primary,
+      theme.primaryAccent,
       theme.iconPrimary,
       shortenAccountAddr,
       accountOptions,
@@ -250,7 +250,7 @@ const AccountsSettingsScreen = () => {
             childrenPosition="left"
             style={{ ...flexbox.alignSelfCenter, width: '100%' }}
           >
-            <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrTy} />
+            <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
           </Button>
           <Button
             testID="button-sync-with-extension"

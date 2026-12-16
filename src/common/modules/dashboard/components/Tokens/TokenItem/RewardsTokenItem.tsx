@@ -15,12 +15,12 @@ const ClaimButton = ({ textStyle, ...rest }: ClaimButtonProps) => {
   const claimStyles = useMemo(
     () => ({
       container: {
-        backgroundColor: `${String(theme.projectedRewards)}10`,
-        borderColor: theme.projectedRewards,
+        backgroundColor: theme.accentTint,
+        borderColor: theme.accentBorder,
         borderWidth: 1
       },
       text: {
-        color: theme.projectedRewards
+        color: theme.primaryAccent
       }
     }),
     [theme]

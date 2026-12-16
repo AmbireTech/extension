@@ -66,8 +66,8 @@ const PrivacyPoolsAccountRow = ({
 
   // The same as the selected regular account
   const selectedStyle = useMemo(
-    () => ({ backgroundColor: theme.primaryAccent100, borderColor: theme.primaryAccent }),
-    [theme.primaryAccent, theme.primaryAccent100]
+    () => ({ backgroundColor: theme.accentTint, borderColor: theme.primaryAccent }),
+    [theme.primaryAccent, theme.accentTint]
   )
 
   const [dropdownPosition, setDropdownPosition] = useState({ x: 0, y: 0 })

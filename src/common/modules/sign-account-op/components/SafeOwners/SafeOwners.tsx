@@ -81,9 +81,9 @@ const SafeOwnerAddress = React.memo(function SafeOwnerAddress({
     >
       <View style={spacings.mrTy}>
         {type === 'smart' ? (
-          <WalletIcon width={20} height={20} color={theme.neutral600} />
+          <WalletIcon width={20} height={20} color={theme.iconTertiary} />
         ) : (
-          <AccountKeyIcon iconSize={20} type={type} color={theme.neutral600} />
+          <AccountKeyIcon iconSize={20} type={type} color={theme.iconTertiary} />
         )}
       </View>
       <View

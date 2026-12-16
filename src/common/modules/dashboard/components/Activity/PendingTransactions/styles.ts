@@ -43,7 +43,7 @@ const getStyles = (theme: ThemeProps) =>
     fetchButton: {
       height: 34,
       borderRadius: 17,
-      backgroundColor: theme.primaryAccent100
+      backgroundColor: theme.accentTint
     },
     fetchButtonLoading: {
       backgroundColor: theme.tertiaryBackground
@@ -51,7 +51,7 @@ const getStyles = (theme: ThemeProps) =>
     // Hidden overflow, so that the header gets clipped by the rounded corners
     chainWrapper: {
       borderWidth: 1,
-      borderColor: theme.primaryAccent,
+      borderColor: theme.accentBorder,
       backgroundColor: theme.secondaryBackground,
       overflow: 'hidden',
       ...common.borderRadiusPrimary
@@ -137,7 +137,7 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: 8,
       borderWidth: 1,
       borderColor: hexToRgba(theme.primaryAccent, 0.16),
-      backgroundColor: theme.primaryAccent100
+      backgroundColor: theme.accentTint
     },
     futureNoncePill: {
       height: 24,
@@ -156,7 +156,7 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: 6,
       borderWidth: 1,
       borderColor: hexToRgba(theme.primaryAccent, 0.4),
-      backgroundColor: theme.primaryAccent100
+      backgroundColor: theme.accentTint
     },
     nonceNavigationButton: {
       width: 24,

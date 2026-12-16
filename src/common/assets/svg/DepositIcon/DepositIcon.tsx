@@ -13,7 +13,7 @@ const DepositIcon: React.FC<Props> = ({ width = 24, height = 24, color, strokeWi
   return (
     <Svg width={width} height={height} viewBox="0 0 16 16">
       <G fill="none">
-        <G stroke={color || theme.iconSecondary} strokeWidth={strokeWidth}>
+        <G stroke={color || theme.iconPrimary} strokeWidth={strokeWidth}>
           <Path
             strokeLinecap="round"
             strokeLinejoin="round"

@@ -9,7 +9,7 @@ const TransactionsIcon: FC<SvgProps> = ({ width, height, color, strokeWidth = '1
     <Svg width={width} height={height} viewBox="0 0 17.5 18.121" {...rest}>
       <G
         fill="none"
-        stroke={color || theme.iconSecondary}
+        stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeWidth={strokeWidth}
       >

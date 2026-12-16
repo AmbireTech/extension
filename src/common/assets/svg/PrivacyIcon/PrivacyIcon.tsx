@@ -10,7 +10,7 @@ const PrivacyIcon: React.FC<SvgProps> = ({
   strokeWidth = 1.65
 }) => {
   const { theme } = useTheme()
-  const iconColor = color || theme.iconSecondary
+  const iconColor = color || theme.iconPrimary
 
   return (
     <Svg width={width} height={height} viewBox="0 0 26 26">

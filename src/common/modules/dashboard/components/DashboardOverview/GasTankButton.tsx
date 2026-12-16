@@ -176,18 +176,18 @@ const GasTankButton = ({ onPress, account }: Props) => {
   const isRegularHovered = isHovered && !shouldDisplaySafeGasTankBanner
   const isSafeGasTankBannerHovered = isHovered && shouldDisplaySafeGasTankBanner
   const primaryButtonTextColor = useMemo(() => {
-    if (isRegularHovered) return '#000000'
-    if (isSafeGasTankBannerHovered) return '#000000'
+    if (isRegularHovered) return theme.surfaceInverse
+    if (isSafeGasTankBannerHovered) return theme.surfaceInverse
 
     return theme.neutral200
-  }, [isRegularHovered, isSafeGasTankBannerHovered, theme.neutral200])
+  }, [isRegularHovered, isSafeGasTankBannerHovered, theme.neutral200, theme.surfaceInverse])
 
   const secondaryButtonTextColor = useMemo(() => {
-    if (isRegularHovered) return '#000000'
-    if (isSafeGasTankBannerHovered) return '#000000'
+    if (isRegularHovered) return theme.surfaceInverse
+    if (isSafeGasTankBannerHovered) return theme.surfaceInverse
 
     return hexToRgba(theme.neutral200, 0.72)
-  }, [isRegularHovered, isSafeGasTankBannerHovered, theme.neutral200])
+  }, [isRegularHovered, isSafeGasTankBannerHovered, theme.neutral200, theme.surfaceInverse])
 
   const handleHoverIn = useCallback(() => setIsHovered(true), [])
   const handleHoverOut = useCallback(() => setIsHovered(false), [])
@@ -202,8 +202,8 @@ const GasTankButton = ({ onPress, account }: Props) => {
       borderColor: shouldDisplaySafeGasTankBanner
         ? theme.success200
         : isRegularHovered
-          ? '#FFFFFF'
-          : '#FFFFFF1F',
+          ? theme.onInverse
+          : hexToRgba(theme.onInverse, 0.12),
       borderRadius: 12,
       borderWidth: 1,
       backgroundColor: shouldDisplaySafeGasTankBanner
@@ -211,8 +211,8 @@ const GasTankButton = ({ onPress, account }: Props) => {
           ? theme.success200
           : 'rgb(14 59 24)'
         : isRegularHovered
-          ? '#FFFFFF'
-          : '#000000',
+          ? theme.onInverse
+          : theme.surfaceInverse,
       height: 26,
       shadowColor: shouldDisplaySafeGasTankBanner
         ? isSafeGasTankBannerHovered
@@ -236,8 +236,10 @@ const GasTankButton = ({ onPress, account }: Props) => {
       isRegularHovered,
       isSafeGasTankBannerHovered,
       shouldDisplaySafeGasTankBanner,
+      theme.onInverse,
       theme.success200,
       theme.success400,
+      theme.surfaceInverse,
       tooltipText
     ]
   )
@@ -273,7 +275,7 @@ const GasTankButton = ({ onPress, account }: Props) => {
             }}
           >
             <Text
-              color={isSafeGasTankBannerHovered ? '#000000' : theme.success500}
+              color={isSafeGasTankBannerHovered ? theme.surfaceInverse : theme.success500}
               weight="number_bold"
               fontSize={13}
             >
@@ -283,7 +285,7 @@ const GasTankButton = ({ onPress, account }: Props) => {
           <View
             style={{
               ...spacings.mhTy,
-              backgroundColor: isSafeGasTankBannerHovered ? '#000000' : theme.success400,
+              backgroundColor: isSafeGasTankBannerHovered ? theme.surfaceInverse : theme.success400,
               height: 20,
               width: 1
             }}

@@ -168,12 +168,12 @@ const TokenAndAmountSelector: FC<Props> = ({
                         styles.switchAmountFieldModeIcon,
                         {
                           backgroundColor: hovered
-                            ? hexToRgba(theme.primaryAccent200, 0.16)
-                            : theme.primaryAccent100
+                            ? hexToRgba(theme.primaryAccent, 0.16)
+                            : theme.accentTint
                         }
                       ]}
                     >
-                      <FlipIcon width={11} height={11} color={theme.primary} />
+                      <FlipIcon width={11} height={11} color={theme.primaryAccent} />
                     </View>
                   </>
                 )}

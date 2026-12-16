@@ -54,8 +54,8 @@ const Step: FC<StepProps> = ({
     values: [
       {
         property: 'backgroundColor',
-        from: hexToRgba(theme.primaryAccent100, 0),
-        to: theme.primaryAccent100
+        from: hexToRgba(theme.accentTint, 0),
+        to: theme.accentTint
       },
       {
         property: 'translateX',
@@ -108,7 +108,7 @@ const Step: FC<StepProps> = ({
       <View>
         {isCompleted && !hasFailed && (
           <ConfirmedIcon
-            color={theme.success400}
+            color={theme.successDecorative}
             checkColor={theme.primaryBackground}
             style={styles.icon}
             // If this is the final step, and it's completed successfully,
@@ -129,8 +129,10 @@ const Step: FC<StepProps> = ({
               flex: 1
             }}
             colors={[
-              theme.success400 as string,
-              (isRedDisplayedInLineGradient ? theme.errorDecorative : theme.success400) as string
+              theme.successDecorative as string,
+              (isRedDisplayedInLineGradient
+                ? theme.errorDecorative
+                : theme.successDecorative) as string
             ]}
             locations={[0.5, 1]}
           />

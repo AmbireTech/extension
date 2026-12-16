@@ -131,7 +131,7 @@ const MigrationOnboardingScreen = () => {
               <Text
                 fontSize={16}
                 weight="medium"
-                appearance="primary"
+                appearance="primaryAccent"
                 underline
                 onPress={() => openInTab({ url: WALLET_URL })}
               >
@@ -142,7 +142,7 @@ const MigrationOnboardingScreen = () => {
             <Text
               fontSize={16}
               weight="medium"
-              appearance="primary"
+              appearance="primaryAccent"
               underline
               style={spacings.mtMd}
               onPress={() => openInTab({ url: LEARN_MORE_URL })}

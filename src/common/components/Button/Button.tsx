@@ -223,14 +223,14 @@ const Button = ({
         {
           property: 'backgroundColor',
           from: theme.errorBackground,
-          to: theme.error300
+          to: theme.errorDecorative
         }
       ],
       dangerFilled: [
         {
           property: 'backgroundColor',
-          from: theme.error200,
-          to: theme.error300
+          from: theme.errorFill,
+          to: hexToRgba(theme.errorFill, 0.85)
         }
       ],
       outline: [
@@ -251,7 +251,7 @@ const Button = ({
         {
           property: 'backgroundColor',
           from: theme.warningBackground,
-          to: theme.warning400
+          to: theme.warningText
         }
       ],
       info: [OPACITY_ANIMATION],
@@ -281,7 +281,7 @@ const Button = ({
     ghost: styles.buttonContainerGhost,
     ghost2: {},
     dangerFilled: {
-      backgroundColor: theme.error200,
+      backgroundColor: theme.errorFill,
       borderWidth: 0
     },
     warning: {
@@ -318,8 +318,8 @@ const Button = ({
       primary: [
         {
           property: 'color',
-          from: '#fff',
-          to: '#fff'
+          from: theme.onAccent,
+          to: theme.onAccent
         }
       ],
       secondary: [

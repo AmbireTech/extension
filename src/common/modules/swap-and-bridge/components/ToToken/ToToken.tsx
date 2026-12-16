@@ -444,7 +444,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
         {!!quote?.selectedRoute && isReadyToDisplayAmounts && (
           <Text
             fontSize={12}
-            color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
+            color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
             weight="medium"
             testID="switch-currency-sab"
             style={{ marginLeft: 'auto' }}

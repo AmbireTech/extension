@@ -347,7 +347,7 @@ const BaseTokenItem = ({
                   textColor={theme.warningText}
                   Icon={BatchIcon}
                   borderColor="transparent"
-                  hoverBorderColor={theme.warning400}
+                  hoverBorderColor={theme.warningText}
                   onPress={openPendingRequest}
                 />
               )}
