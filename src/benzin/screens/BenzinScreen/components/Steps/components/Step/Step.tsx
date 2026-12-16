@@ -4,7 +4,7 @@ import { Animated, TextStyle, View, ViewStyle } from 'react-native'
 
 import { FinalizedStatusType } from '@benzin/screens/BenzinScreen/interfaces/steps'
 import { IS_MOBILE_UP_BENZIN_BREAKPOINT } from '@benzin/screens/BenzinScreen/styles'
-import ConfirmedIcon from '@common/assets/svg/ConfirmedIcon'
+import CheckIcon2 from '@common/assets/svg/CheckIcon2'
 import DiagonalRightArrowIcon from '@common/assets/svg/DiagonalRightArrowIcon'
 import RejectedIcon from '@common/assets/svg/RejectedIcon'
 import Text from '@common/components/Text'
@@ -107,7 +107,9 @@ const Step: FC<StepProps> = ({
     <View style={[styles.step, style]} testID={testID}>
       <View>
         {isCompleted && !hasFailed && (
-          <ConfirmedIcon
+          <CheckIcon2
+            width={24}
+            height={24}
             color={theme.successDecorative}
             checkColor={theme.primaryBackground}
             style={styles.icon}
