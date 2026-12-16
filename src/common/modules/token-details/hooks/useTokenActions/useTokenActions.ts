@@ -324,7 +324,7 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
         // {
         //   id: 'deposit',
         //   text: t('Deposit'),
-        //   icon: DepositIcon,
+        //   icon: ActivityReceiveIcon,
         //   onPress: () => {},
         //   isDisabled: true
         // },

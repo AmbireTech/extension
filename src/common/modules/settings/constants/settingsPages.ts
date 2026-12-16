@@ -209,9 +209,7 @@ export const SETTINGS_MENUS: Record<
       // Disabled for now - will be added in future releases
       // {
       //   key: 'email-vault',
-      //   Icon: ({color }: SvgProps) => (
-      //     <EmailVaultIcon width={24} height={24} color={color} />
-      //   )),
+      //   // No icon yet: EmailVaultIcon was removed, so this needs a new envelope icon
       //   label: 'Ambire Cloud (coming soon)',
       //   path: '/settings/email-vault'
       // },
@@ -263,9 +261,7 @@ export const SETTINGS_MENUS: Record<
       // Disabled for now - will be added in future releases
       // {
       //   key: 'email-vault',
-      //   Icon: ({color }: SvgProps) => (
-      //     <EmailVaultIcon width={24} height={24} color={color} />
-      //   )),
+      //   // No icon yet: EmailVaultIcon was removed, so this needs a new envelope icon
       //   label: 'Ambire Cloud (coming soon)',
       //   path: '/settings/email-vault'
       // }
