@@ -23,6 +23,11 @@ type Props = {
   disabled?: boolean
   /** What the pencil's circle sits on. Grey by default, the personalize cards */
   buttonSurface?: IconButtonSurface
+  /**
+   * A line under the name, such as the address. With it the pencil ends the row as a large
+   * button, centered on both lines, instead of sitting next to the name
+   */
+  subtitle?: React.ReactNode
   testID?: string
 }
 
@@ -37,6 +42,7 @@ const EditableAccountName = ({
   textProps,
   disabled,
   buttonSurface = 'filled',
+  subtitle,
   testID = 'edit-account-name'
 }: Props) => {
   const { t } = useTranslation()
@@ -47,26 +53,40 @@ const EditableAccountName = ({
   const openSheet = useCallback(() => setIsSheetMounted(true), [])
   const unmountSheet = useCallback(() => setIsSheetMounted(false), [])
 
+  const hasSubtitle = !!subtitle
+  const iconSize = hasSubtitle ? 20 : 16
+
+  const nameText = (
+    <Text
+      fontSize={16}
+      appearance={name ? 'primaryText' : 'secondaryText'}
+      numberOfLines={1}
+      style={{ flexShrink: 1 }}
+      {...textProps}
+    >
+      {name || t('Not labeled')}
+    </Text>
+  )
+
   return (
     <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
-      <Text
-        fontSize={16}
-        appearance={name ? 'primaryText' : 'secondaryText'}
-        numberOfLines={1}
-        style={{ flexShrink: 1 }}
-        {...textProps}
-      >
-        {name || t('Not labeled')}
-      </Text>
+      {hasSubtitle ? (
+        <View style={flexbox.flex1}>
+          {nameText}
+          {subtitle}
+        </View>
+      ) : (
+        nameText
+      )}
       {!disabled && (
         <IconButton
-          size="small"
+          size={hasSubtitle ? 'large' : 'small'}
           surface={buttonSurface}
           onPress={openSheet}
           accessibilityLabel={t('Edit account name')}
           testID={`edit-btn-for-${testID}`}
-          style={spacings.mlTy}
-          icon={<EditPenIcon width={16} height={16} color={theme.secondaryText} />}
+          style={hasSubtitle ? spacings.mlSm : spacings.mlTy}
+          icon={<EditPenIcon width={iconSize} height={iconSize} color={theme.secondaryText} />}
         />
       )}
       {isSheetMounted && (

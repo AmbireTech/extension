@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { Control, Controller } from 'react-hook-form'
 import { View, ViewStyle } from 'react-native'
 
@@ -38,12 +38,30 @@ const AccountPersonalizeCard = ({
   style
 }: Props) => {
   const { addr: address, preferences } = account
-  const reverseLookup = useReverseLookup({ address })
+  const { isLoading, name: domainName, type, updatedAt, isFetched } = useReverseLookup({ address })
   const { styles } = useTheme(getStyles)
 
   const handleSaveName = useCallback(
     (name: string) => onSaveName(address, name),
     [address, onSaveName]
+  )
+
+  const addressLine = useMemo(
+    () => (
+      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+        <AccountAddress
+          isLoading={isLoading}
+          name={domainName}
+          type={type}
+          updatedAt={updatedAt}
+          isFetched={isFetched}
+          address={address}
+          plainAddressMaxLength={18}
+          withCopy={false}
+        />
+      </View>
+    ),
+    [isLoading, domainName, type, updatedAt, isFetched, address]
   )
 
   return (
@@ -58,32 +76,21 @@ const AccountPersonalizeCard = ({
             smartAccountType={(account.creation && 'Ambire') || (account.safeCreation && 'Safe')}
             pfp={preferences.pfp}
           />
-          <View style={flexbox.flex1}>
-            <View style={[flexbox.directionRow, flexbox.flex1]}>
-              <Controller
-                control={control}
-                name={`accounts.${index}.preferences.label`}
-                render={({ field: { value } }) => (
-                  <EditableAccountName
-                    account={account}
-                    name={value}
-                    onSave={handleSaveName}
-                    testID={`edit-name-field-${index}`}
-                    textProps={NAME_TEXT_PROPS}
-                    disabled={disableEdit}
-                  />
-                )}
+          <Controller
+            control={control}
+            name={`accounts.${index}.preferences.label`}
+            render={({ field: { value } }) => (
+              <EditableAccountName
+                account={account}
+                name={value}
+                onSave={handleSaveName}
+                testID={`edit-name-field-${index}`}
+                textProps={NAME_TEXT_PROPS}
+                disabled={disableEdit}
+                subtitle={addressLine}
               />
-            </View>
-            <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
-              <AccountAddress
-                {...reverseLookup}
-                address={address}
-                plainAddressMaxLength={18}
-                withCopy={false}
-              />
-            </View>
-          </View>
+            )}
+          />
         </View>
       </View>
     </View>
