@@ -5,7 +5,6 @@ import useController from '@common/hooks/useController'
 
 interface Props {
   domain: string
-  bip44Item?: number[][]
 }
 
 // Define the type for our pending promises tracker
@@ -21,8 +20,13 @@ const useResolveDomain = () => {
   } = useController('DomainsController')
 
   const requests = useRef<Record<string, Resolver>>({})
+  // Read through a ref to keep `resolveDomain` stable. Otherwise, each status change would make the
+  // address fields on the screen resolve their names again
+  const resolveDomainsStatusRef = useRef(resolveDomainsStatus)
 
   useEffect(() => {
+    resolveDomainsStatusRef.current = resolveDomainsStatus
+
     Object.keys(requests.current).forEach((domain) => {
       const status = resolveDomainsStatus[domain]
       const resolver = requests.current[domain]
@@ -43,29 +47,25 @@ const useResolveDomain = () => {
 
   const handleResolveDomain = useCallback(
     ({
-      domain,
-      bip44Item
+      domain
     }: Props): Promise<{ address: string | undefined; type: NameServiceId } | undefined> => {
-      const status = resolveDomainsStatus[domain]
+      const promise = new Promise<{ address: string | undefined; type: NameServiceId } | undefined>(
+        (resolve, reject) => {
+          requests.current[domain] = { resolve, reject }
+        }
+      )
 
-      if (status === 'RESOLVED') return Promise.resolve(domainToAddresses[domain])
-
-      if (status === 'FAILED')
-        return Promise.reject(
-          new Error(resolveDomainsErrors[domain] || `Failed to resolve domain: ${domain}`)
-        )
-
-      if (!status)
+      // Another field may be resolving the same name, and its result settles this request too. A
+      // finished status is not reused, as it stays in the state long after the result is outdated
+      if (resolveDomainsStatusRef.current[domain] !== 'LOADING')
         dispatch({
           type: 'method',
           params: { method: 'resolveDomain', args: [{ domain }] }
         })
 
-      return new Promise((resolve, reject) => {
-        requests.current[domain] = { resolve, reject }
-      })
+      return promise
     },
-    [dispatch, domainToAddresses, resolveDomainsErrors, resolveDomainsStatus]
+    [dispatch]
   )
 
   return {

@@ -40,7 +40,7 @@ const useAddressInput = ({
   overwriteValidationFieldValue,
   handleRevalidate
 }: Props) => {
-  // Used to prevent updating state when the field value has changed before the resolution promise is resolved
+  // Used to keep the form invalid while the validation is still about the previous field value
   const latestFieldValueRef = useRef(addressState.fieldValue)
   // Used to prevent recalculations for the same field value (e.g., the component re-rendered but the user didn't change the input)
   // MUST be reset after the field value changes. Otherwise the following scenario may happen:
@@ -155,12 +155,15 @@ const useAddressInput = ({
       isDomainResolving: true
     })
 
+    // The value may change, or the field may move to another position in its form, before the result
+    let isOutdated = false
+
     // Debounce domain resolving
     const timeout = setTimeout(() => {
       // Must be set here, not before the timer — guard on line 107 must only block re-runs while the Promise is in-flight, not during the debounce window.
       resolveDomain({ domain: trimmedAddress })
         .then((result) => {
-          if (latestFieldValueRef.current !== fieldValue) return
+          if (isOutdated) return
           setAddressState({
             fieldValue,
             resolvedAddress: result?.address || '',
@@ -170,7 +173,7 @@ const useAddressInput = ({
           lastResolvedFieldValueRef.current = fieldValue
         })
         .catch((error) => {
-          if (latestFieldValueRef.current !== fieldValue) return
+          if (isOutdated) return
 
           setHasDomainResolveFailed(true)
           setDomainResolveError(error?.message || '')
@@ -186,6 +189,7 @@ const useAddressInput = ({
     }, 300)
 
     return () => {
+      isOutdated = true
       clearTimeout(timeout)
     }
   }, [fieldValue, setAddressState, resolveDomain, turnedOffNameServiceId])
