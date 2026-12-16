@@ -13,7 +13,7 @@ const NEEDLE_ANGLE_BY_SPEED: Record<FeeSpeed, number> = {
   [FeeSpeed.Ape]: 75
 }
 
-type Props = SvgProps & {
+type Props = Omit<SvgProps, 'strokeWidth'> & {
   /** Points the needle at this speed. Without it the needle points between fast and ape */
   speed?: FeeSpeed
 }

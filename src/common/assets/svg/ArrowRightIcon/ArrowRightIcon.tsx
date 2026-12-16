@@ -5,7 +5,7 @@ import Svg, { G, Path, Rect, SvgProps } from 'react-native-svg'
 import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 
 const ArrowRightIcon: React.FC<
-  SvgProps & {
+  Omit<SvgProps, 'strokeWidth'> & {
     containerColor?: ColorValue
   }
 > = ({ width = 32, height = 32, color, containerColor, ...props }) => {

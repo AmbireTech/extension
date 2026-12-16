@@ -4,7 +4,12 @@ import Svg, { Path, SvgProps } from 'react-native-svg'
 import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const AddIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const AddIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" {...rest}>

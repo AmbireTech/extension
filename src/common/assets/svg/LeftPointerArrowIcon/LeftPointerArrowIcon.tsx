@@ -4,7 +4,7 @@ import Svg, { Path, SvgProps } from 'react-native-svg'
 import { GLYPH_STROKE_WIDTH } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-interface Props extends SvgProps {}
+interface Props extends Omit<SvgProps, 'strokeWidth'> {}
 
 const LeftPointerArrowIcon: React.FC<Props> = ({ color, ...props }) => {
   const { theme } = useTheme()

@@ -8,7 +8,7 @@ import useTheme from '@common/hooks/useTheme'
 // Padded and centred so the glyph line fits inside the box
 const STROKE_WIDTH = getGlyphStrokeWidth(26.5)
 
-const ImageIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color }) => {
+const ImageIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({ width = 24, height = 24, color }) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="-0.25 -0.25 26.5 26.5">

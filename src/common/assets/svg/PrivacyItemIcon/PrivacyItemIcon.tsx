@@ -36,7 +36,7 @@ const PATHS = {
 /** The outline icons, plus `safe`: the Safe logo in its brand colors, for the rows about Safe */
 export type PrivacyItemIconType = keyof typeof PATHS | 'safe'
 
-type Props = SvgProps & {
+type Props = Omit<SvgProps, 'strokeWidth'> & {
   type: PrivacyItemIconType
 }
 

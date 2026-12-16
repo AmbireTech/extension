@@ -9,7 +9,12 @@ import useTheme from '@common/hooks/useTheme'
 const SHIELD_SCALE = 0.914
 
 /** A shield with the Privacy Pools logo inside, the icon of the Privacy Pools accounts. */
-const PrivacyPoolsIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const PrivacyPoolsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   const iconColor = color || theme.iconPrimary
 

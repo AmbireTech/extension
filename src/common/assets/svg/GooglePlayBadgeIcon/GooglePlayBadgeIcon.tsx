@@ -4,7 +4,7 @@ import Svg, { Path, SvgProps } from 'react-native-svg'
 import useTheme from '@common/hooks/useTheme'
 
 import type { ColorValue } from 'react-native'
-interface Props extends SvgProps {
+interface Props extends Omit<SvgProps, 'strokeWidth'> {
   color?: ColorValue
 }
 
