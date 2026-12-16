@@ -25,10 +25,12 @@ import useAccountKeys from '@common/hooks/useAccountKeys'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import usePendingRequestsCount from '@common/hooks/usePendingRequestsCount'
+import useNavigation from '@common/hooks/useNavigation'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useSafeDeployedChainIds from '@common/hooks/useSafeDeployedChainIds'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -144,6 +146,7 @@ const Account = ({
   const { t } = useTranslation()
   const { theme, styles } = useTheme(getStyles)
   const { addToast } = useToast()
+  const { navigate } = useNavigation()
   const { state: selectAccountStatus, dispatch: mainDispatch } = useController(
     'MainController',
     selectSelectAccountStatus
@@ -290,6 +293,11 @@ const Account = ({
       return
     }
 
+    if (item.value === 'details') {
+      navigate(WEB_ROUTES.receive, { state: { address: addr } })
+      return
+    }
+
     if (item.value === 'remove') {
       !!options.setAccountToRemove && options.setAccountToRemove(account)
       return
@@ -328,6 +336,7 @@ const Account = ({
 
     return [
       { label: t('Rename'), value: 'rename', icon: MENU_ICONS.rename },
+      { label: t('Details'), value: 'details', icon: MENU_ICONS.details },
       ...settingsOption,
       ...commonSubmenuOptions
     ]

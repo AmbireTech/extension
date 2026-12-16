@@ -6,6 +6,7 @@ import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import ExportIcon from '@common/assets/svg/ExportIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import PublicAccountsIcon from '@common/assets/svg/PublicAccountsIcon'
+import ReceiveIcon from '@common/assets/svg/ReceiveIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
 import SparklesOutlineIcon from '@common/assets/svg/SparklesOutlineIcon'
@@ -19,6 +20,7 @@ export type MenuIcon = { Icon: FC<SvgProps>; size: number }
  */
 export const MENU_ICONS = {
   rename: { Icon: EditPenIcon, size: 30 },
+  details: { Icon: ReceiveIcon, size: 26 },
   smartSettings: { Icon: SparklesOutlineIcon, size: 26 },
   settings: { Icon: SettingsIcon, size: 24 },
   keys: { Icon: SingleKeyIcon, size: 28 },

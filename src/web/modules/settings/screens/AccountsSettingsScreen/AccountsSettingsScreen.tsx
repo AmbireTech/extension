@@ -362,7 +362,6 @@ const AccountsSettingsScreen = () => {
               inverseInteractionColors
               isSelectable={false}
               containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
-              withReceive
               onExtraHeightChange={onAccountExtraHeightChange}
               searchToHighlight={debouncedSearch}
             />
