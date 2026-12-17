@@ -74,6 +74,8 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
           style={[
             styles.select,
             size && styles[`${size}Select`],
+            // An open full select is outlined like a focused text field
+            isMenuOpen && size === 'md' && { borderColor: theme.primaryAccent },
             selectStyle,
             (hovered || isMenuOpen) && hoveredSelectStyle
           ]}

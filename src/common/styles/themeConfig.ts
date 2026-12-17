@@ -178,6 +178,11 @@ const ThemeColors = {
   },
   /** Cards inside a sheet */
   fill2: NEUTRAL_PRIMITIVES.neutral100,
+  /** Outline of a text field or select */
+  fieldBorder: {
+    [THEME_TYPES.LIGHT]: '#D0D5DD',
+    [THEME_TYPES.DARK]: '#48484A'
+  },
   /** Hairlines between rows */
   separator: NEUTRAL_PRIMITIVES.neutral300,
   /** Secondary label under a sheet title or a row title */

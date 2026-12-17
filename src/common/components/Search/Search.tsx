@@ -9,6 +9,7 @@ import Input, { InputProps } from '@common/components/Input'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 
 interface Props extends InputProps {
   placeholder?: string
@@ -30,7 +31,7 @@ const Search = ({
   control,
   containerStyle = {},
   inputWrapperStyle = {},
-  height = 40,
+  height = 44,
   hasLeftIcon = true,
   onSearchCleared,
   withClearButton = true,
@@ -50,16 +51,17 @@ const Search = ({
           leftIcon={hasLeftIcon ? () => <SearchIcon color={theme.secondaryText} /> : leftIcon}
           placeholder={placeholder}
           style={style}
-          leftIconStyle={spacings.plSm}
+          leftIconStyle={spacings.pl}
           inputStyle={{
             ...spacings.plTy,
             height: '100%'
           }}
+          // A filled grey pill, like the iOS search field
+          borderless
           inputWrapperStyle={[
-            { height, borderRadius: height + 2, backgroundColor: theme.tertiaryBackground },
+            { height, borderRadius: getPillRadius(height), backgroundColor: theme.fill },
             inputWrapperStyle
           ]}
-          placeholderTextColor={theme.secondaryText}
           onBlur={onBlur}
           onChangeText={onChange}
           nativeInputStyle={{ fontSize: height >= 36 ? 16 : 14 }}

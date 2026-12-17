@@ -4,7 +4,8 @@ import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
 import { isMobile } from '@common/config/env'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { INPUT_BORDER_WIDTH } from '@common/components/Input/styles'
+import common, { BORDER_RADIUS_PRIMARY, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -46,23 +47,29 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.mbSm
     },
     selectBorderWrapper: {
-      borderRadius: 8,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.md),
       ...common.hidden
     },
     select: {
       width: '100%',
-      ...common.borderRadiusPrimary,
-      backgroundColor: theme.primaryBackground,
       ...common.hidden,
       ...flexbox.alignCenter,
       ...flexbox.directionRow
     },
+    // A compact select is a filled grey pill, with no outline
     smSelect: {
       height: SELECT_SIZE_TO_HEIGHT.sm,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.sm),
+      backgroundColor: theme.fill,
       ...spacings.phSm
     },
+    // A full select looks like a text field
     mdSelect: {
       height: SELECT_SIZE_TO_HEIGHT.md,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.md),
+      backgroundColor: theme.primaryBackground,
+      borderWidth: INPUT_BORDER_WIDTH,
+      borderColor: theme.fieldBorder,
       ...spacings.ph
     },
     menuContainer: {
