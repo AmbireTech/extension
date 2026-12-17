@@ -184,7 +184,20 @@ const ThemeColors = {
     [THEME_TYPES.DARK]: '#48484A'
   },
   /** Hairlines between rows */
-  separator: NEUTRAL_PRIMITIVES.neutral300,
+  separator: {
+    [THEME_TYPES.LIGHT]: 'rgba(13, 14, 15, 0.08)',
+    [THEME_TYPES.DARK]: 'rgba(84, 84, 88, 0.6)'
+  },
+  /** The 1px outline of a grouped card on the screen background */
+  cardBorder: {
+    [THEME_TYPES.LIGHT]: '#E3E6EB',
+    [THEME_TYPES.DARK]: '#38383A'
+  },
+  /** The faintest icons: a row's chevron and open-link glyph */
+  iconQuaternary: {
+    [THEME_TYPES.LIGHT]: '#A0A6AF',
+    [THEME_TYPES.DARK]: '#80868F'
+  },
   /** Secondary label under a sheet title or a row title */
   label2: NEUTRAL_PRIMITIVES.neutral700,
   /** Switch track when on, the iOS green */
