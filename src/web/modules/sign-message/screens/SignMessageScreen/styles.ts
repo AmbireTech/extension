@@ -10,8 +10,7 @@ interface Style {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     // Mirrors the mobile SignMessageScreen footer (the iOS variant - a top-only accent line), but on
-    // secondaryBackground so the secondary Reject button (primaryBackground) stays visible.
-    // No padding here: ActionFooter already adds it
+    // secondaryBackground. No padding here: ActionFooter already adds it
     compactFooterContainer: {
       borderTopStartRadius: BORDER_RADIUS_PRIMARY,
       borderTopEndRadius: BORDER_RADIUS_PRIMARY,

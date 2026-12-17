@@ -34,9 +34,6 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
   const { t } = useTranslation()
   const { theme } = useTheme()
   const { isCompactLayout, isNarrowWebLayout } = useCompactLayout()
-  // On web secondary is primaryBackground, which vanishes on the flat narrow footer - tertiary is
-  // the mobile secondary fill
-  const secondaryButtonType = isNarrowWebLayout ? 'tertiary' : 'secondary'
 
   const buttonsContent = (
     <View
@@ -53,7 +50,7 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
           onPress={handleClose}
           hasBottomSpacing={false}
           size="regular"
-          type={routeStatus !== 'failed' ? secondaryButtonType : 'primary'}
+          type={routeStatus !== 'failed' ? 'secondary' : 'primary'}
           text={secondaryButtonText}
           testID="track-progress-secondary-button"
           style={
@@ -72,7 +69,7 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
         style={isCompactLayout ? flexbox.flex1 : { width: isRequestWindow ? 160 : 104 }}
         text={t('Close')}
         size="regular"
-        type={routeStatus !== 'failed' ? 'primary' : secondaryButtonType}
+        type={routeStatus !== 'failed' ? 'primary' : 'secondary'}
         testID="track-progress-primary-button"
       />
     </View>

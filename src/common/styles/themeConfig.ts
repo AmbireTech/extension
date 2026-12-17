@@ -153,8 +153,19 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: '#EBE3FF',
     [THEME_TYPES.DARK]: '#150D2E'
   },
-  /** Grey buttons and the round X / back / edit buttons */
-  fill: NEUTRAL_PRIMITIVES.neutral100,
+  /**
+   * Grey buttons and the round X / back / edit buttons. See-through (iOS tertiarySystemFill), so
+   * it stays one step darker than any surface it sits on, white or grey
+   */
+  fill: {
+    [THEME_TYPES.LIGHT]: 'rgba(118, 118, 128, 0.12)',
+    [THEME_TYPES.DARK]: 'rgba(118, 118, 128, 0.24)'
+  },
+  /** `fill` on hover (iOS systemFill) */
+  fillHovered: {
+    [THEME_TYPES.LIGHT]: 'rgba(118, 118, 128, 0.2)',
+    [THEME_TYPES.DARK]: 'rgba(118, 118, 128, 0.36)'
+  },
   /** Cards inside a sheet */
   fill2: NEUTRAL_PRIMITIVES.neutral100,
   /** Hairlines between rows */

@@ -132,7 +132,7 @@ const DualChoiceWarningModal = ({
   type?: Type
 }) => {
   const { theme } = useTheme()
-  const { isCompactLayout, isNarrowWebLayout } = useCompactLayout()
+  const { isCompactLayout } = useCompactLayout()
   const isInSheet = useIsInsideBottomSheet()
 
   return (
@@ -171,9 +171,7 @@ const DualChoiceWarningModal = ({
           <Button
             text={secondaryButtonText}
             onPress={onSecondaryButtonPress}
-            // On web secondary is primaryBackground, which vanishes on the sheet - tertiary is the
-            // mobile secondary fill
-            type={isNarrowWebLayout ? 'tertiary' : 'secondary'}
+            type="secondary"
             hasBottomSpacing={false}
             accentColor={theme.secondaryText}
             size={isCompactLayout ? 'regular' : 'smaller'}

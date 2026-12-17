@@ -3,7 +3,6 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 import { isWeb } from '@common/config/env'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import spacings from '@common/styles/spacings'
-import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
 import commonStyles from '@common/styles/utils/common'
 import text from '@common/styles/utils/text'
 
@@ -15,10 +14,7 @@ interface Style {
   buttonText: TextStyle
   buttonTextUnderline: TextStyle
 
-  buttonContainerPrimary: ViewStyle
-  buttonContainerSecondary: ViewStyle
-  buttonContainerDanger: ViewStyle
-  buttonContainerOutline: ViewStyle
+  buttonContainerFilled: ViewStyle
   buttonContainerGhost: ViewStyle
 
   buttonContainerStylesSizeLarge: ViewStyle
@@ -36,7 +32,7 @@ interface Style {
   disabled: ViewStyle
 }
 
-const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
+const getStyles = () =>
   StyleSheet.create<Style>({
     // Default button container styles
     buttonContainer: {
@@ -61,19 +57,9 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       textDecorationLine: 'underline'
     },
 
-    // Button container styles by type
-    buttonContainerPrimary: {
+    // Button container styles by look. The accent, grey and destructive looks are flat fills
+    buttonContainerFilled: {
       borderWidth: 0
-    },
-    buttonContainerSecondary: {
-      borderWidth: 0
-    },
-    buttonContainerDanger: {
-      borderColor: theme.errorDecorative,
-      borderWidth: 1
-    },
-    buttonContainerOutline: {
-      borderColor: theme.primaryBorder
     },
     buttonContainerGhost: {
       backgroundColor: 'transparent',

@@ -11,7 +11,7 @@ interface Style {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     // Mirrors the mobile SignAccountOpScreen footer (the iOS variant - a top-only accent line), but on
-    // secondaryBackground so the web selects and secondary buttons (primaryBackground) stay visible
+    // secondaryBackground so the web selects (primaryBackground) stay visible
     compactFooterContainer: {
       borderTopStartRadius: BORDER_RADIUS_PRIMARY,
       borderTopEndRadius: BORDER_RADIUS_PRIMARY,

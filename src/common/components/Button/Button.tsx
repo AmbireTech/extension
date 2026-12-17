@@ -2,7 +2,7 @@ import React, { useCallback, useMemo } from 'react'
 import { Animated, ColorValue, PressableProps, TextStyle, ViewStyle } from 'react-native'
 
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import { AnimatedPressable, useCustomHover, useMultiHover } from '@common/hooks/useHover'
 import { AnimatedText } from '@common/hooks/useHover/useHover'
 import { AnimationValues } from '@common/hooks/useHover/useMultiHover'
@@ -63,12 +63,6 @@ export interface Props extends PressableProps {
   tooltipIconStyle?: ViewStyle
 }
 
-const OPACITY_ANIMATION = {
-  property: 'opacity' as keyof ViewStyle,
-  from: 1,
-  to: 0.7
-}
-
 const buttonTypesWithInnerContainer = ['ghost']
 
 const ButtonInnerContainer = ({
@@ -96,8 +90,8 @@ const ButtonInnerContainer = ({
       ghost: [
         {
           property: 'backgroundColor',
-          from: `${String(theme.neutral400)}00`,
-          to: theme.neutral400
+          from: 'transparent',
+          to: theme.fill
         }
       ],
       ghost2: [],
@@ -198,10 +192,19 @@ const Button = ({
     disabled: !!disabled || !submitOnEnter
   })
 
+  // The 12 types draw 4 looks: accent (primary), grey fill, destructive and ghost
   const buttonColors: {
     [key in ButtonTypes]: AnimationValues[]
-  } = useMemo(
-    () => ({
+  } = useMemo(() => {
+    const greyFill: AnimationValues[] = [
+      {
+        property: 'backgroundColor',
+        from: theme.fill,
+        to: theme.fillHovered
+      }
+    ]
+
+    return {
       primary: [
         {
           property: 'backgroundColor',
@@ -209,25 +212,18 @@ const Button = ({
           to: theme.primaryAccentHovered
         }
       ],
-      secondary: [
-        {
-          property: 'backgroundColor',
-          from: isMobile ? theme.secondaryBackground : theme.primaryBackground,
-          to: theme.tertiaryBackground
-        }
-      ],
-      tertiary: [
-        {
-          property: 'backgroundColor',
-          from: theme.secondaryBackground,
-          to: theme.tertiaryBackground
-        }
-      ],
+      secondary: greyFill,
+      tertiary: greyFill,
+      outline: greyFill,
+      gray: greyFill,
+      warning: greyFill,
+      info: greyFill,
+      success: greyFill,
       danger: [
         {
           property: 'backgroundColor',
           from: theme.errorBackground,
-          to: theme.errorDecorative
+          to: hexToRgba(theme.errorFill, 0.16)
         }
       ],
       dangerFilled: [
@@ -237,39 +233,10 @@ const Button = ({
           to: hexToRgba(theme.errorFill, 0.85)
         }
       ],
-      outline: [
-        {
-          property: 'backgroundColor',
-          from: hexToRgba(theme.tertiaryBackground, 0),
-          to: hexToRgba(theme.tertiaryBackground, 1)
-        },
-        {
-          property: 'borderColor',
-          from: theme.primaryBorder,
-          to: theme.neutral400
-        }
-      ],
       ghost: [],
-      ghost2: [],
-      warning: [
-        {
-          property: 'backgroundColor',
-          from: theme.warningBackground,
-          to: theme.warningText
-        }
-      ],
-      info: [OPACITY_ANIMATION],
-      success: [OPACITY_ANIMATION],
-      gray: [
-        {
-          property: 'backgroundColor',
-          from: `${String(theme.neutral400)}00`,
-          to: theme.neutral400
-        }
-      ]
-    }),
-    [theme]
-  )
+      ghost2: []
+    }
+  }, [theme])
 
   const [buttonContainerBind, buttonContainerAnimatedStyle] = useMultiHover({
     values: buttonColors[type],
@@ -277,33 +244,18 @@ const Button = ({
   })
 
   const containerStyles: { [key in ButtonTypes]: ViewStyle } = {
-    primary: styles.buttonContainerPrimary,
-    secondary: styles.buttonContainerSecondary,
-    tertiary: styles.buttonContainerSecondary,
-    danger: styles.buttonContainerDanger,
-    outline: styles.buttonContainerOutline,
+    primary: styles.buttonContainerFilled,
+    secondary: styles.buttonContainerFilled,
+    tertiary: styles.buttonContainerFilled,
+    outline: styles.buttonContainerFilled,
+    gray: styles.buttonContainerFilled,
+    warning: styles.buttonContainerFilled,
+    info: styles.buttonContainerFilled,
+    success: styles.buttonContainerFilled,
+    danger: styles.buttonContainerFilled,
+    dangerFilled: styles.buttonContainerFilled,
     ghost: styles.buttonContainerGhost,
-    ghost2: {},
-    dangerFilled: {
-      backgroundColor: theme.errorFill,
-      borderWidth: 0
-    },
-    warning: {
-      borderColor: theme.warningDecorative,
-      borderWidth: 1
-    },
-    info: {
-      backgroundColor: theme.infoText,
-      borderWidth: 0
-    },
-    success: {
-      backgroundColor: theme.successText,
-      borderWidth: 0
-    },
-    gray: {
-      backgroundColor: theme.neutral400,
-      borderWidth: 0
-    }
+    ghost2: {}
   }
 
   const containerStylesSizes: { [key in ButtonSizes]: ViewStyle } = {
@@ -314,11 +266,18 @@ const Button = ({
     tiny: styles.buttonContainerStylesSizeTiny
   }
 
-  // @ts-ignore
   const buttonTextColors: {
     [key in ButtonTypes]: AnimationValues[]
-  } = useMemo(
-    () => ({
+  } = useMemo(() => {
+    const primaryText: AnimationValues[] = [
+      {
+        property: 'color',
+        from: theme.primaryText,
+        to: theme.primaryText
+      }
+    ]
+
+    return {
       primary: [
         {
           property: 'color',
@@ -326,46 +285,27 @@ const Button = ({
           to: theme.onAccent
         }
       ],
-      secondary: [
-        {
-          property: 'color',
-          from: theme.primaryText,
-          to: theme.primaryText
-        }
-      ],
-      tertiary: [
-        {
-          property: 'color',
-          from: theme.primaryText,
-          to: theme.primaryText
-        }
-      ],
+      secondary: primaryText,
+      tertiary: primaryText,
+      outline: primaryText,
+      gray: primaryText,
+      warning: primaryText,
+      info: primaryText,
+      success: primaryText,
+      ghost: primaryText,
       danger: [
         {
           property: 'color',
           from: theme.errorText,
-          to: theme.error100
+          to: theme.errorText
         }
       ],
       dangerFilled: [
         {
           property: 'color',
+          // White on the red fill in both themes: onAccent is dark on the dark theme
           from: '#fff',
           to: '#fff'
-        }
-      ],
-      outline: [
-        {
-          property: 'color',
-          from: theme.primaryText,
-          to: theme.primaryText
-        }
-      ],
-      ghost: [
-        {
-          property: 'color',
-          from: theme.primaryText,
-          to: theme.primaryText
         }
       ],
       ghost2: [
@@ -374,38 +314,9 @@ const Button = ({
           from: theme.secondaryText,
           to: theme.primaryText
         }
-      ],
-      warning: [
-        {
-          property: 'color',
-          from: theme.warningText,
-          to: theme.warning100
-        }
-      ],
-      info: [
-        {
-          property: 'color',
-          from: theme.primaryBackground,
-          to: theme.primaryBackground
-        }
-      ],
-      success: [
-        {
-          property: 'color',
-          from: theme.primaryBackground,
-          to: theme.primaryBackground
-        }
-      ],
-      gray: [
-        {
-          property: 'color',
-          from: theme.primaryText,
-          to: theme.primaryText
-        }
       ]
-    }),
-    [theme]
-  )
+    }
+  }, [theme])
 
   const [buttonTextBind, buttonTextAnimatedStyle, isHovered] = useMultiHover({
     values: buttonTextColors[type],

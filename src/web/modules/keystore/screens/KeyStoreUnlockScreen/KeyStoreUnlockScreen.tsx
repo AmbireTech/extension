@@ -362,7 +362,7 @@ const KeyStoreUnlockScreen = () => {
 
             {canUseBiometrics && (
               <Button
-                type={isSidePanel ? 'tertiary' : 'secondary'}
+                type="secondary"
                 hasBottomSpacing={false}
                 style={[styles.switchButton, spacings.mt]}
                 text={t('Unlock with biometrics')}
