@@ -1,4 +1,4 @@
-import { formatUnits, MaxUint256, ZeroAddress } from 'ethers'
+import { formatUnits, ZeroAddress } from 'ethers'
 import { nanoid } from 'nanoid'
 import React, { FC, memo, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,7 @@ import { Linking, Pressable, View } from 'react-native'
 import { getCoinGeckoTokenUrl } from '@ambire-common/consts/coingecko'
 import { Network } from '@ambire-common/interfaces/network'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
+import { isUnlimitedAmount } from '@ambire-common/utils/numbers/isUnlimitedAmount'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import HumanizerAddress from '@common/components/HumanizerAddress'
@@ -67,11 +68,11 @@ const InnerToken: FC<Props> = ({
     await Linking.openURL(explorerTargetUrl)
   }, [explorerTargetUrl])
 
-  const shouldDisplayUnlimitedAmount = useMemo(() => {
-    const isUnlimitedByPermit2 = amount.toString(16).toLowerCase() === 'f'.repeat(40)
-    const isMaxUint256 = amount === MaxUint256
-    return isUnlimitedByPermit2 || isMaxUint256
-  }, [amount])
+  // The largest uint256, or the largest uint160 that Permit2 uses for an unlimited approval
+  const shouldDisplayUnlimitedAmount = useMemo(
+    () => isUnlimitedAmount(amount) || isUnlimitedAmount(amount, 160),
+    [amount]
+  )
 
   const { formattedAmount, fullAmount } = useMemo(() => {
     if (tokenInfo?.decimals === undefined || amount === undefined) {
