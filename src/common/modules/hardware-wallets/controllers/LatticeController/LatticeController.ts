@@ -17,11 +17,11 @@ import {
   isLatticeRequestFailure,
   isLatticeUnavailable,
   LATTICE_APP_NAME,
-  LATTICE_BASE_URL,
   LATTICE_ERROR_MESSAGES,
   LATTICE_RESPONSE_CODE,
   LatticeTimeoutError,
   normalizePairingCode,
+  normalizeRelayUrl,
   PAIRING_CODE_LENGTH,
   PAIRING_CODE_LIFETIME_MS
 } from './latticePairing'
@@ -545,10 +545,16 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   /**
    * Connects the Lattice1 with its device ID and the password the user chose for Ambire, the
    * same ones the Lattice Connector asked for, so a Lattice1 paired before needs no code. The
-   * password only derives the session key: it is never kept or saved. Replaces the saved
-   * Lattice1 once paired. Replies to `requestId` with a `LatticeConnectResult`.
+   * password only derives the session key: it is never kept or saved. `relayUrl` is the
+   * address of the user's own relay, saved with the session, or empty for the GridPlus relay.
+   * Replaces the saved Lattice1 once paired. Replies to `requestId` with a `LatticeConnectResult`.
    */
-  async connectWithCredentials(deviceId: string, password: string, requestId?: string) {
+  async connectWithCredentials(
+    deviceId: string,
+    password: string,
+    relayUrl: string,
+    requestId?: string
+  ) {
     await this.#respond(requestId, async () => {
       // Only trimmed: the relay and the session key need the device ID as typed
       const trimmedDeviceId = deviceId.trim()
@@ -558,13 +564,15 @@ class LatticeController extends EventEmitter implements ExternalSignerController
           'Enter the password you use to connect your Lattice1 to Ambire.'
         )
       }
+      const baseUrl = normalizeRelayUrl(relayUrl)
+      if (!baseUrl) throw new ExternalSignerError(LATTICE_ERROR_MESSAGES.invalidRelayUrl)
 
       // Waits for the previous code screen to close, so closing it can't close the new one
       await this.#cancelPairing()
       const session: LatticeSession = {
         deviceId: trimmedDeviceId,
         privKey: deriveLatticeSessionKey(password, trimmedDeviceId).toString('hex'),
-        baseUrl: LATTICE_BASE_URL,
+        baseUrl,
         appName: LATTICE_APP_NAME
       }
 

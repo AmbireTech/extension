@@ -8,8 +8,39 @@ import { isMobile } from '@common/config/env'
  */
 export const LATTICE_APP_NAME = isMobile ? 'Ambire Wallet (mobile)' : 'Ambire Wallet (browser)'
 
-/** The GridPlus relay that forwards requests to the Lattice1 */
+/** The GridPlus relay that forwards requests to the Lattice1, unless the user sets their own */
 export const LATTICE_BASE_URL = 'https://signing.gridpl.us'
+
+/**
+ * What a relay address can start with. The mobile app takes only https, as Android release
+ * builds block plain http and iOS allows it only for some local addresses.
+ */
+const RELAY_URL_PROTOCOLS: readonly string[] = isMobile ? ['https:'] : ['https:', 'http:']
+
+/**
+ * The relay address the user typed (e.g. of their own lattice-connect-v2), as the SDK expects
+ * it: an address with one of `RELAY_URL_PROTOCOLS` and without a trailing slash, as the SDK
+ * adds `/<device ID>`. `LATTICE_BASE_URL` when nothing was typed, null when the input isn't
+ * such an address.
+ */
+export const normalizeRelayUrl = (input: string): string | null => {
+  const trimmedInput = input.trim()
+  if (!trimmedInput) return LATTICE_BASE_URL
+
+  let url: URL
+  try {
+    url = new URL(trimmedInput)
+  } catch {
+    return null
+  }
+  if (!RELAY_URL_PROTOCOLS.includes(url.protocol)) return null
+  // Only an address: the SDK appends the device ID, which would end up in a query or fragment
+  if (url.username || url.password || url.search || url.hash) return null
+
+  let relayUrl = `${url.origin}${url.pathname}`
+  while (relayUrl.endsWith('/')) relayUrl = relayUrl.slice(0, -1)
+  return relayUrl
+}
 
 /** How many characters the pairing code shown on the Lattice1 has (letters A-Z and digits) */
 export const PAIRING_CODE_LENGTH = 8
@@ -59,6 +90,10 @@ export const LATTICE_ERROR_MESSAGES = {
   /** gridplus-sdk gave up on a request, e.g. while signing, see `isLatticeRequestFailure` */
   noAnswer:
     "Your Lattice1 didn't answer. Check that it's on, connected to Wi-Fi and showing its home screen, then try again.",
+  /** The relay address can't be used, see `normalizeRelayUrl` */
+  invalidRelayUrl: isMobile
+    ? 'Enter a relay address that starts with https://, or leave it empty to use the GridPlus relay.'
+    : 'Enter a relay address that starts with https:// or http://, or leave it empty to use the GridPlus relay.',
   unknown: 'Could not connect to your Lattice1. Please try again or contact Ambire support.'
 } as const
 
