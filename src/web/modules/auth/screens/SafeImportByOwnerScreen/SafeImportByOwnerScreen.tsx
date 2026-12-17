@@ -128,10 +128,8 @@ const SafeImportByOwnerScreen = () => {
                 <View style={spacings.mvTy}>
                   <Alert
                     type="warning"
-                    title={t("Don't add accounts you don't recognize")}
+                    text={t("Don't add accounts you don't recognize")}
                     style={{ maxWidth: '100%' }}
-                    titleWeight="light"
-                    size="sm"
                   />
                 </View>
               )}

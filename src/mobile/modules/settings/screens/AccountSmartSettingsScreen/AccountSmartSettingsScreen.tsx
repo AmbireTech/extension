@@ -233,7 +233,6 @@ const AccountSmartSettingsScreen = () => {
         {!canUpgrade ? (
           <Alert
             type="info"
-            size="md"
             title={t('Smart features are not available for this account')}
             text={t('They work only for accounts whose key is in this app or on a Ledger.')}
           />
@@ -251,7 +250,6 @@ const AccountSmartSettingsScreen = () => {
             {!isEip7702Enabled && !isUnsupportedLedger && (
               <Alert
                 type="info"
-                size="md"
                 style={spacings.mbMd}
                 title={t('Smart features are turned off')}
                 text={t('Turn them on to upgrade your account on the networks below.')}
@@ -262,7 +260,6 @@ const AccountSmartSettingsScreen = () => {
             {!!unsupportedLedgerTitle && (
               <Alert
                 type="warning"
-                size="md"
                 style={spacings.mbMd}
                 title={unsupportedLedgerTitle}
                 text={t(
@@ -274,7 +271,6 @@ const AccountSmartSettingsScreen = () => {
             {canInstallAmbireSigner && isEip7702Enabled && (
               <Alert
                 type="info"
-                size="md"
                 style={spacings.mbMd}
                 customIcon={LedgerLetterIcon}
                 title={
@@ -287,9 +283,7 @@ const AccountSmartSettingsScreen = () => {
                       { columnGap: SPACING_TY, rowGap: SPACING_MI }
                     ]}
                   >
-                    <Text fontSize={14} weight="semiBold">
-                      {t('One more step for Ledger')}
-                    </Text>
+                    <Alert.Text weight="semiBold">{t('One more step for Ledger')}</Alert.Text>
                     <Badge type="warning" text={t('Experimental')} />
                   </View>
                 }
@@ -322,11 +316,11 @@ const AccountSmartSettingsScreen = () => {
                     </Step>
                   )}
                   <Step number={2} title={t('Enable the networks you want below')} />
-                  <Text fontSize={13} appearance="secondaryText">
+                  <Alert.Text>
                     {t(
                       'Works with Ledger Nano S Plus, Stax, Flex and Nano Gen5. Ambire Signer is not in Ledger Wallet, you can install it only from here.'
                     )}
-                  </Text>
+                  </Alert.Text>
                 </View>
               </Alert>
             )}

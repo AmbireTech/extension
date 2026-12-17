@@ -387,12 +387,7 @@ const CustomGasPrice = ({
         </Text>
       )}
       {unavailableReason ? (
-        <Alert
-          type="info"
-          size="sm"
-          title={unavailableReason.title}
-          text={unavailableReason.text}
-        />
+        <Alert type="info" title={unavailableReason.title} text={unavailableReason.text} />
       ) : (
         <View>
           <CustomGasPriceInput

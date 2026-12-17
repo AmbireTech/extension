@@ -46,7 +46,6 @@ const AutoDiscoveryOffAlert = () => {
   return (
     <Alert
       type="info"
-      size="sm"
       style={alertStyle}
       title={t('Some positions may be missing')}
       text={t(

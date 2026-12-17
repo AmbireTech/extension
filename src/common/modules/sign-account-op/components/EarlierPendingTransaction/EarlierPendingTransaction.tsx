@@ -589,7 +589,6 @@ const EarlierPendingTransaction = ({
     <>
       <Alert
         type="info"
-        size="sm"
         title={alertTitle}
         text={alertText}
         buttonProps={isWaitingForReplacement ? undefined : alertButtonProps}

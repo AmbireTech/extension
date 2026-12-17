@@ -564,7 +564,6 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
       {simulationView === 'simulation-not-supported' && (
         <Alert
           type="warning"
-          isTypeLabelHidden
           title={
             <Trans>
               The RPC cannot perform simulations for EOA accounts. Try changing the RPC from

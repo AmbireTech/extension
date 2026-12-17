@@ -343,7 +343,6 @@ const Estimation = ({
     return (
       <Alert
         type="info"
-        size="sm"
         title={t('More fee payment options are available')}
         text={t(
           'Enable ERC-4337 to use smart account gas estimation, gas tank, sponsored gas, and token fee payments for this transaction.'
@@ -520,7 +519,6 @@ const Estimation = ({
     return (
       <Alert
         type="warning"
-        size="sm"
         title={t('This links {{payer}} to this Safe', { payer: getPayerName(payValue) })}
         text={t(
           "Paying the fee from {{payer}} will show publicly that it belongs to the same owner as this Safe. This can't be undone.",
@@ -865,7 +863,6 @@ const Estimation = ({
       <View style={spacings.ptTy}>
         <Alert
           type="warning"
-          size="sm"
           title={`${messagePrefix} We'll keep trying, but it is possible that there's an issue with this network or RPC - please change your RPC provider or contact Ambire support if this issue persists.`}
         />
       </View>
@@ -905,7 +902,6 @@ const Estimation = ({
     return (
       <Alert
         type="success"
-        size="md"
         text={t('No fee payment required- this is a gasless (meta) transaction.')}
         style={spacings.mbSm}
       />

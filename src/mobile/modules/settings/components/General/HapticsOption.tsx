@@ -61,7 +61,6 @@ const HapticsOption = () => {
       {isOn && isTouchFeedbackOff && (
         <Alert
           type="warning"
-          size="sm"
           style={{ ...spacings.mh, ...spacings.mb }}
           title={t(
             "Vibration for touches is turned off in your phone's settings, so you won't feel these vibrations. You can turn it on in your phone's vibration settings."

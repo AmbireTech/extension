@@ -126,9 +126,7 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
       <View style={[styles.footer, spacings.ptXl]}>
         <Alert
           type="warning"
-          size="sm"
-          titleWeight="regular"
-          title={t(
+          text={t(
             'The explorer will see which transaction you open, which could link this activity to you.'
           )}
           style={spacings.mbSm}

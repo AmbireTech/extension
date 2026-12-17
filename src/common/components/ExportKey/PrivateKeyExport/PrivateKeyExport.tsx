@@ -161,7 +161,6 @@ const PrivateKeyExport: FC<Props> = ({ privateKey, blurred, setBlurred, openConf
         </View>
       </View>
       <Alert
-        size="sm"
         type="warning"
         title={t(
           'Warning: Never disclose this key. Anyone with your private key can steal any assets held in your account.'

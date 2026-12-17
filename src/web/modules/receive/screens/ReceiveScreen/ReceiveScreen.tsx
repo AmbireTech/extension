@@ -125,7 +125,7 @@ const ReceiveScreen: FC = () => {
                 }
               ]}
             >
-              <Alert size="sm" type="warning" title={warningMessage} />
+              <Alert type="warning" title={warningMessage} />
             </View>
           ) : (
             <View style={spacings.mb2Xl} />

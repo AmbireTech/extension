@@ -159,7 +159,6 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
       return (
         <Alert
           type="error"
-          size="sm"
           title={loadError}
           buttonProps={{ text: t('Try again'), onPress: loadDeposits, type: 'secondary' }}
         />

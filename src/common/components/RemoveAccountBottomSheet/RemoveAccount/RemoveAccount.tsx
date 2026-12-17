@@ -222,7 +222,6 @@ const RemoveAccount: FC<Props> = ({ account, onCancel, onRemoved, onExportPress 
       {isLostWithoutBackup && (
         <Alert
           type="error"
-          size="sm"
           style={spacings.mbSm}
           title={
             keysLostWithoutBackup.length === 1
@@ -235,23 +234,23 @@ const RemoveAccount: FC<Props> = ({ account, onCancel, onRemoved, onExportPress 
                 )
           }
         >
-          {keysLostWithoutBackup.map((key) => (
-            <Button
-              key={`${key.addr}-${key.type}`}
-              type="secondary"
-              size="small"
-              text={
-                keysLostWithoutBackup.length === 1
-                  ? t('Export key')
-                  : t('Export {{label}}', { label: key.label })
-              }
-              onPress={() => onExportPress(key)}
-              hasBottomSpacing={false}
-              style={[spacings.mtSm, { alignSelf: 'flex-start', height: 32 }]}
-            >
-              <ExportIcon color={theme.primaryAccent} width={16} height={16} />
-            </Button>
-          ))}
+          {/* One per key, so not the alert's single button, but laid out like its buttons */}
+          <View style={[flexbox.directionRow, flexbox.wrap, flexbox.justifyEnd]}>
+            {keysLostWithoutBackup.map((key) => (
+              <Alert.Button
+                key={`${key.addr}-${key.type}`}
+                text={
+                  keysLostWithoutBackup.length === 1
+                    ? t('Export key')
+                    : t('Export {{label}}', { label: key.label })
+                }
+                onPress={() => onExportPress(key)}
+                style={[spacings.mlTy, spacings.mtSm]}
+              >
+                <ExportIcon width={16} height={16} />
+              </Alert.Button>
+            ))}
+          </View>
         </Alert>
       )}
 
@@ -259,7 +258,6 @@ const RemoveAccount: FC<Props> = ({ account, onCancel, onRemoved, onExportPress 
         <Alert
           key={note.id}
           type="info"
-          size="sm"
           style={spacings.mbSm}
           title={note.title}
           text={note.text}

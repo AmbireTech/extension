@@ -140,9 +140,7 @@ const Authorization7702 = ({
             <Alert
               type="info"
               style={spacings.ml}
-              size="sm"
-              title={t('You can always change this from account settings')}
-              titleWeight="regular"
+              text={t('You can always change this from account settings')}
             />
           )}
         </View>

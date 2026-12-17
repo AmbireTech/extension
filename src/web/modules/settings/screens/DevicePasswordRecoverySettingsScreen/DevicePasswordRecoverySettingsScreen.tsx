@@ -161,13 +161,8 @@ const DevicePasswordRecoverySettingsScreen = () => {
             {!keystoreState.hasPasswordSecret && (
               <Alert
                 type="warning"
-                isTypeLabelHidden
                 style={spacings.mbXl}
-                title={
-                  <Text appearance="warningText" weight="semiBold">
-                    {t('Set extension password')}
-                  </Text>
-                }
+                title={t('Set extension password')}
                 text={t(
                   'Before enabling extension password recovery via email, you need to first set a password for your device.'
                 )}
@@ -218,20 +213,16 @@ const DevicePasswordRecoverySettingsScreen = () => {
             />
             <Alert
               type="warning"
-              isTypeLabelHidden
               style={spacings.mtXl}
               title={t('Email recovery will be deprecated soon')}
-              titleWeight="semiBold"
               text={t(
                 "Email-based password recovery for this device is being phased out. To avoid losing access, we recommend disabling it now and switching to biometric unlock - a more private, self-sovereign alternative that doesn't rely on Ambire infrastructure.\n\nDisable email recovery before it's removed."
               )}
             />
             <Alert
               type="info"
-              isTypeLabelHidden
               style={spacings.mtXl}
               title={t('How it works')}
-              titleWeight="semiBold"
               text={t(
                 "This is a recovery mechanism for your local extension password via email. \nPlease note that it doesn't upload any keys, and it is not an account recovery mechanism. \nIt is just an alternative way of unlocking your extension on this device in case you forget your password."
               )}

@@ -303,19 +303,12 @@ const AddTokenBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
       {address && tokenValidation && tokenValidation?.error?.message ? (
         <Alert
           type={tokenValidation.error.type === 'network' ? 'warning' : 'error'}
-          isTypeLabelHidden
           title={tokenValidation.error.message}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
 
       {address && showAlreadyInPortfolioMessage ? (
-        <Alert
-          type="warning"
-          isTypeLabelHidden
-          title={t('This token is already handled in your wallet')}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
-        />
+        <Alert type="warning" title={t('This token is already handled in your wallet')} />
       ) : null}
 
       {isLoading || (isAdditionalHintRequested && !temporaryToken && !tokenValidation?.error) ? (

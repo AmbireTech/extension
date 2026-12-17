@@ -81,7 +81,6 @@ const SyncScanFeedbackAlert = ({ progress, hasScannedPayload, scannedAccountsCou
   return (
     <Alert
       type={isReading || hasScannedPayload ? 'success' : 'info'}
-      size="sm"
       title={title}
       progress={fill}
     />

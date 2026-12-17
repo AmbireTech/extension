@@ -270,9 +270,6 @@ const ManageRecoveryPhrase = ({
         {isSeedRevealed && !!savedSeed?.isPassphraseNeeded && (
           <Alert
             type="info"
-            isTypeLabelHidden
-            titleWeight="semiBold"
-            size="sm"
             title={t('Passphrase not saved')}
             text={t(
               'To restore these accounts anywhere, you need these words and your passphrase.'
@@ -358,9 +355,6 @@ const ManageRecoveryPhrase = ({
           {hasPrivacyPoolsAccount && (
             <Alert
               type="error"
-              isTypeLabelHidden
-              titleWeight="semiBold"
-              size="md"
               title={t('This recovery phrase has a Privacy Pools account.')}
               text={t(
                 'Removing the phrase also removes that account. Whatever it holds can then only be recovered by importing the phrase again, so make sure it is written down.'
@@ -370,9 +364,6 @@ const ManageRecoveryPhrase = ({
           )}
           <Alert
             type="warning"
-            isTypeLabelHidden
-            titleWeight="semiBold"
-            size="md"
             title={t('Deleting the recovery phrase will not remove any accounts imported from it.')}
             style={spacings.mbLg}
           />

@@ -100,14 +100,13 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
               {canInstallAmbireSigner && isEip7702Enabled && (
                 <Alert
                   type="info"
-                  size="md"
                   style={spacings.mbMd}
                   customIcon={LedgerLetterIcon}
                   title={
                     <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                      <Text fontSize={14} weight="semiBold">
+                      <Alert.Text weight="semiBold">
                         {t('Extra step for Ledger devices')}
-                      </Text>
+                      </Alert.Text>
                       <Badge type="warning" text={t('Experimental')} style={spacings.mlTy} />
                     </View>
                   }
@@ -144,11 +143,11 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                       </Step>
                     )}
                     <Step number={2} title={t('Turn on the networks you want, below')} />
-                    <Text fontSize={14} appearance="secondaryText">
+                    <Alert.Text>
                       {t(
                         'Ambire Signer is not available in Ledger Wallet. Install and manage it only from these smart settings. Requires a Ledger device that supports custom apps: Nano S Plus, Stax, Flex or Nano Gen5.'
                       )}
-                    </Text>
+                    </Alert.Text>
                   </View>
                 </Alert>
               )}
@@ -162,7 +161,6 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
               {!!unsupportedLedgerTitle && (
                 <Alert
                   type="warning"
-                  size="md"
                   style={spacings.mbMd}
                   title={unsupportedLedgerTitle}
                   text={t(
@@ -323,13 +321,12 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
             </>
           ) : (
             <View>
-              <Alert type="info" size="md">
-                <Text fontSize={16} appearance="infoText">
-                  {t(
-                    'Turning EOAs into Smart is only available for hot wallets (a wallet whose key is directly imported into the extension)'
-                  )}
-                </Text>
-              </Alert>
+              <Alert
+                type="info"
+                text={t(
+                  'Turning EOAs into Smart is only available for hot wallets (a wallet whose key is directly imported into the extension)'
+                )}
+              />
             </View>
           )}
         </Authorization7702>

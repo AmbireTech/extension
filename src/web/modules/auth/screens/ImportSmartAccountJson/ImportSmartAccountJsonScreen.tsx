@@ -401,20 +401,19 @@ const SmartAccountImportScreen = () => {
               <Alert
                 title="Ambire v2 Smart Accounts only"
                 type="warning"
-                size="sm"
                 text={
                   <Trans>
-                    <Text fontSize={14} appearance="secondaryText">
+                    <Alert.Text>
                       You can import backups only for v2 Smart Accounts created in the Ambire
                       Extension. If you are looking to import v1 Smart Accounts from the web or
                       mobile wallet check{' '}
                       <TouchableOpacity onPress={handleGuideLinkPressed}>
-                        <Text color={theme.linkText} fontSize={14} weight="medium">
+                        <Alert.Text weight="semiBold" underline>
                           this guide
-                        </Text>
+                        </Alert.Text>
                       </TouchableOpacity>
                       .
-                    </Text>
+                    </Alert.Text>
                   </Trans>
                 }
               />
