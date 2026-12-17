@@ -13,8 +13,6 @@ const selectSwapProviders = (state: AllControllersMappingType['SwapAndBridgeCont
 const selectDisabledSwapProviderIds = (
   state: AllControllersMappingType['SwapAndBridgeController']
 ) => state.disabledSwapProviderIds
-const selectEnabledNetworks = (state: AllControllersMappingType['NetworksController']) =>
-  state.networks
 
 /** The privacy mode the privacy setup shows, from max privacy and what is on now */
 const usePrivacyMode = (): PrivacyMode => {
@@ -25,7 +23,6 @@ const usePrivacyMode = (): PrivacyMode => {
     'SwapAndBridgeController',
     selectDisabledSwapProviderIds
   )
-  const { state: enabledNetworks } = useController('NetworksController', selectEnabledNetworks)
 
   return useMemo(
     () =>
@@ -33,10 +30,9 @@ const usePrivacyMode = (): PrivacyMode => {
         maxPrivacy: !!maxPrivacy,
         flags,
         swapProviderIds: (swapProviders ?? []).map(({ id }) => id),
-        disabledSwapProviderIds: disabledSwapProviderIds ?? [],
-        enabledChainIds: (enabledNetworks ?? []).map(({ chainId }) => chainId)
+        disabledSwapProviderIds: disabledSwapProviderIds ?? []
       }),
-    [disabledSwapProviderIds, enabledNetworks, flags, maxPrivacy, swapProviders]
+    [disabledSwapProviderIds, flags, maxPrivacy, swapProviders]
   )
 }
 
