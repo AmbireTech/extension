@@ -10,7 +10,8 @@ import {
   LATTICE_REQUEST_TIMEOUT_MS,
   PAIRING_CODE_LIFETIME_MS,
   LATTICE_RESPONSE_CODE,
-  normalizePairingCode
+  normalizePairingCode,
+  normalizeRelayUrl
 } from './latticePairing'
 import { LatticeSessionStore, parseLatticeSession, serializeLatticeSession } from './latticeSession'
 
@@ -83,6 +84,8 @@ const DEVICE_ID = 'Ab12Cd'
 const PASSWORD = 'connector-password'
 const APP_NAME = 'Ambire Wallet (browser)'
 const BASE_URL = 'https://signing.gridpl.us'
+/** The address of a relay the user runs, as Ambire saves it */
+const CUSTOM_RELAY_URL = 'http://192.168.1.10:3000'
 const PATH = "m/44'/60'/0'/0/<account>"
 
 /** The key the Lattice Connector pairs, see `deriveLatticeSessionKey` */
@@ -248,7 +251,7 @@ describe('LatticeController saved session', () => {
     store.set.mockRejectedValueOnce(new Error('storage is full'))
     const { controller, call } = makeController(store)
 
-    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     expect(reply.res).toBe('paired')
     expect(controller.isUnlocked()).toBe(true)
@@ -265,7 +268,7 @@ describe('LatticeController signing without a connected Lattice1', () => {
     await flushRequests()
     expect(controller.signingStatus).toBe('needsPairing')
 
-    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     expect(reply.res).toBe('paired')
     await expect(unlockPromise).resolves.toBe('JUST_UNLOCKED')
@@ -344,7 +347,7 @@ describe('LatticeController signing without a connected Lattice1', () => {
       connectCount += 1
       return connectCount === 1
     }
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     await expect(unlockPromise).rejects.toThrow(
       'Your Lattice1 is no longer connected to Ambire. Please try signing again.'
@@ -358,7 +361,7 @@ describe('LatticeController signing without a connected Lattice1', () => {
     connectToDevice = async () => false
     const unlockPromise = controller.unlock()
     await flushRequests()
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     const reply = await call('cancelSigningConnection')
 
@@ -384,7 +387,7 @@ describe('LatticeController signing without a connected Lattice1', () => {
   test('signing cleanup leaves a pairing alone when no signature waits', async () => {
     const { controller, call } = makeController(makeStore())
     connectToDevice = async () => false
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     // Signing calls it when it starts too
     await controller.signingCleanup()
@@ -483,7 +486,7 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
     const unlockPromise = controller.unlock()
     await flushRequests()
     // The connect screen, e.g. in another window, waits for a code meanwhile
-    await call('connectWithCredentials', 'Zz99Yy', 'another-password')
+    await call('connectWithCredentials', 'Zz99Yy', 'another-password', '')
     const { pendingPairing } = controller
 
     const reply = await call('cancelSigningConnection')
@@ -593,7 +596,7 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
       if (connectCount === 2) throw latticeError(LATTICE_RESPONSE_CODE.deviceBusy)
       return true
     }
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     await flushRequests()
     expect(controller.signingStatus).toBe('unavailable')
 
@@ -656,7 +659,7 @@ describe('LatticeController pairing with a device ID and password', () => {
     const store = makeStore()
     const { controller, call } = makeController(store)
 
-    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     expect(reply).toEqual({ requestId: reply.requestId, ok: true, res: 'paired' })
     expect(createdClients).toHaveLength(1)
@@ -678,7 +681,7 @@ describe('LatticeController pairing with a device ID and password', () => {
     const { controller, call } = makeController(store)
     connectToDevice = async () => false
 
-    const connectReply = await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    const connectReply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     expect(connectReply.res).toBe('needsCode')
     expect(controller.pendingPairing).toEqual({
@@ -702,10 +705,54 @@ describe('LatticeController pairing with a device ID and password', () => {
   test('uses the device ID as typed, only without spaces around it', async () => {
     const { call } = makeController(makeStore())
 
-    await call('connectWithCredentials', `  ${DEVICE_ID} `, PASSWORD)
+    await call('connectWithCredentials', `  ${DEVICE_ID} `, PASSWORD, '')
 
     expect(createdClients[0]!.connect).toHaveBeenCalledWith(DEVICE_ID)
     expect(createdClients[0]!.options.privKey.toString('hex')).toBe(SESSION_KEY)
+  })
+
+  test('connects through the relay the user set, also after a restart', async () => {
+    const store = makeStore()
+    const { call } = makeController(store)
+
+    const reply = await call(
+      'connectWithCredentials',
+      DEVICE_ID,
+      PASSWORD,
+      ' http://192.168.1.10:3000/ '
+    )
+
+    expect(reply.res).toBe('paired')
+    expect(createdClients[0]!.options.baseUrl).toBe(CUSTOM_RELAY_URL)
+    const savedSession = store.set.mock.calls[0]![0]
+    expect(parseLatticeSession(savedSession)?.baseUrl).toBe(CUSTOM_RELAY_URL)
+
+    const { controller: restartedController } = makeController(store)
+    await restartedController.unlock()
+    expect(createdClients[1]!.options.baseUrl).toBe(CUSTOM_RELAY_URL)
+  })
+
+  test('connects through the GridPlus relay when no relay is set', async () => {
+    const store = makeStore()
+    const { call } = makeController(store)
+
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '  ')
+
+    expect(createdClients[0]!.options.baseUrl).toBe(BASE_URL)
+    expect(parseLatticeSession(store.set.mock.calls[0]![0])?.baseUrl).toBe(BASE_URL)
+  })
+
+  test('refuses a relay address it cannot use, without contacting the Lattice1', async () => {
+    const { call } = makeController(makeStore())
+
+    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, 'ftp://192.168.1.10')
+
+    expect(reply).toEqual({
+      requestId: reply.requestId,
+      ok: false,
+      error: LATTICE_ERROR_MESSAGES.invalidRelayUrl
+    })
+    expect(createdClients).toHaveLength(0)
   })
 
   test.each([
@@ -719,7 +766,7 @@ describe('LatticeController pairing with a device ID and password', () => {
   ])('refuses %s without contacting the Lattice1', async (_case, deviceId, password, error) => {
     const { call } = makeController(makeStore())
 
-    const reply = await call('connectWithCredentials', deviceId, password)
+    const reply = await call('connectWithCredentials', deviceId, password, '')
 
     expect(reply).toEqual({ requestId: reply.requestId, ok: false, error })
     expect(createdClients).toHaveLength(0)
@@ -728,7 +775,7 @@ describe('LatticeController pairing with a device ID and password', () => {
   test('refuses a code in the wrong format without sending it, and keeps waiting', async () => {
     const { controller, call } = makeController(makeStore())
     connectToDevice = async () => false
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     const reply = await call('submitPairingCode', 'AB12')
 
@@ -741,7 +788,7 @@ describe('LatticeController pairing with a device ID and password', () => {
     const store = makeStore()
     const { controller, call } = makeController(store)
     connectToDevice = async () => false
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     const wrongCodeReply = await call('submitPairingCode', 'ZZZZ9999')
 
@@ -766,7 +813,7 @@ describe('LatticeController pairing with a device ID and password', () => {
     const store = makeStore(SAVED_SESSION)
     const { call } = makeController(store)
 
-    await call('connectWithCredentials', 'Zz99Yy', 'another-password')
+    await call('connectWithCredentials', 'Zz99Yy', 'another-password', '')
 
     expect(parseLatticeSession(store.set.mock.calls[0]![0])?.deviceId).toBe('Zz99Yy')
   })
@@ -854,7 +901,7 @@ describe('LatticeController pairing errors', () => {
         throw latticeError(responseCode)
       }
 
-      const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+      const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
       expect(reply.error).toBe(message)
       expect(controller.pendingPairing).toBeNull()
@@ -886,7 +933,7 @@ describe('LatticeController pairing errors', () => {
       throw unknownError
     }
 
-    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     expect(reply.error).toBe(LATTICE_ERROR_MESSAGES.unknown)
     expect(captureBackgroundException).toHaveBeenCalledWith(unknownError)
@@ -895,7 +942,7 @@ describe('LatticeController pairing errors', () => {
   test('keeps waiting for a code when getting a new code fails', async () => {
     const { controller, call } = makeController(makeStore())
     connectToDevice = async () => false
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     connectToDevice = async () => {
       throw latticeError(LATTICE_RESPONSE_CODE.deviceLocked)
     }
@@ -912,7 +959,7 @@ describe('LatticeController pairing errors', () => {
       throw latticeError(LATTICE_RESPONSE_CODE.deviceLocked)
     }
 
-    await controller.connectWithCredentials(DEVICE_ID, PASSWORD)
+    await controller.connectWithCredentials(DEVICE_ID, PASSWORD, '')
 
     expect(replies).toHaveLength(0)
     expect(controller.emittedErrors).toEqual([
@@ -935,7 +982,7 @@ describe('LatticeController pairing errors', () => {
       const lateAnswer = makeDeferred<boolean>()
       connectToDevice = () => lateAnswer.promise
 
-      const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD)
+      const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
       await jest.advanceTimersByTimeAsync(LATTICE_REQUEST_TIMEOUT_MS)
       const reply = await replyPromise
 
@@ -955,7 +1002,7 @@ describe('LatticeController cancelling and forgetting', () => {
   test('cancelling closes the code screen and stops waiting for a code', async () => {
     const { controller, call } = makeController(makeStore())
     connectToDevice = async () => false
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     const reply = await call('cancelPairing')
 
@@ -975,7 +1022,7 @@ describe('LatticeController cancelling and forgetting', () => {
     const answer = makeDeferred<boolean>()
     connectToDevice = () => answer.promise
 
-    const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     await flushRequests()
     await call('cancelPairing')
     answer.resolve(true)
@@ -991,11 +1038,11 @@ describe('LatticeController cancelling and forgetting', () => {
     const { controller, call } = makeController(store)
     const firstAnswer = makeDeferred<boolean>()
     connectToDevice = () => firstAnswer.promise
-    const firstReplyPromise = call('connectWithCredentials', DEVICE_ID, 'first-password')
+    const firstReplyPromise = call('connectWithCredentials', DEVICE_ID, 'first-password', '')
     await flushRequests()
 
     connectToDevice = async () => true
-    const secondReply = await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    const secondReply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     firstAnswer.resolve(true)
     const firstReply = await firstReplyPromise
 
@@ -1047,7 +1094,7 @@ describe('LatticeController signing and pairing at the same time', () => {
 
     const unlockPromise = controller.unlock()
     await flushRequests()
-    await call('connectWithCredentials', 'Zz99Yy', 'another-password')
+    await call('connectWithCredentials', 'Zz99Yy', 'another-password', '')
     signingConnect.resolve(true)
 
     await expect(unlockPromise).rejects.toThrow(
@@ -1066,7 +1113,7 @@ describe('LatticeController signing and pairing at the same time', () => {
     const { controller, call } = makeController(store)
 
     const unlockPromise = controller.unlock()
-    await call('connectWithCredentials', 'Zz99Yy', 'another-password')
+    await call('connectWithCredentials', 'Zz99Yy', 'another-password', '')
     savedSessionLoad.resolve(SAVED_SESSION)
 
     // Not connected when the signature started
@@ -1083,7 +1130,7 @@ describe('LatticeController code accepted, active wallet not read', () => {
     const store = makeStore()
     const { controller, call } = makeController(store)
     connectToDevice = async () => false
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     const readWalletError = new Error('socket hang up')
     pairWithCode = async (client) => {
       // What gridplus-sdk does: paired, then reading the active wallet fails
@@ -1108,7 +1155,7 @@ describe('LatticeController closing the code screen', () => {
       throw latticeError(LATTICE_RESPONSE_CODE.deviceLocked)
     }
 
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     await flushRequests()
 
     expect(createdClients[0]!.pair).not.toHaveBeenCalled()
@@ -1117,7 +1164,7 @@ describe('LatticeController closing the code screen', () => {
   test('sends nothing after a wrong code, as the Lattice1 closed the code screen', async () => {
     const { call } = makeController(makeStore())
     connectToDevice = async () => false
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     await call('submitPairingCode', 'ZZZZ9999')
 
     await call('cancelPairing')
@@ -1131,7 +1178,7 @@ describe('LatticeController closing the code screen', () => {
     const answer = makeDeferred<boolean>()
     connectToDevice = () => answer.promise
 
-    const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     await flushRequests()
     await call('cancelPairing')
     // No code was shown when cancelling, so nothing was closed then
@@ -1149,11 +1196,11 @@ describe('LatticeController closing the code screen', () => {
     const { controller, call } = makeController(makeStore())
     const firstAnswer = makeDeferred<boolean>()
     connectToDevice = () => firstAnswer.promise
-    const firstReplyPromise = call('connectWithCredentials', DEVICE_ID, 'first-password')
+    const firstReplyPromise = call('connectWithCredentials', DEVICE_ID, 'first-password', '')
     await flushRequests()
 
     connectToDevice = async () => false
-    const secondReply = await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    const secondReply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     firstAnswer.resolve(false)
     await firstReplyPromise
     await flushRequests()
@@ -1177,7 +1224,7 @@ describe('LatticeController closing the code screen', () => {
       const lateAnswer = makeDeferred<boolean>()
       connectToDevice = () => lateAnswer.promise
 
-      const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD)
+      const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
       await jest.advanceTimersByTimeAsync(LATTICE_REQUEST_TIMEOUT_MS)
       expect((await replyPromise).error).toBe(LATTICE_ERROR_MESSAGES.unreachable)
 
@@ -1209,7 +1256,7 @@ describe('LatticeController closing the code screen', () => {
     test('leaves the code alone when a newer connect was sent with the same client', async () => {
       const { controller, call } = makeController(makeStore())
       connectToDevice = async () => false
-      await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+      await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
       await call('submitPairingCode', 'ZZZZ9999')
       const pairCallsBefore = createdClients[0]!.pair.mock.calls.length
 
@@ -1238,7 +1285,7 @@ describe('LatticeController closing the code screen', () => {
   test('does not report the expected "pairing failed" answer, reports an unknown error', async () => {
     const { call } = makeController(makeStore())
     connectToDevice = async () => false
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     await call('cancelPairing')
     await flushRequests()
 
@@ -1248,7 +1295,7 @@ describe('LatticeController closing the code screen', () => {
     pairWithCode = async () => {
       throw closeError
     }
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     await call('cancelPairing')
     await flushRequests()
 
@@ -1260,7 +1307,7 @@ describe('LatticeController overlapping pairing calls', () => {
   test('connecting again waits for the previous code screen to close', async () => {
     const { call } = makeController(makeStore())
     connectToDevice = async () => false
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     const closeAnswer = makeDeferred<boolean>()
     pairWithCode = (_client, code) => {
       if (code === '')
@@ -1270,7 +1317,7 @@ describe('LatticeController overlapping pairing calls', () => {
       return Promise.resolve(code === PAIRING_CODE)
     }
 
-    const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    const replyPromise = call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     await flushRequests()
 
     // Nothing new sent while the Lattice1 closes the code screen
@@ -1287,7 +1334,7 @@ describe('LatticeController overlapping pairing calls', () => {
   test('a code sent twice answers "paired" to both', async () => {
     const { call } = makeController(makeStore())
     connectToDevice = async () => false
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     const firstAnswer = makeDeferred<boolean>()
     const secondAnswer = makeDeferred<boolean>()
     const answers = [firstAnswer.promise, secondAnswer.promise]
@@ -1322,7 +1369,7 @@ describe('LatticeController overlapping pairing calls', () => {
     test('keeps the code, which may still be shown, so it can be sent again', async () => {
       const { controller, call } = makeController(makeStore())
       connectToDevice = async () => false
-      await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+      await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
       pairWithCode = () => new Promise(() => {})
 
       const replyPromise = call('submitPairingCode', PAIRING_CODE)
@@ -1376,7 +1423,7 @@ describe('LatticeController before the wallet has a password', () => {
     expect(reconnectReply.res).toBe('noSavedSession')
     expect(store.get).not.toHaveBeenCalled()
 
-    const connectReply = await call('connectWithCredentials', 'Zz99Yy', 'another-password')
+    const connectReply = await call('connectWithCredentials', 'Zz99Yy', 'another-password', '')
     expect(connectReply.res).toBe('paired')
     expect(store.set).not.toHaveBeenCalled()
 
@@ -1397,7 +1444,7 @@ describe('LatticeController before the wallet has a password', () => {
     store.set.mockRejectedValueOnce(new Error('storage is full'))
     const { controller, call } = makeController(store)
 
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     await controller.unlock()
 
     expect(store.set).toHaveBeenCalledTimes(2)
@@ -1408,7 +1455,7 @@ describe('LatticeController before the wallet has a password', () => {
     const store = makeStore()
     store.isReady.mockReturnValue(false)
     const { controller, call } = makeController(store)
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     await call('forgetLattice')
     store.isReady.mockReturnValue(true)
@@ -1427,7 +1474,7 @@ describe('LatticeController listing accounts', () => {
   test('never waits for the user when the Lattice1 no longer knows Ambire, and keeps the session', async () => {
     const store = makeStore()
     const { controller, call } = makeController(store)
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
     const keyIterator = new LatticeKeyIterator({ controller })
     // Ambire removed from the Permissions on the Lattice1 while the accounts are listed
     connectToDevice = async () => false
@@ -1481,7 +1528,7 @@ describe('LatticeController state sent to the UI', () => {
   test('has neither the password nor the session key, while pairing and once paired', async () => {
     const { controller, call } = makeController(makeStore())
     connectToDevice = async () => false
-    await call('connectWithCredentials', DEVICE_ID, PASSWORD)
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, '')
 
     const pairingState = JSON.stringify(controller)
 
@@ -1519,6 +1566,31 @@ describe('normalizePairingCode', () => {
       expect(normalizePairingCode(input)).toBeNull()
     }
   )
+})
+
+describe('normalizeRelayUrl', () => {
+  test.each([
+    ['', BASE_URL],
+    ['   ', BASE_URL],
+    ['http://192.168.1.10:3000', 'http://192.168.1.10:3000'],
+    [' http://localhost:3000/ ', 'http://localhost:3000'],
+    ['https://relay.example.com/lattice//', 'https://relay.example.com/lattice'],
+    ['HTTPS://Relay.Example.com', 'https://relay.example.com']
+  ])('reads %j as %j', (input, relayUrl) => {
+    expect(normalizeRelayUrl(input)).toBe(relayUrl)
+  })
+
+  test.each([
+    ['relay.example.com'],
+    ['localhost:3000'],
+    ['ftp://relay.example.com'],
+    ['javascript:alert(1)'],
+    ['https://user:pass@relay.example.com'],
+    ['https://relay.example.com?device=1'],
+    ['https://relay.example.com#device']
+  ])('refuses %j', (input) => {
+    expect(normalizeRelayUrl(input)).toBeNull()
+  })
 })
 
 describe('parseLatticeSession', () => {
