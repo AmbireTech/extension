@@ -16,7 +16,8 @@ import LatticeController, {
 } from '@common/modules/hardware-wallets/controllers/LatticeController'
 import {
   isLatticeRequestFailure,
-  LATTICE_ERROR_MESSAGES
+  LATTICE_ERROR_MESSAGES,
+  withRelayHint
 } from '@common/modules/hardware-wallets/controllers/LatticeController/latticePairing'
 
 const NO_SIGNATURE_MESSAGE = 'Your Lattice1 did not return a signature. Please try again.'
@@ -24,12 +25,17 @@ const NO_SIGNATURE_MESSAGE = 'Your Lattice1 did not return a signature. Please t
 /**
  * The error to show when a request to sign fails. One Ambire already explained (an
  * `ExternalSignerError`, e.g. cancelled by the user) is kept as it is, with whether to report
- * it. One the Lattice1 didn't answer gets a plain message, others keep theirs.
+ * it. One the Lattice1 didn't answer gets a plain message (asking to check the user's own relay
+ * at `customRelayUrl` too, when they have one), others keep theirs.
  */
-const toSigningError = (error: any, fallbackMessage: string) => {
+const toSigningError = (
+  error: any,
+  fallbackMessage: string,
+  customRelayUrl: string | null | undefined
+) => {
   if (error instanceof ExternalSignerError) return error
   if (isLatticeRequestFailure(error))
-    return new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
+    return new ExternalSignerError(withRelayHint(LATTICE_ERROR_MESSAGES.noAnswer, customRelayUrl))
 
   // An `error.err` message might come from the Lattice .sign() failure
   const errorMessage = error?.message || error?.err
@@ -281,7 +287,11 @@ class LatticeSigner implements KeystoreSignerInterface {
 
       return signedTxn.serialized
     } catch (error: any) {
-      throw toSigningError(error, 'Signing with your Lattice1 failed. Please try again.')
+      throw toSigningError(
+        error,
+        'Signing with your Lattice1 failed. Please try again.',
+        this.controller?.customRelayUrl
+      )
     }
   }
 
@@ -326,7 +336,9 @@ class LatticeSigner implements KeystoreSignerInterface {
 
     const res = await this.controller!.signOnDevice(signature, req).catch((error: unknown) => {
       throw isLatticeRequestFailure(error)
-        ? new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
+        ? new ExternalSignerError(
+            withRelayHint(LATTICE_ERROR_MESSAGES.noAnswer, this.controller?.customRelayUrl)
+          )
         : error
     })
     if (!res.sig || typeof res.sig.v === 'undefined')
@@ -441,7 +453,8 @@ class LatticeSigner implements KeystoreSignerInterface {
     } catch (error: any) {
       throw toSigningError(
         error,
-        'Signing the account upgrade with your Lattice1 failed. Please try again.'
+        'Signing the account upgrade with your Lattice1 failed. Please try again.',
+        this.controller?.customRelayUrl
       )
     }
   }

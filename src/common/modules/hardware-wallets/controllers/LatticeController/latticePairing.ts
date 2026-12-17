@@ -159,18 +159,37 @@ const MESSAGE_BY_RESPONSE_CODE: Record<number, string> = {
   [LATTICE_RESPONSE_CODE.deviceLocked]: LATTICE_ERROR_MESSAGES.locked
 }
 
+/** The relay address of a session when it's the user's own relay, null for the GridPlus relay */
+export const getCustomRelayUrl = (relayUrl: string | null | undefined): string | null =>
+  relayUrl && relayUrl !== LATTICE_BASE_URL ? relayUrl : null
+
 /**
- * What to tell the user about an error from a request to the Lattice1. `isExpected` is false
- * for errors Ambire doesn't know, which should be reported.
+ * A message for a Lattice1 that didn't answer. When the request went through the user's own
+ * relay, it asks to check that relay too, as it may be what's down.
+ */
+export const withRelayHint = (message: string, relayUrl: string | null | undefined): string => {
+  const customRelayUrl = getCustomRelayUrl(relayUrl)
+  if (!customRelayUrl) return message
+
+  return `${message} You connect through your own relay at ${customRelayUrl}, so also check that it's running.`
+}
+
+/**
+ * What to tell the user about an error from a request to the Lattice1, sent through the relay at
+ * `relayUrl`. `isExpected` is false for errors Ambire doesn't know, which should be reported.
  */
 export const getLatticeErrorMessage = (
-  error: unknown
+  error: unknown,
+  relayUrl?: string | null
 ): { message: string; isExpected: boolean } => {
   if (error instanceof LatticeTimeoutError) {
-    return { message: LATTICE_ERROR_MESSAGES.unreachable, isExpected: true }
+    return {
+      message: withRelayHint(LATTICE_ERROR_MESSAGES.unreachable, relayUrl),
+      isExpected: true
+    }
   }
   if (isLatticeRequestFailure(error)) {
-    return { message: LATTICE_ERROR_MESSAGES.noAnswer, isExpected: true }
+    return { message: withRelayHint(LATTICE_ERROR_MESSAGES.noAnswer, relayUrl), isExpected: true }
   }
 
   const responseCode = getLatticeResponseCode(error)

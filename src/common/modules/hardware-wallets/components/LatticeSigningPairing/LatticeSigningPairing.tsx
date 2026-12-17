@@ -7,6 +7,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 import useController from '@common/hooks/useController'
+import useControllerState from '@common/hooks/useControllerState'
 import {
   LatticePairingStatus,
   LatticePairingSteps
@@ -31,6 +32,9 @@ type Props = {
 const selectSigningStatus = (state: AllControllersMappingType['LatticeController']) =>
   state.signingStatus
 
+const selectCustomRelayUrl = (state: AllControllersMappingType['LatticeController']) =>
+  state.customRelayUrl
+
 /**
  * In the hardware wallet signing window, shows that Ambire connects to the Lattice1 before
  * signing. When a signature waits for it, asks the user to connect it (there is no saved
@@ -42,6 +46,10 @@ const selectSigningStatus = (state: AllControllersMappingType['LatticeController
 const LatticeSigningPairing = ({ keyType, children, illustration }: Props) => {
   const { t } = useTranslation()
   const { state: signingStatus, dispatch } = useController('LatticeController', selectSigningStatus)
+  const { state: customRelayUrl } = useControllerState({
+    id: 'LatticeController',
+    selector: selectCustomRelayUrl
+  })
 
   const retryConnecting = useCallback(
     () => dispatch({ type: 'method', params: { method: 'retrySigningConnection', args: [] } }),
@@ -86,6 +94,13 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: Props) => {
           <Text weight="regular" fontSize={14}>
             {t('3. If it shows another screen, go back to its home screen.')}
           </Text>
+          {!!customRelayUrl && (
+            <Text weight="regular" fontSize={14} style={spacings.mtTy}>
+              {t('4. Check that your own relay at {{relayUrl}} is running.', {
+                relayUrl: customRelayUrl
+              })}
+            </Text>
+          )}
         </View>
         {illustration}
         <Button
