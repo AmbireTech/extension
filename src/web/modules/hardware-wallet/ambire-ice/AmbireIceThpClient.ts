@@ -72,21 +72,6 @@ export class AmbireIceDeviceError extends Error {
   }
 }
 
-/** `code` of the error a connection fails with when the device isn't paired with this browser */
-export const AMBIRE_ICE_PAIRING_REQUIRED = 'AmbireIce_PairingRequired'
-
-/**
- * The device doesn't know this browser (never paired, or wiped since) and no one can type the
- * code it would show. Not an `AmbireIceDeviceError`: the half-made channel is dropped.
- */
-export class AmbireIcePairingRequiredError extends Error {
-  code = AMBIRE_ICE_PAIRING_REQUIRED
-
-  constructor() {
-    super('Your Ambire Ice needs to be paired with Ambire first.')
-  }
-}
-
 export type AmbireIceThpClientOptions = {
   /** The device to talk to. By default, the first Ambire Ice the browser allowed Ambire to use */
   getDevice?: () => Promise<USBDevice | undefined>
@@ -582,7 +567,9 @@ class AmbireIceThpClient {
       return thp.ThpPairingMethod.CodeEntry
     }
 
-    throw new AmbireIcePairingRequiredError()
+    throw new Error(
+      'Your Ambire Ice needs to be paired with Ambire first. Connect it from the import screen, choose Ambire Ice and enter the code it shows.'
+    )
   }
 
   /**

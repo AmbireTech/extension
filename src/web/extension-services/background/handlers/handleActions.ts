@@ -3,8 +3,8 @@ import { Dapp } from '@ambire-common/interfaces/dapp'
 import { IEventEmitterRegistryController } from '@ambire-common/interfaces/eventEmitter'
 import wait from '@ambire-common/utils/wait'
 import LedgerKeyIterator from '@common/modules/hardware-wallet/libs/ledgerKeyIterator'
-import OneKeyKeyIterator from '@common/modules/hardware-wallet/libs/oneKeyKeyIterator'
 import TrezorKeyIterator from '@common/modules/hardware-wallet/libs/trezorKeyIterator'
+import OneKeyKeyIterator from '@common/modules/hardware-wallet/libs/oneKeyKeyIterator'
 import LatticeKeyIterator from '@common/modules/hardware-wallets/libs/latticeKeyIterator'
 import QrKeyIterator from '@common/modules/hardware-wallets/libs/qrKeyIterator/qrKeyIterator'
 import { storage } from '@common/services/storage'
@@ -18,7 +18,6 @@ import {
   setPanelWindowId
 } from '@web/extension-services/background/webapi/panel'
 import { MessageMeta, Port, PortMessenger } from '@web/extension-services/messengers'
-import { answerAmbireIceConnection } from '@web/modules/hardware-wallet/ambire-ice/connectPrompt'
 import { answerAmbireIcePassphrase } from '@web/modules/hardware-wallet/ambire-ice/passphrasePrompt'
 
 import sessionStorage from '../webapi/sessionStorage'
@@ -114,37 +113,38 @@ export const handleActions = async (
       break
     }
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_LEDGER': {
-      return mainCtrl.handleAccountPickerInitLedger(LedgerKeyIterator, params?.requestId)
+      return await mainCtrl.handleAccountPickerInitLedger(LedgerKeyIterator, params?.requestId)
     }
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR': {
-      return mainCtrl.handleAccountPickerInitTrezor(TrezorKeyIterator, params?.requestId)
+      return await mainCtrl.handleAccountPickerInitTrezor(TrezorKeyIterator, params?.requestId)
     }
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_AMBIRE_ICE': {
       // The Ambire Ice runs Trezor's firmware, so its keys are retrieved the same way
-      return mainCtrl.handleAccountPickerInitAmbireIce(TrezorKeyIterator, params?.requestId)
+      return await mainCtrl.handleAccountPickerInitAmbireIce(TrezorKeyIterator, params?.requestId)
     }
     case 'AMBIRE_ICE_PASSPHRASE_ANSWER': {
       return answerAmbireIcePassphrase(params.answer)
     }
-    case 'AMBIRE_ICE_CONNECT_ANSWER': {
-      return answerAmbireIceConnection(params.answer)
-    }
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_ONEKEY': {
-      return mainCtrl.handleAccountPickerInitOneKey(
+      return await mainCtrl.handleAccountPickerInitOneKey(
         OneKeyKeyIterator,
         params.preferredDeviceId,
         params.requestId
       )
     }
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_LATTICE': {
-      return mainCtrl.handleAccountPickerInitLattice(LatticeKeyIterator, params?.requestId)
+      return await mainCtrl.handleAccountPickerInitLattice(LatticeKeyIterator, params?.requestId)
     }
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_QR_WALLET': {
-      return mainCtrl.handleAccountPickerInitQr(QrKeyIterator, params.payload, params.requestId)
+      return await mainCtrl.handleAccountPickerInitQr(
+        QrKeyIterator,
+        params.payload,
+        params.requestId
+      )
     }
     case 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE': {
       mainCtrl.signMessage.setSigners(params.signers)
-      return mainCtrl.handleSignMessage()
+      return await mainCtrl.handleSignMessage()
     }
 
     case 'ADDRESS_BOOK_CONTROLLER_ADD_CONTACT': {

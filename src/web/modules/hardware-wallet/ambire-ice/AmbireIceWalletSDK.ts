@@ -1,10 +1,7 @@
 import { addHexPrefix } from '@ambire-common/utils/addHexPrefix'
 import { stripHexPrefix } from '@ambire-common/utils/stripHexPrefix'
 
-import AmbireIceThpClient, {
-  AmbireIceDeviceError,
-  AmbireIcePairingRequiredError
-} from './AmbireIceThpClient'
+import AmbireIceThpClient, { AmbireIceDeviceError } from './AmbireIceThpClient'
 import {
   encodeTypedDataValue,
   getTypedDataFieldType,
@@ -93,10 +90,7 @@ const toErrorResponse = (error: any): SdkResponse<never> => ({
   success: false,
   payload: {
     error: error?.message || 'The Ambire Ice could not complete the request.',
-    code:
-      error instanceof AmbireIceDeviceError || error instanceof AmbireIcePairingRequiredError
-        ? error.code
-        : undefined
+    code: error instanceof AmbireIceDeviceError ? error.code : undefined
   }
 })
 

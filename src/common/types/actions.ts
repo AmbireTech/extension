@@ -88,11 +88,6 @@ type AmbireIcePassphraseAnswerAction = {
   // null when the user cancelled
   params: { answer: { passphrase: string } | { onDevice: true } | null }
 }
-type AmbireIceConnectAnswerAction = {
-  type: 'AMBIRE_ICE_CONNECT_ANSWER'
-  // null when the user cancelled
-  params: { answer: 'connected' | 'useTrezor' | null }
-}
 type MainControllerAccountPickerInitOneKeyAction = {
   type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_ONEKEY'
   params: { preferredDeviceId?: string; requestId?: string }
@@ -313,7 +308,6 @@ export type Action =
   | MainControllerAccountPickerInitTrezorAction
   | MainControllerAccountPickerInitAmbireIceAction
   | AmbireIcePassphraseAnswerAction
-  | AmbireIceConnectAnswerAction
   | MainControllerAccountPickerInitOneKeyAction
   | MainControllerAccountPickerInitLedgerAction
   | HandshakeAction

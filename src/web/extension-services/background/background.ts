@@ -115,7 +115,6 @@ import {
 } from '@web/extension-services/privacy-pools-prover/offscreenPrivacyPools'
 import AmbireIceController from '@web/modules/hardware-wallet/ambire-ice/AmbireIceController'
 import AmbireIceSigner from '@web/modules/hardware-wallet/ambire-ice/AmbireIceSigner'
-import createTrezorKeySigner from '@web/modules/hardware-wallet/ambire-ice/createTrezorKeySigner'
 import LedgerController from '@web/modules/hardware-wallet/controllers/LedgerController'
 import OneKeyController from '@web/modules/hardware-wallet/controllers/OneKeyController'
 import PQ1Controller from '@web/modules/hardware-wallet/controllers/PQ1Controller'
@@ -634,8 +633,7 @@ const init = async () => {
       internal: KeystoreSigner,
       // TODO: there is a mismatch in hw signer types, it's not a big deal
       ledger: LedgerSigner,
-      // On an Ambire Ice with the same seed when one is attached, else through Trezor Connect
-      trezor: ambireIceCtrl ? createTrezorKeySigner(ambireIceCtrl) : TrezorSigner,
+      trezor: TrezorSigner,
       ...(ambireIceCtrl ? { ambire: AmbireIceSigner } : {}),
       onekey: OneKeySigner,
       lattice: LatticeSigner,
