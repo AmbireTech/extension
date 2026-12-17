@@ -9,6 +9,7 @@ type BadgeType =
   | 'success'
   | 'error'
   | 'primaryAccent'
+  | 'selected'
   | 'secondaryAccent'
   | 'privacyPools'
   | 'new'
@@ -27,7 +28,6 @@ type Props = {
   withRightSpacing?: boolean
   nativeID?: string
   children?: React.ReactNode
-  size?: 'sm' | 'md' | 'lg'
   specialType?: SpecialBadgeType
   testId?: string
   /** Puts the icons (`children` and the tooltip's) before the text instead of after it */

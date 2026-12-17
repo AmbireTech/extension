@@ -104,13 +104,7 @@ const PrivacyPoolsHistoryItem: FC<Props> = ({ entry, style }) => {
       >
         <View style={[styles.header, spacings.phSm]}>
           {entry.status === 'pending' ? (
-            <Badge
-              size="md"
-              type="warning"
-              weight="medium"
-              text={t('Being verified')}
-              withRightSpacing
-            />
+            <Badge type="warning" weight="medium" text={t('Being verified')} withRightSpacing />
           ) : (
             <StatusBadge status={AccountOpStatus.Success} textSize={12} />
           )}
