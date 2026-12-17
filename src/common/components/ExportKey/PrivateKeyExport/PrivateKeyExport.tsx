@@ -21,10 +21,10 @@ import { setStringAsync } from '@common/utils/clipboard'
 import getStyles from './styles'
 
 // Dummy value shown blurred before the real key is revealed, so the box doesn't look empty
+const PLACEHOLDER_PRIVATE_KEY = `0x${'0123456789abcdef'.repeat(4)}`
+
 // The buttons are small on web and full height on mobile
 const BUTTON_ICON_SIZE = isWeb ? 16 : 20
-
-const PLACEHOLDER_PRIVATE_KEY = `0x${'0123456789abcdef'.repeat(4)}`
 
 interface Props {
   privateKey: string | null
