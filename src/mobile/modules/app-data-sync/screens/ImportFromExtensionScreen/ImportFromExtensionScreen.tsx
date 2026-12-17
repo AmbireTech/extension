@@ -29,7 +29,7 @@ import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import PasswordConfirmation from '@common/modules/settings/components/PasswordConfirmation'
 import eventBus from '@common/services/event/eventBus'
 import spacings from '@common/styles/spacings'
-import common, { BORDER_RADIUS_SECONDARY } from '@common/styles/utils/common'
+import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { CORNER_RADIUS as SCAN_FRAME_CORNER_RADIUS } from '@mobile/components/CameraScanner/styles'
@@ -49,6 +49,8 @@ const SCANNER_SIZE = 280
 const SCAN_ILLUSTRATION_SIZE = 236
 const ANIMATION_HEIGHT = 300
 const ANIMATION_ASPECT_RATIO = 480 / 598
+// A picture keeps its own corners: those of the phone screen it shows
+const SCREENSHOT_RADIUS = 12
 
 const selectHasPasswordSecret = (state: AllControllersMappingType['KeystoreController']) =>
   state.hasPasswordSecret
@@ -107,7 +109,7 @@ const ImportFromExtensionScreen = () => {
             style={{
               ...common.shadowPrimary,
               ...flexbox.alignSelfCenter,
-              borderRadius: BORDER_RADIUS_SECONDARY,
+              borderRadius: SCREENSHOT_RADIUS,
               backgroundColor: theme.primaryBackground
             }}
           >
@@ -117,7 +119,7 @@ const ImportFromExtensionScreen = () => {
               style={{
                 width: ANIMATION_HEIGHT * ANIMATION_ASPECT_RATIO,
                 height: ANIMATION_HEIGHT,
-                borderRadius: BORDER_RADIUS_SECONDARY
+                borderRadius: SCREENSHOT_RADIUS
               }}
             />
           </View>

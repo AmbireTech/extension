@@ -25,7 +25,7 @@ import useSyncedPasswordSetup from '@common/modules/app-data-sync/hooks/useSynce
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_LG } from '@common/styles/spacings'
-import common, { BORDER_RADIUS_SECONDARY } from '@common/styles/utils/common'
+import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { TabLayoutContainer, TabLayoutWrapperMainContent } from '@web/components/TabLayoutWrapper'
@@ -50,6 +50,8 @@ const PANEL_HEIGHT = 620
 const PANEL_WIDTH = 400
 const ANIMATION_HEIGHT = ILLUSTRATION_CARD_HEIGHT - SPACING_LG * 2
 const ANIMATION_ASPECT_RATIO = 374 / 664
+// A picture keeps its own corners: those of the phone screen it shows
+const SCREENSHOT_RADIUS = 12
 
 const selectHasPasswordSecret = (state: AllControllersMappingType['KeystoreController']) =>
   state.hasPasswordSecret
@@ -92,7 +94,7 @@ const ImportFromMobileScreen = () => {
             style={{
               ...common.shadowPrimary,
               ...flexbox.alignSelfCenter,
-              borderRadius: BORDER_RADIUS_SECONDARY,
+              borderRadius: SCREENSHOT_RADIUS,
               backgroundColor: theme.primaryBackground
             }}
           >
@@ -102,7 +104,7 @@ const ImportFromMobileScreen = () => {
               style={{
                 width: ANIMATION_HEIGHT * ANIMATION_ASPECT_RATIO,
                 height: ANIMATION_HEIGHT,
-                borderRadius: BORDER_RADIUS_SECONDARY
+                borderRadius: SCREENSHOT_RADIUS
               }}
             />
           </View>

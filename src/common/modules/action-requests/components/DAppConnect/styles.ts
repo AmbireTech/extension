@@ -3,7 +3,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_CARD, BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
@@ -43,7 +43,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     securityChecksContainer: {
       backgroundColor: theme.primaryBackground,
-      borderRadius: BORDER_RADIUS_INNER_CARD,
+      borderRadius: BORDER_RADIUS_CARD,
       ...spacings.phSm,
       ...spacings.pvTy
     }

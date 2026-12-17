@@ -16,7 +16,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import PendingTokenSummary from '@common/modules/sign-account-op/components/PendingTokenSummary'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, BORDER_RADIUS_PLAIN_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import DelegationHumanization from '@web/components/DelegationHumanization'
 
@@ -179,7 +179,8 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
           borderWidth: 1,
           borderColor: theme.primaryBorder,
           overflow: 'hidden',
-          ...common.borderRadiusPrimary
+          // A card whose rows run to its edges
+          borderRadius: BORDER_RADIUS_CARD
         }
       ]}
     >
@@ -314,7 +315,7 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                     backgroundColor: theme.secondaryBackground,
                     borderWidth: 1,
                     borderColor: theme.secondaryBorder,
-                    ...common.borderRadiusPrimary
+                    borderRadius: BORDER_RADIUS_PLAIN_CARD
                   }
                 ]}
               >
@@ -333,7 +334,7 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                     backgroundColor: theme.secondaryBackground,
                     borderWidth: 1,
                     borderColor: theme.secondaryBorder,
-                    ...common.borderRadiusPrimary
+                    borderRadius: BORDER_RADIUS_PLAIN_CARD
                   }
                 ]}
               >
@@ -378,7 +379,7 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                     backgroundColor: theme.secondaryBackground,
                     borderWidth: 1,
                     borderColor: theme.secondaryBorder,
-                    ...common.borderRadiusPrimary
+                    borderRadius: BORDER_RADIUS_PLAIN_CARD
                   }
                 ]}
               >

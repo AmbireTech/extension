@@ -25,12 +25,16 @@ export const BORDER_RADIUS_SECONDARY = 12
 export const BORDER_RADIUS_TERTIARY = 2
 // Radii by role. Corners are concentric: a shape in a container's corner has the
 // container's radius minus the gap between them (outer = inner + gap).
-/** Top corners of a bottom sheet. Holds today's value until the sheet floats (38) */
-export const BORDER_RADIUS_SHEET = BORDER_RADIUS_PRIMARY
+/** Top corners of a bottom sheet: a 50 button's 25 plus the 13 between it and the sheet's edge */
+export const BORDER_RADIUS_SHEET = 38
+/** The extension tab's card: the dashboard header's 34 plus the 12 between them */
+export const BORDER_RADIUS_TAB_CARD = 46
 /** A card on a screen: a grouped list, or a card holding a card, row or pill in a corner */
 export const BORDER_RADIUS_CARD = 24
 /** A card inside a card, 8 in from its edges (24 − 8) */
 export const BORDER_RADIUS_INNER_CARD = 16
+/** A card that holds only text or a picture, nothing round in its corners: a tooltip, a QR code */
+export const BORDER_RADIUS_PLAIN_CARD = 16
 /** An inline notice (`Alert`) on a screen */
 export const BORDER_RADIUS_NOTICE = 18
 /** Pill shape (buttons, fields, badges): half the element's height */

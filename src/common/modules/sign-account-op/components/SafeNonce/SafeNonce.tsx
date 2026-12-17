@@ -12,7 +12,7 @@ import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
 import {
   BORDER_RADIUS_CARD,
-  BORDER_RADIUS_PRIMARY,
+  BORDER_RADIUS_PLAIN_CARD,
   getPillRadius
 } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -243,7 +243,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
               spacings.pvTy,
               {
                 width: nonceConflict.kind === 'taken' ? 280 : 270,
-                borderRadius: BORDER_RADIUS_PRIMARY,
+                borderRadius: BORDER_RADIUS_PLAIN_CARD,
                 borderWidth: 1,
                 borderColor: theme.secondaryBorder,
                 backgroundColor: theme.tertiaryBackground,
