@@ -7,18 +7,18 @@
 import type { NumberProp } from 'react-native-svg'
 
 /** The one line width of every glyph on its 24 grid; it scales with the icon, like a letter */
-export const GLYPH_STROKE_WIDTH = 2
+export const GLYPH_STROKE_WIDTH = 5 / 3
 /**
  * The thinnest and the thickest line, in points, that an icon is drawn with: a small icon does
  * not turn hairline and a big one does not turn bold next to the text around it
  */
-export const MIN_GLYPH_LINE = 1.5
-export const MAX_GLYPH_LINE = 2
+export const MIN_GLYPH_LINE = 1.4
+export const MAX_GLYPH_LINE = 2.5
 
 /**
- * The line width of an icon drawn in a `viewBoxSize` box (its longer side): 2 on the 24 grid,
- * so it grows with the icon, but kept between `MIN_GLYPH_LINE` and `MAX_GLYPH_LINE` once the
- * box is drawn `drawnSize` points big
+ * The line width of an icon drawn in a `viewBoxSize` box (its longer side): `GLYPH_STROKE_WIDTH`
+ * on the 24 grid, so it grows with the icon, but kept between `MIN_GLYPH_LINE` and
+ * `MAX_GLYPH_LINE` once the box is drawn `drawnSize` points big
  */
 export const getGlyphStrokeWidth = (viewBoxSize: number, drawnSize?: NumberProp) => {
   const gridStrokeWidth = (GLYPH_STROKE_WIDTH * viewBoxSize) / 24
@@ -41,8 +41,8 @@ export const CHEVRON_UP_PATH = 'm6 15 6-6 6 6'
 export const CLOSE_PATH = 'M6 6l12 12M18 6 6 18'
 
 /**
- * The 24 grid cropped to the glyph plus half its line, so an icon fills the box its callers
- * give it, as the older, tightly drawn icons did
+ * The 24 grid cropped to the glyph plus 1 around it, which holds half its line, so an icon fills
+ * the box its callers give it, as the older, tightly drawn icons did
  */
 export const HORIZONTAL_CHEVRON_VIEW_BOX = '8 5 8 14'
 export const VERTICAL_CHEVRON_VIEW_BOX = '5 8 14 8'
