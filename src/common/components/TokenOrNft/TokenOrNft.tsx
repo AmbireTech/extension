@@ -29,6 +29,8 @@ interface Props {
    * then shown right away, without looking it up.
    */
   knownTokenInfo?: { symbol: string; decimals: number }
+  /** Shown in place of the amount, next to the token, e.g. "Unlimited" for "Unlimited USDC" */
+  amountLabel?: string
 }
 
 const selectPortfolio = (state: AllControllersMappingType['SelectedAccountController']) =>
@@ -44,7 +46,8 @@ const TokenOrNft: FC<Props> = ({
   tokenMarginRight,
   tokenIconContainerSize,
   nftIconPosition,
-  knownTokenInfo
+  knownTokenInfo,
+  amountLabel
 }) => {
   const marginRight =
     tokenMarginRight !== undefined ? tokenMarginRight : SPACING_TY * sizeMultiplierSize
@@ -143,12 +146,15 @@ const TokenOrNft: FC<Props> = ({
   if (!assetInfo.nftInfo && !assetInfo.tokenInfo)
     if (isLoading)
       return <SkeletonLoader width={140} height={24} appearance="secondaryBackground" />
-    // @NOTE: temporary solution as a fallback mechanism for ERC-1155 tokens which we do not support currently
+    // @NOTE: temporary solution as a fallback mechanism for ERC-1155 tokens which we do not support currently.
+    // A text such as "Unlimited" replaces the amount, which is no token id
     else if (fallbackName)
       return (
         <HumanizerAddress
           address={address}
-          highestPriorityAlias={`${fallbackName} #${value}`}
+          highestPriorityAlias={
+            amountLabel ? `${amountLabel} ${fallbackName}` : `${fallbackName} #${value}`
+          }
           marginRight={marginRight}
           fontSize={textSize}
           chainId={chainId}
@@ -161,6 +167,7 @@ const TokenOrNft: FC<Props> = ({
           network={network ?? undefined}
           address={address}
           amount={value}
+          amountLabel={amountLabel}
           tokenInfo={assetInfo?.tokenInfo}
           marginRight={marginRight}
           chainId={chainId}
@@ -189,6 +196,7 @@ const TokenOrNft: FC<Props> = ({
       network={network ?? undefined}
       address={address}
       amount={value}
+      amountLabel={amountLabel}
       tokenInfo={assetInfo?.tokenInfo}
       marginRight={marginRight}
       chainId={chainId}
