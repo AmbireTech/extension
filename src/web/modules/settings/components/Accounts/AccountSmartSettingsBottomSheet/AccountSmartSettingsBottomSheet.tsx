@@ -193,7 +193,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                     <Button
                       type="primary"
                       size="tiny"
-                      style={[spacings.mb0, { minWidth: 78, height: 32 }]}
+                      style={[spacings.mb0, { minWidth: 78 }]}
                       onPress={enableEip7702}
                       text={t('Enable')}
                     />
@@ -300,7 +300,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                             size="tiny"
                             style={[
                               spacings.mb0,
-                              { minWidth: 78, height: 32 },
+                              { minWidth: 78 },
                               // A light green Enable, to match the light red Revoke
                               !delegatedContract && {
                                 backgroundColor: theme.successBackground,

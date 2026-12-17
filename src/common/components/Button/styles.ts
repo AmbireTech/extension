@@ -3,7 +3,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 import { isWeb } from '@common/config/env'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import spacings from '@common/styles/spacings'
-import commonStyles from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import text from '@common/styles/utils/text'
 
 /** The height of the tallest buttons (`large` and `regular`) */
@@ -41,7 +41,9 @@ const getStyles = () =>
       alignItems: 'center',
       borderWidth: 1,
       borderColor: 'transparent',
-      ...commonStyles.borderRadiusPrimary,
+      // The tallest button's pill radius. A radius larger than half the height is drawn as half the
+      // height, so every size, and a height a caller sets, is a full pill too
+      borderRadius: getPillRadius(BUTTON_HEIGHT),
       // Without overflow and willChange there is a squared background
       // on webkit browsers when hardware acceleration is disabled
       overflow: 'hidden',
@@ -68,7 +70,7 @@ const getStyles = () =>
       ...spacings.pv0
     },
 
-    // Button sizes (large/regular/small)
+    // Button sizes: large and regular 50, smaller 40, small 36, tiny 32
     buttonContainerStylesSizeLarge: {
       height: BUTTON_HEIGHT,
       ...spacings.pvMi,
@@ -82,7 +84,7 @@ const getStyles = () =>
       ...spacings.mbSm
     },
     buttonContainerStylesSmaller: {
-      height: 48,
+      height: 40,
       ...spacings.phSm,
       ...spacings.pvSm,
       ...spacings.mbSm
@@ -94,7 +96,7 @@ const getStyles = () =>
       ...spacings.mbTy
     },
     buttonContainerStylesSizeTiny: {
-      height: 20,
+      height: 32,
       ...spacings.pvMi,
       ...spacings.phSm,
       ...spacings.mbTy
