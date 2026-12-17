@@ -13,7 +13,7 @@ import AddressInputFixNotice, {
   isFixableErrorId
 } from '@common/components/AddressInput/AddressInputFixNotice'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
-import IconButton, { IconButtonSurface } from '@common/components/IconButton'
+import IconButton, { getFieldIconButtonSurface } from '@common/components/IconButton'
 import Input, { InputProps } from '@common/components/Input'
 import NameServiceIcon from '@common/components/NameServiceIcon'
 import Text from '@common/components/Text'
@@ -89,9 +89,7 @@ const AddressInput: React.FC<Props> = ({
   const { t } = useTranslation()
   const { addToast } = useToast()
   const { styles, theme } = useTheme(getStyles)
-  // The field is white unless the caller fills it
-  const fieldButtonSurface: IconButtonSurface =
-    rest.backgroundColor && rest.backgroundColor !== theme.primaryBackground ? 'filled' : 'white'
+  const fieldButtonSurface = getFieldIconButtonSurface(theme, rest.backgroundColor)
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: domains } = useController('DomainsController', selectDomains)
   const { addressInputLabel } = useEnabledNameServices()

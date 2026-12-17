@@ -1,5 +1,5 @@
 import React, { ComponentProps, FC, ReactNode, useCallback } from 'react'
-import { StyleProp, View, ViewStyle } from 'react-native'
+import { ColorValue, StyleProp, View, ViewStyle } from 'react-native'
 
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -29,6 +29,13 @@ export const getIconButtonBackground = (theme: ThemeProps, surface: IconButtonSu
   }
   return backgrounds[surface]
 }
+
+/** The surface of a button inside a field: the field is white unless the caller fills it */
+export const getFieldIconButtonSurface = (
+  theme: ThemeProps,
+  fieldBackground?: ColorValue
+): IconButtonSurface =>
+  fieldBackground && fieldBackground !== theme.primaryBackground ? 'filled' : 'white'
 
 // The smallest tap area of a control, drawn smaller or not
 const MIN_TAP_SIZE = 44
