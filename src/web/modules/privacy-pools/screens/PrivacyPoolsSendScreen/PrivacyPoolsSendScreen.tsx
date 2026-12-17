@@ -228,7 +228,7 @@ const PrivacyPoolsSendScreen = () => {
     () => ({
       value: isReadingTokens ? 'loading' : 'noTokens',
       label: (
-        <Text fontSize={14} appearance="secondaryText" style={spacings.plTy}>
+        <Text fontSize={16} appearance="secondaryText" style={spacings.plTy}>
           {isReadingTokens ? t('Loading tokens...') : t('No tokens found')}
         </Text>
       ),

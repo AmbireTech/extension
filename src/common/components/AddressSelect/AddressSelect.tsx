@@ -272,8 +272,9 @@ const SelectedMenuOption: React.FC<{
         }
         buttonStyle={{
           ...spacings.pv0,
-          // Even padding keeps the clear button's press area centered on its icon
-          ...(address ? spacings.phTy : { ...spacings.pl, ...spacings.prTy }),
+          // Even padding keeps the clear button's press area centered on its icon. The chevron sits
+          // as far in as the text, like a select's
+          ...(address ? spacings.phTy : { ...spacings.pl, ...spacings.pr }),
           ...spacings.mr0,
           ...spacings.ml0
         }}

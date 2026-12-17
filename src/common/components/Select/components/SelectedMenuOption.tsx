@@ -11,7 +11,7 @@ import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
-import getStyles from '../styles'
+import getStyles, { DEFAULT_SELECT_SIZE, SELECT_SIZE_TO_FONT_SIZE } from '../styles'
 import { SelectProps } from '../types'
 import { Option } from './MenuOption'
 
@@ -81,9 +81,12 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
           ]}
         >
           <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter, spacings.prTy]}>
-            {!!value && <Option item={value} />}
+            {!!value && <Option item={value} size={size} />}
             {!value && (
-              <Text fontSize={14} appearance="secondaryText">
+              <Text
+                fontSize={SELECT_SIZE_TO_FONT_SIZE[size ?? DEFAULT_SELECT_SIZE]}
+                appearance="secondaryText"
+              >
                 {placeholder || t('Select...')}
               </Text>
             )}
