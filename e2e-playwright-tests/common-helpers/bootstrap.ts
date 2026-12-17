@@ -6,6 +6,8 @@ import path from 'path'
 
 import { BrowserContext, chromium, expect, Page, Worker } from '@playwright/test'
 
+import { mockScamList, ScamList, ScamListRouteHandler } from '../utils/scamListMock'
+
 // Mirrors the build output resolution of webpack/env.js, so the tests pick up the
 // extension even when BUILD_DIR moves the builds outside of the repo.
 const buildDir = process.env.BUILD_DIR || path.resolve(__dirname, '../../build')
@@ -82,12 +84,32 @@ async function unlockKeystore(page: Page) {
   await page.getByTestId(selectors.buttonUnlock).click()
 }
 
+/** Waits for the extension's service worker in `context`, which Chrome may also restart. */
+async function waitForServiceWorker(context: BrowserContext): Promise<Worker> {
+  for (let i = 0; i < 50; i++) {
+    const serviceWorker = context
+      .serviceWorkers()
+      .find((sw) => sw.url().startsWith('chrome-extension://'))
+    if (serviceWorker) return serviceWorker
+    await new Promise((res) => setTimeout(res, SERVICE_WORKER_POLL_INTERVAL_MS))
+  }
+
+  throw new Error('❌ Extension service worker not found after waiting')
+}
+
 /**
  * Launches the persistent context with the extension loaded and waits for the
  * extension's service worker to come up and returns a fresh page.
+ *
+ * A shared context is closed by its owner (the `sharedSessions` fixture), so launching
+ * another context doesn't close it. Launching any context closes the previous non-shared one,
+ * which the test that started it leaves open.
  */
 
-async function initBrowser(namespace: string): Promise<{
+async function initBrowser(
+  namespace: string,
+  { isShared = false }: { isShared?: boolean } = {}
+): Promise<{
   page: Page
   extensionURL: string
   serviceWorker: Worker
@@ -114,26 +136,14 @@ async function initBrowser(namespace: string): Promise<{
     viewport: null
   })
 
-  currentContext = context
+  if (!isShared) currentContext = context
 
   if (!context) {
     throw new Error('Failed to create persistent browser context')
   }
 
   // 2. Wait for service worker to load
-  let serviceWorker: Worker | undefined
-  for (let i = 0; i < 50; i++) {
-    serviceWorker = context
-      .serviceWorkers()
-      .find((sw) => sw.url().startsWith('chrome-extension://'))
-    if (serviceWorker) break
-    // eslint-disable-next-line no-await-in-loop
-    await new Promise((res) => setTimeout(res, SERVICE_WORKER_POLL_INTERVAL_MS))
-  }
-
-  if (!serviceWorker) {
-    throw new Error('❌ Extension service worker not found after waiting')
-  }
+  const serviceWorker = await waitForServiceWorker(context)
 
   const extensionId = serviceWorker.url().split('/')[2]
   const extensionURL = `chrome-extension://${extensionId}`
@@ -147,7 +157,7 @@ async function initBrowser(namespace: string): Promise<{
     context
       .pages()
       .filter((p) => p !== page && !p.isClosed())
-      .map((p) => p.close().catch(() => { }))
+      .map((p) => p.close().catch(() => {}))
   )
 
   // 4. Attach console logging from service worker; could make debugging easier
@@ -182,6 +192,7 @@ async function waitForStorage(serviceWorker: Worker) {
 //----------------------------------------------------------------------------------------------
 export async function bootstrap(namespace: string) {
   const { page, context, extensionURL, serviceWorker } = await initBrowser(namespace)
+  await mockScamList(context)
   await page.goto(`${extensionURL}${mainConstants.urls.getStarted}`, { waitUntil: 'load' })
 
   await waitForStorage(serviceWorker)
@@ -201,16 +212,24 @@ export async function bootstrap(namespace: string) {
  * @param {string} namespace - The namespace to be used.
  * @param {Object} storageParams - Parameters to configure storage.
  * @param {boolean} [shouldUnlockKeystoreManually=false] - If true, the keystore must be unlocked manually.
+ * @param {ScamList | ScamListRouteHandler} [scamList] - The scam list the app downloads, or a route handler that answers it. By default it has no scam sites or addresses.
+ * @param {Object} [options.isShared=false] - If true, the context is shared by many tests and its owner closes it.
  *
  * @returns {Promise<void>} - A promise that resolves once the operation completes.
  */
 export async function bootstrapWithStorage(
   namespace: string,
   storageParams: Record<string, unknown>,
-  shouldUnlockKeystoreManually = false
+  shouldUnlockKeystoreManually = false,
+  scamList?: ScamList | ScamListRouteHandler,
+  { isShared = false }: { isShared?: boolean } = {}
 ) {
   // Initialize browser and page using bootstrap
-  const { page, extensionURL, serviceWorker, context } = await initBrowser(namespace)
+  const { page, extensionURL, serviceWorker, context } = await initBrowser(namespace, { isShared })
+
+  // The wallet downloads the scam list only after the test storage is written, so the route must
+  // exist first
+  await mockScamList(context, scamList)
 
   const {
     parsedKeystoreAccounts: accounts,
@@ -309,4 +328,40 @@ export async function restartExtensionBackground({
   attachServiceWorkerLogs(restartedServiceWorker)
 
   return restartedServiceWorker
+}
+
+//----------------------------------------------------------------------------------------------
+/**
+ * Opens a new tab on the dashboard of a session that `bootstrapWithStorage` set up, and closes
+ * the tabs and windows that the previous test left open. The wallet's state stays as it was.
+ */
+export async function openSessionTab({
+  context,
+  extensionURL
+}: {
+  context: BrowserContext
+  extensionURL: string
+}) {
+  const serviceWorker = await waitForServiceWorker(context)
+
+  const page = await context.newPage()
+  page.setDefaultTimeout(120000)
+
+  await Promise.all(
+    context
+      .pages()
+      .filter((p) => p !== page && !p.isClosed())
+      .map((p) => p.close())
+  )
+
+  await page.goto(`${extensionURL}/tab.html#/`, { waitUntil: 'load' })
+
+  // The open tab of the previous test keeps the background alive, so the wallet must still be
+  // unlocked. A locked wallet here is a bug that users would hit too.
+  await expect(
+    page.getByTestId(selectors.accountSelectBtn),
+    'The wallet should stay unlocked between the tests that share it'
+  ).toBeVisible()
+
+  return { page, context, serviceWorker, extensionURL }
 }

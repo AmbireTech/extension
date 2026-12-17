@@ -3,6 +3,7 @@ import { StyleProp, View } from 'react-native'
 
 import ManifestImage from '@common/components/ManifestImage'
 import { isMobile } from '@common/config/env'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -76,7 +77,9 @@ const HumanizedVisualization: FC<Props> = ({
   const horizontalPadding = hasPadding
     ? (isMobile ? SPACING_TY : SPACING_SM) * sizeMultiplierSize
     : 0
-  const dappIcon = dapp?.icon || undefined
+  const isDappIconHidden = useIsDappIconHidden()
+  // The icon of the app that made the request, see `useIsDappIconHidden`
+  const dappIcon = (!isDappIconHidden && dapp?.icon) || undefined
   // A visualization with rows shows the icon of its own dapp, so the one of the call is only
   // added to a line of parts
   const shouldShowDappIcon = !!dappIcon && !!visualization && !visualization.fields.length

@@ -5,7 +5,7 @@ import { StyleSheet, useWindowDimensions, ViewStyle } from 'react-native'
 
 import useTheme from '@common/hooks/useTheme'
 import { SPACING_MD } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_SHEET } from '@common/styles/utils/common'
 
 import { SHEET_TOP_GAP, SheetPlatformOptions } from './sheetPlatform.types'
 
@@ -67,12 +67,12 @@ export const useSheetPlatformProps = ({ isModal, modalTopOffset, style }: SheetP
       // A full height sheet stops below the app's header, as it did with Modalize, with a gap
       maxContentHeight: isModal ? undefined : height - modalTopOffset - SHEET_TOP_GAP,
       // The corner radius the sheets had before
-      cornerRadius: BORDER_RADIUS_PRIMARY,
+      cornerRadius: BORDER_RADIUS_SHEET,
       // The app's backdrop color, which carries its own opacity
       dimColor: theme.backdrop,
       dimOpacity: 1,
       // In the app's theme, as TrueSheet follows the system's
-      grabberOptions: { color: theme.neutral600 }
+      grabberOptions: { color: theme.grabber }
     }),
     [isModal, modalMaxWidth, height, modalTopOffset, theme]
   )

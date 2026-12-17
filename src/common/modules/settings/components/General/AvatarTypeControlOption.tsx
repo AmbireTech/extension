@@ -51,7 +51,7 @@ const AvatarOption: FC<{ type: AvatarType }> = ({ type }) => {
         justifyContent: 'center',
         alignItems: 'center',
         overflow: 'hidden',
-        borderColor: avatarType === type ? theme.primary : 'transparent'
+        borderColor: avatarType === type ? theme.primaryAccent : 'transparent'
       }}
       {...bindAnim}
     >

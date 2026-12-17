@@ -28,7 +28,7 @@ function ProgressBar({ percentageDone }: { percentageDone: number }) {
         style={{
           width,
           height: '100%',
-          backgroundColor: theme.success400
+          backgroundColor: theme.successDecorative
         }}
       />
     </View>

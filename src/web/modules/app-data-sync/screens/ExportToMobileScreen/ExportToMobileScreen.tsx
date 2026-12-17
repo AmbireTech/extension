@@ -230,7 +230,7 @@ const ExportToMobileScreen = () => {
                       weight="medium"
                       underline
                       onPress={openSelectSheet as any}
-                      color={theme.primary}
+                      color={theme.primaryAccent}
                     >
                       {t('Edit')}
                     </Text>{' '}

@@ -179,7 +179,12 @@ const ActiveRouteCard = ({ activeRoute }: { activeRoute: SwapAndBridgeActiveRout
                   </Text>
 
                   <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                    <Text fontSize={12} weight="medium" appearance="primary" style={spacings.mrTy}>
+                    <Text
+                      fontSize={12}
+                      weight="medium"
+                      appearance="primaryAccent"
+                      style={spacings.mrTy}
+                    >
                       {t('around')} {formatTime(activeTransaction?.serviceTime || 0)}
                     </Text>
                     <Spinner style={{ width: 16, height: 16 }} />

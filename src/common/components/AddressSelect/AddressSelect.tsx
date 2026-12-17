@@ -40,6 +40,7 @@ import TitleAndIcon from '@common/components/TitleAndIcon'
 import { isMobile, isPrivacyPoolsSupported, isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
+import useSigningKeyAddrs from '@common/hooks/useSigningKeyAddrs'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useNavigation from '@common/hooks/useNavigation'
 import usePrevious from '@common/hooks/usePrevious'
@@ -341,9 +342,10 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
   const { state: account } = useController('SelectedAccountController', 'account')
   const { state: keys } = useController('KeystoreController', selectKeys)
   const { state: accounts } = useController('AccountsController', selectAccounts)
+  const signingKeyAddrs = useSigningKeyAddrs(account)
   const canSendToPrivacyPoolsAccounts = useMemo(
-    () => !account || !getIsViewOnly(keys, account.associatedKeys),
-    [account, keys]
+    () => !account || !getIsViewOnly(keys, signingKeyAddrs),
+    [account, keys, signingKeyAddrs]
   )
   const actualAddress = getAddressFromAddressState({
     resolvedAddress,

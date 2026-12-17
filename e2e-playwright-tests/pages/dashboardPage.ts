@@ -31,6 +31,15 @@ const readShownUsdAmountsByTestId = (amountTextsByTestId: string[][]): Record<st
     ])
   )
 
+const networkDropdownByTab: Record<Tabs, string> = {
+  tokens: selectors.dashboard.tokensNetworksDropdownButton,
+  collectibles: selectors.dashboard.nftNetworkDropdownButton,
+  defi: selectors.dashboard.defiNetworkDropdownButton,
+  activity: selectors.dashboard.activityNetworkDropdownButton
+}
+
+const tokenBalanceTestId = (token: Token) => `token-balance-${token.address}.${token.chainId}`
+
 export class DashboardPage extends BasePage {
   extensionURL: string
 
@@ -278,14 +287,6 @@ export class DashboardPage extends BasePage {
   }
 
   async searchByNetworkOnTab(searchInput: string, tabName: Tabs) {
-    // map selectors by tab
-    const networkDropdownByTab: Record<Tabs, string> = {
-      tokens: selectors.dashboard.tokensNetworksDropdownButton,
-      collectibles: selectors.dashboard.nftNetworkDropdownButton,
-      defi: selectors.dashboard.defiNetworkDropdownButton,
-      activity: selectors.dashboard.activityNetworkDropdownButton
-    }
-
     // open networks pagek
     await this.click(networkDropdownByTab[tabName])
 
@@ -295,6 +296,40 @@ export class DashboardPage extends BasePage {
     // click on searched network
     const networkSelector = this.page.locator(`//div[text()="${searchInput}"]`)
     await networkSelector.click()
+  }
+
+  /** Selects "All networks" in the network filter and waits for the dashboard to open again. */
+  async clearNetworkFilterOnTab(tabName: Tabs) {
+    await this.click(networkDropdownByTab[tabName])
+    await this.click(selectors.dashboard.allNetworksOption)
+    await expect(
+      this.page.getByTestId(networkDropdownByTab[tabName]),
+      'The dashboard should open again after "All networks" is selected'
+    ).toBeVisible()
+  }
+
+  /** Fails unless every token shows in the token list of the dashboard. */
+  async expectTokensInList(tokenList: Token[]) {
+    await Promise.all(
+      tokenList.map((token) =>
+        expect(
+          this.page.getByTestId(tokenBalanceTestId(token)),
+          `${token.symbol} on ${token.chainName} should be in the token list`
+        ).toBeVisible()
+      )
+    )
+  }
+
+  /** Fails if any of the tokens shows in the token list of the dashboard. */
+  async expectTokensNotInList(tokenList: Token[]) {
+    await Promise.all(
+      tokenList.map((token) =>
+        expect(
+          this.page.getByTestId(tokenBalanceTestId(token)),
+          `${token.symbol} on ${token.chainName} should not be in the token list`
+        ).toBeHidden()
+      )
+    )
   }
 
   async searchByMagnifyingGlassIcon(searchInput: string) {

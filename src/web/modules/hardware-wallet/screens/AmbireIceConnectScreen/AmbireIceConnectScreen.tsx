@@ -157,7 +157,7 @@ const AmbireIceConnectScreen = () => {
             style={{ alignSelf: 'center', ...spacings.mbXl }}
             width={96}
             height={96}
-            color={theme.primary}
+            color={theme.brand}
           />
           <Text weight="medium" style={spacings.mbSm} fontSize={14}>
             {t(

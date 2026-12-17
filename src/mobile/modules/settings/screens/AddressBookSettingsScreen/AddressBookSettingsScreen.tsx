@@ -44,6 +44,7 @@ const ContactWrapper = ({ children }: { children: React.ReactNode }) => {
 
 const AddressBookSettingsScreen = () => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const {
     ref: addContactFormRef,
     open: openAddContactForm,
@@ -76,7 +77,7 @@ const AddressBookSettingsScreen = () => {
           hasBottomSpacing={false}
           style={{ ...flexbox.alignSelfCenter, width: '100%' }}
         >
-          <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrTy} />
+          <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
         </Button>
       }
     >

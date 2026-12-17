@@ -15,7 +15,7 @@ const SuccessIcon: FC<SvgProps & { withCirc?: boolean }> = ({
       {withCirc ? (
         <G
           fill="none"
-          stroke={color || theme.iconSecondary}
+          stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth="1.5"
@@ -26,7 +26,7 @@ const SuccessIcon: FC<SvgProps & { withCirc?: boolean }> = ({
       ) : (
         <G
           fill="none"
-          stroke={color || theme.iconSecondary}
+          stroke={color || theme.iconPrimary}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth="1.5"

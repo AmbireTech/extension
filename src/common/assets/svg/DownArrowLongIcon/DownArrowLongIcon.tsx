@@ -9,7 +9,7 @@ const DownArrowLongIcon: FC<SvgProps> = ({ width, height, color, style = {} }) =
     <Svg width={width} height={height} style={style} viewBox="0 0 12.621 13.5">
       <Path
         fill="none"
-        stroke={color || theme.iconSecondary}
+        stroke={color || theme.iconPrimary}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="1.5"

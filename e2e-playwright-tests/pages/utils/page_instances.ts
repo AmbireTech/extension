@@ -2,6 +2,7 @@ import BootstrapContext from 'interfaces/bootstrapContext'
 import { AccountKeysPage } from 'pages/accountKeysPage'
 import { AuthPage } from 'pages/authPage'
 import { BasePage } from 'pages/basePage'
+import { DappRequestPage } from 'pages/dappRequestPage'
 import { DashboardPage } from 'pages/dashboardPage'
 import { GasTankPage } from 'pages/gasTankPage'
 import { PrivacyPage } from 'pages/privacyPage'
@@ -16,6 +17,16 @@ import { TransferPage } from 'pages/transferPage'
 import { bootstrap, bootstrapWithStorage, restartExtensionBackground } from '@helpers/bootstrap'
 import { BrowserContext } from '@playwright/test'
 
+import { ScamList, ScamListRouteHandler } from '../../utils/scamListMock'
+
+/** What a test can change about how the wallet starts. */
+type InitWithStorageOptions = {
+  /** Leaves the keystore locked, for tests that unlock it themselves. */
+  shouldUnlockManually?: boolean
+  /** The scam list the app downloads, or a route handler that answers it. By default it has no scam sites or addresses. */
+  scamList?: ScamList | ScamListRouteHandler
+}
+
 export class PageManager {
   basePage: BasePage
 
@@ -26,6 +37,8 @@ export class PageManager {
   dashboard: DashboardPage
 
   privacy: PrivacyPage
+
+  dappRequest: DappRequestPage
 
   settings: SettingsPage
 
@@ -57,6 +70,7 @@ export class PageManager {
     this.signMessage = new SignMessagePage(bootstrapContext)
     this.dashboard = new DashboardPage(bootstrapContext)
     this.privacy = new PrivacyPage(bootstrapContext)
+    this.dappRequest = new DappRequestPage(bootstrapContext)
     this.swapAndBridge = new SwapAndBridgePage(bootstrapContext)
     this.transfer = new TransferPage(bootstrapContext)
     this.stability = new StabilityPage(bootstrapContext)
@@ -65,11 +79,12 @@ export class PageManager {
     this.accountKeys = new AccountKeysPage(bootstrapContext)
   }
 
-  async initWithStorage(param: any, opts?: { shouldUnlockManually?: boolean }): Promise<void> {
+  async initWithStorage(param: any, opts?: InitWithStorageOptions): Promise<void> {
     const { page, context, serviceWorker, extensionURL } = await bootstrapWithStorage(
       '',
       param,
-      opts?.shouldUnlockManually ?? false
+      opts?.shouldUnlockManually ?? false,
+      opts?.scamList
     )
 
     this.serviceWorker = serviceWorker
@@ -77,6 +92,15 @@ export class PageManager {
     this.context = context
 
     const bootstrapContext = { page, context, serviceWorker, extensionURL }
+
+    this.initializePages(bootstrapContext)
+  }
+
+  /** Points the page objects at a tab of a session that is already set up and unlocked. */
+  initWithSession(bootstrapContext: BootstrapContext): void {
+    this.serviceWorker = bootstrapContext.serviceWorker
+    this.extensionURL = bootstrapContext.extensionURL
+    this.context = bootstrapContext.context
 
     this.initializePages(bootstrapContext)
   }

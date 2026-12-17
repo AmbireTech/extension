@@ -41,11 +41,11 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.alignCenter,
       ...flexbox.justifyCenter,
       ...spacings.mrTy,
-      borderColor: theme.success400
+      borderColor: theme.successDecorative
     },
 
     radioSelectedInner: {
-      backgroundColor: theme.success400,
+      backgroundColor: theme.successDecorative,
       width: 8,
       height: 8,
       borderRadius: 50

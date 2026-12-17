@@ -5,6 +5,7 @@ import { baParams, KEYSTORE_PASS } from '../constants/env'
 import selectors from '../constants/selectors'
 import Token from '../interfaces/token'
 import { categorizeRequests } from '../utils/requests'
+import { HTTP_STATUS_SERVER_ERROR, mockJsonRoute } from '../utils/routeMock'
 import { BasePage } from './basePage'
 
 export class StabilityPage extends BasePage {
@@ -36,26 +37,9 @@ export class StabilityPage extends BasePage {
     await this.click(selectors.buttonUnlock)
   }
 
-  async blockRoute(blockedRoute: string) {
-    await this.context.route(blockedRoute, async (route) => {
-      await route.fulfill({
-        status: 500,
-        contentType: 'application/json',
-        body: JSON.stringify({ error: 'failed' })
-      })
-    })
-
-    await this.unlock()
-  }
-
+  /** Makes every request to `blockedRoute` fail with a server error, then unlocks the wallet. */
   async blockRouteAndUnlock(blockedRoute: string) {
-    await this.context.route(blockedRoute, async (route) => {
-      await route.fulfill({
-        status: 500,
-        contentType: 'application/json',
-        body: JSON.stringify({ error: 'mocked' })
-      })
-    })
+    await mockJsonRoute(this.context, blockedRoute, { error: 'mocked' }, HTTP_STATUS_SERVER_ERROR)
 
     await this.unlock()
   }

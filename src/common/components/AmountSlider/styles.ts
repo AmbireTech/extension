@@ -81,14 +81,14 @@ const getStyles = (theme: ThemeProps) =>
       width: THUMB_SIZE,
       height: THUMB_SIZE,
       borderRadius: THUMB_SIZE / 2,
-      backgroundColor: theme.primaryAccent200,
+      backgroundColor: theme.accentTint,
       ...flexbox.center
     },
     thumbInner: {
       width: THUMB_SIZE - 6,
       height: THUMB_SIZE - 6,
       borderRadius: THUMB_SIZE / 2,
-      backgroundColor: theme.primaryAccent300
+      backgroundColor: theme.primaryAccent
     }
   })
 

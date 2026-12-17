@@ -1,0 +1,83 @@
+diff --git a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm b/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm
+index 906ad86..d9fb699 100644
+--- a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm
++++ b/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm
+@@ -1257,6 +1257,20 @@ - (void)viewWillDisappear:(BOOL)animated {
+   // A swipe can still be cancelled, so emit once it commits on release. Any
+   // other dismiss (programmatic, outside tap, navigation) is already committed.
+   id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
++
++  // iOS 26 floats a sheet as a scaled-down full-width view, and a non-swipe dismiss ends it
++  // offset by that inset again, so it slid sideways. Keep the x it was shown at
++  if (self.isBeingDismissed) {
++    UIView *presentedView = self.sheet.presentedView;
++    CGFloat shownCenterX = presentedView.center.x;
++    [coordinator animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
++      if (fabs(presentedView.center.x - shownCenterX) < 0.5) {
++        return;
++      }
++      presentedView.center = CGPointMake(shownCenterX, presentedView.center.y);
++    }
++                                 completion:nil];
++  }
+   if (coordinator.isInteractive) {
+     __weak __typeof(self) weakSelf = self;
+     [coordinator
+diff --git a/node_modules/@lodev09/react-native-true-sheet/lib/module/TrueSheet.web.js b/node_modules/@lodev09/react-native-true-sheet/lib/module/TrueSheet.web.js
+index e2c05c9..bde9a0b 100644
+--- a/node_modules/@lodev09/react-native-true-sheet/lib/module/TrueSheet.web.js
++++ b/node_modules/@lodev09/react-native-true-sheet/lib/module/TrueSheet.web.js
+@@ -1167,7 +1167,7 @@ const TrueSheetComponent = /*#__PURE__*/forwardRef((props, ref) => {
+       // Mobile portrait ignores width sizing entirely (matches iOS/Android:
+       // both apply `maxContentWidth` only when not on a portrait phone).
+       // `detached` + `detachedOffset` are still respected via the wrapper.
+-      const maxWidth = isWide ? presentation === 'form' ? DEFAULT_FORM_SHEET_WIDTH : maxContentWidth ?? DEFAULT_MAX_WIDTH : undefined;
++      const maxWidth = isWide ? presentation === 'form' ? maxContentWidth ?? DEFAULT_FORM_SHEET_WIDTH : maxContentWidth ?? DEFAULT_MAX_WIDTH : undefined;
+       const needsMargins = maxWidth != null || isWideFormSheet || detached;
+       if (!needsMargins && !dropShadow) return undefined;
+       const next = {};
+diff --git a/node_modules/@lodev09/react-native-true-sheet/lib/module/web/layout.js b/node_modules/@lodev09/react-native-true-sheet/lib/module/web/layout.js
+index 32fd982..baa1d84 100644
+--- a/node_modules/@lodev09/react-native-true-sheet/lib/module/web/layout.js
++++ b/node_modules/@lodev09/react-native-true-sheet/lib/module/web/layout.js
+@@ -16,6 +16,11 @@ function cloneForMeasurement(content) {
+     iframe.setAttribute('srcdoc', emptySrcdoc);
+     iframe.removeAttribute('name');
+   }
++  // Without the test ids and ids of the live content, so queries find only that
++  for (const node of [clone, ...clone.querySelectorAll('[data-testid], [id]')]) {
++    node.removeAttribute('data-testid');
++    node.removeAttribute('id');
++  }
+   return clone;
+ }
+ export function observeSheetLayout({
+diff --git a/node_modules/@lodev09/react-native-true-sheet/src/TrueSheet.web.tsx b/node_modules/@lodev09/react-native-true-sheet/src/TrueSheet.web.tsx
+index f062a15..7501554 100644
+--- a/node_modules/@lodev09/react-native-true-sheet/src/TrueSheet.web.tsx
++++ b/node_modules/@lodev09/react-native-true-sheet/src/TrueSheet.web.tsx
+@@ -1346,7 +1346,7 @@ const TrueSheetComponent = forwardRef<TrueSheetMethods, TrueSheetProps>((props,
+       // `detached` + `detachedOffset` are still respected via the wrapper.
+       const maxWidth = isWide
+         ? presentation === 'form'
+-          ? DEFAULT_FORM_SHEET_WIDTH
++          ? (maxContentWidth ?? DEFAULT_FORM_SHEET_WIDTH)
+           : (maxContentWidth ?? DEFAULT_MAX_WIDTH)
+         : undefined;
+ 
+diff --git a/node_modules/@lodev09/react-native-true-sheet/src/web/layout.ts b/node_modules/@lodev09/react-native-true-sheet/src/web/layout.ts
+index e689cc1..1b3de1c 100644
+--- a/node_modules/@lodev09/react-native-true-sheet/src/web/layout.ts
++++ b/node_modules/@lodev09/react-native-true-sheet/src/web/layout.ts
+@@ -30,6 +30,11 @@ function cloneForMeasurement(content: HTMLElement) {
+     iframe.setAttribute('srcdoc', emptySrcdoc);
+     iframe.removeAttribute('name');
+   }
++  // Without the test ids and ids of the live content, so queries find only that
++  for (const node of [clone, ...clone.querySelectorAll('[data-testid], [id]')]) {
++    node.removeAttribute('data-testid');
++    node.removeAttribute('id');
++  }
+   return clone;
+ }
+ 
