@@ -1,5 +1,4 @@
 import React from 'react'
-import { StyleSheet, View } from 'react-native'
 
 import BellIcon from '@common/assets/svg/BellIcon'
 import NewsletterIcon from '@common/assets/svg/NewsletterIcon'
@@ -7,11 +6,9 @@ import TransactionsIcon from '@common/assets/svg/TransactionsIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import Button from '@common/components/Button'
+import SheetHeroIcon from '@common/components/SheetHeroIcon'
 import { useTranslation } from '@common/config/localization'
-import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
-import flexbox from '@common/styles/utils/flexbox'
 
 import NotificationInfoRow from '../NotificationInfoRow'
 
@@ -23,16 +20,6 @@ interface Props {
   isBlocked: boolean
 }
 
-const HERO_SIZE = 88
-const styles = StyleSheet.create({
-  hero: {
-    width: HERO_SIZE,
-    height: HERO_SIZE,
-    borderRadius: HERO_SIZE / 2,
-    alignSelf: 'center'
-  }
-})
-
 /**
  * Explains notifications before the system prompt, because iOS shows that prompt only
  * once and people say yes more often when they know why they are asked. Its text is also the
@@ -41,7 +28,6 @@ const styles = StyleSheet.create({
  */
 const NotificationPermissionSheet = ({ sheetRef, closeBottomSheet, onAllow, isBlocked }: Props) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
 
   return (
     <BottomSheet
@@ -50,16 +36,7 @@ const NotificationPermissionSheet = ({ sheetRef, closeBottomSheet, onAllow, isBl
       closeBottomSheet={closeBottomSheet}
     >
       <ModalHeader handleClose={closeBottomSheet} title={t('Turn on notifications')} />
-      <View
-        style={[
-          styles.hero,
-          flexbox.center,
-          spacings.mbXl,
-          { backgroundColor: hexToRgba(theme.primaryAccent, 0.12) }
-        ]}
-      >
-        <BellIcon width={44} height={44} color={theme.primaryAccent} />
-      </View>
+      <SheetHeroIcon Icon={BellIcon} />
       <NotificationInfoRow
         Icon={TransactionsIcon}
         title={t('Your transactions')}

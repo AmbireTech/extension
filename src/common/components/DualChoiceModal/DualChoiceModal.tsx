@@ -4,14 +4,14 @@ import { SvgProps } from 'react-native-svg'
 
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import Button from '@common/components/Button'
+import SheetHeroIcon from '@common/components/SheetHeroIcon'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
-import getStyles, { HERO_ICON_SIZE } from './styles'
+import getStyles from './styles'
 
 export interface Props {
   title?: string | ReactNode
@@ -44,7 +44,7 @@ const DualChoiceModal: FC<Props> = ({
   style,
   primaryButtonDisabled
 }) => {
-  const { styles, theme } = useTheme(getStyles)
+  const { styles } = useTheme(getStyles)
 
   // Always shown in a sheet, so it uses the sheet's own padding and header with its X, and the
   // icon is a centered picture under the title, like the other sheets
@@ -57,11 +57,7 @@ const DualChoiceModal: FC<Props> = ({
           </Text>
         </SheetHeaderRow>
       )}
-      {!!Icon && (
-        <View style={[styles.hero, { backgroundColor: hexToRgba(theme.primaryAccent, 0.12) }]}>
-          <Icon width={HERO_ICON_SIZE} height={HERO_ICON_SIZE} color={theme.primaryAccent} />
-        </View>
-      )}
+      {!!Icon && <SheetHeroIcon Icon={Icon} />}
       <Text appearance="secondaryText" fontSize={14} style={!!Icon && text.center}>
         {description}
       </Text>
