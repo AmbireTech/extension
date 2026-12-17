@@ -6,7 +6,7 @@ import useTheme from '@common/hooks/useTheme'
 
 interface Props extends Omit<SvgProps, 'strokeWidth'> {}
 
-const ArrowLeftIcon: React.FC<Props> = ({ color, width = 26.849, height = 23.001, ...props }) => {
+const ArrowRightIcon: React.FC<Props> = ({ color, width = 26.849, height = 23.001, ...props }) => {
   const { theme } = useTheme()
   return (
     // The arrow of the design's icon set, on its 24 grid cropped to the arrow
@@ -24,4 +24,4 @@ const ArrowLeftIcon: React.FC<Props> = ({ color, width = 26.849, height = 23.001
   )
 }
 
-export default React.memo(ArrowLeftIcon)
+export default React.memo(ArrowRightIcon)
