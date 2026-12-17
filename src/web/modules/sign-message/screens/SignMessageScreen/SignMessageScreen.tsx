@@ -61,6 +61,7 @@ const SignMessageScreen = () => {
     holdToProceedCompleteText,
     hasSafetyBanners,
     holdToProceedButtonType,
+    currentBannersKey,
     notReadyButtonText,
     shouldHoldToProceedWithSafe,
     acknowledgeBanners,
@@ -150,6 +151,8 @@ const SignMessageScreen = () => {
                     resolveNode: (
                       <View style={isWideFooterLayout ? flexbox.flex1 : undefined}>
                         <HoldToProceedButton
+                          // Starts the hold over for another message or when the warnings change
+                          key={currentBannersKey}
                           testID="button-sign"
                           style={
                             isWideFooterLayout

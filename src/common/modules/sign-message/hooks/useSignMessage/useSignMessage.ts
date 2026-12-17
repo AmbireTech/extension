@@ -622,6 +622,7 @@ const useSignMessage = () => {
     holdToProceedCompleteText,
     hasSafetyBanners,
     holdToProceedButtonType,
+    currentBannersKey,
     shouldHoldToProceedWithSafe,
     acknowledgeBanners,
     isResolveActionDisabled,

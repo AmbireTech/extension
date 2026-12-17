@@ -62,6 +62,7 @@ const SignMessageScreen = () => {
     holdToProceedCompleteText,
     hasSafetyBanners,
     holdToProceedButtonType,
+    currentBannersKey,
     notReadyButtonText,
     shouldHoldToProceedWithSafe,
     acknowledgeBanners,
@@ -134,6 +135,8 @@ const SignMessageScreen = () => {
                   hasSafetyBanners && !isViewOnly ? (
                     <View style={flexbox.flex1}>
                       <HoldToProceedButton
+                        // Starts the hold over for another message or when the warnings change
+                        key={currentBannersKey}
                         testID="button-sign"
                         size="large"
                         text={holdToProceedButtonText}
