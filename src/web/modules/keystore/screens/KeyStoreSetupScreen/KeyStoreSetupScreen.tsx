@@ -119,15 +119,15 @@ const KeyStoreSetupScreen = () => {
               testID="keystore-setup-checkbox"
               value={agreedWithTerms}
               onValueChange={setAgreedWithTerms}
-              style={[spacings.ptXl, spacings.mbTy]}
+              style={[spacings.mtXl, spacings.mbTy]}
               label={
                 <Trans>
-                  <Text fontSize={12} appearance="secondaryText">
+                  <Text fontSize={14} weight="medium">
                     I agree to the{' '}
                   </Text>
                   <TouchableOpacity testID="terms-of-service-btn" onPress={() => openTermsModal()}>
                     <Text
-                      fontSize={12}
+                      fontSize={14}
                       weight="medium"
                       color={theme.linkText}
                       style={{ textDecorationLine: 'underline' }}

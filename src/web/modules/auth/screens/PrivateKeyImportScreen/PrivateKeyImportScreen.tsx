@@ -4,7 +4,6 @@ import { ScrollView, View } from 'react-native'
 import Button from '@common/components/Button'
 import Checkbox from '@common/components/Checkbox'
 import Panel from '@common/components/Panel'
-import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import PrivateKeyImportFields from '@common/modules/auth/components/PrivateKeyImportFields'
@@ -71,13 +70,10 @@ const PrivateKeyImportScreen = () => {
                 value={agreedToBackupWarning}
                 onValueChange={() => setAgreedToBackupWarning((prev) => !prev)}
                 testID="backup-warning-checkbox"
-                style={spacings.mlTy}
                 label={
-                  <Text fontSize={14} appearance="secondaryText">
-                    {fields.length > 1
-                      ? t('I know I must keep a secure backup of my keys.')
-                      : t('I know I must keep a secure backup of my key.')}
-                  </Text>
+                  fields.length > 1
+                    ? t('I know I must keep a secure backup of my keys.')
+                    : t('I know I must keep a secure backup of my key.')
                 }
               />
               <Button

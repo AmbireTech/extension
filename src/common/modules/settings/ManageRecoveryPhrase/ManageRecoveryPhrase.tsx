@@ -379,7 +379,7 @@ const ManageRecoveryPhrase = ({
           <Checkbox
             value={deleteSeedIsConfirmed}
             onValueChange={() => setDeleteSeedIsConfirmed(!deleteSeedIsConfirmed)}
-            uncheckedBorderColor={theme.secondaryText}
+            isDestructive
             label={
               isMobile
                 ? t('I acknowledge {{label}} will no longer be available as a backup in the app', {
@@ -390,10 +390,6 @@ const ManageRecoveryPhrase = ({
                     { label }
                   )
             }
-            labelProps={{
-              style: { color: theme.secondaryText, fontSize: 14 },
-              weight: 'medium'
-            }}
           />
           <View style={flexbox.alignCenter}>
             <Button

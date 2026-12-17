@@ -14,7 +14,7 @@ import CopyIcon from '@common/assets/svg/CopyIcon'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
 import BadgeWithPreset from '@common/components/BadgeWithPreset'
-import Toggle from '@common/components/Toggle'
+import Checkbox from '@common/components/Checkbox'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Label from '@common/components/Label'
 import NetworkIcon from '@common/components/NetworkIcon'
@@ -210,13 +210,13 @@ const Account = ({
           { backgroundColor: isInBrandCard ? theme.primaryBackground : theme.secondaryBackground }
         ]}
       >
-        <Toggle
-          id={`add-account-toggle-${account.addr}`}
-          isOn={isSelected}
-          onToggle={handleSelectionChange}
-          disabled={isDisabled}
-          stopPropagation
-          style={flexbox.alignSelfCenter}
+        <Checkbox
+          value={isSelected}
+          onValueChange={handleSelectionChange}
+          isDisabled={isDisabled}
+          // Not `add-account-…`: the row locators of the e2e tests count those
+          testID={`account-picker-checkbox-${account.addr}`}
+          style={[flexbox.alignSelfCenter, spacings.mb0]}
         />
 
         <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>

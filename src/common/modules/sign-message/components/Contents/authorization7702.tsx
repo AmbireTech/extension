@@ -134,7 +134,6 @@ const Authorization7702 = ({
             style={spacings.mb0}
             onValueChange={onDoNotAskMeAgainChange}
             label={t('Do not ask me again')}
-            labelProps={{ fontSize: 14 }}
           />
 
           {!!doNotAskMeAgain && (

@@ -124,12 +124,12 @@ const KeyStoreSetupScreen = () => {
               onValueChange={setAgreedWithTerms}
               label={
                 <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                  <Text fontSize={12} appearance="secondaryText">
+                  <Text fontSize={14} weight="medium">
                     I agree to the{' '}
                   </Text>
                   <TouchableOpacity testID="terms-of-service-btn" onPress={() => openTermsModal()}>
                     <Text
-                      fontSize={12}
+                      fontSize={14}
                       weight="medium"
                       color={theme.linkText}
                       style={{ textDecorationLine: 'underline' }}
@@ -137,7 +137,9 @@ const KeyStoreSetupScreen = () => {
                       Terms of Service
                     </Text>
                   </TouchableOpacity>
-                  <Text>.</Text>
+                  <Text fontSize={14} weight="medium">
+                    .
+                  </Text>
                 </View>
               }
             />

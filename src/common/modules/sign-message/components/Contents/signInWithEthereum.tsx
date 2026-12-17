@@ -422,7 +422,7 @@ const SignInWithEthereum = ({
                 <Text
                   fontSize={14 * responsiveSizeMultiplier}
                   appearance="secondaryText"
-                  style={[spacings.mrSm, isWeb && { flexShrink: 1 }]}
+                  style={[spacings.mlSm, spacings.mrSm, isWeb && { flexShrink: 1 }]}
                 >
                   {t('Auto-login on this network for the next')}
                 </Text>
