@@ -1,7 +1,8 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
+import { BORDER_RADIUS_NOTICE, getConcentricRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
@@ -25,7 +26,7 @@ const getStyles = (theme: ThemeProps) =>
       overflow: 'hidden',
       borderWidth: 1,
       borderLeftWidth: 4,
-      borderRadius: 8,
+      borderRadius: BORDER_RADIUS_NOTICE,
       borderColor: theme.primaryBorder,
       backgroundColor: theme.primaryBackground
     },
@@ -62,7 +63,8 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.mtSm,
       ...spacings.phSm,
       ...spacings.pvTy,
-      borderRadius: 8
+      // In the banner's bottom corner, 12 in from its edge
+      borderRadius: getConcentricRadius(BORDER_RADIUS_NOTICE, SPACING_SM)
     },
     secondaryText: {
       ...flexbox.flex1,

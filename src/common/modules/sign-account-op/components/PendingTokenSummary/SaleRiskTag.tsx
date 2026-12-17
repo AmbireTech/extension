@@ -8,7 +8,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { FLEXIBLE_PILL_RADIUS } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The token icon's width plus its right margin, so the tag starts under the amount */
@@ -47,10 +47,9 @@ const SaleRiskTag = ({ saleRisk, style }: Props) => {
         flexbox.directionRow,
         flexbox.alignCenter,
         flexbox.alignSelfStart,
-        common.borderRadiusPrimary,
         spacings.phTy,
         spacings.pvMi,
-        { marginLeft: TOKEN_ICON_OFFSET, backgroundColor },
+        { marginLeft: TOKEN_ICON_OFFSET, backgroundColor, borderRadius: FLEXIBLE_PILL_RADIUS },
         style
       ]}
     >

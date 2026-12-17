@@ -13,7 +13,7 @@ const DomainBadge: FC<
   if (!name && !type) return null
 
   return (
-    <View style={{ zIndex: 2, borderRadius: 50, ...spacings.mrMi }}>
+    <View style={{ zIndex: 2, borderRadius: 8, ...spacings.mrMi }}>
       {!!type && <NameServiceIcon id={type} size={16} color={color} />}
     </View>
   )

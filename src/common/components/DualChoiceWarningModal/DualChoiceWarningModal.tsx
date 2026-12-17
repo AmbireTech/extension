@@ -10,7 +10,8 @@ import { Props as DualChoiceModalProps } from '@common/components/DualChoiceModa
 import CommonText, { Props } from '@common/components/Text'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import GlassView from '../GlassView'
@@ -101,7 +102,8 @@ const ButtonWrapper = ({
 
   return (
     <View style={[flexbox.directionRow, flexbox.justifyCenter]}>
-      <GlassView borderRadius={28}>
+      {/* Concentric with the 40 tall buttons, 12 in from its edges */}
+      <GlassView borderRadius={getPillRadius(40) + SPACING_SM}>
         <View style={[styles.buttons, reverse && flexbox.directionRowReverse]}>{children}</View>
       </GlassView>
     </View>

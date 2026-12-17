@@ -76,7 +76,6 @@ const Sponsored = ({ sponsor, isOneClick }: { sponsor?: Sponsor; isOneClick?: bo
         <ManifestImage
           uri={sponsorIcon}
           size={SPONSOR_ICON_SIZE}
-          isRound
           containerStyle={iconContainerStyle}
           fallback={() => <ManifestFallbackIcon width={48} height={48} />}
         />

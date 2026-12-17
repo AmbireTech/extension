@@ -1,7 +1,7 @@
 import { ImageStyle, StyleSheet, ViewStyle } from 'react-native'
 
 import spacings, { SPACING_LG, SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import { ThemeProps } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -26,18 +26,18 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.mbSm,
       width: '100%',
       aspectRatio: 1,
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: BORDER_RADIUS_INNER_CARD,
       overflow: 'hidden'
     },
     image: {
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: BORDER_RADIUS_INNER_CARD,
       backgroundColor: 'transparent'
     },
     details: {
       ...spacings.phSm,
       ...spacings.pvSm,
       width: '100%',
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.secondaryBackground
     },
     // The sheet's footer spaces them from the content

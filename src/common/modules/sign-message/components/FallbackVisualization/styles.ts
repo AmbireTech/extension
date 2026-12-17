@@ -3,7 +3,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 import { isMobile } from '@common/config/env'
 import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -23,7 +23,7 @@ interface Style {
 const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Style>({
     container: {
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.secondaryBackground,
       ...flexbox.flex1,
       minHeight: 200,

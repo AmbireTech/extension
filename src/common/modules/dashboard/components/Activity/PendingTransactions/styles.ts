@@ -2,7 +2,12 @@ import type { TextStyle, ViewStyle } from 'react-native'
 import { StyleSheet } from 'react-native'
 
 import { SPACING_MD, SPACING_SM } from '@common/styles/spacings'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import {
+  BORDER_RADIUS_CARD,
+  getConcentricRadius,
+  getPillRadius,
+  hexToRgba
+} from '@common/styles/utils/common'
 
 import type { ThemeProps } from '@common/styles/themeConfig'
 
@@ -52,7 +57,7 @@ const getStyles = (theme: ThemeProps) =>
       borderColor: theme.accentBorder,
       backgroundColor: theme.secondaryBackground,
       overflow: 'hidden',
-      ...common.borderRadiusPrimary
+      borderRadius: BORDER_RADIUS_CARD
     },
     chainHeader: {
       borderBottomWidth: 1,
@@ -80,7 +85,7 @@ const getStyles = (theme: ThemeProps) =>
       // The more specific paddings, because the frame of the humanized calls sets them too
       paddingHorizontal: SPACING_SM,
       paddingVertical: SPACING_SM,
-      ...common.borderRadiusPrimary
+      borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, SPACING_SM)
     },
     bundleFooter: {
       marginTop: SPACING_SM
@@ -132,26 +137,26 @@ const getStyles = (theme: ThemeProps) =>
     },
     currentNoncePill: {
       height: 24,
-      borderRadius: 8,
+      borderRadius: getPillRadius(24),
       borderWidth: 1,
       borderColor: hexToRgba(theme.primaryAccent, 0.16),
       backgroundColor: theme.accentTint
     },
     futureNoncePill: {
       height: 24,
-      borderRadius: 8,
+      borderRadius: getPillRadius(24),
       backgroundColor: theme.warningBackground
     },
     readyPill: {
       height: 20,
-      borderRadius: 6,
+      borderRadius: getPillRadius(20),
       borderWidth: 1,
       borderColor: hexToRgba(theme.successDecorative, 0.5),
       backgroundColor: theme.successBackground
     },
     canSignPill: {
       height: 20,
-      borderRadius: 6,
+      borderRadius: getPillRadius(20),
       borderWidth: 1,
       borderColor: hexToRgba(theme.primaryAccent, 0.4),
       backgroundColor: theme.accentTint

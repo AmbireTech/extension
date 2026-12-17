@@ -2,7 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -23,7 +23,7 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.primaryBackground,
       top: 24,
       right: 10,
-      borderRadius: BORDER_RADIUS_PRIMARY * 2,
+      borderRadius: BORDER_RADIUS_CARD,
       borderWidth: 1,
       borderColor: theme.secondaryBorder,
       ...spacings.ph,
@@ -39,7 +39,7 @@ const getStyles = (theme: ThemeProps) =>
     radio: {
       width: 16,
       height: 16,
-      borderRadius: 50,
+      borderRadius: 8,
       borderWidth: 2,
       borderColor: theme.primaryBorder,
       ...flexbox.alignCenter,
@@ -56,7 +56,7 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.successText,
       width: 10,
       height: 10,
-      borderRadius: 50
+      borderRadius: 5
     }
   })
 

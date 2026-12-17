@@ -19,7 +19,7 @@ import useTheme from '@common/hooks/useTheme'
 import { ACCOUNT_AVATAR_SIZE } from '@common/modules/account-select/components/Account/styles'
 import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import joinNames from '@common/utils/joinNames'
@@ -196,8 +196,7 @@ const RemoveAccount: FC<Props> = ({ account, onCancel, onRemoved, onExportPress 
           spacings.phSm,
           spacings.pvSm,
           spacings.mbLg,
-          common.borderRadiusPrimary,
-          { backgroundColor: theme.secondaryBackground }
+          { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.secondaryBackground }
         ]}
       >
         <Avatar

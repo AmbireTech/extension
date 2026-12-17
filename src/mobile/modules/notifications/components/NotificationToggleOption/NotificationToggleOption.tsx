@@ -5,7 +5,7 @@ import ControlOption from '@common/components/ControlOption'
 import FatToggle from '@common/components/FatToggle'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 
 interface Props {
   title: string
@@ -53,7 +53,7 @@ const NotificationToggleOption = ({
   return (
     <View
       style={[
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_CARD },
         { backgroundColor: theme.secondaryBackground },
         disabled ? DISABLED_STYLE : spacings.mbTy
       ]}

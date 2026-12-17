@@ -2,6 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
@@ -18,7 +19,7 @@ const getStyles = () =>
       height: 40,
       ...spacings.plMi,
       ...(isMobile ? spacings.prTy : spacings.prSm),
-      borderRadius: 50
+      borderRadius: getPillRadius(40)
     },
     accountCopyIcon: { backgroundColor: 'transparent', borderColor: 'transparent' }
   })

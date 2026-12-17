@@ -38,11 +38,11 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       zIndex: 10,
       width: WRAPPER_SIZE,
       height: WRAPPER_SIZE,
-      borderRadius: 50,
+      borderRadius: WRAPPER_SIZE / 2,
       backgroundColor: theme.primaryBackground
     },
     switchTokensButton: {
-      borderRadius: 50,
+      borderRadius: BUTTON_SIZE / 2,
       ...flexbox.alignCenter,
       ...flexbox.justifyCenter,
       width: BUTTON_SIZE,

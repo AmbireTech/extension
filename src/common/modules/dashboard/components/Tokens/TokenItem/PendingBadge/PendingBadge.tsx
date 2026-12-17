@@ -6,6 +6,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexboxStyles from '@common/styles/utils/flexbox'
 
 const PendingBadge = ({
@@ -54,7 +55,7 @@ const PendingBadge = ({
         flexboxStyles.alignCenter,
         flexboxStyles.directionRow,
         {
-          borderRadius: 64,
+          borderRadius: getPillRadius(32),
           height: 32,
           backgroundColor,
           borderColor,

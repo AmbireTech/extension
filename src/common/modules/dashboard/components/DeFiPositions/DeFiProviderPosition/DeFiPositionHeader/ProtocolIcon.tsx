@@ -10,7 +10,7 @@ import NetworkIcon from '@common/components/NetworkIcon'
 import TokenIcon from '@common/components/TokenIcon'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { getIconTileRadius } from '@common/styles/utils/common'
 
 const POSITION_TO_ICON: {
   [key: string]: FC<SvgProps>
@@ -60,7 +60,7 @@ const ProtocolIcon = ({
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: theme.neutral200,
-              ...common.borderRadiusPrimary
+              borderRadius: getIconTileRadius(32)
             }}
           >
             <Icon width={24} height={24} />

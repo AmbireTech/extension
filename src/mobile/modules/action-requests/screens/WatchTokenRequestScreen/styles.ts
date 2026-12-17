@@ -2,7 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { THEME_TYPES, ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_CARD, BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
@@ -26,7 +26,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     content: {
       ...common.fullWidth,
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: BORDER_RADIUS_CARD,
       overflow: 'hidden',
       backgroundColor: theme.tertiaryBackground
     },
@@ -46,7 +46,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.phTy,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: BORDER_RADIUS_INNER_CARD,
       ...flexbox.justifySpaceBetween
     },
     tokenInfoIconWrapper: {

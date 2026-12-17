@@ -7,7 +7,7 @@ import { LeanThemeProvider } from '@common/contexts/themeContext/context'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import { DEFAULT_THEME } from '@common/styles/theme/types'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Props {
@@ -49,7 +49,7 @@ const WebviewDevServerErrorInner = ({ devUrl, isDevServerReachable }: Props) => 
           spacings.pvSm,
           spacings.phMd,
           spacings.mbLg,
-          common.borderRadiusPrimary,
+          { borderRadius: BORDER_RADIUS_CARD },
           { backgroundColor: theme.secondaryBackground }
         ]}
       >

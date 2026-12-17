@@ -12,8 +12,8 @@ import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useUnsupportedAccountKeys from '@common/hooks/useUnsupportedAccountKeys'
 import AddAccount from '@common/modules/account-select/components/AddAccount'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import joinNames from '@common/utils/joinNames'
 import { getKeyDeviceName } from '@common/utils/keys'
@@ -128,8 +128,9 @@ const NoKeysToSignAlert: FC<Props> = ({ style, isTransaction = true, type = 'lon
             flexbox.center,
             spacings.phTy,
             spacings.pvTy,
-            common.borderRadiusPrimary,
             {
+              // Concentric with the small (36) Check button, 8 padding + 1 border in
+              borderRadius: getPillRadius(36) + SPACING_TY + 1,
               borderWidth: 1,
               backgroundColor: theme.errorBackground,
               borderColor: theme.errorDecorative

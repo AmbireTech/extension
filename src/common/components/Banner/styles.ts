@@ -2,7 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
-import commonStyles from '@common/styles/utils/common'
+import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 
 interface Style {
   container: ViewStyle
@@ -15,7 +15,7 @@ const getStyles = () =>
       ...(isMobile ? spacings.pbTy : spacings.pbSm),
       ...spacings.ptTy,
       ...spacings.mbTy,
-      ...commonStyles.borderRadiusPrimary
+      borderRadius: BORDER_RADIUS_NOTICE
     }
   })
 

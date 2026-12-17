@@ -26,7 +26,7 @@ import useController from '@common/hooks/useController'
 import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_INNER_CARD, getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 import ImageIcon from '@web/assets/svg/ImageIcon'
@@ -373,7 +373,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
               </View>
             )}
             imageStyle={{
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: BORDER_RADIUS_INNER_CARD,
               backgroundColor: 'transparent',
               marginRight: 0
             }}
@@ -624,11 +624,14 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
               {!!dappIcon && (
                 <ManifestImage
                   uri={dappIcon}
-                  containerStyle={spacings.mrTy}
+                  containerStyle={[
+                    spacings.mrTy,
+                    { borderRadius: getIconTileRadius(dappIconSize) }
+                  ]}
                   size={dappIconSize}
                   skeletonAppearance="secondaryBackground"
                   imageStyle={{
-                    borderRadius: dappIconSize / 2,
+                    borderRadius: getIconTileRadius(dappIconSize),
                     backgroundColor: 'transparent'
                   }}
                   hideOnError
@@ -774,10 +777,16 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
           {!!dappIcon && (
             <ManifestImage
               uri={dappIcon}
-              containerStyle={{ marginRight: SPACING_TY }}
+              containerStyle={{
+                marginRight: SPACING_TY,
+                borderRadius: getIconTileRadius(dappIconSize)
+              }}
               size={dappIconSize}
               skeletonAppearance="secondaryBackground"
-              imageStyle={{ borderRadius: dappIconSize / 2, backgroundColor: 'transparent' }}
+              imageStyle={{
+                borderRadius: getIconTileRadius(dappIconSize),
+                backgroundColor: 'transparent'
+              }}
               hideOnError
             />
           )}

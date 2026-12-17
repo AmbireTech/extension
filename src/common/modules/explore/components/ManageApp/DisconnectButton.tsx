@@ -8,6 +8,7 @@ import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 const DisconnectButton = ({
@@ -38,7 +39,7 @@ const DisconnectButton = ({
         spacings.pvTy,
         spacings.mbTy,
         animStyle,
-        { borderRadius: 8 }
+        { borderRadius: BORDER_RADIUS_INNER_CARD }
       ]}
       onPress={() => {
         dispatch({

@@ -11,7 +11,7 @@ import { SettingsItemId } from '@common/modules/settings/constants/settingsItems
 import SettingsSearchHighlight from '@common/modules/settings/components/SettingsSearchHighlight'
 import useSettingsSearchTarget from '@common/modules/settings/hooks/useSettingsSearchTarget'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
@@ -115,7 +115,7 @@ const ControlOption: FC<Props> = ({
         isMobile && !!forceDescriptionOnMobile && spacings.pvSm,
         isMobile && !forceDescriptionOnMobile && { height: 66 },
         spacings.ph,
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_CARD },
         !isDescriptionBelow && [
           flexbox.directionRow,
           flexbox.alignCenter,

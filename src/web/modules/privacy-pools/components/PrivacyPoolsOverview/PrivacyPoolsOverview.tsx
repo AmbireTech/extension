@@ -9,13 +9,13 @@ import DashboardBalance, {
 import DashboardHeader from '@common/modules/dashboard/components/DashboardHeader'
 import {
   OVERVIEW_CARD_GAP,
-  OVERVIEW_CARD_INSET_STYLE
+  OVERVIEW_CARD_INSET_STYLE,
+  OVERVIEW_CARD_RADIUS
 } from '@common/modules/dashboard/components/DashboardOverview/DashboardOverview'
 import OverviewCollapsible from '@common/modules/dashboard/components/DashboardOverview/OverviewCollapsible'
 import type { OverviewCollapsibleProps } from '@common/modules/dashboard/components/DashboardOverview/OverviewCollapsible/OverviewCollapsible'
 import RefreshIcon from '@common/modules/dashboard/components/DashboardOverview/RefreshIcon'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import PrivacyPoolsActions from './PrivacyPoolsActions'
@@ -82,7 +82,7 @@ const PrivacyPoolsOverview: FC<Props> = ({
     <View style={[OVERVIEW_CARD_INSET_STYLE, { marginBottom: OVERVIEW_CARD_GAP }]}>
       <View
         style={[
-          common.borderRadiusPrimary,
+          { borderRadius: OVERVIEW_CARD_RADIUS },
           spacings.ptTy,
           spacings.phSm,
           // The rest of the open padding is covered together with the content

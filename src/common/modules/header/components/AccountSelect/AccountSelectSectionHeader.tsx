@@ -9,6 +9,7 @@ import { useTranslation } from '@common/config/localization'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { getIconTileRadius, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 const ROW_HEIGHT = 36
@@ -44,7 +45,12 @@ const SectionAction = React.memo(function SectionAction({ type, text, onPress }:
       onPress={onPress}
       accessibilityRole="button"
       testID={`account-select-${type}-section-action`}
-      style={[flexbox.center, spacings.phSm, { height: ROW_HEIGHT, borderRadius: 8 }, hoverStyle]}
+      style={[
+        flexbox.center,
+        spacings.phSm,
+        { height: ROW_HEIGHT, borderRadius: getPillRadius(ROW_HEIGHT) },
+        hoverStyle
+      ]}
     >
       <Text fontSize={13} weight="medium" appearance="primaryAccent">
         {text}
@@ -114,7 +120,12 @@ const AccountSelectSectionHeader = ({
         <View
           style={[
             flexbox.center,
-            { width: 24, height: 24, borderRadius: 6, backgroundColor: accentBackground }
+            {
+              width: 24,
+              height: 24,
+              borderRadius: getIconTileRadius(24),
+              backgroundColor: accentBackground
+            }
           ]}
         >
           <SectionIcon width={16} height={16} color={accentColor} />

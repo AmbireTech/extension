@@ -2,7 +2,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
@@ -22,7 +22,7 @@ const getStyles = (theme: ThemeProps) =>
     option: {
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       ...spacings.ph,
       minHeight: 50,
       backgroundColor: theme.primaryBackground

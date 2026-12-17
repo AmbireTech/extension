@@ -6,7 +6,7 @@ import SkeletonLoader from '@common/components/SkeletonLoader'
 import useTheme from '@common/hooks/useTheme'
 import { sizeMultiplier } from '@common/modules/sign-account-op/components/TransactionSummary/sizeMultiplier'
 import { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The summary's size in the sheet, which the spacing below is scaled by. */
@@ -53,8 +53,8 @@ const PrivacyPoolsSendSummarySkeleton: FC<Props> = ({ broadcaster, style }) => {
   return (
     <View
       style={[
-        common.borderRadiusPrimary,
         {
+          borderRadius: BORDER_RADIUS_CARD,
           backgroundColor: theme.secondaryBackground,
           borderWidth: SUMMARY_BORDER_WIDTH,
           borderColor: theme.secondaryBorder,
@@ -68,6 +68,7 @@ const PrivacyPoolsSendSummarySkeleton: FC<Props> = ({ broadcaster, style }) => {
         <SkeletonLoader
           width={TITLE_BAR_WIDTH}
           height={TITLE_BAR_HEIGHT}
+          borderRadius={getPillRadius(TITLE_BAR_HEIGHT)}
           appearance="tertiaryBackground"
         />
       </View>
@@ -94,11 +95,13 @@ const PrivacyPoolsSendSummarySkeleton: FC<Props> = ({ broadcaster, style }) => {
               <SkeletonLoader
                 width={labelWidth}
                 height={BAR_HEIGHT}
+                borderRadius={getPillRadius(BAR_HEIGHT)}
                 appearance="tertiaryBackground"
               />
               <SkeletonLoader
                 width={VALUE_BAR_WIDTH}
                 height={BAR_HEIGHT}
+                borderRadius={getPillRadius(BAR_HEIGHT)}
                 appearance="tertiaryBackground"
               />
             </View>

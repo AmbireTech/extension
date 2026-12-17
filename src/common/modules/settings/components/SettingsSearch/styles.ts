@@ -1,7 +1,7 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 
 /** Height of the settings search input */
 export const SETTINGS_SEARCH_INPUT_HEIGHT = 40
@@ -19,7 +19,8 @@ const getStyles = () =>
     result: {
       ...spacings.phSm,
       ...spacings.pvTy,
-      ...common.borderRadiusPrimary
+      // The same as the settings links that the results replace
+      borderRadius: BORDER_RADIUS_INNER_CARD
     }
   })
 

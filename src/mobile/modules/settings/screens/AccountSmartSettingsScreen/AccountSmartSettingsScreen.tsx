@@ -28,7 +28,7 @@ import useAccountSmartSettings, {
 } from '@common/modules/settings/hooks/useAccountSmartSettings'
 import useAmbireSignerInstall from '@common/modules/settings/hooks/useAmbireSignerInstall'
 import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_SECONDARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
@@ -173,7 +173,11 @@ const AccountSmartSettingsScreen = () => {
               spacings.phSm,
               spacings.pvTy,
               spacings.mbLg,
-              { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_SECONDARY }
+              // Grows around the 36 avatar, 8 above and below it
+              {
+                backgroundColor: theme.secondaryBackground,
+                borderRadius: getPillRadius(36) + SPACING_TY
+              }
             ]}
           >
             <Avatar pfp={account.preferences.pfp} address={account.addr} size={36} />
@@ -198,7 +202,7 @@ const AccountSmartSettingsScreen = () => {
           style={[
             spacings.phSm,
             spacings.mbLg,
-            { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_SECONDARY }
+            { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_CARD }
           ]}
         >
           {features.map(({ id, Icon, text }, index) => (
@@ -336,7 +340,7 @@ const AccountSmartSettingsScreen = () => {
                 spacings.phSm,
                 {
                   backgroundColor: theme.secondaryBackground,
-                  borderRadius: BORDER_RADIUS_SECONDARY
+                  borderRadius: BORDER_RADIUS_CARD
                 }
               ]}
             >

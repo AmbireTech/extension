@@ -25,7 +25,7 @@ import AddAccount from '@common/modules/account-select/components/AddAccount'
 import SyncBottomSheet from '@common/modules/app-data-sync/components/SyncBottomSheet'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_MI, SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
@@ -190,7 +190,7 @@ const AccountsSettingsScreen = () => {
               isFiltered && { paddingLeft: DRAG_HANDLE_WIDTH },
               {
                 backgroundColor: theme.secondaryBackground,
-                borderRadius: BORDER_RADIUS_PRIMARY
+                borderRadius: BORDER_RADIUS_CARD
               }
             ]}
           >

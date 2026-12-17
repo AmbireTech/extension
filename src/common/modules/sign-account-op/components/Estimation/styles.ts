@@ -3,7 +3,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 import { DEFAULT_SELECT_SIZE, SELECT_SIZE_TO_HEIGHT } from '@common/components/Select/styles'
 import spacings from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import common, { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -37,7 +37,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       alignSelf: 'center'
     },
     nativeBridgeFeeContainer: {
-      ...common.borderRadiusPrimary,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT[DEFAULT_SELECT_SIZE]),
       ...common.hidden,
       ...flexbox.alignCenter,
       ...flexbox.directionRow,

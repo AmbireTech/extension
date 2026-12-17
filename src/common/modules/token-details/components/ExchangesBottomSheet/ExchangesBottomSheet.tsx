@@ -14,7 +14,7 @@ import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
@@ -46,13 +46,13 @@ const ExchangeItem = ({ name, image, url }: { name: string; image: string; url: 
           ...flexbox.justifySpaceBetween,
           ...spacings.phSm,
           ...spacings.mbTy,
-          borderRadius: BORDER_RADIUS_PRIMARY
+          borderRadius: getPillRadius(BUTTON_HEIGHT)
         }
       ]}
       onPress={() => openInTab({ url })}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-        <ManifestImage isRound size={20} uri={image} />
+        <ManifestImage size={20} uri={image} />
         <Text fontSize={14} appearance="secondaryText" weight="medium" style={spacings.mlTy}>
           {name}
         </Text>

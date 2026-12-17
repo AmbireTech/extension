@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ListRenderItemInfo, View } from 'react-native'
+import { ListRenderItemInfo, View, ViewStyle } from 'react-native'
 
 import { getKeySeedId } from '@ambire-common/libs/keys/keys'
 import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
@@ -20,8 +20,8 @@ import EnterSeedPassphraseBottomSheet, {
 } from '@common/modules/account-select/components/EnterSeedPassphraseBottomSheet'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
-import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
+import { getConcentricRadius, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -31,6 +31,13 @@ const selectStatuses = (state: AllControllersMappingType['StorageController']) =
 const selectAccounts = (state: AllControllersMappingType['AccountsController']) => state.accounts
 
 type SavedSeed = AllControllersMappingType['KeystoreController']['seeds'][number]
+
+// The "smaller" (40) Add account button sits 12 in from the card's top-right corner
+const SEED_CARD_RADIUS = getPillRadius(40) + SPACING_SM
+const ACCOUNT_ROW_STYLE: ViewStyle = {
+  borderRadius: getConcentricRadius(SEED_CARD_RADIUS, SPACING_SM)
+}
+const LAST_ACCOUNT_ROW_STYLE: ViewStyle = { ...ACCOUNT_ROW_STYLE, ...spacings.mb0 }
 
 const SavedSeedPhrasesBottomSheet = ({
   sheetRef,
@@ -109,7 +116,7 @@ const SavedSeedPhrasesBottomSheet = ({
           spacings.phSm,
           spacings.pvSm,
           {
-            borderRadius: BORDER_RADIUS_PRIMARY,
+            borderRadius: SEED_CARD_RADIUS,
             backgroundColor: theme.secondaryBackground
           }
         ]}
@@ -153,7 +160,11 @@ const SavedSeedPhrasesBottomSheet = ({
               isSelectable={false}
               isOnSecondaryBackground
               withBadges={false}
-              containerStyle={accountIndex === seedAccounts.length - 1 ? spacings.mb0 : undefined}
+              containerStyle={
+                accountIndex === seedAccounts.length - 1
+                  ? LAST_ACCOUNT_ROW_STYLE
+                  : ACCOUNT_ROW_STYLE
+              }
               withKeyType={false}
               withCopy={false}
             />

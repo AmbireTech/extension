@@ -21,7 +21,7 @@ import useToast from '@common/hooks/useToast'
 import SafeApiDisabledAlert from '@common/modules/auth/components/SafeApiDisabledAlert'
 import SigningKeySelect from '@common/modules/sign-message/components/SignKeySelect'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 
@@ -74,7 +74,7 @@ const SafeOwnerAddress = React.memo(function SafeOwnerAddress({
           width: '100%',
           minWidth: 0,
           height: OWNER_ROW_HEIGHT,
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: getPillRadius(OWNER_ROW_HEIGHT),
           backgroundColor: theme.primaryBackground
         }
       ]}

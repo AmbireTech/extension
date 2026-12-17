@@ -10,7 +10,8 @@ import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD, getConcentricRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
@@ -33,7 +34,8 @@ const DOT_SIZE = 4
 
 const styles = StyleSheet.create({
   dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 },
-  neverShared: { borderRadius: 12 }
+  // At the bottom of the toggle's card, 12 above its edge
+  neverShared: { borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, SPACING_SM) }
 })
 
 const SharedDetail = ({ text }: { text: string }) => {

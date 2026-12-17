@@ -1,8 +1,9 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import spacings from '@common/styles/spacings'
+import { BUTTON_HEIGHT } from '@common/components/Button'
+import spacings, { SPACING } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -20,7 +21,8 @@ const getStyles = (theme: ThemeProps) =>
       minHeight: 368,
       backgroundColor: theme.secondaryBackground,
       ...flexbox.alignCenter,
-      ...common.borderRadiusPrimary,
+      // The full-width button sits 16 in from the bottom corners
+      borderRadius: getPillRadius(BUTTON_HEIGHT) + SPACING,
       ...spacings.ph,
       ...spacings.pb,
       ...spacings.ptLg

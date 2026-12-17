@@ -9,7 +9,7 @@ import Toggle from '@common/components/Toggle'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getMevProtectionUrlHost from './getMevProtectionUrlHost'
@@ -79,7 +79,7 @@ const MevProtectionCard = ({
         spacings.phSm,
         spacings.pvSm,
         spacings.mb,
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_CARD },
         { backgroundColor: theme.secondaryBackground }
       ]}
       testID="mev-protection-card"

@@ -3,7 +3,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -21,7 +21,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       height: BUTTON_HEIGHT,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
-      ...common.borderRadiusPrimary
+      // 8 in from the edges of the option card it opens in
+      borderRadius: BORDER_RADIUS_INNER_CARD
     },
     optionHovered: {
       backgroundColor: theme.primaryBackground

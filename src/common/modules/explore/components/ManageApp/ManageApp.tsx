@@ -23,7 +23,11 @@ import useDappConnectedAccount from '@common/modules/explore/hooks/useDappConnec
 import useManageApp from '@common/modules/explore/hooks/useManageApp'
 import AccountSelect from '@common/modules/header/components/AccountSelect'
 import spacings from '@common/styles/spacings'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import {
+  BORDER_RADIUS_CARD,
+  BORDER_RADIUS_NOTICE,
+  getPillRadius
+} from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { sortNetworksByBalance } from '@common/utils/sorting'
 
@@ -154,9 +158,12 @@ const ManageApp = ({
                   flexbox.flex1,
                   flexbox.directionRow,
                   flexbox.alignCenter,
-                  common.borderRadiusPrimary,
                   spacings.ph,
-                  { backgroundColor: theme.tertiaryBackground, height: 50 }
+                  {
+                    backgroundColor: theme.tertiaryBackground,
+                    height: 50,
+                    borderRadius: getPillRadius(50)
+                  }
                 ]}
               >
                 <AccountOption acc={connectedAccount} />
@@ -189,7 +196,7 @@ const ManageApp = ({
               <View
                 style={[
                   flexbox.flex1,
-                  common.borderRadiusPrimary,
+                  { borderRadius: BORDER_RADIUS_NOTICE },
                   spacings.ph,
                   spacings.pvTy,
                   { backgroundColor: theme.tertiaryBackground }
@@ -223,7 +230,7 @@ const ManageApp = ({
                     spacings.mtSm,
                     {
                       backgroundColor: theme.tertiaryBackground,
-                      borderRadius: BORDER_RADIUS_PRIMARY
+                      borderRadius: BORDER_RADIUS_CARD
                     }
                   ]
                 : undefined

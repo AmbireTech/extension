@@ -7,7 +7,7 @@ import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { formatResultTime, getCellStyle, getTimeAgo } from './helpers'
@@ -53,7 +53,8 @@ export const Cell: FC<{
         backgroundColor: backgroundColor,
         ...(isMobile ? spacings.phMi : spacings.phTy),
         ...spacings.pvMi,
-        ...common.borderRadiusSecondary,
+        // About 22 / 25 tall: the text's line plus 4 above and below
+        borderRadius: getPillRadius(isMobile ? 22 : 25),
         minWidth: isMobile ? 52 : 60,
         alignItems: 'center'
       }}
@@ -107,7 +108,7 @@ export const NetworkStatusRowShell: FC<{
         flexbox.alignCenter,
         spacings.mbTy,
         spacings.pvTy,
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_CARD },
         {
           backgroundColor: theme.secondaryBackground,
           opacity: isLoading ? pulseOpacityAnim : 1

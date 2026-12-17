@@ -8,7 +8,7 @@ import Toggle from '@common/components/Toggle'
 import useTheme from '@common/hooks/useTheme'
 import useDisguiseAsMetaMask from '@common/modules/explore/hooks/useDisguiseAsMetaMask'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { DisguiseAsMetaMaskProps } from './DisguiseAsMetaMask'
@@ -25,7 +25,7 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_CARD },
         spacings.ph,
         spacings.pvSm,
         { backgroundColor: theme.tertiaryBackground }

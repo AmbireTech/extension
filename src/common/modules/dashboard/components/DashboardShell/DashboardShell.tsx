@@ -8,6 +8,7 @@ import DashboardBalance, {
   BALANCE_HEIGHT
 } from '@common/modules/dashboard/components/DashboardBalance'
 import DashboardHeader from '@common/modules/dashboard/components/DashboardHeader'
+import { OVERVIEW_CARD_RADIUS } from '@common/modules/dashboard/components/DashboardOverview/DashboardOverview'
 import { OverviewBackground } from '@common/modules/dashboard/components/DashboardOverview/OverviewBackground'
 import RefreshIcon from '@common/modules/dashboard/components/DashboardOverview/RefreshIcon'
 import Routes from '@common/modules/dashboard/components/Routes'
@@ -17,7 +18,7 @@ import {
   isCachedDashboardBalanceStale
 } from '@common/modules/dashboard/helpers/dashboardBalanceCache'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -56,7 +57,7 @@ const DashboardShell = ({ contentContainerStyle }: Props) => {
       <View style={[spacings.phSm, spacings.mbTy]}>
         <View
           style={[
-            common.borderRadiusPrimary,
+            { borderRadius: OVERVIEW_CARD_RADIUS },
             spacings.ptTy,
             isMobile ? spacings.phTy : spacings.phSm,
             // Not a variable but makes it match DashboardOverview exactly 1:1
@@ -86,7 +87,12 @@ const DashboardShell = ({ contentContainerStyle }: Props) => {
               {/* The gas-tank balance is never cached, so it always loads as a skeleton.
               Matches the GasTankButton loading skeleton and the balance block's margin. */}
               <View style={spacings.mb}>
-                <SkeletonLoader lowOpacity width={80} height={26} borderRadius={12} />
+                <SkeletonLoader
+                  lowOpacity
+                  width={80}
+                  height={26}
+                  borderRadius={getPillRadius(26)}
+                />
               </View>
               <Routes />
             </View>

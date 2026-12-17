@@ -95,7 +95,8 @@ const TypeBadge: FC<Props> = ({
         left: -SPACING_MI,
         top: -SPACING_MI,
         zIndex: 2,
-        borderRadius: 50,
+        // A circle: the icon and the 2px ring on each side
+        borderRadius: (safeIconSize + 4) / 2,
         borderWidth: 2,
         borderColor: badgeRingColor,
         // Filled like the ring, so the avatar does not show through where the edge of the

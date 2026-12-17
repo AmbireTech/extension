@@ -8,7 +8,6 @@ import NetworkIcon from '@common/components/NetworkIcon'
 import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import { checkIfImageExists } from '@common/utils/checkIfImageExists'
 import {
   getBundledTokenIcon,
@@ -186,6 +185,7 @@ const TokenIcon: React.FC<Props> = ({
         <SkeletonLoader
           width={width}
           height={height}
+          borderRadius={width / 2}
           style={styles.loader}
           appearance={skeletonAppearance}
         />
@@ -195,7 +195,7 @@ const TokenIcon: React.FC<Props> = ({
           height={withContainer ? containerHeight : height}
         />
       ) : !shouldUseBundledIcon && isMobile && imageUrl?.toLowerCase().endsWith('.svg') ? (
-        <View style={{ borderRadius: BORDER_RADIUS_PRIMARY, overflow: 'hidden' }}>
+        <View style={{ borderRadius: width / 2, overflow: 'hidden' }}>
           <SvgUri
             width={width}
             height={height}
@@ -207,7 +207,7 @@ const TokenIcon: React.FC<Props> = ({
       ) : (
         <Image
           source={shouldUseBundledIcon ? bundledIconSource : { uri: imageUrl }}
-          style={{ width, height, borderRadius: BORDER_RADIUS_PRIMARY }}
+          style={{ width, height, borderRadius: width / 2 }}
           // Just in case the URI is valid and image exists, but still fails to load
           onError={shouldUseBundledIcon ? handleBundledIconError : attemptToLoadFallbackImage}
           onLoad={handleImageLoaded}

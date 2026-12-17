@@ -9,7 +9,7 @@ import WarningIcon from '@common/assets/svg/WarningIcon'
 import Button, { Props as ButtonProps } from '@common/components/Button'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING, SPACING_LG } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import Text, { TextWeight } from '../Text'
@@ -98,7 +98,7 @@ const AlertVertical = ({
   return (
     <View
       style={[
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_NOTICE },
         flexbox.alignCenter,
         {
           paddingHorizontal: SPACING_LG * sizeMultiplier,

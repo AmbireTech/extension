@@ -17,7 +17,7 @@ import ActionHeader from '@common/modules/action-requests/components/ActionHeade
 import Header from '@common/modules/header/components/Header'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
 import spacings, { SPACING_MD, SPACING_TY } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import common, { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { getUiType } from '@common/utils/uiType'
@@ -133,7 +133,8 @@ const BatchAdded: FC<Props> = ({
               spacings.mb,
               spacings.pvTy,
               {
-                borderRadius: 64,
+                // The 24 icon plus 8 above and below: a 40 pill
+                borderRadius: getPillRadius(40),
                 backgroundColor: theme.accentTint
               }
             ]}

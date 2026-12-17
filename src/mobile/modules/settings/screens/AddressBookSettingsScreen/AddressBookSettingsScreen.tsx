@@ -17,7 +17,7 @@ import useTheme from '@common/hooks/useTheme'
 import AddContactFormModal from '@common/modules/settings/components/AddContactFormModal'
 import useContactsSearch from '@common/modules/settings/hooks/useContactsSearch'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
@@ -34,7 +34,7 @@ const ContactWrapper = ({ children }: { children: React.ReactNode }) => {
         ...spacings.pvMi,
         ...spacings.mbTy,
         backgroundColor: theme.secondaryBackground,
-        borderRadius: BORDER_RADIUS_PRIMARY
+        borderRadius: BORDER_RADIUS_CARD
       }}
     >
       {children}

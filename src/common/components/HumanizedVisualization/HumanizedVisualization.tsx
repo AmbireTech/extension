@@ -5,6 +5,7 @@ import ManifestImage from '@common/components/ManifestImage'
 import { isMobile } from '@common/config/env'
 import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import StructuredVisualization from './StructuredVisualization/StructuredVisualization'
@@ -92,11 +93,15 @@ const HumanizedVisualization: FC<Props> = ({
             marginLeft: inlineDappIcon ? 0 : SPACING_TY * sizeMultiplierSize,
             // When the content has padding its own left margin already separates it
             // from the icon, so adding a right margin here would double the gap
-            marginRight: horizontalPadding ? 0 : SPACING_TY * sizeMultiplierSize
+            marginRight: horizontalPadding ? 0 : SPACING_TY * sizeMultiplierSize,
+            borderRadius: getIconTileRadius(dappIconSize)
           }}
           size={dappIconSize}
           skeletonAppearance="secondaryBackground"
-          imageStyle={{ borderRadius: dappIconSize / 2, backgroundColor: 'transparent' }}
+          imageStyle={{
+            borderRadius: getIconTileRadius(dappIconSize),
+            backgroundColor: 'transparent'
+          }}
           hideOnError
         />
       ) : null,

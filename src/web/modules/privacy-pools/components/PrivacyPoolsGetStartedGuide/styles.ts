@@ -1,7 +1,7 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_SECONDARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 
 interface Style {
   sheet: ViewStyle
@@ -23,7 +23,7 @@ const styles = StyleSheet.create<Style>({
   illustrationCard: {
     ...spacings.pv0,
     ...spacings.mbSm,
-    borderRadius: BORDER_RADIUS_SECONDARY,
+    borderRadius: BORDER_RADIUS_CARD,
     overflow: 'hidden'
   },
   stepText: {

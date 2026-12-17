@@ -87,7 +87,6 @@ const RequestIcon = React.memo(function RequestIcon({
     <ManifestImage
       uri={icon}
       size={size}
-      isRound
       fallback={() => <ManifestFallbackIcon width={size} height={size} />}
     />
   )

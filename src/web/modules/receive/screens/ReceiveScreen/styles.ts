@@ -2,7 +2,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings, { SPACING_MD, SPACING_XL } from '@common/styles/spacings'
 import { THEME_TYPES, ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { getUiType } from '@common/utils/uiType'
@@ -84,7 +84,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.phSm,
       ...spacings.pvSm,
       ...spacings.mbSm,
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.secondaryBackground
     },
     seeMoreWrapper: {

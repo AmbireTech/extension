@@ -16,8 +16,9 @@ import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks
 import { QrWalletConfigs } from '@common/modules/hardware-wallets/qr/wallets'
 import QrScannerWithPermission from '@common/modules/hardware-wallets/screens/QrScannerWithPermission'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+import { CORNER_RADIUS as SCAN_FRAME_CORNER_RADIUS } from '@mobile/components/CameraScanner/styles'
 import {
   MobileLayoutContainer,
   MobileLayoutWrapperMainContent
@@ -116,7 +117,8 @@ const QrConnectScreen = () => {
             width: SCANNER_SIZE + 4,
             height: SCANNER_SIZE + 4,
             alignSelf: 'center',
-            borderRadius: BORDER_RADIUS_PRIMARY + 6,
+            // Concentric with the corners of the 280 scan frame, 2 in
+            borderRadius: SCAN_FRAME_CORNER_RADIUS + 2,
             overflow: 'hidden'
           }}
         >
@@ -178,7 +180,7 @@ const QrWalletRow = React.memo(
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
           height < 700 ? spacings.mbTy : spacings.mbSm,
-          { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_PRIMARY },
+          { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_CARD },
           spacings.phSm,
           height < 700 ? spacings.pvTy : spacings.pvSm
         ]}

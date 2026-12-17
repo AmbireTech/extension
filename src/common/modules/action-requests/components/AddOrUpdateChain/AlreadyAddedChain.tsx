@@ -8,7 +8,7 @@ import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type AlreadyAddedChainProps = {
@@ -24,8 +24,8 @@ const AlreadyAddedChain = ({ networkAlreadyAdded, successStateText }: AlreadyAdd
     <View style={[flexbox.flex1, flexbox.alignCenter, isWeb && spacings.mt2Xl]}>
       <View
         style={[
-          common.borderRadiusPrimary,
           {
+            borderRadius: BORDER_RADIUS_CARD,
             width: '100%',
             ...spacings.phXl,
             maxWidth: 420,

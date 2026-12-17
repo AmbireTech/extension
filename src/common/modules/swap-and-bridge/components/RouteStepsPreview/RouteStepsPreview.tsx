@@ -20,7 +20,7 @@ import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import formatTime from '@common/utils/formatTime'
 
@@ -469,8 +469,8 @@ const RouteStepsPreview = ({
                 style={[
                   spacings.phSm,
                   spacings.pvTy,
-                  common.borderRadiusSecondary,
                   {
+                    borderRadius: BORDER_RADIUS_NOTICE,
                     backgroundColor: theme.warningBackground
                   }
                 ]}

@@ -22,7 +22,7 @@ import alert from '@common/services/alert'
 import eventBus from '@common/services/event/eventBus'
 import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import {
@@ -123,7 +123,7 @@ const KeyStoreUnlockScreen = () => {
           <View
             style={{
               height: '100%',
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: BORDER_RADIUS_CARD,
               overflow: 'hidden',
               ...flexbox.center
             }}

@@ -2,7 +2,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings, { SPACING, SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -22,7 +22,8 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.phSm,
       ...spacings.pvSm,
       ...spacings.mbTy,
-      ...common.borderRadiusPrimary,
+      // Grows around the 40 Ragequit button, 12 in from its edges
+      borderRadius: getPillRadius(40) + SPACING_SM,
       // The same space on both sides of the amount, so it stays centered
       gap: SPACING_SM,
       backgroundColor: theme.secondaryBackground

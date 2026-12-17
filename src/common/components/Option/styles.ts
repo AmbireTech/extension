@@ -2,7 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -14,7 +14,7 @@ const getStyles = () =>
   StyleSheet.create<Style>({
     container: {
       ...spacings.phTy,
-      ...common.borderRadiusPrimary
+      borderRadius: BORDER_RADIUS_INNER_CARD
     },
     iconWrapper: {
       width: 40,

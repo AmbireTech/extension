@@ -35,7 +35,7 @@ import AddPrivacyPoolsAccountBottomSheet from '@common/modules/account-select/co
 import SyncBottomSheet from '@common/modules/app-data-sync/components/SyncBottomSheet'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import PrivacyPoolsAccountRow from '@web/modules/privacy-pools/components/PrivacyPoolsAccountRow'
@@ -303,7 +303,7 @@ const AccountsSettingsScreen = () => {
           spacings.mbTy,
           // As wide as the hidden drag handle, so the content stays in place
           isPrivacyPoolsFiltered && { paddingLeft: DRAG_HANDLE_WIDTH },
-          { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_PRIMARY }
+          { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_CARD }
         ]}
       >
         {!isPrivacyPoolsFiltered && (
@@ -347,7 +347,7 @@ const AccountsSettingsScreen = () => {
             isFiltered && { paddingLeft: DRAG_HANDLE_WIDTH },
             {
               backgroundColor: theme.secondaryBackground,
-              borderRadius: BORDER_RADIUS_PRIMARY
+              borderRadius: BORDER_RADIUS_CARD
             }
           ]}
         >

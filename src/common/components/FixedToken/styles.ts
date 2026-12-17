@@ -3,7 +3,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 import { SELECT_SIZE_TO_HEIGHT } from '@common/components/Select/styles'
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
@@ -21,7 +21,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.plTy,
       ...spacings.prSm,
       height: SELECT_SIZE_TO_HEIGHT.md,
-      ...common.borderRadiusPrimary,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.md),
       backgroundColor: theme.primaryBackground
     },
     label: {

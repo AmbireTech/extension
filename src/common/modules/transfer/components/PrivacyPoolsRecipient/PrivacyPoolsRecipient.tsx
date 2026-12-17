@@ -7,8 +7,8 @@ import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAva
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { ItemPanel } from '@web/components/TransactionsScreen'
 
@@ -40,7 +40,8 @@ const PrivacyPoolsRecipient = ({ name, sourceLabel, onClear }: Props) => {
           spacings.mbTy,
           // Like the address field holding a valid address
           {
-            borderRadius: BORDER_RADIUS_PRIMARY,
+            // Concentric with the 36 avatar, 8 padding plus the 1px border in (18 + 9)
+            borderRadius: getPillRadius(36) + SPACING_TY + 1,
             borderWidth: 1,
             borderColor: theme.successDecorative,
             backgroundColor: theme.primaryBackground

@@ -15,7 +15,7 @@ import { NetworkIconIdType } from '@common/components/NetworkIcon/NetworkIcon'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 
@@ -78,7 +78,7 @@ const CollectionCard: FC<Props> = ({
               height: 20,
               ...flexbox.center,
               ...spacings.mlTy,
-              ...common.borderRadiusPrimary,
+              borderRadius: getPillRadius(20),
               backgroundColor: theme.primaryBackground
             }}
           >
@@ -92,7 +92,7 @@ const CollectionCard: FC<Props> = ({
           <View
             style={{
               backgroundColor: theme.primaryBackground,
-              borderRadius: 10,
+              borderRadius: (isTab ? 20 : 16) / 2,
               width: isTab ? 20 : 16,
               height: isTab ? 20 : 16,
               ...(isTab ? spacings.mrTy : spacings.mrMi)

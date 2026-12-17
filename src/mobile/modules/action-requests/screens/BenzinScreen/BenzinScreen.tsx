@@ -17,7 +17,7 @@ import useTheme from '@common/hooks/useTheme'
 import PendingRequests from '@common/modules/action-requests/components/PendingRequests'
 import { HapticMoment, playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
 
@@ -39,7 +39,7 @@ const HAPTIC_BY_FINALIZED_STATUS: Record<
 
 const pendingRequestsTopContent = isMobile ? (
   <PendingRequests
-    style={[common.borderRadiusPrimary, spacings.mtTy, spacings.mbSm, { borderTopWidth: 1 }]}
+    style={[spacings.mtTy, spacings.mbSm, { borderRadius: BORDER_RADIUS_CARD, borderTopWidth: 1 }]}
   />
 ) : undefined
 

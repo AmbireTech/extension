@@ -5,16 +5,20 @@ import FatToggle from '@common/components/FatToggle'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_SECONDARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The card around a list of `GroupedToggleRow`. The caller sets its background. */
-export const GROUPED_CARD_STYLE = { ...spacings.plSm, ...spacings.pr, borderRadius: 24 }
+export const GROUPED_CARD_STYLE = {
+  ...spacings.plSm,
+  ...spacings.pr,
+  borderRadius: BORDER_RADIUS_CARD
+}
 
 const ICON_TILE_SIZE = 40
 const ICON_TILE_STYLE = {
   height: ICON_TILE_SIZE,
-  borderRadius: BORDER_RADIUS_SECONDARY,
+  borderRadius: getIconTileRadius(ICON_TILE_SIZE),
   ...flexbox.center
 }
 const ROW_STYLE = { columnGap: SPACING_SM }

@@ -2,6 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -31,7 +32,8 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.prSm,
       ...spacings.pvMi,
       columnGap: SPACING_MI,
-      borderRadius: 50
+      // 32 tall: the 24 icon and 4 above and below it
+      borderRadius: getPillRadius(32)
     },
     activeTab: {
       backgroundColor: theme.secondaryBackground

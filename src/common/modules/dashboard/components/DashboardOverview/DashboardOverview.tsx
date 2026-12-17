@@ -12,7 +12,6 @@ import Routes from '@common/modules/dashboard/components/Routes'
 import useBalanceAffectingErrors from '@common/modules/dashboard/hooks/useBalanceAffectingErrors'
 import useDashboardReload from '@common/modules/dashboard/hooks/useDashboardReload'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { isExtension } from '@web/constants/browserapi'
 
@@ -39,8 +38,11 @@ interface Props {
 export const OVERVIEW_CARD_INSET_STYLE = spacings.phSm
 /** The gap below the card, which `OverviewCollapseCover` fills as the pages slide over it. */
 export const OVERVIEW_CARD_GAP = SPACING_TY
-/** The card's corner radius, which `OverviewCollapseCover` rounds the cut-off card by. */
-export const OVERVIEW_CARD_RADIUS = BORDER_RADIUS_PRIMARY
+/**
+ * The card's corner radius, which `OverviewCollapseCover` rounds the cut-off card by. The new
+ * design's dashboard header: the 44 account pill's 22 plus its 12 gap.
+ */
+export const OVERVIEW_CARD_RADIUS = 34
 
 const DashboardOverview: FC<Props> = ({
   openGasTankModal,

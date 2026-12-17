@@ -25,7 +25,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
@@ -270,8 +270,7 @@ const MevProtectionSetupSheet = ({
           spacings.phSm,
           spacings.pvSm,
           spacings.mtTy,
-          common.borderRadiusPrimary,
-          { backgroundColor: theme.warningBackground }
+          { borderRadius: BORDER_RADIUS_NOTICE, backgroundColor: theme.warningBackground }
         ]}
       >
         <WarningIcon width={18} height={18} color={theme.warningDecorative} />
@@ -309,8 +308,8 @@ const MevProtectionSetupSheet = ({
           spacings.phSm,
           spacings.pvSm,
           spacings.mbSm,
-          common.borderRadiusPrimary,
           {
+            borderRadius: BORDER_RADIUS_CARD,
             borderWidth: 1.5,
             borderColor: isSelected ? theme.primaryAccent : theme.secondaryBorder,
             backgroundColor: theme.primaryBackground

@@ -10,7 +10,11 @@ import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import {
+  BORDER_RADIUS_CARD,
+  BORDER_RADIUS_PRIMARY,
+  getPillRadius
+} from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { getQueuedSafeNonces, isValidSafeNonce } from './helpers'
@@ -283,7 +287,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           ]}
           inputWrapperStyle={{
             height: hasNetworkLayout ? 30 : 32,
-            borderRadius: 50,
+            borderRadius: getPillRadius(hasNetworkLayout ? 30 : 32),
             ...(canEdit && !!validationMessage ? { borderColor: theme.errorDecorative } : {})
           }}
           inputStyle={[spacings.phTy as ViewStyle, { height: 30 }]}
@@ -324,7 +328,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           spacings.phSm,
           {
             height: 40,
-            borderRadius: 50,
+            borderRadius: getPillRadius(40),
             borderWidth: 1,
             borderColor: theme.primaryBorder
           }
@@ -363,7 +367,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
         spacings.phSm,
         spacings.mbSm,
         {
-          borderRadius: 16,
+          borderRadius: BORDER_RADIUS_CARD,
           borderWidth: 1,
           borderColor: theme.primaryBorder
         }

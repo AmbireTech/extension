@@ -2,6 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 
 interface Style {
   spinner: ViewStyle
@@ -17,7 +18,7 @@ const getStyles = (theme: ThemeProps) =>
       overflow: 'hidden'
     },
     smartAccountWrapper: {
-      borderRadius: 28,
+      borderRadius: BORDER_RADIUS_CARD,
       ...spacings.ptMd,
       ...spacings.phSm,
       ...spacings.pbSm,

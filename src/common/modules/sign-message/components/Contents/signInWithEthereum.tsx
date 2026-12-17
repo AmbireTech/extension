@@ -32,7 +32,7 @@ import spacings, {
   SPACING_SM,
   SPACING_TY
 } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import MessageContentLayout from './MessageContentLayout'
@@ -319,7 +319,7 @@ const SignInWithEthereum = ({
               paddingHorizontal: SPACING_SM * responsiveSizeMultiplier,
               paddingVertical: SPACING * responsiveSizeMultiplier,
               marginBottom: isMobile ? SPACING_SM : SPACING * responsiveSizeMultiplier,
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: BORDER_RADIUS_CARD,
               minHeight: 200
             }}
           >

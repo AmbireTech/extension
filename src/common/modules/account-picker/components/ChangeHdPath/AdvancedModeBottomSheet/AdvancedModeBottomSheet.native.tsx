@@ -11,7 +11,7 @@ import { SelectValue } from '@common/components/Select/types'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -110,7 +110,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
             style={({ hovered }: any) => [
               flexbox.alignCenter,
               flexbox.directionRow,
-              common.borderRadiusPrimary,
+              { borderRadius: getPillRadius(BUTTON_HEIGHT) },
               spacings.phMd,
               spacings.mbTy,
               { width: '100%', height: BUTTON_HEIGHT },

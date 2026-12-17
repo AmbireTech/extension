@@ -14,7 +14,7 @@ import useHover, { AnimatedPressable, useCustomHover } from '@common/hooks/useHo
 import useTheme from '@common/hooks/useTheme'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
@@ -165,7 +165,7 @@ const TokenData: FC<Props> = ({ token, hideContractAddress, children }) => {
           !!token.meta?.website && spacings.mbTy,
           {
             backgroundColor: theme.secondaryBackground,
-            borderRadius: BORDER_RADIUS_PRIMARY
+            borderRadius: BORDER_RADIUS_CARD
           }
         ]}
       >
@@ -188,7 +188,7 @@ const TokenData: FC<Props> = ({ token, hideContractAddress, children }) => {
             flexbox.alignCenter,
             spacings.phSm,
             spacings.mbTy,
-            { height: BUTTON_HEIGHT, borderRadius: BORDER_RADIUS_PRIMARY },
+            { height: BUTTON_HEIGHT, borderRadius: getPillRadius(BUTTON_HEIGHT) },
             websiteAnimStyle
           ]}
         >

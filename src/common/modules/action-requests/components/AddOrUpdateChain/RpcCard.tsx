@@ -9,7 +9,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import { THEME_TYPES, ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY, hexToRgba } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /**
@@ -60,7 +60,7 @@ const RpcCard = ({
       style={[
         !!children && sizingStyle,
         {
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: BORDER_RADIUS_CARD,
           // Both cards get a border, so they keep the same size side by side
           borderWidth: 1,
           borderColor: isNew ? newRpcColors.border : 'transparent',

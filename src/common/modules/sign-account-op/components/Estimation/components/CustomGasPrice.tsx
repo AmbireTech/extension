@@ -19,8 +19,8 @@ import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { getConcentricRadius, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import textStyles from '@common/styles/utils/text'
 import { getUiType } from '@common/utils/uiType'
@@ -112,7 +112,11 @@ const CustomGasPriceInput = memo(
                 spacings.mvTy,
                 spacings.mrTy,
                 flexbox.justifyCenter,
-                { borderRadius: 8, backgroundColor: theme.tertiaryBackground }
+                // 8 in from the field's pill corners
+                {
+                  borderRadius: getConcentricRadius(getPillRadius(48), SPACING_TY),
+                  backgroundColor: theme.tertiaryBackground
+                }
               ]}
             >
               <Text weight="medium">{unitLabel}</Text>
@@ -121,8 +125,8 @@ const CustomGasPriceInput = memo(
         }
         containerStyle={spacings.mbLg}
         inputWrapperStyle={[
-          common.borderRadiusPrimary,
           {
+            borderRadius: getPillRadius(48),
             minHeight: 48,
             borderWidth: 0
           }

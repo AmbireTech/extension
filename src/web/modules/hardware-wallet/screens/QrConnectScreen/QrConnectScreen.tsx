@@ -16,7 +16,7 @@ import useWindowSize from '@common/hooks/useWindowSize'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks/useAccountPickerHardwareInit'
 import spacings from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { TabLayoutContainer, TabLayoutWrapperMainContent } from '@web/components/TabLayoutWrapper'
 import { QrWalletConfigs } from '@common/modules/hardware-wallets/qr/wallets'
@@ -66,7 +66,8 @@ const TutorialLink = React.memo(
           {
             opacity: tutorialHoverStyle.opacity as any,
             backgroundColor: tutorialHoverStyle.backgroundColor as any,
-            borderRadius: 8,
+            // The 18 icon (about the 14 text's line) + 4 above and below
+            borderRadius: getPillRadius(26),
             ...spacings.phTy,
             ...spacings.pvMi
           }
@@ -287,7 +288,8 @@ const QrConnectScreen = () => {
                     spacings.prTy,
                     spacings.plSm,
                     {
-                      borderRadius: 50,
+                      // The 20 chevron + 4 above and below
+                      borderRadius: getPillRadius(28),
                       alignSelf: 'center',
                       backgroundColor: animStyle.backgroundColor
                     }

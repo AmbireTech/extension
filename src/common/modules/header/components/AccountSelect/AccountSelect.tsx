@@ -30,7 +30,7 @@ import useController from '@common/hooks/useController'
 import useLatestCallback from '@common/hooks/useLatestCallback'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import AccountSelectOption, { ACCOUNT_SELECT_OPTION_HEIGHT } from './AccountSelectOption'
@@ -344,7 +344,7 @@ const AccountSelect = ({ dappToConnect, dappToManage, isOpen, setIsOpen }: Props
           {
             // Pulled up a bit towards the sheet title, which has a large gap below it
             marginTop: -SPACING_TY,
-            borderRadius: BORDER_RADIUS_PRIMARY,
+            borderRadius: BORDER_RADIUS_NOTICE,
             backgroundColor: theme.secondaryBackground
           }
         ]}
@@ -454,7 +454,7 @@ const AccountSelect = ({ dappToConnect, dappToManage, isOpen, setIsOpen }: Props
                   {
                     width: 32,
                     height: 32,
-                    borderRadius: 8,
+                    borderRadius: 16,
                     backgroundColor: theme.primaryBackground
                   }
                 ]}

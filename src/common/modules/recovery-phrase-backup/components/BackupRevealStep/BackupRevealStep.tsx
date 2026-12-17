@@ -9,7 +9,6 @@ import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import RecoveryPhraseWords from '@common/modules/recovery-phrase-backup/components/RecoveryPhraseWords'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -44,7 +43,6 @@ const BackupRevealStep = ({ seedWords, onCopyPress, onContinuePress }: Props) =>
             flexbox.justifyCenter,
             flexbox.alignCenter,
             spacings.ptTy,
-            common.borderRadiusPrimary,
             spacings.mbXl
           ]}
         >

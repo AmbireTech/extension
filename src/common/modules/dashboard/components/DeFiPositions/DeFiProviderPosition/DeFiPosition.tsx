@@ -14,6 +14,7 @@ import useTheme from '@common/hooks/useTheme'
 import PerpDetails from '@common/modules/dashboard/components/DeFiPositions/DeFiProviderPosition/PerpDetails'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { generatePositionUrl } from '@common/utils/generatePositionUrl'
 import { openInTab } from '@common/utils/links'
@@ -114,7 +115,7 @@ const DeFiPosition: FC<Props> = ({
         spacings.mhTy,
         spacings.mvMi,
         {
-          borderRadius: 8,
+          borderRadius: BORDER_RADIUS_INNER_CARD,
           borderWidth: 1,
           borderColor: theme.neutral400,
           backgroundColor: theme.primaryBackground

@@ -22,7 +22,7 @@ import useToast from '@common/hooks/useToast'
 import { ACCOUNT_AVATAR_SIZE } from '@common/modules/account-select/components/Account/styles'
 import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import joinNames from '@common/utils/joinNames'
@@ -190,7 +190,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
           spacings.phSm,
           spacings.pvSm,
           spacings.mbLg,
-          common.borderRadiusPrimary,
+          { borderRadius: BORDER_RADIUS_CARD },
           { backgroundColor: theme.secondaryBackground }
         ]}
       >
@@ -223,7 +223,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
                 spacings.prTy,
                 spacings.pvTy,
                 spacings.mbTy,
-                common.borderRadiusPrimary,
+                { borderRadius: BORDER_RADIUS_CARD },
                 { backgroundColor: theme.secondaryBackground }
               ]}
             >

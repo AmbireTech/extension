@@ -28,7 +28,7 @@ import AnimatedQrCode from '@common/modules/hardware-wallets/components/Animated
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_SM, SPACING_TY, SPACING_XL } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { TabLayoutContainer, TabLayoutWrapperMainContent } from '@web/components/TabLayoutWrapper'
@@ -134,7 +134,7 @@ const ExportToMobileScreen = () => {
     ...flexbox.center,
     ...spacings.pvSm,
     backgroundColor: theme.secondaryBackground,
-    borderRadius: BORDER_RADIUS_PRIMARY
+    borderRadius: BORDER_RADIUS_INNER_CARD
   }
 
   return (
@@ -257,7 +257,7 @@ const ExportToMobileScreen = () => {
                       // Exactly the box the QR code it stands in for will take
                       width: qrSize,
                       height: qrSize,
-                      borderRadius: BORDER_RADIUS_PRIMARY,
+                      borderRadius: BORDER_RADIUS_INNER_CARD,
                       overflow: 'hidden',
                       backgroundColor: theme.tertiaryBackground
                     }

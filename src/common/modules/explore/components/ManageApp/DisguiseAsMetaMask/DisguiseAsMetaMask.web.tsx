@@ -11,6 +11,7 @@ import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useDisguiseAsMetaMask from '@common/modules/explore/hooks/useDisguiseAsMetaMask'
 import spacings from '@common/styles/spacings'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { DisguiseAsMetaMaskProps } from './DisguiseAsMetaMask'
@@ -38,7 +39,7 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
         spacings.phTy,
         spacings.pvTy,
         animStyle,
-        { borderRadius: 8 }
+        { borderRadius: BORDER_RADIUS_INNER_CARD }
       ]}
       onPress={() => toggle(!isOn)}
     >

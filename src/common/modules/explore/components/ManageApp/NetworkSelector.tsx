@@ -15,6 +15,7 @@ import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { sortNetworksByBalance } from '@common/utils/sorting'
 import ChevronDownIcon from '@legends/common/assets/svg/ChevronDownIcon'
@@ -50,7 +51,7 @@ const NetworkOption = ({
         spacings.pvTy,
         animStyle,
         {
-          borderRadius: 8
+          borderRadius: BORDER_RADIUS_INNER_CARD
         }
       ]}
       onPress={() => {
@@ -178,7 +179,7 @@ const NetworkSelector = ({
           spacings.phTy,
           spacings.pvTy,
           animStyle,
-          { borderRadius: 8 }
+          { borderRadius: BORDER_RADIUS_INNER_CARD }
         ]}
         onPress={() => {
           if (isExpanded) setSearch('')

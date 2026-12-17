@@ -15,7 +15,7 @@ import AccountPreferences from '@common/modules/explore/components/ManageApp/Acc
 import DisguiseAsMetaMask from '@common/modules/explore/components/ManageApp/DisguiseAsMetaMask'
 import AccountSelect from '@common/modules/header/components/AccountSelect'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { Portal } from '@gorhom/portal'
 import { reloadCurrentTab } from '@web/extension-services/background/webapi/tab'
@@ -280,7 +280,7 @@ const ManageApp = ({
               ...spacings.phTy,
               ...spacings.pvTy,
               backgroundColor: theme.secondaryBackground,
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: BORDER_RADIUS_CARD,
               ...style
             }}
           >
@@ -300,7 +300,7 @@ const ManageApp = ({
                       flexbox.justifySpaceBetween,
                       spacings.phTy,
                       spacings.pvTy,
-                      { borderRadius: 8 }
+                      { borderRadius: BORDER_RADIUS_INNER_CARD }
                     ]}
                   >
                     <Text fontSize={14} weight="medium" appearance="tertiaryText">

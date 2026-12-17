@@ -8,10 +8,9 @@ import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import { WordToConfirm } from '@common/modules/recovery-phrase-backup/hooks/useRecoveryPhraseBackup/useRecoveryPhraseBackup'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-import WordOption from './WordOption'
+import WordOption, { WORD_OPTIONS_RADIUS } from './WordOption'
 
 type Props = {
   wordsToConfirm: WordToConfirm[]
@@ -53,8 +52,7 @@ const BackupConfirmStep = ({
                 style={[
                   flexbox.directionRow,
                   flexbox.alignCenter,
-                  common.borderRadiusPrimary,
-                  { backgroundColor: theme.secondaryBackground }
+                  { borderRadius: WORD_OPTIONS_RADIUS, backgroundColor: theme.secondaryBackground }
                 ]}
               >
                 {options.map((option, optionIndex) => {

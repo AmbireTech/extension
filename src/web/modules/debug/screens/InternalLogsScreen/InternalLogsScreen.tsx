@@ -12,7 +12,7 @@ import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 const InternalLogsScreen = () => {
@@ -78,7 +78,7 @@ const InternalLogsScreen = () => {
               spacings.ph,
               spacings.pvTy,
               spacings.mbMi,
-              common.borderRadiusPrimary,
+              { borderRadius: BORDER_RADIUS_CARD },
               { backgroundColor: theme.secondaryBackground }
             ]}
           >

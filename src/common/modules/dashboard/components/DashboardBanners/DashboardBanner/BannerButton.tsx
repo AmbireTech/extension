@@ -5,7 +5,7 @@ import Text from '@common/components/Text'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -55,7 +55,7 @@ const BannerButton: FC<Props> = ({
           ...flexbox.center,
           ...spacings.phSm,
           height: 30,
-          borderRadius: BORDER_RADIUS_PRIMARY
+          borderRadius: getPillRadius(30)
         },
         animStyle,
         rest?.style as ViewStyle

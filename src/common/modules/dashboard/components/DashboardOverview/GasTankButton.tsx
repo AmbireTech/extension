@@ -14,7 +14,7 @@ import useTheme from '@common/hooks/useTheme'
 import { storage } from '@common/services/storage'
 import spacings from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import { hexToRgba } from '@common/styles/utils/common'
+import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getGasTankTokenDetails } from '@common/utils/getGasTankTokenDetails'
 import { privateValue } from '@common/utils/ui'
@@ -204,7 +204,7 @@ const GasTankButton = ({ onPress, account }: Props) => {
         : isRegularHovered
           ? theme.onInverse
           : hexToRgba(theme.onInverse, 0.12),
-      borderRadius: 12,
+      borderRadius: getPillRadius(26),
       borderWidth: 1,
       backgroundColor: shouldDisplaySafeGasTankBanner
         ? isSafeGasTankBannerHovered
@@ -245,7 +245,7 @@ const GasTankButton = ({ onPress, account }: Props) => {
   )
 
   if (!portfolio.isReadyToVisualize) {
-    return <SkeletonLoader lowOpacity width={80} height={26} borderRadius={12} />
+    return <SkeletonLoader lowOpacity width={80} height={26} borderRadius={getPillRadius(26)} />
   }
 
   return (
@@ -269,7 +269,7 @@ const GasTankButton = ({ onPress, account }: Props) => {
               ...flexbox.center,
               ...spacings.phTy,
               backgroundColor: themeType === THEME_TYPES.DARK ? theme.success300 : theme.success200,
-              borderRadius: 12,
+              borderRadius: getPillRadius(20),
               height: 20,
               marginLeft: -8
             }}

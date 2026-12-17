@@ -11,7 +11,7 @@ import { useTranslation } from '@common/config/localization'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_LG } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The width and height every import method icon is centered in, so the labels align */
@@ -148,7 +148,7 @@ const ExpandableImportMethod = ({
         {
           // The same as the import method buttons, open or not, so it reads as one of them
           backgroundColor: theme.secondaryBackground,
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: getPillRadius(BUTTON_HEIGHT),
           overflow: 'hidden'
         }
       ]}

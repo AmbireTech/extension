@@ -42,6 +42,7 @@ import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import ExpandedContent from '@common/modules/sign-account-op/components/TransactionSummary/ExpandedContent'
 import FallbackVisualization from '@common/modules/sign-account-op/components/TransactionSummary/FallbackVisualization'
 import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { sizeMultiplier } from './sizeMultiplier'
@@ -654,7 +655,7 @@ const TransactionSummary = ({
               size={24 * sizeMultiplier[size]}
               skeletonAppearance="secondaryBackground"
               imageStyle={{
-                borderRadius: 12 * sizeMultiplier[size],
+                borderRadius: getIconTileRadius(24 * sizeMultiplier[size]),
                 backgroundColor: 'transparent'
               }}
               hideOnError
@@ -840,7 +841,7 @@ const TransactionSummary = ({
                           size={24 * sizeMultiplier[size]}
                           skeletonAppearance="secondaryBackground"
                           imageStyle={{
-                            borderRadius: 12 * sizeMultiplier[size],
+                            borderRadius: getIconTileRadius(24 * sizeMultiplier[size]),
                             backgroundColor: 'transparent'
                           }}
                           hideOnError

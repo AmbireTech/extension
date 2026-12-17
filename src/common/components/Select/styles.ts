@@ -1,10 +1,11 @@
 import { ImageStyle, StyleSheet, ViewProps, ViewStyle } from 'react-native'
 
 import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
+import { DROPDOWN_BORDER_RADIUS } from '@common/components/Dropdown/styles'
 import { isMobile } from '@common/config/env'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -68,7 +69,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     menuContainer: {
       backgroundColor: theme.primaryBackground,
       ...spacings.mvMi,
-      ...common.borderRadiusPrimary,
+      // The same menu as `Dropdown`
+      borderRadius: DROPDOWN_BORDER_RADIUS,
       overflow: 'hidden',
       ...common.shadowSecondary,
       position: 'absolute',
@@ -83,7 +85,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     sheetMenuOption: {
       marginBottom: SPACING_MI / 2,
-      borderRadius: BORDER_RADIUS_PRIMARY
+      borderRadius: BORDER_RADIUS_INNER_CARD
     },
     smMenuOption: {
       height: SELECT_SIZE_TO_HEIGHT.sm,
@@ -96,7 +98,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     optionIcon: {
       width: 30,
       height: 30,
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: 15,
       ...(spacings.mrTy as ImageStyle) // TODO: spacings has type mismatch with ImageStyle
     }
   })

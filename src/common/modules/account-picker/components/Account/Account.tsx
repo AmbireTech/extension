@@ -28,9 +28,13 @@ import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import useWindowSize from '@common/hooks/useWindowSize'
 import { playHaptic } from '@common/services/haptics'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import common, {
+  BORDER_RADIUS_CARD,
+  getConcentricRadius,
+  getPillRadius
+} from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 
@@ -203,7 +207,12 @@ const Account = ({
       style={[
         flexbox.alignCenter,
         withBottomSpacing ? spacings.mbTy : spacings.mb0,
-        common.borderRadiusPrimary,
+        // In the smart accounts card the rows sit 12 in plus its 1px border
+        {
+          borderRadius: isInBrandCard
+            ? getConcentricRadius(BORDER_RADIUS_CARD, SPACING_SM + 1)
+            : BORDER_RADIUS_CARD
+        },
         common.hidden,
         // @ts-expect-error react-native-web supports `cursor`, but it's missing from React Native StyleProp<ViewStyle> types
         isWeb && !selectOnRowPress && { cursor: 'default' },
@@ -380,7 +389,7 @@ const Account = ({
                   <SkeletonLoader
                     width={54}
                     height={20}
-                    borderRadius={6}
+                    borderRadius={getPillRadius(20)}
                     appearance="tertiaryBackground"
                   />
                 )}

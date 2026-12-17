@@ -30,7 +30,7 @@ import useHover, { AnimatedPressable, useCustomHover } from '@common/hooks/useHo
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { getKeyDeviceName } from '@common/utils/keys'
@@ -157,7 +157,7 @@ const AccountKey: React.FC<Props> = ({
   const accountRowContainerStyle = useMemo(
     () => ({
       ...spacings.mb0,
-      borderRadius: containerStyle?.borderRadius ?? BORDER_RADIUS_PRIMARY
+      borderRadius: containerStyle?.borderRadius ?? BORDER_RADIUS_CARD
     }),
     [containerStyle?.borderRadius]
   )
@@ -338,7 +338,7 @@ const AccountKey: React.FC<Props> = ({
       style={[
         {
           backgroundColor: theme.secondaryBackground,
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: BORDER_RADIUS_CARD,
           ...containerStyle
         },
         isLast ? spacings.mb0 : spacings.mbTy

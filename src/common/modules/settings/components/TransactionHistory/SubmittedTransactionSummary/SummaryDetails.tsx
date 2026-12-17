@@ -21,7 +21,7 @@ import TransactionSummary, {
   sizeMultiplier
 } from '@common/modules/sign-account-op/components/TransactionSummary'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { openInTab } from '@common/utils/links'
@@ -166,7 +166,7 @@ const SummaryDetails = ({
           backgroundColor: theme.secondaryBackground,
           borderWidth: 1,
           borderColor: theme.secondaryBorder,
-          ...common.borderRadiusPrimary
+          borderRadius: BORDER_RADIUS_CARD
         }
       ]}
     >
@@ -267,7 +267,7 @@ const SummaryDetails = ({
                     backgroundColor: theme.secondaryBackground,
                     borderWidth: 1,
                     borderColor: theme.secondaryBorder,
-                    ...common.borderRadiusPrimary
+                    borderRadius: BORDER_RADIUS_CARD
                   }
                 ]}
               >

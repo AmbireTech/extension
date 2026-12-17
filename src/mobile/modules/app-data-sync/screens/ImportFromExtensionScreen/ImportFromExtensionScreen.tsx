@@ -29,9 +29,10 @@ import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import PasswordConfirmation from '@common/modules/settings/components/PasswordConfirmation'
 import eventBus from '@common/services/event/eventBus'
 import spacings from '@common/styles/spacings'
-import common, { BORDER_RADIUS_PRIMARY, BORDER_RADIUS_SECONDARY } from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_SECONDARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
+import { CORNER_RADIUS as SCAN_FRAME_CORNER_RADIUS } from '@mobile/components/CameraScanner/styles'
 import {
   MobileLayoutContainer,
   MobileLayoutWrapperMainContent
@@ -364,7 +365,8 @@ const ImportFromExtensionScreen = () => {
                 width: SCANNER_SIZE + 4,
                 height: SCANNER_SIZE + 4,
                 ...flexbox.alignSelfCenter,
-                borderRadius: BORDER_RADIUS_PRIMARY + 6,
+                // Concentric with the corners of the 280 scan frame, 2 in
+                borderRadius: SCAN_FRAME_CORNER_RADIUS + 2,
                 overflow: 'hidden'
               }}
             >

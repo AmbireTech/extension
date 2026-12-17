@@ -11,6 +11,7 @@ import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import ChevronDownIcon from '@legends/common/assets/svg/ChevronDownIcon'
 
@@ -68,7 +69,7 @@ const AccountPreferences = ({
           spacings.phTy,
           spacings.pvTy,
           manageAccountsAnimStyle,
-          { borderRadius: 8 }
+          { borderRadius: BORDER_RADIUS_INNER_CARD }
         ]}
         onPress={onManageAccountsPress}
       >
@@ -97,7 +98,7 @@ const AccountPreferences = ({
             spacings.phTy,
             spacings.pvTy,
             connectAnimStyle,
-            { borderRadius: 8 }
+            { borderRadius: BORDER_RADIUS_INNER_CARD }
           ]}
           onPress={() => {
             // Not possible

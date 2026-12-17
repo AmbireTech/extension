@@ -11,8 +11,8 @@ import {
   isPhoneTouchFeedbackOff,
   setHapticsEnabled
 } from '@common/services/haptics'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD, getConcentricRadius } from '@common/styles/utils/common'
 
 const HapticsOption = () => {
   const { t } = useTranslation()
@@ -48,8 +48,7 @@ const HapticsOption = () => {
     <View
       style={[
         spacings.mbTy,
-        common.borderRadiusPrimary,
-        { backgroundColor: theme.secondaryBackground }
+        { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.secondaryBackground }
       ]}
     >
       <ControlOption
@@ -62,7 +61,11 @@ const HapticsOption = () => {
         <Alert
           type="warning"
           size="sm"
-          style={{ ...spacings.mh, ...spacings.mb }}
+          style={{
+            ...spacings.mh,
+            ...spacings.mb,
+            borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, SPACING)
+          }}
           title={t(
             "Vibration for touches is turned off in your phone's settings, so you won't feel these vibrations. You can turn it on in your phone's vibration settings."
           )}

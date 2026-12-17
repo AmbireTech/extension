@@ -12,7 +12,7 @@ import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { NetworksController } from '@ambire-common/controllers/networks/networks'
@@ -54,7 +54,7 @@ const TrendingTokenItem = ({ token }: Props) => {
         spacings.phSm,
         spacings.pvTy,
         spacings.mbTy,
-        { borderRadius: BORDER_RADIUS_PRIMARY, minHeight: 64 },
+        { borderRadius: BORDER_RADIUS_CARD, minHeight: 64 },
         animStyle
       ]}
       {...bindAnim}

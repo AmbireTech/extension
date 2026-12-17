@@ -6,7 +6,7 @@ import HoverablePressable from '@common/components/HoverablePressable'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MD, SPACING_MI } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { ViewStyle } from 'react-native'
@@ -80,7 +80,7 @@ const StepsGuide = ({ steps, stepIndex, style, illustrationCardStyle }: Props) =
           // Enough room for the drop shadow some illustrations have to stay inside the card
           spacings.pvLg,
           spacings.mbLg,
-          { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_PRIMARY },
+          { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_CARD },
           illustrationCardStyle
         ]}
       >

@@ -18,7 +18,7 @@ import usePrivacyPoolsAccounts from '@common/hooks/usePrivacyPoolsAccounts'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { parseHexColor } from '@common/utils/recolorLottie'
@@ -107,8 +107,9 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
         overflow: 'hidden',
         // Takes all the width its row leaves
         flex: 1,
-        borderTopRightRadius: 50,
-        borderBottomRightRadius: 50
+        // Clips the 40 tall account pill, so it takes its corners
+        borderTopRightRadius: getPillRadius(40),
+        borderBottomRightRadius: getPillRadius(40)
       }}
     >
       <AnimatedPressable

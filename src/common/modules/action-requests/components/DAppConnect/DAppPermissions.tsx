@@ -56,7 +56,7 @@ const DAppPermissionIcon = ({
         height: responsiveSizeMultiplier * 32,
         ...flexbox.center,
         ...spacings.mrTy,
-        borderRadius: 25
+        borderRadius: responsiveSizeMultiplier * 16
       }}
     >
       {children}

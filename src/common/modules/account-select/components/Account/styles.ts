@@ -3,7 +3,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 import { isWeb } from '@common/config/env'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 
 interface Style {
   accountContainer: ViewStyle
@@ -26,7 +26,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.plSm,
       ...spacings.prTy,
       ...spacings.pvTy,
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       // Always there, so that marking the row as selected does not move its content
       borderWidth: 1,
       borderColor: 'transparent',
