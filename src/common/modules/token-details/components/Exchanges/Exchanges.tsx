@@ -50,7 +50,7 @@ const Exchanges: FC<Props> = ({ exchanges }) => {
             ...flexbox.directionRow,
             ...flexbox.alignCenter,
             ...flexbox.justifySpaceBetween,
-            ...spacings.phSm,
+            ...spacings.ph,
             height: BUTTON_HEIGHT,
             borderRadius: getPillRadius(BUTTON_HEIGHT)
           },

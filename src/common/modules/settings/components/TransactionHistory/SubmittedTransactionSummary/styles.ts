@@ -1,7 +1,7 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
 import { isMobile } from '@common/config/env'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { BUTTONS_ROW_GAP } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -146,13 +146,13 @@ const getStyles = (theme: ThemeProps) =>
       borderTopWidth: 1,
       backgroundColor: theme.primaryBackground,
       ...(isMobile ? spacings.phSm : spacings.phLg),
-      ...(isMobile ? spacings.ptSm : spacings.pvMd)
+      ...(isMobile ? spacings.ptSm : spacings.pv)
     },
     footerButtonsRow: {
       ...flexbox.directionRow,
       ...flexbox.justifySpaceBetween,
       ...flexbox.alignCenter,
-      ...(isMobile ? { columnGap: SPACING_SM, ...spacings.mbSm } : {})
+      ...(isMobile ? { columnGap: BUTTONS_ROW_GAP, ...spacings.mbSm } : {})
     },
     footerRightButtonsGroup: {
       ...flexbox.directionRow,

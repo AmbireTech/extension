@@ -129,7 +129,7 @@ const ProviderRowComponent = ({
           {provider.name}
         </Text>
         {provider.id !== COW_SWAP_PROVIDER_ID && (
-          <Text fontSize={12} appearance="tertiaryText" style={spacings.mtMi}>
+          <Text fontSize={12} appearance="tertiaryText">
             {t('No MEV protection')}
           </Text>
         )}

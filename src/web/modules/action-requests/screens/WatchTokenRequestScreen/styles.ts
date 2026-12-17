@@ -36,13 +36,13 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     contentHeader: {
       ...flexbox.flex1,
       ...flexbox.alignCenter,
-      ...spacings.pvMd,
-      ...spacings.phMd
+      ...spacings.pv,
+      ...spacings.ph
     },
     contentBody: {
       backgroundColor: theme.secondaryBackground,
-      ...spacings.pvMd,
-      ...spacings.phMd
+      ...spacings.pv,
+      ...spacings.ph
     },
     tokenInfoContainer: {
       backgroundColor: theme.secondaryBackground,

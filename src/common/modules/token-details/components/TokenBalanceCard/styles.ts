@@ -18,7 +18,7 @@ const getStyles = (theme: ThemeProps): Style =>
       ...spacings.pvTy,
       ...spacings.plTy,
       ...spacings.prSm,
-      ...spacings.mbMd,
+      ...spacings.mb,
       ...flexbox.alignCenter,
       backgroundColor: theme.secondaryBackground,
       borderRadius: BORDER_RADIUS_CARD

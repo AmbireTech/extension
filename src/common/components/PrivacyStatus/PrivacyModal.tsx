@@ -126,7 +126,7 @@ const PrivacyModal: FC<Props> = ({
             size="sm"
             title={t(leak.title)}
             text={leak.text ? t(leak.text) : undefined}
-            style={spacings.mbMd}
+            style={spacings.mb}
           >
             {/* Primary, not the alert's own color, as it fixes the problem */}
             {!!action && !!actionText && (

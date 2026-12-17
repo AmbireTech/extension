@@ -80,7 +80,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
           {t('Custom address HD path')}
         </Text>
       </SheetHeaderRow>
-      <View style={[spacings.phMd, spacings.pbMd]}>
+      <View style={[spacings.ph, spacings.pb]}>
         <Text fontSize={16} weight="medium" style={spacings.mbSm}>
           {t('Select HD path')}
         </Text>

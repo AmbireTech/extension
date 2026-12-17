@@ -33,7 +33,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     header: {
       backgroundColor: 'transparent',
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pvTy
     },
     tabHeader: {
@@ -49,7 +49,7 @@ const getStyles = (theme: ThemeProps) =>
       borderBottomWidth: 2
     },
     rows: {
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pvSm
     },
     row: {
@@ -82,7 +82,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     fallbackVisualization: {
       backgroundColor: 'transparent',
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pv0
     },
     rawContainer: {

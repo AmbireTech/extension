@@ -17,9 +17,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import PendingTokenSummary from '@common/modules/sign-account-op/components/PendingTokenSummary'
-import TransactionSummary, {
-  sizeMultiplier
-} from '@common/modules/sign-account-op/components/TransactionSummary'
+import TransactionSummary from '@common/modules/sign-account-op/components/TransactionSummary'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -187,7 +185,7 @@ const SummaryDetails = ({
           humanizedCalls.map((call: IrCall, i) => (
             <TransactionSummary
               key={`${submittedAccountOp.id}-${i}-${call.txnId}-${call.id}`}
-              style={{ marginBottom: SPACING_SM * sizeMultiplier[size] }}
+              style={{ marginBottom: SPACING_SM }}
               call={call}
               chainId={submittedAccountOp.chainId}
               type="benzin"

@@ -43,7 +43,7 @@ const SwapAndBridgeFeeCardContent = () => {
 
   return (
     <>
-      <View style={[styles.card, spacings.phSm, spacings.pvSm, spacings.mbMd]}>
+      <View style={[styles.card, spacings.phSm, spacings.pvSm, spacings.mb]}>
         <Text appearance="primaryText" fontSize={16} weight="semiBold">
           {t('Reduce your swap & bridge fees')}
         </Text>

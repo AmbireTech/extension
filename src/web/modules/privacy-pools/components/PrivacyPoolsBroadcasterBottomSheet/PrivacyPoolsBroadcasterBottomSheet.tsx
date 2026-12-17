@@ -116,7 +116,7 @@ const BroadcasterRowComponent = ({
             </Text>
           </Text>
           {!!disabledReason && (
-            <Text fontSize={12} appearance="tertiaryText" style={spacings.mtMi}>
+            <Text fontSize={12} appearance="tertiaryText">
               {disabledReason}
             </Text>
           )}

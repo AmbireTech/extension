@@ -83,7 +83,7 @@ const EditRecoveryPhraseNameBottomSheet = ({ recoveryPhrase, onClosed }: Props) 
             // The default background is the sheet's own, which hides the field while it isn't focused
             backgroundColor={theme.secondaryBackground}
             autoFocus
-            containerStyle={recoveryPhrase.withPassphrase ? spacings.mbMd : spacings.mb0}
+            containerStyle={recoveryPhrase.withPassphrase ? spacings.mb : spacings.mb0}
             testID="edit-recovery-phrase-name-input"
           />
           {recoveryPhrase.withPassphrase && (

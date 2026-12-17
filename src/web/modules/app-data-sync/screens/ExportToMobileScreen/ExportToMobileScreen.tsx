@@ -204,7 +204,6 @@ const ExportToMobileScreen = () => {
                 testID="sync-qr-warning"
                 type="info"
                 size="sm"
-                style={spacings.pvTy}
                 title={t(
                   'Your QR code includes sensitive information. Do not share it with anyone.'
                 )}

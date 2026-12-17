@@ -242,7 +242,7 @@ const MevProtectionSetupSheet = ({
 
   const renderStepOne = () => (
     <>
-      <Text fontSize={13} appearance="secondaryText" style={spacings.mbMd}>
+      <Text fontSize={13} appearance="secondaryText" style={spacings.mb}>
         {t(
           'Bots watch transactions while they wait to be confirmed. They can push in front of your swap and leave you with a worse price. This is called MEV (Maximal Extractable Value). MEV protection keeps your transaction out of their sight until it is confirmed.'
         )}
@@ -267,7 +267,7 @@ const MevProtectionSetupSheet = ({
       <View
         style={[
           flexbox.directionRow,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
           spacings.mtTy,
           { borderRadius: BORDER_RADIUS_NOTICE, backgroundColor: theme.warningBackground }
@@ -305,7 +305,7 @@ const MevProtectionSetupSheet = ({
         onPress={() => handleSelectOption(option)}
         style={[
           flexbox.directionRow,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
           spacings.mbSm,
           {
@@ -366,7 +366,7 @@ const MevProtectionSetupSheet = ({
 
   const renderStepTwo = () => (
     <>
-      <Text fontSize={13} appearance="secondaryText" style={spacings.mbMd}>
+      <Text fontSize={13} appearance="secondaryText" style={spacings.mb}>
         {services.length
           ? t('These services are free. You can change this at any time.')
           : t(
@@ -492,7 +492,7 @@ const MevProtectionSetupSheet = ({
       autoOpen
       style={isCompactLayout ? undefined : WIDE_MODAL_STYLE}
     >
-      <SheetHeaderRow style={spacings.mbMd}>
+      <SheetHeaderRow style={spacings.mb}>
         <Text fontSize={20} weight="medium">
           {step === 1 ? t('How MEV protection works') : t('Choose a protection service')}
         </Text>

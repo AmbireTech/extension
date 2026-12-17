@@ -160,7 +160,7 @@ const TokenData: FC<Props> = ({ token, hideContractAddress, children }) => {
       <TokenDetailsTitle title={t('About')} />
       <View
         style={[
-          spacings.phSm,
+          spacings.ph,
           spacings.pv,
           !!token.meta?.website && spacings.mbTy,
           {
@@ -186,7 +186,7 @@ const TokenData: FC<Props> = ({ token, hideContractAddress, children }) => {
           style={[
             flexbox.directionRow,
             flexbox.alignCenter,
-            spacings.phSm,
+            spacings.ph,
             spacings.mbTy,
             { height: BUTTON_HEIGHT, borderRadius: getPillRadius(BUTTON_HEIGHT) },
             websiteAnimStyle

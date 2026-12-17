@@ -165,7 +165,7 @@ const AddChain = ({
           {isTwoColumnLayout && <View style={styles.separator} />}
           <Container
             usePlainWrapper={isCompactLayout}
-            style={[flexbox.flex1, !isTwoColumnLayout && spacings.mtMd]}
+            style={[flexbox.flex1, !isTwoColumnLayout && spacings.mt]}
             contentContainerStyle={{ flexGrow: 1 }}
           >
             {!!networkDetails && (

@@ -71,7 +71,7 @@ const Filters: FC<Props> = ({
 
   return (
     <View
-      style={[flexbox.directionRow, flexbox.alignEnd, flexbox.justifySpaceBetween, spacings.mbMd]}
+      style={[flexbox.directionRow, flexbox.alignEnd, flexbox.justifySpaceBetween, spacings.mb]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         <Search

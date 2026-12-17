@@ -44,7 +44,7 @@ const getStyles = (theme: ThemeProps) =>
     securityChecksContainer: {
       backgroundColor: theme.primaryBackground,
       borderRadius: BORDER_RADIUS_CARD,
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pvTy
     }
   })

@@ -323,7 +323,7 @@ const ImportFromMobileScreen = () => {
                   disabled={isImporting}
                   onPress={handleContinue}
                   hasBottomSpacing={false}
-                  style={spacings.mtMd}
+                  style={spacings.mt}
                 />
               )}
             </>

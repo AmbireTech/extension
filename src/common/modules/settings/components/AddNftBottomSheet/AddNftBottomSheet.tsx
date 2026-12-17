@@ -346,12 +346,7 @@ const AddNftBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
       ) : null}
 
       {isAlreadyAdded ? (
-        <Alert
-          type="warning"
-          isTypeLabelHidden
-          title={t('This NFT is already in your wallet')}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
-        />
+        <Alert type="warning" isTypeLabelHidden title={t('This NFT is already in your wallet')} />
       ) : null}
 
       {isHidden ? (
@@ -359,7 +354,6 @@ const AddNftBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
           type="warning"
           isTypeLabelHidden
           title={t('This NFT is hidden. Unhide it from the Hidden NFTs list to see it again.')}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
 
@@ -371,7 +365,6 @@ const AddNftBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
           buttonProps={
             isCollectionCheckRetryable ? { text: t('Try again'), onPress: retryCheck } : undefined
           }
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
 
@@ -381,7 +374,6 @@ const AddNftBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
           isTypeLabelHidden
           title={getRejectionMessage('network-problem', t)}
           buttonProps={{ text: t('Try again'), onPress: retryCheck }}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
 
@@ -397,7 +389,6 @@ const AddNftBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
           isTypeLabelHidden
           title={t("Couldn't check this NFT. Please make sure you're online.")}
           buttonProps={{ text: t('Try again'), onPress: retryCheck }}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
     </AddAssetBottomSheet>

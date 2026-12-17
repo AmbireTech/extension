@@ -1000,7 +1000,7 @@ const Estimation = ({
             payValue || (isSafeFeePayerChoiceRequired ? chooseSafeFeePayerOption : NO_FEE_OPTIONS)
           }
           disabled={isFeeTokenSelectDisabled}
-          selectStyle={{ backgroundColor: selectBackgroundColor, ...spacings.phSm }}
+          selectStyle={{ backgroundColor: selectBackgroundColor, ...spacings.ph }}
           defaultValue={payValue ?? undefined}
           withSearch={!!payOptionsPaidByUsOrGasTank.length || !!payOptionsPaidByEOA.length}
           stickySectionHeadersEnabled

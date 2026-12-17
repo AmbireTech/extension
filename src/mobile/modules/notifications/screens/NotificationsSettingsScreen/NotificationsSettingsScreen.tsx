@@ -199,7 +199,7 @@ const NotificationsSettingsScreen = () => {
               fontSize={14}
               weight="medium"
               appearance="secondaryText"
-              style={[areLiveActivitiesTurnedOff ? spacings.mtMd : spacings.mtLg, spacings.mbSm]}
+              style={[areLiveActivitiesTurnedOff ? spacings.mt : spacings.mtLg, spacings.mbSm]}
             >
               {t('Notify me about')}
             </Text>

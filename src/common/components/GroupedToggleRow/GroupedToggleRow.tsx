@@ -10,8 +10,7 @@ import flexbox from '@common/styles/utils/flexbox'
 
 /** The card around a list of `GroupedToggleRow`. The caller sets its background. */
 export const GROUPED_CARD_STYLE = {
-  ...spacings.plSm,
-  ...spacings.pr,
+  ...spacings.ph,
   borderRadius: BORDER_RADIUS_CARD
 }
 
@@ -71,7 +70,8 @@ const GroupedToggleRow = ({
             {title}
           </Text>
           {!!subtitle && (
-            <Text fontSize={13} appearance="secondaryText" style={spacings.mtMi}>
+            // The 18 line height gives the air under the title
+            <Text fontSize={13} appearance="secondaryText">
               {subtitle}
             </Text>
           )}

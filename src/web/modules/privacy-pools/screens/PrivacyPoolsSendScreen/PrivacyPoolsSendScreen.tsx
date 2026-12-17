@@ -646,7 +646,7 @@ const PrivacyPoolsSendScreen = () => {
               symbol={selectedToken.symbol}
               onSetAmount={isTransferInFlight ? undefined : setRawAmount}
               onRetry={retryCheck}
-              style={{ ...spacings.mtSm, ...spacings.phSm }}
+              style={{ ...spacings.mtSm, ...spacings.ph }}
             />
           )}
         </ScrollableWrapper>

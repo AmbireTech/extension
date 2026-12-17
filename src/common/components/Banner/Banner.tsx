@@ -117,7 +117,7 @@ const Banner = React.memo(
               height={isMobile ? 22 : 24}
               color={accentColor || theme[`${type}Text`]}
             />
-            <View style={[flexbox.flex1, isAccent ? spacings.mlSm : spacings.mlMi]}>
+            <View style={[flexbox.flex1, spacings.mlSm]}>
               <Text
                 fontSize={titleFontSize || (isMobile ? 14 : 16)}
                 weight={isAccent ? 'semiBold' : 'medium'}

@@ -1281,7 +1281,7 @@ const DappWebViewScreen = () => {
         }
       >
         {!!visibleUserRequests.length && !currentUserRequest && (
-          <View style={spacings.phSm}>
+          <View style={spacings.ph}>
             <Banner
               type="info"
               singleRow

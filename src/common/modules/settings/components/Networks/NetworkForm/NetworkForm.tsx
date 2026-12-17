@@ -50,7 +50,7 @@ import {
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
 import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import { playHaptic } from '@common/services/haptics'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { BUTTONS_ROW_GAP } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { setStringAsync } from '@common/utils/clipboard'
@@ -776,7 +776,7 @@ const NetworkForm = ({
           size="large"
         />
       ) : (
-        <View style={[flexbox.directionRow, isMobile && { columnGap: SPACING_SM }]}>
+        <View style={[flexbox.directionRow, isMobile && { columnGap: BUTTONS_ROW_GAP }]}>
           {!isInSheet && (
             <Button
               onPress={onCancel}
@@ -824,7 +824,7 @@ const NetworkForm = ({
         ]}
       >
         {isWeb && (
-          <Text fontSize={18} weight="medium" style={spacings.mbMd}>
+          <Text fontSize={18} weight="medium" style={spacings.mb}>
             {t('Network details')}
           </Text>
         )}

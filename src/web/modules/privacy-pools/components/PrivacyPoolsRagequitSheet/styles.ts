@@ -19,7 +19,7 @@ const getStyles = (theme: ThemeProps) =>
     row: {
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pvSm,
       ...spacings.mbTy,
       // Grows around the 40 Ragequit button, 12 in from its edges

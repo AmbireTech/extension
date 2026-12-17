@@ -296,7 +296,7 @@ const AccountsOnPageList = ({
             </View>
           ) : (
             <>
-              <View style={[!isMobile && spacings.phSm, isMobile ? spacings.pbMd : spacings.pbLg]}>
+              <View style={[!isMobile && spacings.phSm, isMobile ? spacings.pb : spacings.pbLg]}>
                 {Object.keys(slots).map((key, i) => {
                   return (
                     <View key={key}>
@@ -439,7 +439,7 @@ const AccountsOnPageList = ({
         <AnimatedDownArrow isVisible={shouldDisplayAnimatedDownArrow} />
       </View>
       {!isMobile && (
-        <View style={[flexbox.alignEnd, spacings.mbMd]}>
+        <View style={[flexbox.alignEnd, spacings.mb]}>
           {!isImportingFromPrivateKey && (
             <Pagination
               page={state.page}

@@ -239,8 +239,9 @@ const Alert = ({
   return (
     <View
       style={[
-        !isSmall ? spacings.ph : spacings.phSm,
-        !isSmall ? spacings.pv : spacings.pvSm,
+        // The inline notice: 12 above and below, 16 on the sides, at every size
+        spacings.ph,
+        spacings.pvSm,
         flexbox.directionRow,
         { borderRadius: BORDER_RADIUS_NOTICE },
         {

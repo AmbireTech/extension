@@ -71,7 +71,7 @@ const DappWebViewFooter: React.FC<Props> = ({
   }, [canGoBackInHistory, goBack, navigate, route.state])
 
   return (
-    <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.phSm, spacings.ptSm]}>
+    <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.ph, spacings.ptSm]}>
       <Pressable
         onPress={showBackButton ? goBack : handleNavigateToApps}
         style={[

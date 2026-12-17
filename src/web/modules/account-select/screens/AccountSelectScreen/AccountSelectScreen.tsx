@@ -276,7 +276,7 @@ const AccountSelectScreen = () => {
           onPress={() => navigate(WEB_ROUTES.accountsSettings)}
         />
       </HeaderWithTitle>
-      <View style={[spacings.pt, spacings.phSm, flexbox.flex1]} ref={accountsContainerRef}>
+      <View style={[spacings.pt, spacings.ph, flexbox.flex1]} ref={accountsContainerRef}>
         <Search autoFocus control={control} style={styles.searchBar} />
         {isPrivacyPoolsSupported && (
           <AccountsTabs activeTab={activeTab} onTabChange={setActiveTab} />

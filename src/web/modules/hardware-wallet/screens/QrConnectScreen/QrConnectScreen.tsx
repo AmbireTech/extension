@@ -266,7 +266,7 @@ const QrConnectScreen = () => {
                 />
               </View>
             </View>
-            <View style={spacings.mtMd}>
+            <View style={spacings.mt}>
               {qrWallets.slice(0, VISIBLE_WALLETS_COUNT).map(renderWalletRow)}
               <Animated.View
                 style={{
@@ -335,7 +335,7 @@ const QrConnectScreen = () => {
                     borderBottomWidth: 1,
                     borderColor: theme.primaryBorder
                   },
-                  spacings.mvMd
+                  spacings.mv
                 ]}
               />
               <Alert

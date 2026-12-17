@@ -164,7 +164,7 @@ const ExploreSectionScreen = () => {
     <LayoutWrapper>
       <HeaderWithTitle title={title} />
       <View style={[flexbox.flex1]}>
-        <View style={[spacings.pbTy, spacings.phSm]}>
+        <View style={[spacings.pbTy, spacings.ph]}>
           <Search
             placeholder={t('Search')}
             control={control}
@@ -230,7 +230,7 @@ const ExploreSectionScreen = () => {
             sectionType === 'apps' && isWalletStakingVisible ? WalletStakingCard : undefined
           }
           ListFooterComponent={isDappCatalogOffCardVisible ? DappCatalogOffCard : undefined}
-          style={spacings.phSm}
+          style={spacings.ph}
           contentContainerStyle={spacings.pr0}
           ListEmptyComponent={
             sectionType === 'apps' ? null : (

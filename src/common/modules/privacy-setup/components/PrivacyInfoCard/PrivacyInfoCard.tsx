@@ -53,7 +53,7 @@ const PrivacyInfoCard: FC<Props> = ({ title, items, children, style }) => {
               <Text fontSize={14} weight="medium">
                 {itemTitle}
               </Text>
-              <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
+              <Text fontSize={12} appearance="secondaryText">
                 {description}
               </Text>
             </View>

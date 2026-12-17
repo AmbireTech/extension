@@ -66,7 +66,7 @@ const SafeFooter = ({
 
   if (isCompactLayout) {
     return (
-      <View style={[spacings.ptSm, spacings.phSm, spacings.pbMd]}>
+      <View style={[spacings.ptSm, spacings.phSm, spacings.pb]}>
         {showSafeSigners && (
           <SafeOwners
             account={account}

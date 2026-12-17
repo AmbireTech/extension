@@ -51,8 +51,8 @@ const getStyles = (theme: ThemeProps) =>
     bulletWrapper: {
       maxWidth: isWeb ? 422 : 'auto',
       ...spacings.pvSm,
-      ...spacings.phSm,
-      ...spacings.mtMd,
+      ...spacings.ph,
+      ...spacings.mt,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
       borderRadius: BORDER_RADIUS_CARD,

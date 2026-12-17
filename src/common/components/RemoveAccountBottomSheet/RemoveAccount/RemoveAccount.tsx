@@ -193,7 +193,7 @@ const RemoveAccount: FC<Props> = ({ account, onCancel, onRemoved, onExportPress 
         style={[
           flexbox.directionRow,
           flexbox.alignCenter,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
           spacings.mbLg,
           { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.secondaryBackground }

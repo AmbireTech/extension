@@ -9,7 +9,7 @@ import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { BUTTONS_ROW_GAP } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -53,7 +53,7 @@ const ClearRecentsBottomSheet = forwardRef<ClearRecentsBottomSheetHandle>((_, re
           flexbox.directionRow,
           flexbox.justifySpaceBetween,
           spacings.ptLg,
-          { columnGap: SPACING_SM }
+          { columnGap: BUTTONS_ROW_GAP }
         ]}
       >
         <Button

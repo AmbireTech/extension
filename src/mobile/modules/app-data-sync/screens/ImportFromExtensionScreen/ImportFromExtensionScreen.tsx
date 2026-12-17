@@ -329,7 +329,7 @@ const ImportFromExtensionScreen = () => {
                 disabled={isImporting}
                 onPress={handleContinue}
                 hasBottomSpacing={false}
-                style={spacings.mtMd}
+                style={spacings.mt}
               />
             )}
           </>

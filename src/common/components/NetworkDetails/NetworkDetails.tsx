@@ -26,7 +26,13 @@ import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import NetworkForm from '@common/modules/settings/components/Networks/NetworkForm'
 import MevProtectionToggle from '@common/modules/settings/components/Networks/MevProtection/MevProtectionToggle'
-import spacings, { SPACING, SPACING_MD, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import spacings, {
+  BUTTONS_ROW_GAP,
+  SPACING,
+  SPACING_MD,
+  SPACING_SM,
+  SPACING_TY
+} from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
@@ -425,7 +431,7 @@ const NetworkDetails = ({
             )}
         </View>
         {isMobile && (
-          <View style={[flexbox.directionRow, spacings.ptSm, { columnGap: SPACING_SM }]}>
+          <View style={[flexbox.directionRow, spacings.ptSm, { columnGap: BUTTONS_ROW_GAP }]}>
             {!!shouldDisplayEditButton && (
               <View style={flexbox.flex1}>
                 <Button

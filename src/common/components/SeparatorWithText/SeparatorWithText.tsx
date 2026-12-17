@@ -16,7 +16,7 @@ const SeparatorWithText: React.FC<Props> = ({ text }) => {
   const { theme, styles } = useTheme(getStyles)
 
   return (
-    <View style={[flexbox.directionRow, flexbox.center, spacings.mvMd]}>
+    <View style={[flexbox.directionRow, flexbox.center, spacings.mv]}>
       <View style={[styles.line, spacings.mrSm]} />
       <Text fontSize={20} weight="medium" color={theme.secondaryText}>
         {text}

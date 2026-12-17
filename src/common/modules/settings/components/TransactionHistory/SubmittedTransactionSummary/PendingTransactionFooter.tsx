@@ -16,7 +16,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import { getReplacementBuildRequest } from '@common/modules/sign-account-op/helpers/replacementAccountOps'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { BUTTONS_ROW_GAP, SPACING_SM } from '@common/styles/spacings'
 
 import { REPLACEMENT_BLOCKER_MESSAGES } from './constants'
 import getStyles from './styles'
@@ -105,7 +105,7 @@ const PendingTransactionFooter: FC<Props> = ({ submittedAccountOp, isOwnTransact
       ]}
     >
       {/* Cancel and Speed up share the row equally */}
-      <View style={[styles.footerButtonsRow, { columnGap: SPACING_SM }]}>
+      <View style={[styles.footerButtonsRow, { columnGap: BUTTONS_ROW_GAP }]}>
         <View style={styles.footerButtonWrapper} dataSet={getTooltipDataSet('cancel')}>
           <Button
             type="danger"

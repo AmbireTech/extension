@@ -17,7 +17,7 @@ const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     card: {
       borderRadius: BORDER_RADIUS_CARD,
-      ...spacings.phSm,
+      ...spacings.ph,
       borderWidth: 1,
       borderColor: theme.secondaryBorder,
       backgroundColor: theme.secondaryBackground

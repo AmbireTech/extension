@@ -24,7 +24,7 @@ const getStyles = (theme: ThemeProps) =>
       justifyContent: 'center',
       ...spacings.pbTy,
       ...spacings.ptSm,
-      ...spacings.mbMd,
+      ...spacings.mb,
       width: '100%'
     },
     showMoreOptionsButton: {

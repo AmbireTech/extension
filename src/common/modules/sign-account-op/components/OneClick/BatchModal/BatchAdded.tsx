@@ -94,11 +94,11 @@ const BatchAdded: FC<Props> = ({
       )}
       <View
         style={[
-          spacings.phSm,
+          spacings.ph,
           flexbox.flex1,
           flexbox.alignCenter,
           // In a narrow view the header already spaces the content like on mobile
-          isWeb && !isNarrowWebLayout && spacings.ptMd,
+          isWeb && !isNarrowWebLayout && spacings.pt,
           // In a narrow view the footer pads its own bottom edge
           isWeb && !isNarrowWebLayout && spacings.pbSm
         ]}
@@ -110,7 +110,7 @@ const BatchAdded: FC<Props> = ({
           showsVerticalScrollIndicator={false}
         >
           {isWeb && (
-            <Text fontSize={20} weight="medium" style={[spacings.mbMd, text.center]}>
+            <Text fontSize={20} weight="medium" style={[spacings.mb, text.center]}>
               {title}
             </Text>
           )}

@@ -133,7 +133,7 @@ const PrivacyPoolsTokenDetailsScreen = () => {
 
   return (
     <LayoutWrapper>
-      <Header.Wrapper containerStyle={spacings.pbMd}>
+      <Header.Wrapper containerStyle={spacings.pb}>
         <Header.BackButton />
         <Header.Logo />
       </Header.Wrapper>
@@ -141,7 +141,7 @@ const PrivacyPoolsTokenDetailsScreen = () => {
         // The bottom padding is because of the footer, to make sure the content is not hidden behind it.
         contentContainerStyle={[
           flexbox.flex1,
-          spacings.phSm,
+          spacings.ph,
           // In a narrow view the footer sits under the content, so no space has to be reserved for it
           !isNarrowWebLayout && {
             paddingBottom: footerHeight ? footerHeight + SPACING_SM * 2 : 124

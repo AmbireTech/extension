@@ -17,8 +17,8 @@ const ItemPanel: FC<ItemPanelProps> = ({ children, style = {} }) => {
   return (
     <View
       style={{
-        ...spacings.phSm,
-        ...spacings.pvSm,
+        ...spacings.ph,
+        ...spacings.pv,
         backgroundColor: theme.secondaryBackground,
         borderRadius: BORDER_RADIUS_CARD,
         ...style

@@ -61,7 +61,7 @@ const SafeOwnerGroupCard = ({ group, renderOwner, onEditPress }: GroupProps) => 
     >
       <SafeOwnerGroupHeader
         group={group}
-        style={[spacings.phSm, spacings.pvSm, { backgroundColor: theme.hoverBackground }]}
+        style={[spacings.ph, spacings.pvSm, { backgroundColor: theme.hoverBackground }]}
       />
       {group.owners.map((owner, index) => (
         <React.Fragment key={owner}>
@@ -86,7 +86,7 @@ const SafeOwnerGroupCard = ({ group, renderOwner, onEditPress }: GroupProps) => 
         <Text
           fontSize={12}
           appearance="secondaryText"
-          style={[spacings.phSm, spacings.pvSm, text.center]}
+          style={[spacings.ph, spacings.pvSm, text.center]}
         >
           {t('Import one of these owners to change them.')}
         </Text>

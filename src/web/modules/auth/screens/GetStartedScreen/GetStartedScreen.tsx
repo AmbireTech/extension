@@ -33,7 +33,7 @@ const GetStartedScreen = () => {
       <TabLayoutWrapperMainContent>
         <Panel spacingsSize="small" type="onboarding">
           <View style={[flexbox.flex1]}>
-            <View style={[flexbox.directionRow, flexbox.justifyEnd, spacings.mbMd]}>
+            <View style={[flexbox.directionRow, flexbox.justifyEnd, spacings.mb]}>
               <SetUpPrivacyButton />
             </View>
             {/* The space below the header is split evenly between the logo and the buttons,

@@ -84,7 +84,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
       scrollViewProps={{ contentContainerStyle: { flex: 1 } }}
       isScrollEnabled={false}
       containerInnerWrapperStyles={{ flex: 1 }}
-      style={{ maxWidth: TAB_CONTENT_WIDTH * 0.85, ...spacings.pvMd }}
+      style={{ maxWidth: TAB_CONTENT_WIDTH * 0.85, ...spacings.pv }}
     >
       <>
         <SheetHeaderRow>
@@ -101,7 +101,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                 <Alert
                   type="info"
                   size="md"
-                  style={spacings.mbMd}
+                  style={spacings.mb}
                   customIcon={LedgerLetterIcon}
                   title={
                     <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -153,7 +153,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                 </Alert>
               )}
 
-              <Text fontSize={14} style={[spacings.mbMd]} appearance="secondaryText">
+              <Text fontSize={14} style={[spacings.mb]} appearance="secondaryText">
                 {t(
                   'While we support multiple networks, only those that have implemented EIP-7702 are listed here. As more networks adopt this upgrade, we will update the list to reflect broader availability.'
                 )}
@@ -163,7 +163,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                 <Alert
                   type="warning"
                   size="md"
-                  style={spacings.mbMd}
+                  style={spacings.mb}
                   title={unsupportedLedgerTitle}
                   text={t(
                     'Enabling or revoking them needs a small companion app that this Ledger does not allow. Managing delegation works on newer devices like Ledger Nano S Plus, Stax, Flex and Nano Gen5.'

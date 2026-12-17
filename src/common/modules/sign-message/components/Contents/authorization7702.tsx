@@ -22,7 +22,7 @@ interface Props {
 }
 
 const Container = ({ children }: { children: React.ReactNode }) => (
-  <MessageContentLayout webContentContainerStyle={spacings.pvMd} webShowsVerticalScrollIndicator>
+  <MessageContentLayout webContentContainerStyle={spacings.pv} webShowsVerticalScrollIndicator>
     {children}
   </MessageContentLayout>
 )
@@ -63,7 +63,7 @@ const Authorization7702 = ({
               {t('Make your account smarter')}
             </Text>
           </View>
-          <View style={[flexbox.directionRow, flexbox.center, spacings.pvMd]}>
+          <View style={[flexbox.directionRow, flexbox.center, spacings.pv]}>
             <BasicToSmartIcon />
           </View>
         </>
@@ -79,7 +79,7 @@ const Authorization7702 = ({
         </Text>
       </View>
 
-      <View style={[flexbox.directionRow, spacings.pvMd]}>
+      <View style={[flexbox.directionRow, spacings.pv]}>
         {options.map((option, index) => (
           <Card
             style={[

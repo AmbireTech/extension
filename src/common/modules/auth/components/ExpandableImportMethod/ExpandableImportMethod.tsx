@@ -160,7 +160,7 @@ const ExpandableImportMethod = ({
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
-          spacings.phSm,
+          spacings.ph,
           // Keeps the expandable section the same height as the regular size buttons
           { height: BUTTON_HEIGHT },
           hoverStyle

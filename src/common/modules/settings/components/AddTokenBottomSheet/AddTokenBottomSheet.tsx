@@ -305,7 +305,6 @@ const AddTokenBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
           type={tokenValidation.error.type === 'network' ? 'warning' : 'error'}
           isTypeLabelHidden
           title={tokenValidation.error.message}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
 
@@ -314,7 +313,6 @@ const AddTokenBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
           type="warning"
           isTypeLabelHidden
           title={t('This token is already handled in your wallet')}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
 

@@ -10,7 +10,8 @@ import { isMobile, isWeb } from '@common/config/env'
 import { titleChangeEventStream } from '@common/hooks/useNavigation'
 import useRoute from '@common/hooks/useRoute'
 import routesConfig from '@common/modules/router/config/routesConfig'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
+import spacings, { SCREEN_MARGIN, SPACING_TY, TAB_CARD_MARGIN } from '@common/styles/spacings'
+import { getUiType } from '@common/utils/uiType'
 import flexbox from '@common/styles/utils/flexbox'
 import { tabLayoutWidths } from '@web/components/TabLayoutWrapper'
 
@@ -19,6 +20,10 @@ import HeaderBackButton, { DisplayIn } from '../HeaderBackButton'
 type Width = 'sm' | 'md' | 'lg' | 'xl' | 'full'
 
 const HEADER_HEIGHT = 60
+// On the content's edge: the tab card's margin, or the phone's in every phone-sized view
+const HEADER_MARGIN_STYLE = {
+  paddingHorizontal: getUiType().isTab ? TAB_CARD_MARGIN : SCREEN_MARGIN
+}
 
 const Wrapper = ({
   children,
@@ -34,10 +39,11 @@ const Wrapper = ({
   return (
     <View
       style={[
-        spacings.phSm,
+        HEADER_MARGIN_STYLE,
         isWeb && spacings.pvSm,
         isWeb && spacings.ptMd,
-        isMobile && spacings.mbLg,
+        // Content starts 16 under the header
+        isMobile && spacings.mb,
         {
           width: '100%'
         },

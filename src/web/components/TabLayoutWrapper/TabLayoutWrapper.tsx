@@ -7,7 +7,7 @@ import useWindowSize from '@common/hooks/useWindowSize'
 import { breakpointsByWindowWidth } from '@common/hooks/useWindowSize/breakpoints'
 import { WindowSizes } from '@common/hooks/useWindowSize/types'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
-import spacings, { SPACING_3XL, SPACING_MD } from '@common/styles/spacings'
+import spacings, { SCREEN_MARGIN, SPACING_3XL, TAB_CARD_MARGIN } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 import { TAB_CONTENT_WIDTH, TAB_WIDE_CONTENT_WIDTH } from '@web/constants/spacings'
@@ -40,16 +40,19 @@ type TabLayoutContainerProps = {
   withHorizontalPadding?: boolean
 }
 
+// The popup, side panel and request window are phone-sized, so they share the phone's edge
+const SCREEN_MARGIN_STYLE = { paddingHorizontal: SCREEN_MARGIN }
+
 export const getTabLayoutPadding = (maxWidthSize: (size: WindowSizes) => boolean) => {
   // The request window is as narrow as the popup and the side panel, so it gets their
   // padding instead of the tab one
   if (isTab) {
     return {
-      paddingHorizontal: maxWidthSize('xl') ? SPACING_3XL : SPACING_MD
+      paddingHorizontal: maxWidthSize('xl') ? SPACING_3XL : TAB_CARD_MARGIN
     }
   }
 
-  return spacings.phSm
+  return SCREEN_MARGIN_STYLE
 }
 
 export const TabLayoutContainer = ({

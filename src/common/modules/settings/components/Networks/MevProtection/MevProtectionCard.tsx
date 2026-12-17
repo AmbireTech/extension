@@ -76,7 +76,7 @@ const MevProtectionCard = ({
   return (
     <View
       style={[
-        spacings.phSm,
+        spacings.ph,
         spacings.pvSm,
         spacings.mb,
         { borderRadius: BORDER_RADIUS_CARD },

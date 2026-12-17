@@ -14,9 +14,9 @@ const getStyles = (theme: ThemeProps) =>
     container: {
       backgroundColor: theme.secondaryBackground,
       borderRadius: BORDER_RADIUS_INNER_CARD,
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pt,
-      ...spacings.pbSm
+      ...spacings.pb
     },
     closeIcon: {
       position: 'absolute',

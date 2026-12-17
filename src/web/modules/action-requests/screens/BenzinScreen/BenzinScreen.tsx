@@ -16,7 +16,7 @@ import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import PendingRequests from '@common/modules/action-requests/components/PendingRequests'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { BUTTONS_ROW_GAP, SPACING_SM } from '@common/styles/spacings'
 import { BORDER_RADIUS_CARD, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { isExtension } from '@web/constants/browserapi'
@@ -97,7 +97,7 @@ const BenzinScreen = () => {
             }
           ]}
         >
-          <View style={[flexbox.directionRow, flexbox.alignCenter, { columnGap: SPACING_SM }]}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, { columnGap: BUTTONS_ROW_GAP }]}>
             {!!state?.showCopyBtn && !!state?.handleCopyText && (
               <View style={flexbox.flex1}>
                 <CopyButton handleCopyText={state.handleCopyText} />

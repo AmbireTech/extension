@@ -146,7 +146,7 @@ const ExportToExtensionSheet = ({ sheetRef, closeBottomSheet }: Props) => {
               <Alert
                 type="info"
                 size="sm"
-                style={{ ...spacings.mtSm, ...spacings.pvTy }}
+                style={spacings.mtSm}
                 title={t(
                   'Your QR codes include sensitive information. Do not share them with anyone.'
                 )}

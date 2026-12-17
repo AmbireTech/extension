@@ -73,7 +73,7 @@ const RpcCard = ({
         style={[
           flexbox.directionRow,
           flexbox.justifySpaceBetween,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvTy,
           { backgroundColor: isNew ? newRpcColors.headerBackground : theme.tertiaryBackground }
         ]}
@@ -113,8 +113,8 @@ const RpcCard = ({
       {!!children && (
         <View
           style={[
-            spacings.phSm,
-            spacings.pvMd,
+            spacings.ph,
+            spacings.pv,
             sizingStyle,
             { backgroundColor: theme.secondaryBackground }
           ]}

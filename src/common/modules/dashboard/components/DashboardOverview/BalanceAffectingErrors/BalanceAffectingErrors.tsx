@@ -165,7 +165,7 @@ const BalanceAffectingErrors: FC<Props> = ({
           ListFooterComponent: (
             <View
               style={[
-                !areErrorsOutdatedAndPortfolioIsReady ? spacings.ptLg : spacings.ptMd,
+                !areErrorsOutdatedAndPortfolioIsReady ? spacings.ptLg : spacings.pt,
                 flexbox.alignCenter,
                 flexbox.justifySpaceBetween
               ]}
@@ -173,7 +173,7 @@ const BalanceAffectingErrors: FC<Props> = ({
               {areErrorsOutdatedAndPortfolioIsReady ? (
                 <Text
                   fontSize={16}
-                  style={isCloseButtonHidden ? spacings.mb0 : spacings.mbMd}
+                  style={isCloseButtonHidden ? spacings.mb0 : spacings.mb}
                   appearance="secondaryText"
                 >
                   {t('All errors have been resolved. Feel free to close this modal.')}

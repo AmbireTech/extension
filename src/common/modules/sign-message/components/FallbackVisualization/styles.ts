@@ -28,7 +28,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...flexbox.flex1,
       minHeight: 200,
       ...spacings.pvSm,
-      ...(isMobile ? spacings.phSm : spacings.ph)
+      ...spacings.ph
     },
     // Without flex/minHeight of its own, the ScrollView sizes itself to its content and
     // ignores the container's maxHeight - this is what actually lets it fill (and clip to)

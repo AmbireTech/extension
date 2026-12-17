@@ -24,6 +24,7 @@ import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import { DASHBOARD_EDGE_STYLE } from '@common/modules/dashboard/helpers/dashboardEdge'
 
 interface Props {
   /**
@@ -56,7 +57,7 @@ const DashboardShell = ({ contentContainerStyle }: Props) => {
 
   return (
     <>
-      <View style={[spacings.phSm, spacings.mbTy]}>
+      <View style={[DASHBOARD_EDGE_STYLE, spacings.mbTy]}>
         <View
           style={[
             {
@@ -103,7 +104,7 @@ const DashboardShell = ({ contentContainerStyle }: Props) => {
           </View>
         </View>
       </View>
-      <View style={[contentContainerStyle, spacings.phSm, { paddingRight: 16 }]}>
+      <View style={[contentContainerStyle, DASHBOARD_EDGE_STYLE]}>
         <TokensSkeleton />
       </View>
     </>

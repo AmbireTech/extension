@@ -82,7 +82,7 @@ const RecoveryPhraseSettingsScreen = () => {
           style={[
             flexbox.directionRow,
             flexbox.alignCenter,
-            !!associatedAccounts.length && spacings.mbMd
+            !!associatedAccounts.length && spacings.mb
           ]}
         >
           <View style={[flexbox.flex1, flexbox.alignStart, spacings.mrSm]}>
@@ -127,7 +127,7 @@ const RecoveryPhraseSettingsScreen = () => {
             fontSize={14}
             weight="medium"
             appearance="secondaryText"
-            style={[spacings.mvMd, text.center]}
+            style={[spacings.mv, text.center]}
           >
             {item.id === 'legacy-saved-seed' &&
             statuses.associateAccountKeysWithLegacySavedSeedMigration !== 'INITIAL'

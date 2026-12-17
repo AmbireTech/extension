@@ -34,8 +34,8 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: 'transparent'
     },
     details: {
-      ...spacings.phSm,
-      ...spacings.pvSm,
+      ...spacings.ph,
+      ...spacings.pv,
       width: '100%',
       borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.secondaryBackground

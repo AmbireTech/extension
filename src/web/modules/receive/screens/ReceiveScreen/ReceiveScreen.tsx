@@ -88,7 +88,7 @@ const ReceiveScreen: FC = () => {
             </Text>
           )}
         </View>
-        <View style={spacings.phSm}>
+        <View style={spacings.ph}>
           <View
             style={[
               styles.accountAddressWrapper,

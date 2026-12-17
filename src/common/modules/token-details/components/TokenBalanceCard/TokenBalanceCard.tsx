@@ -143,7 +143,7 @@ const TokenBalanceCard = ({
           address={address}
           chainId={chainId}
           xWalletAmount={xWalletAmount}
-          style={spacings.mbMd}
+          style={spacings.mb}
         />
       )}
     </View>

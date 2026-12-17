@@ -371,7 +371,7 @@ const AccountKey: React.FC<Props> = ({
       ) : (
         <View
           style={[
-            spacings.phSm,
+            spacings.ph,
             spacings.pvTy,
             flexbox.directionRow,
             flexbox.justifySpaceBetween,
@@ -445,7 +445,7 @@ const AccountKey: React.FC<Props> = ({
           style={[
             flexbox.directionRow,
             flexbox.alignCenter,
-            spacings.phSm,
+            spacings.ph,
             spacings.mbTy,
             { marginTop: -SPACING_MI }
           ]}
@@ -459,7 +459,7 @@ const AccountKey: React.FC<Props> = ({
         </View>
       )}
       {!!isKeyAmbireV1 && (
-        <View style={[spacings.phSm, spacings.mbTy]}>
+        <View style={[spacings.ph, spacings.mbTy]}>
           <Text appearance="secondaryText" weight="medium" fontSize={14} numberOfLines={2}>
             {t('(Email signers cannot be imported in Ambire v2)')}
           </Text>

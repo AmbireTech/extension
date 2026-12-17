@@ -175,7 +175,7 @@ const SavedSeedPhrasesBottomSheet = ({
             fontSize={14}
             weight="medium"
             appearance="secondaryText"
-            style={[spacings.mvMd, text.center]}
+            style={[spacings.mv, text.center]}
           >
             {item.id === 'legacy-saved-seed' &&
             statuses.associateAccountKeysWithLegacySavedSeedMigration !== 'INITIAL'

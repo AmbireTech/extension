@@ -224,8 +224,8 @@ const ManageRecoveryPhrase = ({
           <BlurTargetView
             ref={blurTargetRef}
             style={[
-              spacings.pvMd,
-              spacings.phMd,
+              spacings.pv,
+              spacings.ph,
               {
                 backgroundColor:
                   themeType === THEME_TYPES.DARK

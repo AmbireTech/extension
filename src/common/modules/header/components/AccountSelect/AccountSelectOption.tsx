@@ -14,7 +14,7 @@ import { useTranslation } from '@common/config/localization'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
+import spacings, { BUTTON_ICON_GAP, SPACING_TY } from '@common/styles/spacings'
 import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -167,7 +167,7 @@ const AccountSelectOption = ({
                   spacings.mlTy,
                   {
                     height: 36,
-                    columnGap: 6,
+                    columnGap: BUTTON_ICON_GAP,
                     borderRadius: getPillRadius(36),
                     backgroundColor: theme.primaryBackground
                   }

@@ -58,7 +58,7 @@ const Content: FC<ContentProps> = ({ children, buttons }) => {
       <ScrollableWrapper
         contentContainerStyle={[
           flexbox.flex1,
-          spacings.phSm,
+          spacings.ph,
           !isNarrowWebLayout && { paddingBottom: footerHeight ? footerHeight + SPACING_SM : 0 }
         ]}
       >

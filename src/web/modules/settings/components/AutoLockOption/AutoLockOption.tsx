@@ -50,7 +50,7 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.phSm,
+        spacings.ph,
         spacings.mbSm,
         {
           borderRadius: getPillRadius(50),

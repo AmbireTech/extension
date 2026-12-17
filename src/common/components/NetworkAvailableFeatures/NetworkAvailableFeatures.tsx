@@ -219,7 +219,7 @@ const NetworkAvailableFeatures = ({
         fontSize={titleSize || 18 * responsiveSizeMultiplier}
         weight="medium"
         appearance="infoText"
-        style={[spacings.mbMd, titleStyle]}
+        style={[spacings.mb, titleStyle]}
       >
         {title || t('Available features')}
       </Text>

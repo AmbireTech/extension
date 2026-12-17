@@ -152,7 +152,7 @@ const SelectDataToSyncSheet = ({
         paddingBottom: SPACING_SM
       },
       ListEmptyComponent: (
-        <Text fontSize={14} appearance="secondaryText" style={[spacings.mvMd, text.center]}>
+        <Text fontSize={14} appearance="secondaryText" style={[spacings.mv, text.center]}>
           {t('No accounts to export.')}
         </Text>
       )
@@ -205,7 +205,7 @@ const SelectDataToSyncSheet = ({
               onValueChange={onToggleIncludeSeeds}
               label={includeSeedsLabel}
               labelProps={{ fontSize: 14, appearance: 'secondaryText' }}
-              style={spacings.mbMd}
+              style={spacings.mb}
             />
           )}
           <Button

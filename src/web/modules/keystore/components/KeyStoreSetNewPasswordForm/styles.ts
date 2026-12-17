@@ -12,7 +12,7 @@ const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     currentEmailContainer: {
       ...spacings.pvSm,
-      ...spacings.phSm,
+      ...spacings.ph,
       borderRadius: BORDER_RADIUS_INNER_CARD,
       backgroundColor: theme.secondaryBackground
     }

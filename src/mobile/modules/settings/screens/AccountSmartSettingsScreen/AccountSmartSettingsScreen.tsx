@@ -192,7 +192,7 @@ const AccountSmartSettingsScreen = () => {
           </View>
         )}
 
-        <Text fontSize={14} appearance="secondaryText" style={spacings.mbMd}>
+        <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
           {t(
             'Smart features let your account do more. Your address, balances and DeFi positions stay exactly the same.'
           )}
@@ -246,7 +246,7 @@ const AccountSmartSettingsScreen = () => {
             <Text fontSize={16} weight="semiBold" style={spacings.mbTy}>
               {t('Networks')}
             </Text>
-            <Text fontSize={13} appearance="secondaryText" style={spacings.mbMd}>
+            <Text fontSize={13} appearance="secondaryText" style={spacings.mb}>
               {t(
                 'Only networks that support this upgrade are listed. More will be added as they support it.'
               )}
@@ -256,7 +256,7 @@ const AccountSmartSettingsScreen = () => {
               <Alert
                 type="info"
                 size="md"
-                style={spacings.mbMd}
+                style={spacings.mb}
                 title={t('Smart features are turned off')}
                 text={t('Turn them on to upgrade your account on the networks below.')}
                 buttonProps={{ text: t('Turn on smart features'), onPress: enableEip7702 }}
@@ -267,7 +267,7 @@ const AccountSmartSettingsScreen = () => {
               <Alert
                 type="warning"
                 size="md"
-                style={spacings.mbMd}
+                style={spacings.mb}
                 title={unsupportedLedgerTitle}
                 text={t(
                   'Enabling or revoking them needs a small companion app that this Ledger does not allow. Managing delegation works on newer devices like Ledger Nano S Plus, Stax, Flex and Nano Gen5.'
@@ -279,7 +279,7 @@ const AccountSmartSettingsScreen = () => {
               <Alert
                 type="info"
                 size="md"
-                style={spacings.mbMd}
+                style={spacings.mb}
                 customIcon={LedgerLetterIcon}
                 title={
                   // Wraps the badge under the title when both don't fit on one line

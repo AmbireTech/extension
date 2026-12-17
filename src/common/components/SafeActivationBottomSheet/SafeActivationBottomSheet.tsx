@@ -210,7 +210,7 @@ const SafeActivationBottomSheet: FC<Props> = ({
       />
       <View
         style={[
-          spacings.phSm,
+          spacings.ph,
           { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.secondaryBackground }
         ]}
       >

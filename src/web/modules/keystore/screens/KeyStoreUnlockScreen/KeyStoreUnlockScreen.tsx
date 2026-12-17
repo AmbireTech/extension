@@ -218,7 +218,7 @@ const KeyStoreUnlockScreen = () => {
               flexbox.directionRow,
               flexbox.justifySpaceBetween,
               flexbox.alignCenter,
-              spacings.phSm,
+              spacings.ph,
               spacings.mb3Xl
             ]}
           >

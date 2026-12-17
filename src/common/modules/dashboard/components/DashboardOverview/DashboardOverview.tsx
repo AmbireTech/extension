@@ -13,6 +13,7 @@ import useBalanceAffectingErrors from '@common/modules/dashboard/hooks/useBalanc
 import useDashboardReload from '@common/modules/dashboard/hooks/useDashboardReload'
 import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import { DASHBOARD_EDGE_STYLE } from '@common/modules/dashboard/helpers/dashboardEdge'
 import { isExtension } from '@web/constants/browserapi'
 
 import BalanceAffectingErrors from './BalanceAffectingErrors'
@@ -35,7 +36,7 @@ interface Props {
 }
 
 /** The card's inset from the sides. `OverviewCollapseCover` lines its corners up with it. */
-export const OVERVIEW_CARD_INSET_STYLE = spacings.phSm
+export const OVERVIEW_CARD_INSET_STYLE = DASHBOARD_EDGE_STYLE
 /** The gap below the card, which `OverviewCollapseCover` fills as the pages slide over it. */
 export const OVERVIEW_CARD_GAP = SPACING_TY
 /**

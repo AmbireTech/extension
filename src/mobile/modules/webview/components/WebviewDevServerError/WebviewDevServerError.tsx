@@ -47,7 +47,7 @@ const WebviewDevServerErrorInner = ({ devUrl, isDevServerReachable }: Props) => 
       <View
         style={[
           spacings.pvSm,
-          spacings.phMd,
+          spacings.ph,
           spacings.mbLg,
           { borderRadius: BORDER_RADIUS_CARD },
           { backgroundColor: theme.secondaryBackground }

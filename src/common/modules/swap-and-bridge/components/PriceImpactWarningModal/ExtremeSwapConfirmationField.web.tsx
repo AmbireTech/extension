@@ -6,7 +6,7 @@ import { normalizeConfirmationPhraseInput } from '@ambire-common/libs/safeguards
 import getInputStyles, { INPUT_HEIGHT } from '@common/components/Input/styles'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { SPACING } from '@common/styles/spacings'
 import common, { getPillRadius } from '@common/styles/utils/common'
 
 const INPUT_FONT_SIZE = 14
@@ -37,8 +37,8 @@ const ExtremeSwapConfirmationField: FC<Props> = ({
         lineHeight: `${INPUT_LINE_HEIGHT}px`,
         paddingTop: INPUT_VERTICAL_PADDING,
         paddingBottom: INPUT_VERTICAL_PADDING,
-        paddingLeft: SPACING_SM,
-        paddingRight: SPACING_SM,
+        paddingLeft: SPACING,
+        paddingRight: SPACING,
         borderWidth: 1,
         borderStyle: 'solid',
         borderColor: theme.primaryBorder,

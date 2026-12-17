@@ -17,6 +17,43 @@ export const SPACING_2XL: number = 48
 export const SPACING_3XL: number = 64
 export const SPACING_4XL: number = 96
 
+// Spacings by role, from the design's spacing table. Every spacing is even and from the scale
+// above; 6 only between a field and its label or hint.
+/** The one screen edge on phone-sized views: cards, rows, fields, buttons and floating bars */
+export const SCREEN_MARGIN = SPACING
+/** Content margin inside the extension tab's card */
+export const TAB_CARD_MARGIN = SPACING_MD
+/** Padding of a card that holds free content (forms, summaries). A card of rows has none */
+export const CARD_PADDING = SPACING
+/** Side padding of a row, so rows, headings, labels and field text share one line */
+export const ROW_PADDING = SPACING
+/** Vertical padding of a row, on top of its 52 / 64 minimum height */
+export const ROW_VERTICAL_PADDING = SPACING_SM
+/** Minimum height of a one-line row */
+export const ROW_MIN_HEIGHT = 52
+/** Minimum height of a two-line row, or of a row with a 40+ icon */
+export const ROW_TWO_LINES_MIN_HEIGHT = 64
+/** Between an icon (avatar, token, app, glyph) and the text next to it */
+export const ICON_TEXT_GAP = SPACING_SM
+/** Between items of one group: stacked cards, a card and its notice */
+export const ITEM_GAP = SPACING_TY
+/** Between separate cards or fields */
+export const BLOCK_GAP = SPACING
+/** Between groups, and from the last field to its button */
+export const GROUP_GAP = SPACING_LG
+/** Between a section heading and its card */
+export const SECTION_HEADING_GAP = SPACING_TY
+/** Between a field and its label or hint */
+export const FIELD_LABEL_GAP = 6
+/** Between buttons side by side */
+export const BUTTONS_ROW_GAP = SPACING_TY
+/** Between full-width buttons stacked on top of each other */
+export const BUTTONS_STACK_GAP = SPACING_SM
+/** Between an icon and the label in a button */
+export const BUTTON_ICON_GAP = SPACING_TY
+/** Content padding inside a bottom sheet's rim: the last 50 button is concentric with its 38 */
+export const SHEET_PADDING = SPACING_SM
+
 // In sync with the `min-width` in `web/style.css`
 const WEB_DEVICE_WIDTH = 600
 export const DEVICE_WIDTH = isWeb ? WEB_DEVICE_WIDTH : Dimensions.get('window').width

@@ -32,8 +32,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     contentHeader: {
       ...flexbox.alignCenter,
-      ...spacings.pvMd,
-      ...spacings.phMd
+      ...spacings.pv,
+      ...spacings.ph
     },
     contentBody: {
       backgroundColor: theme.secondaryBackground,

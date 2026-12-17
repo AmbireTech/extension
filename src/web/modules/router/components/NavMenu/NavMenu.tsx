@@ -75,7 +75,7 @@ const NavMenu = () => {
     >
       <TabLayoutWrapperMainContent contentContainerStyle={spacings.pbLg}>
         {/* The menu of the mobile app, as the popup and the side panel copy its layout */}
-        <View style={[commonWebStyles.contentContainer, spacings.phSm]}>
+        <View style={[commonWebStyles.contentContainer, spacings.ph]}>
           <SettingsMenu />
         </View>
       </TabLayoutWrapperMainContent>

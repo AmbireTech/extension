@@ -130,7 +130,7 @@ const AccountPersonalizeScreen = () => {
         {!(isPinned && hasWalletOpened) && <PinExtension />}
         <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
           <TabLayoutWrapperMainContent>
-            <Panel type="onboarding" spacingsSize="small" style={spacings.ptMd}>
+            <Panel type="onboarding" spacingsSize="small" style={spacings.pt}>
               <SuccessAnimation
                 style={{ ...spacings.mb2Xl, ...flexbox.alignSelfCenter, ...spacings.mt }}
               />
