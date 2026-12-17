@@ -1,77 +1,77 @@
-import React, { ReactNode, useCallback } from 'react'
-import { View, ViewStyle } from 'react-native'
-import ToggleSwitch from 'toggle-switch-react-native'
+import React, { useCallback, useEffect } from 'react'
+import { Pressable } from 'react-native'
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming
+} from 'react-native-reanimated'
 
-import Text, { Props as TextProps } from '@common/components/Text'
+import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
-import spacings from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
-import flexbox from '@common/styles/utils/flexbox'
 
+import getStyles, {
+  SWITCH_ANIMATION_DURATION,
+  SWITCH_DISABLED_OPACITY,
+  SWITCH_KNOB_TRAVEL
+} from './styles'
 import { ToggleProps } from './Toggle'
 
-interface Props extends Omit<ToggleProps, 'toggleStyle' | 'trackStyle'> {
-  labelProps?: TextProps
-  toggleStyle?: ViewStyle
-  trackStyle?: ViewStyle
-  children?: ReactNode
-}
+// Lets a finger slightly off the 31 tall switch still hit it
+const HIT_SLOP = { top: 8, bottom: 8, left: 4, right: 4 }
 
-const Toggle = ({ isOn, onToggle, label, style, disabled, trackStyle, toggleStyle }: Props) => {
-  const { theme } = useTheme()
+const Toggle = ({
+  isOn,
+  onToggle,
+  label,
+  labelProps,
+  style,
+  disabled,
+  children,
+  testID
+}: ToggleProps) => {
+  const { theme, styles } = useTheme(getStyles)
+  const progress = useSharedValue(isOn ? 1 : 0)
+  const switchOff = String(theme.switchOff)
+  const switchOn = String(theme.switchOn)
+
+  useEffect(() => {
+    progress.set(withTiming(isOn ? 1 : 0, { duration: SWITCH_ANIMATION_DURATION }))
+  }, [isOn, progress])
+
+  const trackAnimatedStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.get(), [0, 1], [switchOff, switchOn])
+  }))
+  const knobAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: progress.get() * SWITCH_KNOB_TRAVEL }]
+  }))
 
   // After onToggle, so turning the haptics setting on ticks and turning it off stays silent
-  const handleToggle = useCallback(
-    (nextIsOn: boolean) => {
-      onToggle(nextIsOn)
-      playHaptic('selection')
-    },
-    [onToggle]
-  )
+  const handlePress = useCallback(() => {
+    onToggle(!isOn)
+    playHaptic('selection')
+  }, [isOn, onToggle])
 
   return (
-    <View style={[flexbox.alignCenter, flexbox.directionRow, { flexShrink: 0 }, style]}>
-      <ToggleSwitch
-        isOn={isOn}
-        disabled={disabled}
-        onToggle={handleToggle}
-        thumbOnStyle={{
-          width: 16,
-          height: 16,
-          borderRadius: 50,
-          backgroundColor: String(theme.neutral300),
-          transform: [{ translateX: 10 }],
-          ...toggleStyle
-        }}
-        thumbOffStyle={{
-          width: 16,
-          height: 16,
-          borderRadius: 50,
-          backgroundColor: String(theme.neutral300),
-          transform: [{ translateX: -4 }],
-          ...toggleStyle
-        }}
-        trackOnStyle={{
-          width: 28,
-          height: 12,
-          padding: 0,
-          ...spacings.mrSm,
-          backgroundColor: hexToRgba(String(theme.switchOn)),
-          ...trackStyle
-        }}
-        trackOffStyle={{
-          width: 28,
-          height: 12,
-          padding: 0,
-          backgroundColor: hexToRgba(String(theme.switchOff)),
-          ...spacings.mrSm,
-          ...trackStyle
-        }}
-        hitSlop={{ top: 15, bottom: 15, left: 5, right: 5 }}
-      />
-      {!!label && <Text>{label}</Text>}
-    </View>
+    <Pressable
+      onPress={handlePress}
+      disabled={disabled}
+      hitSlop={HIT_SLOP}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: isOn, disabled }}
+      testID={testID}
+      style={[styles.container, disabled && { opacity: SWITCH_DISABLED_OPACITY }, style]}
+    >
+      <Animated.View style={[styles.track, trackAnimatedStyle]}>
+        <Animated.View style={[styles.knob, knobAnimatedStyle]}>{children}</Animated.View>
+      </Animated.View>
+      {!!label && (
+        <Text style={styles.label} {...labelProps}>
+          {label}
+        </Text>
+      )}
+    </Pressable>
   )
 }
 

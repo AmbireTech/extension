@@ -187,13 +187,21 @@ const ThemeColors = {
   separator: NEUTRAL_PRIMITIVES.neutral300,
   /** Secondary label under a sheet title or a row title */
   label2: NEUTRAL_PRIMITIVES.neutral700,
-  /** Switch track when on */
+  /** Switch track when on, the iOS green */
   switchOn: {
-    [THEME_TYPES.LIGHT]: FEEDBACK_PRIMITIVES.success400[THEME_TYPES.LIGHT],
+    [THEME_TYPES.LIGHT]: '#34C759',
     [THEME_TYPES.DARK]: '#30D158'
   },
-  /** Switch track when off */
-  switchOff: NEUTRAL_PRIMITIVES.neutral600,
+  /** Switch track when off, see-through like the iOS one */
+  switchOff: {
+    [THEME_TYPES.LIGHT]: 'rgba(120, 120, 128, 0.16)',
+    [THEME_TYPES.DARK]: 'rgba(120, 120, 128, 0.32)'
+  },
+  /** The switch knob, white in both themes like iOS. Draw an icon on it in `surfaceInverse` */
+  switchKnob: {
+    [THEME_TYPES.LIGHT]: '#FFFFFF',
+    [THEME_TYPES.DARK]: '#FFFFFF'
+  },
   /** The handle at the top of a bottom sheet */
   grabber: NEUTRAL_PRIMITIVES.neutral600,
   /** A dark surface that stays dark in both themes (hardware wallet tiles, the dashboard overview) */
