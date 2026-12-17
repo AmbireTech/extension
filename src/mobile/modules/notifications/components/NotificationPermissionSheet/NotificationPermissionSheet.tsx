@@ -2,6 +2,8 @@ import React from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import BellIcon from '@common/assets/svg/BellIcon'
+import NewsletterIcon from '@common/assets/svg/NewsletterIcon'
+import TransactionsIcon from '@common/assets/svg/TransactionsIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import Button from '@common/components/Button'
@@ -12,7 +14,6 @@ import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import NotificationInfoRow from '../NotificationInfoRow'
-import { NEWS_ICON, TRANSACTIONS_ICON } from '../NotificationInfoRow/rowIcons'
 
 interface Props {
   sheetRef: React.RefObject<any>
@@ -60,12 +61,12 @@ const NotificationPermissionSheet = ({ sheetRef, closeBottomSheet, onAllow, isBl
         <BellIcon width={44} height={44} color={theme.primaryAccent} />
       </View>
       <NotificationInfoRow
-        icon={TRANSACTIONS_ICON}
+        Icon={TransactionsIcon}
         title={t('Your transactions')}
         description={t('When one goes through or fails, even while the app is closed.')}
       />
       <NotificationInfoRow
-        icon={NEWS_ICON}
+        Icon={NewsletterIcon}
         title={t('News and offers')}
         description={t(
           'New versions, rewards and new features. You can turn off each kind in Settings.'
