@@ -222,7 +222,7 @@ const KeyStoreUnlockScreen = () => {
             {!!hasKeystoreRecovery && (
               <Button
                 text={t('Forgot extension password?')}
-                type="ghost2"
+                type="ghost"
                 hasBottomSpacing={false}
                 onPress={() => alert('Coming soon!')}
                 style={spacings.mtSm}

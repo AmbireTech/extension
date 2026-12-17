@@ -442,7 +442,7 @@ const MevProtectionSetupSheet = ({
       {step === 1 ? (
         <>
           <Button
-            type="outline"
+            type="secondary"
             text={t('Not now')}
             onPress={close}
             hasBottomSpacing={false}
@@ -460,7 +460,7 @@ const MevProtectionSetupSheet = ({
       ) : (
         <>
           <Button
-            type="outline"
+            type="secondary"
             text={t('Back')}
             onPress={() => setStep(1)}
             // A check that ends after going back would still turn protection on

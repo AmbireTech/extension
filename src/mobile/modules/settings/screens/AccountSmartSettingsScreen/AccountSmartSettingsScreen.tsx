@@ -312,7 +312,7 @@ const AccountSmartSettingsScreen = () => {
                       }
                     >
                       <Button
-                        type="info"
+                        type="primary"
                         size="small"
                         disabled={!!installStep}
                         style={spacings.mb0}
@@ -361,17 +361,13 @@ const AccountSmartSettingsScreen = () => {
                     {row.isLoading && <SkeletonLoader width={84} height={40} />}
                     {!row.isLoading && (
                       <Button
-                        type={row.delegatedContract ? 'danger' : 'success'}
+                        type={row.delegatedContract ? 'danger' : 'secondary'}
                         size="small"
                         hasBottomSpacing={false}
                         style={[
-                          { minWidth: 84, height: 40 },
+                          { minWidth: 84 },
                           // A light green Enable, to match the light red Revoke
-                          !row.delegatedContract && {
-                            backgroundColor: theme.successBackground,
-                            borderWidth: 1,
-                            borderColor: theme.successDecorative
-                          }
+                          !row.delegatedContract && { backgroundColor: theme.successBackground }
                         ]}
                         textStyle={!row.delegatedContract && { color: theme.successText }}
                         // An unsupported Ledger can't sign either, as the warning above explains

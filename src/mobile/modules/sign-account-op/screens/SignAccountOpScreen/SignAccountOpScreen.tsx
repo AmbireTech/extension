@@ -141,7 +141,6 @@ const SignAccountOpScreen = () => {
     primaryButtonText,
     signButtonText,
     holdToSignButtonText,
-    extremeGasFeeSignButtonType,
     shouldHoldToProceed,
     holdToProceedButtonType,
     disabledReason,
@@ -448,7 +447,6 @@ const SignAccountOpScreen = () => {
               shouldRejectOnchain={shouldRejectOnchain}
               isRejectDisabled={isCancelDisabled}
               holdToProceedButtonType={holdToProceedButtonType}
-              signButtonType={extremeGasFeeSignButtonType}
               onClose={isSpeedUpNotNeeded ? handleCloseAccountOp : undefined}
             />
           </View>

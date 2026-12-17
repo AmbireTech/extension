@@ -134,7 +134,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                         }
                       >
                         <Button
-                          type="info"
+                          type="primary"
                           size="small"
                           disabled={!!installStep}
                           style={spacings.mb0}
@@ -296,17 +296,13 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                           }
                         >
                           <Button
-                            type={!delegatedContract ? 'success' : 'danger'}
-                            size="tiny"
+                            type={!delegatedContract ? 'secondary' : 'danger'}
+                            size="small"
                             style={[
                               spacings.mb0,
                               { minWidth: 78 },
                               // A light green Enable, to match the light red Revoke
-                              !delegatedContract && {
-                                backgroundColor: theme.successBackground,
-                                borderWidth: 1,
-                                borderColor: theme.successDecorative
-                              }
+                              !delegatedContract && { backgroundColor: theme.successBackground }
                             ]}
                             textStyle={!delegatedContract && { color: theme.successText }}
                             // An unsupported Ledger can't sign either, as the warning above explains

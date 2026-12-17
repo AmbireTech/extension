@@ -163,7 +163,7 @@ const Footer: FC<Props> = ({
     >
       <Button
         text={t('Open explorer')}
-        type="outline"
+        type="secondary"
         onPress={handleOpenExplorer}
         size={buttonSize}
         disabled={areExplorerButtonsDisabled}
@@ -198,7 +198,7 @@ const Footer: FC<Props> = ({
       })}
     >
       <Button
-        type="tertiary"
+        type="secondary"
         text={t('Repeat')}
         onPress={handleRepeatTransaction}
         size={buttonSize}

@@ -10,7 +10,7 @@ import spacings from '@common/styles/spacings'
 
 import type { LatticePendingPairing } from '@common/modules/hardware-wallets/controllers/LatticeController'
 
-import { LATTICE_SECONDARY_BUTTON_TYPE, LatticeStepParts } from './latticeStepLayout'
+import { LatticeStepParts } from './latticeStepLayout'
 import usePairingCodeSecondsLeft from './usePairingCodeSecondsLeft'
 
 // The input shows its info label at 10px, too small for the time left, which the user must notice
@@ -108,7 +108,7 @@ const useLatticePairingCodeForm = ({
         testID="lattice-pairing-code-button"
       />
       <Button
-        type={LATTICE_SECONDARY_BUTTON_TYPE}
+        type="secondary"
         text={t('Get a new code')}
         // While a code is shown, the Lattice1 refuses to show another one
         disabled={isBusy || secondsLeft > 0}
@@ -116,7 +116,7 @@ const useLatticePairingCodeForm = ({
         testID="lattice-new-code-button"
       />
       <Button
-        type={LATTICE_SECONDARY_BUTTON_TYPE}
+        type="secondary"
         // Not "Back", which the screen's header already has to leave the screen: this goes back
         // to the device ID and password
         text={isReconnect ? t('Use another Lattice1') : t('Change device ID')}

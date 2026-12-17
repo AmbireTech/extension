@@ -18,21 +18,17 @@ import getStyles from './styles'
 
 export { BUTTON_HEIGHT } from './styles'
 
-type ButtonTypes =
-  | 'primary'
-  | 'secondary'
-  | 'tertiary'
-  // Use danger if the button is a secondary action and dangerFilled
-  // if it's the primary action on the screen
-  | 'danger'
-  | 'dangerFilled'
-  | 'outline'
-  | 'ghost'
-  | 'ghost2'
-  | 'warning'
-  | 'info'
-  | 'success'
-  | 'gray'
+/**
+ * The looks of the new design:
+ * - `primary`: the accent fill. One per view
+ * - `secondary`: the grey fill, for every other action
+ * - `danger`: the red tint with red text (Cancel in a request, a destructive secondary action)
+ * - `dangerFilled`: the red fill with white text, when the destructive action is the primary one
+ * - `outline`: the accent outline with accent text, a quiet link inside a row or card
+ *   ("Reduce fee", "Tier details")
+ * - `ghost`: no fill until hovered, for a text-only action
+ */
+type ButtonTypes = 'primary' | 'secondary' | 'danger' | 'dangerFilled' | 'outline' | 'ghost'
 
 // We should rethink these sizes
 type ButtonSizes = 'regular' | 'smaller' | 'small' | 'large' | 'tiny'
@@ -42,6 +38,7 @@ export interface Props extends PressableProps {
   size?: ButtonSizes
   textStyle?: any
   textUnderline?: boolean
+  /** Colours the text, the icon and an `outline`'s border in place of the type's own colour */
   accentColor?: ColorValue
   hasBottomSpacing?: boolean
   containerStyle?: PressableProps['style']
@@ -79,11 +76,10 @@ const ButtonInnerContainer = ({
 } & PressableProps) => {
   const { theme } = useTheme()
 
-  const buttonInnerContainerColors = useMemo(
+  const buttonInnerContainerColors: { [key in ButtonTypes]: AnimationValues[] } = useMemo(
     () => ({
       primary: [],
       secondary: [],
-      tertiary: [],
       danger: [],
       dangerFilled: [],
       outline: [],
@@ -93,13 +89,7 @@ const ButtonInnerContainer = ({
           from: 'transparent',
           to: theme.fill
         }
-      ],
-      ghost2: [],
-      warning: [],
-      info: [],
-      info2: [],
-      success: [],
-      gray: []
+      ]
     }),
     [theme]
   )
@@ -192,19 +182,10 @@ const Button = ({
     disabled: !!disabled || !submitOnEnter
   })
 
-  // The 12 types draw 4 looks: accent (primary), grey fill, destructive and ghost
   const buttonColors: {
     [key in ButtonTypes]: AnimationValues[]
-  } = useMemo(() => {
-    const greyFill: AnimationValues[] = [
-      {
-        property: 'backgroundColor',
-        from: theme.fill,
-        to: theme.fillHovered
-      }
-    ]
-
-    return {
+  } = useMemo(
+    () => ({
       primary: [
         {
           property: 'backgroundColor',
@@ -212,18 +193,18 @@ const Button = ({
           to: theme.primaryAccentHovered
         }
       ],
-      secondary: greyFill,
-      tertiary: greyFill,
-      outline: greyFill,
-      gray: greyFill,
-      warning: greyFill,
-      info: greyFill,
-      success: greyFill,
+      secondary: [
+        {
+          property: 'backgroundColor',
+          from: theme.fill,
+          to: theme.fillHovered
+        }
+      ],
       danger: [
         {
           property: 'backgroundColor',
-          from: theme.errorBackground,
-          to: hexToRgba(theme.errorFill, 0.16)
+          from: theme.dangerSoft,
+          to: theme.dangerSoftHovered
         }
       ],
       dangerFilled: [
@@ -233,10 +214,17 @@ const Button = ({
           to: hexToRgba(theme.errorFill, 0.85)
         }
       ],
-      ghost: [],
-      ghost2: []
-    }
-  }, [theme])
+      outline: [
+        {
+          property: 'backgroundColor',
+          from: hexToRgba(theme.primaryAccent, 0),
+          to: hexToRgba(theme.primaryAccent, 0.08)
+        }
+      ],
+      ghost: []
+    }),
+    [theme]
+  )
 
   const [buttonContainerBind, buttonContainerAnimatedStyle] = useMultiHover({
     values: buttonColors[type],
@@ -246,16 +234,10 @@ const Button = ({
   const containerStyles: { [key in ButtonTypes]: ViewStyle } = {
     primary: styles.buttonContainerFilled,
     secondary: styles.buttonContainerFilled,
-    tertiary: styles.buttonContainerFilled,
-    outline: styles.buttonContainerFilled,
-    gray: styles.buttonContainerFilled,
-    warning: styles.buttonContainerFilled,
-    info: styles.buttonContainerFilled,
-    success: styles.buttonContainerFilled,
     danger: styles.buttonContainerFilled,
     dangerFilled: styles.buttonContainerFilled,
-    ghost: styles.buttonContainerGhost,
-    ghost2: {}
+    outline: styles.buttonContainerOutline,
+    ghost: styles.buttonContainerGhost
   }
 
   const containerStylesSizes: { [key in ButtonSizes]: ViewStyle } = {
@@ -269,52 +251,18 @@ const Button = ({
   const buttonTextColors: {
     [key in ButtonTypes]: AnimationValues[]
   } = useMemo(() => {
-    const primaryText: AnimationValues[] = [
-      {
-        property: 'color',
-        from: theme.primaryText,
-        to: theme.primaryText
-      }
+    const textColor = (color: ColorValue): AnimationValues[] => [
+      { property: 'color', from: color, to: color }
     ]
 
     return {
-      primary: [
-        {
-          property: 'color',
-          from: theme.onAccent,
-          to: theme.onAccent
-        }
-      ],
-      secondary: primaryText,
-      tertiary: primaryText,
-      outline: primaryText,
-      gray: primaryText,
-      warning: primaryText,
-      info: primaryText,
-      success: primaryText,
-      ghost: primaryText,
-      danger: [
-        {
-          property: 'color',
-          from: theme.errorText,
-          to: theme.errorText
-        }
-      ],
-      dangerFilled: [
-        {
-          property: 'color',
-          // White on the red fill in both themes: onAccent is dark on the dark theme
-          from: '#fff',
-          to: '#fff'
-        }
-      ],
-      ghost2: [
-        {
-          property: 'color',
-          from: theme.secondaryText,
-          to: theme.primaryText
-        }
-      ]
+      primary: textColor(theme.onAccent),
+      secondary: textColor(theme.primaryText),
+      danger: textColor(theme.errorText),
+      // White on the red fill in both themes: onAccent is dark on the dark theme
+      dangerFilled: textColor('#fff'),
+      outline: textColor(theme.primaryAccent),
+      ghost: textColor(theme.primaryText)
     }
   }, [theme])
 

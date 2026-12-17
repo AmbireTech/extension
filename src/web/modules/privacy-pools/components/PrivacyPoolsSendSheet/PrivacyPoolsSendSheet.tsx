@@ -32,7 +32,7 @@ const getHoldButtonType = (rating: PrivacyPoolsRating | undefined) => {
   if (rating === 'standard') return null
   if (rating === 'traceable') return 'dangerFilled'
 
-  return 'warning'
+  return 'primary'
 }
 
 interface Props {

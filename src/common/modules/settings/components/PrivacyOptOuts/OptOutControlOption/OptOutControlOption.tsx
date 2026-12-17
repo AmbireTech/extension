@@ -141,7 +141,7 @@ const OptOutControlOption = (opts: Opts) => {
       >
         {action ? (
           <Button
-            type="success"
+            type="secondary"
             size="smaller"
             style={spacings.phLg}
             text={action.text}

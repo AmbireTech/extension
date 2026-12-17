@@ -278,7 +278,7 @@ const ImportExistingAccountSelectorScreen = () => {
       return (
         <Button
           key={title}
-          type="tertiary"
+          type="secondary"
           onPress={onPress}
           testID={getImportMethodTestID(title)}
           childrenContainerStyle={{

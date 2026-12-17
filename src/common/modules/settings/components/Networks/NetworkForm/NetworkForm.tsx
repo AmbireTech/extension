@@ -781,7 +781,7 @@ const NetworkForm = ({
             <Button
               onPress={onCancel}
               text={t('Cancel')}
-              type="outline"
+              type="secondary"
               hasBottomSpacing={false}
               style={[
                 flexbox.flex1,
@@ -911,7 +911,7 @@ const NetworkForm = ({
                             ? t('Adding...')
                             : t('Add')
                         }
-                        type="gray"
+                        type="secondary"
                         disabled={
                           !value.length ||
                           (!!errors.rpcUrl && errors.rpcUrl.message !== NO_RPC_URL_ERROR) ||

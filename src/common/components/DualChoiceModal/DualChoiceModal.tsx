@@ -78,7 +78,7 @@ const DualChoiceModal: FC<Props> = ({
             <Button
               text={secondaryButtonText}
               onPress={onSecondaryButtonPress}
-              type="tertiary"
+              type="secondary"
               hasBottomSpacing={false}
               style={flexbox.flex1}
               testID={secondaryButtonTestID}
@@ -126,7 +126,7 @@ const DualChoiceModal: FC<Props> = ({
           <Button
             text={secondaryButtonText}
             onPress={onSecondaryButtonPress}
-            type="tertiary"
+            type="secondary"
             hasBottomSpacing={false}
             size="large"
             style={[styles.button, isCompactLayout ? styles.buttonCompact : spacings.mr]}

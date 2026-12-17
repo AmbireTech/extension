@@ -82,7 +82,7 @@ const AccountPersonalizeScreen = () => {
             {!!addMoreText && (
               <Button
                 testID="add-more-accounts-btn"
-                type="outline"
+                type="secondary"
                 text={addMoreText}
                 // Adding more accounts is a step forward, even when the picker
                 // is the screen this flow arrived from (hardware wallets).

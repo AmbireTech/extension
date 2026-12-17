@@ -131,7 +131,6 @@ const DualChoiceWarningModal = ({
   descriptionStyle?: TextStyle
   type?: Type
 }) => {
-  const { theme } = useTheme()
   const { isCompactLayout } = useCompactLayout()
   const isInSheet = useIsInsideBottomSheet()
 
@@ -161,7 +160,7 @@ const DualChoiceWarningModal = ({
           testID="dual-choice-modal-primary-button"
           text={primaryButtonText}
           onPress={onPrimaryButtonPress}
-          type={type === 'error' ? 'dangerFilled' : type}
+          type={type === 'error' ? 'dangerFilled' : 'primary'}
           hasBottomSpacing={false}
           size={isCompactLayout ? 'regular' : 'smaller'}
           style={isCompactLayout ? { flexGrow: 1 } : undefined}
@@ -173,7 +172,6 @@ const DualChoiceWarningModal = ({
             onPress={onSecondaryButtonPress}
             type="secondary"
             hasBottomSpacing={false}
-            accentColor={theme.secondaryText}
             size={isCompactLayout ? 'regular' : 'smaller'}
             {...secondaryButtonProps}
             style={[

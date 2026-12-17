@@ -88,7 +88,7 @@ const AlertPrimaryButton = React.memo(
     return (
       <Button
         {...rest}
-        type="info"
+        type="secondary"
         accentColor={textColor}
         style={[{ backgroundColor, borderWidth: 0 }, style] as StyleProp<ViewStyle>}
         textStyle={[{ color: textColor }, textStyle] as StyleProp<TextStyle>}
@@ -181,7 +181,7 @@ const Alert = ({
 
   const secondaryButton = !!secondaryButtonProps && (
     <Button
-      type="outline"
+      type="secondary"
       size="small"
       hasBottomSpacing={false}
       {...secondaryButtonProps}

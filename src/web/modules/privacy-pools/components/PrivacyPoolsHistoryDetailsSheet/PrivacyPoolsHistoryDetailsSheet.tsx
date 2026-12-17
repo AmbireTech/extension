@@ -135,7 +135,7 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
         />
         <Button
           text={t('Open explorer')}
-          type="outline"
+          type="secondary"
           size="smaller"
           onPress={openExplorer}
           hasBottomSpacing={false}

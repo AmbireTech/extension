@@ -27,7 +27,7 @@ export const isWalletStakingToken = ({
 
 const SwapAndBridgeFeeCardContent = () => {
   const { t } = useTranslation()
-  const { styles, theme } = useTheme(getStyles)
+  const { styles } = useTheme(getStyles)
   const { navigate } = useNavigation()
   const {
     ref: feeInfoSheetRef,
@@ -63,7 +63,6 @@ const SwapAndBridgeFeeCardContent = () => {
             text={t('View fee tiers')}
             type="outline"
             size="small"
-            accentColor={theme.primaryAccent}
             onPress={handleViewFeeTiers}
             hasBottomSpacing={false}
             submitOnEnter={false}

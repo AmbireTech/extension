@@ -385,7 +385,7 @@ const SmartAccountImportScreen = () => {
                     {t('or')}
                   </Text>
                   <Button
-                    type="outline"
+                    type="secondary"
                     size="tiny"
                     style={{ height: 40, ...spacings.phSm }}
                     text={t('Browse files')}

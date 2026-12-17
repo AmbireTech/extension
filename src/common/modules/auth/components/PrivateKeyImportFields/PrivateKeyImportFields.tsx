@@ -53,7 +53,7 @@ const PrivateKeyImportFields: FC<Props> = ({
         />
       ))}
       <Button
-        type="outline"
+        type="secondary"
         testID="add-one-more-private-key"
         disabled={!canAddMore}
         style={{ height: 40 }}

@@ -127,8 +127,7 @@ jest.mock('@common/hooks/useExtremeGasFeeWarning', () => ({
   default: () => ({
     isActive: false,
     isProceedDelayed: false,
-    remainingSeconds: 0,
-    signButtonType: 'primary'
+    remainingSeconds: 0
   })
 }))
 

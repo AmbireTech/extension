@@ -392,8 +392,7 @@ const AccountsOnPageList = ({
                       text={accountPickerState.linkedAccountsError}
                       buttonProps={{
                         onPress: handleRetryFindingLinkedAccounts,
-                        text: t('Retry'),
-                        type: 'warning'
+                        text: t('Retry')
                       }}
                     />
                   )}

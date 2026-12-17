@@ -9,12 +9,7 @@ import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import LatticePairingStatus from './LatticePairingStatus'
-import {
-  LATTICE_SECONDARY_BUTTON_TYPE,
-  LatticeStepLayout,
-  LatticeStepParts,
-  renderStepInline
-} from './latticeStepLayout'
+import { LatticeStepLayout, LatticeStepParts, renderStepInline } from './latticeStepLayout'
 import useLatticeCredentialsForm from './useLatticeCredentialsForm'
 import useLatticePairing, { LatticePairing } from './useLatticePairing'
 import useLatticePairingCodeForm from './useLatticePairingCodeForm'
@@ -136,7 +131,7 @@ const LatticePairingSteps = ({
             testID="lattice-retry-button"
           />
           <Button
-            type={LATTICE_SECONDARY_BUTTON_TYPE}
+            type="secondary"
             text={t('Use another Lattice1')}
             disabled={isBusy}
             onPress={switchToAnotherLattice}

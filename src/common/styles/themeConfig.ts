@@ -161,6 +161,16 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: 'rgba(118, 118, 128, 0.12)',
     [THEME_TYPES.DARK]: 'rgba(118, 118, 128, 0.24)'
   },
+  /** Destructive buttons that aren't the primary action (Cancel in a request), with `errorText` text */
+  dangerSoft: {
+    [THEME_TYPES.LIGHT]: 'rgba(215, 0, 21, 0.1)',
+    [THEME_TYPES.DARK]: 'rgba(255, 112, 137, 0.16)'
+  },
+  /** `dangerSoft` on hover */
+  dangerSoftHovered: {
+    [THEME_TYPES.LIGHT]: 'rgba(215, 0, 21, 0.16)',
+    [THEME_TYPES.DARK]: 'rgba(255, 112, 137, 0.24)'
+  },
   /** `fill` on hover (iOS systemFill) */
   fillHovered: {
     [THEME_TYPES.LIGHT]: 'rgba(118, 118, 128, 0.2)',

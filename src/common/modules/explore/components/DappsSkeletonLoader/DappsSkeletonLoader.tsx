@@ -79,7 +79,7 @@ const DappsSkeletonLoader = () => {
             </Text>
             <Button
               text={t('Try again')}
-              type="warning"
+              type="secondary"
               onPress={() => {
                 dappsDispatch({
                   type: 'method',

@@ -227,7 +227,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
               )}
               {canActivateSafe && (
                 <Button
-                  type="outline"
+                  type="secondary"
                   size="tiny"
                   hasBottomSpacing={false}
                   style={[spacings.mlTy, { minWidth: 78, height: 28 }]}

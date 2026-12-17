@@ -57,7 +57,7 @@ const SyncBottomSheet = ({ sheetRef, closeBottomSheet, onExportPress, onImportPr
         <SyncDevicesIcon width={HERO_SIZE / 2} height={HERO_SIZE / 2} color={theme.primaryAccent} />
       </View>
       <Button
-        type="tertiary"
+        type="secondary"
         text={isMobile ? t('Export to extension') : t('Export to mobile')}
         onPress={onExportPress}
         childrenPosition="left"
@@ -66,7 +66,7 @@ const SyncBottomSheet = ({ sheetRef, closeBottomSheet, onExportPress, onImportPr
         <ExportIcon width={20} height={20} />
       </Button>
       <Button
-        type="tertiary"
+        type="secondary"
         text={isMobile ? t('Import from extension') : t('Import from mobile')}
         onPress={onImportPress}
         childrenPosition="left"
