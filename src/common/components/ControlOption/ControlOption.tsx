@@ -18,7 +18,8 @@ import { openInTab } from '@common/utils/links'
 interface Props {
   title: string
   titleAccessory?: React.ReactNode
-  description: string
+  /** Left out for a row whose title says it all */
+  description?: string
   /** Overrides the default description size (12 on mobile or below the title, 14 on web) */
   descriptionFontSize?: number
   forceDescriptionOnMobile?: boolean
@@ -77,7 +78,7 @@ const ControlOption: FC<Props> = ({
     }).catch(() => addToast(t('Failed to open link')))
   }
 
-  const isDescriptionShown = isWeb || !!forceDescriptionOnMobile
+  const isDescriptionShown = !!description && (isWeb || !!forceDescriptionOnMobile)
   const iconElement = isWeb && !!renderIcon && (
     <View style={{ minWidth: 24, ...flexbox.center }}>{renderIcon}</View>
   )
