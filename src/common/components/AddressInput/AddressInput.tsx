@@ -13,7 +13,7 @@ import AddressInputFixNotice, {
   isFixableErrorId
 } from '@common/components/AddressInput/AddressInputFixNotice'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
-import IconButton, { IconButtonSurface } from '@common/components/IconButton'
+import IconButton, { getFieldIconButtonSurface } from '@common/components/IconButton'
 import Input, { InputProps } from '@common/components/Input'
 import NameServiceIcon from '@common/components/NameServiceIcon'
 import Text from '@common/components/Text'
@@ -31,6 +31,10 @@ import { setStringAsync } from '@common/utils/clipboard'
 import getStyles from './styles'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+// A web row can't shorten an address in its middle to fit, so the contact in a field, next to
+// its copy and clear buttons, gets a fixed length that fits the popup
+const WEB_CONTACT_ADDRESS_MAX_LENGTH = 32
 
 interface Props extends InputProps {
   withDetails?: boolean
@@ -89,9 +93,9 @@ const AddressInput: React.FC<Props> = ({
   const { t } = useTranslation()
   const { addToast } = useToast()
   const { styles, theme } = useTheme(getStyles)
-  // The field is white unless the caller fills it
-  const fieldButtonSurface: IconButtonSurface =
-    rest.backgroundColor && rest.backgroundColor !== theme.primaryBackground ? 'filled' : 'white'
+  const fieldButtonSurface = getFieldIconButtonSurface(theme, rest.backgroundColor)
+  const contactAddressMaxLength =
+    plainAddressMaxLength ?? (isWeb ? WEB_CONTACT_ADDRESS_MAX_LENGTH : undefined)
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: domains } = useController('DomainsController', selectDomains)
   const { addressInputLabel } = useEnabledNameServices()
@@ -265,7 +269,7 @@ const AddressInput: React.FC<Props> = ({
                 }}
                 address={address}
                 addressHighlight={addressHighlight}
-                plainAddressMaxLength={plainAddressMaxLength}
+                plainAddressMaxLength={contactAddressMaxLength}
                 name={
                   (contacts.find((c) => c.address.toLowerCase() === address.toLowerCase())?.name ||
                     resolvedDomainName) ??

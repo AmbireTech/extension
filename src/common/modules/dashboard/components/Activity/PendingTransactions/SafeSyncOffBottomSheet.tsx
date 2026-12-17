@@ -41,7 +41,6 @@ const SafeSyncOffBottomSheet = ({ sheetRef, closeBottomSheet }: Props) => {
         onPrimaryButtonPress={handleTurnOn}
         secondaryButtonText={t('Not now')}
         onSecondaryButtonPress={closeBottomSheet}
-        onCloseIconPress={closeBottomSheet}
       />
     </BottomSheet>
   )

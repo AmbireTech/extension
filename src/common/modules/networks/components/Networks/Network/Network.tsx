@@ -1,5 +1,5 @@
 import React, { FC, useCallback } from 'react'
-import { Animated, View } from 'react-native'
+import { View } from 'react-native'
 
 import { canPriceNetwork } from '@ambire-common/libs/tokenPrices/canPriceNetwork'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
@@ -114,8 +114,18 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
         </Text>
         {/* A Privacy Pools account has no address to show in an explorer */}
         {!isPrivacyPoolsAccount && (
+          // A bare icon next to the name, as a circle around it looks out of place there.
           // Shown on hover and on the selected network only
-          <Animated.View
+          <AnimatedPressable
+            // Bind the parent animation so its hover state doesn't get lost
+            // when hovering over the explorer icon
+            onHoverIn={triggerHovered}
+            onPress={handleOpenBlockExplorer}
+            dataSet={createGlobalTooltipDataSet({
+              id: tooltipBlockExplorerMissingId,
+              content: NO_BLOCK_EXPLORER_AVAILABLE_TOOLTIP,
+              hidden: !isBlockExplorerMissing
+            })}
             style={[
               spacings.mlSm,
               explorerIconAnimStyle,
@@ -123,29 +133,16 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
                 !isInternalNetwork && { opacity: 1 }
             ]}
           >
-            <IconButton
-              size="small"
-              surface={rowButtonSurface}
-              // Bind the parent animation so its hover state doesn't get lost
-              // when hovering over the explorer icon
-              onHoverIn={triggerHovered}
-              onPress={handleOpenBlockExplorer}
-              accessibilityLabel={t('Open in explorer')}
-              dataSet={createGlobalTooltipDataSet({
-                id: tooltipBlockExplorerMissingId,
-                content: NO_BLOCK_EXPLORER_AVAILABLE_TOOLTIP,
-                hidden: !isBlockExplorerMissing
-              })}
-              icon={
-                <OpenIcon
-                  width={16}
-                  height={16}
-                  color={theme.secondaryText}
-                  style={isBlockExplorerMissing && { opacity: 0.4 }}
-                />
-              }
-            />
-          </Animated.View>
+            {({ hovered }: any) => (
+              // 20 draws the redrawn icon as big as the old one at 24
+              <OpenIcon
+                width={20}
+                height={20}
+                color={hovered ? theme.primaryText : theme.iconPrimary}
+                style={isBlockExplorerMissing && { opacity: 0.4 }}
+              />
+            )}
+          </AnimatedPressable>
         )}
       </View>
       <View style={[flexbox.alignCenter, flexbox.directionRow]}>

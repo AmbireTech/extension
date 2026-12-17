@@ -351,7 +351,6 @@ const Account = ({
     }
   }
 
-  // With a menu, the name is renamed from it, so it shows no pencil of its own
   // The row's buttons are one step off its background
   const getButtonSurface = (): IconButtonSurface => {
     if (isOnSecondaryBackground && !isSelectable) return 'white'
@@ -361,6 +360,7 @@ const Account = ({
   }
   const buttonSurface = getButtonSurface()
 
+  // With a menu, the name is renamed from it, so it shows no pencil of its own
   const label =
     !withSettings || options.withOptionsButton ? (
       // A read-only label needs no row around it, and this screen mounts one of

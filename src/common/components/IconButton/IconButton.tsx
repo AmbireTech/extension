@@ -1,5 +1,5 @@
 import React, { ComponentProps, FC, ReactNode, useCallback } from 'react'
-import { StyleProp, View, ViewStyle } from 'react-native'
+import { ColorValue, StyleProp, View, ViewStyle } from 'react-native'
 
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -8,7 +8,7 @@ import flexbox from '@common/styles/utils/flexbox'
 
 /**
  * The circle of an icon button in a row, a card or a field. `large` ends a row or card and holds
- * a 20 icon. `small` sits next to a value (a 16 icon) or clears a field (a 14 icon)
+ * a 20 icon. `small` sits next to a value (a 16 icon) or clears a field (an 8 icon)
  */
 export const ICON_BUTTON_SIZES = { large: 36, small: 30 } as const
 
@@ -29,6 +29,13 @@ export const getIconButtonBackground = (theme: ThemeProps, surface: IconButtonSu
   }
   return backgrounds[surface]
 }
+
+/** The surface of a button inside a field: the field is white unless the caller fills it */
+export const getFieldIconButtonSurface = (
+  theme: ThemeProps,
+  fieldBackground?: ColorValue
+): IconButtonSurface =>
+  fieldBackground && fieldBackground !== theme.primaryBackground ? 'filled' : 'white'
 
 // The smallest tap area of a control, drawn smaller or not
 const MIN_TAP_SIZE = 44

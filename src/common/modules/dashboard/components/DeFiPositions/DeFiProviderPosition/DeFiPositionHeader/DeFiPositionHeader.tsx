@@ -5,13 +5,11 @@ import { PositionsByProvider } from '@ambire-common/libs/defiPositions/types'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
-import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
-import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
-import { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
+import useHover, { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import getStyles from '@common/modules/dashboard/components/DeFiPositions/DeFiProviderPosition/styles'
@@ -82,7 +80,9 @@ const DeFiPositionHeader: FC<Props> = ({
       }
     ]
   })
-  const { t } = useTranslation()
+  const [bindOpenIconAnim, openIconAnimStyle] = useHover({
+    preset: 'opacityInverted'
+  })
 
   const dappUrl = useMemo(() => {
     if (siteUrl) return siteUrl
@@ -147,13 +147,15 @@ const DeFiPositionHeader: FC<Props> = ({
               {providerName}
             </Text>
             {dappUrl && (
-              <IconButton
-                surface="filled"
-                size="small"
+              // A bare icon next to the name, as a circle around it looks out of place there.
+              // 12 draws the redrawn icon as big as the old one at 14
+              <AnimatedPressable
                 onPress={openDAppUrl}
-                accessibilityLabel={t('Open app')}
-                icon={<OpenIcon width={16} height={16} color={theme.secondaryText} />}
-              />
+                style={openIconAnimStyle}
+                {...bindOpenIconAnim}
+              >
+                <OpenIcon width={12} height={12} color={theme.secondaryText} />
+              </AnimatedPressable>
             )}
           </View>
           {shouldStackHealthRateBadge && !!healthRate && (

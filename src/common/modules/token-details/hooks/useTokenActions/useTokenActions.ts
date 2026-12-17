@@ -301,7 +301,6 @@ const useTokenActions = (token: TokenResult | null, options: UseTokenActionsOpti
           id: 'swap-or-bridge',
           text: t('Swap or Bridge'),
           icon: SwapAndBridgeIcon,
-          iconWidth: 86,
           onPress: ({ chainId, address }: TokenResult) =>
             navigate(ROUTES.swapAndBridge, {
               state: enableSwapToBuy

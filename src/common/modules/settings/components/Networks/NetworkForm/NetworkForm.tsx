@@ -28,6 +28,7 @@ import NetworkAvailableFeatures from '@common/components/NetworkAvailableFeature
 import NetworkIcon from '@common/components/NetworkIcon'
 import NumberInput from '@common/components/NumberInput'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
+import ScrollableWithMoreHint from '@common/components/ScrollableWithMoreHint'
 import Text from '@common/components/Text'
 import Tooltip from '@common/components/Tooltip'
 import { isMobile, isWeb } from '@common/config/env'
@@ -47,7 +48,6 @@ import {
   NO_RPC_URL_ERROR,
   RpcUrlFormatError
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
-import ScrollableWithMoreHint from '@common/modules/settings/components/Networks/NetworkForm/ScrollableWithMoreHint'
 import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
@@ -833,7 +833,11 @@ const NetworkForm = ({
         <View style={[isWeb && flexbox.directionRow, flexbox.flex1]}>
           <View style={flexbox.flex1}>
             {/* The app hides scrollbars, so this shows when more fields are below */}
-            <ScrollableWithMoreHint backgroundColor={theme.primaryBackground as string}>
+            <ScrollableWithMoreHint
+              backgroundColor={theme.primaryBackground as string}
+              hintText={t('More settings')}
+              hintTestID="network-form-more-settings"
+            >
               <Controller
                 control={control}
                 render={({ field: { onChange, onBlur, value, ref } }) => (

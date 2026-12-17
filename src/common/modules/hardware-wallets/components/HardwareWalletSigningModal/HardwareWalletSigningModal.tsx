@@ -10,7 +10,7 @@ import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
 import DriveIcon from '@common/assets/svg/DriveIcon'
 import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
-import ArrowLeftIcon from '@common/assets/svg/ArrowLeftIcon'
+import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
 import OneKeyBadgeIcon from '@common/assets/svg/OneKeyBadgeIcon'
 import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
@@ -175,8 +175,8 @@ const HardwareWalletSigningModal = ({
             >
               <DriveIcon style={spacings.mrLg} />
               <View style={spacings.mrLg}>
-                <ArrowLeftIcon color={theme.successDecorative} />
-                <ArrowLeftIcon
+                <ArrowRightIcon color={theme.successDecorative} />
+                <ArrowRightIcon
                   color={theme.successDecorative}
                   style={[spacings.mtMi, { transform: [{ rotate: '180deg' }] }]}
                 />

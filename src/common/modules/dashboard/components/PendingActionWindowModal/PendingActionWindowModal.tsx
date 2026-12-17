@@ -106,7 +106,6 @@ const PendingActionWindowModal = () => {
           Icon={PendingActionWindowIcon}
           primaryButtonText={t('Open window')}
           onPrimaryButtonPress={onPrimaryButtonPress}
-          onCloseIconPress={closeBottomSheet}
         />
       </BottomSheet>
     )
