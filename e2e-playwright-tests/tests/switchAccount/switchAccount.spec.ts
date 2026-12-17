@@ -6,10 +6,11 @@ import { test } from 'fixtures/pageObjects'
 
 import { BrowserContext, expect, Page } from '@playwright/test'
 
+import { expectRequestResolved, expectUserRejected } from '../../pages/stubDappPage'
 import {
   clickAndWaitForWindowClose,
   clickButtonThatClosesWindow,
-  REQUEST_WINDOW_CLOSE_TIMEOUT
+  REQUEST_SCREEN_TIMEOUT
 } from '../../utils/requestWindow'
 
 const SMART_ACCOUNT_ADDR: string = SA_ADDRESS
@@ -26,8 +27,6 @@ const MESSAGE = 'Ambire e2e - sign after switching accounts'
 const TRANSACTION_SWITCH_REASON = 'Switch to this account to sign the transaction.'
 const MESSAGE_SWITCH_REASON = 'Switch to this account to sign the message.'
 const SWITCH_ACCOUNT_TITLE = 'Switch account request from'
-
-const REQUEST_SCREEN_TIMEOUT = 30000
 
 type TransactionMethod = 'eth_sendTransaction' | 'wallet_sendCalls'
 
@@ -60,26 +59,6 @@ const getOpenRequestWindows = (context: BrowserContext) =>
   context
     .pages()
     .filter((page) => !page.isClosed() && page.url().includes(mainConstants.urls.requestWindow))
-
-/** Rejects the request on screen, picking "only this one" when the wallet offers more options. */
-const rejectRequest = async (requestWindow: Page, rejectButtonTestID: string) => {
-  const rejectCurrentOption = requestWindow.getByTestId(selectors.rejectRequestOptionCurrent)
-  // Listened for before the click, as the window can close before the click call returns
-  const closePromise = requestWindow.waitForEvent('close', {
-    timeout: REQUEST_WINDOW_CLOSE_TIMEOUT
-  })
-
-  await clickButtonThatClosesWindow(requestWindow.getByTestId(rejectButtonTestID))
-  await Promise.race([
-    closePromise,
-    // When there are no options the window closes and this click can never land
-    rejectCurrentOption.click({ timeout: REQUEST_WINDOW_CLOSE_TIMEOUT }).catch((error) => {
-      if (!requestWindow.isClosed()) throw error
-    })
-  ])
-
-  await closePromise
-}
 
 type DenySwitchCase = {
   name: string
@@ -150,7 +129,7 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
         })
 
         await test.step(`${method}: switching shows the transaction for the smart account`, async () => {
-          await requestWindow.getByTestId(selectors.switchAccountButton).click()
+          await requestWindow.getByTestId(selectors.actionRequestResolveButton).click()
 
           await expect(requestWindow.getByTestId(selectors.transactionCallDyn(0))).toBeVisible({
             timeout: REQUEST_SCREEN_TIMEOUT
@@ -160,12 +139,12 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
         })
 
         await test.step(`${method}: rejecting the transaction tells the app the user refused`, async () => {
-          await rejectRequest(requestWindow, selectors.transactionButtonReject)
+          await pages.dappRequest.rejectRequest(requestWindow, selectors.transactionButtonReject)
 
-          expect(await pages.stubDapp.getRequestOutcome(requestId)).toMatchObject({
-            status: 'rejected',
-            code: mainConstants.dappErrorCodes.userRejected
-          })
+          expectUserRejected(
+            `${method}: rejecting the transaction`,
+            await pages.stubDapp.getRequestOutcome(requestId)
+          )
         })
       }
     })
@@ -210,7 +189,7 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
       })
 
       await test.step('switching shows both transactions in one batch', async () => {
-        await requestWindow.getByTestId(selectors.switchAccountButton).click()
+        await requestWindow.getByTestId(selectors.actionRequestResolveButton).click()
 
         await expect(requestWindow.getByTestId(selectors.transactionCallDyn(0))).toBeVisible({
           timeout: REQUEST_SCREEN_TIMEOUT
@@ -221,13 +200,10 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
       })
 
       await test.step('rejecting the batch tells the app both were refused', async () => {
-        await rejectRequest(requestWindow, selectors.transactionButtonReject)
+        await pages.dappRequest.rejectRequest(requestWindow, selectors.transactionButtonReject)
 
         for (const requestId of [firstRequestId, secondRequestId]) {
-          expect(await pages.stubDapp.getRequestOutcome(requestId), requestId).toMatchObject({
-            status: 'rejected',
-            code: mainConstants.dappErrorCodes.userRejected
-          })
+          expectUserRejected(requestId, await pages.stubDapp.getRequestOutcome(requestId))
         }
       })
     })
@@ -236,7 +212,7 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
   // The app is allowed only an account that isn't selected, so it can only ever ask that one
   test.describe('connected with only the basic account', () => {
     test.beforeEach(async ({ pages }) => {
-      await pages.stubDapp.connect(CHAIN_ID, [BASIC_ACCOUNT_ADDR!])
+      await pages.stubDapp.connect(CHAIN_ID, { allowedAccountAddrs: [BASIC_ACCOUNT_ADDR!] })
       // Connecting picked the basic account for the app, which also selected it in the wallet
       await pages.dashboard.selectAccount(SMART_ACCOUNT_ADDR)
     })
@@ -257,7 +233,7 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
       })
 
       await test.step('switching shows the message in the same window', async () => {
-        await requestWindow.getByTestId(selectors.switchAccountButton).click()
+        await requestWindow.getByTestId(selectors.actionRequestResolveButton).click()
 
         await expect(requestWindow.getByTestId(selectors.signMessageButton)).toBeVisible({
           timeout: REQUEST_SCREEN_TIMEOUT
@@ -270,11 +246,11 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
       await test.step('signing gives the app a signature from the basic account', async () => {
         await clickButtonThatClosesWindow(requestWindow.getByTestId(selectors.signMessageButton))
 
-        const outcome = await pages.stubDapp.getRequestOutcome(requestId)
-        expect(outcome.status, JSON.stringify(outcome)).toBe('resolved')
-        if (outcome.status !== 'resolved') return
-
-        expect(verifyMessage(MESSAGE, outcome.result as string)).toBe(BASIC_ACCOUNT_ADDR)
+        const signature = expectRequestResolved(
+          'signing the message',
+          await pages.stubDapp.getRequestOutcome(requestId)
+        ) as string
+        expect(verifyMessage(MESSAGE, signature)).toBe(BASIC_ACCOUNT_ADDR)
       })
     })
 
@@ -288,14 +264,14 @@ test.describe('switchAccount', { tag: '@switchAccount' }, () => {
           const requestWindow = await pages.stubDapp.sendRequest(requestId, method, getParams())
 
           await expectSwitchAccountPrompt(requestWindow, switchReason)
-          await rejectRequest(requestWindow, selectors.switchAccountDenyButton)
+          await pages.dappRequest.rejectRequest(requestWindow)
         })
 
         await test.step(`the ${name} is refused and the smart account stays selected`, async () => {
-          expect(await pages.stubDapp.getRequestOutcome(requestId)).toMatchObject({
-            status: 'rejected',
-            code: mainConstants.dappErrorCodes.userRejected
-          })
+          expectUserRejected(
+            `denying the ${name}`,
+            await pages.stubDapp.getRequestOutcome(requestId)
+          )
           expect(await pages.dashboard.getSelectedAccount()).toBe(SMART_ACCOUNT_ADDR)
           expect(getOpenRequestWindows(pages.stubDapp.context)).toEqual([])
         })

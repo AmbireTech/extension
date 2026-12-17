@@ -3,8 +3,8 @@ import React from 'react'
 import { View } from 'react-native'
 
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import MetamaskIcon from '@common/assets/svg/Metamask/MetamaskIcon'
-import PrivacyPoolsLogoIcon from '@common/assets/svg/PrivacyPoolsLogoIcon'
+import MetamaskLogo from '@common/assets/svg/MetamaskLogo'
+import PrivacyPoolsLogo from '@common/assets/svg/PrivacyPoolsLogo'
 import StarsIcon from '@common/assets/svg/StarsIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
@@ -22,11 +22,11 @@ const getBadgeTypes = (theme: ThemeProps) => ({
     backgroundColor: theme.infoBackground
   },
   default: {
-    color: theme.neutral600,
+    color: theme.tertiaryText,
     backgroundColor: theme.secondaryBackground
   },
   outline: {
-    color: theme.neutral600,
+    color: theme.tertiaryText,
     backgroundColor: 'transparent'
   },
   success: {
@@ -42,8 +42,8 @@ const getBadgeTypes = (theme: ThemeProps) => ({
     backgroundColor: theme.errorBackground
   },
   primaryAccent: {
-    color: theme.primaryAccent300,
-    backgroundColor: theme.primaryAccent100
+    color: theme.primaryAccent,
+    backgroundColor: theme.accentTint
   },
   secondaryAccent: {
     color: theme.secondaryAccent400,
@@ -106,7 +106,7 @@ const Badge = ({
         />
       )}
       {!!tooltipText && specialType && specialType === 'metamask' && text === 'Metamask' && (
-        <MetamaskIcon
+        <MetamaskLogo
           dataSet={createGlobalTooltipDataSet({
             id: tooltipId,
             content: tooltipText
@@ -116,7 +116,7 @@ const Badge = ({
         />
       )}
       {!!tooltipText && specialType === 'privacy-pools' && (
-        <PrivacyPoolsLogoIcon
+        <PrivacyPoolsLogo
           dataSet={createGlobalTooltipDataSet({
             id: tooltipId,
             content: tooltipText

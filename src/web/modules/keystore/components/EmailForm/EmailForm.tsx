@@ -4,7 +4,7 @@ import { View } from 'react-native'
 
 import { EmailVaultState } from '@ambire-common/controllers/emailVault/emailVault'
 import { isEmail } from '@ambire-common/services/validations'
-import KeyStoreIcon from '@common/assets/svg/KeyStoreIcon'
+import ShieldLockIcon from '@common/assets/svg/ShieldLockIcon'
 import Banner from '@common/components/Banner'
 import BottomSheet from '@common/components/BottomSheet'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
@@ -95,7 +95,7 @@ const EmailForm = () => {
     <>
       <ScrollableWrapper>
         <View style={[flexbox.alignCenter, spacings.mbXl]}>
-          <KeyStoreIcon />
+          <ShieldLockIcon />
         </View>
         <Text fontSize={16} weight="semiBold" style={spacings.mbTy}>
           {t("We don't store your extension password.")}

@@ -2,7 +2,7 @@ import React, { FC, memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Image, View } from 'react-native'
 
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Text from '@common/components/Text'
 import useExchangesInfo from '@common/hooks/useExchangesInfo'
@@ -80,7 +80,7 @@ const Exchanges: FC<Props> = ({ exchanges }) => {
               />
             </View>
           ))}
-          <RightArrowIcon />
+          <ChevronRightIcon />
         </View>
       </AnimatedPressable>
       <ExchangesBottomSheet

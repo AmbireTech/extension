@@ -8,7 +8,7 @@ import { SwapAndBridgeActiveRoute } from '@ambire-common/interfaces/swapAndBridg
 import { getIsBridgeRoute, getLink } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Text from '@common/components/Text'
 import TrackProgressWrapper from '@common/components/TrackProgress'
 import Completed from '@common/components/TrackProgress/ByStatus/Completed'
@@ -228,7 +228,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                       zIndex: 100
                     }}
                   >
-                    <RightArrowIcon color={theme.neutral600} />
+                    <ChevronRightIcon color={theme.iconTertiary} />
                   </View>
                 </View>
                 <RouteStepsToken

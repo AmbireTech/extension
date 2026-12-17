@@ -9,6 +9,7 @@ import PrivacyItemIconTile from '@common/modules/privacy-setup/components/Privac
 import { ROUTES } from '@common/modules/router/constants/common'
 import CrashAnalyticsControlOption from '@common/modules/settings/components/General/CrashAnalyticsControlOption'
 import AmbireApiOptions from '@common/modules/settings/components/PrivacyOptOuts/AmbireApiOptions'
+import NamePrivacyOptions from '@common/modules/settings/components/PrivacyOptOuts/NamePrivacyOptions'
 import OptOutControlOption from '@common/modules/settings/components/PrivacyOptOuts/OptOutControlOption'
 import SwapProviderControlOption from '@common/modules/settings/components/PrivacyOptOuts/SwapProviderControlOption'
 import spacings from '@common/styles/spacings'
@@ -120,27 +121,7 @@ const PrivacyOptOutsList = () => {
         icon={<PrivacyItemIconTile type="lightning" />}
         flag="eip7702"
       />
-      <OptOutControlOption
-        settingsItemId="domainsLookupAllAccounts"
-        title={t(SETTINGS_ITEMS.domainsLookupAllAccounts.title)}
-        description={t(SETTINGS_ITEMS.domainsLookupAllAccounts.description)}
-        icon={<PrivacyItemIconTile type="users" />}
-        flag="domainsLookupAllAccounts"
-      />
-      <OptOutControlOption
-        settingsItemId="domainsAvatars"
-        title={t(SETTINGS_ITEMS.domainsAvatars.title)}
-        description={t(SETTINGS_ITEMS.domainsAvatars.description)}
-        icon={<PrivacyItemIconTile type="user" />}
-        flag="domainsAvatars"
-      />
-      <OptOutControlOption
-        settingsItemId="domainsCcipRead"
-        title={t(SETTINGS_ITEMS.domainsCcipRead.title)}
-        description={t(SETTINGS_ITEMS.domainsCcipRead.description)}
-        icon={<PrivacyItemIconTile type="search" />}
-        flag="domainsCcipRead"
-      />
+      <NamePrivacyOptions />
       <OptOutControlOption
         settingsItemId="safeApi"
         title={t(SETTINGS_ITEMS.safeApi.title)}
@@ -148,6 +129,13 @@ const PrivacyOptOutsList = () => {
         icon={<PrivacyItemIconTile type="safe" />}
         flag="safeApi"
         disableConfirmation={safeApiDisableConfirmation}
+      />
+      <OptOutControlOption
+        settingsItemId="dappCatalog"
+        title={t(SETTINGS_ITEMS.dappCatalog.title)}
+        description={t(SETTINGS_ITEMS.dappCatalog.description)}
+        icon={<PrivacyItemIconTile type="search" />}
+        flag="dappCatalog"
       />
       <SwapProviderControlOption />
       <CrashAnalyticsControlOption />

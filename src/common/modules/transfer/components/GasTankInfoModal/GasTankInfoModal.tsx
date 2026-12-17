@@ -62,7 +62,7 @@ const GasTankInfoModal = ({
       id={id}
       sheetRef={sheetRef}
       closeBottomSheet={closeBottomSheet}
-      style={{ overflow: 'hidden', maxWidth: 496, ...spacings.ph0, ...spacings.pv0 }}
+      style={{ overflow: 'hidden', maxWidth: 496 }}
       type="modal"
     >
       <DualChoiceModal
@@ -91,7 +91,12 @@ const GasTankInfoModal = ({
                   }
                 }}
               >
-                <Text style={[spacings.mlTy]} appearance="primary" weight="medium" fontSize={16}>
+                <Text
+                  style={[spacings.mlTy]}
+                  appearance="primaryAccent"
+                  weight="medium"
+                  fontSize={16}
+                >
                   {t('Learn more')}
                 </Text>
               </Pressable>

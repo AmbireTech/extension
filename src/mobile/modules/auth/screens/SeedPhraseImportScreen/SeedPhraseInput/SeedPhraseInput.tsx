@@ -63,8 +63,8 @@ const SeedPhraseInput = ({
   }, [onCaretPositionChange, onBlur])
 
   const inputWrapperStyle = useMemo(
-    () => [styles.inputWrapper, { borderColor: theme.neutral600 }],
-    [styles.inputWrapper, theme.neutral600]
+    () => [styles.inputWrapper, { borderColor: theme.tertiaryBorder }],
+    [styles.inputWrapper, theme.tertiaryBorder]
   )
 
   return (

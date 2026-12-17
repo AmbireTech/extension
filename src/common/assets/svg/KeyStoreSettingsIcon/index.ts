@@ -1,3 +1,3 @@
-import KeyStoreSettingsIcon from './KeystoreSettingsIcon'
+import KeyStoreSettingsIcon from './KeyStoreSettingsIcon'
 
 export default KeyStoreSettingsIcon

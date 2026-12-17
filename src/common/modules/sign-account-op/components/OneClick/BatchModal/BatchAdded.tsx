@@ -2,7 +2,7 @@ import React, { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import BatchIcon from '@common/assets/svg/BatchIcon'
 import BatchIconAnimated from '@common/components/BatchIconAnimated'
 import Button from '@common/components/Button'
@@ -59,7 +59,7 @@ const BatchAdded: FC<Props> = ({
       childrenPosition="left"
       style={isWideWebLayout ? spacings.mr : flexbox.flex1}
     >
-      <AddCircularIcon width={24} height={24} color={theme.primaryText} />
+      <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
     </Button>
   )
 
@@ -134,12 +134,12 @@ const BatchAdded: FC<Props> = ({
               spacings.pvTy,
               {
                 borderRadius: 64,
-                backgroundColor: theme.primaryAccent100
+                backgroundColor: theme.accentTint
               }
             ]}
           >
-            <BatchIcon width={24} height={24} color={theme.primaryAccent300} />
-            <Text style={[spacings.mlSm]} color={theme.primaryAccent300}>
+            <BatchIcon width={24} height={24} color={theme.primaryAccent} />
+            <Text style={[spacings.mlSm]} color={theme.primaryAccent}>
               {callsCount === 1
                 ? t('1 transaction in batch')
                 : t('{{ callsCount }} transactions in batch', { callsCount })}

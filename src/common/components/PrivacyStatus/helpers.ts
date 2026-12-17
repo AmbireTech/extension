@@ -19,7 +19,7 @@ const PRIVACY_TONE_COLORS: Record<
   error: { textAppearance: 'errorText', iconColorKey: 'errorDecorative' },
   warning: { textAppearance: 'warningText', iconColorKey: 'warningDecorative' },
   info: { textAppearance: 'infoText', iconColorKey: 'infoDecorative' },
-  neutral: { textAppearance: 'secondaryText', iconColorKey: 'iconSecondary' }
+  neutral: { textAppearance: 'secondaryText', iconColorKey: 'iconPrimary' }
 }
 
 /** The text appearance and the icon color of a privacy line in `tone`. */

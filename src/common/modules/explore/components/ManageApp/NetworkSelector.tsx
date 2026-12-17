@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native'
 
 import { Dapp } from '@ambire-common/interfaces/dapp'
 import { Network } from '@ambire-common/interfaces/network'
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import NetworksIcon from '@common/assets/svg/NetworksIcon'
 import SearchIcon from '@common/assets/svg/SearchIcon'
 import Input from '@common/components/Input'
@@ -63,7 +63,9 @@ const NetworkOption = ({
           {network.name}
         </Text>
       </View>
-      {isSelectedNetwork && <CheckIcon width={16} height={16} color={theme.successDecorative} />}
+      {isSelectedNetwork && (
+        <CheckCircleIcon width={16} height={16} color={theme.successDecorative} />
+      )}
     </AnimatedPressable>
   )
 }

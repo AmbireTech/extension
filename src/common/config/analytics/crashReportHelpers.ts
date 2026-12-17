@@ -2,6 +2,7 @@ import { Account, AccountStates } from '@ambire-common/interfaces/account'
 import { ErrorRef } from '@ambire-common/interfaces/eventEmitter'
 import { Key } from '@ambire-common/interfaces/keystore'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
+import { getSigningKeyAddrs } from '@ambire-common/utils/accounts'
 import { isTesting } from '@common/config/env'
 import {
   CRASH_REPORT_ACCOUNT_COUNT,
@@ -131,7 +132,8 @@ export const getCrashReportAccountTags = ({
   if (isSmartAccount(selectedAccount)) accountType = CRASH_REPORT_ACCOUNT_TYPE.SMART
   else if (isSmarterEoa) accountType = CRASH_REPORT_ACCOUNT_TYPE.SMARTER_EOA
 
-  const accountKeys = keys.filter((key) => selectedAccount.associatedKeys.includes(key.addr))
+  const signingKeyAddrs = getSigningKeyAddrs(selectedAccount, accountStates[selectedAccount.addr])
+  const accountKeys = keys.filter((key) => signingKeyAddrs.includes(key.addr))
   let keyType: string = CRASH_REPORT_KEY_TYPE.NONE
   if (accountKeys.some((key) => key.type === 'internal')) keyType = CRASH_REPORT_KEY_TYPE.INTERNAL
   else if (accountKeys.length) keyType = CRASH_REPORT_KEY_TYPE.HARDWARE

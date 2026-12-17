@@ -5,12 +5,13 @@ import walletStakingIcon from '@common/assets/images/WalletStakingIcon.png'
 import ActivityReceiveIcon from '@common/assets/svg/ActivityReceiveIcon'
 import AmbireLogo from '@common/assets/svg/AmbireLogo'
 import GasTankIcon from '@common/assets/svg/GasTankIcon'
-import SafeIcon, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeIcon'
+import SafeLogo, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeLogo'
 import SendIcon from '@common/assets/svg/SendIcon'
 import SwapIcon from '@common/assets/svg/SwapIcon'
 import ManifestImage from '@common/components/ManifestImage'
 import TokenIcon from '@common/components/TokenIcon'
 import useTheme from '@common/hooks/useTheme'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import { checkIfImageExists } from '@common/utils/checkIfImageExists'
@@ -49,7 +50,7 @@ export const BalanceChangeToken = ({ change }: { change: DisplayBalanceChange })
   if (change.iconType === 'gasTank') {
     return (
       <View style={spacings.mlTy}>
-        <View style={[stylesForIcons.balanceIconWrapper, { backgroundColor: theme.neutral200 }]}>
+        <View style={[stylesForIcons.balanceIconWrapper, { backgroundColor: theme.accentTint }]}>
           <GasTankIcon width={10} height={10} color={theme.primaryAccent} />
         </View>
       </View>
@@ -74,17 +75,21 @@ export const BalanceChangeToken = ({ change }: { change: DisplayBalanceChange })
 
 export const DappInteractionIcon = ({ interaction }: { interaction: DappInteraction }) => {
   const { theme } = useTheme()
+  const isDappIconHidden = useIsDappIconHidden()
+  // The icon of the app that made the request, see `useIsDappIconHidden`. Not even checked then,
+  // as the check loads it
+  const iconUrl = isDappIconHidden ? undefined : interaction.iconUrl
   const [hasIcon, setHasIcon] = useState<boolean | null>(
-    interaction.iconUrl ? (dappIconAvailabilityCache.get(interaction.iconUrl) ?? null) : false
+    iconUrl ? (dappIconAvailabilityCache.get(iconUrl) ?? null) : false
   )
 
   useEffect(() => {
-    if (!interaction.iconUrl) {
+    if (!iconUrl) {
       setHasIcon(false)
       return
     }
 
-    const cachedAvailability = dappIconAvailabilityCache.get(interaction.iconUrl)
+    const cachedAvailability = dappIconAvailabilityCache.get(iconUrl)
     if (cachedAvailability !== undefined) {
       setHasIcon(cachedAvailability)
       return
@@ -94,8 +99,8 @@ export const DappInteractionIcon = ({ interaction }: { interaction: DappInteract
 
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     ;(async () => {
-      const iconExists = !!interaction.iconUrl && (await checkIfImageExists(interaction.iconUrl))
-      dappIconAvailabilityCache.set(interaction.iconUrl!, iconExists)
+      const iconExists = await checkIfImageExists(iconUrl)
+      dappIconAvailabilityCache.set(iconUrl, iconExists)
 
       if (isMounted) setHasIcon(iconExists)
     })()
@@ -103,7 +108,7 @@ export const DappInteractionIcon = ({ interaction }: { interaction: DappInteract
     return () => {
       isMounted = false
     }
-  }, [interaction.iconUrl])
+  }, [iconUrl])
 
   if (interaction.iconType === 'send') {
     return (
@@ -118,7 +123,7 @@ export const DappInteractionIcon = ({ interaction }: { interaction: DappInteract
 
     return (
       <View style={[stylesForIcons.dappIconWrapper, { backgroundColor: theme.neutral200 }]}>
-        <SafeIcon width={safeIconSize} height={safeIconSize} />
+        <SafeLogo width={safeIconSize} height={safeIconSize} />
       </View>
     )
   }
@@ -159,16 +164,11 @@ export const DappInteractionIcon = ({ interaction }: { interaction: DappInteract
     )
   }
 
-  if (!interaction.iconUrl || !hasIcon) return null
+  if (!iconUrl || !hasIcon) return null
 
   return (
     <View style={[stylesForIcons.dappIconWrapper, { backgroundColor: theme.neutral200 }]}>
-      <ManifestImage
-        uri={interaction.iconUrl}
-        size={20}
-        isRound
-        imageStyle={stylesForIcons.manifestImage}
-      />
+      <ManifestImage uri={iconUrl} size={20} isRound imageStyle={stylesForIcons.manifestImage} />
     </View>
   )
 }

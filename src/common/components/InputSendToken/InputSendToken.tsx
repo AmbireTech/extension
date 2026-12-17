@@ -141,9 +141,9 @@ const InputSendToken = ({
                 ...spacings.mhTy
               }}
             >
-              <FlipIcon width={11} height={11} color={theme.primary} />
+              <FlipIcon width={11} height={11} color={theme.primaryAccent} />
             </View>
-            <Text fontSize={12} appearance="primary" weight="medium">
+            <Text fontSize={12} appearance="primaryAccent" weight="medium">
               {amountFieldMode === 'token'
                 ? `≈ ${amountInFiat ? formatDecimals(Number(amountInFiat), 'value') : 0} USD`
                 : `${amount ? formatDecimals(Number(amount), 'amount') : 0} ${selectedTokenSymbol}`}

@@ -142,7 +142,7 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
           style={styles.footerButton}
           childrenPosition="left"
         >
-          <OpenIcon style={spacings.mrMi} width={20} height={20} />
+          <OpenIcon width={20} height={20} />
         </Button>
       </View>
     )

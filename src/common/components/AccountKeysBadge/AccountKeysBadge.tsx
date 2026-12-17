@@ -4,9 +4,9 @@ import { View, ViewStyle } from 'react-native'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { Key } from '@ambire-common/interfaces/keystore'
-import SafeIcon, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeIcon'
+import SafeLogo, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeLogo'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
-import ViewOnlyIcon from '@common/assets/svg/ViewOnlyIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import AccountKeyIcon from '@common/components/AccountKeyIcon'
 import Badge from '@common/components/Badge'
 import BADGE_PRESETS from '@common/components/BadgeWithPreset/presets'
@@ -70,7 +70,7 @@ const ViewOnlyBadge = React.memo(({ style }: { style?: ViewStyle }) => {
           height: BADGE_HEIGHT,
           borderRadius: BADGE_HEIGHT / 2,
           borderWidth: 1,
-          borderColor: theme.neutral600,
+          borderColor: theme.tertiaryBorder,
           overflow: 'hidden'
         },
         style
@@ -89,11 +89,7 @@ const ViewOnlyBadge = React.memo(({ style }: { style?: ViewStyle }) => {
           }
         ]}
       >
-        <ViewOnlyIcon
-          width={LEADING_ICON_SIZE}
-          height={LEADING_ICON_SIZE}
-          color={theme.secondaryText}
-        />
+        <EyeIcon width={LEADING_ICON_SIZE} height={LEADING_ICON_SIZE} color={theme.secondaryText} />
       </View>
       <Text
         fontSize={12}
@@ -126,7 +122,7 @@ const AccountKeysBadge = ({ account, accountKeys }: Props) => {
 
     return (
       <Badge text="Safe" type="secondaryAccent" isIconLeading>
-        <SafeIcon width={safeIconSize} height={safeIconSize} />
+        <SafeLogo width={safeIconSize} height={safeIconSize} />
       </Badge>
     )
   }

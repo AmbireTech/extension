@@ -19,10 +19,10 @@ const PaginationItem: FC<Props> = ({ number, setPage, isActive, isDisabled }) =>
   const borderColor = useMemo(() => {
     if (!number) return 'transparent'
 
-    if (isActive) return theme.primary
+    if (isActive) return theme.primaryAccent
 
     return theme.secondaryBorder
-  }, [isActive, number, theme.primary, theme.secondaryBorder])
+  }, [isActive, number, theme.primaryAccent, theme.secondaryBorder])
 
   return (
     <Pressable

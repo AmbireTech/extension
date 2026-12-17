@@ -40,7 +40,7 @@ export interface BottomSheetProps {
   customRenderer?: React.ReactNode
   HeaderComponent?: React.ReactNode
   FooterComponent?: React.ReactNode
-  backgroundColor?: 'primaryBackground' | 'secondaryBackground' | 'primaryAccent100'
+  backgroundColor?: 'primaryBackground' | 'secondaryBackground' | 'accentTint'
   autoOpen?: boolean
   shouldBeClosableOnDrag?: boolean
   isScrollEnabled?: boolean

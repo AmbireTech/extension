@@ -41,7 +41,7 @@ const getStyles = (theme: ThemeProps) =>
       borderColor: theme.secondaryBorder
     },
     nextCircle: {
-      borderColor: theme.success400
+      borderColor: theme.successDecorative
     },
     title: {
       ...spacings.mrMi,

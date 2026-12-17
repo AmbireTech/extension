@@ -80,14 +80,14 @@ const CrashAnalyticsControlOption = () => {
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         <HoverablePressable onPress={handleCopyCrashReportId}>
           <Badge text={t('Copy report ID')} type="primaryAccent">
-            <CopyIcon style={spacings.mlMi} width={14} height={14} color={theme.primaryAccent300} />
+            <CopyIcon style={spacings.mlMi} width={14} height={14} color={theme.primaryAccent} />
           </Badge>
         </HoverablePressable>
         <InfoIcon
           style={spacings.mlMi}
           width={16}
           height={16}
-          color={theme.primaryAccent300}
+          color={theme.primaryAccent}
           dataSet={createGlobalTooltipDataSet({
             id: 'crash-report-id-tooltip',
             content: t(
@@ -98,7 +98,7 @@ const CrashAnalyticsControlOption = () => {
         />
       </View>
     )
-  }, [crashAnalyticsEnabled, crashReportId, handleCopyCrashReportId, t, theme.primaryAccent300])
+  }, [crashAnalyticsEnabled, crashReportId, handleCopyCrashReportId, t, theme.primaryAccent])
 
   return (
     <ControlOption

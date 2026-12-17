@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Animated, Keyboard, TouchableOpacity, View } from 'react-native'
 
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
@@ -130,7 +130,12 @@ const KeyStoreSetupScreen = () => {
                     I agree to the{' '}
                   </Text>
                   <TouchableOpacity testID="terms-of-service-btn" onPress={() => openTermsModal()}>
-                    <Text fontSize={12} color={theme.linkText}>
+                    <Text
+                      fontSize={12}
+                      weight="medium"
+                      color={theme.linkText}
+                      style={{ textDecorationLine: 'underline' }}
+                    >
                       Terms of Service
                     </Text>
                   </TouchableOpacity>
@@ -144,7 +149,7 @@ const KeyStoreSetupScreen = () => {
       <BottomSheet id="terms-modal" closeBottomSheet={closeTermsModal} sheetRef={termsModalRef}>
         <SheetHeaderRow />
         <View style={[flexbox.alignCenter, flexbox.justifyCenter]}>
-          <AmbireLogoWithBackgroundAndLogotype withText={false} style={spacings.mbLg} />
+          <AmbireLogoTile withText={false} style={spacings.mbLg} />
           <Text fontSize={32} weight="regular" style={[{ textAlign: 'center' }, spacings.mbXl]}>
             {t('Terms Of Service')}
           </Text>

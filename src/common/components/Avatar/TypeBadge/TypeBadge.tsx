@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { Animated, ViewStyle } from 'react-native'
 
-import SafeIcon from '@common/assets/svg/SafeIcon'
+import SafeLogo from '@common/assets/svg/SafeLogo'
 import BADGE_PRESETS from '@common/components/BadgeWithPreset/presets'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
@@ -66,8 +66,9 @@ const TypeBadge: FC<Props> = ({
         }}
       >
         <Text
-          // Light on the green in both themes, where the primary background would be dark
-          color={themeType === THEME_TYPES.DARK ? theme.primaryText : theme.primaryBackground}
+          // The page colour reads on the green in both themes: light on the dark light-theme green,
+          // dark on the bright dark-theme green
+          color={theme.primaryBackground}
           weight="semiBold"
           fontSize={size === 'big' ? 10 : 9}
         >
@@ -103,7 +104,7 @@ const TypeBadge: FC<Props> = ({
       }}
     >
       {/* The icon is a green disc of its own, so it needs no background around it */}
-      <SafeIcon width={safeIconSize} height={safeIconSize} />
+      <SafeLogo width={safeIconSize} height={safeIconSize} />
     </Animated.View>
   )
 }

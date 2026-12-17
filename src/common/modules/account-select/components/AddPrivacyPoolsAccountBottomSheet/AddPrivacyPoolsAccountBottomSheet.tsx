@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import Button from '@common/components/Button'
@@ -75,7 +75,7 @@ const AddPrivacyPoolsAccountBottomSheet = ({
         <View style={styles.footerDivider} />
         <Option
           text={t('Create new recovery phrase for it')}
-          icon={AddCircularIcon}
+          icon={PlusCircleIcon}
           onPress={addFromNewSeed}
           testID="add-privacy-pools-account-new-seed"
           status="none"

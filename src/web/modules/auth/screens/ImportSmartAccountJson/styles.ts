@@ -17,7 +17,7 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: BORDER_RADIUS_PRIMARY,
       borderWidth: 1,
       borderStyle: 'dashed',
-      borderColor: theme.neutral600,
+      borderColor: theme.tertiaryBorder,
       ...flexbox.alignCenter,
       ...flexbox.justifyCenter,
       ...spacings.mbXl,

@@ -1,7 +1,7 @@
 import React from 'react'
 import { ScrollView, View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import { useTranslation } from '@common/config/localization'
@@ -76,12 +76,7 @@ const ViewOnlyAccountAdderScreen = () => {
                   childrenPosition="left"
                   text={t('Add another address')}
                 >
-                  <AddCircularIcon
-                    width={20}
-                    height={20}
-                    color={theme.primaryText}
-                    style={spacings.mrMi}
-                  />
+                  <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
                 </Button>
               </View>
             </ScrollView>

@@ -3,13 +3,13 @@ import { View } from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
 import { PrivacyPoolsBroadcaster } from '@ambire-common/interfaces/privacyPools'
-import KohakuIcon from '@common/assets/svg/KohakuIcon'
-import OxBowIcon from '@common/assets/svg/OxBowIcon'
+import KohakuLogo from '@common/assets/svg/KohakuLogo'
+import OxBowLogo from '@common/assets/svg/OxBowLogo'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
-import HeaderButton, { getHeaderIconStrokeWidth } from '@common/components/HeaderButton'
+import HeaderButton from '@common/components/HeaderButton'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -47,14 +47,14 @@ const BROADCASTER_OPTIONS: BroadcasterOption[] = [
   {
     id: '0xbow',
     name: '0xBow',
-    Icon: OxBowIcon,
+    Icon: OxBowLogo,
     anonymity: { text: 'Mature anonymity', appearance: 'successText' },
     fee: '0.1% + network fee'
   },
   {
     id: 'kohaku',
     name: 'Kohaku',
-    Icon: KohakuIcon,
+    Icon: KohakuLogo,
     anonymity: { text: 'Growing anonymity', appearance: 'warningText' },
     fee: 'Network fee only'
   }
@@ -85,8 +85,8 @@ const BroadcasterRowComponent = ({
 
   // The same as the selected account
   const selectedStyle = useMemo(
-    () => ({ backgroundColor: theme.primaryAccent100, borderColor: theme.primaryAccent }),
-    [theme.primaryAccent, theme.primaryAccent100]
+    () => ({ backgroundColor: theme.accentTint, borderColor: theme.primaryAccent }),
+    [theme.primaryAccent, theme.accentTint]
   )
 
   return (
@@ -130,7 +130,7 @@ const BroadcasterRowComponent = ({
               height: RADIO_SIZE,
               borderRadius: RADIO_SIZE / 2,
               borderWidth: 2,
-              borderColor: isSelected ? theme.primary : theme.secondaryBorder
+              borderColor: isSelected ? theme.primaryAccent : theme.secondaryBorder
             }
           ]}
         >
@@ -140,7 +140,7 @@ const BroadcasterRowComponent = ({
                 width: RADIO_DOT_SIZE,
                 height: RADIO_DOT_SIZE,
                 borderRadius: RADIO_DOT_SIZE / 2,
-                backgroundColor: theme.primary
+                backgroundColor: theme.primaryAccent
               }}
             />
           )}
@@ -158,14 +158,7 @@ const PrivacyPoolsBroadcasterButtonComponent = ({ onPress }: { onPress: () => vo
 
   return (
     <HeaderButton
-      icon={
-        <SettingsIcon
-          width={22}
-          height={22}
-          strokeWidth={getHeaderIconStrokeWidth(28, 22)}
-          color={theme.primaryText}
-        />
-      }
+      icon={<SettingsIcon width={24} height={24} color={theme.primaryText} />}
       accessibilityLabel={t('Send settings')}
       onPress={onPress}
       testID="privacy-pools-broadcaster-settings-button"

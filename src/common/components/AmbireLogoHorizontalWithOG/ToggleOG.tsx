@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react'
 import { Pressable } from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
-import AmbireLogoHorizontalMonochrome from '@common/assets/svg/AmbireLogoHorizontalMonochrome'
+import AmbireLogoTextMono from '@common/assets/svg/AmbireLogoTextMono'
 import useController from '@common/hooks/useController'
 
 import styles from './styles'
@@ -50,7 +50,7 @@ const ToggleOG: React.FC<SvgProps> = ({ ...rest }) => {
 
   return (
     <Pressable style={styles.pressable} onPress={handlePress}>
-      <AmbireLogoHorizontalMonochrome {...rest} isOG={isOG} />
+      <AmbireLogoTextMono {...rest} isOG={isOG} />
     </Pressable>
   )
 }

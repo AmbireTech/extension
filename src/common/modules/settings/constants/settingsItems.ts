@@ -84,12 +84,27 @@ export const SETTINGS_ITEMS = {
     description: 'Choose from three unique icon styles to help you identify accounts at a glance.',
     platforms: ['web', 'mobile']
   },
+  browserNotifications: {
+    keywords: ['alerts', 'popups'],
+    pageKey: 'general',
+    title: 'Notifications',
+    description: 'Show browser notifications, like when a transaction is sent or the wallet locks.',
+    platforms: ['web']
+  },
   borrowedFunds: {
     keywords: ['debt', 'loans', 'balance'],
     pageKey: 'general',
     title: 'Subtract loans from balance',
     description:
       'Your total balance will subtract the money you owe to apps like Aave, Morpho or Compound.',
+    platforms: ['web', 'mobile']
+  },
+  nameServices: {
+    keywords: ['ENS', 'WNS', 'GNS', 'Namoshi', 'domains', 'names'],
+    pageKey: 'general',
+    title: 'Name services',
+    description:
+      'Choose which name services the wallet uses to show names for addresses and to send to names.',
     platforms: ['web', 'mobile']
   },
   logLevel: {
@@ -193,6 +208,12 @@ export const SETTINGS_ITEMS = {
     description: `Do not upgrade standard EOA accounts to smart accounts (disabling this doesn't auto revoke any delegations you have set up on your accounts)`,
     platforms: ['web', 'mobile']
   },
+  namePrivacy: {
+    keywords: ['ENS', 'WNS', 'GNS', 'Namoshi', 'names', 'name service'],
+    pageKey: 'opt-outs',
+    title: 'Name services',
+    platforms: ['web', 'mobile']
+  },
   domainsLookupAllAccounts: {
     keywords: ['ENS', 'name service'],
     pageKey: 'opt-outs',
@@ -223,6 +244,14 @@ export const SETTINGS_ITEMS = {
     title: 'Sync Safe accounts',
     description:
       "Find Safe accounts to import and keep them in sync with the other owners and your other devices. This sends your Safe and owner addresses, what you sign, your signatures and the app that asked for them to Safe's servers.",
+    platforms: ['web', 'mobile']
+  },
+  dappCatalog: {
+    keywords: ['Explore', 'apps', 'dapps', 'DefiLlama', 'icons'],
+    pageKey: 'opt-outs',
+    title: 'App catalog in Explore',
+    description:
+      "Shows a list of popular apps to browse in Explore. The list is downloaded from DefiLlama, and the app logos load from the apps' own websites and other servers, which can see your IP address. The apps you connected to, added or starred stay either way, without their logos while it's off.",
     platforms: ['web', 'mobile']
   },
   swapProvider: {

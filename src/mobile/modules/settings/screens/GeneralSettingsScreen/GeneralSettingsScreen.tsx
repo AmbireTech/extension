@@ -2,6 +2,7 @@ import React from 'react'
 
 import AvatarTypeControlOption from '@common/modules/settings/components/General/AvatarTypeControlOption'
 import BorrowedFundsControlOption from '@common/modules/settings/components/General/BorrowedFundsControlOption'
+import NameServicesControlOption from '@common/modules/settings/components/General/NameServicesControlOption'
 import ThemeControlOption from '@common/modules/settings/components/General/ThemeControlOption'
 import {
   MobileLayoutContainer,
@@ -17,6 +18,7 @@ const GeneralSettingsScreen = () => {
         <BiometricsOption />
         <ThemeControlOption />
         <AvatarTypeControlOption />
+        <NameServicesControlOption />
         <BorrowedFundsControlOption />
         <HapticsOption />
       </MobileLayoutWrapperMainContent>

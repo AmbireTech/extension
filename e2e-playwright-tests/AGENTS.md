@@ -36,7 +36,12 @@ lose funds, make the user sign something other than what the screen shows, or le
    test. Search `tests/` and `flows/` for a test that reaches the same state with the same account
    type, and add an `expect` or a `test.step` to it. Write a new test only for a new journey, or
    when the check would break the story of the existing test. Checks that leave no state behind
-   can share one session with `test.beforeAll` (`tests/sharedState/sharedState.spec.ts`).
+   can share one session: `test.use({ sharedStorage: saParams })` with the `sharedPages` fixture
+   sets the wallet up once per worker and gives each test a new tab
+   (`tests/dashboard/dashboard.spec.ts`). Some state lives in the wallet and not in the tab,
+   such as the network filter of the dashboard, so a test that changes it sets it back at the
+   end. A test that adds accounts or networks uses `pages`. A long story across tests uses
+   `test.beforeAll` (`tests/sharedState/sharedState.spec.ts`).
 3. **Mock the broadcast** unless the broadcast is what the test is about. Add a `@tx` test only
    when no other `@tx` test sends the same kind of transaction from the same account type.
 4. **On a sign screen**, check the recipient, the token, the amount and the fee.
@@ -58,6 +63,9 @@ lose funds, make the user sign something other than what the screen shows, or le
 - **Test build.** The extension must be built with `IS_TESTING=true`. The background then waits for
   the storage that the test writes (`isE2EStorageSet`) before it starts the controllers, and the
   Get started tab does not open on install. Without it, tests stop on "Set extension password".
+  The build runs the real site and address checks. A route serves the scam list
+  (`utils/scamListMock.ts`), with no scam sites and addresses unless a test passes its own through
+  the `scamList` option of `pages.initWithStorage`.
 - **Wallet state.** `pages.initWithStorage(baParams)` writes the accounts and the keystore into
   `chrome.storage.local` and unlocks the wallet. `baParams` is a Basic Account (an EOA), `saParams`
   a Smart Account, and `ledgerBaParams` / `ledgerSaParams` the same accounts on the Ledger
@@ -68,8 +76,9 @@ lose funds, make the user sign something other than what the screen shows, or le
   (`pages/utils/page_instances.ts`). Flows that several specs share are in `flows/`. Test IDs are in
   `constants/selectors.ts`, tokens and networks in `constants/tokens.ts`.
 - **New windows.** Sign screens and dApp requests open in their own window
-  (`utils/requestWindow.ts`). `pages/stubDappPage.ts` is a dApp that the test serves itself, on an
-  origin that the wallet's site check already trusts.
+  (`utils/requestWindow.ts`). `pages/stubDappPage.ts` is a dApp that the test serves itself. By
+  default it runs on an origin that the wallet's site check already trusts, and `open(siteUrl)`
+  runs it on any other host, such as a listed, a lookalike or a shared hosting one.
 - **Transactions.** Tests use the broadcast mock (`utils/broadcastMock.ts`) unless they are about
   broadcasting. The flows take `broadcast: 'mocked' | 'real'`, and `'mocked'` is the default. The
   mock confirms the transaction, so Activity shows it as confirmed. It fails the test on any

@@ -5,8 +5,8 @@ import { Pressable } from 'react-native'
 import { getCoinGeckoTokenApiUrl, getCoinGeckoTokenUrl } from '@ambire-common/consts/coingecko'
 import { Network } from '@ambire-common/interfaces/network'
 import { CustomToken } from '@ambire-common/libs/portfolio/customToken'
-import CoingeckoIcon from '@common/assets/svg/CoingeckoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CoingeckoLogo from '@common/assets/svg/CoingeckoLogo'
+import CheckIcon from '@common/assets/svg/CheckIcon'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
@@ -66,11 +66,11 @@ const CoingeckoConfirmedBadge = ({ text, address, network, containerStyle }: Pro
 
   return (
     <Pressable style={[styles.container, containerStyle]} onPress={onCoingeckoBadgePress}>
-      <Text weight="medium" fontSize={10} color={theme.success400} style={spacings.mrMi}>
+      <Text weight="medium" fontSize={10} color={theme.successText} style={spacings.mrMi}>
         {text}
       </Text>
-      <SuccessIcon color={theme.success400} width={20} height={20} withCirc={false} />
-      <CoingeckoIcon width={20} height={20} />
+      <CheckIcon color={theme.successDecorative} width={20} height={20} />
+      <CoingeckoLogo width={20} height={20} />
     </Pressable>
   )
 }

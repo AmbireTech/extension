@@ -2,7 +2,7 @@ import React, { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ViewStyle } from 'react-native'
 
-import LeftArrowIcon from '@common/assets/svg/LeftArrowIcon'
+import ChevronLeftIcon from '@common/assets/svg/ChevronLeftIcon'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
@@ -48,7 +48,7 @@ const BackButton: FC<Props> = ({ onPress, fallbackBackRoute, type = 'primary', s
       text={t('Back')}
       style={style}
     >
-      <LeftArrowIcon color={theme.primary} style={spacings.mrTy} />
+      <ChevronLeftIcon color={theme.primaryAccent} />
     </Button>
   ) : (
     <AnimatedPressable
@@ -56,7 +56,7 @@ const BackButton: FC<Props> = ({ onPress, fallbackBackRoute, type = 'primary', s
       style={[animStyle, flexbox.directionRow, flexbox.alignCenter, style]}
       onPress={handlePress}
     >
-      <LeftArrowIcon color={theme.secondaryText} style={spacings.mrTy} />
+      <ChevronLeftIcon color={theme.secondaryText} style={spacings.mrTy} />
       <Text fontSize={16} weight="medium" appearance="secondaryText">
         {t('Back')}
       </Text>

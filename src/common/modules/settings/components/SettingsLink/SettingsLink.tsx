@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { View, ViewStyle } from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
-import LeftArrowIcon from '@common/assets/svg/LeftArrowIcon'
+import ChevronLeftIcon from '@common/assets/svg/ChevronLeftIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
@@ -92,8 +92,9 @@ const SettingsLink: FC<Props> = ({
         },
         style,
         animStyle,
+        // The open page in the sidebar takes the selected tint, so it doesn't rely on the icon colour
         isActive && {
-          backgroundColor: isSidebarLink ? theme.primaryBackground : theme.secondaryBackground
+          backgroundColor: isSidebarLink ? theme.accentTint : theme.secondaryBackground
         },
         isDisabled ? { opacity: 0.6 } : {}
       ]}
@@ -111,7 +112,7 @@ const SettingsLink: FC<Props> = ({
             <Icon
               width={iconSize}
               height={iconSize}
-              color={isSidebarLink && isActive ? theme.primaryAccent300 : theme.iconPrimary}
+              color={isSidebarLink && isActive ? theme.primaryAccent : theme.iconPrimary}
             />
           </View>
         ) : null}
@@ -134,7 +135,7 @@ const SettingsLink: FC<Props> = ({
               color={isHovered || isActive ? theme.primaryText : theme.iconPrimary}
             />
           ) : (
-            <LeftArrowIcon
+            <ChevronLeftIcon
               style={{ transform: [{ rotate: '180deg' }] }}
               color={isHovered || isActive ? theme.primaryText : theme.iconPrimary}
             />

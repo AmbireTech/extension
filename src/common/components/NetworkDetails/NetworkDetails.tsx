@@ -7,11 +7,11 @@ import { Image, ImageSourcePropType, Pressable, View, ViewStyle } from 'react-na
 import { isMevProtectionSupported } from '@ambire-common/libs/mevProtection/mevProtection'
 import { isColibriProviderAvailable } from '@ambire-common/libs/networks/colibri'
 import colibriLogo from '@common/assets/images/colibri-logo.png'
-import CheckIcon from '@common/assets/svg/CheckIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import Button from '@common/components/Button'
 import Dialog from '@common/components/Dialog'
@@ -242,12 +242,8 @@ const NetworkDetails = ({
               number: sortedRpcUrls.length - 1
             })}
         </Text>
-        {!!showAllRpcUrls && (
-          <UpArrowIcon width={12} height={6} color={theme.linkText} strokeWidth="1.7" />
-        )}
-        {!showAllRpcUrls && (
-          <DownArrowIcon width={12} height={6} color={theme.linkText} strokeWidth="1.7" />
-        )}
+        {!!showAllRpcUrls && <ChevronUpIcon color={theme.linkText} />}
+        {!showAllRpcUrls && <ChevronDownIcon color={theme.linkText} />}
       </Pressable>
     ) : null
   }, [sortedRpcUrls.length, type, responsiveSizeMultiplier, theme.linkText, showAllRpcUrls, t])
@@ -325,11 +321,11 @@ const NetworkDetails = ({
     const iconSize = 20 * responsiveSizeMultiplier
 
     return networkData?.isColibriEnabled ? (
-      <CheckIcon width={iconSize} height={iconSize} />
+      <CheckCircleIcon width={iconSize} height={iconSize} />
     ) : (
-      <ErrorIcon color={theme.error300} width={iconSize} height={iconSize} />
+      <ErrorIcon color={theme.errorDecorative} width={iconSize} height={iconSize} />
     )
-  }, [networkData?.isColibriEnabled, responsiveSizeMultiplier, theme.error300])
+  }, [networkData?.isColibriEnabled, responsiveSizeMultiplier, theme.errorDecorative])
 
   return (
     <>
@@ -382,7 +378,7 @@ const NetworkDetails = ({
               hasBottomSpacing={false}
               childrenPosition="left"
             >
-              <EditPenIcon width={20} height={20} color={theme.primaryText} style={spacings.mrMi} />
+              <EditPenIcon width={20} height={20} color={theme.primaryText} />
             </Button>
           )}
           {!!shouldDisplayDisableButton && isWeb && (
@@ -441,12 +437,7 @@ const NetworkDetails = ({
                   childrenPosition="left"
                   style={{ height: 44, backgroundColor: theme.neutral400 }}
                 >
-                  <EditPenIcon
-                    width={20}
-                    height={20}
-                    color={theme.primaryText}
-                    style={spacings.mrMi}
-                  />
+                  <EditPenIcon width={20} height={20} color={theme.primaryText} />
                 </Button>
               </View>
             )}

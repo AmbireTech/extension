@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { Dapp, TrendingToken } from '@ambire-common/interfaces/dapp'
 import ConnectedIcon from '@common/assets/svg/ConnectedIcon'
 import ExploreIcon from '@common/assets/svg/ExploreIcon'
-import RecentIcon from '@common/assets/svg/RecentIcon'
+import ClockIcon from '@common/assets/svg/ClockIcon'
 import StarIcon from '@common/assets/svg/StarIcon'
 import TrendingIcon from '@common/assets/svg/TrendingIcon'
 import useController from '@common/hooks/useController'
+import useDappCatalogSetting from '@common/modules/explore/hooks/useDappCatalogSetting'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -39,6 +40,7 @@ const ICON_SIZE = 20
  * Builds the sections shown on the main Explore screen.
  * Trending/Recent/Connected/Favorites sections are hidden when empty; "Explore apps" is always present.
  * "apps" surfaces only featured dapps on the main screen — the sub-screen shows the full catalog.
+ * While the user has opted out of the catalog, "apps" is empty, as the screens show that it's off.
  */
 const selectDapps = (state: AllControllersMappingType['DappsController']) => state.dapps
 const selectRecentDapps = (state: AllControllersMappingType['DappsController']) => state.recentDapps
@@ -50,6 +52,7 @@ const useExploreSections = (): ExploreSection[] => {
   const { state: dapps } = useController('DappsController', selectDapps)
   const { state: recentDapps } = useController('DappsController', selectRecentDapps)
   const { state: dappsTrendingTokens } = useController('DappsController', selectTrendingTokens)
+  const { isDappCatalogEnabled } = useDappCatalogSetting()
 
   const trendingTokens: TrendingToken[] = useMemo(
     () => dappsTrendingTokens || [],
@@ -61,14 +64,17 @@ const useExploreSections = (): ExploreSection[] => {
     [dapps]
   )
   const favorites: Dapp[] = useMemo(() => (dapps || []).filter((d: Dapp) => !!d.favorite), [dapps])
-  const featured: Dapp[] = useMemo(() => (dapps || []).filter((d: Dapp) => !!d.isFeatured), [dapps])
+  const featured: Dapp[] = useMemo(
+    () => (isDappCatalogEnabled ? (dapps || []).filter((d: Dapp) => !!d.isFeatured) : []),
+    [dapps, isDappCatalogEnabled]
+  )
 
   return useMemo(() => {
     const all: ExploreSection[] = [
       {
         type: 'recent',
         title: t('Recent'),
-        icon: <RecentIcon width={ICON_SIZE + 2} height={ICON_SIZE} />,
+        icon: <ClockIcon width={ICON_SIZE + 2} height={ICON_SIZE} />,
         data: recent,
         showTrash: true
       },
@@ -89,7 +95,7 @@ const useExploreSections = (): ExploreSection[] => {
       {
         type: 'apps',
         title: t('Explore apps'),
-        icon: <ExploreIcon width={ICON_SIZE} height={ICON_SIZE} strokeWidth="1.3" />,
+        icon: <ExploreIcon width={ICON_SIZE} height={ICON_SIZE} />,
         data: featured,
         showTrash: false
       },

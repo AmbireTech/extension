@@ -47,7 +47,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...flexbox.justifyCenter,
       width: BUTTON_SIZE,
       height: BUTTON_SIZE,
-      backgroundColor: hexToRgba(theme.primaryAccent200, 0.12)
+      backgroundColor: hexToRgba(theme.primaryAccent, 0.12)
     }
   })
 

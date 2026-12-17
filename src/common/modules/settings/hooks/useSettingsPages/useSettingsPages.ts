@@ -40,9 +40,9 @@ const useSettingsPages = (group: SettingsPageGroup) => {
         return !isVisible || isVisible(visibilityState)
       })
       .map((key) => {
-        const { label, path, Icon, iconSize, isExternal } = SETTINGS_PAGES[key]
+        const { label, path, Icon, isExternal } = SETTINGS_PAGES[key]
 
-        return { key, label: getPlatformText(label), path, Icon, iconSize, isExternal }
+        return { key, label: getPlatformText(label), path, Icon, isExternal }
       })
   }, [group, hasPasswordSecret, isEmailVaultReady, hasKeystoreRecovery])
 }

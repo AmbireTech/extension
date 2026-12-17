@@ -34,7 +34,14 @@ test.describe('auth', { tag: '@auth' }, () => {
   })
 
   test('create new basic account', async ({ pages }) => {
-    await pages.auth.createNewAccount()
+    await test.step('create new account', async () => {
+      await pages.auth.createNewAccount()
+    })
+
+    await test.step('the new recovery phrase is listed in settings', async () => {
+      await pages.recoveryPhrases.open()
+      await pages.recoveryPhrases.expectSeedCount(1)
+    })
   })
 
   test('import basic account from private key', async ({ pages }) => {
