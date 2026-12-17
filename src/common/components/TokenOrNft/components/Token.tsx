@@ -20,6 +20,8 @@ import getExplorerLink from '@common/utils/getExplorerLink'
 
 interface Props {
   amount: bigint
+  /** Shown in place of the amount, e.g. "Unlimited" for "Unlimited USDC" */
+  amountLabel?: string
   textSize?: number
   tokenInfo?: {
     decimals: number
@@ -36,6 +38,7 @@ interface Props {
 const InnerToken: FC<Props> = ({
   address,
   amount,
+  amountLabel,
   textSize = 16,
   tokenInfo,
   network,
@@ -87,10 +90,18 @@ const InnerToken: FC<Props> = ({
   }, [amount, tokenInfo?.decimals])
 
   const shouldDisplayALotOf = useMemo(() => fullAmount >= 10_000_000_000, [fullAmount])
-  // "unlimited"/"a lot of" are much wider than a number, so downsize them on mobile
-  // to leave room for the token symbol next to them
+  // The label of the amount comes first: it is the text the descriptor chose, e.g. "Max" or "All"
+  const amountText = useMemo(() => {
+    if (amountLabel) return amountLabel
+    if (shouldDisplayUnlimitedAmount) return t('unlimited')
+    if (shouldDisplayALotOf) return t('a lot of')
+
+    return formattedAmount
+  }, [amountLabel, shouldDisplayUnlimitedAmount, shouldDisplayALotOf, formattedAmount, t])
+  // The label, "unlimited" and "a lot of" are much wider than a number, so downsize them on
+  // mobile to leave room for the token symbol next to them
   const amountTextSize =
-    isMobile && (shouldDisplayUnlimitedAmount || shouldDisplayALotOf)
+    isMobile && (!!amountLabel || shouldDisplayUnlimitedAmount || shouldDisplayALotOf)
       ? Math.max(textSize - 2, 10)
       : textSize
   const amountTooltipId = useMemo(
@@ -122,23 +133,21 @@ const InnerToken: FC<Props> = ({
             })}
             style={spacings.mrMi}
           >
-            {}
-            {shouldDisplayUnlimitedAmount
-              ? t('unlimited')
-              : shouldDisplayALotOf
-                ? t('a lot of')
-                : formattedAmount}
+            {amountText}
           </Text>
-          {!shouldDisplayUnlimitedAmount && !shouldDisplayALotOf && !tokenInfo?.decimals && (
-            <Text
-              fontSize={textSize}
-              weight="medium"
-              appearance="primaryText"
-              style={{ maxWidth: '100%', ...spacings.mrTy }}
-            >
-              {t('units of')}
-            </Text>
-          )}
+          {!amountLabel &&
+            !shouldDisplayUnlimitedAmount &&
+            !shouldDisplayALotOf &&
+            !tokenInfo?.decimals && (
+              <Text
+                fontSize={textSize}
+                weight="medium"
+                appearance="primaryText"
+                style={{ maxWidth: '100%', ...spacings.mrTy }}
+              >
+                {t('units of')}
+              </Text>
+            )}
         </Text>
       ) : null}
       <Pressable
