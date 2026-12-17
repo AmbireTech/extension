@@ -8,7 +8,7 @@ import flexbox from '@common/styles/utils/flexbox'
 
 /**
  * The circle of an icon button in a row, a card or a field. `large` ends a row or card and holds
- * a 20 icon. `small` sits next to a value (a 16 icon) or clears a field (a 14 icon)
+ * a 20 icon. `small` sits next to a value (a 16 icon) or clears a field (an 8 icon)
  */
 export const ICON_BUTTON_SIZES = { large: 36, small: 30 } as const
 
