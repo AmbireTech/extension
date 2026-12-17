@@ -4,9 +4,7 @@ import { View, ViewStyle } from 'react-native'
 import SectionHeading from '@common/components/SectionHeading'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-
-/** The grouped card's corners, from the design */
-const CARD_RADIUS = 24
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 
 interface Props {
   /** The section heading over the card */
@@ -31,7 +29,7 @@ const ListSection = ({ title, children, style, testID }: Props) => {
       {!!title && <SectionHeading style={spacings.mbTy}>{title}</SectionHeading>}
       <View
         style={{
-          borderRadius: CARD_RADIUS,
+          borderRadius: BORDER_RADIUS_CARD,
           borderWidth: 1,
           borderColor: theme.cardBorder,
           backgroundColor: theme.primaryBackground,
