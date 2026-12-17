@@ -11,7 +11,7 @@ import DashboardHeader from '@common/modules/dashboard/components/DashboardHeade
 import Routes from '@common/modules/dashboard/components/Routes'
 import useBalanceAffectingErrors from '@common/modules/dashboard/hooks/useBalanceAffectingErrors'
 import useDashboardReload from '@common/modules/dashboard/hooks/useDashboardReload'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { isExtension } from '@web/constants/browserapi'
 
@@ -43,6 +43,11 @@ export const OVERVIEW_CARD_GAP = SPACING_TY
  * design's dashboard header: the 44 account pill's 22 plus its 12 gap.
  */
 export const OVERVIEW_CARD_RADIUS = 34
+/**
+ * The card's padding around the 44 header row, the same on every side: with it the card's corners
+ * are concentric with the row's pills, and collapsed to the row it is a 68 capsule.
+ */
+export const OVERVIEW_CARD_PADDING = SPACING_SM
 
 const DashboardOverview: FC<Props> = ({
   openGasTankModal,
@@ -105,13 +110,12 @@ const DashboardOverview: FC<Props> = ({
       <View
         ref={cardRef}
         style={[
-          { borderRadius: OVERVIEW_CARD_RADIUS },
-          spacings.ptTy,
-          isWeb && spacings.phSm,
-          isMobile && spacings.phTy,
           {
+            borderRadius: OVERVIEW_CARD_RADIUS,
+            paddingTop: OVERVIEW_CARD_PADDING,
+            paddingHorizontal: OVERVIEW_CARD_PADDING,
             // The rest of the open padding is covered together with the content
-            paddingBottom: SPACING_TY,
+            paddingBottom: OVERVIEW_CARD_PADDING,
             overflow: 'hidden'
           }
         ]}

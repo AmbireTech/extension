@@ -2,13 +2,15 @@ import React, { useMemo } from 'react'
 import { StyleProp, View, ViewStyle } from 'react-native'
 
 import SkeletonLoader from '@common/components/SkeletonLoader'
-import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import DashboardBalance, {
   BALANCE_HEIGHT
 } from '@common/modules/dashboard/components/DashboardBalance'
 import DashboardHeader from '@common/modules/dashboard/components/DashboardHeader'
-import { OVERVIEW_CARD_RADIUS } from '@common/modules/dashboard/components/DashboardOverview/DashboardOverview'
+import {
+  OVERVIEW_CARD_PADDING,
+  OVERVIEW_CARD_RADIUS
+} from '@common/modules/dashboard/components/DashboardOverview/DashboardOverview'
 import { OverviewBackground } from '@common/modules/dashboard/components/DashboardOverview/OverviewBackground'
 import RefreshIcon from '@common/modules/dashboard/components/DashboardOverview/RefreshIcon'
 import Routes from '@common/modules/dashboard/components/Routes'
@@ -57,11 +59,13 @@ const DashboardShell = ({ contentContainerStyle }: Props) => {
       <View style={[spacings.phSm, spacings.mbTy]}>
         <View
           style={[
-            { borderRadius: OVERVIEW_CARD_RADIUS },
-            spacings.ptTy,
-            isMobile ? spacings.phTy : spacings.phSm,
+            {
+              borderRadius: OVERVIEW_CARD_RADIUS,
+              paddingTop: OVERVIEW_CARD_PADDING,
+              paddingHorizontal: OVERVIEW_CARD_PADDING
+            },
             // Not a variable but makes it match DashboardOverview exactly 1:1
-            { paddingBottom: 14 },
+            { paddingBottom: 18 },
             { overflow: 'hidden' }
           ]}
         >

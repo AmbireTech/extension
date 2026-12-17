@@ -23,7 +23,7 @@ import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { parseHexColor } from '@common/utils/recolorLottie'
 
-import getStyles from './styles'
+import getStyles, { ACCOUNT_PILL_AVATAR_SIZE, ACCOUNT_PILL_HEIGHT } from './styles'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -107,9 +107,9 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
         overflow: 'hidden',
         // Takes all the width its row leaves
         flex: 1,
-        // Clips the 40 tall account pill, so it takes its corners
-        borderTopRightRadius: getPillRadius(40),
-        borderBottomRightRadius: getPillRadius(40)
+        // Clips the account pill, so it takes its corners
+        borderTopRightRadius: getPillRadius(ACCOUNT_PILL_HEIGHT),
+        borderBottomRightRadius: getPillRadius(ACCOUNT_PILL_HEIGHT)
       }}
     >
       <AnimatedPressable
@@ -122,10 +122,7 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
             ...(isNarrowWebLayout ? { minWidth: 0 } : {}),
             ...(isWeb && !onPress ? { cursor: 'auto' } : {})
           },
-          {
-            borderWidth: 1,
-            borderColor: '#FFFFFF1F'
-          }
+          { borderColor: '#FFFFFF1F' }
         ]}
         onPress={onPress}
       >
@@ -134,7 +131,7 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
             <Avatar
               pfp={account.preferences.pfp}
               address={account.addr}
-              size={32}
+              size={ACCOUNT_PILL_AVATAR_SIZE}
               smartAccountType={smartAccountType}
               typeBadgeRingColor={getButtonColorOver(
                 backgroundBehindColor ?? String(theme.primaryBackground)
@@ -142,10 +139,15 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
             />
           )}
           {isStoreReady && !account && (
-            <PrivacyPoolsAccountAvatar size={32} style={spacings.mrTy} />
+            <PrivacyPoolsAccountAvatar size={ACCOUNT_PILL_AVATAR_SIZE} style={spacings.mrTy} />
           )}
           {!isStoreReady && (
-            <SkeletonLoader width={32} height={32} borderRadius={16} style={spacings.mrTy} />
+            <SkeletonLoader
+              width={ACCOUNT_PILL_AVATAR_SIZE}
+              height={ACCOUNT_PILL_AVATAR_SIZE}
+              borderRadius={ACCOUNT_PILL_AVATAR_SIZE / 2}
+              style={spacings.mrTy}
+            />
           )}
           {/* The name and the address on two rows. They take the button's free width, which pushes
             the ⌄ to its end. */}
