@@ -117,14 +117,7 @@ const AddressBookContact: FC<Props> = ({
       {...(onPress ? bindAnim : {})}
       testID={testID}
     >
-      <View
-        style={[
-          flexbox.directionRow,
-          flexbox.alignCenter,
-          flexbox.flex1,
-          isNarrowWebLayout && { minWidth: 0 }
-        ]}
-      >
+      <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, { minWidth: 0 }]}>
         <Avatar
           {...(avatarSize && { size: avatarSize })}
           pfp={address}
@@ -132,26 +125,21 @@ const AddressBookContact: FC<Props> = ({
           smartAccountType={smartAccountType}
           displayTypeBadge={displayTypeBadge}
         />
-        <View style={[{ flex: 1 }, isNarrowWebLayout && { minWidth: 0 }]}>
-          <View
-            style={[
-              flexbox.directionRow,
-              flexbox.alignCenter,
-              isNarrowWebLayout && { minWidth: 0 }
-            ]}
-          >
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {/* A name too long for the row is cut short, so the badge after it stays in the row */}
+          <View style={[flexbox.directionRow, flexbox.alignCenter, { minWidth: 0 }]}>
             <Text
               fontSize={fontSize}
               weight="medium"
-              numberOfLines={isNarrowWebLayout ? 1 : undefined}
-              style={[!name && spacings.mrTy, isViewOnly && { flexShrink: 1 }]}
+              numberOfLines={1}
+              style={[!name && spacings.mrTy, { flexShrink: 1 }]}
             >
               {name ||
                 (account?.addr === selectedAccount?.addr
                   ? account?.preferences.label
                   : 'New address')}
             </Text>
-            {isViewOnly && <ViewOnlyBadge style={spacings.mlTy} />}
+            {isViewOnly && <ViewOnlyBadge style={{ ...spacings.mlTy, flexShrink: 0 }} />}
           </View>
           <View
             style={[
