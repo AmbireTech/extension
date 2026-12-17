@@ -8,7 +8,7 @@ import AmbireIceThpClient from './AmbireIceThpClient'
 import AmbireIceWalletSDK from './AmbireIceWalletSDK'
 import { isAmbireIceUsbDevice } from './constants'
 import { getAmbireIcePairing, setAmbireIcePairing } from './pairingStorage'
-import { requestAmbireIcePassphrase } from './passphrasePrompt'
+import { AmbireIcePassphraseUi, requestAmbireIcePassphrase } from './passphrasePrompt'
 
 /**
  * The controller of the `ambire` keys (the Ambire Ice). The Ambire Ice runs Trezor's firmware, so its keys
@@ -38,11 +38,12 @@ class AmbireIceController implements TrezorControllerInterface {
 
   #client: AmbireIceThpClient
 
-  constructor() {
+  /** @param passphraseUi The open Ambire pages, where the passphrase of a new session is asked */
+  constructor(passphraseUi: AmbireIcePassphraseUi) {
     this.#client = new AmbireIceThpClient({
       getPairing: getAmbireIcePairing,
       onPaired: setAmbireIcePairing,
-      getPassphrase: requestAmbireIcePassphrase
+      getPassphrase: () => requestAmbireIcePassphrase(passphraseUi)
     })
     this.walletSDK = new AmbireIceWalletSDK(this.#client) as unknown as TrezorWalletSDK
 

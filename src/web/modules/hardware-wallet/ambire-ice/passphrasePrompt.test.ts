@@ -3,51 +3,72 @@
  */
 import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 
-import { answerAmbireIcePassphrase, requestAmbireIcePassphrase } from './passphrasePrompt'
+import {
+  AmbireIcePassphraseUi,
+  answerAmbireIcePassphrase,
+  cancelAmbireIcePassphrase,
+  requestAmbireIcePassphrase
+} from './passphrasePrompt'
 
-jest.mock('@common/config/env', () => ({ isDev: false }))
-const openedTabs: string[] = []
-jest.mock('@web/constants/browserapi', () => ({
-  browser: {
-    runtime: { getURL: (path: string) => `chrome-extension://ambire/${path}` },
-    tabs: {
-      create: async ({ url }: { url: string }) => {
-        openedTabs.push(url)
-      }
-    }
+let isUiOpen = true
+const promptStates: boolean[] = []
+const ui: AmbireIcePassphraseUi = {
+  isOpen: () => isUiOpen,
+  setIsPromptShown: (isShown) => {
+    promptStates.push(isShown)
   }
-}))
+}
 
 describe('requestAmbireIcePassphrase', () => {
   beforeEach(() => {
-    openedTabs.length = 0
+    isUiOpen = true
+    promptStates.length = 0
   })
 
-  test('opens the passphrase tab and resolves with the passphrase typed there', async () => {
-    const answer = requestAmbireIcePassphrase()
-    await Promise.resolve()
+  test('shows the sheet and resolves with the passphrase typed there, then hides it', async () => {
+    const answer = requestAmbireIcePassphrase(ui)
     answerAmbireIcePassphrase({ passphrase: 'correct horse' })
 
     await expect(answer).resolves.toEqual({ passphrase: 'correct horse' })
-    expect(openedTabs).toEqual([
-      'chrome-extension://ambire/tab.html#/ambire-ice-connect?passphrase=true'
-    ])
+    expect(promptStates).toEqual([true, false])
   })
 
   test('resolves with entering on the device', async () => {
-    const answer = requestAmbireIcePassphrase()
-    await Promise.resolve()
+    const answer = requestAmbireIcePassphrase(ui)
     answerAmbireIcePassphrase({ onDevice: true })
 
     await expect(answer).resolves.toEqual({ onDevice: true })
   })
 
   test('fails when cancelled', async () => {
-    const answer = requestAmbireIcePassphrase()
-    await Promise.resolve()
+    const answer = requestAmbireIcePassphrase(ui)
     answerAmbireIcePassphrase(null)
 
     await expect(answer).rejects.toThrow('Entering the passphrase was cancelled.')
+    expect(promptStates).toEqual([true, false])
+  })
+
+  test('fails when the last Ambire page closes', async () => {
+    const answer = requestAmbireIcePassphrase(ui)
+    cancelAmbireIcePassphrase()
+
+    await expect(answer).rejects.toThrow('Entering the passphrase was cancelled.')
+  })
+
+  test('fails right away when no Ambire page is open', async () => {
+    isUiOpen = false
+
+    await expect(requestAmbireIcePassphrase(ui)).rejects.toThrow('Open Ambire')
+    expect(promptStates).toEqual([])
+  })
+
+  test('a newer request replaces the one before', async () => {
+    const first = requestAmbireIcePassphrase(ui)
+    const second = requestAmbireIcePassphrase(ui)
+    answerAmbireIcePassphrase({ passphrase: 'second' })
+
+    await expect(first).rejects.toThrow('A newer request replaced this one.')
+    await expect(second).resolves.toEqual({ passphrase: 'second' })
   })
 
   test('an answer with no request waiting changes nothing', async () => {

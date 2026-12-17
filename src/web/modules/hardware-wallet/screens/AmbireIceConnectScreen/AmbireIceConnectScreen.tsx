@@ -7,8 +7,6 @@ import Panel from '@common/components/Panel'
 import Text from '@common/components/Text'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { useTranslation } from '@common/config/localization'
-import useRoute from '@common/hooks/useRoute'
-import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
@@ -24,7 +22,6 @@ import {
 } from '@web/modules/hardware-wallet/ambire-ice/constants'
 import pairAmbireIce from '@web/modules/hardware-wallet/ambire-ice/pairAmbireIce'
 import { getAmbireIcePairing } from '@web/modules/hardware-wallet/ambire-ice/pairingStorage'
-import { closeCurrentWindow } from '@web/extension-services/background/webapi/window'
 
 const PAIRING_CODE_LENGTH = 6
 
@@ -43,39 +40,6 @@ const AmbireIceConnectScreen = () => {
   const { addToast } = useToast()
   const { goToPrevRoute } = useOnboardingNavigation()
   const initAccountPicker = useAccountPickerHardwareInit()
-  const { search } = useRoute()
-  // Opened by the background when the device opens a session with passphrase protection on:
-  // asks for the passphrase (or to type it on the device) and closes
-  const isPassphrase = useMemo(
-    () => new URLSearchParams(search).get('passphrase') === 'true',
-    [search]
-  )
-  const { dispatch } = useControllersMiddleware()
-  const [passphrase, setPassphrase] = useState('')
-  // Whether this tab already answered the background (in the passphrase mode)
-  const isTabAnsweredRef = useRef(false)
-
-  const answerPassphrase = useCallback(
-    async (answer: { passphrase: string } | { onDevice: true } | null) => {
-      isTabAnsweredRef.current = true
-      dispatch({ type: 'AMBIRE_ICE_PASSPHRASE_ANSWER', params: { answer } })
-      setPassphrase('')
-      await closeCurrentWindow()
-    },
-    [dispatch]
-  )
-
-  // Closing the tab without an answer cancels, so the signing fails now rather than at the
-  // background's timeout
-  useEffect(() => {
-    if (!isPassphrase) return
-    const onPageHide = () => {
-      if (isTabAnsweredRef.current) return
-      dispatch({ type: 'AMBIRE_ICE_PASSPHRASE_ANSWER', params: { answer: null } })
-    }
-    window.addEventListener('pagehide', onPageHide)
-    return () => window.removeEventListener('pagehide', onPageHide)
-  }, [dispatch, isPassphrase])
   // Blocks a second press while the first one is still running, without a re-render that
   // could happen before the browser's device prompt opens
   const isPressInProgressRef = useRef(false)
@@ -178,45 +142,6 @@ const AmbireIceConnectScreen = () => {
     }),
     [t]
   )
-
-  if (isPassphrase) {
-    return (
-      <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
-        <TabLayoutWrapperMainContent>
-          <Panel spacingsSize="small" type="onboarding" title={t('Ambire Ice passphrase')}>
-            <Text weight="medium" style={spacings.mbSm} fontSize={14}>
-              {t(
-                'Your Ambire Ice has passphrase protection on. Enter the passphrase of the wallet to open. It goes to the device and is not saved; Ambire asks again after you unplug the device or restart the browser.'
-              )}
-            </Text>
-            <Text weight="medium" style={spacings.mbXl} fontSize={14}>
-              {t('An empty passphrase opens the wallet without one.')}
-            </Text>
-            <Input
-              label={t('Passphrase')}
-              value={passphrase}
-              onChangeText={setPassphrase}
-              onSubmitEditing={() => answerPassphrase({ passphrase })}
-              secureTextEntry
-              autoFocus
-            />
-            <Button text={t('Continue')} onPress={() => answerPassphrase({ passphrase })} />
-            <Button
-              type="secondary"
-              text={t('Enter on the device instead')}
-              onPress={() => answerPassphrase({ onDevice: true })}
-            />
-            <Button
-              type="ghost"
-              text={t('Cancel')}
-              onPress={() => answerPassphrase(null)}
-              hasBottomSpacing={false}
-            />
-          </Panel>
-        </TabLayoutWrapperMainContent>
-      </TabLayoutContainer>
-    )
-  }
 
   return (
     <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
