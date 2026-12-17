@@ -261,10 +261,9 @@ const SelectedMenuOption: React.FC<{
           )
         }
         buttonProps={{ onPress: () => setIsMenuOpen(!isMenuOpen) }}
-        inputWrapperStyle={{
-          ...(type === 'input' && { backgroundColor: theme.neutral400 }),
-          ...(shouldGrowInput && { height: 'auto', minHeight: INPUT_WRAPPER_HEIGHT })
-        }}
+        inputWrapperStyle={
+          shouldGrowInput ? { height: 'auto', minHeight: INPUT_WRAPPER_HEIGHT } : undefined
+        }
         inputStyle={
           shouldGrowInput
             ? { height: 'auto', minHeight: INPUT_HEIGHT, ...spacings.pvTy }

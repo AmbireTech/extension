@@ -280,9 +280,6 @@ const HistorySettingsPage: FC<Props> = ({
           containerStyle={{ width: maxWidthSize('xl') ? 420 : 340, ...spacings.mr }}
           options={accountsOptions}
           value={accountsOptions.find((opt) => opt.value === account.addr)}
-          selectStyle={{
-            backgroundColor: theme.secondaryBackground
-          }}
         />
         {historyType !== 'messages' && (
           <Select
@@ -293,9 +290,6 @@ const HistorySettingsPage: FC<Props> = ({
             value={
               networksOptions.find((opt) => opt.value === network?.name) ?? ALL_NETWORKS_OPTION
             }
-            selectStyle={{
-              backgroundColor: theme.secondaryBackground
-            }}
           />
         )}
       </View>

@@ -18,7 +18,6 @@ import { useTranslation } from '@common/config/localization'
 import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
-import useTheme from '@common/hooks/useTheme'
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import { selectIsEmailVaultEnabled } from '@common/selectors/featureFlags'
 import spacings, { SPACING_XL } from '@common/styles/spacings'
@@ -39,7 +38,6 @@ const DevicePasswordRecoverySettingsScreen = () => {
   const { t } = useTranslation()
   const { setCurrentSettingsPage } = useContext(SettingsRoutesContext)
   const { navigate } = useNavigation()
-  const { theme } = useTheme()
   const { canEnableBiometrics } = useBiometricsAvailability()
   // Same conditions under which the Biometrics unlock option is offered in Settings → General
   const shouldSuggestBiometrics =
@@ -190,7 +188,6 @@ const DevicePasswordRecoverySettingsScreen = () => {
                   onBlur={onBlur}
                   placeholder={t('E-mail')}
                   onChangeText={onChange}
-                  inputWrapperStyle={{ backgroundColor: theme.tertiaryBackground }}
                   onSubmitEditing={handleDisablePress}
                   value={value}
                   autoFocus={isWeb}

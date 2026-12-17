@@ -443,7 +443,6 @@ const SignInWithEthereum = ({
                     // Convert the duration to hours for comparison with the option values
                     Number(option.value) === siweMessageToSign.autoLoginDuration
                 )}
-                selectStyle={{ backgroundColor: theme.secondaryBackground }}
                 withSearch={false}
                 bottomSheetTitle="Auto-login period"
                 disabled={!isAutoLoginEnabledByUser}

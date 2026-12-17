@@ -14,7 +14,6 @@ import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import { NEW_PASSWORD_AUTOFILL_PROPS } from '@common/constants/textInput'
-import useTheme from '@common/hooks/useTheme'
 import PasswordConfirmation from '@common/modules/settings/components/PasswordConfirmation'
 import { UseChangeKeystorePasswordReturn } from '@common/modules/settings/hooks/useChangeKeystorePassword'
 import spacings from '@common/styles/spacings'
@@ -41,7 +40,6 @@ const ChangeKeystorePassword: React.FC<Props> = ({
   submitButton
 }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { ref: modalRef, open: openModal, close: closeModal } = useSheetRef()
   const { control, errors, newPassword, status } = form
   const {
@@ -109,7 +107,6 @@ const ChangeKeystorePassword: React.FC<Props> = ({
                 (t('Please fill in at least 8 characters for password.') as string)
               }
               containerStyle={spacings.mbTy}
-              inputWrapperStyle={{ backgroundColor: theme.tertiaryBackground }}
               onSubmitEditing={handleChangeKeystorePassword}
             />
           )}
@@ -134,7 +131,6 @@ const ChangeKeystorePassword: React.FC<Props> = ({
               error={errors.confirmNewPassword && (t("The new passwords don't match.") as string)}
               autoCorrect={false}
               containerStyle={spacings.mbXl}
-              inputWrapperStyle={{ backgroundColor: theme.tertiaryBackground }}
               onSubmitEditing={handleChangeKeystorePassword}
             />
           )}

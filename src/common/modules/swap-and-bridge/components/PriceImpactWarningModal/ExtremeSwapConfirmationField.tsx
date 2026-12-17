@@ -1,11 +1,10 @@
-import React, { FC, useCallback, useEffect, useMemo, useState } from 'react'
+import React, { FC, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import { normalizeConfirmationPhraseInput } from '@ambire-common/libs/safeguards/extremeSwapLoss'
 import Input from '@common/components/Input'
 import Text from '@common/components/Text'
-import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 
 type Props = {
@@ -17,17 +16,8 @@ const ExtremeSwapConfirmationField: FC<Props> = ({
   expectedConfirmationPhrase,
   onValidationChange
 }) => {
-  const { theme } = useTheme()
   const { t } = useTranslation()
   const [confirmationPhraseInput, setConfirmationPhraseInput] = useState('')
-
-  const inputWrapperStyle = useMemo(
-    () => ({
-      borderWidth: 1,
-      borderColor: theme.primaryBorder
-    }),
-    [theme.primaryBorder]
-  )
 
   useEffect(() => {
     const isValid =
@@ -54,8 +44,6 @@ const ExtremeSwapConfirmationField: FC<Props> = ({
         autoCorrect={false}
         spellCheck={false}
         autoComplete="off"
-        backgroundColor={theme.secondaryBackground}
-        inputWrapperStyle={inputWrapperStyle}
         preventJumpOnValidationChange
         testID="extreme-swap-confirmation-input"
       />

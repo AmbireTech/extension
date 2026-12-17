@@ -8,7 +8,6 @@ import Button from '@common/components/Button'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
-import useTheme from '@common/hooks/useTheme'
 import SafeApiDisabledAlert from '@common/modules/auth/components/SafeApiDisabledAlert'
 import SafeAccountList from '@common/modules/auth/components/SafeAccountList'
 import useSafeImportByOwner from '@common/modules/auth/hooks/useSafeImportByOwner'
@@ -39,7 +38,6 @@ const SafeImportByOwnerScreen = () => {
     validateOwnerAddress
   } = useSafeImportByOwner()
   const { t } = useTranslation()
-  const { theme } = useTheme()
 
   // Free up the screen for the search results as soon as the owner address is valid
   useEffect(() => {
@@ -95,7 +93,6 @@ const SafeImportByOwnerScreen = () => {
                 includeSelectedAccount
                 // The parent has the same color as the default input background, so use the focused
                 // input color to keep the input visible and the same before and after focus
-                inputBackgroundColor={theme.tertiaryBackground}
                 // Nothing can be searched until the user turns sync back on
                 disabled={!isSafeApiEnabled}
               />

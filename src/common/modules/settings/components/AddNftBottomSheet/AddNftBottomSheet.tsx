@@ -18,7 +18,6 @@ import { NetworkIconIdType } from '@common/components/NetworkIcon/NetworkIcon'
 import Spinner from '@common/components/Spinner'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import AddAssetBottomSheet from '@common/modules/settings/components/AddAssetBottomSheet'
 import spacings from '@common/styles/spacings'
@@ -56,7 +55,6 @@ const getRejectionMessage = (
 
 const AddNftBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { networks, isInitialized } = useController('NetworksController').state
   const { addToast } = useToast()
   const {
@@ -327,7 +325,6 @@ const AddNftBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
                   : undefined) ||
                 undefined
               }
-              backgroundColor={theme.secondaryBackground}
             />
           )}
         />

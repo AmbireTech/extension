@@ -401,7 +401,6 @@ const MevProtectionSetupSheet = ({
                 onChangeText={handleCustomUrlChange}
                 // A Flashbots example would fail its check where Flashbots doesn't run
                 placeholder={flashbots ? 'https://rpc.flashbots.net/fast?refund=…' : 'https://…'}
-                backgroundColor={theme.secondaryBackground}
                 containerStyle={{ ...spacings.mtTy, ...spacings.mb0 }}
                 autoCapitalize="none"
                 autoCorrect={false}

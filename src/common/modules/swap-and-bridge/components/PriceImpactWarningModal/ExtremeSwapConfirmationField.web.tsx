@@ -3,16 +3,19 @@ import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 
 import { normalizeConfirmationPhraseInput } from '@ambire-common/libs/safeguards/extremeSwapLoss'
-import getInputStyles, { INPUT_HEIGHT } from '@common/components/Input/styles'
+import getInputStyles, {
+  INPUT_BORDER_WIDTH,
+  INPUT_WRAPPER_HEIGHT
+} from '@common/components/Input/styles'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING } from '@common/styles/spacings'
+import common, { getPillRadius } from '@common/styles/utils/common'
 
-const INPUT_FONT_SIZE = 14
+const INPUT_FONT_SIZE = 16
 const INPUT_LINE_HEIGHT = 20
-const INPUT_BORDER_WIDTH = 1
-const INPUT_VERTICAL_PADDING = (INPUT_HEIGHT - INPUT_LINE_HEIGHT - INPUT_BORDER_WIDTH * 2) / 2
+const INPUT_VERTICAL_PADDING =
+  (INPUT_WRAPPER_HEIGHT - INPUT_LINE_HEIGHT - INPUT_BORDER_WIDTH * 2) / 2
 
 type Props = {
   expectedConfirmationPhrase: string
@@ -30,23 +33,19 @@ const ExtremeSwapConfirmationField: FC<Props> = ({
   const inputStyle = useMemo(
     () =>
       ({
-        ...StyleSheet.flatten([
-          common.fullWidth,
-          common.borderRadiusPrimary,
-          styles.input,
-          styles.nativeInput
-        ]),
-        height: INPUT_HEIGHT,
+        ...StyleSheet.flatten([common.fullWidth, styles.input, styles.nativeInput]),
+        height: INPUT_WRAPPER_HEIGHT,
+        borderRadius: getPillRadius(INPUT_WRAPPER_HEIGHT),
         fontSize: INPUT_FONT_SIZE,
         lineHeight: `${INPUT_LINE_HEIGHT}px`,
         paddingTop: INPUT_VERTICAL_PADDING,
         paddingBottom: INPUT_VERTICAL_PADDING,
-        paddingLeft: SPACING_SM,
-        paddingRight: SPACING_SM,
-        borderWidth: 1,
+        paddingLeft: SPACING,
+        paddingRight: SPACING,
+        borderWidth: INPUT_BORDER_WIDTH,
         borderStyle: 'solid',
-        borderColor: theme.primaryBorder,
-        backgroundColor: theme.secondaryBackground,
+        borderColor: theme.fieldBorder,
+        backgroundColor: theme.primaryBackground,
         color: theme.primaryText,
         outline: 'none',
         boxSizing: 'border-box'
@@ -54,9 +53,9 @@ const ExtremeSwapConfirmationField: FC<Props> = ({
     [
       styles.input,
       styles.nativeInput,
-      theme.primaryBorder,
+      theme.fieldBorder,
       theme.primaryText,
-      theme.secondaryBackground
+      theme.primaryBackground
     ]
   )
 

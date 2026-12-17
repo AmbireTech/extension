@@ -140,7 +140,6 @@ const ManageApp = ({
           label={t('Chain')}
           withSearch
           bottomSheetTitle={t('Chain')}
-          selectStyle={{ backgroundColor: theme.tertiaryBackground }}
         />
 
         {!!connectedAccount && (

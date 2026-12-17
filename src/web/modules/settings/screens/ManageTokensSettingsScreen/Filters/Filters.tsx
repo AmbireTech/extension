@@ -12,7 +12,6 @@ import Select from '@common/components/Select'
 import { SelectValue } from '@common/components/Select/types'
 import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import { AssetTab } from '@common/modules/settings/components/AssetTabs'
 import { ASSET_COPY } from '@common/modules/settings/constants/assetCopy'
 import spacings from '@common/styles/spacings'
@@ -54,7 +53,6 @@ const Filters: FC<Props> = ({
   const { state: selectedType } = useController('SelectedAccountController', selectSelectedType)
   // Adding checks the asset against an address, which a Privacy Pools account doesn't have
   const isAddDisabled = selectedType === 'privacyPools'
-  const { theme } = useTheme()
   const isNftsTab = activeTab === 'nfts'
   const copy = ASSET_COPY[isNftsTab ? 'ERC721' : 'ERC20']
   const networksOptions: SelectValue[] = useMemo(
@@ -90,7 +88,6 @@ const Filters: FC<Props> = ({
               ? networksOptions.filter((opt) => opt.value === networkFilter)[0]
               : ALL_NETWORKS_OPTION
           }
-          selectStyle={{ backgroundColor: theme.secondaryBackground }}
           setValue={setNetworkFilterValue}
           containerStyle={{ width: 260, marginBottom: 0, ...spacings.mrTy }}
         />

@@ -836,7 +836,6 @@ const NetworkForm = ({
                 control={control}
                 render={({ field: { onChange, onBlur, value, ref } }) => (
                   <Input
-                    backgroundColor={theme.secondaryBackground}
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
@@ -858,7 +857,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -875,7 +873,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -895,7 +892,6 @@ const NetworkForm = ({
                 render={({ field: { onChange, onBlur, value, ref } }) => (
                   <View style={[flexbox.directionRow, flexbox.alignStart]}>
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -1041,7 +1037,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <NumberInput
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value as any}
@@ -1058,7 +1053,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -1076,7 +1070,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <NumberInput
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value as any}
@@ -1093,7 +1086,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -1112,7 +1104,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}

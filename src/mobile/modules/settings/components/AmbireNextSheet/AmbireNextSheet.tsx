@@ -8,7 +8,6 @@ import Text from '@common/components/Text'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { useTranslation } from '@common/config/localization'
 import { GEIST_MONO_FONT_FAMILIES } from '@common/hooks/useFonts/constants'
-import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
 import { getStringAsync } from '@common/utils/clipboard'
@@ -31,7 +30,6 @@ interface Props {
  */
 const AmbireNextSheet = ({ sheetRef, closeBottomSheet, isJoined, onIsJoinedChange }: Props) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { addToast } = useToast()
   const [accessCode, setAccessCode] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
@@ -167,7 +165,6 @@ const AmbireNextSheet = ({ sheetRef, closeBottomSheet, isJoined, onIsJoinedChang
             keyboardType="number-pad"
             nativeInputStyle={{ fontSize: 16, fontFamily: GEIST_MONO_FONT_FAMILIES.REGULAR }}
             containerStyle={spacings.mbLg}
-            backgroundColor={theme.secondaryBackground}
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="off"
