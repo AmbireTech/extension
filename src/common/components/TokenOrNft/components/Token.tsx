@@ -91,9 +91,10 @@ const InnerToken: FC<Props> = ({
   }, [amount, tokenInfo?.decimals])
 
   const shouldDisplayALotOf = useMemo(() => fullAmount >= 10_000_000_000, [fullAmount])
-  // The label of the amount comes first: it is the text the descriptor chose, e.g. "Max" or "All"
+  // The label of the amount comes first: it is the text the descriptor chose, e.g. "Max" or "All".
+  // It is translated like the app's own words, but not read as a template (`$t(…)`, `{{…}}`)
   const amountText = useMemo(() => {
-    if (amountLabel) return amountLabel
+    if (amountLabel) return t(amountLabel, { skipInterpolation: true })
     if (shouldDisplayUnlimitedAmount) return t('unlimited')
     if (shouldDisplayALotOf) return t('a lot of')
 

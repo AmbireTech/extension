@@ -153,7 +153,9 @@ const TokenOrNft: FC<Props> = ({
         <HumanizerAddress
           address={address}
           highestPriorityAlias={
-            amountLabel ? `${amountLabel} ${fallbackName}` : `${fallbackName} #${value}`
+            amountLabel
+              ? `${t(amountLabel, { skipInterpolation: true })} ${fallbackName}`
+              : `${fallbackName} #${value}`
           }
           marginRight={marginRight}
           fontSize={textSize}
@@ -175,7 +177,8 @@ const TokenOrNft: FC<Props> = ({
         />
       )
 
-  if (network && assetInfo.nftInfo && !assetInfo.tokenInfo)
+  // A text such as "Unlimited" replaces an amount, so the value is no NFT id
+  if (network && assetInfo.nftInfo && !assetInfo.tokenInfo && !amountLabel)
     return (
       <Nft
         address={address}
