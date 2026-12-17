@@ -1,9 +1,12 @@
 import React, { FC, useMemo } from 'react'
 import { ViewStyle } from 'react-native'
 
+import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
 import MultistateToggleButton from '@common/components/MultistateToggleButton'
 import { useTranslation } from '@common/config/localization'
+import usePrivacyMode from '@common/modules/privacy-setup/hooks/usePrivacyMode'
 import type { PrivacyMode } from '@common/modules/privacy-setup/types'
+import spacings from '@common/styles/spacings'
 
 const PRIVACY_MODES: PrivacyMode[] = ['default', 'max', 'custom']
 
@@ -13,9 +16,13 @@ type Props = {
   style?: ViewStyle
 }
 
-/** Switches the privacy setup between the default, max privacy and custom modes */
+/**
+ * Switches the privacy setup between the default, max privacy and custom modes. The tab of the
+ * mode in use has a check, as the open tab can be another one.
+ */
 const PrivacyModeTabs: FC<Props> = ({ selectedTab, onTabChange, style }) => {
   const { t } = useTranslation()
+  const privacyMode = usePrivacyMode()
 
   const states = useMemo(() => {
     const labels: Record<PrivacyMode, string> = {
@@ -27,9 +34,18 @@ const PrivacyModeTabs: FC<Props> = ({ selectedTab, onTabChange, style }) => {
     return PRIVACY_MODES.map((mode) => ({
       text: labels[mode],
       callback: () => onTabChange(mode),
-      testID: `privacy-mode-tab-${mode}`
+      testID: `privacy-mode-tab-${mode}`,
+      icon:
+        mode === privacyMode ? (
+          <CheckCircleFilledIcon
+            width={14}
+            height={14}
+            style={spacings.mrMi}
+            testID={`privacy-mode-in-use-${mode}`}
+          />
+        ) : undefined
     }))
-  }, [onTabChange, t])
+  }, [onTabChange, privacyMode, t])
 
   return (
     <MultistateToggleButton
