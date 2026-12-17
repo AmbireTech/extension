@@ -4,53 +4,53 @@ import { getMaxPrivacyExceptions, getPrivacyMode } from './privacyMode'
 
 const SWAP_PROVIDER_IDS = ['lifi', 'socket']
 
-const maxPrivacyState = {
+const maxPrivacyModeState = {
   maxPrivacy: true,
   newFeaturesOff: true,
   flags: { ...maxPrivacyFeatureFlags },
-  swapProviderIds: SWAP_PROVIDER_IDS,
   disabledSwapProviderIds: [...SWAP_PROVIDER_IDS]
 }
+
+const maxPrivacyState = { ...maxPrivacyModeState, swapProviderIds: SWAP_PROVIDER_IDS }
 
 const defaultState = {
   maxPrivacy: false,
   newFeaturesOff: false,
   flags: { ...defaultFeatureFlags },
-  swapProviderIds: SWAP_PROVIDER_IDS,
   disabledSwapProviderIds: []
 }
 
 describe('getPrivacyMode', () => {
   describe('with max privacy on', () => {
     it('is max when every feature and every swap provider is off', () => {
-      expect(getPrivacyMode(maxPrivacyState)).toBe('max')
+      expect(getPrivacyMode(maxPrivacyModeState)).toBe('max')
     })
     it('stays max when the user turns on networks other than Ethereum', () => {
       // The networks aren't part of the state it works with, so turning one on can't change it
-      const stateWithOtherNetworksOn = { ...maxPrivacyState, enabledChainIds: [1n, 10n, 8453n] }
+      const stateWithOtherNetworksOn = { ...maxPrivacyModeState, enabledChainIds: [1n, 10n, 8453n] }
 
       expect(getPrivacyMode(stateWithOtherNetworksOn)).toBe('max')
     })
     it('is max when there are no swap providers yet', () => {
-      expect(
-        getPrivacyMode({ ...maxPrivacyState, swapProviderIds: [], disabledSwapProviderIds: [] })
-      ).toBe('max')
+      expect(getPrivacyMode({ ...maxPrivacyModeState, disabledSwapProviderIds: [] })).toBe('max')
     })
     it('stays max when a feature is turned back on as an exception', () => {
       expect(
         getPrivacyMode({
-          ...maxPrivacyState,
+          ...maxPrivacyModeState,
           flags: { ...maxPrivacyFeatureFlags, tokenPrices: true }
         })
       ).toBe('max')
     })
     it('stays max when a swap provider is turned back on as an exception', () => {
       expect(
-        getPrivacyMode({ ...maxPrivacyState, disabledSwapProviderIds: [SWAP_PROVIDER_IDS[0]!] })
+        getPrivacyMode({ ...maxPrivacyModeState, disabledSwapProviderIds: [SWAP_PROVIDER_IDS[0]!] })
       ).toBe('max')
     })
     it('stays max with every default feature turned back on', () => {
-      expect(getPrivacyMode({ ...maxPrivacyState, flags: { ...defaultFeatureFlags } })).toBe('max')
+      expect(getPrivacyMode({ ...maxPrivacyModeState, flags: { ...defaultFeatureFlags } })).toBe(
+        'max'
+      )
     })
   })
 
@@ -73,14 +73,14 @@ describe('getPrivacyMode', () => {
       // What leaving max privacy from the Custom tab leaves: everything as it was, max privacy off
       expect(
         getPrivacyMode({
-          ...maxPrivacyState,
+          ...maxPrivacyModeState,
           maxPrivacy: false,
           flags: { ...maxPrivacyFeatureFlags, tokenPrices: true }
         })
       ).toBe('custom')
     })
     it('is never max, even with every feature and swap provider off', () => {
-      expect(getPrivacyMode({ ...maxPrivacyState, maxPrivacy: false })).toBe('custom')
+      expect(getPrivacyMode({ ...maxPrivacyModeState, maxPrivacy: false })).toBe('custom')
     })
   })
 })
@@ -136,8 +136,11 @@ describe('getMaxPrivacyExceptions', () => {
   })
   it('has no swap provider when there are none yet', () => {
     expect(
-      getMaxPrivacyExceptions({ ...maxPrivacyState, swapProviderIds: [], disabledSwapProviderIds: [] })
-        .count
+      getMaxPrivacyExceptions({
+        ...maxPrivacyState,
+        swapProviderIds: [],
+        disabledSwapProviderIds: []
+      }).count
     ).toBe(0)
   })
 })

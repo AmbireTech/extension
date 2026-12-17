@@ -7,9 +7,9 @@ import {
   MaxPrivacyExceptions
 } from '@common/modules/privacy-setup/helpers/privacyMode'
 import { PRIVACY_OPTION_FLAGS } from '@common/modules/privacy-setup/helpers/privacyOptions'
-import type { PrivacyMode } from '@common/modules/privacy-setup/types'
 import { selectMaxPrivacy, selectNewFeaturesOff } from '@common/selectors/featureFlags'
 
+import type { PrivacyMode } from '@common/modules/privacy-setup/types'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const selectFlags = (state: AllControllersMappingType['FeatureFlagsController']) => state.flags
@@ -28,10 +28,7 @@ const usePrivacyOptions = () => {
     selectDisabledSwapProviderIds
   )
 
-  const swapProviderIds = useMemo(
-    () => (swapProviders ?? []).map(({ id }) => id),
-    [swapProviders]
-  )
+  const swapProviderIds = useMemo(() => (swapProviders ?? []).map(({ id }) => id), [swapProviders])
 
   return { flags, swapProviderIds, disabledSwapProviderIds: disabledSwapProviderIds ?? [] }
 }
@@ -40,7 +37,7 @@ const usePrivacyOptions = () => {
 const usePrivacyMode = (): PrivacyMode => {
   const { state: maxPrivacy } = useController('FeatureFlagsController', selectMaxPrivacy)
   const { state: newFeaturesOff } = useController('FeatureFlagsController', selectNewFeaturesOff)
-  const { flags, swapProviderIds, disabledSwapProviderIds } = usePrivacyOptions()
+  const { flags, disabledSwapProviderIds } = usePrivacyOptions()
 
   return useMemo(
     () =>
@@ -48,10 +45,9 @@ const usePrivacyMode = (): PrivacyMode => {
         maxPrivacy: !!maxPrivacy,
         newFeaturesOff: !!newFeaturesOff,
         flags,
-        swapProviderIds,
         disabledSwapProviderIds
       }),
-    [disabledSwapProviderIds, flags, maxPrivacy, newFeaturesOff, swapProviderIds]
+    [disabledSwapProviderIds, flags, maxPrivacy, newFeaturesOff]
   )
 }
 

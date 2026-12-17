@@ -5,13 +5,13 @@ import {
   FeatureFlags,
   maxPrivacyFeatureFlags
 } from '@ambire-common/consts/featureFlags'
+
 import type { PrivacyMode } from '@common/modules/privacy-setup/types'
 
 type PrivacyState = {
   maxPrivacy: boolean
   newFeaturesOff: boolean
   flags: FeatureFlags
-  swapProviderIds: string[]
   disabledSwapProviderIds: string[]
 }
 
@@ -55,12 +55,11 @@ export const getMaxPrivacyExceptions = ({
   swapProviderIds,
   disabledSwapProviderIds,
   flagNames = FEATURE_FLAG_NAMES
-}: Pick<PrivacyState, 'flags' | 'swapProviderIds' | 'disabledSwapProviderIds'> & {
+}: Pick<PrivacyState, 'flags' | 'disabledSwapProviderIds'> & {
+  swapProviderIds: string[]
   flagNames?: (keyof FeatureFlags)[]
 }): MaxPrivacyExceptions => {
-  const exceptionFlags = flagNames.filter(
-    (flag) => flags[flag] !== maxPrivacyFeatureFlags[flag]
-  )
+  const exceptionFlags = flagNames.filter((flag) => flags[flag] !== maxPrivacyFeatureFlags[flag])
   const enabledSwapProviderIds = swapProviderIds.filter(
     (id) => !disabledSwapProviderIds.includes(id)
   )
