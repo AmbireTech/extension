@@ -5,6 +5,9 @@ import { ThemeProps } from '@common/styles/themeConfig'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
+/** A card that holds cards, rows and pills in its corners. One inside it is 16 */
+export const PANEL_RADIUS = 24
+
 interface Style {
   container: ViewStyle
   onboardingContainer: ViewStyle
@@ -15,12 +18,12 @@ interface Style {
 const getStyles = (theme: ThemeProps) => {
   return StyleSheet.create<Style>({
     container: {
-      ...common.borderRadiusPrimary,
+      borderRadius: PANEL_RADIUS,
       backgroundColor: theme.primaryBackground
     },
     // Overridden when type === 'onboarding'
     onboardingContainer: {
-      ...common.borderRadiusSecondary,
+      borderRadius: PANEL_RADIUS,
       backgroundColor: theme.primaryBackground,
       ...common.shadowTertiary,
       shadowColor: theme.neutral400,
