@@ -7,7 +7,7 @@ import { THEME_TYPES } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { HEADER_BUTTON_SIZE } from './constants'
-import SolidSurface from './HeaderButtonSurface'
+import SolidSurface from './HeaderButtonSolidSurface'
 
 type Props = { children: React.ReactNode }
 
