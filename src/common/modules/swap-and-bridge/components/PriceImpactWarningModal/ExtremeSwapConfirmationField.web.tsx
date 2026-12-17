@@ -7,7 +7,7 @@ import getInputStyles, { INPUT_HEIGHT } from '@common/components/Input/styles'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import common, { getPillRadius } from '@common/styles/utils/common'
 
 const INPUT_FONT_SIZE = 14
 const INPUT_LINE_HEIGHT = 20
@@ -30,13 +30,9 @@ const ExtremeSwapConfirmationField: FC<Props> = ({
   const inputStyle = useMemo(
     () =>
       ({
-        ...StyleSheet.flatten([
-          common.fullWidth,
-          common.borderRadiusPrimary,
-          styles.input,
-          styles.nativeInput
-        ]),
+        ...StyleSheet.flatten([common.fullWidth, styles.input, styles.nativeInput]),
         height: INPUT_HEIGHT,
+        borderRadius: getPillRadius(INPUT_HEIGHT),
         fontSize: INPUT_FONT_SIZE,
         lineHeight: `${INPUT_LINE_HEIGHT}px`,
         paddingTop: INPUT_VERTICAL_PADDING,

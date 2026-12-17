@@ -13,7 +13,7 @@ import { openInTab } from '@common/utils/links'
 import { getUiType } from '@common/utils/uiType'
 import { TAB_CONTENT_WIDTH } from '@web/constants/spacings'
 
-import { ICON_MAP, parseTextLinks, TOAST_CLOSE_BACKGROUND_COLOR } from './helpers'
+import { ICON_MAP, parseTextLinks, TOAST_CLOSE_BACKGROUND_COLOR, TOAST_RADIUS } from './helpers'
 import { ParsedTextLink } from './types'
 
 const { isPopup } = getUiType()
@@ -68,7 +68,7 @@ const Toast = ({
       style={{
         maxWidth: TAB_CONTENT_WIDTH,
         width: '100%',
-        ...common.borderRadiusPrimary,
+        borderRadius: TOAST_RADIUS,
         ...spacings.mbTy,
         ...common.shadowSecondary
       }}
@@ -79,7 +79,7 @@ const Toast = ({
           !isPopup ? spacings.ph : spacings.phSm,
           !isPopup ? spacings.pv : spacings.pvSm,
           flexbox.directionRow,
-          common.borderRadiusPrimary,
+          { borderRadius: TOAST_RADIUS },
           {
             borderWidth: 1,
             backgroundColor: theme[`${type}Background`],

@@ -96,3 +96,6 @@ export const parseTextLinks = (text: string): (ParsedTextLink | string)[] => {
   // If no links were found return the original text
   return result.length > 0 ? result : [text]
 }
+
+/** The toast's corners: a pill when it is one row, round corners when its text wraps */
+export const TOAST_RADIUS = 28

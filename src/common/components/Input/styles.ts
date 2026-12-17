@@ -4,7 +4,7 @@ import { isAndroid, isWeb } from '@common/config/env'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 export interface Style {
@@ -40,7 +40,7 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.alignCenter,
       borderWidth: 1,
       height: INPUT_WRAPPER_HEIGHT,
-      ...common.borderRadiusPrimary
+      borderRadius: getPillRadius(INPUT_WRAPPER_HEIGHT)
     },
     input: {
       // Centers the content (used because of the borderBottomWidth)
@@ -79,7 +79,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.mrTy,
       ...spacings.mvTy,
       ...spacings.pvMi,
-      ...common.borderRadiusPrimary
+      borderRadius: getPillRadius(INPUT_HEIGHT)
     },
     buttonWithBackground: {
       backgroundColor: theme.tertiaryBackground

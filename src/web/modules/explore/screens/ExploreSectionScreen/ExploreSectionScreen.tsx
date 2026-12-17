@@ -188,9 +188,7 @@ const ExploreSectionScreen = () => {
                   clearValue={() => setNetwork(null)}
                   withClearButton={!!network}
                   size="sm"
-                  selectBorderWrapperStyle={{ borderRadius: 50 }}
                   selectStyle={{
-                    borderRadius: 50,
                     height: 32,
                     ...spacings.prSm,
                     ...spacings.plMi,
@@ -212,9 +210,7 @@ const ExploreSectionScreen = () => {
                   withClearButton={!!category}
                   size="sm"
                   menuProps={{ width: 230 }}
-                  selectBorderWrapperStyle={{ borderRadius: 50 }}
                   selectStyle={{
-                    borderRadius: 50,
                     height: 32,
                     ...spacings.phSm,
                     backgroundColor: theme.secondaryBackground

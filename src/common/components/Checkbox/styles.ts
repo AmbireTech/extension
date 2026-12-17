@@ -1,6 +1,7 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -27,7 +28,7 @@ const styles = StyleSheet.create<Style>({
   },
   webCheckbox: {
     overflow: 'hidden',
-    borderRadius: 3,
+    borderRadius: getPillRadius(20),
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

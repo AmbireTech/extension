@@ -10,7 +10,7 @@ import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-import { ICON_MAP, parseTextLinks, TOAST_CLOSE_BACKGROUND_COLOR } from './helpers'
+import { ICON_MAP, parseTextLinks, TOAST_CLOSE_BACKGROUND_COLOR, TOAST_RADIUS } from './helpers'
 import { ParsedTextLink } from './types'
 
 const Toast = ({
@@ -31,7 +31,7 @@ const Toast = ({
     <View
       style={{
         width: '100%',
-        ...common.borderRadiusPrimary,
+        borderRadius: TOAST_RADIUS,
         ...spacings.mbTy,
         ...common.shadowSecondary
       }}
@@ -42,7 +42,7 @@ const Toast = ({
           spacings.phSm,
           spacings.pvSm,
           flexbox.directionRow,
-          common.borderRadiusPrimary,
+          { borderRadius: TOAST_RADIUS },
           {
             borderWidth: 1,
             backgroundColor: theme[`${type}Background`],

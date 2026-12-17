@@ -5,7 +5,7 @@ import { DROPDOWN_BORDER_RADIUS } from '@common/components/Dropdown/styles'
 import { isMobile } from '@common/config/env'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_INNER_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -47,12 +47,11 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.mbSm
     },
     selectBorderWrapper: {
-      borderRadius: 8,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.md),
       ...common.hidden
     },
     select: {
       width: '100%',
-      ...common.borderRadiusPrimary,
       backgroundColor: theme.primaryBackground,
       ...common.hidden,
       ...flexbox.alignCenter,
@@ -60,10 +59,12 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     smSelect: {
       height: SELECT_SIZE_TO_HEIGHT.sm,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.sm),
       ...spacings.phSm
     },
     mdSelect: {
       height: SELECT_SIZE_TO_HEIGHT.md,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.md),
       ...spacings.ph
     },
     menuContainer: {
@@ -89,10 +90,12 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     smMenuOption: {
       height: SELECT_SIZE_TO_HEIGHT.sm,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.sm),
       ...spacings.phTy
     },
     mdMenuOption: {
       height: SELECT_SIZE_TO_HEIGHT.md,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.md),
       ...(isMobile ? spacings.phSm : spacings.ph)
     },
     optionIcon: {

@@ -9,6 +9,7 @@ import Input, { InputProps } from '@common/components/Input'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 
 interface Props extends InputProps {
   placeholder?: string
@@ -56,7 +57,11 @@ const Search = ({
             height: '100%'
           }}
           inputWrapperStyle={[
-            { height, borderRadius: height + 2, backgroundColor: theme.tertiaryBackground },
+            {
+              height,
+              borderRadius: getPillRadius(height),
+              backgroundColor: theme.tertiaryBackground
+            },
             inputWrapperStyle
           ]}
           placeholderTextColor={theme.secondaryText}

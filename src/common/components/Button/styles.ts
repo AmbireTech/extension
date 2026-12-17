@@ -4,7 +4,7 @@ import { isWeb } from '@common/config/env'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import spacings from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import commonStyles from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import text from '@common/styles/utils/text'
 
 /** The height of the tallest buttons (`large` and `regular`) */
@@ -45,7 +45,9 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       alignItems: 'center',
       borderWidth: 1,
       borderColor: 'transparent',
-      ...commonStyles.borderRadiusPrimary,
+      // The tallest button's pill radius. A radius larger than half the height is drawn as half the
+      // height, so every size, and a height a caller sets, is a full pill too
+      borderRadius: getPillRadius(BUTTON_HEIGHT),
       // Without overflow and willChange there is a squared background
       // on webkit browsers when hardware acceleration is disabled
       overflow: 'hidden',
