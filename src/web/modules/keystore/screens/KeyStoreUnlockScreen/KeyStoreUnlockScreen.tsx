@@ -9,7 +9,8 @@ import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
 import LockIcon from '@common/assets/svg/LockIcon'
 import EyeIcon from '@common/assets/svg/EyeIcon'
 import Button from '@common/components/Button'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
+import { SWITCH_HEIGHT, SWITCH_WIDTH } from '@common/components/Toggle/styles'
 import {
   createGlobalTooltipDataSet,
   GLOBAL_TOOLTIP_REFRESH_EVENT
@@ -228,7 +229,7 @@ const KeyStoreUnlockScreen = () => {
                 content: t(`Balances: ${isPrivacyModeEnabled ? 'Hidden' : 'Visible'}`)
               })}
             >
-              <FatToggle
+              <Toggle
                 isOn={!isPrivacyModeEnabled}
                 onToggle={() =>
                   walletStateDispatch({
@@ -239,16 +240,14 @@ const KeyStoreUnlockScreen = () => {
                     }
                   })
                 }
-                width={44}
-                height={24}
                 style={spacings.mr0}
               >
                 {!isPrivacyModeEnabled ? (
-                  <EyeIcon width={18} height={18} />
+                  <EyeIcon width={18} height={18} color={theme.surfaceInverse} />
                 ) : (
-                  <EyeSlashIcon width={18} height={18} />
+                  <EyeSlashIcon width={18} height={18} color={theme.surfaceInverse} />
                 )}
-              </FatToggle>
+              </Toggle>
             </View>
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
               <Text fontSize={20} weight="semiBold" color="#fff" appearance="primaryText">
@@ -256,7 +255,7 @@ const KeyStoreUnlockScreen = () => {
               </Text>
               <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
             </View>
-            <View style={{ width: 44, height: 24 }} />
+            <View style={{ width: SWITCH_WIDTH, height: SWITCH_HEIGHT }} />
           </View>
           <AmbireLogoTile color="#fff" style={spacings.mbXl} />
           <Text weight="medium" color="#B9BFC9" style={text.center}>

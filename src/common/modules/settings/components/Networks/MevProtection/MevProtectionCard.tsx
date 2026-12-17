@@ -20,7 +20,6 @@ const ICON_WIDTH = 22
 /** The service's icon sits under the shield, so its name lines up with the title */
 const SERVICE_ICON_SLOT: ViewStyle = { width: ICON_WIDTH, alignItems: 'center' }
 /** The toggle's track keeps room for a label by default, which would push it off the edge */
-const TRACK_WITHOUT_LABEL_SPACE: ViewStyle = { marginRight: 0 }
 
 type Props = {
   chainId: bigint
@@ -102,7 +101,6 @@ const MevProtectionCard = ({
           isOn={isOn}
           onToggle={handleToggle}
           disabled={isSaving}
-          trackStyle={TRACK_WITHOUT_LABEL_SPACE}
           testID="mev-protection-toggle"
         />
       </View>

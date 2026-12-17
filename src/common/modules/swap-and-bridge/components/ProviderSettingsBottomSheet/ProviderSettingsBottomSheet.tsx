@@ -10,7 +10,7 @@ import UniswapLogo from '@common/assets/svg/UniswapLogo'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import GroupedToggleRow, { GROUPED_CARD_STYLE } from '@common/components/GroupedToggleRow'
 import HeaderButton from '@common/components/HeaderButton'
 import Text from '@common/components/Text'
@@ -153,12 +153,7 @@ const ProviderRowComponent = ({
           </View>
         )}
       </View>
-      <FatToggle
-        testID={toggleTestID}
-        isOn={isEnabled}
-        onToggle={onValueChange}
-        trackStyle={spacings.mr0}
-      />
+      <Toggle testID={toggleTestID} isOn={isEnabled} onToggle={onValueChange} />
     </View>
   )
 }

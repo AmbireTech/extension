@@ -14,7 +14,7 @@ import CopyIcon from '@common/assets/svg/CopyIcon'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
 import BadgeWithPreset from '@common/components/BadgeWithPreset'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Label from '@common/components/Label'
 import NetworkIcon from '@common/components/NetworkIcon'
@@ -210,15 +210,13 @@ const Account = ({
           { backgroundColor: isInBrandCard ? theme.primaryBackground : theme.secondaryBackground }
         ]}
       >
-        <FatToggle
+        <Toggle
           id={`add-account-toggle-${account.addr}`}
           isOn={isSelected}
           onToggle={handleSelectionChange}
           disabled={isDisabled}
           stopPropagation
           style={flexbox.alignSelfCenter}
-          width={44}
-          height={24}
         />
 
         <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>

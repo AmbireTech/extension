@@ -65,7 +65,6 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
         onToggle={toggle}
         disabled={isUpdating}
         stopPropagation
-        trackStyle={spacings.mr0}
       />
     </AnimatedPressable>
   )

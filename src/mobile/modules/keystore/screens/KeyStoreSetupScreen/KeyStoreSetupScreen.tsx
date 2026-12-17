@@ -6,7 +6,7 @@ import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Checkbox from '@common/components/Checkbox'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useBiometrics from '@common/hooks/useBiometrics'
@@ -110,11 +110,9 @@ const KeyStoreSetupScreen = () => {
               ]}
             >
               <Text appearance="secondaryText">{t('Enable biometrics')}</Text>
-              <FatToggle
+              <Toggle
                 isOn={biometricsEnabled}
                 onToggle={() => setBiometricsEnabled(!biometricsEnabled)}
-                width={44}
-                height={22}
                 style={spacings.mr0}
               />
             </View>

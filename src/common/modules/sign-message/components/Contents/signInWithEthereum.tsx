@@ -7,7 +7,7 @@ import { QrRequest } from '@ambire-common/interfaces/keystore'
 import { SiweMessageUserRequest } from '@ambire-common/interfaces/userRequest'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import Alert from '@common/components/Alert'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import NetworkBadge from '@common/components/NetworkBadge'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
@@ -412,13 +412,11 @@ const SignInWithEthereum = ({
                   isMobile && spacings.mbSm
                 ]}
               >
-                <FatToggle
+                <Toggle
                   isOn={isAutoLoginEnabledByUser}
                   onToggle={updateIsAutoLoginEnabled}
                   disabled={isAutoLoginBlockedByScamChecker}
                   testID="siwe-auto-login-toggle"
-                  width={36}
-                  height={20}
                 />
 
                 <Text

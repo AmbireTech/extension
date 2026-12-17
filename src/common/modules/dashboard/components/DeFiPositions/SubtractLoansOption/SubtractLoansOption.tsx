@@ -67,7 +67,6 @@ const SubtractLoansOption: FC = () => {
         <Toggle
           isOn={shouldSubtractBorrowedFunds}
           onToggle={toggle}
-          trackStyle={styles.toggleTrack}
           testID="subtract-loans-toggle"
         />
       </View>

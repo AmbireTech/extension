@@ -2,7 +2,7 @@ import React from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING } from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
@@ -45,7 +45,7 @@ const NotificationToggleOption = ({
       forceDescriptionOnMobile
       style={getOptionStyle(!!children, disabled)}
     >
-      <FatToggle isOn={isOn} onToggle={onToggle} disabled={disabled} trackStyle={spacings.mr0} />
+      <Toggle isOn={isOn} onToggle={onToggle} disabled={disabled} />
     </ControlOption>
   )
   if (!children) return option

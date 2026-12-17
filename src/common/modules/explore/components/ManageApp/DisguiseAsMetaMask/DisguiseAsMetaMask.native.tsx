@@ -47,7 +47,6 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
         isOn={isOn}
         onToggle={toggle}
         disabled={isUpdating}
-        trackStyle={spacings.mr0}
       />
     </Pressable>
   )

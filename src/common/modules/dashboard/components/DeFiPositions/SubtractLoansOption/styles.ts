@@ -7,7 +7,6 @@ import flexbox from '@common/styles/utils/flexbox'
 type Styles = {
   container: ViewStyle
   title: TextStyle
-  toggleTrack: ViewStyle
 }
 
 const styles = StyleSheet.create<Styles>({
@@ -24,9 +23,6 @@ const styles = StyleSheet.create<Styles>({
   title: {
     ...spacings.mrSm,
     flexShrink: 1
-  },
-  toggleTrack: {
-    marginRight: 0
   }
 })
 

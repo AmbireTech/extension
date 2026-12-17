@@ -3,7 +3,7 @@ import { AppState, View } from 'react-native'
 
 import Alert from '@common/components/Alert'
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import {
@@ -56,7 +56,7 @@ const HapticsOption = () => {
         title={t('Haptic feedback')}
         description={t('Short vibrations when you confirm, send, or pick something.')}
       >
-        <FatToggle isOn={isOn} onToggle={toggle} testID="haptics-setting-toggle" />
+        <Toggle isOn={isOn} onToggle={toggle} testID="haptics-setting-toggle" />
       </ControlOption>
       {isOn && isTouchFeedbackOff && (
         <Alert

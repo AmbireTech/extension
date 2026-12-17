@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react'
 import { View } from 'react-native'
 
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
@@ -73,12 +73,7 @@ const GroupedToggleRow = ({
           )}
           {badge}
         </View>
-        <FatToggle
-          testID={toggleTestID}
-          isOn={isOn}
-          onToggle={onToggle}
-          trackStyle={spacings.mr0}
-        />
+        <Toggle testID={toggleTestID} isOn={isOn} onToggle={onToggle} />
       </View>
     </View>
   )
