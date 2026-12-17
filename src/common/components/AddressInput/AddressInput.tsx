@@ -32,6 +32,10 @@ import getStyles from './styles'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
+// A web row can't shorten an address in its middle to fit, so the contact in a field, next to
+// its copy and clear buttons, gets a fixed length that fits the popup
+const WEB_CONTACT_ADDRESS_MAX_LENGTH = 32
+
 interface Props extends InputProps {
   withDetails?: boolean
   resolvedAddress: AddressState['resolvedAddress']
@@ -90,6 +94,8 @@ const AddressInput: React.FC<Props> = ({
   const { addToast } = useToast()
   const { styles, theme } = useTheme(getStyles)
   const fieldButtonSurface = getFieldIconButtonSurface(theme, rest.backgroundColor)
+  const contactAddressMaxLength =
+    plainAddressMaxLength ?? (isWeb ? WEB_CONTACT_ADDRESS_MAX_LENGTH : undefined)
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: domains } = useController('DomainsController', selectDomains)
   const { addressInputLabel } = useEnabledNameServices()
@@ -263,7 +269,7 @@ const AddressInput: React.FC<Props> = ({
                 }}
                 address={address}
                 addressHighlight={addressHighlight}
-                plainAddressMaxLength={plainAddressMaxLength}
+                plainAddressMaxLength={contactAddressMaxLength}
                 name={
                   (contacts.find((c) => c.address.toLowerCase() === address.toLowerCase())?.name ||
                     resolvedDomainName) ??
