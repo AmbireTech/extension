@@ -421,7 +421,8 @@ const init = async () => {
       getAccountKeysCount({
         accountAddr: currentAccount.addr,
         keys: mainCtrl.keystore.keys,
-        accounts: mainCtrl.accounts.accounts
+        accounts: mainCtrl.accounts.accounts,
+        accountStates: mainCtrl.accounts.accountStates
       })
     const currentBalance = mainCtrl.selectedAccount.portfolio.totalBalance
     if (

@@ -8,6 +8,7 @@ import { isSmartAccount } from '@ambire-common/libs/account/account'
 import { getSearchableNames } from '@ambire-common/services/nameResolvers'
 import { isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
+import useGetSigningKeyAddrs from '@common/hooks/useGetSigningKeyAddrs'
 import useDebounce from '@common/hooks/useDebounce'
 import { usePendingAccountAddrs } from '@common/hooks/usePendingRequestsCount'
 import {
@@ -72,6 +73,7 @@ const useAccountsList = ({
   const { height: windowHeight } = useWindowDimensions()
   const prevSearchRef = useRef(debouncedSearch)
   const pendingAccountAddrs = usePendingAccountAddrs(accounts)
+  const getSigningKeyAddrs = useGetSigningKeyAddrs()
 
   const searchableAccounts = useMemo(
     () =>
@@ -79,7 +81,7 @@ const useAccountsList = ({
         account,
         label: account.preferences.label.toLowerCase(),
         keyLabels: keys
-          .filter((key) => account.associatedKeys.includes(key.addr))
+          .filter((key) => getSigningKeyAddrs(account).includes(key.addr))
           .map((key) => `${key.label} ${key.type}`.toLowerCase())
           .join(' '),
         domainNames: getSearchableNames(domains[account.addr]?.names),
@@ -87,7 +89,7 @@ const useAccountsList = ({
         smart: isSmartAccount(account) ? 'smart' : '',
         pending: pendingAccountAddrs.has(account.addr) ? 'pending' : ''
       })),
-    [accounts, domains, keys, pendingAccountAddrs]
+    [accounts, domains, keys, pendingAccountAddrs, getSigningKeyAddrs]
   )
 
   // Indexing is the expensive half of Fuse and depends only on the list, so it is built
