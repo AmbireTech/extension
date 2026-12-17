@@ -4,6 +4,7 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 
+import { ADDRESS_CHECK_BANNER_IDS } from '@ambire-common/interfaces/phishing'
 import { ISignAccountOpController, SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 
 import useSign, {
@@ -16,6 +17,7 @@ const mockLedgerKey = { addr: '0xeoa', type: 'ledger' }
 const mockQrKey = { addr: '0xeoa', type: 'qr' }
 
 const mockIsLedgerConnected = { value: false }
+const mockIsGasFeeExtreme = { value: false }
 
 const buildSignAccountOpState = (
   overrides: Record<string, unknown> = {}
@@ -128,7 +130,7 @@ jest.mock('@common/hooks/useExtremeGasFeeWarning', () => ({
     isActive: false,
     isProceedDelayed: false,
     remainingSeconds: 0,
-    signButtonType: 'primary'
+    signButtonType: mockIsGasFeeExtreme.value ? 'warning' : 'primary'
   })
 }))
 
@@ -188,6 +190,7 @@ const rerender = () => {
 beforeEach(() => {
   jest.clearAllMocks()
   mockIsLedgerConnected.value = false
+  mockIsGasFeeExtreme.value = false
   mockSignAccountOpState.current = buildSignAccountOpState()
 })
 
@@ -340,6 +343,29 @@ describe('useSign - signing flow selection after choosing a key', () => {
 
     expect(getHookResult().renderedButNotNecessarilyVisibleModal).toBe('qr-sign')
     expect(broadcastDispatches()).toHaveLength(1)
+  })
+})
+
+describe('useSign - hold button color', () => {
+  it('stays red for a flagged address when the network fee is extreme too', () => {
+    mockIsGasFeeExtreme.value = true
+    mockSignAccountOpState.current = buildSignAccountOpState({
+      banners: [{ id: ADDRESS_CHECK_BANNER_IDS.BLACKLISTED, type: 'error' }]
+    })
+    mount()
+
+    expect(getHookResult().shouldHoldToProceed).toBe(true)
+    expect(getHookResult().holdToProceedButtonType).toBe('dangerFilled')
+  })
+
+  it('warns about an extreme network fee when the banner has no color of its own', () => {
+    mockIsGasFeeExtreme.value = true
+    mockSignAccountOpState.current = buildSignAccountOpState({
+      banners: [{ id: 'safe-delegate-call', type: 'warning' }]
+    })
+    mount()
+
+    expect(getHookResult().holdToProceedButtonType).toBe('warning')
   })
 })
 

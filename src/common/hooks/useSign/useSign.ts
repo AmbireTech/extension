@@ -168,11 +168,6 @@ const useSign = ({
   const dappVerificationHoldButtonType = useDappVerificationHoldButtonType(
     signAccountOpState?.banners
   )
-  // Linking a new fee payer to the Safe is a warning, unless a dApp check already calls for more
-  const holdToProceedButtonType =
-    dappVerificationHoldButtonType === 'primary' && isLinkingNewFeePayerToSafe
-      ? 'warning'
-      : dappVerificationHoldButtonType
   const shouldShowSafeSigners = showSafeSigners && !shouldHoldToProceed
 
   const [slowRequest, setSlowRequest] = useState<boolean>(false)
@@ -901,6 +896,13 @@ const useSign = ({
     () => (isViewOnly ? ('primary' as const) : extremeGasFeeSignButtonType),
     [isViewOnly, extremeGasFeeSignButtonType]
   )
+  // Linking a new fee payer to the Safe and an extreme fee are warnings, unless a safety check
+  // already calls for more
+  const holdToProceedButtonType =
+    dappVerificationHoldButtonType === 'primary' &&
+    (isLinkingNewFeePayerToSafe || signButtonType === 'warning')
+      ? 'warning'
+      : dappVerificationHoldButtonType
 
   const isExtremeGasFeeProceedDelayedForSign = isExtremeGasFeeProceedDelayed && !isViewOnly
 

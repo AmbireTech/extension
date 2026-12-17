@@ -158,6 +158,7 @@ const OneClickEstimation = ({
     signButtonText,
     holdToSignButtonText,
     extremeGasFeeSignButtonType,
+    holdToProceedButtonType,
     isLinkingNewFeePayerToSafe,
     bundlerNonceDiscrepancy,
     shouldDisplayQrSigningModal,
@@ -224,11 +225,7 @@ const OneClickEstimation = ({
         <HoldToProceedButton
           testID="sign-proceed-btn"
           text={holdToSignButtonText}
-          buttonType={
-            extremeGasFeeSignButtonType === 'warning' || isLinkingNewFeePayerToSafe
-              ? 'warning'
-              : 'primary'
-          }
+          buttonType={holdToProceedButtonType}
           disabled={isSignDisabled || signingErrors.length > 0}
           onPressIn={markFreshActionPress}
           onHoldComplete={() => runWithFreshActionPress(onSignButtonClick)}
@@ -362,6 +359,7 @@ const OneClickEstimation = ({
     bundlerNonceDiscrepancy,
     closeEstimationModal,
     extremeGasFeeSignButtonType,
+    holdToProceedButtonType,
     handleChangeFeePayerKeyType,
     handleChangeSigningKey,
     hasEstimation,
