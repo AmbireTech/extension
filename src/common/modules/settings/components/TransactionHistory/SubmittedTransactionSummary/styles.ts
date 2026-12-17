@@ -1,7 +1,7 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
 import { isMobile } from '@common/config/env'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -145,14 +145,16 @@ const getStyles = (theme: ThemeProps) =>
       borderTopColor: theme.primaryBorder,
       borderTopWidth: 1,
       backgroundColor: theme.primaryBackground,
-      ...(isMobile ? spacings.phSm : spacings.phLg),
+      // On the content's line: the sheet leaves its side padding to it
+      ...spacings.phSm,
       ...(isMobile ? spacings.ptSm : spacings.pvMd)
     },
     footerButtonsRow: {
       ...flexbox.directionRow,
       ...flexbox.justifySpaceBetween,
       ...flexbox.alignCenter,
-      ...(isMobile ? { columnGap: SPACING_SM, ...spacings.mbSm } : {})
+      // Keeps the buttons apart when their labels fill the row
+      ...(isMobile ? { columnGap: SPACING_SM, ...spacings.mbSm } : { columnGap: SPACING_TY })
     },
     footerRightButtonsGroup: {
       ...flexbox.directionRow,

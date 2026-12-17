@@ -764,7 +764,9 @@ const NetworkForm = ({
         isWeb && flexbox.alignEnd,
         // In a sheet's footer the footer spaces them from the form
         !footerHostName && !isMobile && spacings.ptXl,
-        !!footerHostName && spacings.ptSm
+        !!footerHostName && spacings.ptSm,
+        // The sheet leaves its side padding to the form, so the buttons keep the form's line
+        !!footerHostName && isWeb && spacings.phXl
       ]}
     >
       {selectedChainId === 'add-custom-network' ? (
@@ -1002,17 +1004,13 @@ const NetworkForm = ({
                       onValueChange={onChange}
                       isDisabled={isMobile}
                     >
-                      <Pressable
-                        style={[flexbox.directionRow, flexbox.alignCenter]}
-                        onPress={() => onChange(!value)}
-                        disabled={isMobile}
-                      >
+                      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                         <Image
                           source={colibriLogo as ImageSourcePropType}
                           style={{ width: 22, height: 22, marginRight: 8 }}
                           resizeMode="contain"
                         />
-                        <Text appearance="secondaryText" fontSize={12} shouldScale={false}>
+                        <Text fontSize={14} weight="medium" shouldScale={false}>
                           {t('Enable Colibri for RPC verification')}
                         </Text>
                         {isMobile && (
@@ -1025,7 +1023,7 @@ const NetworkForm = ({
                             />
                           </View>
                         )}
-                      </Pressable>
+                      </View>
                     </Checkbox>
                   )}
                   name="isColibriEnabled"
