@@ -159,6 +159,7 @@ const OneClickEstimation = ({
     holdToSignButtonText,
     extremeGasFeeSignButtonType,
     holdToProceedButtonType,
+    holdToProceedKey,
     isLinkingNewFeePayerToSafe,
     bundlerNonceDiscrepancy,
     shouldDisplayQrSigningModal,
@@ -223,6 +224,8 @@ const OneClickEstimation = ({
     const signButton =
       (!!banners && !!banners.length) || isLinkingNewFeePayerToSafe ? (
         <HoldToProceedButton
+          // Starts the hold over when there is something new to hold for
+          key={holdToProceedKey}
           testID="sign-proceed-btn"
           text={holdToSignButtonText}
           buttonType={holdToProceedButtonType}
@@ -360,6 +363,7 @@ const OneClickEstimation = ({
     closeEstimationModal,
     extremeGasFeeSignButtonType,
     holdToProceedButtonType,
+    holdToProceedKey,
     handleChangeFeePayerKeyType,
     handleChangeSigningKey,
     hasEstimation,
