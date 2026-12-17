@@ -105,13 +105,7 @@ const CollectibleModal = ({
               hasBottomSpacing={false}
               style={flexbox.flex1}
             >
-              <OpenIcon
-                color={theme.primaryText}
-                width={18}
-                height={18}
-                strokeWidth="2"
-                style={spacings.mrTy}
-              />
+              <OpenIcon color={theme.primaryText} width={16} height={16} />
             </Button>
           )}
           {shouldDisplayHideCollectionAction && (
@@ -132,7 +126,7 @@ const CollectibleModal = ({
             hasBottomSpacing={false}
           >
             {/* The same colour as the text of a primary button */}
-            <SendIcon style={spacings.mlTy} color={theme.onAccent} width={26} height={26} />
+            <SendIcon color={theme.onAccent} width={20} height={20} />
           </Button>
         )}
       </View>

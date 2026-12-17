@@ -1,18 +1,22 @@
 import React, { FC } from 'react'
-import { Pressable, View, ViewStyle } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 
-import LeftArrowIcon from '@common/assets/svg/LeftArrowIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronLeftIcon from '@common/assets/svg/ChevronLeftIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
+import IconButton from '@common/components/IconButton'
+import { useTranslation } from '@common/config/localization'
 import usePagination, { DOTS } from '@common/hooks/usePagination'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import PaginationItem from './PaginationItem'
-import getStyles from './styles'
 
 export const SMALL_PAGE_STEP = 1
 export const LARGE_PAGE_STEP = 10
+
+// The ‹ of a 16 icon, as in the other small circle buttons
+const ARROW_SIZE = { width: 6, height: 10 }
 
 interface Props {
   page: number
@@ -35,7 +39,10 @@ const Pagination: FC<Props> = ({
   style,
   hideLastPage
 }) => {
-  const { styles, theme } = useTheme(getStyles)
+  const { theme } = useTheme()
+  const { t } = useTranslation()
+  const isPrevBlocked = page === 1 || !!isPrevDisabled || !!isDisabled
+  const isNextBlocked = !!isNextDisabled || !!isDisabled
   const paginationRange = usePagination({
     currentPage: page,
     maxPages,
@@ -70,34 +77,26 @@ const Pagination: FC<Props> = ({
 
   return (
     <View style={[flexbox.directionRow, flexbox.justifyEnd, flexbox.alignCenter, style]}>
-      <Pressable
+      <IconButton
+        size="small"
         onPress={handleLargePageStepDecrement}
-        disabled={page === 1 || isPrevDisabled || isDisabled}
-        style={[
-          styles.arrowButtonWrapper,
-          spacings.mrTy,
-          (page === 1 || isPrevDisabled || isDisabled) && { opacity: 0.4 }
-        ]}
-      >
-        {({ hovered }: any) => (
+        disabled={isPrevBlocked}
+        accessibilityLabel={t('Back {{count}} pages', { count: LARGE_PAGE_STEP })}
+        style={spacings.mrMi}
+        icon={
           <View style={flexbox.directionRow}>
-            <LeftArrowIcon color={hovered ? theme.primaryText : theme.iconPrimary} />
-            <LeftArrowIcon color={hovered ? theme.primaryText : theme.iconPrimary} />
+            <ChevronLeftIcon {...ARROW_SIZE} color={theme.secondaryText} />
+            <ChevronLeftIcon {...ARROW_SIZE} color={theme.secondaryText} />
           </View>
-        )}
-      </Pressable>
-      <Pressable
+        }
+      />
+      <IconButton
+        size="small"
         onPress={handleSmallPageStepDecrement}
-        disabled={page === 1 || isPrevDisabled || isDisabled}
-        style={[
-          styles.arrowButtonWrapper,
-          (page === 1 || isPrevDisabled || isDisabled) && { opacity: 0.4 }
-        ]}
-      >
-        {({ hovered }: any) => (
-          <LeftArrowIcon color={hovered ? theme.primaryText : theme.iconPrimary} />
-        )}
-      </Pressable>
+        disabled={isPrevBlocked}
+        accessibilityLabel={t('Previous page')}
+        icon={<ChevronLeftIcon {...ARROW_SIZE} color={theme.secondaryText} />}
+      />
       <View style={[flexbox.directionRow, spacings.phTy]}>
         {paginationRange.map((pageNumber) => {
           if (typeof pageNumber !== 'number' || String(pageNumber).includes(DOTS)) {
@@ -115,31 +114,26 @@ const Pagination: FC<Props> = ({
           )
         })}
       </View>
-      <Pressable
-        style={[
-          styles.arrowButtonWrapper,
-          spacings.mrTy,
-          (isNextDisabled || isDisabled) && { opacity: 0.4 }
-        ]}
-        disabled={isNextDisabled || isDisabled}
+      <IconButton
+        size="small"
         onPress={handleSmallPageStepIncrement}
-      >
-        {({ hovered }: any) => (
-          <RightArrowIcon color={hovered ? theme.primaryText : theme.iconPrimary} />
-        )}
-      </Pressable>
-      <Pressable
-        style={[styles.arrowButtonWrapper, (isNextDisabled || isDisabled) && { opacity: 0.4 }]}
-        disabled={isNextDisabled || isDisabled}
+        disabled={isNextBlocked}
+        accessibilityLabel={t('Next page')}
+        style={spacings.mrMi}
+        icon={<ChevronRightIcon {...ARROW_SIZE} color={theme.secondaryText} />}
+      />
+      <IconButton
+        size="small"
         onPress={handleLargePageStepIncrement}
-      >
-        {({ hovered }: any) => (
+        disabled={isNextBlocked}
+        accessibilityLabel={t('Forward {{count}} pages', { count: LARGE_PAGE_STEP })}
+        icon={
           <View style={flexbox.directionRow}>
-            <RightArrowIcon color={hovered ? theme.primaryText : theme.iconPrimary} />
-            <RightArrowIcon color={hovered ? theme.primaryText : theme.iconPrimary} />
+            <ChevronRightIcon {...ARROW_SIZE} color={theme.secondaryText} />
+            <ChevronRightIcon {...ARROW_SIZE} color={theme.secondaryText} />
           </View>
-        )}
-      </Pressable>
+        }
+      />
     </View>
   )
 }

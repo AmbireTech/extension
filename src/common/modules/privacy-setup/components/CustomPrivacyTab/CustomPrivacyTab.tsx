@@ -1,7 +1,7 @@
 import React, { FC, useMemo } from 'react'
 import { View } from 'react-native'
 
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import ControlOption from '@common/components/ControlOption'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -71,7 +71,7 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
         onPress={onNetworkConnectionPress}
         testID="privacy-network-connection-btn"
       >
-        <RightArrowIcon color={theme.iconPrimary} />
+        <ChevronRightIcon color={theme.iconPrimary} />
       </ControlOption>
       <PrivacyOptOutsList />
     </View>

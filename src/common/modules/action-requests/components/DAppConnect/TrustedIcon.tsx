@@ -1,9 +1,21 @@
 import React from 'react'
 import { G, Path, Svg, SvgProps } from 'react-native-svg'
 
+import {
+  CHECK_PATH,
+  getContainedGlyphTransform,
+  GLYPH_STROKE_WIDTH
+} from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const TrustedIcon: React.FC<SvgProps> = ({ width = 17, height = 19, ...rest }) => {
+// The center and width of the green shield, which spans 0.75–16.37 by 0.75–19.18
+const CHECK_TRANSFORM = getContainedGlyphTransform(8.56, 9.97, 15.62).transform
+
+const TrustedIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 17,
+  height = 19,
+  ...rest
+}) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="0 0 17.117 19.933" {...rest}>
@@ -19,14 +31,15 @@ const TrustedIcon: React.FC<SvgProps> = ({ width = 17, height = 19, ...rest }) =
             fill={theme.secondaryBackground}
           />
         </G>
+      </G>
+      <G transform={CHECK_TRANSFORM}>
         <Path
-          d="M27.75,31.425,30,33.68l4.518-4.51"
-          transform="translate(-23.939 -22.82)"
+          d={CHECK_PATH}
           fill="none"
           stroke="#fff"
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1.5"
+          strokeWidth={GLYPH_STROKE_WIDTH}
         />
       </G>
     </Svg>

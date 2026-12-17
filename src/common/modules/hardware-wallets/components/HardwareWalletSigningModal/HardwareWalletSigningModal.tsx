@@ -5,13 +5,13 @@ import { HARDWARE_WALLET_DEVICE_NAMES } from '@ambire-common/consts/hardwareWall
 import { ExternalKey } from '@ambire-common/interfaces/keystore'
 import { HardwareWalletSigningRequest } from '@ambire-common/interfaces/signAccountOp'
 import type { IrCall } from '@ambire-common/libs/humanizer/interfaces'
-import AmbireDevice from '@common/assets/svg/AmbireDevice'
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import AmbireDeviceIcon from '@common/assets/svg/AmbireDeviceIcon'
+import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
 import DriveIcon from '@common/assets/svg/DriveIcon'
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
-import LeftPointerArrowIcon from '@common/assets/svg/LeftPointerArrowIcon'
-import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
+import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
+import OneKeyBadgeIcon from '@common/assets/svg/OneKeyBadgeIcon'
 import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
 import BottomSheet from '@common/components/BottomSheet'
@@ -48,10 +48,10 @@ type Props = {
 
 const iconByKeyType = {
   trezor: TrezorBadgeIcon,
-  ambire: AmbireLogoSquare,
-  onekey: OneKeyIcon,
+  ambire: AmbireIceBadgeIcon,
+  onekey: OneKeyBadgeIcon,
   ledger: LedgerBadgeIcon,
-  lattice: GridPlusIcon,
+  lattice: GridPlusBadgeIcon,
   pq1: PQ1BadgeIcon
 }
 
@@ -175,13 +175,13 @@ const HardwareWalletSigningModal = ({
             >
               <DriveIcon style={spacings.mrLg} />
               <View style={spacings.mrLg}>
-                <LeftPointerArrowIcon color={theme.successDecorative} />
-                <LeftPointerArrowIcon
+                <ArrowRightIcon color={theme.successDecorative} />
+                <ArrowRightIcon
                   color={theme.successDecorative}
                   style={[spacings.mtMi, { transform: [{ rotate: '180deg' }] }]}
                 />
               </View>
-              <AmbireDevice />
+              <AmbireDeviceIcon />
             </View>
           }
         >

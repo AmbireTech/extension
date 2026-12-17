@@ -33,7 +33,7 @@ const SwitchToBiometricsButton = ({ BiometricsIcon, isVerifying, onPress, text, 
       childrenPosition="left"
       style={[spacings.mtSm, style]}
     >
-      <BiometricsIcon width={24} height={24} color={theme.primaryText} style={spacings.mrTy} />
+      <BiometricsIcon width={20} height={20} color={theme.primaryText} />
     </Button>
   )
 }

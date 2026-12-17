@@ -44,7 +44,6 @@ const RouteStepsPlaceholder = ({
             width={14}
             height={14}
             style={spacings.mrTy}
-            strokeWidth="2.2"
             color={theme.warningDecorative}
           />
           <Text appearance="warningText" weight="medium" fontSize={12}>

@@ -29,8 +29,6 @@ interface Styles {
   futureNoncePill: ViewStyle
   readyPill: ViewStyle
   canSignPill: ViewStyle
-  nonceNavigationButton: ViewStyle
-  nonceNavigationButtonDisabled: ViewStyle
 }
 
 const getStyles = (theme: ThemeProps) =>
@@ -157,13 +155,6 @@ const getStyles = (theme: ThemeProps) =>
       borderWidth: 1,
       borderColor: hexToRgba(theme.primaryAccent, 0.4),
       backgroundColor: theme.accentTint
-    },
-    nonceNavigationButton: {
-      width: 24,
-      height: 24
-    },
-    nonceNavigationButtonDisabled: {
-      opacity: 0.4
     }
   })
 

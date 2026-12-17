@@ -2,19 +2,19 @@ import React, { useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import AmbireLogoMono from '@common/assets/svg/AmbireLogoMono'
 import BugIcon from '@common/assets/svg/BugIcon'
-import DiscordIcon from '@common/assets/svg/DiscordIcon'
+import DiscordLogo from '@common/assets/svg/DiscordLogo'
 import HelpIcon from '@common/assets/svg/HelpIcon'
 import LockIcon from '@common/assets/svg/LockIcon'
 import MaximizeIcon from '@common/assets/svg/MaximizeIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import StarFilledIcon from '@common/assets/svg/StarFilledIcon'
-import TelegramIcon from '@common/assets/svg/TelegramIcon'
-import TwitterIcon from '@common/assets/svg/TwitterIcon'
+import TelegramLogo from '@common/assets/svg/TelegramLogo'
+import TwitterLogo from '@common/assets/svg/TwitterLogo'
 import BackButton from '@common/components/BackButton'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
-import HeaderButton, { getHeaderIconStrokeWidth } from '@common/components/HeaderButton'
+import HeaderButton from '@common/components/HeaderButton'
 import Text from '@common/components/Text'
 import { AUTO_LOCK_OPTIONS } from '@common/constants/autoLock'
 import { DISCORD_URL, TELEGRAM_URL, TWITTER_URL } from '@common/constants/social'
@@ -45,9 +45,9 @@ import getStyles from './styles'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 export const SOCIAL = [
-  { Icon: TwitterIcon, url: TWITTER_URL, label: 'X' },
-  { Icon: TelegramIcon, url: TELEGRAM_URL, label: 'Telegram' },
-  { Icon: DiscordIcon, url: DISCORD_URL, label: 'Discord' }
+  { Icon: TwitterLogo, url: TWITTER_URL, label: 'X' },
+  { Icon: TelegramLogo, url: TELEGRAM_URL, label: 'Telegram' },
+  { Icon: DiscordLogo, url: DISCORD_URL, label: 'Discord' }
 ]
 const OTHER_LINKS = [
   {
@@ -66,14 +66,13 @@ const OTHER_LINKS = [
   },
   {
     key: 'about',
-    Icon: AmbireLogoSquare,
+    Icon: AmbireLogoMono,
     label: 'About',
     path: ROUTES.settingsAbout
   },
   {
     key: 'rate-us',
     Icon: StarFilledIcon,
-    iconSize: 18,
     label: 'Rate us',
     path: EXTENSION_STORE_REVIEWS_URL,
     isExternal: true
@@ -140,13 +139,12 @@ const NavMenu = () => {
               icon={
                 <MaximizeIcon
                   color={theme.primaryText}
-                  strokeWidth={getHeaderIconStrokeWidth(24, 22)}
                   dataSet={createGlobalTooltipDataSet({
                     id: expandViewTooltipId,
                     content: t('Expand view')
                   })}
-                  width={22}
-                  height={22}
+                  width={24}
+                  height={24}
                 />
               }
               accessibilityLabel={t('Expand view')}

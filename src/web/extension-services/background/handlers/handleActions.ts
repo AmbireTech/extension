@@ -161,7 +161,7 @@ export const handleActions = async (
         return
       }
 
-      return await mainCtrl.accounts.updateAccountPreferences([
+      await mainCtrl.accounts.updateAccountPreferences([
         {
           addr: address,
           preferences: {
@@ -170,6 +170,8 @@ export const handleActions = async (
           }
         }
       ])
+      // The account's contact is derived from its name, which the address book doesn't watch
+      return await mainCtrl.addressBook.forceEmitUpdate()
     }
 
     case 'DAPPS_CONTROLLER_DISCONNECT_DAPP': {

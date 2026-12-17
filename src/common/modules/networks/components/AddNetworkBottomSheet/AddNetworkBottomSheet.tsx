@@ -1,7 +1,7 @@
 import React, { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import ChainlistIcon from '@common/assets/svg/ChainlistIcon'
+import ChainlistLogo from '@common/assets/svg/ChainlistLogo'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
@@ -50,7 +50,7 @@ const AddNetworkBottomSheet = ({ sheetRef, closeBottomSheet }: Props) => {
     >
       <ModalHeader handleClose={closeBottomSheet} title={t('Add network')} />
       <Option
-        renderIcon={<ChainlistIcon width={24} height={24} color={theme.secondaryText} />}
+        renderIcon={<ChainlistLogo width={24} height={24} color={theme.secondaryText} />}
         title={t('Go to Chainlist')}
         text={t('Add any EVM network')}
         onPress={handleGoToChainlist}

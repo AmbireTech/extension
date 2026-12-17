@@ -1,6 +1,6 @@
 import { useCameraPermissions } from 'expo-camera'
 import React, { useCallback, useRef } from 'react'
-import { Linking, Pressable, View } from 'react-native'
+import { Linking, View } from 'react-native'
 
 import { validateAddress } from '@ambire-common/services/validations'
 import ScanIcon from '@common/assets/svg/ScanIcon'
@@ -9,6 +9,7 @@ import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
+import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
@@ -45,7 +46,7 @@ const parseScannedAddress = (raw: string): string => {
   return value.slice(0, cutAt).trim()
 }
 
-const AddressScanButton = ({ onScanned }: AddressScanButtonProps) => {
+const AddressScanButton = ({ onScanned, surface, style }: AddressScanButtonProps) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const { addToast } = useToast()
@@ -92,9 +93,14 @@ const AddressScanButton = ({ onScanned }: AddressScanButtonProps) => {
 
   return (
     <>
-      <Pressable onPress={handleOpen} hitSlop={12} style={spacings.mlTy}>
-        <ScanIcon width={22} height={22} color={theme.secondaryText} />
-      </Pressable>
+      <IconButton
+        size="small"
+        surface={surface}
+        onPress={handleOpen}
+        accessibilityLabel={t('Scan address')}
+        style={style ?? spacings.mlTy}
+        icon={<ScanIcon width={16} height={16} color={theme.secondaryText} />}
+      />
       <BottomSheet
         id="recipient-address-scan"
         sheetRef={sheetRef}

@@ -12,9 +12,9 @@ import { validateAddress, Validation } from '@ambire-common/services/validations
 import { getIsViewOnly } from '@ambire-common/utils/accounts'
 import { getAddressFromAddressState } from '@ambire-common/utils/domains'
 import AddressBookIcon from '@common/assets/svg/AddressBookIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import WalletIcon from '@common/assets/svg/WalletIcon'
 import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import AddressBookContact from '@common/components/AddressBookContact'
@@ -255,7 +255,11 @@ const SelectedMenuOption: React.FC<{
         }}
         onClearButtonPress={() => setIsMenuOpen(true)}
         button={
-          type === 'input' || address ? undefined : isMenuOpen ? <UpArrowIcon /> : <DownArrowIcon />
+          type === 'input' || address ? undefined : isMenuOpen ? (
+            <ChevronUpIcon />
+          ) : (
+            <ChevronDownIcon />
+          )
         }
         buttonProps={{ onPress: () => setIsMenuOpen(!isMenuOpen) }}
         inputWrapperStyle={{
@@ -614,10 +618,11 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
               ? undefined
               : { private: t('A view-only account cannot send to a private account.') }
           }
-          style={spacings.mvTy}
+          // The dropdown's rows run to its edges, so the tabs line up with their content instead
+          style={isNarrowWebLayout ? spacings.mvTy : { ...spacings.mvTy, ...spacings.phTy }}
         />
       ) : undefined,
-    [activeTab, canSendToPrivacyPoolsAccounts, hasAccountsTabs, t]
+    [activeTab, canSendToPrivacyPoolsAccounts, hasAccountsTabs, isNarrowWebLayout, t]
   )
 
   const renderSectionHeader = useCallback(

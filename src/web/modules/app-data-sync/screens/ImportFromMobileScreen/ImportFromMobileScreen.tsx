@@ -340,9 +340,7 @@ const ImportFromMobileScreen = () => {
                 stepIndex={stepIndex}
                 onStepIndexChange={setStepIndex}
                 finishText={t('Scan QR code')}
-                finishIcon={
-                  <ScanIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
-                }
+                finishIcon={<ScanIcon width={20} height={20} color={theme.onAccent} />}
                 onFinish={startScanning}
                 nextButtonTestID="sync-import-next-step"
                 finishButtonTestID="sync-import-start-scanning"

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import FaceIDIcon from '@common/assets/svg/FaceIDIcon'
+import FaceIdIcon from '@common/assets/svg/FaceIdIcon'
 import FingerprintIcon from '@common/assets/svg/FingerprintIcon'
 import { useTranslation } from '@common/config/localization'
 import {
@@ -52,7 +52,7 @@ const useBiometricsAvailability = (): BiometricsAvailability => {
     () => ({
       canEnableBiometrics: isDeviceCapable,
       canUnlockWithBiometrics,
-      BiometricsIcon: hasFaceId ? FaceIDIcon : FingerprintIcon,
+      BiometricsIcon: hasFaceId ? FaceIdIcon : FingerprintIcon,
       biometricsAuthLabel: hasFaceId ? t('Face ID') : t('fingerprint')
     }),
     [isDeviceCapable, canUnlockWithBiometrics, hasFaceId, t]

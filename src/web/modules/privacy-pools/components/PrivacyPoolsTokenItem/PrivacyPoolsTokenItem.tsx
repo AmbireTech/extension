@@ -2,7 +2,7 @@ import React, { FC, useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
-import PendingToBeConfirmedIcon from '@common/assets/svg/PendingToBeConfirmedIcon'
+import ClockIcon from '@common/assets/svg/ClockIcon'
 import Text from '@common/components/Text'
 import TokenIcon from '@common/components/TokenIcon'
 import { useTranslation } from '@common/config/localization'
@@ -158,7 +158,7 @@ const PrivacyPoolsTokenItem: FC<{ balance: PrivacyPoolsBalanceDisplay }> = ({ ba
                 label="confirming"
                 backgroundColor={theme.infoBackground}
                 textColor={theme.infoText}
-                Icon={PendingToBeConfirmedIcon}
+                Icon={ClockIcon}
               />
             )}
             {!!pendingAmount && (

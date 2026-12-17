@@ -1,18 +1,18 @@
 import { memo, RefObject, useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 
-import BungeeIcon from '@common/assets/svg/BungeeIcon/BungeeIcon'
-import CowSwapIcon from '@common/assets/svg/CowSwapIcon'
-import LiFiIcon from '@common/assets/svg/LiFiIcon/LiFiIcon'
-import SecurityIcon from '@common/assets/svg/SecurityIcon'
+import BungeeLogo from '@common/assets/svg/BungeeLogo'
+import CowSwapLogo from '@common/assets/svg/CowSwapLogo'
+import LiFiLogo from '@common/assets/svg/LiFiLogo'
+import ShieldCheckFilledIcon from '@common/assets/svg/ShieldCheckFilledIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
-import UniswapIcon from '@common/assets/svg/UniswapIcon'
+import UniswapLogo from '@common/assets/svg/UniswapLogo'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
 import FatToggle from '@common/components/FatToggle'
 import GroupedToggleRow, { GROUPED_CARD_STYLE } from '@common/components/GroupedToggleRow'
-import HeaderButton, { getHeaderIconStrokeWidth } from '@common/components/HeaderButton'
+import HeaderButton from '@common/components/HeaderButton'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -46,11 +46,11 @@ const selectDisabledSwapProviderIds = (
 
 const ProviderIconComponent = ({ providerId }: { providerId: SwapProviderInfo['id'] }) => {
   if (providerId === 'socket' || providerId === 'socketv3') {
-    return <BungeeIcon width={56.7} height={11.2} />
+    return <BungeeLogo width={56.7} height={11.2} />
   }
-  if (providerId === 'uniswap') return <UniswapIcon width={24} height={24} />
-  if (providerId === 'lifi') return <LiFiIcon width={45} height={16} />
-  if (providerId === 'cowswap') return <CowSwapIcon width={24} height={24} />
+  if (providerId === 'uniswap') return <UniswapLogo width={24} height={24} />
+  if (providerId === 'lifi') return <LiFiLogo width={45} height={16} />
+  if (providerId === 'cowswap') return <CowSwapLogo width={24} height={24} />
 
   return null
 }
@@ -100,7 +100,7 @@ const ProviderRowComponent = ({
                 { backgroundColor: theme.successBackground, paddingVertical: 2 }
               ]}
             >
-              <SecurityIcon width={10} height={12} color={theme.successText} />
+              <ShieldCheckFilledIcon width={10} height={12} color={theme.successText} />
               <Text fontSize={12} weight="medium" color={theme.successText} style={spacings.mlMi}>
                 {t('MEV protected')}
               </Text>
@@ -146,7 +146,7 @@ const ProviderRowComponent = ({
               }
             ]}
           >
-            <SecurityIcon width={10} height={12} color={theme.primaryAccent} />
+            <ShieldCheckFilledIcon width={10} height={12} color={theme.primaryAccent} />
             <Text fontSize={12} weight="medium" color={theme.primaryAccent} style={spacings.mlMi}>
               {t('MEV protected')}
             </Text>
@@ -171,14 +171,7 @@ const ProviderSettingsButtonComponent = ({ onPress }: { onPress: () => void }) =
 
   return (
     <HeaderButton
-      icon={
-        <SettingsIcon
-          width={22}
-          height={22}
-          strokeWidth={getHeaderIconStrokeWidth(28, 22)}
-          color={theme.primaryText}
-        />
-      }
+      icon={<SettingsIcon width={24} height={24} color={theme.primaryText} />}
       accessibilityLabel={t('Swap provider settings')}
       onPress={onPress}
       testID="swap-provider-settings-button"

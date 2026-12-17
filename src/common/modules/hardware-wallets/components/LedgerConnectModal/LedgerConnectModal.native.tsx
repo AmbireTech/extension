@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
 
 import { normalizeLedgerMessage } from '@ambire-common/libs/ledger/ledger'
-import LedgerLetterIconFilled from '@common/assets/svg/LedgerLetterIconFilled'
+import LedgerLetterFilledIcon from '@common/assets/svg/LedgerLetterFilledIcon'
 import Banner from '@common/components/Banner'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
@@ -120,7 +120,7 @@ const LedgerConnectModal = ({
     >
       <ModalHeader title={t('Connect Ledger')} handleClose={handleClose} />
 
-      <LedgerLetterIconFilled
+      <LedgerLetterFilledIcon
         style={{ alignSelf: 'center', marginBottom: 24 }}
         width={72}
         height={72}

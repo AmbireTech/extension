@@ -93,7 +93,6 @@ const PrivacySendStatus: FC<Props> = (props) => {
               width={SUGGESTIONS_ICON_SIZE}
               height={SUGGESTIONS_ICON_SIZE}
               color={theme[getLeakTextAppearance(worstLeak.type)]}
-              strokeWidth="2"
             />
           </Badge>
         </HoverablePressable>

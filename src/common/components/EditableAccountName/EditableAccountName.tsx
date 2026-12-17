@@ -4,9 +4,9 @@ import { View } from 'react-native'
 import { Account } from '@ambire-common/interfaces/account'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import EditAccountNameBottomSheet from '@common/components/EditAccountNameBottomSheet'
+import IconButton, { IconButtonSurface } from '@common/components/IconButton'
 import Text, { Props as TextProps } from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
-import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -21,6 +21,13 @@ type Props = {
   onSave: (name: string) => Promise<void>
   textProps?: TextProps
   disabled?: boolean
+  /** What the pencil's circle sits on. Grey by default, the personalize cards */
+  buttonSurface?: IconButtonSurface
+  /**
+   * A line under the name, such as the address. With it the pencil ends the row as a large
+   * button, centered on both lines, instead of sitting next to the name
+   */
+  subtitle?: React.ReactNode
   testID?: string
 }
 
@@ -34,39 +41,53 @@ const EditableAccountName = ({
   onSave,
   textProps,
   disabled,
+  buttonSurface = 'filled',
+  subtitle,
   testID = 'edit-account-name'
 }: Props) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const [bindEditAnim, editAnimStyle] = useHover({ preset: 'opacityInverted' })
   // The sheet is mounted only while open, as some screens render one of these per account
   const [isSheetMounted, setIsSheetMounted] = useState(false)
 
   const openSheet = useCallback(() => setIsSheetMounted(true), [])
   const unmountSheet = useCallback(() => setIsSheetMounted(false), [])
 
+  const hasSubtitle = !!subtitle
+  const iconSize = hasSubtitle ? 20 : 16
+
+  const nameText = (
+    <Text
+      fontSize={16}
+      appearance={name ? 'primaryText' : 'secondaryText'}
+      numberOfLines={1}
+      style={{ flexShrink: 1 }}
+      {...textProps}
+    >
+      {name || t('Not labeled')}
+    </Text>
+  )
+
   return (
     <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
-      <Text
-        fontSize={16}
-        appearance={name ? 'primaryText' : 'secondaryText'}
-        numberOfLines={1}
-        style={{ flexShrink: 1 }}
-        {...textProps}
-      >
-        {name || t('Not labeled')}
-      </Text>
+      {hasSubtitle ? (
+        <View style={flexbox.flex1}>
+          {nameText}
+          {subtitle}
+        </View>
+      ) : (
+        nameText
+      )}
       {!disabled && (
-        <AnimatedPressable
+        <IconButton
+          size={hasSubtitle ? 'large' : 'small'}
+          surface={buttonSurface}
           onPress={openSheet}
-          style={[spacings.mlTy, editAnimStyle]}
-          {...bindEditAnim}
-          accessibilityRole="button"
           accessibilityLabel={t('Edit account name')}
           testID={`edit-btn-for-${testID}`}
-        >
-          <EditPenIcon color={theme.iconPrimary} width={20} height={20} />
-        </AnimatedPressable>
+          style={hasSubtitle ? spacings.mlSm : spacings.mlTy}
+          icon={<EditPenIcon width={iconSize} height={iconSize} color={theme.secondaryText} />}
+        />
       )}
       {isSheetMounted && (
         <EditAccountNameBottomSheet

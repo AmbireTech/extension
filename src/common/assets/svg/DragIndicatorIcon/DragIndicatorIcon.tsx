@@ -1,11 +1,14 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
+/**
+ * Six dots in two columns, the dot of the ⋮ menu. The view box is the 24 grid cropped to the
+ * dots, so they fill the narrow box the rows give them
+ */
 const DragIndicatorIcon: React.FC<SvgProps> = ({ width = 12.5, height = 20, color }) => (
-  <Svg width={width} height={height} viewBox="0 0 12.5 20">
+  <Svg width={width} height={height} viewBox="6 2 12 20">
     <Path
-      d="M15.5,23.5A2.5,2.5,0,1,1,13,21,2.507,2.507,0,0,1,15.5,23.5ZM13,13.5A2.5,2.5,0,1,0,15.5,16,2.507,2.507,0,0,0,13,13.5ZM13,6a2.5,2.5,0,1,0,2.5,2.5A2.507,2.507,0,0,0,13,6Zm7.5,5A2.5,2.5,0,1,0,18,8.5,2.507,2.507,0,0,0,20.5,11Zm0,2.5A2.5,2.5,0,1,0,23,16,2.507,2.507,0,0,0,20.5,13.5Zm0,7.5A2.5,2.5,0,1,0,23,23.5,2.507,2.507,0,0,0,20.5,21Z"
-      transform="translate(-10.5 -6)"
+      d="M9 3.75a1.75 1.75 0 1 0 0 3.5a1.75 1.75 0 1 0 0-3.5M15 3.75a1.75 1.75 0 1 0 0 3.5a1.75 1.75 0 1 0 0-3.5M9 10.25a1.75 1.75 0 1 0 0 3.5a1.75 1.75 0 1 0 0-3.5M15 10.25a1.75 1.75 0 1 0 0 3.5a1.75 1.75 0 1 0 0-3.5M9 16.75a1.75 1.75 0 1 0 0 3.5a1.75 1.75 0 1 0 0-3.5M15 16.75a1.75 1.75 0 1 0 0 3.5a1.75 1.75 0 1 0 0-3.5"
       fill={color}
     />
   </Svg>

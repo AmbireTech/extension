@@ -150,12 +150,7 @@ export function GlobalTooltip() {
       accessibilityLabel={t('Close')}
       style={spacings.mlTy}
     >
-      <CloseIcon
-        width={CLOSE_BUTTON_SIZE}
-        height={CLOSE_BUTTON_SIZE}
-        strokeWidth="2"
-        color={theme.iconPrimary}
-      />
+      <CloseIcon width={CLOSE_BUTTON_SIZE} height={CLOSE_BUTTON_SIZE} color={theme.iconPrimary} />
     </HoverablePressable>
   )
 

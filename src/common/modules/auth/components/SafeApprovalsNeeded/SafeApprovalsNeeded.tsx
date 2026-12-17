@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 
-import AddIcon from '@common/assets/svg/AddIcon'
+import PlusIcon from '@common/assets/svg/PlusIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import HoverablePressable from '@common/components/HoverablePressable'
 import Text from '@common/components/Text'
@@ -116,7 +116,7 @@ const SafeApprovalsNeeded = ({
             accessibilityLabel={t('Increase required confirmations')}
             testID={`${testIDPrefix}-increase-confirmations`}
           >
-            <AddIcon
+            <PlusIcon
               width={STEPPER_ICON_SIZE}
               height={STEPPER_ICON_SIZE}
               color={theme.primaryText}

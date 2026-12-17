@@ -3,7 +3,7 @@ import { ColorValue, Image, ImageSourcePropType, View } from 'react-native'
 
 import colibriLogo from '@common/assets/images/colibri-logo.png'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Spinner from '@common/components/Spinner'
 import { useTranslation } from '@common/config/localization'
@@ -150,7 +150,7 @@ const ColibriVerificationBadge: FC<Props> = ({ color, isVisible }) => {
       {(status === 'warning' || status === 'stale') && (
         <ErrorIcon width={14} height={14} color={color} />
       )}
-      {status === 'success' && <SuccessIcon width={14} height={14} color={color} />}
+      {status === 'success' && <CheckCircleIcon width={14} height={14} color={color} />}
     </View>
   )
 }

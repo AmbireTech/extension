@@ -13,6 +13,7 @@ import AddressInputFixNotice, {
   isFixableErrorId
 } from '@common/components/AddressInput/AddressInputFixNotice'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
+import IconButton, { getFieldIconButtonSurface } from '@common/components/IconButton'
 import Input, { InputProps } from '@common/components/Input'
 import NameServiceIcon from '@common/components/NameServiceIcon'
 import Text from '@common/components/Text'
@@ -30,6 +31,10 @@ import { setStringAsync } from '@common/utils/clipboard'
 import getStyles from './styles'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+// A web row can't shorten an address in its middle to fit, so the contact in a field, next to
+// its copy and clear buttons, gets a fixed length that fits the popup
+const WEB_CONTACT_ADDRESS_MAX_LENGTH = 32
 
 interface Props extends InputProps {
   withDetails?: boolean
@@ -87,7 +92,10 @@ const AddressInput: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation()
   const { addToast } = useToast()
-  const { styles } = useTheme(getStyles)
+  const { styles, theme } = useTheme(getStyles)
+  const fieldButtonSurface = getFieldIconButtonSurface(theme, rest.backgroundColor)
+  const contactAddressMaxLength =
+    plainAddressMaxLength ?? (isWeb ? WEB_CONTACT_ADDRESS_MAX_LENGTH : undefined)
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: domains } = useController('DomainsController', selectDomains)
   const { addressInputLabel } = useEnabledNameServices()
@@ -137,6 +145,31 @@ const AddressInput: React.FC<Props> = ({
     () => getResolvedDomainName(domains, { resolvedAddress, resolvedAddressType }),
     [domains, resolvedAddress, resolvedAddressType]
   )
+
+  // Scan while empty, clear once filled, unless the caller brings its own button
+  const renderFieldButton = () => {
+    if (rest.button) return null
+    if (!value && onScanAddress)
+      return (
+        <AddressScanButton
+          onScanned={onScanAddress}
+          surface={fieldButtonSurface}
+          style={spacings.mrTy}
+        />
+      )
+    if (!isClearButtonVisible) return null
+
+    return (
+      <IconButton
+        size="small"
+        surface={fieldButtonSurface}
+        onPress={handleClear}
+        accessibilityLabel={t('Clear')}
+        style={spacings.mrTy}
+        icon={<CloseIcon width={8} height={8} color={theme.secondaryText} />}
+      />
+    )
+  }
 
   return (
     <>
@@ -219,6 +252,7 @@ const AddressInput: React.FC<Props> = ({
                   </View>
                 </>
               ))}
+            {renderFieldButton()}
           </>
         }
         customInputContent={
@@ -235,7 +269,7 @@ const AddressInput: React.FC<Props> = ({
                 }}
                 address={address}
                 addressHighlight={addressHighlight}
-                plainAddressMaxLength={plainAddressMaxLength}
+                plainAddressMaxLength={contactAddressMaxLength}
                 name={
                   (contacts.find((c) => c.address.toLowerCase() === address.toLowerCase())?.name ||
                     resolvedDomainName) ??
@@ -246,19 +280,6 @@ const AddressInput: React.FC<Props> = ({
               />
             </View>
           ) : null
-        }
-        button={
-          rest.button ||
-          (!value && onScanAddress ? (
-            <AddressScanButton onScanned={onScanAddress} />
-          ) : isClearButtonVisible ? (
-            <View style={{ width: 24, height: 24, ...flexbox.center }}>
-              <CloseIcon width={12} height={12} strokeWidth="1.75" />
-            </View>
-          ) : null)
-        }
-        buttonProps={
-          isClearButtonVisible ? { ...rest.buttonProps, onPress: handleClear } : rest.buttonProps
         }
       />
     </>

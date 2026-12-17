@@ -7,8 +7,8 @@ import AmbireLogo from '@common/assets/svg/AmbireLogo'
 import BatchIcon from '@common/assets/svg/BatchIcon'
 import GasTankIcon from '@common/assets/svg/GasTankIcon'
 import LedgerLetterIcon from '@common/assets/svg/LedgerLetterIcon'
-import MetamaskIcon from '@common/assets/svg/Metamask/MetamaskIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import MetamaskLogo from '@common/assets/svg/MetamaskLogo'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import Alert from '@common/components/Alert'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
@@ -74,7 +74,7 @@ const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {
           <AmbireLogo width={14} height={14} style={spacings.mrMi} />
         )}
         {row.delegatedContractName === 'METAMASK' && (
-          <MetamaskIcon width={14} height={14} style={spacings.mrMi} />
+          <MetamaskLogo width={14} height={14} style={spacings.mrMi} />
         )}
         <Text fontSize={13} appearance="successText">
           {row.delegatedContractName === 'AMBIRE' && 'Ambire'}
@@ -153,7 +153,7 @@ const AccountSmartSettingsScreen = () => {
       },
       {
         id: 'preview',
-        Icon: VisibilityIcon,
+        Icon: EyeIcon,
         text: t('See how a transaction changes your balance before you confirm it.')
       }
     ],

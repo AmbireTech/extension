@@ -1,19 +1,25 @@
 import React from 'react'
-import Svg, { Circle, Path } from 'react-native-svg'
+import Svg, { Path } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 import { LegendsSvgProps } from '@legends/types/svg'
 
-const SearchIcon: React.FC<LegendsSvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const SearchIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
-      <Circle cx="11" cy="11" r="7" stroke={color || theme.iconPrimary} strokeWidth="1.5" />
       <Path
+        d="M10.5 3a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15M21 21l-5.2-5.2"
         stroke={color || theme.iconPrimary}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
-        strokeWidth="1.5"
-        d="M11 8a3 3 0 0 0-3 3M20 20l-4-4"
+        strokeLinejoin="round"
       />
     </Svg>
   )

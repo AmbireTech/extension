@@ -1,6 +1,8 @@
 import React from 'react'
 import { Pressable } from 'react-native'
-import Svg, { Circle, Path } from 'react-native-svg'
+import Svg, { Path } from 'react-native-svg'
+
+import { CIRCLE_PATH, getGlyphStrokeWidth, INFO_MARK_PATH } from '@common/assets/svg/glyphs'
 
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
@@ -8,7 +10,12 @@ import { LegendsSvgProps } from '@legends/types/svg'
 
 import useShowTooltipAtPress from '@common/components/Tooltip/useShowTooltipAtPress'
 
-const InfoIcon: React.FC<LegendsSvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const InfoIcon: React.FC<Omit<LegendsSvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   const showTooltipAtPress = useShowTooltipAtPress()
 
@@ -26,14 +33,14 @@ const InfoIcon: React.FC<LegendsSvgProps> = ({ width = 24, height = 24, color, .
   }, [rest])
 
   const icon = (
-    <Svg width={width} height={height} viewBox="0 0 16 16" fill="none" {...rest}>
-      <Circle cx="8" cy="8" r="6" stroke={color || theme.iconPrimary} />
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
-        fill={color || theme.iconPrimary}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
-        d="M8.333 5a.333.333 0 1 1-.666 0 .333.333 0 0 1 .666 0Z"
+        d={`${CIRCLE_PATH}${INFO_MARK_PATH}`}
       />
-      <Path stroke={color || theme.iconPrimary} d="M8 11.333V6.667" />
     </Svg>
   )
 

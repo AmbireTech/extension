@@ -1,10 +1,12 @@
 import React, { useCallback } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { Banner, MarketingBannerTypes } from '@ambire-common/interfaces/banner'
 import CloseIcon from '@common/assets/svg/CloseIcon'
+import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
+import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
 import useNavigation from '@common/hooks/useNavigation'
@@ -35,6 +37,7 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
   const { isPopup } = getUiType()
   const { dispatch: bannerDispatch } = useController('BannerController')
   const { dispatch: surveyDispatch } = useController('SurveyController')
+  const { t } = useTranslation()
   const { theme } = useTheme()
   const { text, title, type: bannerType = 'updates', actions, emoji: backendEmoji } = banner
   const emoji = backendEmoji || TYPE_EMOJI_MAP[bannerType as MarketingBannerTypes] || FALLBACK_EMOJI
@@ -122,14 +125,14 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
           <Text weight="medium" style={{ flexShrink: 1 }}>
             {title}
           </Text>
-          <Pressable
+          <IconButton
+            surface="filled"
+            size="small"
             onPress={dismissBanner}
-            hitSlop={8}
-            style={{ width: 24, height: 24, ...flexbox.center }}
+            accessibilityLabel={t('Close')}
             testID="banner-button-reject"
-          >
-            <CloseIcon color={theme.iconPrimary} strokeWidth="2" width={12} height={12} />
-          </Pressable>
+            icon={<CloseIcon color={theme.secondaryText} width={10} height={10} />}
+          />
         </View>
         <Text appearance="secondaryText" fontSize={14} style={spacings.mrLg}>
           {text}

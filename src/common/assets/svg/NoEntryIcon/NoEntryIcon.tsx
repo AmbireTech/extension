@@ -1,19 +1,25 @@
 import React from 'react'
-import Svg, { Circle, Path, SvgProps } from 'react-native-svg'
+import Svg, { Path, SvgProps } from 'react-native-svg'
 
-const NoEntryIcon: React.FC<SvgProps> = ({ width = 18, height = 18, ...props }) => {
+import { CIRCLE_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+import useTheme from '@common/hooks/useTheme'
+
+const NoEntryIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 18,
+  height = 18,
+  color,
+  ...props
+}) => {
+  const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...props}>
-      <Circle
-        cx="9"
-        cy="9"
-        r="9"
-        transform="matrix(-1 0 0 1 21 3)"
-        stroke="#96A1B1"
-        strokeWidth="1.5"
+      <Path
+        d={`${CIRCLE_PATH}M5.65 5.65l12.7 12.7`}
+        stroke={color || theme.iconTertiary}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <Path d="M6 18L18.7279 5.27208" stroke="#96A1B1" strokeWidth="1.5" />
     </Svg>
   )
 }
