@@ -9,20 +9,11 @@ interface Styles {
   shadowPrimary: ViewStyle
   shadowSecondary: ViewStyle
   shadowTertiary: ViewStyle
-  borderRadiusPrimary: ViewStyle
-  borderRadiusSecondary: ViewStyle
-  borderRadiusTertiary: ViewStyle
   hidden: ViewStyle
   fullWidth: ViewStyle
   visibilityHidden: ViewStyle
 }
 
-/** @deprecated Use a radius by role: `BORDER_RADIUS_CARD`, `BORDER_RADIUS_INNER_CARD`, `getPillRadius`… */
-export const BORDER_RADIUS_PRIMARY = 16
-/** @deprecated Use a radius by role: `BORDER_RADIUS_CARD`, `BORDER_RADIUS_INNER_CARD`, `getPillRadius`… */
-export const BORDER_RADIUS_SECONDARY = 12
-/** @deprecated Use a radius by role: `BORDER_RADIUS_CARD`, `BORDER_RADIUS_INNER_CARD`, `getPillRadius`… */
-export const BORDER_RADIUS_TERTIARY = 2
 // Radii by role. Corners are concentric: a shape in a container's corner has the
 // container's radius minus the gap between them (outer = inner + gap).
 /** Top corners of a bottom sheet: a 50 button's 25 plus the 13 between it and the sheet's edge */
@@ -78,15 +69,6 @@ const commonStyles: Styles & StyleSheet.NamedStyles<any> = {
     shadowOpacity: 1,
     shadowRadius: 24,
     elevation: 12
-  },
-  borderRadiusPrimary: {
-    borderRadius: BORDER_RADIUS_PRIMARY
-  },
-  borderRadiusSecondary: {
-    borderRadius: BORDER_RADIUS_SECONDARY
-  },
-  borderRadiusTertiary: {
-    borderRadius: BORDER_RADIUS_TERTIARY
   },
   hidden: {
     overflow: 'hidden'
