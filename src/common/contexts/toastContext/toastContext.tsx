@@ -20,7 +20,6 @@ export interface ToastOptions {
   type?: 'error' | 'success' | 'info' | 'warning'
   sticky?: boolean
   badge?: string
-  isTypeLabelHidden?: boolean
   url?: string
 }
 
@@ -103,14 +102,13 @@ const ToastProvider = ({ children }: Props) => {
       <Portal hostName="global">
         <AboveSheetsOverlay>
           <View style={[styles.container, { top: topInset }]}>
-            {toasts.map(({ id, type, text, url, isTypeLabelHidden = true }) => (
+            {toasts.map(({ id, type, text, url }) => (
               <ToastComponent
                 key={id}
                 id={id}
                 text={text}
                 type={type}
                 removeToast={removeToast}
-                isTypeLabelHidden={isTypeLabelHidden}
                 url={url}
               />
             ))}

@@ -100,6 +100,16 @@ const ThemeColors = {
     [THEME_TYPES.DARK]: '#D70015'
   },
   errorBackground: FEEDBACK_PRIMITIVES.error100,
+  /** Solid green behind white marks (the circle of a success toast), the same in both themes */
+  successFill: {
+    [THEME_TYPES.LIGHT]: '#1F7A36',
+    [THEME_TYPES.DARK]: '#1F7A36'
+  },
+  /** White marks and text on a solid status fill (`successFill`, `errorFill`), in both themes */
+  onStatusFill: {
+    [THEME_TYPES.LIGHT]: '#FFFFFF',
+    [THEME_TYPES.DARK]: '#FFFFFF'
+  },
   // --- Privacy Pools tokens ---
   privacyPoolsText: {
     [THEME_TYPES.LIGHT]: '#B34205',
@@ -113,6 +123,16 @@ const ThemeColors = {
   backdrop: {
     [THEME_TYPES.LIGHT]: hexToRgba('#2C2F33', 0.8),
     [THEME_TYPES.DARK]: hexToRgba('#000000', 0.55)
+  },
+  /** The tone of every coloured shadow, mixed in at the strength each shadow needs */
+  shadowTone: {
+    [THEME_TYPES.LIGHT]: '#2A1866',
+    [THEME_TYPES.DARK]: '#000000'
+  },
+  /** The hairline ring around a floating surface, drawn as a shadow so it follows the corners */
+  ring: {
+    [THEME_TYPES.LIGHT]: 'rgba(13, 14, 15, 0.1)',
+    [THEME_TYPES.DARK]: 'rgba(255, 255, 255, 0.08)'
   },
   shadowPrimary: {
     [THEME_TYPES.LIGHT]: '#2F343D',
