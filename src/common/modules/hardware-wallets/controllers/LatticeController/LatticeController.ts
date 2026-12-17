@@ -175,6 +175,13 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   signingStatus: LatticeSigningStatus | null = null
 
   /**
+   * How many times signing found the Lattice1 unavailable. The signing window compares it with
+   * the count when the user tried again, to tell that trying again failed too, even when that
+   * failed so fast that it never got the `connecting` status in between
+   */
+  signingUnavailableCount = 0
+
+  /**
    * The address of the user's own relay the connected Lattice1 is reached through, null for the
    * GridPlus relay. Set with `#session`, for the signing window to tell to check it
    */
@@ -836,6 +843,8 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
     return new Promise((resolve, reject) => {
       this.#signingWait = { signature, resolve, reject }
+      // Emitted with the status
+      if (signingStatus === 'unavailable') this.signingUnavailableCount += 1
       this.#setSigningStatus(signingStatus)
     })
   }
