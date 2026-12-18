@@ -1,6 +1,7 @@
 /// <reference types="w3c-web-usb" />
 import { randomBytes } from 'crypto'
 
+import { captureException } from '@common/config/analytics/CrashAnalytics.web'
 import { isDev } from '@common/config/env'
 import { thp, v2 } from '@trezor/protocol'
 import { callThpMessage } from '@trezor/transport-common/lib/thp/call.js'
@@ -495,16 +496,19 @@ class AmbireIceThpClient {
    * also to let Ambire connect without asking from now on: the credential it then issues
    * replaces the stored one. Without that, every first connection after the device powers on
    * is a "Connect?" prompt of its own, and the device goes back to its homescreen before the
-   * request the user is waiting for. If the user declines that, the connection goes on with the
-   * stored credential: the device keeps the channel and asks to allow the connection again.
+   * request the user is waiting for. If the user declines that (or the device refuses it), the
+   * connection goes on with the stored credential: the device keeps the channel and asks to
+   * allow the connection again.
    */
   async #confirmKnownHost(handshake: HandshakeResult) {
     if (!handshake.isAutoconnectCredential && !this.#isAutoconnectDeclined) {
       try {
         await this.#requestAutoconnectCredential(handshake)
       } catch (error) {
-        if (!(error instanceof AmbireIceDeviceError) || error.code !== 'Failure_ActionCancelled') {
-          throw error
+        if (!(error instanceof AmbireIceDeviceError)) throw error
+        if (error.code !== 'Failure_ActionCancelled') {
+          console.error('Ambire Ice: the device refused an autoconnect credential', error)
+          captureException(error)
         }
         this.#isAutoconnectDeclined = true
       }
