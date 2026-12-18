@@ -244,8 +244,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
 
     if (simulationErrorMsg) return 'error'
 
-    if (pendingSendCollection.length || pendingReceiveCollection.length || pendingTokens.length)
-      return 'changes'
+    if (hasAssetsOut || hasAssetsIn) return 'changes'
 
     // no-changes from here
     if (
@@ -264,9 +263,8 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
     signAccountOpState?.account,
     isViewOnly,
     simulationErrorMsg,
-    pendingSendCollection.length,
-    pendingReceiveCollection.length,
-    pendingTokens.length,
+    hasAssetsOut,
+    hasAssetsIn,
     network?.rpcNoStateOverride
   ])
 
