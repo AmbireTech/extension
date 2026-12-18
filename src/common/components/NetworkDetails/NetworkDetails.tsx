@@ -427,11 +427,11 @@ const NetworkDetails = ({
                 <Button
                   text={t('Edit')}
                   type="secondary"
-                  size="smaller"
+                  size="regular"
                   onPress={openBottomSheet as any}
                   hasBottomSpacing={false}
                   childrenPosition="left"
-                  style={{ height: 44, backgroundColor: theme.neutral400 }}
+                  style={{ backgroundColor: theme.neutral400 }}
                 >
                   <EditPenIcon width={20} height={20} color={theme.primaryText} />
                 </Button>
@@ -440,7 +440,6 @@ const NetworkDetails = ({
             {!!shouldDisplayDisableButton && (
               <View style={flexbox.flex1}>
                 <Button
-                  style={{ height: 44 }}
                   disabled={statuses.updateNetwork !== 'INITIAL'}
                   text={!networkData?.disabled ? t('Disable') : t('Enable')}
                   testID="disable-network-btn" // @TODO

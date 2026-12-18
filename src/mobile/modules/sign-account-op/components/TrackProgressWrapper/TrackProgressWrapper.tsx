@@ -67,7 +67,7 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
               <Button
                 onPress={handleClose}
                 hasBottomSpacing={false}
-                size="smaller"
+                size="regular"
                 type={routeStatus !== 'failed' ? 'secondary' : 'primary'}
                 text={secondaryButtonText}
                 testID="track-progress-secondary-button"
@@ -88,7 +88,7 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
               hasBottomSpacing={false}
               style={isWeb ? { width: isRequestWindow ? 160 : 104 } : {}}
               text={t('Close')}
-              size="smaller"
+              size="regular"
               type={routeStatus !== 'failed' ? 'primary' : 'secondary'}
               testID="track-progress-primary-button"
             />

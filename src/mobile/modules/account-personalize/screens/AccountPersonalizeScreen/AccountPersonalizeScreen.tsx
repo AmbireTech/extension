@@ -88,8 +88,8 @@ const AccountPersonalizeScreen = () => {
                 // is the screen this flow arrived from (hardware wallets).
                 onPress={() => goToNextRoute(WEB_ROUTES.accountPicker, FORWARD_NAVIGATION_STATE)}
                 disabled={isAdding}
-                style={{ ...spacings.phMi, ...spacings.mtSm, height: 44 }}
-                size="tiny"
+                style={[spacings.phMi, spacings.mtSm]}
+                size="smaller"
                 hasBottomSpacing={false}
                 childrenPosition="left"
               >
