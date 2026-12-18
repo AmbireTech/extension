@@ -69,6 +69,10 @@ jobs:
           arrays, or new objects/arrays defeating memoization and causing refetch loops.
         - Missing null/undefined guards on data that can be absent; prefer narrowing over
           `!` non-null assertions.
+        - Controller state guards: a controller in every list of `criticalControllers.ts`
+          (`web/constants` and `mobile/constants`) always has its state before any screen
+          paints, so flag guards, fallbacks or extra selectors for it missing. Any other
+          controller's state can be missing until `areAllControllerStatesLoaded`.
         - Async UX: reset loading state in `finally`, disable controls during async work,
           don't leave the user on a blank/stuck screen.
         Cross-environment correctness (`.web` / `.native` / `common`) - important here:

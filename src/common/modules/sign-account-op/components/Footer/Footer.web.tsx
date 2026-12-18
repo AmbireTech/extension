@@ -129,13 +129,7 @@ const Footer = ({
       {shouldHoldToProceed && (
         <HoldToProceedButton
           text={holdToProceedButtonText}
-          buttonType={
-            signButtonType === 'dangerFilled'
-              ? 'dangerFilled'
-              : signButtonType === 'warning'
-                ? 'warning'
-                : holdToProceedButtonType
-          }
+          buttonType={holdToProceedButtonType}
           disabled={isSignDisabled}
           onHoldComplete={onSign}
           testID="proceed-btn"
