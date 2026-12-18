@@ -9,9 +9,9 @@ import { runSwapBatchFlow, runSwapFlow, runSwapProceedFlow } from 'flows/swapAnd
 const BRIDGE_TEST_TIMEOUT_MS = 120000
 
 // The batch is checked again when the second swap is added, so the first swap must still pass
-// then. Tiny swaps go through near-empty pools, where one trade by anyone moves the price past the
-// slippage limit. From ~$2 up, every provider prices USDC to USDT through deep pools
-const BATCH_SWAP_AMOUNT_USD = 2
+// then. USDC to USDT has the deepest pools on Base, where one trade by anyone is least likely to
+// move the price past the slippage limit
+const BATCH_SWAP_AMOUNT_USD = 0.1
 
 // These tests only fill in the form, which resets when Swap & Bridge opens again, so each worker
 // sets up the wallet once and the tests share it, each in a new tab
