@@ -17,7 +17,8 @@ const PendingBadge = ({
   textColor,
   borderColor = 'transparent',
   hoverBorderColor,
-  onPress
+  onPress,
+  testID
 }: {
   amount: bigint
   amountFormatted: string
@@ -29,6 +30,7 @@ const PendingBadge = ({
   borderColor?: ColorValue
   hoverBorderColor?: ColorValue
   onPress?: () => void
+  testID?: string
 }) => {
   const { t } = useTranslation()
   const isInteractive = !!onPress
@@ -45,6 +47,7 @@ const PendingBadge = ({
     <AnimatedPressable
       onPress={onPress}
       disabled={!isInteractive}
+      testID={testID}
       style={[
         spacings.pvMi,
         spacings.plSm,
