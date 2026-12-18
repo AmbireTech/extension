@@ -36,7 +36,12 @@ lose funds, make the user sign something other than what the screen shows, or le
    test. Search `tests/` and `flows/` for a test that reaches the same state with the same account
    type, and add an `expect` or a `test.step` to it. Write a new test only for a new journey, or
    when the check would break the story of the existing test. Checks that leave no state behind
-   can share one session with `test.beforeAll` (`tests/sharedState/sharedState.spec.ts`).
+   can share one session: `test.use({ sharedStorage: saParams })` with the `sharedPages` fixture
+   sets the wallet up once per worker and gives each test a new tab
+   (`tests/dashboard/dashboard.spec.ts`). Some state lives in the wallet and not in the tab,
+   such as the network filter of the dashboard, so a test that changes it sets it back at the
+   end. A test that adds accounts or networks uses `pages`. A long story across tests uses
+   `test.beforeAll` (`tests/sharedState/sharedState.spec.ts`).
 3. **Mock the broadcast** unless the broadcast is what the test is about. Add a `@tx` test only
    when no other `@tx` test sends the same kind of transaction from the same account type.
 4. **On a sign screen**, check the recipient, the token, the amount and the fee.

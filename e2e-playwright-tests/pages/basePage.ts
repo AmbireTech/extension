@@ -209,6 +209,12 @@ const retryFailedEstimation = async (signPage: Page, signButton: Locator) => {
   }
 }
 
+/** Returns the test IDs of the error toasts already on the page, to tell them from later ones. */
+const getShownErrorToastTestIds = (signPage: Page): Promise<string[]> =>
+  signPage
+    .locator(`[data-testid^="${selectors.transaction.errorToastTestIdPrefix}"]`)
+    .evaluateAll((toasts) => toasts.map((toast) => toast.getAttribute('data-testid') ?? ''))
+
 const getNewErrorToast = (signPage: Page, handledToastTestIds: string[]) => {
   const prefix = selectors.transaction.errorToastTestIdPrefix
   const excludeHandled = handledToastTestIds.map((testId) => `:not([data-testid="${testId}"])`)
@@ -696,9 +702,7 @@ export class BasePage {
     let currentBroadcastMode = broadcastMode
 
     // Toasts shown before signing have nothing to do with this transaction
-    const handledToastTestIds = await signPage
-      .locator(`[data-testid^="${selectors.transaction.errorToastTestIdPrefix}"]`)
-      .evaluateAll((toasts) => toasts.map((toast) => toast.getAttribute('data-testid') ?? ''))
+    const handledToastTestIds = await getShownErrorToastTestIds(signPage)
 
     const sign = async () => {
       if (currentBroadcastMode === 'real') await waitForMockedNoncesToSettle(signPage.context())
@@ -806,8 +810,9 @@ export class BasePage {
 
     // Every attempt is refused, as the app repeats a refused transaction of a Basic Account by itself
     const stopFailing = failJsonRpcCalls(signPage.context(), failure)
+    const earlierToastTestIds = await getShownErrorToastTestIds(signPage)
     await pressSignButton(signPage, signButton, false)
-    await expect(getNewErrorToast(signPage, [])).toContainText(errorText)
+    await expect(getNewErrorToast(signPage, earlierToastTestIds)).toContainText(errorText)
     stopFailing()
 
     await expectSignButtonReady(signButton)

@@ -3,11 +3,11 @@ import { Controller } from 'react-hook-form'
 import { Image, TouchableOpacity, View } from 'react-native'
 
 import { isValidPassword } from '@ambire-common/services/validations'
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import FingerprintIcon from '@common/assets/svg/FingerprintIcon'
-import InvisibilityIcon from '@common/assets/svg/InvisibilityIcon'
+import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
 import LockIcon from '@common/assets/svg/LockIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import Button, { BUTTON_HEIGHT } from '@common/components/Button'
 import FatToggle from '@common/components/FatToggle'
 import {
@@ -244,9 +244,9 @@ const KeyStoreUnlockScreen = () => {
                 style={spacings.mr0}
               >
                 {!isPrivacyModeEnabled ? (
-                  <VisibilityIcon width={18} height={18} />
+                  <EyeIcon width={18} height={18} />
                 ) : (
-                  <InvisibilityIcon width={18} height={18} />
+                  <EyeSlashIcon width={18} height={18} />
                 )}
               </FatToggle>
             </View>
@@ -258,7 +258,7 @@ const KeyStoreUnlockScreen = () => {
             </View>
             <View style={{ width: 44, height: 24 }} />
           </View>
-          <AmbireLogoWithBackgroundAndLogotype color="#fff" style={spacings.mbXl} />
+          <AmbireLogoTile color="#fff" style={spacings.mbXl} />
           <Text weight="medium" color="#B9BFC9" style={text.center}>
             {t('Easy and secure self-custody for the\nEthereum ecosystem')}
           </Text>
@@ -377,12 +377,7 @@ const KeyStoreUnlockScreen = () => {
                 }}
                 childrenPosition="left"
               >
-                <FingerprintIcon
-                  width={20}
-                  height={20}
-                  color={theme.primaryText}
-                  style={spacings.mrSm}
-                />
+                <FingerprintIcon width={20} height={20} color={theme.primaryText} />
               </Button>
             )}
 

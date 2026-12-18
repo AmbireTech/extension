@@ -8,7 +8,7 @@ import { AnimatedText } from '@common/hooks/useHover/useHover'
 import { AnimationValues } from '@common/hooks/useHover/useMultiHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
 import common, { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import useOnEnterKeyPress from '@web/hooks/useOnEnterKeyPress'
@@ -47,6 +47,10 @@ export interface Props extends PressableProps {
   containerStyle?: PressableProps['style']
   disabledStyle?: ViewStyle
   forceHoveredStyle?: boolean
+  /**
+   * Usually an icon next to the text: 20 in buttons 40 or taller, 16 in shorter ones. The button
+   * spaces it from the text, so it needs no margin of its own
+   */
   children?: React.ReactNode
   childrenPosition?: 'left' | 'right'
   childrenContainerStyle?: ViewStyle
@@ -441,6 +445,9 @@ const Button = ({
     return child
   })
 
+  // The button owns the space between its icon and text, so every icon sits as far from its text
+  const iconGap = !!text && enhancedChildren.length > 0 ? SPACING_TY : 0
+
   return (
     <AnimatedPressable
       testID={testID}
@@ -535,6 +542,7 @@ const Button = ({
         {childrenPosition === 'left' && (
           <Animated.View
             style={[
+              { marginRight: iconGap },
               childrenContainerStyle || {
                 transform: [
                   {
@@ -581,6 +589,7 @@ const Button = ({
         {childrenPosition === 'right' && (
           <Animated.View
             style={[
+              { marginLeft: iconGap },
               childrenContainerStyle || {
                 transform: [
                   {

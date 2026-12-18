@@ -1,5 +1,6 @@
 import { getAddress } from 'ethers'
 
+import { ResolveDomainFailure } from '@ambire-common/interfaces/domains'
 import { isValidAddress } from '@ambire-common/services/address'
 import {
   getNameService,
@@ -13,9 +14,13 @@ type AddressInputValidation = {
   isRecipientDomainResolving: boolean
   resolvedAddressType: NameServiceId | null
   isDomainVerifiedByColibri?: boolean
-  hasDomainResolveFailed: boolean
-  domainResolveError?: string
+  /** Why the last resolution of the name failed. Null when it didn't */
+  resolveError: ResolveDomainFailure | null
   overwriteValidation?: Validation | null
+  /** Labels of the name services the user has not turned off */
+  enabledNameServiceLabels: string[]
+  /** The service of the entered name, when the user turned it off */
+  turnedOffNameServiceId?: NameServiceId | null
 }
 
 /**
@@ -30,16 +35,25 @@ type AddressInputValidation = {
 const getAddressInputValidation = ({
   address,
   isRecipientDomainResolving,
-  hasDomainResolveFailed = false,
   resolvedAddressType,
-  domainResolveError,
+  resolveError,
   isDomainVerifiedByColibri,
-  overwriteValidation
+  overwriteValidation,
+  enabledNameServiceLabels,
+  turnedOffNameServiceId
 }: AddressInputValidation): Validation => {
   if (!address) {
     return {
       message: '',
       severity: 'error'
+    }
+  }
+
+  if (turnedOffNameServiceId) {
+    return {
+      message: `${NAME_SERVICE_LABELS[turnedOffNameServiceId]} names are turned off`,
+      severity: 'error',
+      id: 'name_service_turned_off'
     }
   }
 
@@ -52,14 +66,15 @@ const getAddressInputValidation = ({
     }
   }
 
-  if (hasDomainResolveFailed) {
+  if (resolveError) {
     const serviceLabel = NAME_SERVICE_LABELS[getNameService(address)?.id ?? 'ens']
 
     return {
       message:
-        domainResolveError ||
+        resolveError.message ||
         `Failed to resolve ${serviceLabel} domain. Please try again later or enter a hex address.`,
-      severity: 'error'
+      severity: 'error',
+      id: resolveError.id
     }
   }
 
@@ -100,7 +115,9 @@ const getAddressInputValidation = ({
     }
   } else if (address && !isValidAddress(address)) {
     return {
-      message: `Please enter a valid address or ${Object.values(NAME_SERVICE_LABELS).join('/')} domain`,
+      message: enabledNameServiceLabels.length
+        ? `Please enter a valid address or ${enabledNameServiceLabels.join('/')} domain`
+        : 'Please enter a valid address',
       severity: 'error'
     }
   }

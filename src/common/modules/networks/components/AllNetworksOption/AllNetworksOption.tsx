@@ -45,6 +45,7 @@ const AllNetworksOption = ({ onPress }: { onPress: (chainId: bigint | null) => v
 
   return (
     <AnimatedPressable
+      testID="all-networks-option"
       onPress={handleOnPress}
       style={[
         styles.network,

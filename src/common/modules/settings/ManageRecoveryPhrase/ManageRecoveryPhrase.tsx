@@ -6,8 +6,8 @@ import { StyleSheet, View } from 'react-native'
 import { HD_PATH_TEMPLATE_TYPE } from '@ambire-common/consts/derivation'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
-import InvisibilityIcon from '@common/assets/svg/InvisibilityIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
 import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
@@ -15,12 +15,12 @@ import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import Checkbox from '@common/components/Checkbox'
+import IconButton from '@common/components/IconButton'
 import { PanelTitle } from '@common/components/Panel/Panel'
 import PassphraseBadge from '@common/components/PassphraseBadge'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
-import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import usePrivacyPoolsAccounts from '@common/hooks/usePrivacyPoolsAccounts'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
@@ -37,6 +37,9 @@ import { setStringAsync } from '@common/utils/clipboard'
 
 import EditRecoveryPhraseNameBottomSheet from './EditRecoveryPhraseNameBottomSheet'
 import getStyles from './styles'
+
+// The buttons are small on web and full height on mobile
+const BUTTON_ICON_SIZE = isWeb ? 16 : 20
 
 const DUMMY_SEED = 'dummy seed phrase canyon pigeon meadow orbit lunch erupt promote silver casino'
 
@@ -72,7 +75,6 @@ const ManageRecoveryPhrase = ({
   const blurTargetRef = useRef<View>(null)
   const { t } = useTranslation()
   const { accounts: privacyPoolsAccounts } = usePrivacyPoolsAccounts()
-  const [bindEditAnim, editAnimStyle] = useHover({ preset: 'opacityInverted' })
   const [isEditNameSheetMounted, setIsEditNameSheetMounted] = useState(false)
   // The prop is a snapshot taken when the phrase was opened, so a rename shows only through state
   const savedSeed = useMemo(
@@ -194,16 +196,14 @@ const ManageRecoveryPhrase = ({
             <Text fontSize={16} weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
               {label}
             </Text>
-            <AnimatedPressable
+            <IconButton
+              size="small"
               onPress={openEditNameSheet}
-              style={[spacings.mlTy, editAnimStyle]}
-              {...bindEditAnim}
-              accessibilityRole="button"
               accessibilityLabel={t('Edit name')}
               testID="edit-recovery-phrase-name-button"
-            >
-              <EditPenIcon color={theme.iconPrimary} width={20} height={20} />
-            </AnimatedPressable>
+              style={spacings.mlTy}
+              icon={<EditPenIcon width={16} height={16} color={theme.secondaryText} />}
+            />
           </View>
           {!!savedSeed?.withPassphrase && (
             <PassphraseBadge passphraseLabel={savedSeed.passphraseLabel} style={spacings.mtMi} />
@@ -307,7 +307,7 @@ const ManageRecoveryPhrase = ({
               // @ts-expect-error react-native-web supports `cursor`, but it's missing from React Native StyleProp<ViewStyle> types
               style={isWeb && { cursor: isSeedRevealed ? 'pointer' : 'default' }}
             >
-              <CopyIcon style={spacings.mlTy} width={18} />
+              <CopyIcon width={BUTTON_ICON_SIZE} height={BUTTON_ICON_SIZE} />
             </Button>
           </View>
           {isMobile && <View style={{ width: isSeedRevealed ? SPACING_SM : 0 }} />}
@@ -322,9 +322,9 @@ const ManageRecoveryPhrase = ({
               text={visibilityButtonText}
             >
               {blurred ? (
-                <VisibilityIcon style={spacings.mlTy} width={18} />
+                <EyeIcon width={BUTTON_ICON_SIZE} height={BUTTON_ICON_SIZE} />
               ) : (
-                <InvisibilityIcon style={spacings.mlTy} width={18} />
+                <EyeSlashIcon width={BUTTON_ICON_SIZE} height={BUTTON_ICON_SIZE} />
               )}
             </Button>
           </View>

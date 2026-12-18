@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 
 import { AddressState } from '@ambire-common/interfaces/domains'
-import EnsIcon from '@common/assets/svg/EnsIcon'
+import EnsLogo from '@common/assets/svg/EnsLogo'
 
 import Input, { InputProps } from '../Input/Input'
 import styles from './AddressInput.module.scss'
@@ -45,7 +45,7 @@ const AddressInput: FC<Props> = ({
           disabled={disabled}
         />
         <div className={styles.domainsIcons}>
-          <EnsIcon
+          <EnsLogo
             width={22}
             state={resolvedAddressType === 'ens' ? 'fresh' : 'none'}
             className={styles.ensIcon}

@@ -8,6 +8,7 @@ import NoKeysToSignAlert from '@common/components/NoKeysToSignAlert'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useSigningKeyAddrs from '@common/hooks/useSigningKeyAddrs'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -28,12 +29,14 @@ export const useEncryptionCapability = ({ requestType }: Props = { requestType: 
   const { state: account } = useController('SelectedAccountController', selectAccount)
   const keystoreState = useController('KeystoreController').state
 
-  const isViewOnly = getIsViewOnly(keystoreState.keys, account?.associatedKeys || [])
+  const signingKeyAddrs = useSigningKeyAddrs(account)
+
+  const isViewOnly = getIsViewOnly(keystoreState.keys, signingKeyAddrs)
   const isSmartAccount = getIsSmartAccount(account)
 
   const selectedAccountKeyStoreKeys = useMemo(
-    () => keystoreState.keys.filter((key) => account?.associatedKeys.includes(key.addr)),
-    [keystoreState.keys, account?.associatedKeys]
+    () => keystoreState.keys.filter((key) => signingKeyAddrs.includes(key.addr)),
+    [keystoreState.keys, signingKeyAddrs]
   )
 
   const internalKey = useMemo(

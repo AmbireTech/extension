@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Dapp, TrendingToken } from '@ambire-common/interfaces/dapp'
 import ConnectedIcon from '@common/assets/svg/ConnectedIcon'
 import ExploreIcon from '@common/assets/svg/ExploreIcon'
-import RecentIcon from '@common/assets/svg/RecentIcon'
+import ClockIcon from '@common/assets/svg/ClockIcon'
 import StarIcon from '@common/assets/svg/StarIcon'
 import TrendingIcon from '@common/assets/svg/TrendingIcon'
 import useController from '@common/hooks/useController'
@@ -74,7 +74,7 @@ const useExploreSections = (): ExploreSection[] => {
       {
         type: 'recent',
         title: t('Recent'),
-        icon: <RecentIcon width={ICON_SIZE + 2} height={ICON_SIZE} />,
+        icon: <ClockIcon width={ICON_SIZE + 2} height={ICON_SIZE} />,
         data: recent,
         showTrash: true
       },
@@ -95,7 +95,7 @@ const useExploreSections = (): ExploreSection[] => {
       {
         type: 'apps',
         title: t('Explore apps'),
-        icon: <ExploreIcon width={ICON_SIZE} height={ICON_SIZE} strokeWidth="1.3" />,
+        icon: <ExploreIcon width={ICON_SIZE} height={ICON_SIZE} />,
         data: featured,
         showTrash: false
       },

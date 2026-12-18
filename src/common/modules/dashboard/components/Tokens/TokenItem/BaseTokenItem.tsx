@@ -4,7 +4,7 @@ import { Image, View } from 'react-native'
 import { FormatType } from '@ambire-common/utils/formatDecimals/formatDecimals'
 import rewardsImage from '@common/assets/images/AmbireLogoLikeCoin.png'
 import BatchIcon from '@common/assets/svg/BatchIcon'
-import PendingToBeConfirmedIcon from '@common/assets/svg/PendingToBeConfirmedIcon'
+import ClockIcon from '@common/assets/svg/ClockIcon'
 import SwapAndBridgeIcon from '@common/assets/svg/SwapAndBridgeIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
@@ -360,7 +360,7 @@ const BaseTokenItem = ({
                   testID={`token-confirming-${tokenId}`}
                   backgroundColor={theme.infoBackground}
                   textColor={theme.infoText}
-                  Icon={PendingToBeConfirmedIcon}
+                  Icon={ClockIcon}
                 />
               )}
 

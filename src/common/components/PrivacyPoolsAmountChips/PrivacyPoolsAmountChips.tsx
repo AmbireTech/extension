@@ -1,7 +1,7 @@
 import React, { FC, useMemo } from 'react'
 import { View, ViewStyle } from 'react-native'
 
-import PrivacyPoolsLogoIcon from '@common/assets/svg/PrivacyPoolsLogoIcon'
+import PrivacyPoolsLogo from '@common/assets/svg/PrivacyPoolsLogo'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
@@ -89,7 +89,7 @@ const PrivacyPoolsAmountChips: FC<Props> = ({
         ]}
         dataSet={suggestedTooltip}
       >
-        <PrivacyPoolsLogoIcon width={LOGO_SIZE} height={LOGO_SIZE} />
+        <PrivacyPoolsLogo width={LOGO_SIZE} height={LOGO_SIZE} />
       </View>
       {chips.map(({ amount, key, label }) => (
         <PrivacyPoolsAmountChip

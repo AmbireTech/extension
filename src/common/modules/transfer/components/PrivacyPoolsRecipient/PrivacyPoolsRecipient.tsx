@@ -2,7 +2,7 @@ import React from 'react'
 import { View } from 'react-native'
 
 import CloseIcon from '@common/assets/svg/CloseIcon'
-import HoverablePressable from '@common/components/HoverablePressable'
+import IconButton from '@common/components/IconButton'
 import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAvatar'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -58,13 +58,14 @@ const PrivacyPoolsRecipient = ({ name, sourceLabel, onClear }: Props) => {
             </Text>
           )}
         </View>
-        <HoverablePressable
+        <IconButton
+          size="small"
           testID="privacy-pools-recipient-clear"
           onPress={onClear}
+          accessibilityLabel={t('Clear')}
           style={spacings.mlTy}
-        >
-          <CloseIcon width={14} height={14} color={theme.secondaryText} />
-        </HoverablePressable>
+          icon={<CloseIcon width={8} height={8} color={theme.secondaryText} />}
+        />
       </View>
     </ItemPanel>
   )

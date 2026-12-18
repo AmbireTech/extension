@@ -8,8 +8,10 @@ import text from '@common/styles/utils/text'
 
 interface Style {
   container: ViewStyle
-  element: TextStyle
-  activeElement: TextStyle
+  element: ViewStyle
+  activeElement: ViewStyle
+  text: TextStyle
+  activeText: TextStyle
 }
 
 const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
@@ -24,21 +26,30 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
         themeType === THEME_TYPES.DARK ? theme.secondaryBackground : theme.tertiaryBackground
     },
     element: {
+      ...flexbox.directionRow,
+      ...flexbox.alignCenter,
+      ...flexbox.justifyCenter,
+      ...flexbox.flex1,
       ...spacings.pvMi,
       ...spacings.phTy,
-      ...text.center,
-      flex: 1,
-      fontSize: 14,
-      color: theme.secondaryText,
       borderRadius: BORDER_RADIUS_PRIMARY
     },
     activeElement: {
       backgroundColor: theme.primaryBackground,
-      color: themeType === THEME_TYPES.DARK ? theme.primaryAccent : theme.primaryText,
       shadowColor: theme.tertiaryText,
       shadowOffset: { width: 0, height: 1 },
       shadowRadius: 4,
       shadowOpacity: themeType === THEME_TYPES.DARK ? 0 : 0.25
+    },
+    text: {
+      ...text.center,
+      // Wraps next to an icon instead of pushing out of the element
+      flexShrink: 1,
+      fontSize: 14,
+      color: theme.secondaryText
+    },
+    activeText: {
+      color: themeType === THEME_TYPES.DARK ? theme.primaryAccent : theme.primaryText
     }
   })
 

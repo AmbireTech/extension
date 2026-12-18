@@ -1,32 +1,25 @@
 import React, { FC, memo } from 'react'
-import { Path, Svg, SvgProps } from 'react-native-svg'
+import Svg, { Path, SvgProps } from 'react-native-svg'
 
-const RefreshIcon: FC<SvgProps> = ({
-  color = '#E3E6EB',
+import { CLOCKWISE_ARROW_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+import useTheme from '@common/hooks/useTheme'
+
+const RefreshIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  color,
   width = 32,
   height = 32,
-  strokeWidth = 1.5,
   ...rest
 }) => {
+  const { theme } = useTheme()
+  const iconColor = color || theme.iconPrimary
   return (
-    <Svg width={width} height={height} viewBox="0 0 28 28" fill="none" {...rest}>
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
-        stroke={color}
+        d={CLOCKWISE_ARROW_PATH}
+        stroke={iconColor}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
-        strokeWidth={strokeWidth}
-        d="m9.333 15.167-3.5-3.5-3.5 3.5"
-      />
-      <Path
-        stroke={color}
-        strokeLinecap="round"
-        strokeWidth={strokeWidth}
-        d="M18.083 21.073a8.165 8.165 0 0 1-12.205-7.927M18.667 12.833l3.5 3.5 3.5-3.5"
-      />
-      <Path
-        stroke={color}
-        strokeLinecap="round"
-        strokeWidth={strokeWidth}
-        d="M9.917 6.927a8.167 8.167 0 0 1 12.205 7.927"
+        strokeLinejoin="round"
       />
     </Svg>
   )

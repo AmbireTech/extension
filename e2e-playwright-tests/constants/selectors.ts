@@ -78,6 +78,7 @@ const selectors = {
     nftNetworkDropdownButton: 'networks-dropdown-collectibles',
     defiNetworkDropdownButton: 'networks-dropdown-defi',
     activityNetworkDropdownButton: 'networks-dropdown-activity',
+    allNetworksOption: 'all-networks-option',
     tokenBalance: '[data-testid^="token-balance"]',
     // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
     tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,
@@ -376,6 +377,13 @@ const selectors = {
   clearSigningAddress: (address: string) => `visualization-address-${address.toLowerCase()}`, // a humanized address, by its full address
   rejectRequestOptionCurrent: 'reject-request-option-current',
   transactionCallDyn: (index: number) => `recipient-address-${index}`, // one card per call on the sign transaction screen
+  // Every card of a call on the sign transaction screen, to count them
+  transactionCalls: '[data-testid^="recipient-address-"]',
+  editApprovalButton: 'edit-approval-button',
+  editApprovalAmountInput: 'edit-approval-amount-input',
+  editApprovalSaveButton: 'edit-approval-save-button',
+  simulationAssetsOut: 'simulation-assets-out',
+  simulationAssetsIn: 'simulation-assets-in',
   // The account select in the header of the dapp connect screen
   dappConnectAccountSelect: 'account-select-toggle',
   dappConnectAccountOption: (addr: string) => `account-select-option-${addr}`,

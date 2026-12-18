@@ -3,7 +3,7 @@ import { Controller } from 'react-hook-form'
 import { View } from 'react-native'
 
 import { isValidPassword } from '@ambire-common/services/validations'
-import KeyStoreIcon from '@common/assets/svg/KeyStoreIcon'
+import ShieldLockIcon from '@common/assets/svg/ShieldLockIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
@@ -184,7 +184,7 @@ const ChangeKeystorePassword: React.FC<Props> = ({
         {/* The gap to the button below. On the web it sits under the centred content, on mobile
         the sheet is only as tall as what is in it, so this is the whole of the breathing room */}
         <View style={[flexbox.flex1, flexbox.center, spacings.mbLg]}>
-          <KeyStoreIcon style={[flexbox.alignSelfCenter, spacings.mbXl]} />
+          <ShieldLockIcon style={[flexbox.alignSelfCenter, spacings.mbXl]} />
           <Text fontSize={16} style={text.center} appearance="secondaryText">
             {successText}
           </Text>

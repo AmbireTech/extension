@@ -1,8 +1,8 @@
 import React from 'react'
 import { LayoutChangeEvent, View } from 'react-native'
 
-import InvisibilityIcon from '@common/assets/svg/InvisibilityIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import { useIsSheetSectionHeaderGlass } from '@common/components/BottomSheet/SheetStickyHeader/SheetSectionHeaderGlassContext'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -79,7 +79,7 @@ const AccountSelectSectionHeader = ({
   // In a sheet, the glass behind the header shows through
   const isGlass = useIsSheetSectionHeaderGlass()
   const isVisibleSection = type === 'visible'
-  const SectionIcon = isVisibleSection ? VisibilityIcon : InvisibilityIcon
+  const SectionIcon = isVisibleSection ? EyeIcon : EyeSlashIcon
   const accentColor = isVisibleSection ? theme.successText : theme.secondaryText
   const accentBackground = isVisibleSection ? theme.successBackground : theme.tertiaryBackground
   const hasAction = !!actionText && !!onAction

@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { View } from 'react-native'
 
-import AmbireDevice from '@common/assets/svg/AmbireDevice'
+import AmbireDeviceIcon from '@common/assets/svg/AmbireDeviceIcon'
 import DriveIcon from '@common/assets/svg/DriveIcon'
-import LeftPointerArrowIcon from '@common/assets/svg/LeftPointerArrowIcon'
+import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
@@ -118,8 +118,8 @@ const LedgerConnectModal = ({
         style={[flexbox.directionRow, flexbox.alignSelfCenter, flexbox.alignCenter, spacings.mb3Xl]}
       >
         <DriveIcon style={spacings.mrLg} />
-        <LeftPointerArrowIcon style={spacings.mrLg} />
-        <AmbireDevice />
+        <ArrowRightIcon style={spacings.mrLg} />
+        <AmbireDeviceIcon />
       </View>
       <Text weight="regular" style={[spacings.mbLg, text.center]} fontSize={14}>
         {displayOptionToAuthorize ? (

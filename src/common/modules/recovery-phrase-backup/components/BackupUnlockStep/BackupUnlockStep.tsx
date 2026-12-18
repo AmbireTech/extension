@@ -110,9 +110,7 @@ const BackupUnlockStep = ({
           childrenPosition="left"
           style={common.fullWidth}
         >
-          {!!isUsingBiometrics && (
-            <BiometricsIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
-          )}
+          {!!isUsingBiometrics && <BiometricsIcon width={20} height={20} color={theme.onAccent} />}
         </Button>
         {!!isUsingBiometrics && (
           <Button

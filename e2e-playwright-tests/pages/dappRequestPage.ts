@@ -1,6 +1,6 @@
 import selectors from 'constants/selectors'
 
-import { Page } from '@playwright/test'
+import { expect, Locator, Page } from '@playwright/test'
 
 import { clickButtonThatClosesWindow, REQUEST_WINDOW_CLOSE_TIMEOUT } from '../utils/requestWindow'
 import { BasePage } from './basePage'
@@ -52,6 +52,19 @@ export class DappRequestPage extends BasePage {
       successLocator: signScreen.getByTestId(selectors.transaction.explorer.txnSignedStep)
     })
     await signScreen.close()
+  }
+
+  /** Opens the approval editor of this call card and saves the new amount. */
+  async editApprovalAmount(requestWindow: Page, callCard: Locator, amount: string) {
+    const amountInput = requestWindow.getByTestId(selectors.editApprovalAmountInput)
+    const saveButton = requestWindow.getByTestId(selectors.editApprovalSaveButton)
+
+    await callCard.getByTestId(selectors.editApprovalButton).click()
+    // The field shows 0 until the token loads, and then the current amount replaces what was typed
+    await expect(amountInput, 'The editor should load the current amount').not.toHaveValue('0')
+    await amountInput.fill(amount)
+    await saveButton.click()
+    await expect(saveButton).toBeHidden()
   }
 
   /**

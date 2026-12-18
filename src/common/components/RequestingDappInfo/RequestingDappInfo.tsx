@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Image, View } from 'react-native'
 import { SvgUri } from 'react-native-svg'
 
-import DAppsIcon from '@common/assets/svg/DAppsIcon'
+import DappsIcon from '@common/assets/svg/DappsIcon'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
@@ -42,7 +42,7 @@ const RequestingDappInfo: FC<Props> = ({ name, icon, intentText }) => {
             ...flexbox.center
           }}
         >
-          <DAppsIcon style={{ width: iconSize, height: iconSize }} />
+          <DappsIcon style={{ width: iconSize, height: iconSize }} />
         </View>
       )
     }

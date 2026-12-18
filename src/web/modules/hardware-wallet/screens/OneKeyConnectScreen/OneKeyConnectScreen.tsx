@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 
-import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
+import OneKeyLogo from '@common/assets/svg/OneKeyLogo'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import Text from '@common/components/Text'
@@ -108,7 +108,7 @@ const OneKeyConnectScreen = () => {
           onBackButtonPress={goToPrevRoute}
           title={t('Connect OneKey')}
         >
-          <OneKeyIcon style={{ alignSelf: 'center', marginBottom: 124 }} width={96} height={96} />
+          <OneKeyLogo style={{ alignSelf: 'center', marginBottom: 124 }} width={96} height={96} />
           <Text weight="medium" style={spacings.mbSm} fontSize={14}>
             {t('1. Plug in your OneKey with a USB cable and unlock it.')}
           </Text>

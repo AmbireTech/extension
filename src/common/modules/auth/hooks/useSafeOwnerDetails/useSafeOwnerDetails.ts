@@ -5,6 +5,7 @@ import { Hex } from '@ambire-common/interfaces/hex'
 import { getIsViewOnly } from '@ambire-common/utils/accounts'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useGetSigningKeyAddrs from '@common/hooks/useGetSigningKeyAddrs'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -37,6 +38,7 @@ const useSafeOwnerDetails = () => {
   const { state: accounts } = useController('AccountsController', selectAccounts)
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: keystoreKeys } = useController('KeystoreController', selectKeystoreKeys)
+  const getSigningKeyAddrs = useGetSigningKeyAddrs()
 
   const accountByAddress = useMemo(
     () => new Map(accounts.map((account) => [account.addr.toLowerCase(), account])),
@@ -81,7 +83,8 @@ const useSafeOwnerDetails = () => {
 
       // An account in the wallet signs with its own keys, which for a smart account
       // (incl. a Safe) are not its address
-      const accountKeys = account.associatedKeys.flatMap(
+      const signingKeyAddrs = getSigningKeyAddrs(account)
+      const accountKeys = signingKeyAddrs.flatMap(
         (keyAddress) => keysByAddress.get(keyAddress.toLowerCase()) || []
       )
       const hardwareKey = accountKeys.find((key) => key.type !== 'internal')
@@ -96,11 +99,11 @@ const useSafeOwnerDetails = () => {
         address,
         name: account.preferences.label,
         source: getSource(),
-        canSign: !getIsViewOnly(keystoreKeys, account.associatedKeys),
+        canSign: !getIsViewOnly(keystoreKeys, signingKeyAddrs),
         isInWallet: true
       }
     },
-    [accountByAddress, contactNameByAddress, keysByAddress, keystoreKeys, t]
+    [accountByAddress, contactNameByAddress, keysByAddress, keystoreKeys, getSigningKeyAddrs, t]
   )
 }
 

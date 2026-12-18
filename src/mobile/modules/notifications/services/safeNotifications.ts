@@ -97,7 +97,7 @@ export const getSignableSafes = (mainCtrl: MainController) => {
   if (!featureFlags.isFeatureEnabled('safeApi')) return []
 
   const signableSafes = accounts.accounts.filter((account) =>
-    isSafeWithImportedOwner(account, keystore)
+    isSafeWithImportedOwner(account, keystore, accounts.accountStates[account.addr])
   )
   if (signableSafes.some((account) => !accounts.accountStates[account.addr])) return null
 
@@ -209,7 +209,11 @@ export const startSafeNotifications = ({
     const nextHasSafesToCheck =
       isAllowed() &&
       mainCtrl.accounts.accounts.some((account) =>
-        isSafeWithImportedOwner(account, mainCtrl.keystore)
+        isSafeWithImportedOwner(
+          account,
+          mainCtrl.keystore,
+          mainCtrl.accounts.accountStates[account.addr]
+        )
       )
     if (nextHasSafesToCheck === hasSafesToCheck) return
 

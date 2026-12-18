@@ -46,7 +46,6 @@ const FooterActionLink: FC<Props> = ({ label, onPress, textSize, iconSize, Icon,
         width={iconSize}
         height={iconSize}
         color={isHovered ? theme.primaryText : theme.iconPrimary}
-        strokeWidth={2}
       />
     </AnimatedPressable>
   )
