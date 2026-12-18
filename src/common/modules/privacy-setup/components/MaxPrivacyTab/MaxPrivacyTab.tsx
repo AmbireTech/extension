@@ -160,10 +160,10 @@ const MaxPrivacyTab = () => {
         style={spacings.mbLg}
       />
       <PrivacyInfoCard title={t('Still shared')}>
-        <View style={spacings.pvTy}>
+        <View style={spacings.pvSm}>
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
             <NetworkIcon id={ETHEREUM_CHAIN_ID.toString()} name="Ethereum" size={28} />
-            <View style={[flexbox.flex1, spacings.mlTy]}>
+            <View style={[flexbox.flex1, spacings.mlSm]}>
               <Text fontSize={14} weight="medium">
                 Ethereum
               </Text>
@@ -188,7 +188,7 @@ const MaxPrivacyTab = () => {
         {!!mevProtectionServiceName && (
           <>
             <View style={{ height: 1, backgroundColor: theme.secondaryBorder }} />
-            <View style={spacings.pvTy}>
+            <View style={spacings.pvSm}>
               <Text fontSize={14} weight="medium">
                 {t('MEV protection')}
               </Text>

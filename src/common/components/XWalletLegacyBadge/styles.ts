@@ -2,6 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -17,7 +18,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.mlTy,
       ...spacings.phTy,
       height: 16,
-      borderRadius: 10,
+      borderRadius: getPillRadius(16),
       backgroundColor: theme.warningBackground
     },
     badgeDot: {

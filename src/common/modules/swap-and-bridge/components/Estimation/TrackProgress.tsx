@@ -23,7 +23,7 @@ import useTheme from '@common/hooks/useTheme'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import useTrackAccountOp from '@common/modules/sign-account-op/hooks/OneClick/useTrackAccountOp'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import formatTime from '@common/utils/formatTime'
@@ -207,7 +207,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                     width: 160,
                     height: 112,
                     backgroundColor: theme.secondaryBackground,
-                    borderRadius: BORDER_RADIUS_PRIMARY,
+                    borderRadius: BORDER_RADIUS_CARD,
                     ...flexbox.center
                   }}
                 />
@@ -216,7 +216,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                 >
                   <View
                     style={{
-                      borderRadius: 100,
+                      borderRadius: 18,
                       backgroundColor: theme.secondaryBackground,
                       borderWidth: 4,
                       borderColor: theme.secondaryBorder,
@@ -249,7 +249,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                     width: 160,
                     height: 112,
                     backgroundColor: theme.secondaryBackground,
-                    borderRadius: BORDER_RADIUS_PRIMARY,
+                    borderRadius: BORDER_RADIUS_CARD,
                     ...flexbox.center
                   }}
                 />

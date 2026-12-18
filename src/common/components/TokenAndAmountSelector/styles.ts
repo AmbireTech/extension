@@ -5,7 +5,7 @@ import { isWeb } from '@common/config/env'
 import { SWITCH_TOKENS_BUTTON_OVERHANG } from '@common/modules/swap-and-bridge/components/SwitchTokensButton/styles'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getConcentricRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The height of the note under the amount: one 12px line (see `SendToken`). */
@@ -19,7 +19,7 @@ const getStyles = (theme: ThemeProps) =>
     // A ring in the panel's own colour until there is an error, so the panel doesn't resize for one
     outerContainer: {
       borderWidth: 2,
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: BORDER_RADIUS_CARD,
       borderColor: theme.secondaryBackground,
       overflow: 'hidden'
     },
@@ -27,9 +27,8 @@ const getStyles = (theme: ThemeProps) =>
       borderColor: theme.errorBackground
     },
     container: {
-      // magic number to match the curve of the outer container
-      // which is with borderRadius: 16
-      borderRadius: 13,
+      // Concentric with the outer container, 2 in from its edges (its ring)
+      borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, 2),
       ...spacings.pvSm,
       ...spacings.prSm
     },

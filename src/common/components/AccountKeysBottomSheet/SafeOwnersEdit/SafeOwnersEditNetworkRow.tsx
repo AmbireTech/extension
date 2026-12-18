@@ -43,7 +43,7 @@ const SafeOwnersEditNetworkRow = ({ chainId, name, isSelected, onToggle }: Props
           testID={`safe-owners-edit-network-${chainId}`}
         />
         <NetworkIcon id={chainId.toString()} size={20} withTooltip={false} />
-        <Text fontSize={14} style={spacings.mlTy}>
+        <Text fontSize={14} style={spacings.mlSm}>
           {name}
         </Text>
       </Pressable>

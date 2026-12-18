@@ -2,7 +2,7 @@ import React, { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import Button, { Props as ButtonProps } from '@common/components/Button'
+import Button, { BUTTON_HEIGHT, Props as ButtonProps } from '@common/components/Button'
 import GlassView from '@common/components/GlassView'
 import HoldToProceedButton, {
   HoldToProceedButtonProps
@@ -10,9 +10,13 @@ import HoldToProceedButton, {
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import RejectRequestButton from '@common/modules/action-requests/components/RejectRequestButton'
 import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { ACTION_FOOTER_TEST_IDS } from './testIDs'
+
+// Concentric with the 50 buttons 16 in from its edges (25 + 16)
+const WIDE_FOOTER_RADIUS = getPillRadius(BUTTON_HEIGHT) + SPACING
 
 type Props = {
   onReject?: () => void
@@ -129,7 +133,10 @@ const ActionFooter = ({
   return (
     <View style={[flexbox.alignCenter, spacings.pb]}>
       {children}
-      <GlassView borderRadius={28} cssStyle={{ flexDirection: 'column', padding: SPACING }}>
+      <GlassView
+        borderRadius={WIDE_FOOTER_RADIUS}
+        cssStyle={{ flexDirection: 'column', padding: SPACING }}
+      >
         <View style={[flexbox.directionRow]}>
           <View style={flexbox.flex1}>
             {!!onReject && (

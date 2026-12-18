@@ -7,6 +7,7 @@ import SkeletonLoader from '@common/components/SkeletonLoader'
 import Text from '@common/components/Text'
 import { isiOS, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { privateValue } from '@common/utils/ui'
 
@@ -50,7 +51,7 @@ const DashboardBalance: React.FC<Props> = ({
         lowOpacity
         width={BALANCE_SKELETON_WIDTH}
         height={BALANCE_HEIGHT}
-        borderRadius={8}
+        borderRadius={getPillRadius(BALANCE_HEIGHT)}
       />
     )
   }

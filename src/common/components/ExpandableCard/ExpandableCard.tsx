@@ -90,7 +90,7 @@ const ExpandableCard = ({
               flexbox.directionRow,
               flexbox.alignCenter,
               flexbox.justifySpaceBetween,
-              spacings.phSm,
+              spacings.ph,
               spacings.ptTy,
               mobileHeaderStyle
             ]}
@@ -122,8 +122,8 @@ const ExpandableCard = ({
             style={[
               flexbox.directionRow,
               flexbox.alignCenter,
-              spacings.phSm,
-              withMobileLayout ? spacings.pvTy : isWeb && spacings.pvSm,
+              spacings.ph,
+              withMobileLayout ? spacings.pvSm : isWeb && spacings.pvSm,
               contentStyle
             ]}
           >

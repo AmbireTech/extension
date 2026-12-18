@@ -11,7 +11,7 @@ import { useTranslation } from '@common/config/localization'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_LG } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The width and height every import method icon is centered in, so the labels align */
@@ -101,7 +101,7 @@ const NestedImportMethod = React.memo(
               iconColor={iconColor}
               slotSize={NESTED_IMPORT_METHOD_ICON_SLOT_SIZE}
             />
-            <Text style={spacings.mlTy} fontSize={14} weight="medium">
+            <Text style={spacings.mlSm} fontSize={14} weight="medium">
               {t(title)}
             </Text>
           </View>
@@ -148,7 +148,7 @@ const ExpandableImportMethod = ({
         {
           // The same as the import method buttons, open or not, so it reads as one of them
           backgroundColor: theme.secondaryBackground,
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: getPillRadius(BUTTON_HEIGHT),
           overflow: 'hidden'
         }
       ]}
@@ -160,7 +160,7 @@ const ExpandableImportMethod = ({
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
-          spacings.phSm,
+          spacings.ph,
           // Keeps the expandable section the same height as the regular size buttons
           { height: BUTTON_HEIGHT },
           hoverStyle

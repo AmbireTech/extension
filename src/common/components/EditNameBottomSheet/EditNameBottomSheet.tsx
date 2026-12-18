@@ -10,7 +10,8 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useToast from '@common/hooks/useToast'
-import spacings, { SPACING_LG } from '@common/styles/spacings'
+import spacings, { SPACING_LG, SPACING_SM } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -119,7 +120,8 @@ const EditNameBottomSheet = ({
       {!isCompactLayout && (
         // On wide screens the button sits centered in a glass pill instead of filling the width
         <View style={[flexbox.directionRow, flexbox.justifyCenter, spacings.pt2Xl]}>
-          <GlassView borderRadius={28}>
+          {/* Concentric with the 40 tall button, 12 in from its edges */}
+          <GlassView borderRadius={getPillRadius(40) + SPACING_SM}>
             <View
               style={[
                 flexbox.directionRow,

@@ -8,7 +8,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import { useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { getUiType } from '@common/utils/uiType'
@@ -112,7 +112,7 @@ const TokenDetailsButton: FC<Props> = ({
             spacings.mbTy,
             animStyle,
             {
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: getPillRadius(ICON_AREA_HEIGHT),
               width: '100%',
               height: ICON_AREA_HEIGHT,
               ...flexbox.center

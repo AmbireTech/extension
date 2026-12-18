@@ -7,10 +7,13 @@ import Text, { TextWeight } from '@common/components/Text'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
-import { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+const BORDER_WIDTH = 1
 
 interface Props {
   chainId?: bigint
@@ -58,17 +61,19 @@ const NetworkBadge: FC<Props> = ({
 
   if (!chainId) return null
 
+  const badgeHeight = isNarrowWebLayout ? 32 : 40
+
   return (
     <View
       style={{
         ...flexbox.directionRow,
         ...flexbox.alignCenter,
-        paddingLeft: isNarrowWebLayout ? SPACING_TY : SPACING_SM * responsiveSizeMultiplier,
-        paddingRight: isNarrowWebLayout ? SPACING_TY : SPACING_TY * responsiveSizeMultiplier,
-        paddingVertical: 2,
-        borderRadius: isNarrowWebLayout ? 20 : 50 * responsiveSizeMultiplier,
-        borderWidth: 1,
-        height: isNarrowWebLayout ? 32 : 40,
+        paddingLeft: SPACING_SM,
+        // The icon at the round end is as far from it as from the top and the bottom
+        paddingRight: withIcon ? (badgeHeight - BORDER_WIDTH * 2 - iconSizeScaled) / 2 : SPACING_SM,
+        borderRadius: getPillRadius(badgeHeight),
+        borderWidth: BORDER_WIDTH,
+        height: badgeHeight,
         borderColor: theme.primaryBorder,
         ...(isNarrowWebLayout ? { flexShrink: 1, minWidth: 0 } : {}),
         ...style
@@ -88,7 +93,7 @@ const NetworkBadge: FC<Props> = ({
         <NetworkIcon
           key={network?.chainId.toString() || networkName}
           style={{
-            marginLeft: isNarrowWebLayout ? SPACING_MI : SPACING_TY * responsiveSizeMultiplier,
+            marginLeft: SPACING_TY,
             flexShrink: 0,
             ...iconStyle
           }}

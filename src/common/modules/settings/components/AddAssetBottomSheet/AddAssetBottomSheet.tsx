@@ -110,7 +110,7 @@ const AddAssetBottomSheet: FC<Props> = ({
             value={networksOptions.filter((opt) => opt.value === network.name)[0]}
             label={t('Choose network')}
             bottomSheetTitle={t('Choose network')}
-            containerStyle={spacings.mbMd}
+            containerStyle={spacings.mb}
           />
           <Controller
             control={control}
@@ -151,7 +151,7 @@ const AddAssetBottomSheet: FC<Props> = ({
           <Text fontSize={16} weight="medium">
             {t('Preparing networks. Please wait...')}
           </Text>
-          <Text fontSize={16} style={spacings.mbMd} weight="medium">
+          <Text fontSize={16} style={spacings.mb} weight="medium">
             {t('If this takes too long, please try again later.')}
           </Text>
           <Spinner style={{ width: 24, height: 24 }} />

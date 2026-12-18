@@ -42,7 +42,7 @@ const SwitchAccountBody: FC<Props> = ({
   const spacingsStyle = useMemo(
     () => ({
       paddingHorizontal: (isMobile ? SPACING_SM : SPACING) * responsiveSizeMultiplier,
-      paddingVertical: SPACING * responsiveSizeMultiplier
+      paddingVertical: SPACING
     }),
     [responsiveSizeMultiplier]
   )
@@ -63,7 +63,7 @@ const SwitchAccountBody: FC<Props> = ({
           styles.securityChecksContainer,
           flexbox.alignCenter,
           spacings.pvSm,
-          { marginBottom: SPACING * responsiveSizeMultiplier }
+          { marginBottom: SPACING }
         ]}
       >
         {!!account && <Account {...account} style={ACCOUNT_STYLE} />}

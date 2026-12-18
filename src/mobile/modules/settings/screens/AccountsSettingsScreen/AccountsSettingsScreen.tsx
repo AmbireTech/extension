@@ -25,7 +25,7 @@ import AddAccount from '@common/modules/account-select/components/AddAccount'
 import SyncBottomSheet from '@common/modules/app-data-sync/components/SyncBottomSheet'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_MI, SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
@@ -38,7 +38,7 @@ const DRAG_ICON_WIDTH = 10
 // Its horizontal padding plus the icon
 const DRAG_HANDLE_WIDTH = SPACING_SM + SPACING_MI + DRAG_ICON_WIDTH
 // A constant, so the memoized rows skip the re-renders of the list
-const ACCOUNT_CONTAINER_STYLE = { ...spacings.mb0, ...spacings.pvTy }
+const ACCOUNT_CONTAINER_STYLE = spacings.mb0
 // About the rows that fit on a phone screen. A row is costly to mount and all of the first
 // batch is mounted before anything on the screen shows, so the rest come in the next batches.
 const INITIAL_ROWS_TO_RENDER = 6
@@ -190,7 +190,7 @@ const AccountsSettingsScreen = () => {
               isFiltered && { paddingLeft: DRAG_HANDLE_WIDTH },
               {
                 backgroundColor: theme.secondaryBackground,
-                borderRadius: BORDER_RADIUS_PRIMARY
+                borderRadius: BORDER_RADIUS_CARD
               }
             ]}
           >

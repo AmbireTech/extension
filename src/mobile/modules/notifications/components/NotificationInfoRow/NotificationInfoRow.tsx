@@ -44,7 +44,7 @@ const NotificationInfoRow = ({ Icon, title, description }: Props) => {
         <Text fontSize={16} weight="semiBold">
           {title}
         </Text>
-        <Text fontSize={14} appearance="secondaryText" style={spacings.mtMi}>
+        <Text fontSize={14} appearance="secondaryText">
           {description}
         </Text>
       </View>

@@ -19,7 +19,7 @@ import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common, { BORDER_RADIUS_SECONDARY, hexToRgba } from '@common/styles/utils/common'
+import { FLEXIBLE_PILL_RADIUS, getIconTileRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { SwapProviderInfo } from '@ambire-common/interfaces/swapAndBridge'
@@ -33,7 +33,8 @@ const ICON_TILE_WIDTH = 64
 const ICON_TILE_STYLE = {
   width: ICON_TILE_WIDTH,
   height: 40,
-  borderRadius: BORDER_RADIUS_SECONDARY,
+  // A protocol logo tile: 28% of its 40 height
+  borderRadius: getIconTileRadius(40),
   ...flexbox.center
 }
 const ROW_STYLE = { columnGap: SPACING_SM }
@@ -96,8 +97,12 @@ const ProviderRowComponent = ({
                 flexbox.alignSelfStart,
                 spacings.mtMi,
                 spacings.phTy,
-                common.borderRadiusSecondary,
-                { backgroundColor: theme.successBackground, paddingVertical: 2 }
+                {
+                  backgroundColor: theme.successBackground,
+                  // A 22 pill, the height of a badge
+                  height: 22,
+                  borderRadius: FLEXIBLE_PILL_RADIUS
+                }
               ]}
             >
               <ShieldCheckFilledIcon width={10} height={12} color={theme.successText} />
@@ -125,7 +130,7 @@ const ProviderRowComponent = ({
           {provider.name}
         </Text>
         {provider.id !== COW_SWAP_PROVIDER_ID && (
-          <Text fontSize={12} appearance="tertiaryText" style={spacings.mtMi}>
+          <Text fontSize={12} appearance="tertiaryText">
             {t('No MEV protection')}
           </Text>
         )}
@@ -137,9 +142,10 @@ const ProviderRowComponent = ({
               flexbox.alignSelfStart,
               spacings.mtMi,
               spacings.phTy,
-              spacings.pvMi,
-              common.borderRadiusSecondary,
               {
+                // A 22 pill, the height of a badge
+                height: 22,
+                borderRadius: FLEXIBLE_PILL_RADIUS,
                 backgroundColor: theme.accentTint,
                 borderColor: hexToRgba(theme.primaryAccent, 0.4),
                 borderWidth: 1

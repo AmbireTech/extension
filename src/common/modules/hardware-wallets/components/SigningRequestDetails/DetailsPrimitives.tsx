@@ -35,9 +35,10 @@ export const MonoBox = React.memo(function MonoBox({ children }: { children: Rea
   return (
     <View
       style={[
-        spacings.phSm,
-        spacings.pvTy,
-        { borderRadius: 8, backgroundColor: theme.secondaryBackground }
+        spacings.ph,
+        spacings.pvSm,
+        // Multi-line text, so it takes the radius of a text area
+        { borderRadius: 20, backgroundColor: theme.secondaryBackground }
       ]}
     >
       {children}

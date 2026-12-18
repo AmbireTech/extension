@@ -20,7 +20,7 @@ import useTheme from '@common/hooks/useTheme'
 import TrustedIcon from '@common/modules/action-requests/components/DAppConnect/TrustedIcon'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import { getIconTileRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { openInTab } from '@common/utils/links/links'
@@ -186,7 +186,10 @@ const DappItem = (dapp: DappItemProps) => {
                 uri={shownIcon}
                 size={40}
                 fallback={fallbackIcon}
-                containerStyle={{ backgroundColor: theme.primaryBackground, borderRadius: 8 }}
+                containerStyle={{
+                  backgroundColor: theme.primaryBackground,
+                  borderRadius: getIconTileRadius(40)
+                }}
                 iconScale={1}
               />
             </View>

@@ -1,7 +1,8 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
@@ -12,11 +13,15 @@ interface Styles {
   buyWalletButton: ViewStyle
 }
 
+const BUY_WALLET_BUTTON_HEIGHT = 48
+/** The button sits 12 in plus the 1px border, so the wrapper's corners are concentric with it */
+export const BUY_WALLET_WRAPPER_RADIUS = getPillRadius(BUY_WALLET_BUTTON_HEIGHT) + SPACING_SM + 1
+
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Styles>({
     emptyState: {
       ...flexbox.alignCenter,
-      ...spacings.phMd
+      ...spacings.ph
     },
     emptyIcon: {
       ...flexbox.center,
@@ -36,15 +41,15 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.phSm,
       ...spacings.pvSm,
       width: 170,
-      borderRadius: 18,
+      borderRadius: BUY_WALLET_WRAPPER_RADIUS,
       borderWidth: 1,
       borderColor: theme.primaryBorder,
       backgroundColor: theme.secondaryBackground
     },
     buyWalletButton: {
       ...spacings.mb0,
-      height: 48,
-      borderRadius: 16
+      height: BUY_WALLET_BUTTON_HEIGHT,
+      borderRadius: getPillRadius(BUY_WALLET_BUTTON_HEIGHT)
     }
   })
 

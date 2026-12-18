@@ -3,7 +3,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 import { isMobile, isWeb } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -21,15 +21,15 @@ interface Style {
 const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Style>({
     simulationSection: {
-      ...(isMobile ? spacings.pbSm : spacings.pbMd)
+      ...(isMobile ? spacings.pbSm : spacings.pb)
     },
     simulationScrollView: {
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pvSm
     },
     simulationContainer: {
       borderWidth: 1,
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       borderColor: theme.primaryBorder,
       overflow: 'hidden'
     },
@@ -49,8 +49,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     simulationContainerHeader: {
       backgroundColor: theme.secondaryBackground,
-      ...spacings.phSm,
-      ...spacings.pvTy,
+      ...spacings.ph,
+      ...spacings.pvSm,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
       ...flexbox.justifySpaceBetween
@@ -64,8 +64,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     simulationWarningFooter: {
       borderTopWidth: 1,
       borderTopColor: theme.primaryBorder,
-      ...spacings.phSm,
-      ...spacings.pvTy,
+      ...spacings.ph,
+      ...spacings.pvSm,
       ...flexbox.directionRow,
       ...flexbox.alignCenter
     },

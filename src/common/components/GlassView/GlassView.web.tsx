@@ -5,7 +5,7 @@ import { ViewProps } from 'react-native'
 
 import useTheme from '@common/hooks/useTheme'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY, hexToRgba } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, hexToRgba } from '@common/styles/utils/common'
 import { engine } from '@web/constants/browserapi'
 
 import { GlassViewProps } from './GlassView'
@@ -23,7 +23,7 @@ const GlassView: React.FC<GlassViewProps & ViewProps> = ({
   tintColor1,
   tintColor2,
   shineColor,
-  borderRadius = BORDER_RADIUS_PRIMARY,
+  borderRadius = BORDER_RADIUS_CARD,
   blurAmount = 4,
   isSimpleBlur = true
 }) => {

@@ -10,7 +10,7 @@ import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useSafeOwnerDetails from '@common/modules/auth/hooks/useSafeOwnerDetails'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -52,7 +52,7 @@ const SafeOwnerGroupCard = ({ group, renderOwner, onEditPress }: GroupProps) => 
       style={[
         spacings.mbSm,
         {
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: BORDER_RADIUS_CARD,
           overflow: 'hidden',
           backgroundColor: theme.secondaryBackground
         }
@@ -61,7 +61,7 @@ const SafeOwnerGroupCard = ({ group, renderOwner, onEditPress }: GroupProps) => 
     >
       <SafeOwnerGroupHeader
         group={group}
-        style={[spacings.phSm, spacings.pvSm, { backgroundColor: theme.hoverBackground }]}
+        style={[spacings.ph, spacings.pvSm, { backgroundColor: theme.hoverBackground }]}
       />
       {group.owners.map((owner, index) => (
         <React.Fragment key={owner}>
@@ -86,7 +86,7 @@ const SafeOwnerGroupCard = ({ group, renderOwner, onEditPress }: GroupProps) => 
         <Text
           fontSize={12}
           appearance="secondaryText"
-          style={[spacings.phSm, spacings.pvSm, text.center]}
+          style={[spacings.ph, spacings.pvSm, text.center]}
         >
           {t('Import one of these owners to change them.')}
         </Text>

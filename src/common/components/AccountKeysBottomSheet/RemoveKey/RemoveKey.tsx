@@ -21,8 +21,8 @@ import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { ACCOUNT_AVATAR_SIZE } from '@common/modules/account-select/components/Account/styles'
 import { playHaptic } from '@common/services/haptics'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import joinNames from '@common/utils/joinNames'
@@ -187,10 +187,10 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
         style={[
           flexbox.directionRow,
           flexbox.alignCenter,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
           spacings.mbLg,
-          common.borderRadiusPrimary,
+          { borderRadius: BORDER_RADIUS_CARD },
           { backgroundColor: theme.secondaryBackground }
         ]}
       >
@@ -219,11 +219,10 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
             <View
               key={account.addr}
               style={[
-                spacings.plSm,
-                spacings.prTy,
-                spacings.pvTy,
+                { padding: SPACING_SM },
                 spacings.mbTy,
-                common.borderRadiusPrimary,
+                // Like the account cards: 12 around the 36 avatar, concentric with it
+                { borderRadius: getPillRadius(ACCOUNT_AVATAR_SIZE) + SPACING_SM },
                 { backgroundColor: theme.secondaryBackground }
               ]}
             >
@@ -250,7 +249,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
                 <>
                   {/* A view rather than a border, as per-side borders can leave stray lines on native */}
                   <View
-                    style={[spacings.mvTy, { height: 1, backgroundColor: theme.secondaryBorder }]}
+                    style={[spacings.mvSm, { height: 1, backgroundColor: theme.secondaryBorder }]}
                   />
                   <View style={flexbox.directionRow}>
                     {becomesViewOnly ? (

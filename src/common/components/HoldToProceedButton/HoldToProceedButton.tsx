@@ -1,11 +1,11 @@
 import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, PanResponder, StyleProp, ViewStyle } from 'react-native'
 
-import Button, { Props as CommonButtonProps } from '@common/components/Button'
+import Button, { BUTTON_HEIGHT, Props as CommonButtonProps } from '@common/components/Button'
 import { isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 
 export type Props = Omit<
   CommonButtonProps,
@@ -204,7 +204,8 @@ const HoldToProceedButton: FC<Props> = ({
         {
           position: 'relative',
           overflow: 'hidden',
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          // Clips to the button's pill, the same radius `Button` uses for every size
+          borderRadius: getPillRadius(BUTTON_HEIGHT),
           transform: [{ scale: scaleAnim }]
         },
         style
@@ -247,7 +248,7 @@ const HoldToProceedButton: FC<Props> = ({
           height: '100%',
           width: progressWidth,
           backgroundColor: progressColor,
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: getPillRadius(BUTTON_HEIGHT),
           opacity: isHolding && !isCompleted ? 0.3 : 0,
           zIndex: 10
         }}

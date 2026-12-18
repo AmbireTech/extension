@@ -8,6 +8,7 @@ import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -31,11 +32,12 @@ const HiddenTokensFooter = ({ hiddenTokensCount, isNetworkFiltered }: Props) => 
             flexbox.alignCenter,
             flexbox.justifySpaceBetween,
             spacings.pvMi,
-            spacings.phTy,
-            spacings.mhTy,
+            // Its text on the column of the token icons above it
+            spacings.phSm,
             spacings.mbLg,
             {
-              borderRadius: 4,
+              // About 24 tall: the 12px text's line plus 4 above and below
+              borderRadius: getPillRadius(24),
               backgroundColor: theme.secondaryBackground
             }
           ]}

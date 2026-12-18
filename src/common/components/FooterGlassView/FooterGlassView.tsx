@@ -2,11 +2,12 @@ import React, { FC } from 'react'
 import { LayoutChangeEvent, View, ViewStyle } from 'react-native'
 
 import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
+import { BUTTON_HEIGHT } from '@common/components/Button'
 import GlassView from '@common/components/GlassView'
 import { isMobile } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import { SPACING, SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 // The flat footer of narrow views, padded like the screen's sides
@@ -25,7 +26,7 @@ const params: {
 
 // The glass hugs its buttons like the iOS 26 bars, its corners concentric with theirs
 const GLASS_PADDING = SPACING_TY
-const GLASS_BORDER_RADIUS = BORDER_RADIUS_PRIMARY + GLASS_PADDING
+const GLASS_BORDER_RADIUS = getPillRadius(BUTTON_HEIGHT) + GLASS_PADDING
 
 const FooterGlassView: FC<{
   children: React.ReactNode

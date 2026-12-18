@@ -2,7 +2,11 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import {
+  BORDER_RADIUS_CARD,
+  BORDER_RADIUS_INNER_CARD,
+  getIconTileRadius
+} from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
@@ -29,7 +33,8 @@ interface Styles {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Styles>({
     summary: {
-      ...common.borderRadiusPrimary,
+      // The bottom corners of the request header card it hangs under
+      borderRadius: 25,
       ...flexbox.center,
       ...spacings.phSm,
       ...spacings.ptMi,
@@ -61,16 +66,17 @@ const getStyles = (theme: ThemeProps) =>
     summaryIcon: {
       borderWidth: 2,
       borderColor: theme.primaryBackground,
-      borderRadius: 12,
+      // A 22 app icon in a 2px ring: the icon's tile corners plus the ring
+      borderRadius: getIconTileRadius(22) + 2,
       overflow: 'hidden'
     },
     card: {
-      ...spacings.phSm,
-      ...spacings.pvTy,
+      ...spacings.ph,
+      ...spacings.pvSm,
       ...spacings.mbSm,
       borderWidth: 1,
       borderColor: theme.primaryBorder,
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.primaryBackground
     },
     cardHeader: {
@@ -102,7 +108,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.pvTy,
       borderWidth: 1,
       borderColor: theme.primaryBorder,
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: BORDER_RADIUS_INNER_CARD,
       backgroundColor: theme.secondaryBackground,
       overflow: 'hidden',
       width: '100%'

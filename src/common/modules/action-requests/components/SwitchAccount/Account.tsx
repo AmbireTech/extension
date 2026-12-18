@@ -8,8 +8,8 @@ import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { SPACING_SM } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD, getConcentricRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = Pick<AccountType, 'addr' | 'creation' | 'preferences' | 'safeCreation'> & {
@@ -24,13 +24,13 @@ const Account: FC<Props> = ({ addr, creation, preferences, style, safeCreation }
   return (
     <View
       style={[
-        spacings.pvTy,
-        spacings.phSm,
+        { padding: SPACING_SM },
         flexbox.directionRow,
         flexbox.alignCenter,
-        common.borderRadiusPrimary,
         isWeb && flexbox.flex1,
         {
+          // 12 in from the corners of the box it sits in
+          borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, SPACING_SM),
           width: isWeb ? '100%' : 'auto',
           backgroundColor: theme.secondaryBackground
         },

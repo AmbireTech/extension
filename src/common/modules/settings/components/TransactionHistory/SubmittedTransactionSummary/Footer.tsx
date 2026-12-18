@@ -13,6 +13,7 @@ import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import RefreshIcon from '@common/assets/svg/RefreshIcon'
+import { useBottomSheetSidePadding } from '@common/components/BottomSheet/BottomSheetContext'
 import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import { isMobile } from '@common/config/env'
@@ -54,6 +55,7 @@ const Footer: FC<Props> = ({
   status
 }) => {
   const { styles } = useTheme(getStyles)
+  const sidePadding = useBottomSheetSidePadding()
   const { bottom } = useSafeAreaInsets()
   const { addToast } = useToast()
   const { isNarrowWebLayout, isCompactLayout } = useCompactLayout()
@@ -256,7 +258,11 @@ const Footer: FC<Props> = ({
   if (isCompactLayout)
     return (
       <View
-        style={[styles.footer, isMobile ? { paddingBottom: bottom || SPACING_SM } : spacings.phSm]}
+        style={[
+          styles.footer,
+          { paddingHorizontal: sidePadding },
+          isMobile && { paddingBottom: bottom || SPACING_SM }
+        ]}
       >
         <View
           style={[
@@ -272,7 +278,7 @@ const Footer: FC<Props> = ({
     )
 
   return (
-    <View style={styles.footer}>
+    <View style={[styles.footer, { paddingHorizontal: sidePadding }]}>
       <View style={styles.footerButtonsRow}>
         {openExplorerButton}
         <View style={styles.footerRightButtonsGroup}>

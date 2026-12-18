@@ -17,7 +17,7 @@ const getStyles = () =>
   StyleSheet.create<Styles>({
     pendingWithdrawalCard: {
       ...flexbox.alignCenter,
-      ...spacings.phMd,
+      ...spacings.ph,
       position: 'absolute',
       top: 0,
       right: 0,
@@ -33,13 +33,13 @@ const getStyles = () =>
       textAlign: 'center'
     },
     pendingWithdrawalDescription: {
-      ...spacings.mtMd,
+      ...spacings.mt,
       maxWidth: 460,
       lineHeight: 20,
       textAlign: 'center'
     },
     missingDetailsForm: {
-      ...spacings.mtMd,
+      ...spacings.mt,
       width: '100%',
       maxWidth: 460
     },

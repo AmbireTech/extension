@@ -9,7 +9,7 @@ import { AnimationValues } from '@common/hooks/useHover/useMultiHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import useOnEnterKeyPress from '@web/hooks/useOnEnterKeyPress'
 
@@ -107,8 +107,7 @@ const ButtonInnerContainer = ({
           flexbox.alignCenter,
           spacings.phTy,
           spacings.pvMi,
-          common.borderRadiusPrimary,
-          { height: 32 },
+          { height: 32, borderRadius: getPillRadius(32) },
           buttonInnerContainerAnimatedStyle,
           !!innerContainerStyle && innerContainerStyle(isHovered)
         ]}

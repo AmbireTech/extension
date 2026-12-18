@@ -1,8 +1,8 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -23,7 +23,8 @@ export const STEPPER_ICON_SIZE = 18
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     card: {
-      ...common.borderRadiusPrimary,
+      // The stepper sits in the top-right corner, 12 in plus the 1px border
+      borderRadius: getPillRadius(STEPPER_HEIGHT) + SPACING_SM + 1,
       ...spacings.phSm,
       borderWidth: 1,
       borderColor: theme.secondaryBorder,

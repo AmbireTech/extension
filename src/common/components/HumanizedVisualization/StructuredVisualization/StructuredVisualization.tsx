@@ -26,7 +26,7 @@ import useController from '@common/hooks/useController'
 import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_INNER_CARD, getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 import ImageIcon from '@web/assets/svg/ImageIcon'
@@ -169,9 +169,10 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
 
       if (valueItem.type === 'token') {
         const tokenChainId = valueItem.chainId || chainId
-        // Only with a price and decimals the humanizer vouched for, so it is never a guess
+        // Only with a price and decimals the humanizer vouched for, so it is never a guess. Not when
+        // a text such as "Unlimited" replaces the amount: the value of the real amount means nothing
         const usdValue =
-          valueItem.usdPrice !== undefined && valueItem.tokenInfo ? (
+          valueItem.usdPrice !== undefined && valueItem.tokenInfo && !valueItem.amountLabel ? (
             <Text
               fontSize={overrideTextSize}
               weight="medium"
@@ -199,6 +200,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 textSize={overrideTextSize}
                 chainId={tokenChainId}
                 knownTokenInfo={valueItem.tokenInfo}
+                amountLabel={valueItem.amountLabel}
               />
               {usdValue}
               {shouldShowEditApproval && (
@@ -239,6 +241,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 tokenMarginRight={0}
                 tokenIconContainerSize={20}
                 knownTokenInfo={valueItem.tokenInfo}
+                amountLabel={valueItem.amountLabel}
               />
               {shouldShowEditApproval && (
                 <EditApproval
@@ -278,6 +281,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 tokenMarginRight={0}
                 tokenIconContainerSize={20}
                 knownTokenInfo={valueItem.tokenInfo}
+                amountLabel={valueItem.amountLabel}
               />
               {shouldShowEditApproval && (
                 <EditApproval
@@ -373,7 +377,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
               </View>
             )}
             imageStyle={{
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: BORDER_RADIUS_INNER_CARD,
               backgroundColor: 'transparent',
               marginRight: 0
             }}
@@ -624,11 +628,14 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
               {!!dappIcon && (
                 <ManifestImage
                   uri={dappIcon}
-                  containerStyle={spacings.mrTy}
+                  containerStyle={[
+                    spacings.mrTy,
+                    { borderRadius: getIconTileRadius(dappIconSize) }
+                  ]}
                   size={dappIconSize}
                   skeletonAppearance="secondaryBackground"
                   imageStyle={{
-                    borderRadius: dappIconSize / 2,
+                    borderRadius: getIconTileRadius(dappIconSize),
                     backgroundColor: 'transparent'
                   }}
                   hideOnError
@@ -643,7 +650,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 // Only needed when the title sits directly above the rows. When the rows are
                 // rendered into their own slot the gap comes from the slot itself.
                 shouldShowTransactionSummaryTitle && {
-                  marginTop: SPACING_TY * sizeMultiplierSize
+                  marginTop: SPACING_TY
                 },
                 { width: '100%', minWidth: 0 }
               ]}
@@ -661,7 +668,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                         height: 1,
                         width: '100%',
                         backgroundColor: theme.secondaryBorder,
-                        marginTop: SPACING_SM * sizeMultiplierSize
+                        marginTop: SPACING_SM
                       }}
                     />
                   )}
@@ -671,7 +678,8 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                       flexbox.directionRow,
                       flexbox.alignCenter,
                       flexbox.justifySpaceBetween,
-                      { marginTop: SPACING_SM * sizeMultiplierSize },
+                      // The same gap at every text size, as in the rest of the summary
+                      { marginTop: SPACING_SM },
                       { width: '100%', minWidth: 0 }
                     ]}
                   >
@@ -774,10 +782,16 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
           {!!dappIcon && (
             <ManifestImage
               uri={dappIcon}
-              containerStyle={{ marginRight: SPACING_TY }}
+              containerStyle={{
+                marginRight: SPACING_TY,
+                borderRadius: getIconTileRadius(dappIconSize)
+              }}
               size={dappIconSize}
               skeletonAppearance="secondaryBackground"
-              imageStyle={{ borderRadius: dappIconSize / 2, backgroundColor: 'transparent' }}
+              imageStyle={{
+                borderRadius: getIconTileRadius(dappIconSize),
+                backgroundColor: 'transparent'
+              }}
               hideOnError
             />
           )}

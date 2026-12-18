@@ -25,14 +25,8 @@ import { QrSigningStep } from '@common/modules/hardware-wallets/qr/types'
 import QrSigningFlowScreen from '@common/modules/hardware-wallets/screens/QrSigningFlowScreen'
 import SafetyChecksBanner from '@common/modules/sign-account-op/components/SafetyChecksBanner'
 import Info from '@common/modules/sign-message/components/Info'
-import spacings, {
-  SPACING,
-  SPACING_LG,
-  SPACING_MD,
-  SPACING_SM,
-  SPACING_TY
-} from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import spacings, { SPACING, SPACING_LG, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import MessageContentLayout from './MessageContentLayout'
@@ -113,13 +107,7 @@ const Value = ({
   )
 }
 
-const Row = ({
-  children,
-  responsiveSizeMultiplier
-}: {
-  children: React.ReactNode
-  responsiveSizeMultiplier: number
-}) => {
+const Row = ({ children }: { children: React.ReactNode }) => {
   return (
     <View
       style={[
@@ -128,9 +116,9 @@ const Row = ({
         isWeb && flexbox.alignCenter,
         // Without a gap the label and the value touch each other once the value grows wide
         // enough to fill the row, which happens on a narrow view
-        isWeb && { columnGap: SPACING_TY * responsiveSizeMultiplier },
+        isWeb && { columnGap: SPACING_TY },
         {
-          marginBottom: SPACING_SM * responsiveSizeMultiplier
+          marginBottom: SPACING_SM
         }
       ]}
     >
@@ -268,7 +256,7 @@ const SignInWithEthereum = ({
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
           {
-            marginBottom: SPACING_MD * responsiveSizeMultiplier
+            marginBottom: SPACING
           }
         ]}
       >
@@ -307,7 +295,7 @@ const SignInWithEthereum = ({
       <View style={styles.container}>
         <View
           style={{
-            marginBottom: SPACING_LG * responsiveSizeMultiplier
+            marginBottom: SPACING_LG
           }}
         >
           <Info />
@@ -316,16 +304,16 @@ const SignInWithEthereum = ({
           <ScrollableWrapper
             style={{
               backgroundColor: theme.secondaryBackground,
-              paddingHorizontal: SPACING_SM * responsiveSizeMultiplier,
-              paddingVertical: SPACING * responsiveSizeMultiplier,
-              marginBottom: isMobile ? SPACING_SM : SPACING * responsiveSizeMultiplier,
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              paddingHorizontal: SPACING_SM,
+              paddingVertical: SPACING,
+              marginBottom: isMobile ? SPACING_SM : SPACING,
+              borderRadius: BORDER_RADIUS_CARD,
               minHeight: 200
             }}
           >
             <View
               style={{
-                marginBottom: SPACING_SM * responsiveSizeMultiplier
+                marginBottom: SPACING_SM
               }}
             >
               <Label responsiveSizeMultiplier={responsiveSizeMultiplier}>{t('Message')}</Label>
@@ -340,7 +328,7 @@ const SignInWithEthereum = ({
               </Value>
             </View>
             {rows.map((row) => (
-              <Row responsiveSizeMultiplier={responsiveSizeMultiplier} key={row.label}>
+              <Row key={row.label}>
                 <Label responsiveSizeMultiplier={responsiveSizeMultiplier}>{t(row.label)}</Label>
                 {row.label === 'Resources' && Array.isArray(row.value) && (
                   <View style={isWeb && flexbox.alignEnd}>

@@ -2,7 +2,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import { isAndroid } from '@common/config/env'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
-import spacings from '@common/styles/spacings'
+import spacings, { BLOCK_GAP, FIELD_LABEL_GAP } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -29,14 +29,13 @@ export const INPUT_BORDER_WIDTH = 1.5
 export const INPUT_WRAPPER_HEIGHT = 50
 /** The height inside the border */
 export const INPUT_HEIGHT = INPUT_WRAPPER_HEIGHT - INPUT_BORDER_WIDTH * 2
-/** Between the label, the field and the hint line under it */
-const FIELD_LABEL_GAP = 6
 const HINT_LINE_HEIGHT = 18
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     inputContainer: {
-      ...spacings.mbSm,
+      // Label, field and hint are one item, 16 from the next field
+      marginBottom: BLOCK_GAP,
       zIndex: 10
     },
     inputWrapper: {
@@ -52,6 +51,7 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.flex1,
       height: INPUT_HEIGHT,
       borderWidth: 0,
+      // The text starts 16 in, on the line of the label, the hint and the rows
       ...spacings.ph
     },
     nativeInput: {

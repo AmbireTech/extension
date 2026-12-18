@@ -39,9 +39,9 @@ const Info: FC<Props> = () => {
           <View
             style={{
               ...styles.verifyingContract,
-              marginTop: SPACING_SM * responsiveSizeMultiplier,
-              paddingVertical: SPACING_SM * responsiveSizeMultiplier,
-              paddingHorizontal: SPACING * responsiveSizeMultiplier
+              marginTop: SPACING_SM,
+              paddingVertical: SPACING_SM,
+              paddingHorizontal: SPACING
             }}
           >
             <HumanizerAddress

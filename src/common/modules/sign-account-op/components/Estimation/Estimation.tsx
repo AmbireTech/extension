@@ -994,7 +994,7 @@ const Estimation = ({
             payValue || (isSafeFeePayerChoiceRequired ? chooseSafeFeePayerOption : NO_FEE_OPTIONS)
           }
           disabled={isFeeTokenSelectDisabled}
-          selectStyle={spacings.phSm}
+          selectStyle={spacings.ph}
           defaultValue={payValue ?? undefined}
           withSearch={!!payOptionsPaidByUsOrGasTank.length || !!payOptionsPaidByEOA.length}
           stickySectionHeadersEnabled

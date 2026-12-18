@@ -17,7 +17,7 @@ import type {
   WcSessionStatus
 } from '@common/modules/explore/hooks/useWcSessionsDetails/types'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import formatDateTime from '@common/utils/formatDateTime'
 import formatTime from '@common/utils/formatTime'
@@ -74,9 +74,9 @@ const ConnectionCard = ({
   return (
     <View
       style={[
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_CARD },
         spacings.ph,
-        spacings.pvTy,
+        spacings.pvSm,
         { backgroundColor: theme.secondaryBackground }
       ]}
     >

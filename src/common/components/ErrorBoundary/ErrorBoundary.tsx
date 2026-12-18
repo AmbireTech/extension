@@ -17,7 +17,7 @@ import GestureHandler from '@common/modules/app-init/screens/AppInit/GestureHand
 import spacings from '@common/styles/spacings'
 import { DEFAULT_THEME } from '@common/styles/theme/types'
 import { THEME_TYPES, ThemeType } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { setStringAsync } from '@common/utils/clipboard'
@@ -118,9 +118,9 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
             fontSize={12}
             selectable
             style={[
-              common.borderRadiusPrimary,
-              spacings.pvMd,
-              spacings.phMd,
+              { borderRadius: BORDER_RADIUS_NOTICE },
+              spacings.pv,
+              spacings.ph,
               {
                 backgroundColor: theme.warningBackground,
                 borderColor: theme.warningDecorative,

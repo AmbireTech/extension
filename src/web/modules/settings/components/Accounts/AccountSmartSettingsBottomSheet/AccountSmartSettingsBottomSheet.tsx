@@ -84,7 +84,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
       scrollViewProps={{ contentContainerStyle: { flex: 1 } }}
       isScrollEnabled={false}
       containerInnerWrapperStyles={{ flex: 1 }}
-      style={{ maxWidth: TAB_CONTENT_WIDTH * 0.85, ...spacings.pvMd }}
+      style={{ maxWidth: TAB_CONTENT_WIDTH * 0.85, ...spacings.pv }}
     >
       <>
         <SheetHeaderRow>
@@ -100,7 +100,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
               {canInstallAmbireSigner && isEip7702Enabled && (
                 <Alert
                   type="info"
-                  style={spacings.mbMd}
+                  style={spacings.mb}
                   customIcon={LedgerLetterIcon}
                   title={
                     <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -152,7 +152,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                 </Alert>
               )}
 
-              <Text fontSize={14} style={[spacings.mbMd]} appearance="secondaryText">
+              <Text fontSize={14} style={[spacings.mb]} appearance="secondaryText">
                 {t(
                   'While we support multiple networks, only those that have implemented EIP-7702 are listed here. As more networks adopt this upgrade, we will update the list to reflect broader availability.'
                 )}
@@ -161,7 +161,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
               {!!unsupportedLedgerTitle && (
                 <Alert
                   type="warning"
-                  style={spacings.mbMd}
+                  style={spacings.mb}
                   title={unsupportedLedgerTitle}
                   text={t(
                     'Enabling or revoking them needs a small companion app that this Ledger does not allow. Managing delegation works on newer devices like Ledger Nano S Plus, Stax, Flex and Nano Gen5.'
@@ -178,8 +178,8 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                     },
                     flexbox.directionRow,
                     flexbox.alignCenter,
-                    spacings.pbTy,
-                    spacings.mbTy
+                    spacings.pbSm,
+                    spacings.mbSm
                   ]}
                 >
                   <View style={flexbox.flex1}>
@@ -206,7 +206,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                     borderBottomColor: theme.secondaryBorder
                   },
                   flexbox.directionRow,
-                  spacings.pbMi
+                  spacings.pbTy
                 ]}
               >
                 <View style={[flexbox.flex1]}>
@@ -245,13 +245,13 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                       },
                       flexbox.directionRow,
                       flexbox.alignCenter,
-                      spacings.pvTy
+                      spacings.pvSm
                     ]}
                   >
                     <View style={[flexbox.flex1]}>
                       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                         <NetworkIcon id={net.chainId.toString()} />
-                        <Text style={spacings.mlTy} fontSize={14}>
+                        <Text style={spacings.mlSm} fontSize={14}>
                           {net.name}
                         </Text>
                       </View>

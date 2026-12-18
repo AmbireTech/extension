@@ -16,7 +16,7 @@ import HoldToProceedButton from '@common/components/HoldToProceedButton'
 import { PrivacySendStatus } from '@common/components/PrivacyStatus'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
-import spacings, { SPACING_MD, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import PrivacyPoolsLoadingTexts from '@web/modules/privacy-pools/components/PrivacyPoolsLoadingTexts'
 
@@ -69,7 +69,7 @@ const getSheetStep = (operation: PrivacyPoolsOperation | null): SheetStep => {
   return operation.phase
 }
 
-const transactionSummaryStyle = { marginBottom: SPACING_MD }
+const transactionSummaryStyle = { marginBottom: SPACING }
 
 /**
  * As tall as the privacy line with its suggestions badge, so the line takes the same room with or

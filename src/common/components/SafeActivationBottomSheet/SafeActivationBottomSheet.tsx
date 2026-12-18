@@ -18,7 +18,7 @@ import useController from '@common/hooks/useController'
 import { isSafeDeploymentRequestError } from '@common/hooks/useSafeActivation'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import useSafeActivationProgress from './useSafeActivationProgress'
@@ -210,9 +210,8 @@ const SafeActivationBottomSheet: FC<Props> = ({
       />
       <View
         style={[
-          common.borderRadiusPrimary,
-          spacings.phSm,
-          { backgroundColor: theme.secondaryBackground }
+          spacings.ph,
+          { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.secondaryBackground }
         ]}
       >
         {listedNetworks.map((network, index) => {
@@ -246,7 +245,9 @@ const SafeActivationBottomSheet: FC<Props> = ({
                   {network.name}
                 </Text>
                 {state?.isDeployed && <Badge type="success" text={t('Active')} />}
-                {isStateLoading && <SkeletonLoader width={88} height={32} />}
+                {isStateLoading && (
+                  <SkeletonLoader width={88} height={32} borderRadius={getPillRadius(32)} />
+                )}
                 {canActivate && (
                   <Button
                     type="primary"

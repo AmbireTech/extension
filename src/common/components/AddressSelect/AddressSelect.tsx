@@ -493,7 +493,7 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
             testID={`address-book-privacy-pools-account-${seedId}`}
             style={[flexbox.directionRow, flexbox.alignCenter]}
           >
-            <PrivacyPoolsAccountAvatar size={32} style={spacings.mrTy} />
+            <PrivacyPoolsAccountAvatar size={32} style={spacings.mrSm} />
             <View style={flexbox.flex1}>
               <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                 <Text fontSize={14} weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>

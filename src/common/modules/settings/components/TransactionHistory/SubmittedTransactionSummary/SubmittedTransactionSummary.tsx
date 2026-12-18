@@ -6,7 +6,6 @@ import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
-import { sizeMultiplier } from '@common/modules/sign-account-op/components/TransactionSummary/sizeMultiplier'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { getUiType } from '@common/utils/uiType'
 
@@ -72,7 +71,7 @@ const SubmittedTransactionSummaryInner = ({
             styles.container,
             style,
             {
-              paddingTop: SPACING_SM * sizeMultiplier[size]
+              paddingTop: SPACING_SM
             },
             animStyle
           ]}

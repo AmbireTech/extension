@@ -1,7 +1,7 @@
 import { ImageStyle, StyleSheet, ViewStyle } from 'react-native'
 
 import { ThemeProps } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_SECONDARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The width of the illustration in the design, which the ray's geometry is measured in */
@@ -24,7 +24,7 @@ const getStyles = (theme: ThemeProps) =>
     frame: {
       width: '100%',
       height: HEIGHT,
-      borderRadius: BORDER_RADIUS_SECONDARY,
+      borderRadius: BORDER_RADIUS_CARD,
       overflow: 'hidden',
       backgroundColor: theme.secondaryBackground
     },

@@ -11,7 +11,8 @@ import Button, { Props as ButtonProps } from '@common/components/Button'
 import IconButton from '@common/components/IconButton'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { ICON_TEXT_GAP } from '@common/styles/spacings'
+import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import Text, { TextWeight } from '../Text'
@@ -52,8 +53,7 @@ const ICON_MAP = {
   info: InfoIcon
 }
 
-/** The inline notice's corners, padding, text and icon sizes, from the design */
-const NOTICE_RADIUS = 18
+/** The inline notice's padding, text and icon sizes, from the design */
 const NOTICE_FONT_SIZE = 13
 const NOTICE_LINE_HEIGHT = 18
 const NOTICE_ICON_SIZE = 20
@@ -171,8 +171,8 @@ const Alert = ({
           spacings.ph,
           spacings.pvSm,
           {
-            columnGap: SPACING_SM,
-            borderRadius: NOTICE_RADIUS,
+            columnGap: ICON_TEXT_GAP,
+            borderRadius: BORDER_RADIUS_NOTICE,
             backgroundColor: theme[`${type}Background`]
           },
           // Keeps the fill below inside the rounded corners

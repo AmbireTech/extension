@@ -182,7 +182,7 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
       >
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <NetworkIcon id={group.network.chainId.toString()} size={24} />
-          <Text fontSize={14} weight="semiBold" style={spacings.mlTy}>
+          <Text fontSize={14} weight="semiBold" style={spacings.mlSm}>
             {group.network.name}
           </Text>
         </View>

@@ -3,7 +3,7 @@ import { Animated, Easing } from 'react-native'
 
 import { isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 
 import { SkeletonLoaderProps } from './types'
 
@@ -16,7 +16,7 @@ const sharedAnimationConfig = {
 const SkeletonLoader = ({
   width,
   height,
-  borderRadius = BORDER_RADIUS_PRIMARY,
+  borderRadius = BORDER_RADIUS_CARD,
   style,
   lowOpacity = false,
   appearance

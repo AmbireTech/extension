@@ -70,7 +70,7 @@ const AssetTabs: FC<Props> = ({ activeTab, setActiveTab }) => {
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.mbMd,
+        spacings.mb,
         { borderBottomWidth: 1, borderBottomColor: theme.secondaryBorder }
       ]}
     >

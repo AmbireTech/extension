@@ -1,5 +1,7 @@
 import { createContext, RefObject, useContext, useMemo } from 'react'
 
+import { SHEET_PADDING } from '@common/styles/spacings'
+
 type BottomSheetContextValue = {
   isInsideBottomSheet: boolean
   /** Whether the sheet the content sits in is currently up. */
@@ -19,6 +21,8 @@ type BottomSheetContextValue = {
    * relative to the sheet, so this turns them into screen coordinates.
    */
   screenOffsetRef?: RefObject<{ x: number; y: number }>
+  /** The sheet's side padding, which content that turns it off applies to its own parts. */
+  sidePadding?: number
 }
 
 export const BottomSheetContext = createContext<BottomSheetContextValue>({
@@ -38,6 +42,13 @@ export const useIsBottomSheetOpen = () => useContext(BottomSheetContext).isOpen
 /** The sheet the caller sits in: whether it is nested and how to close it. */
 export const useBottomSheet = () => useContext(BottomSheetContext)
 
+/**
+ * The side padding of the sheet the caller sits in: 12 in a sheet, 16 in a centered card.
+ * For content that turns the sheet's padding off to pad its parts (a full-width footer) itself.
+ */
+export const useBottomSheetSidePadding = () =>
+  useContext(BottomSheetContext).sidePadding ?? SHEET_PADDING
+
 /** Memoized so the content below does not re-render on every render of the sheet. */
 export const useBottomSheetContextValue = (
   isOpen: boolean,
@@ -46,7 +57,8 @@ export const useBottomSheetContextValue = (
   headerHostName?: string,
   isHeaderFloating?: boolean,
   setIsHeaderRowTitleless?: (isTitleless: boolean) => void,
-  screenOffsetRef?: RefObject<{ x: number; y: number }>
+  screenOffsetRef?: RefObject<{ x: number; y: number }>,
+  sidePadding?: number
 ): BottomSheetContextValue =>
   useMemo(
     () => ({
@@ -57,7 +69,8 @@ export const useBottomSheetContextValue = (
       headerHostName,
       isHeaderFloating,
       setIsHeaderRowTitleless,
-      screenOffsetRef
+      screenOffsetRef,
+      sidePadding
     }),
     [
       isOpen,
@@ -66,6 +79,7 @@ export const useBottomSheetContextValue = (
       headerHostName,
       isHeaderFloating,
       setIsHeaderRowTitleless,
-      screenOffsetRef
+      screenOffsetRef,
+      sidePadding
     ]
   )

@@ -2,7 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getConcentricRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Styles = {
@@ -16,7 +16,7 @@ type Styles = {
 const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Styles>({
     container: {
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       ...spacings.mbTy,
       overflow: 'hidden',
       borderWidth: 1,
@@ -29,7 +29,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...flexbox.justifySpaceBetween,
       ...spacings.pvSm,
       ...spacings.phSm,
-      ...common.borderRadiusPrimary,
+      // Inside the container's 1px border
+      borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, 1),
       borderWidth: 1,
       borderColor: 'transparent'
     },

@@ -2,7 +2,7 @@ import { ImageStyle, StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -13,7 +13,7 @@ const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     verifyingContract: {
       backgroundColor: theme.secondaryBackground,
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: BORDER_RADIUS_CARD,
       flexGrow: 1,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,

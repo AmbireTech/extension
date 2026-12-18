@@ -24,6 +24,9 @@ import BottomSheetContainer from './BottomSheetContainer'
 import MenuContainer from './MenuContainer'
 import SelectedMenuOption from './SelectedMenuOption'
 
+/** The menu search pill: 12 in from the menu's 30 corners, concentric with them (18 + 12) */
+const MENU_SEARCH_HEIGHT = 36
+
 type Props = CommonSelectProps &
   ReturnType<typeof useSelectInternal> & {
     children?: React.ReactNode
@@ -191,11 +194,9 @@ const SelectContainer: FC<Props> = ({
                 placeholder={searchPlaceholder || t('Search...')}
                 autoFocus
                 control={control}
-                containerStyle={{
-                  ...spacings.mtTy,
-                  ...spacings.pbTy,
-                  ...spacings.phTy
-                }}
+                height={MENU_SEARCH_HEIGHT}
+                // 12 in from the menu's corners, concentric with them, and 8 above the options
+                containerStyle={{ ...spacings.ptSm, ...spacings.phSm, ...spacings.pbTy }}
               />
             )}
             {menuHeader}
@@ -211,11 +212,8 @@ const SelectContainer: FC<Props> = ({
                 placeholder={searchPlaceholder || t('Search...')}
                 autoFocus
                 control={control}
-                containerStyle={{
-                  ...spacings.mtTy,
-                  ...spacings.pbTy,
-                  ...spacings.phTy
-                }}
+                height={MENU_SEARCH_HEIGHT}
+                containerStyle={{ ...spacings.ptTy, ...spacings.phSm, ...spacings.pbSm }}
               />
             )}
           </MenuContainer>

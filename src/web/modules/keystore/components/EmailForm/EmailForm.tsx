@@ -107,7 +107,7 @@ const EmailForm = () => {
         </Text>
         <Banner
           type="info"
-          style={spacings.mbMd}
+          style={spacings.mb}
           title={t('Recovery works only if you have already enabled it in settings.')}
           titleFontSize={14}
         />

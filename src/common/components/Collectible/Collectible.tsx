@@ -8,7 +8,7 @@ import { SelectedCollectible } from '@common/components/CollectibleModal'
 import NftImage from '@common/components/NftImage'
 import { useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { NFT_CDN_URL } from '@env'
 
@@ -55,7 +55,7 @@ const Collectible: FC<Props> = ({
   openCollectibleModal,
   size = COLLECTIBLE_SIZE,
   style,
-  borderRadius = BORDER_RADIUS_PRIMARY,
+  borderRadius = BORDER_RADIUS_INNER_CARD,
   networks
 }) => {
   const { theme } = useTheme()

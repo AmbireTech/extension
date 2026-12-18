@@ -15,7 +15,7 @@ import AccountPreferences from '@common/modules/explore/components/ManageApp/Acc
 import DisguiseAsMetaMask from '@common/modules/explore/components/ManageApp/DisguiseAsMetaMask'
 import AccountSelect from '@common/modules/header/components/AccountSelect'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { Portal } from '@gorhom/portal'
 import { reloadCurrentTab } from '@web/extension-services/background/webapi/tab'
@@ -280,7 +280,7 @@ const ManageApp = ({
               ...spacings.phTy,
               ...spacings.pvTy,
               backgroundColor: theme.secondaryBackground,
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: BORDER_RADIUS_CARD,
               ...style
             }}
           >
@@ -298,22 +298,17 @@ const ManageApp = ({
                       flexbox.directionRow,
                       flexbox.alignCenter,
                       flexbox.justifySpaceBetween,
-                      spacings.phTy,
-                      spacings.pvTy,
-                      { borderRadius: 8 }
+                      spacings.ph,
+                      spacings.pvSm,
+                      { borderRadius: BORDER_RADIUS_INNER_CARD }
                     ]}
                   >
                     <Text fontSize={14} weight="medium" appearance="tertiaryText">
                       Connect Wallet
                     </Text>
                     <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                      <Avatar
-                        pfp={account.preferences.pfp}
-                        address={account.addr}
-                        size={20}
-                        style={spacings.mr0}
-                      />
-                      <Text fontSize={12} weight="medium" style={spacings.mlTy}>
+                      <Avatar pfp={account.preferences.pfp} address={account.addr} size={20} />
+                      <Text fontSize={12} weight="medium">
                         {shortenAddress(account.addr, 13)}
                       </Text>
                     </View>

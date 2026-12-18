@@ -9,6 +9,7 @@ import useController from '@common/hooks/useController'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { privateValue } from '@common/utils/ui'
 
@@ -48,11 +49,12 @@ const OtherTokensSummary = ({ count, onPress, variant, totalUSD }: Props) => {
         flexbox.alignCenter,
         flexbox.justifySpaceBetween,
         spacings.pvTy,
-        spacings.phTy,
-        spacings.mhTy,
+        // Its text on the column of the token icons above it
+        spacings.phSm,
         spacings.mvMi,
         {
-          borderRadius: 4,
+          // About 36 tall: the 14px text's line plus 8 above and below
+          borderRadius: getPillRadius(36),
           backgroundColor: theme.primaryBackground
         },
         animStyle

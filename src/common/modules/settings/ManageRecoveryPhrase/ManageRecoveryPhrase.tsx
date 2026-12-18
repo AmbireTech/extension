@@ -29,7 +29,6 @@ import eventBus from '@common/services/event/eventBus'
 import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -215,7 +214,8 @@ const ManageRecoveryPhrase = ({
             // so a BlurView overlay is rendered below instead
             isWeb && isBlurred && (isSeedRevealed ? styles.notBlurred : styles.blurred),
             {
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              // Multi-line text, so it takes the radius of a text area
+              borderRadius: 20,
               overflow: 'hidden'
             }
           ]}
@@ -224,8 +224,8 @@ const ManageRecoveryPhrase = ({
           <BlurTargetView
             ref={blurTargetRef}
             style={[
-              spacings.pvMd,
-              spacings.phMd,
+              spacings.pv,
+              spacings.ph,
               {
                 backgroundColor:
                   themeType === THEME_TYPES.DARK

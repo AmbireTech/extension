@@ -22,7 +22,7 @@ import DashboardBannerBottomSheet from '@common/modules/dashboard/components/Das
 import getAndFormatTokenDetails from '@common/modules/dashboard/helpers/getTokenDetails'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_2XL, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexboxStyles from '@common/styles/utils/flexbox'
 import { getTokenId } from '@common/utils/token'
 import { privateValue } from '@common/utils/ui'
@@ -196,7 +196,7 @@ const BaseTokenItem = ({
     () => [
       styles.container,
       {
-        borderRadius: borderRadius || BORDER_RADIUS_PRIMARY,
+        borderRadius: borderRadius || BORDER_RADIUS_CARD,
         marginBottom: hasBottomSpacing ? SPACING_TY : 0,
         ...(rewardsStyle && {
           boxShadow: `0 ${isHovered ? 2 : 3}px 0 0 ${String(theme.primaryAccent)}`

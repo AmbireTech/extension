@@ -10,6 +10,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { FLEXIBLE_PILL_RADIUS } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -83,7 +84,13 @@ const SpeedUpFeeComparison = ({ token, originalAmount, newAmount }: Props) => {
         <View
           style={[
             spacings.phTy,
-            { borderRadius: 6, backgroundColor: theme.infoBackground, paddingVertical: 2 }
+            {
+              // A 22 pill, the height of a badge
+              height: 22,
+              justifyContent: 'center',
+              borderRadius: FLEXIBLE_PILL_RADIUS,
+              backgroundColor: theme.infoBackground
+            }
           ]}
         >
           <Text fontSize={12} weight="medium" appearance="infoText" numberOfLines={1}>

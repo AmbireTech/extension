@@ -2,7 +2,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 
 interface Style {
   container: ViewStyle
@@ -15,7 +15,7 @@ const getStyles = (theme: ThemeProps) =>
     container: {
       backgroundColor: theme.secondaryBackground,
       borderWidth: 1,
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       borderColor: theme.secondaryBorder
     },
     warningContainer: {

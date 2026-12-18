@@ -94,12 +94,7 @@ const PrivacyPoolsHistoryItem: FC<Props> = ({ entry, style }) => {
     <>
       <AnimatedPressable
         onPress={openDetails}
-        style={[
-          styles.container,
-          { paddingTop: SPACING_SM * sizeMultiplier[SIZE] },
-          style,
-          animStyle
-        ]}
+        style={[styles.container, { paddingTop: SPACING_SM }, style, animStyle]}
         {...bindAnim}
       >
         <View style={[styles.header, spacings.phSm]}>

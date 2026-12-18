@@ -44,7 +44,6 @@ const KeyStoreEmailRecoveryScreen = () => {
         <Panel
           type="onboarding"
           title={t('Restore extension password')}
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={handleBackButtonPress}
           step={1}

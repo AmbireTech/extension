@@ -6,11 +6,12 @@ import { Position } from '@ambire-common/libs/defiPositions/types'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_MI } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 const PILL_HEIGHT = 22
-const PILL_RADIUS = 6
+const PILL_RADIUS = getPillRadius(PILL_HEIGHT)
 
 const TradePair: FC<{ baseSymbol: string; quoteSymbol: string }> = ({
   baseSymbol,
@@ -45,7 +46,7 @@ const SidePill: FC<{ side: string; isLong: boolean }> = ({ side, isLong }) => {
           width: 6,
           height: 6,
           borderRadius: 3,
-          marginRight: 5,
+          marginRight: SPACING_MI,
           backgroundColor: color
         }}
       />

@@ -2,7 +2,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings, { SPACING_LG } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY, getDropdownBorderStyle } from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_CARD, getDropdownBorderStyle } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -23,7 +23,7 @@ const getStyles = (theme: ThemeProps) =>
           translateY: -SPACING_LG
         }
       ],
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       ...common.shadowPrimary,
       ...getDropdownBorderStyle(theme),
       backgroundColor: theme.primaryBackground,
@@ -46,10 +46,10 @@ const getStyles = (theme: ThemeProps) =>
       borderBottomWidth: 1,
       borderBottomColor: theme.secondaryBorder,
       backgroundColor: theme.secondaryBackground,
-      borderTopLeftRadius: BORDER_RADIUS_PRIMARY,
-      borderTopRightRadius: BORDER_RADIUS_PRIMARY
+      borderTopLeftRadius: BORDER_RADIUS_CARD,
+      borderTopRightRadius: BORDER_RADIUS_CARD
     },
-    signer: { ...spacings.pvTy, ...spacings.ph },
+    signer: { ...spacings.pvSm, ...spacings.ph },
     spinner: {
       position: 'absolute',
       top: 0,

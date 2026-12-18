@@ -5,7 +5,6 @@ import AccountAddress from '@common/components/AccountAddress'
 import Avatar from '@common/components/Avatar'
 import Text from '@common/components/Text'
 import useReverseLookup from '@common/hooks/useReverseLookup'
-import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 const AccountOption = ({ acc }: { acc: Account }) => {
@@ -20,7 +19,6 @@ const AccountOption = ({ acc }: { acc: Account }) => {
         pfp={acc.preferences.pfp}
         address={acc.addr}
         size={32}
-        style={spacings.prTy}
         smartAccountType={(acc.creation && 'Ambire') || (acc.safeCreation && 'Safe')}
       />
       <View style={flexbox.flex1}>

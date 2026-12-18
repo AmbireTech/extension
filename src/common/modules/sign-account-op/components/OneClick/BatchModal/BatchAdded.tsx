@@ -16,8 +16,8 @@ import useTheme from '@common/hooks/useTheme'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import Header from '@common/modules/header/components/Header'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
-import spacings, { SPACING_MD, SPACING_TY } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_LG, SPACING_TY } from '@common/styles/spacings'
+import common, { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { getUiType } from '@common/utils/uiType'
@@ -94,11 +94,11 @@ const BatchAdded: FC<Props> = ({
       )}
       <View
         style={[
-          spacings.phSm,
+          spacings.ph,
           flexbox.flex1,
           flexbox.alignCenter,
           // In a narrow view the header already spaces the content like on mobile
-          isWeb && !isNarrowWebLayout && spacings.ptMd,
+          isWeb && !isNarrowWebLayout && spacings.pt,
           // In a narrow view the footer pads its own bottom edge
           isWeb && !isNarrowWebLayout && spacings.pbSm
         ]}
@@ -110,7 +110,7 @@ const BatchAdded: FC<Props> = ({
           showsVerticalScrollIndicator={false}
         >
           {isWeb && (
-            <Text fontSize={20} weight="medium" style={[spacings.mbMd, text.center]}>
+            <Text fontSize={20} weight="medium" style={[spacings.mb, text.center]}>
               {title}
             </Text>
           )}
@@ -121,7 +121,7 @@ const BatchAdded: FC<Props> = ({
           <Text
             weight="medium"
             appearance="secondaryText"
-            style={[text.center, { marginBottom: SPACING_MD * 2 }]}
+            style={[text.center, { marginBottom: SPACING_LG }]}
           >
             {t('You are saving on gas fees compared to sending\nindividually.')}
           </Text>
@@ -133,7 +133,8 @@ const BatchAdded: FC<Props> = ({
               spacings.mb,
               spacings.pvTy,
               {
-                borderRadius: 64,
+                // The 24 icon plus 8 above and below: a 40 pill
+                borderRadius: getPillRadius(40),
                 backgroundColor: theme.accentTint
               }
             ]}

@@ -49,7 +49,7 @@ const SwitchAccountScreen = () => {
         />
       )}
       style={{
-        marginTop: isNarrowWebLayout || minHeightSize(650) ? 0 : SPACING * responsiveSizeMultiplier
+        marginTop: isNarrowWebLayout || minHeightSize(650) ? 0 : SPACING
       }}
     >
       <TabLayoutWrapperMainContent
@@ -68,7 +68,7 @@ const SwitchAccountScreen = () => {
               style={[
                 styles.content,
                 {
-                  marginBottom: minHeightSize(650) ? SPACING_SM : SPACING * responsiveSizeMultiplier
+                  marginBottom: minHeightSize(650) ? SPACING_SM : SPACING
                 }
               ]}
             >

@@ -15,7 +15,7 @@ import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import { getPillRadius } from '@common/styles/utils/common'
+import { BORDER_RADIUS_INNER_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { sortNetworksByBalance } from '@common/utils/sorting'
 import ChevronDownIcon from '@legends/common/assets/svg/ChevronDownIcon'
@@ -47,11 +47,11 @@ const NetworkOption = ({
         flexbox.directionRow,
         flexbox.alignCenter,
         flexbox.justifySpaceBetween,
-        spacings.phTy,
-        spacings.pvTy,
+        spacings.ph,
+        spacings.pvSm,
         animStyle,
         {
-          borderRadius: 8
+          borderRadius: BORDER_RADIUS_INNER_CARD
         }
       ]}
       onPress={() => {
@@ -60,7 +60,7 @@ const NetworkOption = ({
     >
       <View style={flexbox.directionRow}>
         <NetworkIcon id={network.chainId.toString()} size={20} />
-        <Text fontSize={14} weight="medium" style={[spacings.mlTy, spacings.mrMd]}>
+        <Text fontSize={14} weight="medium" style={[spacings.mlSm, spacings.mrTy]}>
           {network.name}
         </Text>
       </View>
@@ -178,10 +178,10 @@ const NetworkSelector = ({
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
-          spacings.phTy,
-          spacings.pvTy,
+          spacings.ph,
+          spacings.pvSm,
           animStyle,
-          { borderRadius: 8 }
+          { borderRadius: BORDER_RADIUS_INNER_CARD }
         ]}
         onPress={() => {
           if (isExpanded) setSearch('')

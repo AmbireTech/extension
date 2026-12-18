@@ -2,11 +2,8 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
-
-/** A card that holds cards, rows and pills in its corners. One inside it is 16 */
-export const PANEL_RADIUS = 24
 
 interface Style {
   container: ViewStyle
@@ -18,19 +15,19 @@ interface Style {
 const getStyles = (theme: ThemeProps) => {
   return StyleSheet.create<Style>({
     container: {
-      borderRadius: PANEL_RADIUS,
+      borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.primaryBackground
     },
     // Overridden when type === 'onboarding'
     onboardingContainer: {
-      borderRadius: PANEL_RADIUS,
+      borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.primaryBackground,
       ...common.shadowTertiary,
       shadowColor: theme.neutral400,
       ...flexbox.alignSelfCenter,
       minHeight: 486,
       overflow: 'hidden',
-      ...spacings.mbMd,
+      ...spacings.mb,
       borderWidth: 1,
       borderColor: theme.neutral100
     },

@@ -28,7 +28,7 @@ const PrivacyFieldTip: FC<Props> = ({ text, testID }) => {
         width={ICON_SIZE}
         height={ICON_SIZE}
         color={theme.secondaryText}
-        style={spacings.mrMi}
+        style={spacings.mrTy}
       />
       <Text fontSize={12} appearance="secondaryText" style={flexbox.flex1}>
         {text}

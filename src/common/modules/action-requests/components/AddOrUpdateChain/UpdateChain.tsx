@@ -14,7 +14,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useDappInfo from '@common/hooks/useDappInfo'
 import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING, SPACING_MD, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import RpcCard from './RpcCard'
@@ -55,7 +55,7 @@ const UpdateChain = ({
         <Text
           weight="medium"
           fontSize={20 * responsiveSizeMultiplier}
-          style={{ marginBottom: SPACING_MD * responsiveSizeMultiplier }}
+          style={{ marginBottom: SPACING }}
         >
           {t('Update network')}
         </Text>
@@ -69,8 +69,8 @@ const UpdateChain = ({
           weight="medium"
           appearance="secondaryText"
           style={{
-            marginTop: SPACING_MD * responsiveSizeMultiplier,
-            marginBottom: SPACING * responsiveSizeMultiplier
+            marginTop: SPACING,
+            marginBottom: SPACING
           }}
         >
           {t('This site is requesting to update your default RPC')}
@@ -84,8 +84,8 @@ const UpdateChain = ({
               isTwoColumnLayout ? flexbox.directionRow : flexbox.flex1,
               isTwoColumnLayout && flexbox.justifySpaceBetween,
               {
-                marginBottom: SPACING_SM * responsiveSizeMultiplier,
-                paddingBottom: SPACING_TY * responsiveSizeMultiplier
+                marginBottom: SPACING_SM,
+                paddingBottom: SPACING_TY
               }
             ]}
           >
@@ -120,7 +120,7 @@ const UpdateChain = ({
                   // Align-self center, instead of aligning the parent, to avoid weird behaviour when the
                   // container is scrollable
                   alignSelf: 'center',
-                  marginHorizontal: SPACING_TY * responsiveSizeMultiplier
+                  marginHorizontal: SPACING_TY
                 }}
                 containerColor={theme.secondaryBackground}
                 color={theme.iconPrimary}
@@ -144,7 +144,7 @@ const UpdateChain = ({
           </View>
           <View
             style={{
-              marginBottom: SPACING * responsiveSizeMultiplier
+              marginBottom: SPACING
             }}
           >
             <Banner

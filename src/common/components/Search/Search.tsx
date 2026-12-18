@@ -69,7 +69,10 @@ const Search = ({
           childrenBeforeButtons={
             withClearButton && (
               // Holds its place while empty, so the text doesn't move when the X appears
-              <View style={[CLEAR_BUTTON_SLOT, spacings.mrTy]}>
+              // Concentric with the bar's round end: as far from its edge as from its top
+              <View
+                style={[CLEAR_BUTTON_SLOT, { marginRight: (height - ICON_BUTTON_SIZES.small) / 2 }]}
+              >
                 {!!value && (
                   <IconButton
                     size="small"

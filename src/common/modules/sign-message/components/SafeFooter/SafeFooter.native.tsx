@@ -4,7 +4,7 @@ import { View } from 'react-native'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { Key } from '@ambire-common/interfaces/keystore'
-import Button, { Props as ButtonProps } from '@common/components/Button'
+import Button, { BUTTON_HEIGHT, Props as ButtonProps } from '@common/components/Button'
 import Spinner from '@common/components/Spinner'
 import RejectRequestButton from '@common/modules/action-requests/components/RejectRequestButton'
 import SafeOwners from '@common/modules/sign-account-op/components/SafeOwners'
@@ -108,15 +108,9 @@ const SafeFooter = ({
             </View>
           </View>
         ) : (
-          <View style={flexbox.center}>
-            <Spinner
-              style={{
-                width: 28,
-                height: 28,
-                marginTop: 14,
-                marginBottom: 14
-              }}
-            />
+          // As tall as the buttons it replaces, so the footer doesn't jump
+          <View style={[flexbox.center, { height: BUTTON_HEIGHT }]}>
+            <Spinner style={{ width: 28, height: 28 }} />
           </View>
         ))}
     </View>

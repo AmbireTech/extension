@@ -13,7 +13,7 @@ import { useTranslation } from '@common/config/localization'
 import { NO_AUTOFILL_PROPS } from '@common/constants/textInput'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -102,17 +102,17 @@ const EnterSeedPassphraseBottomSheet = ({
         />
       }
     >
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mbMd}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
         {description ?? t('To add accounts from this recovery phrase, enter its passphrase.')}
       </Text>
       <View
         style={[
           flexbox.directionRow,
           flexbox.alignCenter,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
-          spacings.mbMd,
-          { borderRadius: BORDER_RADIUS_PRIMARY, backgroundColor: theme.secondaryBackground }
+          spacings.mb,
+          { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.secondaryBackground }
         ]}
       >
         <View style={[flexbox.flex1, flexbox.alignStart]}>

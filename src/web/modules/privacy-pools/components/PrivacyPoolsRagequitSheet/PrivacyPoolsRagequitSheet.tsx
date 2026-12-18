@@ -210,7 +210,7 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
         </Text>
       </SheetHeaderRow>
 
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mbMd}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
         {t('Cancel a deposit and return the full amount to the account it was sent from.')}
       </Text>
       {renderList()}

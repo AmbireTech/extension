@@ -38,9 +38,10 @@ import {
 } from '@common/modules/dashboard/helpers/overviewCollapse'
 import { TabType } from '@common/modules/dashboard/components/TabsAndSearch/Tabs/Tab/Tab'
 import { playHaptic } from '@common/services/haptics'
-import spacings, { SPACING } from '@common/styles/spacings'
+import { SPACING } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import runWhenIdle from '@common/utils/runWhenIdle'
+import { DASHBOARD_EDGE_STYLE } from '@common/modules/dashboard/helpers/dashboardEdge'
 
 import CarouselPage from './CarouselPage'
 import DashboardCarouselContext, {
@@ -1077,7 +1078,7 @@ const DashboardPagesCarousel: React.FC<DashboardPagesCarouselProps> = ({
             {...headerProps}
             style={[
               styles.header,
-              spacings.phSm,
+              DASHBOARD_EDGE_STYLE,
               webStyles?.header ?? { transform: [{ translateY: headerTranslateY }] }
             ]}
           >

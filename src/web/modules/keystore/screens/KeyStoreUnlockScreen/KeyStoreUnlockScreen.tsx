@@ -33,7 +33,7 @@ import backgroundImage from '@common/modules/keystore/images/background.png'
 import { ROUTES } from '@common/modules/router/constants/common'
 import { syncSessionStorage } from '@common/services/storage'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { openInternalPageInTab } from '@common/utils/links/links'
@@ -196,7 +196,7 @@ const KeyStoreUnlockScreen = () => {
           style={{
             width: '100%',
             height: '100%',
-            borderRadius: BORDER_RADIUS_PRIMARY,
+            borderRadius: BORDER_RADIUS_CARD,
             overflow: 'hidden',
             ...flexbox.center
           }}
@@ -219,7 +219,7 @@ const KeyStoreUnlockScreen = () => {
               flexbox.directionRow,
               flexbox.justifySpaceBetween,
               flexbox.alignCenter,
-              spacings.phSm,
+              spacings.ph,
               spacings.mb3Xl
             ]}
           >

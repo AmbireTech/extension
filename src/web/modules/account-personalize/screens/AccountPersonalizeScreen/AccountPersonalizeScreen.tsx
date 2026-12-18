@@ -130,7 +130,7 @@ const AccountPersonalizeScreen = () => {
         {!(isPinned && hasWalletOpened) && <PinExtension />}
         <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
           <TabLayoutWrapperMainContent>
-            <Panel type="onboarding" spacingsSize="small" style={spacings.ptMd}>
+            <Panel type="onboarding" style={spacings.pt}>
               <SuccessAnimation
                 style={{ ...spacings.mb2Xl, ...flexbox.alignSelfCenter, ...spacings.mt }}
               />
@@ -200,7 +200,6 @@ const AccountPersonalizeScreen = () => {
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           // The header stays, as tall as with the back button, so nothing moves once it shows up
           withBackButton={hasBackButton}
           titleContainerStyle={HEADER_STYLE}

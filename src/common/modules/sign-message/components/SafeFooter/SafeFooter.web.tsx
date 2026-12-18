@@ -4,14 +4,18 @@ import { View } from 'react-native'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { Key } from '@ambire-common/interfaces/keystore'
-import Button, { Props as ButtonProps } from '@common/components/Button'
+import Button, { BUTTON_HEIGHT, Props as ButtonProps } from '@common/components/Button'
 import GlassView from '@common/components/GlassView'
 import Spinner from '@common/components/Spinner'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import RejectRequestButton from '@common/modules/action-requests/components/RejectRequestButton'
 import SafeOwners from '@common/modules/sign-account-op/components/SafeOwners'
 import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+
+// Concentric with the 50 buttons 16 in from its bottom corners (25 + 16)
+const FOOTER_RADIUS = getPillRadius(BUTTON_HEIGHT) + SPACING
 
 const SafeFooter = ({
   account,
@@ -62,7 +66,7 @@ const SafeFooter = ({
 
   if (isCompactLayout) {
     return (
-      <View style={[spacings.ptSm, spacings.phSm, spacings.pbMd]}>
+      <View style={[spacings.ptSm, spacings.phSm, spacings.pb]}>
         {showSafeSigners && (
           <SafeOwners
             account={account}
@@ -108,15 +112,9 @@ const SafeFooter = ({
               </View>
             </View>
           ) : (
-            <View style={flexbox.center}>
-              <Spinner
-                style={{
-                  width: 28,
-                  height: 28,
-                  marginTop: 14,
-                  marginBottom: 14
-                }}
-              />
+            // As tall as the buttons it replaces, so the footer doesn't jump
+            <View style={[flexbox.center, { height: BUTTON_HEIGHT }]}>
+              <Spinner style={{ width: 28, height: 28 }} />
             </View>
           ))}
       </View>
@@ -127,7 +125,10 @@ const SafeFooter = ({
     <View
       style={[isSingle || threshold === 0 ? flexbox.alignCenter : '', spacings.pb, spacings.ph]}
     >
-      <GlassView borderRadius={28} cssStyle={{ flexDirection: 'column', paddingBottom: SPACING }}>
+      <GlassView
+        borderRadius={FOOTER_RADIUS}
+        cssStyle={{ flexDirection: 'column', paddingBottom: SPACING }}
+      >
         {showSafeSigners && (
           <SafeOwners
             account={account}
@@ -175,14 +176,9 @@ const SafeFooter = ({
                 />
               </View>
             ) : (
-              <Spinner
-                style={{
-                  width: 28,
-                  height: 28,
-                  marginTop: 14,
-                  marginBottom: 14
-                }}
-              />
+              <View style={[flexbox.center, { height: BUTTON_HEIGHT }]}>
+                <Spinner style={{ width: 28, height: 28 }} />
+              </View>
             )}
           </View>
         ) : null}

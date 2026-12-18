@@ -9,7 +9,7 @@ import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -50,10 +50,10 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.phSm,
+        spacings.ph,
         spacings.mbSm,
         {
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: getPillRadius(50),
           height: 50,
           borderWidth: 1,
           borderColor: theme.secondaryBorder

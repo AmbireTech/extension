@@ -41,7 +41,8 @@ const ActionHeader = ({ accountSelectProps }: Props) => {
           isWeb && (isNarrowWebLayout ? spacings.mtSm : spacings.mtMi),
           isMobile ? spacings.phSm : spacings.ph,
           {
-            borderRadius: 12,
+            // The request header card: 13 in from the edges of the 38 request sheet (38 - 13)
+            borderRadius: 25,
             height: isMobile && visibleUserRequests.length < 2 ? 56 : 68,
             backgroundColor: theme.secondaryBackground,
             borderBottomWidth: isMobile ? 0 : 1,

@@ -7,6 +7,7 @@ import {
   AccountWithNetworkMeta,
   ImportStatus
 } from '@ambire-common/interfaces/account'
+import { ReverseLookupOptions } from '@ambire-common/interfaces/domains'
 import { Key } from '@ambire-common/interfaces/keystore'
 import { isAmbireV1LinkedAccount } from '@ambire-common/libs/account/account'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
@@ -27,9 +28,13 @@ import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import useWindowSize from '@common/hooks/useWindowSize'
 import { playHaptic } from '@common/services/haptics'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import common, {
+  BORDER_RADIUS_CARD,
+  getConcentricRadius,
+  getPillRadius
+} from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 
@@ -54,6 +59,7 @@ const Account = ({
   identityDisplayMode = 'responsive',
   selectOnRowPress = true,
   isInBrandCard = false,
+  nameLookupMode = 'whenStale',
   footer
 }: {
   account: AccountWithNetworkMeta
@@ -78,10 +84,16 @@ const Account = ({
   selectOnRowPress?: boolean
   /** The row sits on a `brandBackground` group card, so it is drawn as a white card */
   isInBrandCard?: boolean
+  /**
+   * When to look up the name (ENS, Namoshi) of the account. `never` shows only a name that is
+   * already known, without any request. Defaults to `whenStale`.
+   */
+  nameLookupMode?: ReverseLookupOptions['privacyUpdateMode']
   footer?: React.ReactNode
 }) => {
   const { isLoading: isDomainResolving, name: reverseLookupName } = useReverseLookup({
-    address: account.addr
+    address: account.addr,
+    privacyUpdateMode: nameLookupMode
   })
   const { t } = useTranslation()
   const { styles, theme, themeType } = useTheme(getStyles)
@@ -195,7 +207,12 @@ const Account = ({
       style={[
         flexbox.alignCenter,
         withBottomSpacing ? spacings.mbTy : spacings.mb0,
-        common.borderRadiusPrimary,
+        // In the smart accounts card the rows sit 12 in plus its 1px border
+        {
+          borderRadius: isInBrandCard
+            ? getConcentricRadius(BORDER_RADIUS_CARD, SPACING_SM + 1)
+            : BORDER_RADIUS_CARD
+        },
         common.hidden,
         // @ts-expect-error react-native-web supports `cursor`, but it's missing from React Native StyleProp<ViewStyle> types
         isWeb && !selectOnRowPress && { cursor: 'default' },
@@ -320,9 +337,7 @@ const Account = ({
                 )}
 
                 {type === 'linked' && (
-                  <View
-                    style={[flexbox.directionRow, flexbox.alignCenter, isMobile && spacings.mtMi]}
-                  >
+                  <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                     <BadgeWithPreset preset="linked" style={spacings.mrMi} />
                     {isAmbireV1LinkedAccount(account.creation?.factoryAddr) && (
                       <BadgeWithPreset preset="ambire-v1" style={spacings.mrMi} />
@@ -370,7 +385,7 @@ const Account = ({
                   <SkeletonLoader
                     width={54}
                     height={20}
-                    borderRadius={6}
+                    borderRadius={getPillRadius(20)}
                     appearance="tertiaryBackground"
                   />
                 )}

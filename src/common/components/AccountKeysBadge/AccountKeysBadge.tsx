@@ -83,8 +83,7 @@ const ViewOnlyBadge = React.memo(({ style }: { style?: ViewStyle }) => {
           flexbox.justifyCenter,
           {
             alignSelf: 'stretch',
-            paddingLeft: 5,
-            paddingRight: SPACING_MI,
+            paddingHorizontal: SPACING_MI,
             backgroundColor: hexToRgba(theme.secondaryText, 0.12)
           }
         ]}

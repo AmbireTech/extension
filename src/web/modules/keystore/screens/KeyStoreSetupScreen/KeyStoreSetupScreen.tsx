@@ -83,7 +83,6 @@ const KeyStoreSetupScreen = () => {
         <Panel
           type="onboarding"
           title={t('Set extension password')}
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
           step={2}

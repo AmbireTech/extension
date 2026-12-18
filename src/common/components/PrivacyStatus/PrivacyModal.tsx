@@ -125,7 +125,7 @@ const PrivacyModal: FC<Props> = ({
             type={leak.type}
             title={t(leak.title)}
             text={leak.text ? t(leak.text) : undefined}
-            style={spacings.mbMd}
+            style={spacings.mb}
             // A suggestion, like every notice's button: the send stays the one main action
             buttonProps={
               !!action && !!actionText

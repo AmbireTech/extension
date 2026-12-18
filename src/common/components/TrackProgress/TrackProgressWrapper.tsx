@@ -81,7 +81,7 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
       backgroundStyle={isRequestWindow ? spacings.pt0 : {}}
     >
       <HeaderWithLogoOnly />
-      <View style={[spacings.phSm, flexbox.flex1, isWeb && spacings.pbSm]}>
+      <View style={[spacings.ph, flexbox.flex1, isWeb && spacings.pbSm]}>
         <View
           style={[
             flexbox.flex1,

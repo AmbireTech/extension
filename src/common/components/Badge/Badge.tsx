@@ -143,7 +143,7 @@ const Badge = ({
         { backgroundColor },
         type === 'outline' && styles.outlineBadge,
         type === 'new' && styles.newBadge,
-        withRightSpacing && spacings.mrMd,
+        withRightSpacing && spacings.mrTy,
         // Less padding on the side of the icon, as it has room around it already
         hasIcon && (isIconLeading ? { paddingLeft: SPACING_MI } : { paddingRight: SPACING_MI }),
         style

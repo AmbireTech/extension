@@ -3,6 +3,7 @@ import { View } from 'react-native'
 
 import { Banner, MarketingBannerTypes } from '@ambire-common/interfaces/banner'
 import CloseIcon from '@common/assets/svg/CloseIcon'
+import { BANNER_PADDING, BANNER_RADIUS } from '@common/components/Banner/styles'
 import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
@@ -13,7 +14,7 @@ import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY, hexToRgba } from '@common/styles/utils/common'
+import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 import { getUiType } from '@common/utils/uiType'
@@ -89,10 +90,9 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
   return (
     <AnimatedPressable
       style={[
-        spacings.phTy,
-        spacings.pvTy,
+        // Spaced like the notification banners, with the close circle concentric in the corner
+        { padding: BANNER_PADDING, borderRadius: BANNER_RADIUS, borderWidth: 1 },
         flexbox.directionRow,
-        { borderRadius: BORDER_RADIUS_PRIMARY, borderWidth: 1 },
         spacings.mbTy,
         animStyle,
         { alignItems: 'center' }
@@ -107,8 +107,7 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
           {
             width: emojiSize,
             height: emojiSize
-          },
-          spacings.plTy
+          }
         ]}
       >
         <Text
@@ -120,7 +119,7 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
           {emoji}
         </Text>
       </View>
-      <View style={[spacings.ml, flexbox.flex1]}>
+      <View style={[spacings.mlSm, flexbox.flex1]}>
         <View style={[flexbox.directionRow, flexbox.justifySpaceBetween]}>
           <Text weight="medium" style={{ flexShrink: 1 }}>
             {title}

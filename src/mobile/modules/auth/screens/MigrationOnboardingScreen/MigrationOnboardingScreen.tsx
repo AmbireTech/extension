@@ -144,7 +144,7 @@ const MigrationOnboardingScreen = () => {
               weight="medium"
               appearance="primaryAccent"
               underline
-              style={spacings.mtMd}
+              style={spacings.mt}
               onPress={() => openInTab({ url: LEARN_MORE_URL })}
             >
               {t('Read more')} ›

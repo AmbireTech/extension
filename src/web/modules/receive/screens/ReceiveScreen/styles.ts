@@ -1,11 +1,10 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import spacings, { SPACING_MD, SPACING_XL } from '@common/styles/spacings'
+import spacings, { SPACING_LG } from '@common/styles/spacings'
 import { THEME_TYPES, ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, BORDER_RADIUS_PLAIN_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
-import { getUiType } from '@common/utils/uiType'
 
 interface Style {
   content: ViewStyle
@@ -25,15 +24,14 @@ interface Style {
   extraNetworkVisible: ViewStyle
 }
 
-const { isTab } = getUiType()
-
 const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Style>({
     qrCodeContainer: { ...flexbox.alignCenter, ...spacings.mb },
     qrCode: {
       ...spacings.phTy,
       ...spacings.pvTy,
-      ...common.borderRadiusPrimary,
+      // The QR code is a picture, so the tile around it is a plain card
+      borderRadius: BORDER_RADIUS_PLAIN_CARD,
       backgroundColor: themeType === THEME_TYPES.DARK ? '#fff' : theme.secondaryBackground,
       overflow: 'hidden'
     },
@@ -45,7 +43,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     copyButton: {
       width: 160,
       marginHorizontal: 'auto',
-      marginBottom: isTab ? SPACING_XL : SPACING_MD
+      marginBottom: SPACING_LG
     },
     supportedNetworksContainer: {
       ...flexbox.alignCenter,
@@ -84,7 +82,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.phSm,
       ...spacings.pvSm,
       ...spacings.mbSm,
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.secondaryBackground
     },
     seeMoreWrapper: {

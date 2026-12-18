@@ -12,7 +12,7 @@ import GlassView from '@common/components/GlassView'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
-import spacings, { SPACING } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_MI } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import DashboardSearch from './DashboardSearch'
@@ -90,7 +90,8 @@ const FloatingBottomBar: React.FC<FloatingBottomBarProps> = ({
             spacings.pvTy,
             flexbox.directionRow,
             flexbox.alignCenter,
-            { columnGap: SPACING }
+            // The pill groups its buttons into one control: 4 between them, 8 in from its 28 corners
+            { columnGap: SPACING_MI }
           ]}
         >
           {!!control && <DashboardSearch control={control} placeholder={searchPlaceholder} />}

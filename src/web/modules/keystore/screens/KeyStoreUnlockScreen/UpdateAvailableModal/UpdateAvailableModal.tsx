@@ -44,7 +44,7 @@ const UpdateAvailableModal = () => {
       <SheetHeaderRow />
       <View style={styles.content}>
         <View style={[flexbox.alignCenter, spacings.mb2Xl]}>
-          <View style={spacings.mbMd}>
+          <View style={spacings.mb}>
             <SparklesIcon width={36} height={36} />
           </View>
           <Text

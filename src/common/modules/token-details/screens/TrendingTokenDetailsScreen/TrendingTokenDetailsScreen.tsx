@@ -28,7 +28,7 @@ import TokenPriceDisplay from '@common/modules/token-details/components/TokenPri
 import useTokenActions from '@common/modules/token-details/hooks/useTokenActions'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
@@ -142,12 +142,12 @@ const TrendingTokenDetailsScreen = () => {
 
   return (
     <LayoutWrapper>
-      <Header.Wrapper containerStyle={isWeb ? spacings.pbMd : undefined}>
+      <Header.Wrapper containerStyle={isWeb ? spacings.pb : undefined}>
         <Header.BackButton />
         <Header.Logo />
       </Header.Wrapper>
       {!token || !displayToken || !formatted ? (
-        <View style={[flexbox.flex1, flexbox.center, spacings.phSm]}>
+        <View style={[flexbox.flex1, flexbox.center, spacings.ph]}>
           <Text fontSize={16} appearance="secondaryText">
             {t('Trending token not found.')}
           </Text>
@@ -157,7 +157,7 @@ const TrendingTokenDetailsScreen = () => {
           // The bottom padding is because of the footer, to make sure the content is not hidden behind it.
           // In a narrow view the footer sits under the content, so no space has to be reserved for it
           contentContainerStyle={[
-            spacings.phSm,
+            spacings.ph,
             isWeb && !isNarrowWebLayout && { paddingBottom: 124 }
           ]}
         >
@@ -193,9 +193,9 @@ const TrendingTokenDetailsScreen = () => {
             style={[
               flexbox.directionRow,
               flexbox.alignCenter,
-              spacings.phSm,
+              spacings.ph,
               spacings.mbTy,
-              { height: BUTTON_HEIGHT, borderRadius: BORDER_RADIUS_PRIMARY },
+              { height: BUTTON_HEIGHT, borderRadius: getPillRadius(BUTTON_HEIGHT) },
               coingeckoAnimStyle
             ]}
           >
@@ -231,11 +231,11 @@ const TrendingTokenDetailsScreen = () => {
               <TokenDetailsTitle title={t('Description')} />
               <View
                 style={[
-                  spacings.phSm,
+                  spacings.ph,
                   spacings.pv,
                   {
                     backgroundColor: theme.secondaryBackground,
-                    borderRadius: BORDER_RADIUS_PRIMARY
+                    borderRadius: BORDER_RADIUS_CARD
                   }
                 ]}
               >
