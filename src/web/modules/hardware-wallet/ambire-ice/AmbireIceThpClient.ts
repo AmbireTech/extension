@@ -383,7 +383,12 @@ class AmbireIceThpClient {
     if (features.passphrase_always_on_device) {
       sessionPassphrase = { on_device: true }
     } else if (features.passphrase_protection) {
+      const thpState = this.#thpState
       const answer = (await this.#options.getPassphrase?.()) ?? { onDevice: true }
+      // Unplugging the device while the user answers drops the channel (see `reset`)
+      if (this.#thpState !== thpState) {
+        throw new Error('Your Ambire Ice was disconnected. Plug it in and try again.')
+      }
       sessionPassphrase = 'onDevice' in answer ? { on_device: true } : answer
     }
     await this.#callAndAckButtons('ThpCreateNewSession', sessionPassphrase)
