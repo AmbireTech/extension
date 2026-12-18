@@ -169,9 +169,10 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
 
       if (valueItem.type === 'token') {
         const tokenChainId = valueItem.chainId || chainId
-        // Only with a price and decimals the humanizer vouched for, so it is never a guess
+        // Only with a price and decimals the humanizer vouched for, so it is never a guess. Not when
+        // a text such as "Unlimited" replaces the amount: the value of the real amount means nothing
         const usdValue =
-          valueItem.usdPrice !== undefined && valueItem.tokenInfo ? (
+          valueItem.usdPrice !== undefined && valueItem.tokenInfo && !valueItem.amountLabel ? (
             <Text
               fontSize={overrideTextSize}
               weight="medium"
@@ -199,6 +200,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 textSize={overrideTextSize}
                 chainId={tokenChainId}
                 knownTokenInfo={valueItem.tokenInfo}
+                amountLabel={valueItem.amountLabel}
               />
               {usdValue}
               {shouldShowEditApproval && (
@@ -239,6 +241,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 tokenMarginRight={0}
                 tokenIconContainerSize={20}
                 knownTokenInfo={valueItem.tokenInfo}
+                amountLabel={valueItem.amountLabel}
               />
               {shouldShowEditApproval && (
                 <EditApproval
@@ -278,6 +281,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 tokenMarginRight={0}
                 tokenIconContainerSize={20}
                 knownTokenInfo={valueItem.tokenInfo}
+                amountLabel={valueItem.amountLabel}
               />
               {shouldShowEditApproval && (
                 <EditApproval
