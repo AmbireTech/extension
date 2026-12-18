@@ -5,7 +5,7 @@ import { ThemeProps } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The badge's height, from the design */
-const BADGE_HEIGHT = 22
+export const BADGE_HEIGHT = 22
 
 interface Style {
   container: ViewStyle

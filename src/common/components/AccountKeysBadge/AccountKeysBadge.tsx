@@ -8,7 +8,7 @@ import SafeLogo, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeLogo'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
 import EyeIcon from '@common/assets/svg/EyeIcon'
 import AccountKeyIcon from '@common/components/AccountKeyIcon'
-import Badge from '@common/components/Badge'
+import Badge, { BADGE_HEIGHT } from '@common/components/Badge'
 import BADGE_PRESETS from '@common/components/BadgeWithPreset/presets'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
@@ -19,7 +19,6 @@ import { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
 import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-const BADGE_HEIGHT = 20
 const LEADING_ICON_SIZE = 16
 const KEY_TYPE_ICON_SIZE = 14
 const SEGMENT_PADDING_LEFT = 6
@@ -69,8 +68,8 @@ const ViewOnlyBadge = React.memo(({ style }: { style?: ViewStyle }) => {
         {
           height: BADGE_HEIGHT,
           borderRadius: BADGE_HEIGHT / 2,
-          borderWidth: 1,
-          borderColor: theme.tertiaryBorder,
+          // The grey of a default badge
+          backgroundColor: theme.fill,
           overflow: 'hidden'
         },
         style

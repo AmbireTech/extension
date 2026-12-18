@@ -158,9 +158,7 @@ const Badge = ({
           fontSize={12}
           color={color}
           style={[
-            isIconLeading
-              ? hasIcon && spacings.mlMi
-              : (hasInfoIcon || type === 'new') && spacings.mrMi,
+            isIconLeading ? hasIcon && spacings.mlMi : (hasIcon || type === 'new') && spacings.mrMi,
             textStyle
           ]}
         >

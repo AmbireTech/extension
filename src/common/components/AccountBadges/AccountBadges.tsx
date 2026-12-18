@@ -49,13 +49,9 @@ const AccountBadges: FC<Props> = ({
           preset="view-only"
           isIconLeading
           isTooltipOnBadge
-          style={{
-            ...(withSpacing ? spacings.mlTy : {}),
-            borderWidth: 1,
-            borderColor: theme.tertiaryBorder
-          }}
+          style={withSpacing ? spacings.mlTy : undefined}
         >
-          <EyeIcon width={14} height={14} color={theme.iconTertiary} />
+          <EyeIcon width={12} height={12} color={theme.iconTertiary} />
         </BadgeWithPreset>
       )}
 
