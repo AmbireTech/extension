@@ -1,20 +1,14 @@
 import React from 'react'
-import { View } from 'react-native'
 
 import ExportIcon from '@common/assets/svg/ExportIcon'
-import ImportArrowIcon from '@common/assets/svg/ImportArrowIcon'
+import ImportIcon from '@common/assets/svg/ImportIcon'
 import SyncDevicesIcon from '@common/assets/svg/SyncDevicesIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import Button from '@common/components/Button'
+import SheetHeroIcon from '@common/components/SheetHeroIcon'
 import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
-import spacings from '@common/styles/spacings'
-import flexbox from '@common/styles/utils/flexbox'
-
-// ExportIcon rotates itself into an up arrow, which is not the icon of the design.
-// Overriding the style undoes it, leaving the arrow that leaves the box to the right.
-const EXPORT_ICON_STYLE = { ...spacings.mrTy, transform: [{ rotate: '0deg' }] }
 
 interface Props {
   sheetRef: React.RefObject<any>
@@ -37,9 +31,7 @@ const SyncBottomSheet = ({ sheetRef, closeBottomSheet, onExportPress, onImportPr
         handleClose={closeBottomSheet}
         title={isMobile ? t('Sync with extension') : t('Sync with mobile')}
       />
-      <View style={[flexbox.alignCenter, spacings.mb2Xl]}>
-        <SyncDevicesIcon />
-      </View>
+      <SheetHeroIcon Icon={SyncDevicesIcon} />
       <Button
         type="tertiary"
         text={isMobile ? t('Export to extension') : t('Export to mobile')}
@@ -47,7 +39,7 @@ const SyncBottomSheet = ({ sheetRef, closeBottomSheet, onExportPress, onImportPr
         childrenPosition="left"
         testID="sync-export-option"
       >
-        <ExportIcon width={20} height={20} style={EXPORT_ICON_STYLE} />
+        <ExportIcon width={20} height={20} />
       </Button>
       <Button
         type="tertiary"
@@ -57,7 +49,7 @@ const SyncBottomSheet = ({ sheetRef, closeBottomSheet, onExportPress, onImportPr
         hasBottomSpacing={false}
         testID="sync-import-option"
       >
-        <ImportArrowIcon width={20} height={20} style={spacings.mrTy} />
+        <ImportIcon width={20} height={20} />
       </Button>
     </BottomSheet>
   )

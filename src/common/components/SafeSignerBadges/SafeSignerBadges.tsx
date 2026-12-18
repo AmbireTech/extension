@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { Account } from '@ambire-common/interfaces/account'
-import { SAFE_ICON_BACKGROUND_COLOR, SAFE_ICON_SYMBOL_COLOR } from '@common/assets/svg/SafeIcon'
+import { SAFE_ICON_BACKGROUND_COLOR, SAFE_ICON_SYMBOL_COLOR } from '@common/assets/svg/SafeLogo'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
 import Text from '@common/components/Text'

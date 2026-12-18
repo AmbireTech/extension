@@ -6,11 +6,12 @@ import { WARNINGS } from '@ambire-common/consts/signAccountOp/errorHandling'
 import { Network } from '@ambire-common/interfaces/network'
 import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
+import { isNegligibleSimulationReceive } from '@ambire-common/libs/portfolio/helpers'
 import { TokenResult } from '@ambire-common/libs/portfolio/interfaces'
 import { IncomingTokenSaleRisk } from '@ambire-common/libs/sellCheck/sellCheck'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import Alert from '@common/components/Alert'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
@@ -85,7 +86,13 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
 
       if (!pendingData || !pendingData.isReady || !pendingData.result) return []
 
-      return tokens.filter((token) => token.chainId === network.chainId && !!token.simulationAmount)
+      // Dust is left out here, so a transaction that only adds dust shows "No changes"
+      return tokens.filter(
+        (token) =>
+          token.chainId === network.chainId &&
+          !!token.simulationAmount &&
+          !isNegligibleSimulationReceive(token)
+      )
     }
     return []
   }, [isCurrentAccountOpSimulated, network, portfolioState, signAccountOpState?.accountOp, tokens])
@@ -237,8 +244,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
 
     if (simulationErrorMsg) return 'error'
 
-    if (pendingSendCollection.length || pendingReceiveCollection.length || pendingTokens.length)
-      return 'changes'
+    if (hasAssetsOut || hasAssetsIn) return 'changes'
 
     // no-changes from here
     if (
@@ -257,9 +263,8 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
     signAccountOpState?.account,
     isViewOnly,
     simulationErrorMsg,
-    pendingSendCollection.length,
-    pendingReceiveCollection.length,
-    pendingTokens.length,
+    hasAssetsOut,
+    hasAssetsIn,
     network?.rpcNoStateOverride
   ])
 
@@ -325,6 +330,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
         <View style={[!isCompactLayout && flexbox.directionRow, flexbox.flex1]}>
           {hasAssetsOut && (
             <View
+              testID="simulation-assets-out"
               style={[
                 styles.simulationContainer,
                 !isCompactLayout && styles.simulationContainerWide,
@@ -421,6 +427,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
           )}
           {hasAssetsIn && (
             <View
+              testID="simulation-assets-in"
               style={[
                 styles.simulationContainer,
                 !isCompactLayout && styles.simulationContainerWide,
@@ -549,7 +556,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
               flexbox.alignCenter
             ]}
           >
-            <SuccessIcon color={theme.successDecorative} />
+            <CheckCircleIcon color={theme.successDecorative} />
             <Text
               color={theme.successDecorative}
               style={[spacings.mlSm, flexbox.flex1]}

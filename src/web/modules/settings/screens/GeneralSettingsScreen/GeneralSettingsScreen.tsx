@@ -3,6 +3,7 @@ import { View } from 'react-native'
 
 import AvatarTypeControlOption from '@common/modules/settings/components/General/AvatarTypeControlOption'
 import BorrowedFundsControlOption from '@common/modules/settings/components/General/BorrowedFundsControlOption'
+import NameServicesControlOption from '@common/modules/settings/components/General/NameServicesControlOption'
 import LogLevelControlOption from '@common/modules/settings/components/General/LogLevelControlOption'
 import ThemeControlOption from '@common/modules/settings/components/General/ThemeControlOption'
 // import { isProd } from '@common/config/env'
@@ -33,6 +34,7 @@ const GeneralSettingsScreen = () => {
         <NotificationsControlOption />
         <ThemeControlOption />
         <AvatarTypeControlOption />
+        <NameServicesControlOption />
         <BorrowedFundsControlOption />
       </View>
       <SettingsPageHeader title="Support tools" />

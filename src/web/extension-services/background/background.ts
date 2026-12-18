@@ -115,6 +115,10 @@ import {
 } from '@web/extension-services/privacy-pools-prover/offscreenPrivacyPools'
 import AmbireIceController from '@web/modules/hardware-wallet/ambire-ice/AmbireIceController'
 import AmbireIceSigner from '@web/modules/hardware-wallet/ambire-ice/AmbireIceSigner'
+import {
+  AMBIRE_ICE_PASSPHRASE_PROMPT,
+  cancelAmbireIcePassphrase
+} from '@web/modules/hardware-wallet/ambire-ice/passphrasePrompt'
 import LedgerController from '@web/modules/hardware-wallet/controllers/LedgerController'
 import OneKeyController from '@web/modules/hardware-wallet/controllers/OneKeyController'
 import PQ1Controller from '@web/modules/hardware-wallet/controllers/PQ1Controller'
@@ -379,7 +383,14 @@ const init = async () => {
   )
   trezorCtrl = new TrezorController(windowManager as UiManager['window'])
   oneKeyCtrl = new OneKeyController()
-  const ambireIceCtrl = isAmbireIceEnabled ? new AmbireIceController() : undefined
+  const ambireIceCtrl = isAmbireIceEnabled
+    ? new AmbireIceController({
+        isOpen: () => pm.ports.length > 0,
+        setIsPromptShown: (isShown) => {
+          pm.send('> ui', { method: AMBIRE_ICE_PASSPHRASE_PROMPT, params: { isShown } })
+        }
+      })
+    : undefined
 
   // Skip adding custom headers and URL modifications for 3rd party URLs
   // (only internal Ambire APIs need the x-app-* headers and tracking params)
@@ -421,7 +432,8 @@ const init = async () => {
       getAccountKeysCount({
         accountAddr: currentAccount.addr,
         keys: mainCtrl.keystore.keys,
-        accounts: mainCtrl.accounts.accounts
+        accounts: mainCtrl.accounts.accounts,
+        accountStates: mainCtrl.accounts.accountStates
       })
     const currentBalance = mainCtrl.selectedAccount.portfolio.totalBalance
     if (
@@ -956,6 +968,9 @@ browser.runtime.onConnect.addListener(async (port: Port) => {
 
     pm.addDisconnectListener(port.id, (disconnectedPort) => {
       mainCtrl.ui.removeView(port.id)
+      // Nowhere left to enter the Ambire Ice passphrase, so the request waiting for it fails now
+      // rather than at its timeout
+      if (!pm.ports.length) cancelAmbireIcePassphrase()
       // Not awaited - nothing below depends on the cleanup finishing
       handleCleanUpOnPortDisconnect({
         port,

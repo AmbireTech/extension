@@ -8,6 +8,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
+import SafetyChecksOverlay from '@common/modules/sign-account-op/components/SafetyChecksOverlay'
 import Main from '@common/modules/sign-message/components/Contents/main'
 import SignInWithEthereum from '@common/modules/sign-message/components/Contents/signInWithEthereum'
 import KeySelect from '@common/modules/sign-message/components/KeySelect'
@@ -60,6 +61,10 @@ const SignMessageScreen = () => {
     holdToProceedCompleteText,
     hasSafetyBanners,
     holdToProceedButtonType,
+    currentBannersKey,
+    notReadyButtonText,
+    shouldHoldToProceedWithSafe,
+    acknowledgeBanners,
     isResolveActionDisabled,
     warningToConfirmBeforeSign,
     warningModalRef,
@@ -80,6 +85,7 @@ const SignMessageScreen = () => {
 
   return (
     <SmallNotificationWindowWrapper>
+      <SafetyChecksOverlay shouldBeVisible={signMessageState.safetyChecksLoading} />
       <TabLayoutContainer
         width="full"
         header={<ActionHeader />}
@@ -103,6 +109,7 @@ const SignMessageScreen = () => {
                   </View>
                 )}
                 <SafeFooter
+                  key={userRequest.id}
                   account={account}
                   isSignLoading={signStatus === 'LOADING'}
                   onSign={setSigner}
@@ -112,6 +119,12 @@ const SignMessageScreen = () => {
                   threshold={threshold}
                   // the first signer from the array is the current one
                   signingKeyAddr={signMessageState.signers?.[0]?.addr || ''}
+                  isSignDisabled={isResolveActionDisabled}
+                  notReadyButtonText={notReadyButtonText}
+                  shouldHoldToProceed={shouldHoldToProceedWithSafe}
+                  holdToProceedButtonType={holdToProceedButtonType}
+                  holdToProceedKey={currentBannersKey}
+                  onAcknowledgeBanners={acknowledgeBanners}
                   onReject={handleReject}
                 />
               </>
@@ -139,6 +152,8 @@ const SignMessageScreen = () => {
                     resolveNode: (
                       <View style={isWideFooterLayout ? flexbox.flex1 : undefined}>
                         <HoldToProceedButton
+                          // Starts the hold over for another message or when the warnings change
+                          key={currentBannersKey}
                           testID="button-sign"
                           style={
                             isWideFooterLayout

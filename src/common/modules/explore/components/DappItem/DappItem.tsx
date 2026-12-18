@@ -6,7 +6,7 @@ import { Dapp } from '@ambire-common/interfaces/dapp'
 import ConnectedIcon from '@common/assets/svg/ConnectedIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import StarIcon from '@common/assets/svg/StarIcon'
-import TwitterIcon from '@common/assets/svg/TwitterIcon'
+import TwitterLogo from '@common/assets/svg/TwitterLogo'
 import Badge from '@common/components/Badge'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import ManifestImage from '@common/components/ManifestImage'
@@ -260,7 +260,7 @@ const DappItem = (dapp: DappItemProps) => {
                       {...bindXIconAnimation}
                       onPress={() => openInTab({ url: `https://x.com/${twitter}` })}
                     >
-                      <TwitterIcon width={20} height={20} />
+                      <TwitterLogo width={20} height={20} />
                     </AnimatedPressable>
                   )}
                   {!isInSettings && (

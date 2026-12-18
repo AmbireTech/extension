@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react'
 
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
@@ -41,7 +41,7 @@ const LatticeConnectScreen = () => {
           title={t('Connect Lattice1')}
           withScroll
         >
-          <GridPlusIcon
+          <GridPlusBadgeIcon
             style={[flexbox.alignSelfCenter, spacings.mbXl]}
             width={ICON_SIZE}
             height={ICON_SIZE}

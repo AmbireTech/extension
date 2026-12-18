@@ -5,7 +5,7 @@ import { View } from 'react-native'
 import { Account } from '@ambire-common/interfaces/account'
 import AmbireLogo from '@common/assets/svg/AmbireLogo'
 import LedgerLetterIcon from '@common/assets/svg/LedgerLetterIcon'
-import MetamaskIcon from '@common/assets/svg/Metamask/MetamaskIcon'
+import MetamaskLogo from '@common/assets/svg/MetamaskLogo'
 import Alert from '@common/components/Alert'
 import Badge from '@common/components/Badge'
 import BottomSheet from '@common/components/BottomSheet'
@@ -267,7 +267,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                                 <AmbireLogo width={20} height={20} />
                               )}
                               {delegatedContractName === 'METAMASK' && (
-                                <MetamaskIcon width={20} height={20} />
+                                <MetamaskLogo width={20} height={20} />
                               )}
                               {delegatedContractName === 'UNKNOWN' && (
                                 <Badge type="success" text={t('Unknown')} />

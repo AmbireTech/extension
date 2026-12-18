@@ -9,7 +9,7 @@ import {
   OpenExplorerButton
 } from '@benzin/screens/BenzinScreen/components/Buttons/Buttons'
 import useBenzin from '@benzin/screens/BenzinScreen/hooks/useBenzin'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Button from '@common/components/Button'
 import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
@@ -137,11 +137,7 @@ const BenzinScreen = () => {
             size="regular"
             text={pendingRequests.length ? t('Proceed to Next Request') : t('Close')}
           >
-            {!!pendingRequests.length && (
-              <View style={spacings.pl}>
-                <RightArrowIcon color={theme.onAccent} />
-              </View>
-            )}
+            {!!pendingRequests.length && <ChevronRightIcon color={theme.onAccent} />}
           </Button>
         </View>
       </Benzin>

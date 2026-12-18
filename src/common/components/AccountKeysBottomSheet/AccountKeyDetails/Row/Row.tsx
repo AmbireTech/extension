@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { View } from 'react-native'
 
-import InformationIcon from '@common/assets/svg/InformationIcon'
+import InfoFilledIcon from '@common/assets/svg/InfoFilledIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
@@ -44,7 +44,7 @@ const Row: FC<Props> = ({ rowKey, value, tooltip, suffix }) => {
         {tooltip && (
           <>
             {' '}
-            <InformationIcon
+            <InfoFilledIcon
               color={theme.infoDecorative}
               width={14}
               height={14}

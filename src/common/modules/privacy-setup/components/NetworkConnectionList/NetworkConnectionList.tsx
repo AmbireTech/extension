@@ -2,7 +2,7 @@ import React, { FC, useCallback, useState } from 'react'
 import { View } from 'react-native'
 
 import type { Network } from '@ambire-common/interfaces/network'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import HoverablePressable from '@common/components/HoverablePressable'
 import ItemPanel from '@common/components/ItemPanel'
@@ -59,7 +59,7 @@ const NetworkConnectionRow: FC<{
           {connectionLabel}
         </Text>
       </View>
-      <RightArrowIcon color={theme.iconPrimary} />
+      <ChevronRightIcon color={theme.iconPrimary} />
     </HoverablePressable>
   )
 }

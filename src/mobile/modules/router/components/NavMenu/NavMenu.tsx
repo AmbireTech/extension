@@ -2,9 +2,9 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import DiscordIcon from '@common/assets/svg/DiscordIcon'
-import TelegramIcon from '@common/assets/svg/TelegramIcon'
-import TwitterIcon from '@common/assets/svg/TwitterIcon'
+import DiscordLogo from '@common/assets/svg/DiscordLogo'
+import TelegramLogo from '@common/assets/svg/TelegramLogo'
+import TwitterLogo from '@common/assets/svg/TwitterLogo'
 import { DISCORD_URL, TELEGRAM_URL, TWITTER_URL } from '@common/constants/social'
 import useTheme from '@common/hooks/useTheme'
 import SettingsLink from '@common/modules/settings/components/SettingsLink'
@@ -19,9 +19,9 @@ import {
 import getStyles from './styles'
 
 export const SOCIAL = [
-  { Icon: TwitterIcon, url: TWITTER_URL, label: 'X' },
-  { Icon: TelegramIcon, url: TELEGRAM_URL, label: 'Telegram' },
-  { Icon: DiscordIcon, url: DISCORD_URL, label: 'Discord' }
+  { Icon: TwitterLogo, url: TWITTER_URL, label: 'X' },
+  { Icon: TelegramLogo, url: TELEGRAM_URL, label: 'Telegram' },
+  { Icon: DiscordLogo, url: DISCORD_URL, label: 'Discord' }
 ]
 
 const NavMenu = () => {

@@ -1,5 +1,6 @@
 import React, { FC, useMemo } from 'react'
 
+import { getPrimaryName } from '@ambire-common/services/nameResolvers'
 import { getAddressCaught } from '@ambire-common/utils/getAddressCaught'
 import Avatar from '@common/components/Avatar'
 import useController from '@common/hooks/useController'
@@ -23,9 +24,9 @@ const InlineAddressAvatar: FC<Props> = ({ address, shouldShow }) => {
     () => accounts?.find((a) => a.addr === checksummedAddress),
     [accounts, checksummedAddress]
   )
-  const isEnsAddress = !!domains?.[checksummedAddress]?.names?.ens
+  const hasName = !!getPrimaryName(domains?.[checksummedAddress]?.names)
 
-  if (!shouldShow || (!isEnsAddress && !account)) return null
+  if (!shouldShow || (!hasName && !account)) return null
 
   return (
     <Avatar

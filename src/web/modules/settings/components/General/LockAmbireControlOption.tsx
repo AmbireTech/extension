@@ -52,7 +52,7 @@ const LockAmbireControlOption = () => {
         text={hasPasswordSecret ? t('Lock') : 'Create'}
         onPress={hasPasswordSecret ? handleLockAmbire : handleGoToDevicePasswordSet}
       >
-        <LockIcon width={20} height={20} color={theme.onAccent} style={spacings.mrMi} />
+        <LockIcon width={20} height={20} color={theme.onAccent} />
       </Button>
     </ControlOption>
   )

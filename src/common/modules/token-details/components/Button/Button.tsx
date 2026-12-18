@@ -27,7 +27,6 @@ interface Props {
   onPress: (token: TokenResult) => void
   icon: any
   token: TokenResult
-  strokeWidth?: number
   isDisabled?: boolean
   tooltipText?: string
   testID?: string
@@ -50,7 +49,6 @@ interface Props {
 
 const TokenDetailsButton: FC<Props> = ({
   id,
-  strokeWidth,
   iconWidth = 28,
   iconColor,
   text: btnText,
@@ -124,7 +122,6 @@ const TokenDetailsButton: FC<Props> = ({
           <Icon
             color={isHovered ? theme.primaryAccent : iconColor || theme.primaryText}
             width={shouldUseSmallLayout ? Math.round(iconWidth * 0.8) : iconWidth}
-            strokeWidth={strokeWidth}
           />
         </Animated.View>
         <Text
