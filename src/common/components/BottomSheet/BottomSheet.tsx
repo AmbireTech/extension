@@ -8,7 +8,9 @@ import {
   ScrollViewProps,
   SectionList,
   SectionListProps,
-  View
+  StyleSheet,
+  View,
+  ViewStyle
 } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -258,7 +260,17 @@ const BottomSheet: React.FC<BottomSheetProps> = (props: BottomSheetProps) => {
   }, [adjustToContentHeight, customRenderer, modalHeight])
   const isFixedHeight = detents !== AUTO_DETENTS
 
+  // The header keeps this one, as it holds the title row with the X
   const horizontalPadding = isModal ? SPACING_LG : SPACING_SM
+  // Side padding a caller sets on the sheet (often 0, to pad its parts itself) is the content's,
+  // and the footer's too, so its buttons line up with the content
+  const contentHorizontalPadding = useMemo(() => {
+    const { paddingHorizontal, padding }: ViewStyle = StyleSheet.flatten(style) ?? {}
+    const callerPadding = paddingHorizontal ?? padding
+    if (typeof callerPadding === 'number') return callerPadding
+
+    return horizontalPadding
+  }, [horizontalPadding, style])
   const hasGrabber = withHandle && !isModal
   const topPadding = hasGrabber ? BELOW_GRABBER_PADDING : SPACING_SM
 
@@ -303,10 +315,10 @@ const BottomSheet: React.FC<BottomSheetProps> = (props: BottomSheetProps) => {
   const stickyHeaderLayout = useMemo<SheetStickyHeaderLayout>(
     () => ({
       offset: contentTopPaddingStyle.paddingTop,
-      sidePadding: isSectionHeaderGlass ? horizontalPadding : 0,
+      sidePadding: isSectionHeaderGlass ? contentHorizontalPadding : 0,
       scrollValueRef: stickyScrollValueRef
     }),
-    [contentTopPaddingStyle.paddingTop, isSectionHeaderGlass, horizontalPadding]
+    [contentTopPaddingStyle.paddingTop, isSectionHeaderGlass, contentHorizontalPadding]
   )
   // Above the keyboard the footer keeps only a small gap, as the keyboard covers the safe area
   const footerOptions = useMemo(
@@ -473,12 +485,12 @@ const BottomSheet: React.FC<BottomSheetProps> = (props: BottomSheetProps) => {
               removeClippedSubviews={isiOS ? false : listProps.removeClippedSubviews}
               style={[
                 listProps.style,
-                isSectionHeaderGlass && { marginHorizontal: -horizontalPadding }
+                isSectionHeaderGlass && { marginHorizontal: -contentHorizontalPadding }
               ]}
               contentContainerStyle={[
                 sharedScrollProps.contentContainerStyle,
                 listProps.contentContainerStyle,
-                isSectionHeaderGlass && { paddingHorizontal: horizontalPadding },
+                isSectionHeaderGlass && { paddingHorizontal: contentHorizontalPadding },
                 contentTopPaddingStyle
               ]}
             />
@@ -582,11 +594,11 @@ const BottomSheet: React.FC<BottomSheetProps> = (props: BottomSheetProps) => {
   )
   const footerStyle = useMemo(
     () => ({
-      paddingHorizontal: horizontalPadding,
+      paddingHorizontal: contentHorizontalPadding,
       paddingBottom: footerBottomPadding,
       backgroundColor: theme[backgroundColor]
     }),
-    [horizontalPadding, footerBottomPadding, theme, backgroundColor]
+    [contentHorizontalPadding, footerBottomPadding, theme, backgroundColor]
   )
   const sheetStyle = useMemo(
     () => [

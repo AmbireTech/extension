@@ -157,7 +157,7 @@ const NetworkSelector = ({
         backgroundColor: theme.tertiaryBackground
       }}
       leftIcon={() => <SearchIcon color={theme.secondaryText} />}
-      leftIconStyle={spacings.plSm}
+      leftIconStyle={spacings.pl}
       inputStyle={spacings.plTy}
       placeholder={t('Search network...')}
       value={search}

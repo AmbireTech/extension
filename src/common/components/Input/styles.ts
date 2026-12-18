@@ -68,7 +68,8 @@ const getStyles = (theme: ThemeProps) =>
     // The hint and the label: 6 from the field and 16 in, on the line of the field's text
     bottomLabel: {
       ...spacings.ph,
-      marginTop: FIELD_LABEL_GAP
+      marginTop: FIELD_LABEL_GAP,
+      lineHeight: BOTTOM_LABEL_LINE_HEIGHT
     },
     label: {
       ...spacings.ph,

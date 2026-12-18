@@ -764,7 +764,9 @@ const NetworkForm = ({
         isWeb && flexbox.alignEnd,
         // In a sheet's footer the footer spaces them from the form
         !footerHostName && !isMobile && spacings.ptXl,
-        !!footerHostName && spacings.ptSm
+        !!footerHostName && spacings.ptSm,
+        // The sheet leaves its side padding to the form, so the buttons keep the form's line
+        !!footerHostName && isWeb && spacings.phXl
       ]}
     >
       {selectedChainId === 'add-custom-network' ? (

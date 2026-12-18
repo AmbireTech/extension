@@ -342,7 +342,9 @@ const ToTokenSelect: React.FC<Props> = ({
         // switch tokens button, and the amount column beside it carries the gap
         ...(isWeb ? {} : spacings.mrMd)
       }}
-      selectStyle={{ ...spacings.plTy, ...spacings.prSm }}
+      // Closer to the edge on the left, for the token's round icon; the chevron sits as far in as
+      // a field's
+      selectStyle={spacings.plTy}
       stickySectionHeadersEnabled
     />
   )

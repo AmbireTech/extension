@@ -16,6 +16,7 @@ import {
   TOAST_CLOSE_BACKGROUND_COLOR,
   TOAST_CLOSE_SIZE,
   TOAST_PADDING,
+  TOAST_PADDING_LEFT,
   TOAST_RADIUS
 } from './helpers'
 import { ParsedTextLink } from './types'
@@ -52,7 +53,7 @@ const Toast = ({
     >
       <View
         style={[
-          { padding: TOAST_PADDING },
+          { padding: TOAST_PADDING, paddingLeft: TOAST_PADDING_LEFT },
           flexbox.directionRow,
           { borderRadius: TOAST_RADIUS },
           {

@@ -17,6 +17,15 @@ export const SPACING_2XL: number = 48
 export const SPACING_3XL: number = 64
 export const SPACING_4XL: number = 96
 
+/**
+ * The gap from the safe-area line to the top of a screen's first card, and of a toast, which
+ * lines up with it. Devices with a notch or Dynamic Island already reserve a gap below it within
+ * the top inset, so the full gap would make the space above the card visibly larger than the
+ * horizontal one. Devices without a notch (and web, where the inset is 0) get the gap in full
+ */
+export const getTopContentGap = (safeAreaTop: number) =>
+  safeAreaTop > SPACING_XL ? SPACING_MI : SPACING_SM
+
 // Spacings by role, from the design's spacing table. Every spacing is even and from the scale
 // above; 6 only between a field and its label or hint.
 /** The one screen edge on phone-sized views: cards, rows, fields, buttons and floating bars */

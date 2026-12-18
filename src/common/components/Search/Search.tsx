@@ -51,7 +51,7 @@ const Search = ({
           leftIcon={hasLeftIcon ? () => <SearchIcon color={theme.secondaryText} /> : leftIcon}
           placeholder={placeholder}
           style={style}
-          leftIconStyle={spacings.plSm}
+          leftIconStyle={spacings.pl}
           inputStyle={{
             ...spacings.plTy,
             height: '100%'

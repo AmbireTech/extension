@@ -145,14 +145,17 @@ const getStyles = (theme: ThemeProps) =>
       borderTopColor: theme.primaryBorder,
       borderTopWidth: 1,
       backgroundColor: theme.primaryBackground,
-      ...(isMobile ? spacings.phSm : spacings.phLg),
+      // On the content's line: the sheet leaves its side padding to it
+      ...spacings.phSm,
       ...(isMobile ? spacings.ptSm : spacings.pv)
     },
     footerButtonsRow: {
       ...flexbox.directionRow,
       ...flexbox.justifySpaceBetween,
       ...flexbox.alignCenter,
-      ...(isMobile ? { columnGap: BUTTONS_ROW_GAP, ...spacings.mbSm } : {})
+      // Keeps the buttons apart when their labels fill the row
+      columnGap: BUTTONS_ROW_GAP,
+      ...(isMobile ? spacings.mbSm : {})
     },
     footerRightButtonsGroup: {
       ...flexbox.directionRow,

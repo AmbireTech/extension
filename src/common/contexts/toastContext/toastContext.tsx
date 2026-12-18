@@ -5,8 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import AboveSheetsOverlay from '@common/components/AboveSheetsOverlay'
 import ToastComponent from '@common/components/Toast'
 import { isWeb } from '@common/config/env'
-import { HEADER_HEIGHT } from '@common/modules/header/components/Header/Header'
-import { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { getTopContentGap, SPACING, SPACING_TY } from '@common/styles/spacings'
 import { Portal } from '@gorhom/portal'
 
 import styles from './styles'
@@ -87,7 +86,9 @@ const ToastProvider = ({ children }: Props) => {
     [setToasts, removeToast]
   )
 
-  const topInset = insets.top + (isWeb ? HEADER_HEIGHT : SPACING_SM)
+  // On a phone, level with the top of the screen's first card, the dashboard overview's included.
+  // On web, 16 from the top, the one screen edge
+  const topInset = isWeb ? SPACING : insets.top + getTopContentGap(insets.top)
 
   return (
     <ToastContext.Provider

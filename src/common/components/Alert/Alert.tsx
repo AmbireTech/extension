@@ -12,7 +12,7 @@ import IconButton from '@common/components/IconButton'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import spacings from '@common/styles/spacings'
+import spacings, { ICON_TEXT_GAP } from '@common/styles/spacings'
 import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
@@ -185,7 +185,7 @@ const Alert = ({
       size="small"
       hasBottomSpacing={false}
       {...secondaryButtonProps}
-      style={[spacings.mlTy, spacings.mtTy, secondaryButtonProps.style] as StyleProp<ViewStyle>}
+      style={[spacings.mlTy, spacings.mtSm, secondaryButtonProps.style] as StyleProp<ViewStyle>}
     />
   )
 
@@ -234,7 +234,8 @@ const Alert = ({
       text
     ))
 
-  const titleRowMarginBottom = text ? (!isSmall ? spacings.mbTy : spacings.mbMi) : {}
+  // The title and the text read as one paragraph
+  const titleRowMarginBottom = text ? spacings.mbMi : {}
 
   return (
     <View
@@ -270,7 +271,7 @@ const Alert = ({
       {/* In a column of its own, so the title, the text, the buttons and the children all start
           at the same left edge, after the icon */}
       {!!withIcon && (
-        <View style={spacings.mrMi}>
+        <View style={{ marginRight: ICON_TEXT_GAP }}>
           {CustomIcon ? (
             <CustomIcon width={24} height={24} />
           ) : (
@@ -300,7 +301,13 @@ const Alert = ({
             <View
               style={[flexbox.directionRow, flexbox.alignStart, !!title && titleRowMarginBottom]}
             >
-              <View style={[flexbox.flex1, !!withIcon && ICON_ALIGNED_TITLE_STYLE]}>
+              <View
+                style={[
+                  flexbox.flex1,
+                  !!closeButton && spacings.mrSm,
+                  !!withIcon && ICON_ALIGNED_TITLE_STYLE
+                ]}
+              >
                 {title ? titleContent : textContent}
               </View>
               {closeButton}
@@ -309,7 +316,7 @@ const Alert = ({
             {(!!buttonProps || !!secondaryButtonProps) && (
               <View style={[flexbox.directionRow, flexbox.wrap, flexbox.justifyEnd]}>
                 {secondaryButton}
-                {renderButton({ ...spacings.mlTy, ...spacings.mtTy })}
+                {renderButton({ ...spacings.mlTy, ...spacings.mtSm })}
               </View>
             )}
           </>

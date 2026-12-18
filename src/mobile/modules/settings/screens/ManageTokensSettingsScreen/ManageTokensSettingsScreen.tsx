@@ -155,7 +155,7 @@ const ManageTokensSettingsScreen = () => {
               height: FILTERS_HEIGHT,
               ...spacings.prSm,
               // Matches the search input's left icon inset, so both icons align
-              ...spacings.plSm,
+              ...spacings.pl,
               backgroundColor: theme.secondaryBackground
             }}
             bottomSheetTitle={t('Select network')}
