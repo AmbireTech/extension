@@ -2,6 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The badge's height, from the design */
@@ -21,8 +22,7 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.justifyCenter,
       ...spacings.phTy,
       height: BADGE_HEIGHT,
-      // A full pill
-      borderRadius: BADGE_HEIGHT / 2
+      borderRadius: getPillRadius(BADGE_HEIGHT)
     },
     container: {
       ...flexbox.directionRow

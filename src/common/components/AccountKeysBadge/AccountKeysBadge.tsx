@@ -16,7 +16,7 @@ import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 const LEADING_ICON_SIZE = 16
@@ -67,7 +67,7 @@ const ViewOnlyBadge = React.memo(({ style }: { style?: ViewStyle }) => {
         flexbox.alignCenter,
         {
           height: BADGE_HEIGHT,
-          borderRadius: BADGE_HEIGHT / 2,
+          borderRadius: getPillRadius(BADGE_HEIGHT),
           // The grey of a default badge
           backgroundColor: theme.fill,
           overflow: 'hidden'
@@ -136,7 +136,7 @@ const AccountKeysBadge = ({ account, accountKeys }: Props) => {
         {
           height: BADGE_HEIGHT,
           maxWidth: '100%',
-          borderRadius: BADGE_HEIGHT / 2,
+          borderRadius: getPillRadius(BADGE_HEIGHT),
           overflow: 'hidden',
           backgroundColor: theme.secondaryAccent100
         }
