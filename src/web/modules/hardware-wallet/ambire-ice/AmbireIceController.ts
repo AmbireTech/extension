@@ -1,4 +1,5 @@
 /// <reference types="w3c-web-usb" />
+import { captureException } from '@common/config/analytics/CrashAnalytics.web'
 import type {
   TrezorControllerInterface,
   TrezorWalletSDK
@@ -61,9 +62,16 @@ class AmbireIceController implements TrezorControllerInterface {
     this.unlockedPathKeyAddr = ''
   }
 
-  // A request already on the device can't be cancelled from here, the user rejects it on the
-  // device. There's no popup to close either, unlike with Trezor Connect.
-  async signingCleanup() {}
+  // Rejects the request the device asks the user to confirm. A request that isn't on the device
+  // yet still reaches it. There's no popup to close, unlike with Trezor Connect.
+  async signingCleanup() {
+    try {
+      await this.#client.cancel()
+    } catch (error) {
+      console.error('Ambire Ice: failed to cancel the request on the device', error)
+      captureException(error)
+    }
+  }
 }
 
 export default AmbireIceController
