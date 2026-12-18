@@ -1,25 +1,25 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import AddFromCurrentRecoveryPhraseIcon from '@common/assets/svg/AddFromCurrentRecoveryPhraseIcon'
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
-import HWIcon from '@common/assets/svg/HWIcon'
-import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
+import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
+import HardwareWalletIcon from '@common/assets/svg/HardwareWalletIcon'
+import PersonPlusIcon from '@common/assets/svg/PersonPlusIcon'
 import ImportJsonIcon from '@common/assets/svg/ImportJsonIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
 import NfcIcon from '@common/assets/svg/NfcIcon'
-import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
+import OneKeyBadgeIcon from '@common/assets/svg/OneKeyBadgeIcon'
 import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import PrivacyPoolsIcon from '@common/assets/svg/PrivacyPoolsIcon'
 import PrivateKeyIcon from '@common/assets/svg/PrivateKeyIcon'
-import ReceiveIcon from '@common/assets/svg/ReceiveIcon'
+import QrBadgeIcon from '@common/assets/svg/QrBadgeIcon'
 import SafeBadgeIcon, { SAFE_BRAND_GREEN } from '@common/assets/svg/SafeBadgeIcon'
 import SeedPhraseIcon from '@common/assets/svg/SeedPhraseIcon'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
-import ViewOnlyIcon from '@common/assets/svg/ViewOnlyIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
@@ -27,7 +27,6 @@ import Option from '@common/components/Option'
 import { isAmbireIceEnabled, isMobile, isPrivacyPoolsSupported, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import AddPrivacyPoolsAccountBottomSheet from '@common/modules/account-select/components/AddPrivacyPoolsAccountBottomSheet'
 import SavedSeedPhrasesBottomSheet from '@common/modules/account-select/components/SavedSeedPhrasesBottomSheet'
 import useCreateNewSeedAccount from '@common/modules/auth/hooks/useCreateNewSeedAccount'
@@ -57,7 +56,6 @@ const AddAccount = ({
   showImportOnly?: boolean
 }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { goToNextRoute } = useOnboardingNavigation()
   const initAccountPicker = useAccountPickerHardwareInit()
   // Trezor connects from here, as its own window asks for the device
@@ -117,9 +115,18 @@ const AddAccount = ({
           testID: 'trezor-option'
         },
         {
+          key: 'lattice',
+          text: t('GridPlus'),
+          icon: GridPlusBadgeIcon,
+          onPress: () => {
+            goToNextRoute(ROUTES.latticeConnect)
+          },
+          testID: 'lattice-option'
+        },
+        {
           key: 'qr',
           text: t('QR-based'),
-          icon: ReceiveIcon,
+          icon: QrBadgeIcon,
           onPress: () => {
             goToNextRoute(ROUTES.qrConnect)
           },
@@ -133,9 +140,7 @@ const AddAccount = ({
             {
               key: 'ambire-ice',
               text: t('Ambire Ice'),
-              icon: AmbireLogoSquare,
-              // Monochrome like the other hardware wallet logos, not the logo's default purple tint
-              iconProps: { color: theme.iconPrimary },
+              icon: AmbireIceBadgeIcon,
               onPress: () => {
                 goToNextRoute(WEB_ROUTES.ambireIceConnect)
               },
@@ -164,7 +169,7 @@ const AddAccount = ({
       {
         key: 'onekey',
         text: t('OneKey'),
-        icon: OneKeyIcon,
+        icon: OneKeyBadgeIcon,
         onPress: () => {
           goToNextRoute(WEB_ROUTES.oneKeyConnect)
         },
@@ -173,7 +178,7 @@ const AddAccount = ({
       {
         key: 'lattice',
         text: t('GridPlus'),
-        icon: GridPlusIcon,
+        icon: GridPlusBadgeIcon,
         onPress: () => {
           goToNextRoute(WEB_ROUTES.latticeConnect)
         },
@@ -182,7 +187,7 @@ const AddAccount = ({
       {
         key: 'qr',
         text: t('QR-based'),
-        icon: ReceiveIcon,
+        icon: QrBadgeIcon,
         onPress: () => {
           goToNextRoute(WEB_ROUTES.qrConnect)
         },
@@ -198,7 +203,7 @@ const AddAccount = ({
         testID: 'pq1-option'
       }
     ]
-  }, [connectHardwareWallet, goToNextRoute, t, theme.iconPrimary])
+  }, [connectHardwareWallet, goToNextRoute, t])
 
   const optionsNfc = useMemo(() => {
     if (!isMobile) return []
@@ -222,7 +227,7 @@ const AddAccount = ({
             {
               key: 'create-safe',
               text: t('Create'),
-              icon: AddCircularIcon,
+              icon: PlusCircleIcon,
               onPress: () => goToNextRoute(ROUTES.safeCreate),
               testID: 'create-safe'
             }
@@ -231,7 +236,7 @@ const AddAccount = ({
       {
         key: 'import-safe-by-address',
         text: t('Import by address'),
-        icon: ImportAccountIcon,
+        icon: PersonPlusIcon,
         onPress: () => goToNextRoute(ROUTES.safeImportAddress),
         testID: 'import-safe-by-address'
       },
@@ -312,7 +317,7 @@ const AddAccount = ({
         {!showImportOnly && (
           <Option
             text={t('Create new recovery phrase')}
-            icon={AddCircularIcon}
+            icon={PlusCircleIcon}
             onPress={createNewSeedAccount}
             testID="create-new-recovery-phrase"
             status="none"
@@ -331,7 +336,7 @@ const AddAccount = ({
         )}
         <ExpandableOptionSection
           dropdownText={t('Import an account')}
-          dropdownIcon={ImportAccountIcon}
+          dropdownIcon={PersonPlusIcon}
           dropdownTestID="import-account"
           options={optionsImportAccount}
           scrollViewRef={scrollViewRef}
@@ -341,7 +346,7 @@ const AddAccount = ({
         {!!optionsHW.length && (
           <ExpandableOptionSection
             dropdownText={t('Connect a hardware wallet')}
-            dropdownIcon={HWIcon}
+            dropdownIcon={HardwareWalletIcon}
             dropdownTestID="connect-hardware-wallet"
             options={optionsHW}
             scrollViewRef={scrollViewRef}
@@ -374,7 +379,7 @@ const AddAccount = ({
         {!showImportOnly && (
           <Option
             text={t('Watch an address')}
-            icon={ViewOnlyIcon}
+            icon={EyeIcon}
             onPress={() => goToNextRoute(ROUTES.viewOnlyAccountAdder)}
             testID="watch-an-address-button"
             status="none"

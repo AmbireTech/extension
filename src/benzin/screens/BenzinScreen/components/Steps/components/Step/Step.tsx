@@ -4,9 +4,9 @@ import { Animated, TextStyle, View, ViewStyle } from 'react-native'
 
 import { FinalizedStatusType } from '@benzin/screens/BenzinScreen/interfaces/steps'
 import { IS_MOBILE_UP_BENZIN_BREAKPOINT } from '@benzin/screens/BenzinScreen/styles'
-import ConfirmedIcon from '@common/assets/svg/ConfirmedIcon'
-import DiagonalRightArrowIcon from '@common/assets/svg/DiagonalRightArrowIcon'
-import RejectedIcon from '@common/assets/svg/RejectedIcon'
+import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
+import ArrowUpRightIcon from '@common/assets/svg/ArrowUpRightIcon'
+import CloseCircleFilledIcon from '@common/assets/svg/CloseCircleFilledIcon'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
@@ -107,7 +107,9 @@ const Step: FC<StepProps> = ({
     <View style={[styles.step, style]} testID={testID}>
       <View>
         {isCompleted && !hasFailed && (
-          <ConfirmedIcon
+          <CheckCircleFilledIcon
+            width={24}
+            height={24}
             color={theme.successDecorative}
             checkColor={theme.primaryBackground}
             style={styles.icon}
@@ -120,7 +122,12 @@ const Step: FC<StepProps> = ({
           <View style={[styles.circle, isNext ? styles.nextCircle : {}]} />
         )}
         {hasFailed && (
-          <RejectedIcon width={18} height={18} color={theme.errorDecorative} style={styles.icon} />
+          <CloseCircleFilledIcon
+            width={18}
+            height={18}
+            color={theme.errorDecorative}
+            style={styles.icon}
+          />
         )}
         {isCompleted && stepName !== 'finalized' && (
           <LinearGradient
@@ -213,7 +220,7 @@ const Step: FC<StepProps> = ({
                     ]
                   }}
                 >
-                  <DiagonalRightArrowIcon
+                  <ArrowUpRightIcon
                     color={theme.primaryAccent}
                     height={20}
                     width={20}

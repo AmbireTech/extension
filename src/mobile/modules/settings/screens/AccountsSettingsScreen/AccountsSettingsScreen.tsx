@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 
 import { Account as AccountInterface } from '@ambire-common/interfaces/account'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import DragIndicatorIcon from '@common/assets/svg/DragIndicatorIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountKeysBottomSheet from '@common/components/AccountKeysBottomSheet'
@@ -250,7 +250,7 @@ const AccountsSettingsScreen = () => {
             childrenPosition="left"
             style={{ ...flexbox.alignSelfCenter, width: '100%' }}
           >
-            <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
+            <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
           </Button>
           <Button
             testID="button-sync-with-extension"
@@ -262,7 +262,7 @@ const AccountsSettingsScreen = () => {
             childrenPosition="left"
             style={{ ...flexbox.alignSelfCenter, width: '100%' }}
           >
-            <SyncIcon width={24} height={24} color={theme.primaryText} style={spacings.mrTy} />
+            <SyncIcon width={20} height={20} color={theme.primaryText} />
           </Button>
         </>
       }

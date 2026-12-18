@@ -4,7 +4,7 @@ import { ColorValue, View } from 'react-native'
 
 import LockIcon from '@common/assets/svg/LockIcon'
 import TransactionsIcon from '@common/assets/svg/TransactionsIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import Text, { Props as TextProps } from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
@@ -101,7 +101,7 @@ const DAppPermissions: FC<{
       </Text>
       <DAppPermissionWrapper responsiveSizeMultiplier={responsiveSizeMultiplier}>
         <DAppPermissionIcon backgroundColor={theme.infoBackground}>
-          <VisibilityIcon
+          <EyeIcon
             width={responsiveSizeMultiplier * 24}
             height={responsiveSizeMultiplier * 24}
             color={theme.info300}

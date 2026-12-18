@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
+import { BadgeType } from '@common/components/Badge/types'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
@@ -15,6 +16,8 @@ type Props = {
   owner: SafeOwnerDetails
   /** Adds a divider under the row, for every row but the last one in its card */
   withDivider?: boolean
+  /** Shown in place of whether the user can sign as the owner, e.g. to tell it's added or removed */
+  badge?: { type: BadgeType; text: string }
   testID?: string
 }
 
@@ -24,7 +27,7 @@ const SHORTENED_ADDRESS_LENGTH = 13
  * An owner of the Safe from Safe create, as the personalize step shows it: its avatar, name,
  * where it comes from, address and whether the user can sign as it.
  */
-const SafeCreateOwnerRow = ({ owner, withDivider, testID }: Props) => {
+const SafeCreateOwnerRow = ({ owner, withDivider, badge: badgeOverride, testID }: Props) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const shortenedAddress = shortenAddress(owner.address, SHORTENED_ADDRESS_LENGTH)
@@ -34,12 +37,13 @@ const SafeCreateOwnerRow = ({ owner, withDivider, testID }: Props) => {
     : owner.source
 
   const badge = useMemo(() => {
+    if (badgeOverride) return badgeOverride
     if (owner.canSign) return { type: 'success' as const, text: t('Can sign') }
     // An account in the wallet that none of the wallet's keys can sign for
     if (owner.isInWallet) return { type: 'default' as const, text: t('View only') }
 
     return { type: 'default' as const, text: t('Not in your wallet') }
-  }, [owner.canSign, owner.isInWallet, t])
+  }, [badgeOverride, owner.canSign, owner.isInWallet, t])
 
   return (
     <>

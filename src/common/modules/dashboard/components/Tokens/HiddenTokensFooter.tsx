@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react'
 import { Pressable, View } from 'react-native'
 
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useNavigation from '@common/hooks/useNavigation'
@@ -48,7 +48,7 @@ const HiddenTokensFooter = ({ hiddenTokensCount, isNetworkFiltered }: Props) => 
             })}{' '}
             {isNetworkFiltered && t('on this network')}
           </Text>
-          <RightArrowIcon height={12} color={theme.secondaryText as string} />
+          <ChevronRightIcon color={theme.secondaryText as string} />
         </Pressable>
       )}
     </View>

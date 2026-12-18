@@ -7,7 +7,13 @@ import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import { WindowSizes } from '@common/hooks/useWindowSize/types'
-import spacings, { SPACING_3XL, SPACING_LG, SPACING_SM, SPACING_XL } from '@common/styles/spacings'
+import spacings, {
+  SPACING_3XL,
+  SPACING_LG,
+  SPACING_SM,
+  SPACING_TY,
+  SPACING_XL
+} from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -155,6 +161,7 @@ const Panel: React.FC<PanelProps> = ({
                 flexbox.directionRow,
                 flexbox.alignCenter,
                 spacings.mb2Xl,
+                { columnGap: SPACING_TY },
                 titleContainerStyle
               ]}
             >

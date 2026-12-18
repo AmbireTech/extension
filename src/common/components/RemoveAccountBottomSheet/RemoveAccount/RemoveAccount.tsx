@@ -249,12 +249,7 @@ const RemoveAccount: FC<Props> = ({ account, onCancel, onRemoved, onExportPress 
               hasBottomSpacing={false}
               style={[spacings.mtSm, { alignSelf: 'flex-start', height: 32 }]}
             >
-              <ExportIcon
-                style={spacings.mlTy}
-                color={theme.primaryAccent}
-                width={16}
-                height={16}
-              />
+              <ExportIcon color={theme.primaryAccent} width={16} height={16} />
             </Button>
           ))}
         </Alert>

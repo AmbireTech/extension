@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, TouchableOpacity, View } from 'react-native'
 
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
@@ -153,7 +153,7 @@ const KeyStoreSetupScreen = () => {
         {/* Just the sheet's X, floating over the logo */}
         <SheetHeaderRow />
         <View style={[flexbox.alignCenter, flexbox.justifyCenter]}>
-          <AmbireLogoWithBackgroundAndLogotype withText={false} style={spacings.mbLg} />
+          <AmbireLogoTile withText={false} style={spacings.mbLg} />
           <Text fontSize={32} weight="regular" style={[{ textAlign: 'center' }, spacings.mbXl]}>
             {t('Terms Of Service')}
           </Text>

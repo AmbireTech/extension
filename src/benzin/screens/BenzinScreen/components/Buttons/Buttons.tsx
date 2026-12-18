@@ -67,7 +67,7 @@ const OpenExplorerButton: FC<Pick<Props, 'handleOpenExplorer' | 'disableOpenExpl
           : { height: 46 }
       }
     >
-      <OpenIcon width={24} height={24} color={theme.primaryText} style={spacings.mrMi} />
+      <OpenIcon width={20} height={20} color={theme.primaryText} />
     </Button>
   )
 
@@ -106,7 +106,7 @@ const CopyButton: FC<Pick<Props, 'handleCopyText'>> = ({ handleCopyText }) => {
       childrenPosition="left"
       size={getButtonSize(isCompactLayout)}
     >
-      <CopyIcon style={spacings.mrMi} />
+      <CopyIcon width={20} height={20} />
     </Button>
   )
 }

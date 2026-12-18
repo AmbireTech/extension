@@ -2,8 +2,8 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } 
 import { useForm } from 'react-hook-form'
 import { ScrollView, View } from 'react-native'
 
-import AddIcon from '@common/assets/svg/AddIcon'
-import ChainlistIcon from '@common/assets/svg/ChainlistIcon'
+import PlusIcon from '@common/assets/svg/PlusIcon'
+import ChainlistLogo from '@common/assets/svg/ChainlistLogo'
 import BottomSheet from '@common/components/BottomSheet'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
@@ -164,7 +164,7 @@ const NetworksSettings = () => {
               style={{ height: 48, ...spacings.mbTy }}
               childrenPosition="left"
             >
-              <ChainlistIcon width={24} height={24} style={spacings.mrTy} />
+              <ChainlistLogo width={20} height={20} />
             </Button>
             <Button
               type="secondary"
@@ -176,7 +176,7 @@ const NetworksSettings = () => {
               style={{ height: 48 }}
               childrenPosition="left"
             >
-              <AddIcon style={spacings.mrTy} />
+              <PlusIcon width={20} height={20} />
             </Button>
           </View>
         </View>

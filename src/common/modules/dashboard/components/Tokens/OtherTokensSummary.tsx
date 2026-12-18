@@ -2,7 +2,7 @@ import React from 'react'
 import { View } from 'react-native'
 
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
@@ -66,7 +66,7 @@ const OtherTokensSummary = ({ count, onPress, variant, totalUSD }: Props) => {
             transform: [{ rotate: isSummary ? '-90deg' : '180deg' }]
           }}
         >
-          <DownArrowIcon height={12} width={12} color={theme.secondaryText} />
+          <ChevronDownIcon color={theme.secondaryText} />
         </View>
         <Text appearance="secondaryText" fontSize={14} weight="medium">
           {isSummary

@@ -88,6 +88,14 @@ export class PageManager {
     this.initializePages(bootstrapContext)
   }
 
+  /** Points the page objects at a tab of a session that is already set up and unlocked. */
+  initWithSession(bootstrapContext: BootstrapContext): void {
+    this.serviceWorker = bootstrapContext.serviceWorker
+    this.extensionURL = bootstrapContext.extensionURL
+
+    this.initializePages(bootstrapContext)
+  }
+
   async initWithoutStorage(): Promise<void> {
     const { page, context, extensionURL } = await bootstrap('')
 

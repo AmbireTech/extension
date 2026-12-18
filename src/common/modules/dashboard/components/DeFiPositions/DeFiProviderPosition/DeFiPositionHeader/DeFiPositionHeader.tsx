@@ -3,7 +3,7 @@ import { Animated, View } from 'react-native'
 
 import { PositionsByProvider } from '@ambire-common/libs/defiPositions/types'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
@@ -147,12 +147,14 @@ const DeFiPositionHeader: FC<Props> = ({
               {providerName}
             </Text>
             {dappUrl && (
+              // A bare icon next to the name, as a circle around it looks out of place there.
+              // 12 draws the redrawn icon as big as the old one at 14
               <AnimatedPressable
                 onPress={openDAppUrl}
                 style={openIconAnimStyle}
                 {...bindOpenIconAnim}
               >
-                <OpenIcon width={14} height={14} color={theme.secondaryText} />
+                <OpenIcon width={12} height={12} color={theme.secondaryText} />
               </AnimatedPressable>
             )}
           </View>
@@ -177,7 +179,7 @@ const DeFiPositionHeader: FC<Props> = ({
           {formattedBalance}
         </Text>
         <Animated.View style={{ transform: [{ rotate: isExpanded ? '180deg' : '0deg' }] }}>
-          <DownArrowIcon color={theme.secondaryText} />
+          <ChevronDownIcon color={theme.secondaryText} />
         </Animated.View>
       </View>
     </AnimatedPressable>

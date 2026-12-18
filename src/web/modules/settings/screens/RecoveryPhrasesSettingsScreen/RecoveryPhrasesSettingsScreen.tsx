@@ -12,6 +12,7 @@ import Panel from '@common/components/Panel/Panel'
 import PassphraseBadge from '@common/components/PassphraseBadge'
 import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
+import useGetSigningKeyAddrs from '@common/hooks/useGetSigningKeyAddrs'
 import useTheme from '@common/hooks/useTheme'
 import Account from '@common/modules/account-select/components/Account'
 import RecoveryPhraseNotBackedUpAlert from '@common/modules/recovery-phrase-backup/components/RecoveryPhraseNotBackedUpAlert'
@@ -34,6 +35,7 @@ const RecoveryPhraseSettingsScreen = () => {
   const { state: statuses } = useController('StorageController', selectStatuses)
   const { state: accounts } = useController('AccountsController', selectAccounts)
   const { seeds, keys } = useController('KeystoreController').state
+  const getSigningKeyAddrs = useGetSigningKeyAddrs()
   const { notBackedUpSeedIds, seedsSortedByBackupStatus } = useRecoveryPhraseBackupStatus()
   const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const [recoveryPhraseToManage, setRecoveryPhraseToManage] = useState<{
@@ -51,9 +53,9 @@ const RecoveryPhraseSettingsScreen = () => {
     (seedId: string) => {
       const keysFromSeed = keys.filter((k) => getKeySeedId(k) === seedId)
       const keysFromSeedAddr = keysFromSeed.map(({ addr }) => addr)
-      return accounts.filter((a) => a.associatedKeys.some((k) => keysFromSeedAddr.includes(k)))
+      return accounts.filter((a) => getSigningKeyAddrs(a).some((k) => keysFromSeedAddr.includes(k)))
     },
-    [keys, accounts]
+    [keys, accounts, getSigningKeyAddrs]
   )
 
   useEffect(() => {
@@ -100,7 +102,7 @@ const RecoveryPhraseSettingsScreen = () => {
             hasBottomSpacing={false}
             onPress={() => setRecoveryPhraseToManage(item)}
           >
-            <SettingsIcon width={20} height={20} style={spacings.mrMi} color={theme.primaryText} />
+            <SettingsIcon width={16} height={16} color={theme.primaryText} />
           </Button>
         </View>
         {associatedAccounts.map((a, accIdx) => {
