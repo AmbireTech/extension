@@ -23,7 +23,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     networkIcon: {
       borderRadius: 50,
-      backgroundColor: theme.primaryBackground,
+      backgroundColor: theme.secondaryBackground,
       borderColor: theme.secondaryBorder,
       borderWidth: 1
     },

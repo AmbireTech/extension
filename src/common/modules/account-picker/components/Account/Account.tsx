@@ -224,7 +224,7 @@ const Account = ({
       <View
         style={[
           styles.container,
-          { backgroundColor: isInBrandCard ? theme.primaryBackground : theme.secondaryBackground }
+          { backgroundColor }
         ]}
       >
         <Checkbox

@@ -215,7 +215,7 @@ const AccountSmartSettingsScreen = () => {
                       width: 40,
                       height: 40,
                       borderRadius: 20,
-                      backgroundColor: theme.primaryBackground
+                      backgroundColor: theme.secondaryBackground
                     }
                   ]}
                 >

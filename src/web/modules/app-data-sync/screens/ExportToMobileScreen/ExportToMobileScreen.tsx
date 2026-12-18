@@ -257,7 +257,7 @@ const ExportToMobileScreen = () => {
                       height: qrSize,
                       borderRadius: BORDER_RADIUS_INNER_CARD,
                       overflow: 'hidden',
-                      backgroundColor: theme.tertiaryBackground
+                      backgroundColor: theme.fill
                     }
                   ]}
                   {...bindQrPlaceholderAnim}

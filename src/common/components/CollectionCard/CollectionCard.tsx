@@ -82,7 +82,7 @@ const CollectionCard: FC<Props> = ({
               ...flexbox.center,
               ...spacings.mlTy,
               borderRadius: getPillRadius(20),
-              backgroundColor: theme.primaryBackground
+              backgroundColor: theme.secondaryBackground
             }}
           >
             <Text fontSize={12} appearance="secondaryText">
@@ -94,7 +94,7 @@ const CollectionCard: FC<Props> = ({
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <View
             style={{
-              backgroundColor: theme.primaryBackground,
+              backgroundColor: theme.secondaryBackground,
               borderRadius: (isTab ? 20 : 16) / 2,
               width: isTab ? 20 : 16,
               height: isTab ? 20 : 16,

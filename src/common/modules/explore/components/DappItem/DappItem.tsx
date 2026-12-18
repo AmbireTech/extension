@@ -187,7 +187,7 @@ const DappItem = (dapp: DappItemProps) => {
                 size={40}
                 fallback={fallbackIcon}
                 containerStyle={{
-                  backgroundColor: theme.primaryBackground,
+                  backgroundColor: theme.secondaryBackground,
                   borderRadius: getIconTileRadius(40)
                 }}
                 iconScale={1}

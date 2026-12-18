@@ -27,8 +27,9 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.pb,
       ...spacings.ptLg
     },
+    // An outlined card on the page, apart from the filled ones
     secondaryContainer: {
-      backgroundColor: theme.primaryBackground
+      backgroundColor: theme.pageBackground
     },
     text: text.center,
     iconWrapper: {

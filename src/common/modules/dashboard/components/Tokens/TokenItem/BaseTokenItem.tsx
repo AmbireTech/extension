@@ -118,7 +118,7 @@ const BaseTokenItem = ({
 
   const [bindAnim, animStyle, isHovered] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
+    values: { from: theme.pageBackground, to: theme.secondaryBackground }
   })
   const tokenId = getTokenId(token)
   const {

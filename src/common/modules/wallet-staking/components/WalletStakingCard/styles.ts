@@ -59,7 +59,7 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.center,
       width: 40,
       height: 40,
-      backgroundColor: theme.primaryBackground,
+      backgroundColor: theme.secondaryBackground,
       borderRadius: getIconTileRadius(40)
     },
     walletStakingIcon: {

@@ -81,7 +81,7 @@ const getStyles = (theme: ThemeProps) =>
       paddingHorizontal: SPACING_SM
     },
     bundleCard: {
-      backgroundColor: theme.primaryBackground,
+      backgroundColor: theme.secondaryBackground,
       // The more specific paddings, because the frame of the humanized calls sets them too
       paddingHorizontal: SPACING_SM,
       paddingVertical: SPACING_SM,

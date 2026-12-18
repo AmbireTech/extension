@@ -67,7 +67,7 @@ const SyncOptionRow = ({ option, title, subtitle, isSelected, onToggle }: Props)
               height: ACCOUNT_AVATAR_SIZE,
               borderRadius: ACCOUNT_AVATAR_SIZE / 2,
               // Stands out from the card, also when hovered
-              backgroundColor: theme.primaryBackground
+              backgroundColor: theme.tertiaryBackground
             }
           ]}
         >

@@ -21,7 +21,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     background: {
       ...flexbox.alignCenter,
       ...flexbox.flex1,
-      backgroundColor: theme.primaryBackground
+      backgroundColor: theme.pageBackground
     },
     container: {
       ...flexbox.directionRow,

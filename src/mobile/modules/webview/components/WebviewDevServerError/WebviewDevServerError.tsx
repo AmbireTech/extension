@@ -31,7 +31,7 @@ const WebviewDevServerErrorInner = ({ devUrl, isDevServerReachable }: Props) => 
         StyleSheet.absoluteFill,
         flexbox.center,
         spacings.ph,
-        { backgroundColor: theme.primaryBackground, zIndex: 100, elevation: 100 }
+        { backgroundColor: theme.pageBackground, zIndex: 100, elevation: 100 }
       ]}
     >
       <Text fontSize={20} weight="semiBold" style={[spacings.mbSm, { textAlign: 'center' }]}>
