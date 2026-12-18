@@ -24,4 +24,15 @@ describe('splitByFlaggedAddresses', () => {
       { text, offset: 0, isFlagged: false }
     ])
   })
+
+  test('does not flag a longer hex value that starts with a flagged address', () => {
+    const hashStartingWithScamAddress = `${SCAM_ADDRESS}${'ab'.repeat(12)}`
+    const text = `{"salt":"${hashStartingWithScamAddress}","to":"${SCAM_ADDRESS}"}`
+    const parts = splitByFlaggedAddresses(text, [SCAM_ADDRESS])
+
+    expect(parts.filter(({ isFlagged }) => isFlagged)).toEqual([
+      { text: SCAM_ADDRESS, offset: text.lastIndexOf(SCAM_ADDRESS), isFlagged: true }
+    ])
+    expect(parts.map((part) => part.text).join('')).toBe(text)
+  })
 })

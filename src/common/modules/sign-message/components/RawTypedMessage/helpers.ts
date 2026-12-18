@@ -1,5 +1,6 @@
 const ADDRESS_PREFIX = '0x'
 const ADDRESS_LENGTH = 42
+const HEX_DIGITS = '0123456789abcdefABCDEF'
 
 export type RawMessagePart = {
   text: string
@@ -23,8 +24,10 @@ export const splitByFlaggedAddresses = (
   while (addressStart !== -1) {
     const addressEnd = addressStart + ADDRESS_LENGTH
     const address = text.slice(addressStart, addressEnd)
+    // A longer hex value, like a hash, can start with the same digits as an address
+    const isPartOfLongerHex = HEX_DIGITS.includes(text.charAt(addressEnd))
 
-    if (flaggedAddresses.includes(address.toLowerCase())) {
+    if (!isPartOfLongerHex && flaggedAddresses.includes(address.toLowerCase())) {
       if (addressStart > partStart)
         parts.push({
           text: text.slice(partStart, addressStart),
