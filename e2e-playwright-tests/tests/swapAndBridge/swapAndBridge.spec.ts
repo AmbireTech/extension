@@ -8,6 +8,11 @@ import { runSwapBatchFlow, runSwapFlow, runSwapProceedFlow } from 'flows/swapAnd
 // so it does not wait for the bridge to deliver the tokens
 const BRIDGE_TEST_TIMEOUT_MS = 120000
 
+// The batch is checked again when the second swap is added, so the first swap must still pass
+// then. Tiny swaps go through near-empty pools, where one trade by anyone moves the price past the
+// slippage limit. From ~$2 up, every provider prices USDC to USDT through deep pools
+const BATCH_SWAP_AMOUNT_USD = 2
+
 // These tests only fill in the form, which resets when Swap & Bridge opens again, so each worker
 // sets up the wallet once and the tests share it, each in a new tab
 test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
@@ -151,16 +156,11 @@ test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
   test('should batch Swap of ERC20 tokens and Native to ERC20 token with a Smart Account', async ({
     pages
   }) => {
-    const { fromToken, toToken } = await pages.dashboard.orderTokensByUsdValue(
-      tokens.usdc.base,
-      tokens.wallet.base
-    )
-
     await runSwapBatchFlow({
       pages,
-      swapAmountUsd: 0.01,
-      fromToken,
-      toToken,
+      swapAmountUsd: BATCH_SWAP_AMOUNT_USD,
+      fromToken: tokens.usdc.base,
+      toToken: tokens.usdt.base,
       broadcast: 'mocked'
     })
   })
