@@ -111,7 +111,7 @@ const MevProtectionCard = ({
             flexbox.alignCenter,
             spacings.mtSm,
             spacings.ptSm,
-            { borderTopWidth: 1, borderTopColor: theme.secondaryBorder }
+            { borderTopWidth: 1, borderTopColor: theme.separator }
           ]}
         >
           <View style={SERVICE_ICON_SLOT}>

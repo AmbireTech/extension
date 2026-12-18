@@ -84,7 +84,7 @@ const SubmittedTransactionSummaryInner = ({
               spacings.mhSm,
               {
                 height: 1,
-                backgroundColor: theme.secondaryBorder
+                backgroundColor: theme.separator
               }
             ]}
           />

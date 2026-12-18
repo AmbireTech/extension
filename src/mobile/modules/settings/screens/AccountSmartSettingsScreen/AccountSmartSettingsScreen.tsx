@@ -47,7 +47,7 @@ const Separator = ({ inset = 0 }: { inset?: number }) => {
   const { theme } = useTheme()
 
   // A 1px view, as per-side borders can leak onto the next screen on native
-  return <View style={{ height: 1, marginLeft: inset, backgroundColor: theme.secondaryBorder }} />
+  return <View style={{ height: 1, marginLeft: inset, backgroundColor: theme.separator }} />
 }
 
 const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {

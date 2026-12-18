@@ -66,7 +66,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.mvMi,
       borderRadius: 32,
       borderWidth: 1,
-      borderColor: theme.secondaryBorder
+      borderColor: theme.cardBorder
     },
     accountAddressWrapperNarrow: {
       maxWidth: 420,

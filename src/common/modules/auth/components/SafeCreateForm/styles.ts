@@ -19,7 +19,7 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: BORDER_RADIUS_CARD,
       ...spacings.ph,
       borderWidth: 1,
-      borderColor: theme.secondaryBorder,
+      borderColor: theme.cardBorder,
       backgroundColor: theme.primaryBackground
     },
     addOwnerDisabled: {

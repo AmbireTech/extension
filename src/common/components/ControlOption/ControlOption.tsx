@@ -150,9 +150,7 @@ const ControlOption: FC<Props> = ({
             </View>
             {!!subOptions && (
               <View style={[flexbox.directionRow, spacings.mtSm]}>
-                <View
-                  style={{ width: 2, borderRadius: 1, backgroundColor: theme.secondaryBorder }}
-                />
+                <View style={{ width: 2, borderRadius: 1, backgroundColor: theme.separator }} />
                 <View style={[flexbox.flex1, spacings.plSm]}>{subOptions}</View>
               </View>
             )}

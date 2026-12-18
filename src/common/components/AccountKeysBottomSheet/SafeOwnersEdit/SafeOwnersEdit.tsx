@@ -276,6 +276,8 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
         onIncrease={handleIncreaseRequiredConfirmations}
         previous={{ requiredConfirmations: group.threshold, ownersCount: group.owners.length }}
         testIDPrefix="safe-owners-edit"
+        // A card inside the sheet, so grey rather than the page's white
+        style={{ backgroundColor: theme.secondaryBackground }}
       />
 
       {/* A group of one network has nothing to choose, its network is in the header */}

@@ -221,12 +221,7 @@ const Account = ({
       onPress={isDisabled || !selectOnRowPress ? undefined : handlePress}
       testID={`add-account-${account.addr}`}
     >
-      <View
-        style={[
-          styles.container,
-          { backgroundColor }
-        ]}
-      >
+      <View style={[styles.container, { backgroundColor }]}>
         <Checkbox
           value={isSelected}
           onValueChange={handleSelectionChange}

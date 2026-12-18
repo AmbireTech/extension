@@ -120,11 +120,7 @@ const PrivacyPoolsHistoryItem: FC<Props> = ({ entry, style }) => {
           </View>
         </View>
         <View
-          style={[
-            spacings.mvSm,
-            spacings.mhSm,
-            { height: 1, backgroundColor: theme.secondaryBorder }
-          ]}
+          style={[spacings.mvSm, spacings.mhSm, { height: 1, backgroundColor: theme.separator }]}
         />
         <View style={styles.contentContainer}>
           <View style={[styles.dappInteractionsColumn, spacings.mrSm]}>

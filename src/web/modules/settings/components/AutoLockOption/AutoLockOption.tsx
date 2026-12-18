@@ -56,7 +56,7 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
           borderRadius: getPillRadius(50),
           height: 50,
           borderWidth: 1,
-          borderColor: theme.secondaryBorder
+          borderColor: theme.cardBorder
         },
         animStyle,
         isSelected && {

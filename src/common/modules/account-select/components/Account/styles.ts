@@ -41,7 +41,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     separator: {
       height: 1,
-      backgroundColor: theme.secondaryBorder,
+      backgroundColor: theme.separator,
       // The same 12 as the card's padding, so both rows sit evenly in it
       marginVertical: ACCOUNT_CARD_PADDING
     }

@@ -90,7 +90,7 @@ const NestedImportMethod = React.memo(
               height: NESTED_IMPORT_METHOD_HEIGHT,
               // Starts at the indent, like the list dividers of a settings screen
               borderTopWidth: 1,
-              borderTopColor: theme.secondaryBorder
+              borderTopColor: theme.separator
             }
           ]}
         >

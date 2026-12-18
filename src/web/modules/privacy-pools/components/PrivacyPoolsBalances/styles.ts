@@ -26,7 +26,7 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.justifySpaceBetween,
       ...spacings.pvSm,
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder
+      borderBottomColor: theme.separator
     },
     emptyContainer: {
       ...flexbox.alignCenter,

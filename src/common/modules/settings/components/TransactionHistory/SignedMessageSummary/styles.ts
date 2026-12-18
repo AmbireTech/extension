@@ -21,7 +21,7 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.primaryBackground,
       borderWidth: 1,
       borderRadius: BORDER_RADIUS_CARD,
-      borderColor: theme.secondaryBorder,
+      borderColor: theme.cardBorder,
       minHeight: 52,
       ...spacings.ph
     },

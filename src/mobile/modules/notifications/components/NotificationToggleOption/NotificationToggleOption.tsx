@@ -59,7 +59,7 @@ const NotificationToggleOption = ({
       ]}
     >
       {option}
-      <View style={[styles.separator, { backgroundColor: theme.secondaryBorder }]} />
+      <View style={[styles.separator, { backgroundColor: theme.separator }]} />
       <View style={[spacings.ph, spacings.pvSm]}>{children}</View>
     </View>
   )

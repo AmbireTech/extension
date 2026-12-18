@@ -82,7 +82,7 @@ const TextArea = ({
     styles.inputWrapper,
     {
       backgroundColor: theme.primaryBackground,
-      borderColor: theme.secondaryBorder
+      borderColor: theme.fieldBorder
     },
     isValid && { borderColor: theme.successDecorative },
     !!error && { borderColor: theme.errorDecorative },

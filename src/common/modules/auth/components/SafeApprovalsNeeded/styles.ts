@@ -27,12 +27,12 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: getPillRadius(STEPPER_HEIGHT) + SPACING_SM + 1,
       ...spacings.phSm,
       borderWidth: 1,
-      borderColor: theme.secondaryBorder,
+      borderColor: theme.cardBorder,
       backgroundColor: theme.primaryBackground
     },
     divider: {
       height: 1,
-      backgroundColor: theme.secondaryBorder
+      backgroundColor: theme.separator
     },
     stepper: {
       ...flexbox.directionRow,
@@ -52,7 +52,7 @@ const getStyles = (theme: ThemeProps) =>
     stepperDivider: {
       width: 1,
       height: STEPPER_HEIGHT / 2,
-      backgroundColor: theme.secondaryBorder
+      backgroundColor: theme.separator
     },
     // The size of the plus icon in the other stepper button, so both buttons are as wide
     minusSign: {

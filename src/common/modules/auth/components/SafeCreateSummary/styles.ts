@@ -21,7 +21,7 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: BORDER_RADIUS_CARD,
       ...spacings.ph,
       borderWidth: 1,
-      borderColor: theme.secondaryBorder,
+      borderColor: theme.cardBorder,
       backgroundColor: theme.primaryBackground
     },
     row: {
@@ -32,7 +32,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     divider: {
       height: 1,
-      backgroundColor: theme.secondaryBorder
+      backgroundColor: theme.separator
     },
     networksIcon: {
       ...flexbox.center,

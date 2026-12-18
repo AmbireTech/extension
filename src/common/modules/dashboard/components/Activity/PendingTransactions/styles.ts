@@ -41,7 +41,7 @@ const getStyles = (theme: ThemeProps) =>
     pendingHeader: {
       minHeight: 42,
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder
+      borderBottomColor: theme.separator
     },
     fetchButton: {
       height: 34,
@@ -61,7 +61,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     chainHeader: {
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder,
+      borderBottomColor: theme.separator,
       backgroundColor: theme.hoverBackground
     },
     animatedContentWrapper: {
@@ -108,7 +108,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     divider: {
       height: 1,
-      backgroundColor: theme.secondaryBorder
+      backgroundColor: theme.separator
     },
     // The margins are measured to the label, which is as tall as the row, and the line is
     // laid through the middle of it
