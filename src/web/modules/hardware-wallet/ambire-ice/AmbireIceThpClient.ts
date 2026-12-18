@@ -236,6 +236,9 @@ class AmbireIceThpClient {
   async cancel() {
     const thpState = this.#thpState
     if (!this.#isAwaitingConfirmation || !thpState || !this.#device?.opened) return
+    // One `Cancel` per confirmation, even when cleanups run at once (e.g. two signers of the
+    // same device): a second one would count another message and leave the channel out of sync
+    this.#isAwaitingConfirmation = false
 
     // As Trezor Connect does it (`DeviceCurrentSession.callLoop`). The pending `ButtonAck` is
     // counted only once its answer arrives, so the first sync counts it, and `Cancel` goes with
