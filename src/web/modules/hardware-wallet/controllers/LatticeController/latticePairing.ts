@@ -152,15 +152,18 @@ export const getCustomRelayUrl = (relayUrl: string | null | undefined): string |
   relayUrl && relayUrl !== LATTICE_BASE_URL ? relayUrl : null
 
 /**
+ * Added to the message for a Lattice1 that didn't answer through the user's own relay. Without
+ * the relay's address, as error messages can reach crash reports and the address can identify
+ * the user (e.g. their home IP). The signing window shows the address (see `customRelayUrl`).
+ */
+export const RELAY_HINT = "You connect through your own relay, so also check that it's running."
+
+/**
  * A message for a Lattice1 that didn't answer. When the request went through the user's own
  * relay, it asks to check that relay too, as it may be what's down.
  */
-export const withRelayHint = (message: string, relayUrl: string | null | undefined): string => {
-  const customRelayUrl = getCustomRelayUrl(relayUrl)
-  if (!customRelayUrl) return message
-
-  return `${message} You connect through your own relay at ${customRelayUrl}, so also check that it's running.`
-}
+export const withRelayHint = (message: string, relayUrl: string | null | undefined): string =>
+  getCustomRelayUrl(relayUrl) ? `${message} ${RELAY_HINT}` : message
 
 /**
  * What to tell the user about an error from a request to the Lattice1, sent through the relay at
