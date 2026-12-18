@@ -12,7 +12,7 @@ import spacings from '@common/styles/spacings'
 import { DISABLED_OPACITY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-import getStyles, { DEFAULT_SELECT_SIZE, SELECT_SIZE_TO_FONT_SIZE } from '../styles'
+import getStyles from '../styles'
 import { SelectProps } from '../types'
 import { Option } from './MenuOption'
 
@@ -82,12 +82,9 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
           ]}
         >
           <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter, spacings.prTy]}>
-            {!!value && <Option item={value} size={size} />}
+            {!!value && <Option item={value} />}
             {!value && (
-              <Text
-                fontSize={SELECT_SIZE_TO_FONT_SIZE[size ?? DEFAULT_SELECT_SIZE]}
-                appearance="secondaryText"
-              >
+              <Text fontSize={14} appearance="secondaryText">
                 {placeholder || t('Select...')}
               </Text>
             )}

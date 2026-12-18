@@ -7,7 +7,7 @@ import spacings from '@common/styles/spacings'
 import { DISABLED_OPACITY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-import getStyles, { DEFAULT_SELECT_SIZE, SELECT_SIZE_TO_FONT_SIZE } from '../styles'
+import getStyles from '../styles'
 import { SelectProps, SelectValue } from '../types'
 
 const formatOptionString = (optionString: string): string => {
@@ -18,15 +18,7 @@ const formatOptionString = (optionString: string): string => {
 }
 
 const Option = React.memo(
-  ({
-    item,
-    allowShrink = false,
-    size = DEFAULT_SELECT_SIZE
-  }: {
-    item: SelectValue
-    allowShrink?: boolean
-    size?: SelectProps['size']
-  }) => {
+  ({ item, allowShrink = false }: { item: SelectValue; allowShrink?: boolean }) => {
     const { styles } = useTheme(getStyles)
 
     // Attempt to create a dynamic testID using the label or value if they contain a string.
@@ -60,7 +52,7 @@ const Option = React.memo(
         )}
         {/* The label can be a string or a React component. If it is a string, it will be rendered as a text element. */}
         {typeof item?.label === 'string' ? (
-          <Text fontSize={SELECT_SIZE_TO_FONT_SIZE[size]} numberOfLines={1}>
+          <Text fontSize={14} numberOfLines={1}>
             {item.label}
           </Text>
         ) : (
@@ -136,7 +128,7 @@ const MenuOption = React.memo(
         onHoverOut={onHoverOut}
         onPress={onPressWrapped}
       >
-        <Option item={item} allowShrink size={size} />
+        <Option item={item} allowShrink />
       </Pressable>
     )
   }
