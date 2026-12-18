@@ -167,10 +167,7 @@ const useSign = ({
   const shouldHoldToProceed =
     (!!signAccountOpState?.banners.length && acknowledgedBannersKey !== currentBannersKey) ||
     isLinkingNewFeePayerToSafe
-  const dappVerificationHoldButtonType = useDappVerificationHoldButtonType(
-    signAccountOpState?.banners
-  )
-  const holdToProceedButtonType = dappVerificationHoldButtonType
+  const holdToProceedButtonType = useDappVerificationHoldButtonType(signAccountOpState?.banners)
   const shouldShowSafeSigners = showSafeSigners && !shouldHoldToProceed
 
   const [slowRequest, setSlowRequest] = useState<boolean>(false)
