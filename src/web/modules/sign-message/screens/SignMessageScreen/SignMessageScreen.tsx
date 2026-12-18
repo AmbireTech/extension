@@ -50,6 +50,7 @@ const SignMessageScreen = () => {
     handleQrSigningFlowOnBackPressed,
     handleQrSigningFlowOnRejectPressed,
     setSigner,
+    chooseSigningKey,
     signWithDefaultSignerIfPossible,
     resolveButtonText,
     handleDismissLedgerConnectModal,
@@ -209,7 +210,7 @@ const SignMessageScreen = () => {
       >
         <KeySelect
           isSigning={signStatus === 'LOADING'}
-          handleChooseKey={setSigner}
+          handleChooseKey={chooseSigningKey}
           isChooseSignerShown={isChooseSignerShown}
           isChooseFeePayerKeyShown={false}
           handleClose={() => setIsChooseSignerShown(false)}

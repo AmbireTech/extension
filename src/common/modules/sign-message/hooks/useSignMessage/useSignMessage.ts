@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Key } from '@ambire-common/interfaces/keystore'
 import { SignMessageStatus } from '@ambire-common/interfaces/signMessage'
+import { Message } from '@ambire-common/interfaces/userRequest'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
 import { getDappIconFromUrl } from '@ambire-common/libs/dapps/helpers'
 import { humanizeMessage } from '@ambire-common/libs/humanizer'
@@ -22,6 +23,12 @@ import useQrSigningFlow from '@common/modules/hardware-wallets/hooks/useQrSignin
 import { playHaptic } from '@common/services/haptics'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+type Signer = { addr: Key['addr']; type: Key['type'] }
+type RequestId = Message['fromRequestId'] | undefined
+
+const toSigners = (addr?: Key['addr'], type?: Key['type']): Signer[] | undefined =>
+  addr && type ? [{ addr, type }] : undefined
 
 const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
   state.account
@@ -73,13 +80,15 @@ const useSignMessage = () => {
   const [acknowledgedBannersKey, setAcknowledgedBannersKey] = useState<string | null>(null)
   const [confirmedWarningKeys, setConfirmedWarningKeys] = useState<string[]>([])
   const { ref: warningModalRef, open: openWarningModal, close: closeWarningModal } = useSheetRef()
-  // The signers Sign was pressed with while the warning was shown, to sign with once it's confirmed
-  const signersPendingWarningRef = useRef<{ addr: Key['addr']; type: Key['type'] }[] | undefined>(
-    undefined
-  )
-  // Whether signing waits for the warning to be confirmed, so that pressing Proceed again while
-  // the confirmation closes doesn't continue the signing a second time
-  const isSigningPendingWarningRef = useRef(false)
+  // The signing that waits for the warning to be confirmed, with the signers and the request Sign
+  // was pressed for. Cleared once it continues, so that pressing Proceed again while the
+  // confirmation closes doesn't continue the signing a second time
+  const signPendingWarningRef = useRef<{
+    signers: Signer[] | undefined
+    approvedRequestId: RequestId
+  } | null>(null)
+  // The request Sign was pressed for while the user picks the key to sign with
+  const approvedRequestIdPendingKeyRef = useRef<RequestId>(undefined)
   const {
     state: { currentUserRequest },
     dispatch: requestsDispatch
@@ -285,24 +294,49 @@ const useSignMessage = () => {
   // Lets the signing authentication prompt resume the very call it interrupted, without
   // handleSign having to depend on itself
   const handleSignRef = useRef<
-    ((signers?: { addr: Key['addr']; type: Key['type'] }[]) => void) | null
+    | ((
+        signers: Signer[] | undefined,
+        justConfirmedWarningKeys: string[] | undefined,
+        approvedRequestId: RequestId
+      ) => void)
+    | null
   >(null)
 
+  const warnAboutReplacedMessage = useCallback(() => {
+    addToast(
+      t('The message changed after you reviewed it. Please review the new message and try again.'),
+      { type: 'warning' }
+    )
+  }, [addToast, t])
+
   const handleSign = useCallback(
-    (signers?: { addr: Key['addr']; type: Key['type'] }[], justConfirmedWarningKeys?: string[]) => {
+    (
+      signers?: Signer[],
+      justConfirmedWarningKeys?: string[],
+      // The request Sign was pressed for. Signing can wait for the user in between, and an app
+      // can replace the message meanwhile, so only this one is ever approved
+      approvedRequestId: RequestId = signMessageState.messageToSign?.fromRequestId
+    ) => {
+      const requestIdOnScreen = signMessageState.messageToSign?.fromRequestId
+      // No message on screen to approve
+      if (requestIdOnScreen === undefined) return
+      if (approvedRequestId !== requestIdOnScreen) {
+        warnAboutReplacedMessage()
+        return
+      }
+
       // A warning that has to be confirmed comes before everything else, even choosing the key.
       // `justConfirmedWarningKeys` is passed only right after confirming one, while the state
       // that records it hasn't updated yet, so that only the confirmed ones are skipped
       const warningToConfirm = justConfirmedWarningKeys
         ? getWarningToConfirm(
             humanizedMessage?.warnings,
-            signMessageState.messageToSign?.fromRequestId,
+            approvedRequestId,
             justConfirmedWarningKeys
           )
         : warningToConfirmBeforeSign
       if (warningToConfirm) {
-        signersPendingWarningRef.current = signers
-        isSigningPendingWarningRef.current = true
+        signPendingWarningRef.current = { signers, approvedRequestId }
         openWarningModal()
         playHaptic('warning')
         return
@@ -311,6 +345,7 @@ const useSignMessage = () => {
       // Has more than one key, should first choose the key to sign with
       const hasChosenSigningKey = signers && signers.length
       if (!hasChosenSigningKey) {
+        approvedRequestIdPendingKeyRef.current = approvedRequestId
         return setIsChooseSignerShown(true)
       }
 
@@ -328,7 +363,10 @@ const useSignMessage = () => {
       // A first time dapp has to be confirmed with the password or biometrics, but only when the
       // keystore holds the key - a hardware wallet confirms on the device
       const isSigningWithInternalKey = chosenSigners.some(({ type }) => type === 'internal')
-      if (isSigningWithInternalKey && requestSigningAuth(() => handleSignRef.current?.(signers)))
+      if (
+        isSigningWithInternalKey &&
+        requestSigningAuth(() => handleSignRef.current?.(signers, undefined, approvedRequestId))
+      )
         return
 
       const isLedgerKeyChosen = chosenSigners.find((s) => s.type === 'ledger')
@@ -337,15 +375,12 @@ const useSignMessage = () => {
         return
       }
 
-      const fromRequestId = signMessageState.messageToSign?.fromRequestId
-      // No message on screen to approve
-      if (fromRequestId === undefined) return
-
       const signWithChosenSigners = () => {
         playHaptic('commit')
+        // The controller refuses it too if the message changes before this reaches it
         dispatch({
           type: 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE',
-          params: { fromRequestId, signers: chosenSigners }
+          params: { fromRequestId: approvedRequestId, signers: chosenSigners }
         })
       }
 
@@ -374,7 +409,8 @@ const useSignMessage = () => {
       warningToConfirmBeforeSign,
       openWarningModal,
       humanizedMessage?.warnings,
-      signMessageState.messageToSign?.fromRequestId
+      signMessageState.messageToSign?.fromRequestId,
+      warnAboutReplacedMessage
     ]
   )
 
@@ -382,10 +418,24 @@ const useSignMessage = () => {
     handleSignRef.current = handleSign
   }, [handleSign])
 
+  const dismissWarning = useCallback(() => {
+    signPendingWarningRef.current = null
+    closeWarningModal()
+  }, [closeWarningModal])
+
   const confirmWarning = useCallback(() => {
-    if (!warningToConfirmBeforeSign || !isSigningPendingWarningRef.current) return
+    const pendingSign = signPendingWarningRef.current
+    if (!warningToConfirmBeforeSign || !pendingSign) return
 
     const requestId = signMessageState.messageToSign?.fromRequestId
+    // An app replaced the message while its warning was open. Confirming it would count for the
+    // new message, which the user hasn't seen
+    if (pendingSign.approvedRequestId !== requestId) {
+      dismissWarning()
+      warnAboutReplacedMessage()
+      return
+    }
+
     const nextConfirmedWarningKeys = [
       ...confirmedWarningKeys,
       getConfirmedWarningKey(requestId, warningToConfirmBeforeSign)
@@ -399,27 +449,22 @@ const useSignMessage = () => {
       return
     }
 
-    const signers = signersPendingWarningRef.current
-    signersPendingWarningRef.current = undefined
-    isSigningPendingWarningRef.current = false
+    signPendingWarningRef.current = null
     closeWarningModal()
     playHaptic('commit')
-    // Continues the signing the warning stopped, with the signers Sign was pressed with
-    handleSign(signers, nextConfirmedWarningKeys)
+    // Continues the signing the warning stopped, with the signers and the request Sign was
+    // pressed for
+    handleSign(pendingSign.signers, nextConfirmedWarningKeys, pendingSign.approvedRequestId)
   }, [
     warningToConfirmBeforeSign,
     confirmedWarningKeys,
     humanizedMessage?.warnings,
     signMessageState.messageToSign?.fromRequestId,
     closeWarningModal,
+    dismissWarning,
+    warnAboutReplacedMessage,
     handleSign
   ])
-
-  const dismissWarning = useCallback(() => {
-    signersPendingWarningRef.current = undefined
-    isSigningPendingWarningRef.current = false
-    closeWarningModal()
-  }, [closeWarningModal])
 
   const cancelQrSigningFlow = useCallback(() => {
     signingCleanup()
@@ -448,11 +493,20 @@ const useSignMessage = () => {
 
   const setSigner = useCallback(
     (chosenSigningKeyAddr?: Key['addr'], chosenSigningKeyType?: Key['type']) => {
-      const signers =
-        chosenSigningKeyAddr && chosenSigningKeyType
-          ? [{ addr: chosenSigningKeyAddr, type: chosenSigningKeyType }]
-          : undefined
-      handleSign(signers)
+      handleSign(toSigners(chosenSigningKeyAddr, chosenSigningKeyType))
+    },
+    [handleSign]
+  )
+
+  // Continues the signing that waited for the key to be picked, for the request Sign was
+  // pressed for
+  const chooseSigningKey = useCallback(
+    (chosenSigningKeyAddr?: Key['addr'], chosenSigningKeyType?: Key['type']) => {
+      handleSign(
+        toSigners(chosenSigningKeyAddr, chosenSigningKeyType),
+        undefined,
+        approvedRequestIdPendingKeyRef.current
+      )
     },
     [handleSign]
   )
@@ -613,6 +667,7 @@ const useSignMessage = () => {
     handleQrSigningFlowOnBackPressed,
     handleQrSigningFlowOnRejectPressed,
     setSigner,
+    chooseSigningKey,
     signWithDefaultSignerIfPossible,
     resolveButtonText,
     handleDismissLedgerConnectModal,

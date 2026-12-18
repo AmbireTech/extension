@@ -12,14 +12,29 @@ import useSignMessage from './useSignMessage'
 const FLAGGED_ADDRESS_BANNER = { id: ADDRESS_CHECK_BANNER_IDS.BLACKLISTED, type: 'error' }
 const LOADING_APP_BANNER = { id: DAPP_VERIFICATION_BANNER_IDS.LOADING, type: 'warning' }
 
-const mockSignMessageState: { current: Record<string, unknown> } = { current: {} }
+const CONFIRM_BEFORE_SIGN_WARNING = {
+  content: 'You give items with this order and get nothing back.',
+  code: 'NOTHING_IN_RETURN',
+  promptBefore: ['sign']
+}
+const SIGN_MESSAGE_ACTION = 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE'
 
-const setMessage = (requestId: string, banners: object[], isHumanizing = false) => {
+const mockSignMessageState: { current: Record<string, unknown> } = { current: {} }
+const mockDispatch = jest.fn()
+const mockAddToast = jest.fn()
+const mockOpenSheet = jest.fn()
+
+const setMessage = (
+  requestId: string,
+  banners: object[],
+  isHumanizing = false,
+  warnings: object[] = []
+) => {
   mockSignMessageState.current = {
     isInitialized: true,
     statuses: { sign: 'INITIAL' },
     messageToSign: { fromRequestId: requestId, chainId: 1n, content: { kind: 'typedMessage' } },
-    humanizedMessage: { warnings: [] },
+    humanizedMessage: { warnings },
     isHumanizing,
     banners
   }
@@ -47,7 +62,7 @@ jest.mock('@common/hooks/useController', () => ({
 }))
 jest.mock('@common/hooks/useControllersMiddleware', () => ({
   __esModule: true,
-  default: () => ({ dispatch: jest.fn() })
+  default: () => ({ dispatch: mockDispatch })
 }))
 jest.mock('@common/hooks/useDappInfo/useDappInfo', () => ({
   __esModule: true,
@@ -59,7 +74,7 @@ jest.mock('@common/hooks/useSigningAuth', () => ({
 }))
 jest.mock('@common/hooks/useToast', () => ({
   __esModule: true,
-  default: () => ({ addToast: jest.fn() })
+  default: () => ({ addToast: mockAddToast })
 }))
 jest.mock('@common/hooks/useUnsupportedAccountKeys', () => ({
   __esModule: true,
@@ -82,7 +97,7 @@ jest.mock('@common/modules/hardware-wallets/hooks/useQrSigningFlow', () => ({
 }))
 jest.mock('@common/components/BottomSheet/useSheetRef', () => ({
   __esModule: true,
-  default: () => ({ ref: { current: null }, open: jest.fn(), close: jest.fn() })
+  default: () => ({ ref: { current: null }, open: mockOpenSheet, close: jest.fn() })
 }))
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key })
@@ -145,5 +160,76 @@ describe('useSignMessage - hold to proceed with a Safe', () => {
 
     expect(getHookResult().isResolveActionDisabled).toBe(true)
     expect(getHookResult().notReadyButtonText).toBe('Preparing...')
+  })
+})
+
+describe('useSignMessage - the message is replaced while signing waits for the user', () => {
+  const INTERNAL_KEY = { addr: '0xkey', type: 'internal' } as const
+
+  const getSignDispatches = () =>
+    mockDispatch.mock.calls.filter(([action]) => action.type === SIGN_MESSAGE_ACTION)
+
+  beforeEach(() => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    root = createRoot(document.createElement('div'))
+    mockDispatch.mockClear()
+    mockAddToast.mockClear()
+    mockOpenSheet.mockClear()
+  })
+
+  afterEach(() => act(() => root.unmount()))
+
+  it('signs the message the warning was confirmed for', () => {
+    setMessage('request-1', [], false, [CONFIRM_BEFORE_SIGN_WARNING])
+    render()
+    act(() => getHookResult().setSigner(INTERNAL_KEY.addr, INTERNAL_KEY.type))
+    expect(mockOpenSheet).toHaveBeenCalledTimes(1)
+
+    act(() => getHookResult().confirmWarning())
+
+    expect(getSignDispatches()).toEqual([
+      [
+        {
+          type: SIGN_MESSAGE_ACTION,
+          params: { fromRequestId: 'request-1', signers: [INTERNAL_KEY] }
+        }
+      ]
+    ])
+  })
+
+  it('never signs a new message with the same warning that replaced it while the warning was open', () => {
+    setMessage('request-1', [], false, [CONFIRM_BEFORE_SIGN_WARNING])
+    render()
+    act(() => getHookResult().setSigner(INTERNAL_KEY.addr, INTERNAL_KEY.type))
+    expect(mockOpenSheet).toHaveBeenCalledTimes(1)
+
+    setMessage('request-2', [], false, [CONFIRM_BEFORE_SIGN_WARNING])
+    render()
+    act(() => getHookResult().confirmWarning())
+
+    expect(getSignDispatches()).toEqual([])
+    expect(mockAddToast).toHaveBeenCalledWith(
+      expect.stringContaining('The message changed after you reviewed it'),
+      { type: 'warning' }
+    )
+    // The new message still asks for its own warning to be confirmed
+    expect(getHookResult().warningToConfirmBeforeSign).toEqual(CONFIRM_BEFORE_SIGN_WARNING)
+  })
+
+  it('never signs a new message that replaced it while the key was being picked', () => {
+    setMessage('request-1', [])
+    render()
+    act(() => getHookResult().handleSign())
+    expect(getHookResult().isChooseSignerShown).toBe(true)
+
+    setMessage('request-2', [])
+    render()
+    act(() => getHookResult().chooseSigningKey(INTERNAL_KEY.addr, INTERNAL_KEY.type))
+
+    expect(getSignDispatches()).toEqual([])
+    expect(mockAddToast).toHaveBeenCalledWith(
+      expect.stringContaining('The message changed after you reviewed it'),
+      { type: 'warning' }
+    )
   })
 })
