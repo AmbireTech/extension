@@ -182,7 +182,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
   /**
    * The address of the user's own relay the connected Lattice1 is reached through, null for the
-   * GridPlus relay. Set with `#session`, for the signing window to tell to check it
+   * GridPlus relay. Set with `#session`, so the signing window can ask the user to check it
    */
   customRelayUrl: string | null = null
 
@@ -676,7 +676,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
     return new Promise((resolve, reject) => {
       this.#signingWait = { resolve, reject }
-      // Emitted with the status
+      // Sent to the UI with the status change below
       if (signingStatus === 'unavailable') this.signingUnavailableCount += 1
       this.#setSigningStatus(signingStatus)
     })
