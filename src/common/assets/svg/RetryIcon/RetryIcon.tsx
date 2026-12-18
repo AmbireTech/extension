@@ -1,23 +1,19 @@
 import React, { FC, memo } from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
+import { COUNTERCLOCKWISE_ARROW_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const RetryIcon: FC<SvgProps> = ({ width = 16, height = 17, color }) => {
+const RetryIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({ width = 16, height = 16, color }) => {
   const { theme } = useTheme()
   return (
-    <Svg width={width} height={height} viewBox="0 0 16 17" fill="none">
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
       <Path
+        d={COUNTERCLOCKWISE_ARROW_PATH}
         stroke={color || theme.iconPrimary}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
-        strokeWidth="1.5"
-        d="m9.333 10-2.666 2.667 2.666 2.666"
-      />
-      <Path
-        stroke={color || theme.iconPrimary}
-        strokeLinecap="round"
-        strokeWidth="1.5"
-        d="M3.959 10.333a4.667 4.667 0 1 1 3.34 2.28"
+        strokeLinejoin="round"
       />
     </Svg>
   )

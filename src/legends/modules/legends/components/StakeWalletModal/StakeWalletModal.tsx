@@ -669,7 +669,7 @@ const StakeWalletModal: React.FC<{ isOpen: boolean; handleClose: () => void }> =
         className={styles.warningModal}
       >
         <Modal.Heading className={styles.heading}>Confirm Unstake</Modal.Heading>
-        <WarningIcon height={45} width={45} strokeWidth={1} color="#E7AA27" />
+        <WarningIcon height={45} width={45} color="#E7AA27" />
         <p className={styles.infoText}>
           You are аbout to unstake your $stkWALLET tokens. There is a 30-days unstaking period
           during which you won&apos;t be accruing $stkWALLET.

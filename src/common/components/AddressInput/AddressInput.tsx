@@ -8,16 +8,19 @@ import { getAddressFromAddressState, getResolvedDomainName } from '@ambire-commo
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import EnsIcon from '@common/assets/svg/EnsIcon'
-import GnsIcon from '@common/assets/svg/GnsIcon'
-import NamoshiIcon from '@common/assets/svg/NamoshiIcon'
 import AddressBookContact from '@common/components/AddressBookContact'
+import AddressInputFixNotice, {
+  isFixableErrorId
+} from '@common/components/AddressInput/AddressInputFixNotice'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
+import IconButton, { getFieldIconButtonSurface } from '@common/components/IconButton'
 import Input, { InputProps } from '@common/components/Input'
+import NameServiceIcon from '@common/components/NameServiceIcon'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import { NO_AUTOFILL_PROPS } from '@common/constants/textInput'
 import useController from '@common/hooks/useController'
+import useEnabledNameServices from '@common/hooks/useEnabledNameServices'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
@@ -28,6 +31,10 @@ import { setStringAsync } from '@common/utils/clipboard'
 import getStyles from './styles'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+// A web row can't shorten an address in its middle to fit, so the contact in a field, next to
+// its copy and clear buttons, gets a fixed length that fits the popup
+const WEB_CONTACT_ADDRESS_MAX_LENGTH = 32
 
 interface Props extends InputProps {
   withDetails?: boolean
@@ -78,15 +85,20 @@ const AddressInput: React.FC<Props> = ({
   onScanAddress,
   plainAddressMaxLength,
   isSuccessHidden = false,
+  customBottomLabel,
   // Without the success label, the line kept for messages would be empty most of the time
   preventJumpOnValidationChange = !isSuccessHidden,
   ...rest
 }) => {
   const { t } = useTranslation()
   const { addToast } = useToast()
-  const { styles } = useTheme(getStyles)
+  const { styles, theme } = useTheme(getStyles)
+  const fieldButtonSurface = getFieldIconButtonSurface(theme, rest.backgroundColor)
+  const contactAddressMaxLength =
+    plainAddressMaxLength ?? (isWeb ? WEB_CONTACT_ADDRESS_MAX_LENGTH : undefined)
   const { state: contacts } = useController('AddressBookController', selectContacts)
   const { state: domains } = useController('DomainsController', selectDomains)
+  const { addressInputLabel } = useEnabledNameServices()
   const { message, severity } = validation
   const isError = severity === 'error'
   const isSuccessShown = !(isSuccessHidden && severity === 'success')
@@ -116,6 +128,10 @@ const AddressInput: React.FC<Props> = ({
 
   const isClearButtonVisible = !rest.button && !!value && !!withDetails
 
+  const fixNotice = isFixableErrorId(validation.id) && (
+    <AddressInputFixNotice errorId={validation.id} message={message} value={value || ''} />
+  )
+
   const handleClear = useCallback(() => {
     !!onChangeText && onChangeText('')
     inputRef?.current?.focus()
@@ -129,6 +145,31 @@ const AddressInput: React.FC<Props> = ({
     () => getResolvedDomainName(domains, { resolvedAddress, resolvedAddressType }),
     [domains, resolvedAddress, resolvedAddressType]
   )
+
+  // Scan while empty, clear once filled, unless the caller brings its own button
+  const renderFieldButton = () => {
+    if (rest.button) return null
+    if (!value && onScanAddress)
+      return (
+        <AddressScanButton
+          onScanned={onScanAddress}
+          surface={fieldButtonSurface}
+          style={spacings.mrTy}
+        />
+      )
+    if (!isClearButtonVisible) return null
+
+    return (
+      <IconButton
+        size="small"
+        surface={fieldButtonSurface}
+        onPress={handleClear}
+        accessibilityLabel={t('Clear')}
+        style={spacings.mrTy}
+        icon={<CloseIcon width={8} height={8} color={theme.secondaryText} />}
+      />
+    )
+  }
 
   return (
     <>
@@ -155,9 +196,11 @@ const AddressInput: React.FC<Props> = ({
             : ''
         }
         validLabelAppearance={severity ? `${severity}Text` : undefined}
-        error={isError ? message : ''}
+        // The notice takes the place of the error, as it carries a button to fix it
+        error={isError && !fixNotice ? message : ''}
+        customBottomLabel={fixNotice || customBottomLabel}
         isValid={!isError && !isValidationInDomainResolvingState && isSuccessShown}
-        placeholder={placeholder || t('Address / ENS / GNS / Namoshi')}
+        placeholder={placeholder || addressInputLabel}
         bottomLabelStyle={styles.bottomLabel}
         info={
           !isError && severity === 'info'
@@ -203,14 +246,13 @@ const AddressInput: React.FC<Props> = ({
                   <View style={[styles.domainIcons, rest.button ? spacings.pr0 : spacings.prSm]}>
                     {!!resolvedAddressType && (
                       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                        {resolvedAddressType === 'ens' && <EnsIcon state="fresh" />}
-                        {resolvedAddressType === 'namoshi' && <NamoshiIcon isActive />}
-                        {resolvedAddressType === 'gns' && <GnsIcon isActive />}
+                        <NameServiceIcon id={resolvedAddressType} />
                       </View>
                     )}
                   </View>
                 </>
               ))}
+            {renderFieldButton()}
           </>
         }
         customInputContent={
@@ -227,7 +269,7 @@ const AddressInput: React.FC<Props> = ({
                 }}
                 address={address}
                 addressHighlight={addressHighlight}
-                plainAddressMaxLength={plainAddressMaxLength}
+                plainAddressMaxLength={contactAddressMaxLength}
                 name={
                   (contacts.find((c) => c.address.toLowerCase() === address.toLowerCase())?.name ||
                     resolvedDomainName) ??
@@ -238,19 +280,6 @@ const AddressInput: React.FC<Props> = ({
               />
             </View>
           ) : null
-        }
-        button={
-          rest.button ||
-          (!value && onScanAddress ? (
-            <AddressScanButton onScanned={onScanAddress} />
-          ) : isClearButtonVisible ? (
-            <View style={{ width: 24, height: 24, ...flexbox.center }}>
-              <CloseIcon width={12} height={12} strokeWidth="1.75" />
-            </View>
-          ) : null)
-        }
-        buttonProps={
-          isClearButtonVisible ? { ...rest.buttonProps, onPress: handleClear } : rest.buttonProps
         }
       />
     </>

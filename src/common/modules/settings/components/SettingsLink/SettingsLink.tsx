@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { View, ViewStyle } from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
-import LeftArrowIcon from '@common/assets/svg/LeftArrowIcon'
+import ChevronLeftIcon from '@common/assets/svg/ChevronLeftIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
@@ -135,7 +135,7 @@ const SettingsLink: FC<Props> = ({
               color={isHovered || isActive ? theme.primaryText : theme.iconPrimary}
             />
           ) : (
-            <LeftArrowIcon
+            <ChevronLeftIcon
               style={{ transform: [{ rotate: '180deg' }] }}
               color={isHovered || isActive ? theme.primaryText : theme.iconPrimary}
             />

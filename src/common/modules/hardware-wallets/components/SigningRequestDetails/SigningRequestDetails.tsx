@@ -2,9 +2,9 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { StyleProp, View, ViewStyle } from 'react-native'
 
 import { HardwareWalletSigningRequest } from '@ambire-common/interfaces/signAccountOp'
-import CheckIcon from '@common/assets/svg/CheckIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import CopyText from '@common/components/CopyText'
 import HoverablePressable from '@common/components/HoverablePressable'
@@ -93,7 +93,7 @@ const CheckRow = React.memo(function CheckRow({ check }: { check: SafeTransactio
   return (
     <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
       {check.isPassing ? (
-        <CheckIcon width={16} height={16} color={theme.successDecorative} />
+        <CheckCircleIcon width={16} height={16} color={theme.successDecorative} />
       ) : (
         <WarningIcon width={16} height={16} color={theme.warningDecorative} />
       )}
@@ -275,7 +275,7 @@ const SigningRequestDetailsContent = ({
           <Text fontSize={13} weight="medium" appearance="secondaryText" style={spacings.mrTy}>
             {isExpanded ? t('Hide verification details') : t('Show verification details')}
           </Text>
-          {isExpanded ? <UpArrowIcon /> : <DownArrowIcon />}
+          {isExpanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
         </View>
       </HoverablePressable>
       {isExpanded && details}

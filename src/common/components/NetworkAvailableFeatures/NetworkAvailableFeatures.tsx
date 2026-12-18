@@ -7,7 +7,7 @@ import DeployHelper from '@ambire-common/../contracts/compiled/DeployHelper.json
 import { AMBIRE_ACCOUNT_FACTORY, SINGLETON } from '@ambire-common/consts/deploy'
 import { NetworkFeature } from '@ambire-common/interfaces/network'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
@@ -249,7 +249,9 @@ const NetworkAvailableFeatures = ({
                   {feature.level === 'loading' && (
                     <Spinner style={{ width: iconSize, height: iconSize }} />
                   )}
-                  {feature.level === 'success' && <CheckIcon width={iconSize} height={iconSize} />}
+                  {feature.level === 'success' && (
+                    <CheckCircleIcon width={iconSize} height={iconSize} />
+                  )}
                   {feature.level === 'warning' && (
                     <WarningIcon color={theme.warningText} width={iconSize} height={iconSize} />
                   )}

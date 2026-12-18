@@ -4,7 +4,7 @@ import Svg, { Path, SvgProps } from 'react-native-svg'
 import useTheme from '@common/hooks/useTheme'
 
 import type { ColorValue } from 'react-native'
-interface Props extends SvgProps {
+interface Props extends Omit<SvgProps, 'strokeWidth'> {
   color?: ColorValue
 }
 
@@ -22,7 +22,7 @@ const GooglePlayBadgeIcon: FC<Props> = ({ width = 120, height = 29, color, ...re
         fill={color || theme.primaryText}
         stroke={color || theme.primaryText}
         strokeWidth="0.267"
-        stroke-miterlimit="10"
+        strokeMiterlimit="10"
       />
       <Path
         d="M22.2175 13.6711C22.2175 12.7343 21.7353 11.8917 20.9277 11.4172L5.23994 2.19899C4.42151 1.71807 3.44101 1.71245 2.61711 2.18393C1.79322 2.65542 1.30134 3.50362 1.30134 4.45288V22.8892C1.30134 23.8385 1.79322 24.6867 2.61711 25.1582C3.44101 25.6297 4.42151 25.6241 5.23994 25.1431L20.9277 15.925C21.7353 15.4504 22.2175 14.6078 22.2175 13.6711ZM23.3379 13.6711C23.3379 14.9201 22.7237 16.1691 21.4953 16.8909L5.80754 26.1091C3.31793 27.572 0.180967 25.7768 0.180967 22.8892V4.45288C0.180967 1.56528 3.31793 -0.229865 5.80754 1.23304L21.4953 10.4512C22.7237 11.173 23.3379 12.422 23.3379 13.6711Z"

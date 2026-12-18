@@ -112,7 +112,6 @@ const PrivacyPoolsTokenDetailsScreen = () => {
         tooltipText: canSend
           ? ''
           : t('Nothing is ready to send yet. Deposits can be sent once they are verified.'),
-        strokeWidth: 1.5,
         testID: 'privacy-pools-token-send'
       },
       {
@@ -121,7 +120,6 @@ const PrivacyPoolsTokenDetailsScreen = () => {
         icon: ExitIcon,
         // The color of an action that cannot be undone
         iconColor: theme.errorDecorative,
-        strokeWidth: 1.5,
         onPress: openRagequit,
         isDisabled: !canRagequit,
         tooltipText: canRagequit ? '' : t('All of it is verified, so use Send to move it.'),

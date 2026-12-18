@@ -4,7 +4,9 @@ import { View, ViewStyle } from 'react-native'
 
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import SearchIcon from '@common/assets/svg/SearchIcon'
+import IconButton, { ICON_BUTTON_SIZES } from '@common/components/IconButton'
 import Input, { InputProps } from '@common/components/Input'
+import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 
@@ -20,6 +22,8 @@ interface Props extends InputProps {
   onSearchCleared?: () => void
 }
 
+const CLEAR_BUTTON_SLOT = { width: ICON_BUTTON_SIZES.small, height: ICON_BUTTON_SIZES.small }
+
 const Search = ({
   placeholder = 'Search...',
   style,
@@ -34,8 +38,7 @@ const Search = ({
   ...rest
 }: Props) => {
   const { theme } = useTheme()
-  // Scale the clear search icon size based on the height of the search input
-  const clearSearchIconSize = Math.min(Math.floor(height / 2.5), 12)
+  const { t } = useTranslation()
 
   return (
     <Controller
@@ -61,29 +64,25 @@ const Search = ({
           onChangeText={onChange}
           nativeInputStyle={{ fontSize: height >= 36 ? 16 : 14 }}
           value={value}
-          button={
+          childrenBeforeButtons={
             withClearButton && (
-              // A trick to prevent layout shift when the clear search icon appears
-              <View
-                style={{
-                  width: clearSearchIconSize,
-                  height: clearSearchIconSize
-                }}
-              >
-                {!!value && <CloseIcon width={clearSearchIconSize} height={clearSearchIconSize} />}
+              // Holds its place while empty, so the text doesn't move when the X appears
+              <View style={[CLEAR_BUTTON_SLOT, spacings.mrTy]}>
+                {!!value && (
+                  <IconButton
+                    size="small"
+                    surface="filled"
+                    onPress={() => {
+                      onChange('')
+                      if (onSearchCleared) onSearchCleared()
+                    }}
+                    accessibilityLabel={t('Clear search')}
+                    icon={<CloseIcon width={8} height={8} color={theme.secondaryText} />}
+                  />
+                )}
               </View>
             )
           }
-          buttonStyle={{
-            ...spacings.pv0,
-            ...spacings.ph0,
-            ...spacings.mrSm
-          }}
-          onButtonPress={() => {
-            if (!value) return
-            onChange('')
-            if (onSearchCleared) onSearchCleared()
-          }}
           testID="search-input"
           {...rest}
         />

@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { StyleProp, View, ViewStyle } from 'react-native'
 
-import PrivacyPoolsLogoIcon from '@common/assets/svg/PrivacyPoolsLogoIcon'
+import PrivacyPoolsLogo from '@common/assets/svg/PrivacyPoolsLogo'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import spacings from '@common/styles/spacings'
@@ -17,7 +17,7 @@ const PrivacyCommunityNote: FC<Props> = ({ style }) => {
 
   return (
     <View style={[flexbox.directionRow, flexbox.alignStart, style]}>
-      <PrivacyPoolsLogoIcon width={16} height={16} style={spacings.mrTy} />
+      <PrivacyPoolsLogo width={16} height={16} style={spacings.mrTy} />
       <Text fontSize={12} appearance="secondaryText" style={flexbox.flex1}>
         <Text fontSize={12} weight="medium" appearance="secondaryText">
           {t('Privacy is a community effort.')}

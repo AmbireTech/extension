@@ -4,7 +4,7 @@ import { View } from 'react-native'
 
 import { EmailVaultState } from '@ambire-common/controllers/emailVault/emailVault'
 import { isEmail } from '@ambire-common/services/validations'
-import DisabledPasswordRecovery from '@common/assets/svg/DisabledPasswordRecovery'
+import PasswordRecoverySlashIcon from '@common/assets/svg/PasswordRecoverySlashIcon'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
@@ -266,7 +266,7 @@ const DevicePasswordRecoverySettingsScreen = () => {
         <SheetHeaderRow style={spacings.mbXl}>
           <PanelTitle title={t('Email recovery is off')} style={text.center} />
         </SheetHeaderRow>
-        <DisabledPasswordRecovery style={[flexbox.alignSelfCenter, spacings.mbXl]} />
+        <PasswordRecoverySlashIcon style={[flexbox.alignSelfCenter, spacings.mbXl]} />
         <Text fontSize={16} style={[spacings.mbXl, text.center]} appearance="secondaryText">
           {t('You can no longer reset your extension password by email on this device.')}
           {shouldSuggestBiometrics &&

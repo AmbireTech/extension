@@ -46,6 +46,7 @@ const createMainCtrl = ({ hasOwnerKey = true } = {}) => {
     networks: { networks: [{ chainId: 1n, name: 'Ethereum' }] },
     accounts: {
       accounts: [{ addr: SAFE, safeCreation: {}, preferences: { label: 'Team Safe' } }],
+      accountStates: { [SAFE]: { '1': { isDeployed: true } } },
       onUpdate: () => () => {}
     },
     keystore: {

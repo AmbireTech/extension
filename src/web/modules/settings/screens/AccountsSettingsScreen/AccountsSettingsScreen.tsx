@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 
 import { Account as AccountInterface } from '@ambire-common/interfaces/account'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import DragIndicatorIcon from '@common/assets/svg/DragIndicatorIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountKeysBottomSheet from '@common/components/AccountKeysBottomSheet'
@@ -362,7 +362,6 @@ const AccountsSettingsScreen = () => {
               inverseInteractionColors
               isSelectable={false}
               containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
-              withReceive
               onExtraHeightChange={onAccountExtraHeightChange}
               searchToHighlight={debouncedSearch}
             />
@@ -425,7 +424,7 @@ const AccountsSettingsScreen = () => {
               submitOnEnter={false}
               childrenPosition="left"
             >
-              <SyncIcon color={theme.primaryText} width={20} height={20} style={spacings.mrMi} />
+              <SyncIcon color={theme.primaryText} width={20} height={20} />
             </Button>
             <Button
               testID="add-account-modal"
@@ -440,12 +439,7 @@ const AccountsSettingsScreen = () => {
               submitOnEnter={false}
               childrenPosition="left"
             >
-              <AddCircularIcon
-                color={theme.onAccent}
-                width={20}
-                height={20}
-                style={spacings.mrMi}
-              />
+              <PlusCircleIcon color={theme.onAccent} width={20} height={20} />
             </Button>
           </View>
         </>

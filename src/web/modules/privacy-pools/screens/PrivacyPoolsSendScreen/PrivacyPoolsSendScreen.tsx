@@ -44,7 +44,7 @@ import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
 import useSyncedState from '@common/hooks/useSyncedState'
 import { ROUTES } from '@common/modules/router/constants/common'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getPrivacyPoolsSuggestedAmounts } from '@common/utils/privacyPools'
 import { Content, Wrapper } from '@web/components/TransactionsScreen'
@@ -561,7 +561,14 @@ const PrivacyPoolsSendScreen = () => {
         }
       >
         <ScrollableWrapper style={flexbox.flex1} contentContainerStyle={flexbox.flex1}>
-          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mb]}>
+          <View
+            style={[
+              flexbox.directionRow,
+              flexbox.alignCenter,
+              spacings.mb,
+              { columnGap: SPACING_TY }
+            ]}
+          >
             <PanelBackButton onPress={() => navigate(ROUTES.dashboard)} />
             <PanelTitle title={t('Send')} />
             <PrivacyPoolsBroadcasterButton onPress={openBroadcasterSheet} />

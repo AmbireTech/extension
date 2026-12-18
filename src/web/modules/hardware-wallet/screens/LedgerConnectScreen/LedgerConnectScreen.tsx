@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 
-import LedgerLetterIconFilled from '@common/assets/svg/LedgerLetterIconFilled'
+import LedgerLetterFilledIcon from '@common/assets/svg/LedgerLetterFilledIcon'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import Text from '@common/components/Text'
@@ -95,7 +95,7 @@ const LedgerConnectScreen = () => {
           onBackButtonPress={goToPrevRoute}
           title={t('Connect Ledger')}
         >
-          <LedgerLetterIconFilled
+          <LedgerLetterFilledIcon
             style={{ alignSelf: 'center', marginBottom: 124 }}
             width={96}
             height={96}
