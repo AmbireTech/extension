@@ -33,6 +33,7 @@ type Props = {
   withArrowDownIcon?: boolean
   /** The solid color behind the button, which its translucent background darkens */
   backgroundBehindColor?: string
+  testID?: string
 }
 
 /** How much the button's black background covers what is behind it */
@@ -54,7 +55,12 @@ const getButtonColorOver = (backgroundBehindColor: string) => {
 const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
   state.account
 
-const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindColor }) => {
+const AccountData: FC<Props> = ({
+  onPress,
+  withArrowDownIcon,
+  backgroundBehindColor,
+  testID = 'account-select-btn'
+}) => {
   const { t } = useTranslation()
   const { addToast } = useToast()
   const { styles, theme } = useTheme(getStyles)
@@ -113,7 +119,7 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
       }}
     >
       <AnimatedPressable
-        testID="account-select-btn"
+        testID={testID}
         style={[
           styles.accountButton,
           {
