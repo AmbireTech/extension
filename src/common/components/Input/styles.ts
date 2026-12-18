@@ -4,7 +4,7 @@ import { isAndroid } from '@common/config/env'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import spacings, { BLOCK_GAP, FIELD_LABEL_GAP } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import { getPillRadius } from '@common/styles/utils/common'
+import { DISABLED_OPACITY, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 export interface Style {
@@ -93,7 +93,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.pl
     },
     disabled: {
-      opacity: 0.6
+      opacity: DISABLED_OPACITY
     },
     tooltipWrapper: {
       position: 'absolute',

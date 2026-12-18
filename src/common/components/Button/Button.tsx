@@ -259,7 +259,7 @@ const Button = ({
       secondary: textColor(theme.primaryText),
       danger: textColor(theme.errorText),
       // White on the red fill in both themes: onAccent is dark on the dark theme
-      dangerFilled: textColor('#fff'),
+      dangerFilled: textColor(theme.onStatusFill),
       outline: textColor(theme.primaryAccent),
       ghost: textColor(theme.primaryText)
     }
