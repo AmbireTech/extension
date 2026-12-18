@@ -3,10 +3,9 @@ import { TextStyle, View, ViewProps, ViewStyle } from 'react-native'
 
 import HeaderButton, { HEADER_BUTTON_SIZE } from '@common/components/HeaderButton'
 import Text from '@common/components/Text'
-import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
-import spacings, { CARD_PADDING, SPACING_TY, TAB_CARD_MARGIN } from '@common/styles/spacings'
+import spacings, { CARD_PADDING, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -26,8 +25,8 @@ export interface PanelProps extends ViewProps {
   titleContainerStyle?: ViewStyle
 }
 
-/** A card's padding on mobile, and the extension tab card's content margin elsewhere */
-const PANEL_PADDING_STYLE = { padding: isMobile ? CARD_PADDING : TAB_CARD_MARGIN }
+/** A card's padding, also the extension tab card's content margin */
+const PANEL_PADDING_STYLE = { padding: CARD_PADDING }
 
 const PanelBackButton = ({
   onPress,

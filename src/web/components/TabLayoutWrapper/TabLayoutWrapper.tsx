@@ -7,7 +7,7 @@ import useWindowSize from '@common/hooks/useWindowSize'
 import { breakpointsByWindowWidth } from '@common/hooks/useWindowSize/breakpoints'
 import { WindowSizes } from '@common/hooks/useWindowSize/types'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
-import spacings, { SCREEN_MARGIN, SPACING_3XL, TAB_CARD_MARGIN } from '@common/styles/spacings'
+import spacings, { SCREEN_MARGIN, SPACING_3XL } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 import { TAB_CONTENT_WIDTH, TAB_WIDE_CONTENT_WIDTH } from '@web/constants/spacings'
@@ -48,7 +48,7 @@ export const getTabLayoutPadding = (maxWidthSize: (size: WindowSizes) => boolean
   // padding instead of the tab one
   if (isTab) {
     return {
-      paddingHorizontal: maxWidthSize('xl') ? SPACING_3XL : TAB_CARD_MARGIN
+      paddingHorizontal: maxWidthSize('xl') ? SPACING_3XL : SCREEN_MARGIN
     }
   }
 

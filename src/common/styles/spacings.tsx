@@ -28,10 +28,8 @@ export const getTopContentGap = (safeAreaTop: number) =>
 
 // Spacings by role, from the design's spacing table. Every spacing is even and from the scale
 // above; 6 only between a field and its label or hint.
-/** The one screen edge on phone-sized views: cards, rows, fields, buttons and floating bars */
+/** The one screen edge on every view, the extension tab's card included: cards, rows, fields, buttons and floating bars */
 export const SCREEN_MARGIN = SPACING
-/** Content margin inside the extension tab's card */
-export const TAB_CARD_MARGIN = SPACING_MD
 /** Padding of a card that holds free content (forms, summaries). A card of rows has none */
 export const CARD_PADDING = SPACING
 /** Side padding of a row, so rows, headings, labels and field text share one line */

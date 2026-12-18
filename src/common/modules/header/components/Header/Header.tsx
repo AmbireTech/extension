@@ -10,8 +10,7 @@ import { isMobile, isWeb } from '@common/config/env'
 import { titleChangeEventStream } from '@common/hooks/useNavigation'
 import useRoute from '@common/hooks/useRoute'
 import routesConfig from '@common/modules/router/config/routesConfig'
-import spacings, { SCREEN_MARGIN, SPACING_TY, TAB_CARD_MARGIN } from '@common/styles/spacings'
-import { getUiType } from '@common/utils/uiType'
+import spacings, { SCREEN_MARGIN, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { tabLayoutWidths } from '@web/components/TabLayoutWrapper'
 
@@ -20,9 +19,9 @@ import HeaderBackButton, { DisplayIn } from '../HeaderBackButton'
 type Width = 'sm' | 'md' | 'lg' | 'xl' | 'full'
 
 const HEADER_HEIGHT = 60
-// On the content's edge: the tab card's margin, or the phone's in every phone-sized view
+// On the content's edge, the same in the tab card and every phone-sized view
 const HEADER_MARGIN_STYLE = {
-  paddingHorizontal: getUiType().isTab ? TAB_CARD_MARGIN : SCREEN_MARGIN
+  paddingHorizontal: SCREEN_MARGIN
 }
 
 const Wrapper = ({
