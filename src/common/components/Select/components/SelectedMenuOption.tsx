@@ -9,6 +9,7 @@ import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { DISABLED_OPACITY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles, { DEFAULT_SELECT_SIZE, SELECT_SIZE_TO_FONT_SIZE } from '../styles'
@@ -63,7 +64,7 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
       style={[
         styles.selectBorderWrapper,
         // @ts-ignore
-        disabled && { opacity: 0.6, cursor: 'default' },
+        disabled && { opacity: DISABLED_OPACITY, cursor: 'default' },
         selectBorderWrapperStyle
       ]}
       onPress={onPressWrapped}
