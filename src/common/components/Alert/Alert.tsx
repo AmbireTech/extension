@@ -20,7 +20,7 @@ import Text, { TextWeight } from '../Text'
 type AlertType = 'error' | 'warning' | 'success' | 'info'
 
 interface Props {
-  /** Bold, and on the same line as a string `text`, which follows it */
+  /** Bold, on its own line above the `text` */
   title?: string | React.ReactNode
   text?: string | React.ReactNode
   type?: AlertType
@@ -149,16 +149,7 @@ const Alert = ({
 
   const titleContent = !!title && <AlertText weight="semiBold">{title}</AlertText>
   const textContent = !!text && (typeof text === 'string' ? <AlertText>{text}</AlertText> : text)
-  // A title and a string text read as one paragraph, the title as its bold first words
-  const isOneParagraph = !!title && typeof text === 'string'
-  const paragraph = isOneParagraph ? (
-    <AlertText>
-      <AlertText weight="semiBold">{title}</AlertText> {text}
-    </AlertText>
-  ) : (
-    titleContent || textContent
-  )
-  const textBelowTitle = !isOneParagraph && !!title && !!textContent && (
+  const textBelowTitle = !!titleContent && !!textContent && (
     <View style={spacings.mtMi}>{textContent}</View>
   )
 
@@ -211,7 +202,7 @@ const Alert = ({
           {/* Without a title, the text takes its place next to the close or top-right button */}
           <View style={[flexbox.directionRow, flexbox.alignStart]}>
             <View style={[flexbox.flex1, (!!closeButton || isButtonTopRight) && spacings.mrSm]}>
-              {paragraph}
+              {titleContent || textContent}
             </View>
             {isButtonTopRight && !!buttonProps && renderButton(buttonProps, { flexShrink: 0 })}
             {closeButton}
