@@ -76,7 +76,7 @@ const RouteDetailsRow = ({
             color={theme.warningDecorative}
             width={14}
             height={14}
-            style={spacings.mrMi}
+            style={spacings.mrTy}
           />
         )}
         <Text
@@ -467,8 +467,9 @@ const RouteStepsPreview = ({
                 weight="medium"
                 color={theme.warningText}
                 style={[
-                  spacings.phSm,
-                  spacings.pvTy,
+                  // Padded like an inline notice
+                  spacings.ph,
+                  spacings.pvSm,
                   {
                     borderRadius: BORDER_RADIUS_NOTICE,
                     backgroundColor: theme.warningBackground

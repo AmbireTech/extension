@@ -274,7 +274,7 @@ const MevProtectionSetupSheet = ({
         ]}
       >
         <WarningIcon width={18} height={18} color={theme.warningDecorative} />
-        <Text fontSize={13} appearance="secondaryText" style={[spacings.mlTy, flexbox.flex1]}>
+        <Text fontSize={13} appearance="secondaryText" style={[spacings.mlSm, flexbox.flex1]}>
           <Text fontSize={13} weight="medium">
             {t("Things it doesn't change. ")}
           </Text>

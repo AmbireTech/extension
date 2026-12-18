@@ -101,7 +101,7 @@ const NestedImportMethod = React.memo(
               iconColor={iconColor}
               slotSize={NESTED_IMPORT_METHOD_ICON_SLOT_SIZE}
             />
-            <Text style={spacings.mlTy} fontSize={14} weight="medium">
+            <Text style={spacings.mlSm} fontSize={14} weight="medium">
               {t(title)}
             </Text>
           </View>

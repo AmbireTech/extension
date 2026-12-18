@@ -136,7 +136,7 @@ const FeeInfoBottomSheet = ({
       {/* No title here, so a native sheet gets a row with just the X */}
       {!!feeExemptionExplanation && <SheetHeaderRow />}
       {feeExemptionExplanation ? (
-        <View style={[styles.feeExemption, spacings.ph, spacings.pv, spacings.mtSm]}>
+        <View style={[styles.feeExemption, spacings.ph, spacings.pvSm, spacings.mtSm]}>
           <Text appearance="successText" fontSize={14} weight="semiBold">
             {t('No fee for this operation')}
           </Text>

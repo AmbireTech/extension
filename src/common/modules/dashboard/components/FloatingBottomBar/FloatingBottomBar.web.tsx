@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import GlassView from '@common/components/GlassView'
-import spacings, { SPACING } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_MI } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import CurrentApp from './CurrentApp'
@@ -38,7 +38,7 @@ const FloatingBottomBar: React.FC<FloatingBottomBarProps> = ({
         <View style={[spacings.phTy, spacings.pvTy, flexbox.directionRow, flexbox.alignCenter]}>
           {!!control && <DashboardSearch control={control} placeholder={searchPlaceholder} />}
           {!!networkFilterTab && (
-            <View style={control ? { marginLeft: SPACING } : undefined}>
+            <View style={control ? { marginLeft: SPACING_MI } : undefined}>
               <SelectNetwork currentTab={networkFilterTab} />
             </View>
           )}

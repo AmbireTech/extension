@@ -45,7 +45,7 @@ const BundlerWarning = ({
         type: 'warning',
         text: t('Retry'),
         childrenPosition: 'left',
-        children: <RetryIcon width={14} height={14} style={spacings.mrMi} />,
+        children: <RetryIcon width={14} height={14} style={spacings.mrTy} />,
         onPress: () => callSignAccountOpMethod('retry', ['simulate']),
         disabled: signAccountOpState.estimation.status === EstimationStatus.Loading
       }}

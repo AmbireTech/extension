@@ -76,7 +76,7 @@ export const AccountsRemovalNote = React.memo(function AccountsRemovalNote({
   const { theme } = useTheme()
 
   return (
-    <View style={[flexbox.directionRow, spacings.mtSm, spacings.mhMi]}>
+    <View style={[flexbox.directionRow, spacings.mtSm, spacings.mh]}>
       <InfoIcon width={16} height={16} color={theme.secondaryText} style={spacings.mrTy} />
       <Text fontSize={12} appearance="secondaryText" style={flexbox.flex1}>
         {text}
