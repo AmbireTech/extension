@@ -13,8 +13,6 @@ import MevProtectionServiceIcon from './MevProtectionServiceIcon'
 import MevProtectionSetupSheet from './MevProtectionSetupSheet'
 import useSaveMevProtectionRpcUrl from './useSaveMevProtectionRpcUrl'
 
-/** The toggle's track keeps room for a label by default, which would push it off the edge */
-
 type Props = {
   chainId: bigint
   networkName: string
