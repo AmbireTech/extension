@@ -5,6 +5,7 @@ import { Network } from '@ambire-common/interfaces/network'
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
+import { useBottomSheetSidePadding } from '@common/components/BottomSheet/BottomSheetContext'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import NetworkIcon from '@common/components/NetworkIcon'
 import SkeletonLoader from '@common/components/SkeletonLoader'
@@ -54,6 +55,8 @@ const SummaryDetails = ({
 }) => {
   const { isNarrowWebLayout, isCompactLayout } = useCompactLayout()
   const { styles, theme } = useTheme(getStyles)
+  // The sheet leaves its side padding to the content, so the footer's border spans its width
+  const sidePadding = useBottomSheetSidePadding()
   const { t } = useTranslation()
   const { addToast } = useToast()
   const submittedDate = useMemo(
@@ -176,7 +179,7 @@ const SummaryDetails = ({
   )
 
   return (
-    <View style={spacings.phSm}>
+    <View style={{ paddingHorizontal: sidePadding }}>
       <View style={styles.modalSection} testID="activity-transaction-details-step">
         <Text appearance="tertiaryText" weight="medium" style={spacings.mbSm}>
           {t('Transaction details')}

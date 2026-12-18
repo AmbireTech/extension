@@ -12,7 +12,6 @@ interface Style {
   headerMeta: ViewStyle
   headerMetaText: ViewStyle
   networkIcon: ViewStyle
-  sheetHeader: ViewStyle
   sheetScrollContent: ViewStyle
   modalSection: ViewStyle
   modalConfirmedRow: ViewStyle
@@ -61,10 +60,6 @@ const getStyles = (theme: ThemeProps) =>
     },
     networkIcon: {
       flexShrink: 0
-    },
-    sheetHeader: {
-      ...spacings.phSm,
-      ...spacings.ptSm
     },
     sheetScrollContent: {
       ...spacings.pbSm
@@ -145,8 +140,7 @@ const getStyles = (theme: ThemeProps) =>
       borderTopColor: theme.primaryBorder,
       borderTopWidth: 1,
       backgroundColor: theme.primaryBackground,
-      // On the content's line: the sheet leaves its side padding to it
-      ...spacings.phSm,
+      // Its sides take the sheet's padding, which the sheet leaves to it, from the components
       ...(isMobile ? spacings.ptSm : spacings.pv)
     },
     footerButtonsRow: {

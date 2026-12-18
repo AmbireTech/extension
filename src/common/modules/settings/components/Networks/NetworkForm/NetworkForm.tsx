@@ -766,7 +766,7 @@ const NetworkForm = ({
         !footerHostName && !isMobile && spacings.ptXl,
         !!footerHostName && spacings.ptSm,
         // The sheet leaves its side padding to the form, so the buttons keep the form's line
-        !!footerHostName && isWeb && spacings.phXl
+        !!footerHostName && isWeb && spacings.ph
       ]}
     >
       {selectedChainId === 'add-custom-network' ? (
@@ -819,7 +819,7 @@ const NetworkForm = ({
       <ModalHeader title={isAddingNetwork ? t('Add custom network') : t('Edit network')} />
       <View
         style={[
-          isWeb && spacings.phXl,
+          isWeb && spacings.ph,
           isWeb && spacings.pvXl,
           isWeb && spacings.ptLg,
           flexbox.flex1

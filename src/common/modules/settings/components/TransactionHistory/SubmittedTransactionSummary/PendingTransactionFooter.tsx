@@ -8,6 +8,7 @@ import {
   Replacement
 } from '@ambire-common/libs/accountOp/replacement'
 import SpeedUpIcon from '@common/assets/svg/SpeedUpIcon'
+import { useBottomSheetSidePadding } from '@common/components/BottomSheet/BottomSheetContext'
 import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import { isMobile } from '@common/config/env'
@@ -16,7 +17,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import { getReplacementBuildRequest } from '@common/modules/sign-account-op/helpers/replacementAccountOps'
-import spacings, { BUTTONS_ROW_GAP, SPACING_SM } from '@common/styles/spacings'
+import { BUTTONS_ROW_GAP, SPACING_SM } from '@common/styles/spacings'
 
 import { REPLACEMENT_BLOCKER_MESSAGES } from './constants'
 import getStyles from './styles'
@@ -37,6 +38,7 @@ const SPEED_UP_LOADING_RESET_TIMEOUT_MS = 5000
  */
 const PendingTransactionFooter: FC<Props> = ({ submittedAccountOp, isOwnTransaction }) => {
   const { styles } = useTheme(getStyles)
+  const sidePadding = useBottomSheetSidePadding()
   const { bottom } = useSafeAreaInsets()
   const { isCompactLayout } = useCompactLayout()
   const { dispatch: requestsDispatch } = useController('RequestsController')
@@ -101,7 +103,8 @@ const PendingTransactionFooter: FC<Props> = ({ submittedAccountOp, isOwnTransact
     <View
       style={[
         styles.footer,
-        isCompactLayout && (isMobile ? { paddingBottom: bottom || SPACING_SM } : spacings.phSm)
+        { paddingHorizontal: sidePadding },
+        isCompactLayout && isMobile && { paddingBottom: bottom || SPACING_SM }
       ]}
     >
       {/* Cancel and Speed up share the row equally */}

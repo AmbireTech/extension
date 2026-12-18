@@ -19,7 +19,7 @@ import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { isiOS, isWeb } from '@common/config/env'
 import useLatestCallback from '@common/hooks/useLatestCallback'
 import useTheme from '@common/hooks/useTheme'
-import { DEVICE_HEIGHT, SPACING_LG, SPACING_SM } from '@common/styles/spacings'
+import { DEVICE_HEIGHT, SCREEN_MARGIN, SHEET_PADDING, SPACING_SM } from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import { Portal, PortalHost } from '@gorhom/portal'
 import { SheetDetent, TrueSheet } from '@lodev09/react-native-true-sheet'
@@ -184,6 +184,11 @@ const BottomSheet: React.FC<BottomSheetProps> = (props: BottomSheetProps) => {
     []
   )
   // A sheet without `closeBottomSheet` is one the user can't close, so it gets no X
+  // A centered card pads every side by the one screen edge, so its X sits as far from the top
+  // as from the side, in line with the content
+  const modalPadding = isModal ? SCREEN_MARGIN : undefined
+  // The header keeps this one, as it holds the title row with the X
+  const horizontalPadding = modalPadding ?? SHEET_PADDING
   const bottomSheetContextValue = useBottomSheetContextValue(
     isOpen,
     isNested,
@@ -191,7 +196,8 @@ const BottomSheet: React.FC<BottomSheetProps> = (props: BottomSheetProps) => {
     headerHostName,
     isHeaderFloating,
     setIsHeaderRowTitleless,
-    screenOffsetRef
+    screenOffsetRef,
+    horizontalPadding
   )
 
   const internalScrollableRef = useRef<any>(null)
@@ -260,8 +266,6 @@ const BottomSheet: React.FC<BottomSheetProps> = (props: BottomSheetProps) => {
   }, [adjustToContentHeight, customRenderer, modalHeight])
   const isFixedHeight = detents !== AUTO_DETENTS
 
-  // The header keeps this one, as it holds the title row with the X
-  const horizontalPadding = isModal ? SPACING_LG : SPACING_SM
   // Side padding a caller sets on the sheet (often 0, to pad its parts itself) is the content's,
   // and the footer's too, so its buttons line up with the content
   const contentHorizontalPadding = useMemo(() => {
@@ -272,7 +276,7 @@ const BottomSheet: React.FC<BottomSheetProps> = (props: BottomSheetProps) => {
     return horizontalPadding
   }, [horizontalPadding, style])
   const hasGrabber = withHandle && !isModal
-  const topPadding = hasGrabber ? BELOW_GRABBER_PADDING : SPACING_SM
+  const topPadding = hasGrabber ? BELOW_GRABBER_PADDING : (modalPadding ?? SPACING_SM)
 
   // The bottom spacing works like it did with Modalize, so TrueSheet's safe-area insets are
   // off (`insetAdjustment` "never") and the footer, or the content without one, pads by it.
@@ -281,9 +285,9 @@ const BottomSheet: React.FC<BottomSheetProps> = (props: BottomSheetProps) => {
   const safeAreaContentBottomPadding = FooterComponent ? 0 : bottomInset
   // A centered card pads its content's end like its sides, instead of ending the scroll view
   // short of its bottom edge, so the content still scrolls all the way down to it
-  const contentBottomPadding = isModal ? SPACING_LG : safeAreaContentBottomPadding
+  const contentBottomPadding = modalPadding ?? safeAreaContentBottomPadding
   // A centered card's footer keeps the spacing of its sides from the bottom edge
-  const footerBottomPadding = isModal ? SPACING_LG : bottomInset
+  const footerBottomPadding = modalPadding ?? bottomInset
 
   // The keyboard is handled natively: the sheet keeps its size and slides up with it, and the
   // list is inset by it. TrueSheet only lifts an absolute footer above the keyboard, so the
