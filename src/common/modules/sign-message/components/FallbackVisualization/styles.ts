@@ -77,7 +77,10 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     parsedValueText: {
       textAlign: 'right',
-      flexShrink: 1
+      flexShrink: 1,
+      // Lets a long value without spaces (e.g. a 78-digit uint256) wrap on web instead of
+      // overflowing to the left over its label
+      minWidth: 0
     },
     rawText: {
       ...spacings.mb
