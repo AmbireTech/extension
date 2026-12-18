@@ -339,9 +339,7 @@ const Account = ({
                 )}
 
                 {type === 'linked' && (
-                  <View
-                    style={[flexbox.directionRow, flexbox.alignCenter, isMobile && spacings.mtMi]}
-                  >
+                  <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                     <BadgeWithPreset preset="linked" style={spacings.mrMi} />
                     {isAmbireV1LinkedAccount(account.creation?.factoryAddr) && (
                       <BadgeWithPreset preset="ambire-v1" style={spacings.mrMi} />

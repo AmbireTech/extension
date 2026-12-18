@@ -48,7 +48,7 @@ const PrivacyPoolsRecipient = ({ name, sourceLabel, onClear }: Props) => {
           }
         ]}
       >
-        <PrivacyPoolsAccountAvatar size={36} style={spacings.mrTy} />
+        <PrivacyPoolsAccountAvatar size={36} style={spacings.mrSm} />
         <View style={flexbox.flex1}>
           <Text fontSize={14} weight="medium" numberOfLines={1}>
             {name}

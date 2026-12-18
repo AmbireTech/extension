@@ -270,7 +270,6 @@ const ImportFromMobileScreen = () => {
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={handleBackButtonPress}
           title={t('Import from mobile')}

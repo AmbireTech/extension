@@ -47,8 +47,8 @@ const NetworkOption = ({
         flexbox.directionRow,
         flexbox.alignCenter,
         flexbox.justifySpaceBetween,
-        spacings.phTy,
-        spacings.pvTy,
+        spacings.ph,
+        spacings.pvSm,
         animStyle,
         {
           borderRadius: BORDER_RADIUS_INNER_CARD
@@ -60,7 +60,7 @@ const NetworkOption = ({
     >
       <View style={flexbox.directionRow}>
         <NetworkIcon id={network.chainId.toString()} size={20} />
-        <Text fontSize={14} weight="medium" style={[spacings.mlTy, spacings.mrMd]}>
+        <Text fontSize={14} weight="medium" style={[spacings.mlSm, spacings.mrTy]}>
           {network.name}
         </Text>
       </View>
@@ -176,8 +176,8 @@ const NetworkSelector = ({
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
-          spacings.phTy,
-          spacings.pvTy,
+          spacings.ph,
+          spacings.pvSm,
           animStyle,
           { borderRadius: BORDER_RADIUS_INNER_CARD }
         ]}

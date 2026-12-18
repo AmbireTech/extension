@@ -27,7 +27,7 @@ import useAccountSmartSettings, {
   SmartSettingsNetworkRow
 } from '@common/modules/settings/hooks/useAccountSmartSettings'
 import useAmbireSignerInstall from '@common/modules/settings/hooks/useAmbireSignerInstall'
-import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
@@ -170,18 +170,17 @@ const AccountSmartSettingsScreen = () => {
             style={[
               flexbox.directionRow,
               flexbox.alignCenter,
-              spacings.phSm,
-              spacings.pvTy,
+              { padding: SPACING_SM },
               spacings.mbLg,
-              // Grows around the 36 avatar, 8 above and below it
+              // Like the account cards: 12 around the 36 avatar, concentric with it
               {
                 backgroundColor: theme.secondaryBackground,
-                borderRadius: getPillRadius(36) + SPACING_TY
+                borderRadius: getPillRadius(36) + SPACING_SM
               }
             ]}
           >
             <Avatar pfp={account.preferences.pfp} address={account.addr} size={36} />
-            <View style={[flexbox.flex1, spacings.mlTy]}>
+            <View style={flexbox.flex1}>
               <Text fontSize={15} weight="medium" numberOfLines={1}>
                 {account.preferences.label}
               </Text>

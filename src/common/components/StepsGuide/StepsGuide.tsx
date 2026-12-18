@@ -5,7 +5,7 @@ import Button, { Props as ButtonProps } from '@common/components/Button'
 import HoverablePressable from '@common/components/HoverablePressable'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_MD, SPACING_MI } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_MI } from '@common/styles/spacings'
 import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -19,7 +19,7 @@ const DOT_INACTIVE_OPACITY = 0.5
  * the row is pulled up by one, so the dots stay where they were before they could be pressed.
  */
 const DOT_MARGIN = SPACING_MI
-const DOTS_ROW_STYLE = { marginTop: -DOT_MARGIN, marginBottom: SPACING_MD - DOT_MARGIN }
+const DOTS_ROW_STYLE = { marginTop: -DOT_MARGIN, marginBottom: SPACING - DOT_MARGIN }
 
 export interface StepsGuideStep {
   id: string

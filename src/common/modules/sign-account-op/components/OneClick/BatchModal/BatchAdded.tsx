@@ -16,7 +16,7 @@ import useTheme from '@common/hooks/useTheme'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import Header from '@common/modules/header/components/Header'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
-import spacings, { SPACING_MD, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING_LG, SPACING_TY } from '@common/styles/spacings'
 import common, { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -121,7 +121,7 @@ const BatchAdded: FC<Props> = ({
           <Text
             weight="medium"
             appearance="secondaryText"
-            style={[text.center, { marginBottom: SPACING_MD * 2 }]}
+            style={[text.center, { marginBottom: SPACING_LG }]}
           >
             {t('You are saving on gas fees compared to sending\nindividually.')}
           </Text>

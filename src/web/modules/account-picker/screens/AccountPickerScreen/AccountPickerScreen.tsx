@@ -40,7 +40,6 @@ const AccountPickerScreen = () => {
       <TabLayoutWrapperMainContent contentContainerStyle={spacings.pb2Xl}>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           panelWidth={800}
           innerStyle={{ ...spacings.phSm }}
           style={{ maxHeight: 900, height: '100%' }}

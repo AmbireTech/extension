@@ -74,7 +74,7 @@ const RpcCard = ({
           flexbox.directionRow,
           flexbox.justifySpaceBetween,
           spacings.ph,
-          spacings.pvTy,
+          spacings.pvSm,
           { backgroundColor: isNew ? newRpcColors.headerBackground : theme.tertiaryBackground }
         ]}
       >

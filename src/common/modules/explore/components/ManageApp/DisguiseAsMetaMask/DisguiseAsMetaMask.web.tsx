@@ -36,8 +36,8 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
         flexbox.directionRow,
         flexbox.alignCenter,
         flexbox.justifySpaceBetween,
-        spacings.phTy,
-        spacings.pvTy,
+        spacings.ph,
+        spacings.pvSm,
         animStyle,
         { borderRadius: BORDER_RADIUS_INNER_CARD }
       ]}

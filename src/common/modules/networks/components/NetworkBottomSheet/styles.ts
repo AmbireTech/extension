@@ -1,6 +1,6 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
-import spacings from '@common/styles/spacings'
+import spacings, { ROW_MIN_HEIGHT } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -11,16 +11,16 @@ interface Style {
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
+    // A row: 16 on the sides, 12 above and below, at least one line's height
     item: {
-      ...spacings.plTy,
-      ...spacings.prLg,
-      ...spacings.pvTy,
+      ...spacings.ph,
+      ...spacings.pvSm,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
       ...spacings.mbTy,
       backgroundColor: theme.primaryBackground,
       borderRadius: BORDER_RADIUS_CARD,
-      height: 56
+      minHeight: ROW_MIN_HEIGHT
     }
   })
 

@@ -63,7 +63,6 @@ const KeyStoreEmailRecoverySetNewPasswordScreen = () => {
                 ? t('Password reset completed')
                 : t('Restore extension password')
             }
-            spacingsSize="small"
             withBackButton={!passwordResetCompleted && !emailVault.hasConfirmedRecoveryEmail}
             onBackButtonPress={handleBackButtonPress}
             step={passwordResetCompleted ? undefined : 2}

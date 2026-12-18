@@ -274,8 +274,9 @@ const AddTokenBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
             flexbox.directionRow,
             flexbox.justifySpaceBetween,
             flexbox.alignCenter,
-            spacings.phTy,
-            spacings.pvTy
+            // On the 16 line of the fields' text
+            spacings.ph,
+            spacings.pvSm
           ]}
         >
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -288,7 +289,7 @@ const AddTokenBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
               chainId={network?.chainId}
               address={address}
             />
-            <Text testID="custom-token-name" fontSize={16} style={spacings.mlTy} weight="semiBold">
+            <Text testID="custom-token-name" fontSize={16} style={spacings.mlSm} weight="semiBold">
               {temporaryToken?.symbol || portfolioToken?.symbol}
             </Text>
           </View>

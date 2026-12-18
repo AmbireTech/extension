@@ -66,8 +66,8 @@ const AccountPreferences = ({
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
-          spacings.phTy,
-          spacings.pvTy,
+          spacings.ph,
+          spacings.pvSm,
           manageAccountsAnimStyle,
           { borderRadius: BORDER_RADIUS_INNER_CARD }
         ]}
@@ -95,8 +95,8 @@ const AccountPreferences = ({
           style={[
             flexbox.directionRow,
             flexbox.alignCenter,
-            spacings.phTy,
-            spacings.pvTy,
+            spacings.ph,
+            spacings.pvSm,
             connectAnimStyle,
             { borderRadius: BORDER_RADIUS_INNER_CARD }
           ]}

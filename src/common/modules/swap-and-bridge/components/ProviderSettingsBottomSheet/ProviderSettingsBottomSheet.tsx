@@ -99,7 +99,8 @@ const ProviderRowComponent = ({
                 spacings.phTy,
                 {
                   backgroundColor: theme.successBackground,
-                  paddingVertical: 2,
+                  // A 22 pill, the height of a badge
+                  height: 22,
                   borderRadius: FLEXIBLE_PILL_RADIUS
                 }
               ]}
@@ -141,8 +142,9 @@ const ProviderRowComponent = ({
               flexbox.alignSelfStart,
               spacings.mtMi,
               spacings.phTy,
-              spacings.pvMi,
               {
+                // A 22 pill, the height of a badge
+                height: 22,
                 borderRadius: FLEXIBLE_PILL_RADIUS,
                 backgroundColor: theme.accentTint,
                 borderColor: hexToRgba(theme.primaryAccent, 0.4),

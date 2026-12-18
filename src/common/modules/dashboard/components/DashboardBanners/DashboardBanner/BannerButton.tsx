@@ -1,6 +1,7 @@
 import React, { FC, useMemo } from 'react'
 import { ColorValue, PressableProps, ViewStyle } from 'react-native'
 
+import { BANNER_CONTROL_HEIGHT } from '@common/components/Banner/styles'
 import Text from '@common/components/Text'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -54,8 +55,8 @@ const BannerButton: FC<Props> = ({
         {
           ...flexbox.center,
           ...spacings.phSm,
-          height: 30,
-          borderRadius: getPillRadius(30)
+          height: BANNER_CONTROL_HEIGHT,
+          borderRadius: getPillRadius(BANNER_CONTROL_HEIGHT)
         },
         animStyle,
         rest?.style as ViewStyle

@@ -46,7 +46,6 @@ const SafeImportScreen = () => {
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
           title={t('Import Safe address')}

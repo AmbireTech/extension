@@ -123,7 +123,7 @@ const ExpandableCard = ({
               flexbox.directionRow,
               flexbox.alignCenter,
               spacings.ph,
-              withMobileLayout ? spacings.pvTy : isWeb && spacings.pvSm,
+              withMobileLayout ? spacings.pvSm : isWeb && spacings.pvSm,
               contentStyle
             ]}
           >

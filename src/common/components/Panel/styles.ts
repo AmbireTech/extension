@@ -27,7 +27,7 @@ const getStyles = (theme: ThemeProps) => {
       ...flexbox.alignSelfCenter,
       minHeight: 486,
       overflow: 'hidden',
-      ...spacings.mbMd,
+      ...spacings.mb,
       borderWidth: 1,
       borderColor: theme.neutral100
     },

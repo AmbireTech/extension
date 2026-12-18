@@ -200,7 +200,7 @@ const RouteInfo: FC<Props> = ({
             testID="swap-and-bridge-fee-info-button"
             hasBottomSpacing={false}
             submitOnEnter={false}
-            style={[spacings.phTy, { height: 'auto', paddingTop: 2, paddingBottom: 2 }]}
+            style={spacings.phTy}
             childrenPosition="right"
           >
             <ChevronRightIcon color={isFeeSuccess ? theme.primaryBackground : theme.onAccent} />

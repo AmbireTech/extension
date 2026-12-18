@@ -61,14 +61,14 @@ const NeverSharedNotice = ({ text }: { text: string }) => {
         styles.neverShared,
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.phSm,
-        spacings.pvTy,
+        // 12 all round, as it sits 12 in from the card's corners
+        { padding: SPACING_SM },
         spacings.mtSm,
         { backgroundColor: theme.primaryBackground }
       ]}
     >
       <LockIcon width={20} height={20} color={theme.primaryText} />
-      <Text fontSize={14} weight="semiBold" style={[spacings.mlTy, flexbox.flex1]}>
+      <Text fontSize={14} weight="semiBold" style={[spacings.mlSm, flexbox.flex1]}>
         {text}
       </Text>
     </View>

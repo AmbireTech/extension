@@ -163,8 +163,7 @@ const Banner = React.memo(
               onPress={onCloseIconPress}
               accessibilityLabel={t('Close')}
               testID="banner-button-reject"
-              // Clear of a button on the same row, so a tap meant for one doesn't hit the other
-              style={singleRow && hasActions ? spacings.mlSm : spacings.mlTy}
+              style={spacings.mlTy}
               icon={
                 <CloseIcon
                   width={CLOSE_ICON_SIZE}

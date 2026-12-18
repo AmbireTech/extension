@@ -190,7 +190,7 @@ const FeeInfoBottomSheet = ({
                     style={[
                       styles.tierCard,
                       spacings.ph,
-                      spacings.pvTy,
+                      spacings.pvSm,
                       isCurrent && styles.currentTierCard,
                       isCurrent && isMaximum && styles.currentMaximumTierCard
                     ]}

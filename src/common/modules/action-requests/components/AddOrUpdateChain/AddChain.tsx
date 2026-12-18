@@ -17,7 +17,7 @@ import useDappInfo from '@common/hooks/useDappInfo'
 import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import useTheme from '@common/hooks/useTheme'
 import getStyles from '@common/modules/action-requests/styles/styles'
-import spacings, { SPACING, SPACING_LG, SPACING_MD } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_LG } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 type AddChainProps = {
@@ -68,7 +68,7 @@ const AddChain = ({
         weight="medium"
         fontSize={20 * responsiveSizeMultiplier}
         style={{
-          marginBottom: SPACING_MD * responsiveSizeMultiplier
+          marginBottom: SPACING
         }}
       >
         {t('Add new network')}
@@ -78,7 +78,7 @@ const AddChain = ({
         style={[
           styles.dappInfoContainer,
           {
-            marginBottom: SPACING_MD * responsiveSizeMultiplier
+            marginBottom: SPACING
           }
         ]}
       >
@@ -92,7 +92,7 @@ const AddChain = ({
               id={String(existingNetwork.chainId)}
               size={50 * responsiveSizeMultiplier}
               style={{
-                marginRight: SPACING_MD * responsiveSizeMultiplier
+                marginRight: SPACING
               }}
             />
 
@@ -118,7 +118,7 @@ const AddChain = ({
           weight="medium"
           appearance="secondaryText"
           style={{
-            marginBottom: SPACING * responsiveSizeMultiplier
+            marginBottom: SPACING
           }}
         >
           {t('Ambire Wallet does not verify custom networks.')}
@@ -133,7 +133,7 @@ const AddChain = ({
             // their full height and the screen scrolls as a whole.
             !isNarrowWebLayout && flexbox.flex1,
             isWeb && {
-              marginBottom: SPACING_LG * responsiveSizeMultiplier
+              marginBottom: SPACING_LG
             }
           ]}
         >

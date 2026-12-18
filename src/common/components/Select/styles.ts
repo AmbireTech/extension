@@ -3,7 +3,7 @@ import { ImageStyle, StyleSheet, ViewProps, ViewStyle } from 'react-native'
 import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
 import { DROPDOWN_BORDER_RADIUS } from '@common/components/Dropdown/styles'
 import { isMobile } from '@common/config/env'
-import spacings, { SPACING_MI } from '@common/styles/spacings'
+import spacings, { BLOCK_GAP, ICON_TEXT_GAP } from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
 import common, { BORDER_RADIUS_INNER_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -44,7 +44,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Style>({
     selectContainer: {
       width: '100%',
-      ...spacings.mbSm
+      // As far from the next field as an `Input`
+      marginBottom: BLOCK_GAP
     },
     selectBorderWrapper: {
       borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.md),
@@ -85,7 +86,6 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...(isMobile ? spacings.mvMi : {})
     },
     sheetMenuOption: {
-      marginBottom: SPACING_MI / 2,
       borderRadius: BORDER_RADIUS_INNER_CARD
     },
     smMenuOption: {
@@ -96,13 +96,14 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     mdMenuOption: {
       height: SELECT_SIZE_TO_HEIGHT.md,
       borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.md),
-      ...(isMobile ? spacings.phSm : spacings.ph)
+      // A row: its content 16 in, on every platform
+      ...spacings.ph
     },
     optionIcon: {
       width: 30,
       height: 30,
       borderRadius: 15,
-      ...(spacings.mrTy as ImageStyle) // TODO: spacings has type mismatch with ImageStyle
+      marginRight: ICON_TEXT_GAP
     }
   })
 

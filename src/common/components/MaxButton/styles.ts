@@ -10,8 +10,10 @@ interface Style {
 const getStyles = () =>
   StyleSheet.create<Style>({
     maxButton: {
+      // A 22 pill, the height of a badge
       ...spacings.phSm,
-      paddingVertical: 2,
+      height: 22,
+      justifyContent: 'center',
       borderRadius: 11
     },
     maxButtonDisabled: {

@@ -172,7 +172,6 @@ const PQ1ConnectScreen = () => {
     <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
-          spacingsSize="small"
           type="onboarding"
           withBackButton
           onBackButtonPress={goToPrevRoute}

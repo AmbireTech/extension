@@ -26,7 +26,7 @@ const StatusBadge: FC<Props> = ({ status, textSize }) => {
 
     case AccountOpStatus.BroadcastButStuck:
       return (
-        <View style={spacings.mrMd}>
+        <View style={spacings.mrTy}>
           <Text fontSize={textSize} appearance="errorText" weight="semiBold">
             {t('Not found')}
           </Text>
@@ -35,7 +35,7 @@ const StatusBadge: FC<Props> = ({ status, textSize }) => {
 
     case AccountOpStatus.UnknownButPastNonce:
       return (
-        <View style={spacings.mrMd}>
+        <View style={spacings.mrTy}>
           <Text fontSize={textSize} appearance="errorText" weight="semiBold">
             {t('Replaced by fee (RBF)')}
           </Text>
@@ -44,7 +44,7 @@ const StatusBadge: FC<Props> = ({ status, textSize }) => {
 
     case AccountOpStatus.Rejected:
       return (
-        <View style={spacings.mrMd}>
+        <View style={spacings.mrTy}>
           <Text fontSize={textSize} appearance="errorText" weight="semiBold">
             {t('Failed to send')}
           </Text>

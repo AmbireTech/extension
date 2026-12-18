@@ -180,8 +180,8 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                     },
                     flexbox.directionRow,
                     flexbox.alignCenter,
-                    spacings.pbTy,
-                    spacings.mbTy
+                    spacings.pbSm,
+                    spacings.mbSm
                   ]}
                 >
                   <View style={flexbox.flex1}>
@@ -208,7 +208,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                     borderBottomColor: theme.secondaryBorder
                   },
                   flexbox.directionRow,
-                  spacings.pbMi
+                  spacings.pbTy
                 ]}
               >
                 <View style={[flexbox.flex1]}>
@@ -247,13 +247,13 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                       },
                       flexbox.directionRow,
                       flexbox.alignCenter,
-                      spacings.pvTy
+                      spacings.pvSm
                     ]}
                   >
                     <View style={[flexbox.flex1]}>
                       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                         <NetworkIcon id={net.chainId.toString()} />
-                        <Text style={spacings.mlTy} fontSize={14}>
+                        <Text style={spacings.mlSm} fontSize={14}>
                           {net.name}
                         </Text>
                       </View>

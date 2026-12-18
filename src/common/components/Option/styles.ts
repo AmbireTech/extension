@@ -13,7 +13,8 @@ interface Style {
 const getStyles = () =>
   StyleSheet.create<Style>({
     container: {
-      ...spacings.phTy,
+      // A row: its content 16 in
+      ...spacings.ph,
       borderRadius: BORDER_RADIUS_INNER_CARD
     },
     iconWrapper: {

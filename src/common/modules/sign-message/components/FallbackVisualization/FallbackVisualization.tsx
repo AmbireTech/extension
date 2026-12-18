@@ -408,10 +408,7 @@ const FallbackVisualization: FC<{
                         flexWrap: 'nowrap'
                       },
                       {
-                        marginBottom:
-                          i.isArrayItem && isHexString(String(i.value))
-                            ? SPACING_TY * responsiveSizeMultiplier
-                            : 0
+                        marginBottom: i.isArrayItem && isHexString(String(i.value)) ? SPACING_TY : 0
                       }
                     ]}
                   >
@@ -425,7 +422,7 @@ const FallbackVisualization: FC<{
                         withTwoColumnDataRow && { minWidth: 0 },
                         withStackedParsedRows && { flex: 0, minWidth: 0, width: '100%' },
                         {
-                          marginLeft: Math.max(i.n - 1, 0) * SPACING_SM * responsiveSizeMultiplier
+                          marginLeft: Math.max(i.n - 1, 0) * SPACING_SM
                         }
                       ]}
                     >

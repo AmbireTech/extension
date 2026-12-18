@@ -32,8 +32,8 @@ const HiddenTokensFooter = ({ hiddenTokensCount, isNetworkFiltered }: Props) => 
             flexbox.alignCenter,
             flexbox.justifySpaceBetween,
             spacings.pvMi,
-            spacings.phTy,
-            spacings.mhTy,
+            // Its text on the column of the token icons above it
+            spacings.phSm,
             spacings.mbLg,
             {
               // About 24 tall: the 12px text's line plus 4 above and below

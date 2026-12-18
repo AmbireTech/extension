@@ -31,7 +31,7 @@ const GetStartedScreen = () => {
   return (
     <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
       <TabLayoutWrapperMainContent>
-        <Panel spacingsSize="small" type="onboarding">
+        <Panel type="onboarding">
           <View style={[flexbox.flex1]}>
             <View style={[flexbox.directionRow, flexbox.justifyEnd, spacings.mb]}>
               <SetUpPrivacyButton />

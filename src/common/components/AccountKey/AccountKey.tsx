@@ -372,7 +372,7 @@ const AccountKey: React.FC<Props> = ({
         <View
           style={[
             spacings.ph,
-            spacings.pvTy,
+            spacings.pvSm,
             flexbox.directionRow,
             flexbox.justifySpaceBetween,
             flexbox.alignCenter,

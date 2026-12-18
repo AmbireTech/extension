@@ -72,7 +72,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     card: {
       ...spacings.ph,
-      ...spacings.pvTy,
+      ...spacings.pvSm,
       ...spacings.mbSm,
       borderWidth: 1,
       borderColor: theme.primaryBorder,

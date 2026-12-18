@@ -15,7 +15,8 @@ const getStyles = (theme: ThemeProps) =>
     container: {
       backgroundColor: theme.secondaryBackground,
       borderRadius: BORDER_RADIUS_CARD,
-      ...spacings.phTy,
+      // The same on every side, like the account cards
+      ...spacings.phSm,
       ...spacings.pvSm,
       ...spacings.mbTy,
       width: '100%'

@@ -651,7 +651,7 @@ const TransactionSummary = ({
           {!!detailedIcon && (
             <ManifestImage
               uri={detailedIcon}
-              containerStyle={spacings.mrTy}
+              containerStyle={spacings.mrSm}
               size={24 * sizeMultiplier[size]}
               skeletonAppearance="secondaryBackground"
               imageStyle={{
@@ -908,12 +908,7 @@ const TransactionSummary = ({
               />
             )
           ) : (
-            <FallbackVisualization
-              call={call}
-              sizeMultiplierSize={sizeMultiplier[size]}
-              textSize={textSize}
-              hasPadding={enableExpand}
-            />
+            <FallbackVisualization call={call} textSize={textSize} hasPadding={enableExpand} />
           )}
           {hasCallFailed && (
             <Text fontSize={12} appearance="errorText" weight="semiBold">

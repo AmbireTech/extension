@@ -86,7 +86,7 @@ const Authorization7702 = ({
               options.length === index + 1
                 ? spacings.mr0
                 : displayFullInformation
-                  ? spacings.mrMd
+                  ? spacings.mr
                   : spacings.mrLg,
               flexbox.flex1,
               flexbox.center,

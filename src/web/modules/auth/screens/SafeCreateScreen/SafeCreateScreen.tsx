@@ -30,7 +30,6 @@ const SafeCreateScreen = () => {
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={safeCreate.handleBackPress}
           title={safeCreate.title}

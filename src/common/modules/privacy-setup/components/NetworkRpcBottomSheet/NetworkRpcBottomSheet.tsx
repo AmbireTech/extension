@@ -175,7 +175,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
           network ? (
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
               <NetworkIcon id={network.chainId.toString()} name={network.name} size={24} />
-              <Text fontSize={18} weight="medium" style={spacings.mlTy}>
+              <Text fontSize={18} weight="medium" style={spacings.mlSm}>
                 {network.name}
               </Text>
             </View>
@@ -275,10 +275,13 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
               containerStyle={spacings.mbTy}
               testID="network-rpc-url-input"
             />
-            <Text fontSize={12} appearance="secondaryText" style={spacings.mbTy}>
+            <Text fontSize={12} appearance="secondaryText" style={[spacings.ph, spacings.mbTy]}>
               {t('The selected one is used first.')}
             </Text>
-            <ItemPanel style={{ ...spacings.ph0, ...spacings.pvMi, ...spacings.mbSm }}>
+            {/* The rows pad themselves, 16 on the sides and 12 above and below */}
+            <ItemPanel
+              style={{ ...spacings.ph0, ...spacings.pv0, ...spacings.mbSm, overflow: 'hidden' }}
+            >
               {rpcUrls.map((rpcUrl, index) => (
                 <RpcSelectorItem
                   key={rpcUrl}
@@ -293,7 +296,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
                 />
               ))}
             </ItemPanel>
-            <Text fontSize={12} appearance="secondaryText" style={spacings.mbLg}>
+            <Text fontSize={12} appearance="secondaryText" style={[spacings.ph, spacings.mbLg]}>
               {t(
                 'Whoever runs the selected RPC sees your IP address, your accounts, balances and the transactions you send on {{name}}.',
                 { name: network.name }

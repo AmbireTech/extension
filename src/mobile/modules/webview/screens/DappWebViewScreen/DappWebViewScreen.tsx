@@ -1289,7 +1289,7 @@ const DappWebViewScreen = () => {
                 visibleUserRequests.length === 1 ? 'request' : 'requests'
               }.`}
               CustomIcon={() => (
-                <AmbireLogoTile withText={false} style={spacings.mrTy} width={30} height={30} />
+                <AmbireLogoTile withText={false} style={spacings.mrSm} width={30} height={30} />
               )}
               buttonText="Open"
               onPress={handleOpenPendingRequests}

@@ -51,7 +51,7 @@ const DAppWebsiteContentUpdate: FC<{
     <View
       style={[
         styles.securityChecksContainer,
-        { marginBottom: SPACING * responsiveSizeMultiplier },
+        { marginBottom: SPACING },
         isRecentlyUpdated && { borderColor: theme.warningDecorative }
       ]}
       testID="dapp-website-content-update"

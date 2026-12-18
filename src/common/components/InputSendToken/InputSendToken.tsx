@@ -135,9 +135,11 @@ const InputSendToken = ({
             <View
               style={{
                 backgroundColor: theme.infoBackground,
-                borderRadius: 50,
-                paddingHorizontal: 5,
-                paddingVertical: 5,
+                // A 22 circle around the 11 icon
+                width: 22,
+                height: 22,
+                borderRadius: 11,
+                ...flexbox.center,
                 ...spacings.mhTy
               }}
             >

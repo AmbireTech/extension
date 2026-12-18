@@ -38,7 +38,7 @@ const DRAG_ICON_WIDTH = 10
 // Its horizontal padding plus the icon
 const DRAG_HANDLE_WIDTH = SPACING_SM + SPACING_MI + DRAG_ICON_WIDTH
 // A constant, so the memoized rows skip the re-renders of the list
-const ACCOUNT_CONTAINER_STYLE = { ...spacings.mb0, ...spacings.pvTy }
+const ACCOUNT_CONTAINER_STYLE = spacings.mb0
 // About the rows that fit on a phone screen. A row is costly to mount and all of the first
 // batch is mounted before anything on the screen shows, so the rest come in the next batches.
 const INITIAL_ROWS_TO_RENDER = 6

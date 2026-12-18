@@ -50,7 +50,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     simulationContainerHeader: {
       backgroundColor: theme.secondaryBackground,
       ...spacings.ph,
-      ...spacings.pvTy,
+      ...spacings.pvSm,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
       ...flexbox.justifySpaceBetween
@@ -65,7 +65,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       borderTopWidth: 1,
       borderTopColor: theme.primaryBorder,
       ...spacings.ph,
-      ...spacings.pvTy,
+      ...spacings.pvSm,
       ...flexbox.directionRow,
       ...flexbox.alignCenter
     },

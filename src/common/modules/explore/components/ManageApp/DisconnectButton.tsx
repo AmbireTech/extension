@@ -35,8 +35,8 @@ const DisconnectButton = ({
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.phTy,
-        spacings.pvTy,
+        spacings.ph,
+        spacings.pvSm,
         spacings.mbTy,
         animStyle,
         { borderRadius: BORDER_RADIUS_INNER_CARD }

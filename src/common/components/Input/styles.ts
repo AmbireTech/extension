@@ -2,7 +2,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import { isAndroid, isWeb } from '@common/config/env'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
-import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
+import spacings, { BLOCK_GAP, FIELD_LABEL_GAP } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -27,12 +27,13 @@ export interface Style {
 export const INPUT_HEIGHT = 48
 export const INPUT_WRAPPER_HEIGHT = INPUT_HEIGHT + 2 // 1px border top and bottom
 // Fits one line of every label below the input, the 12px ones with an icon being the tallest
-const BOTTOM_LABEL_LINE_HEIGHT = 16
+const BOTTOM_LABEL_LINE_HEIGHT = 18
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     inputContainer: {
-      ...spacings.mbSm,
+      // Label, field and hint are one item, 16 from the next field
+      marginBottom: BLOCK_GAP,
       zIndex: 10
     },
     inputWrapper: {
@@ -48,7 +49,8 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.flex1,
       height: INPUT_HEIGHT,
       borderWidth: 0,
-      ...spacings.phSm
+      // The text starts 16 in, on the line of the label, the hint and the rows
+      ...spacings.ph
     },
     nativeInput: {
       height: '100%',
@@ -63,15 +65,14 @@ const getStyles = (theme: ThemeProps) =>
           }
         : {})
     },
+    // The hint and the label: 6 from the field and 16 in, on the line of the field's text
     bottomLabel: {
-      ...spacings.phMi,
-      ...spacings.mbMI,
-      ...spacings.phTy,
-      ...spacings.mtTy,
-      paddingTop: SPACING_MI / 2
+      ...spacings.ph,
+      marginTop: FIELD_LABEL_GAP
     },
     label: {
-      ...spacings.mbMi
+      ...spacings.ph,
+      marginBottom: FIELD_LABEL_GAP
     },
     button: {
       ...flexbox.justifyCenter,
@@ -86,7 +87,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     leftIcon: {
       ...flexbox.justifyCenter,
-      ...spacings.plTy
+      ...spacings.pl
     },
     disabled: {
       opacity: 0.6
@@ -110,9 +111,9 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.directionRow,
       ...flexbox.justifySpaceBetween
     },
-    // The margin and padding on top match `bottomLabel`
+    // The margin on top matches `bottomLabel`
     customBottomLabelContainer: {
-      minHeight: SPACING_TY + SPACING_MI / 2 + BOTTOM_LABEL_LINE_HEIGHT
+      minHeight: FIELD_LABEL_GAP + BOTTOM_LABEL_LINE_HEIGHT
     }
   })
 

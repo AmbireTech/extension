@@ -15,16 +15,16 @@ const getStyles = (theme: ThemeProps): Style =>
   StyleSheet.create({
     tokenInfoAndIcon: {
       ...flexbox.directionRow,
-      ...spacings.pvTy,
-      ...spacings.plTy,
-      ...spacings.prSm,
+      // A two-line row with a 40 icon
+      ...spacings.pvSm,
+      ...spacings.ph,
       ...spacings.mb,
       ...flexbox.alignCenter,
       backgroundColor: theme.secondaryBackground,
       borderRadius: BORDER_RADIUS_CARD
     },
     tokenInfo: {
-      ...spacings.mlTy,
+      ...spacings.mlSm,
       ...flexbox.flex1,
       ...flexbox.alignStart
     },

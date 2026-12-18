@@ -112,15 +112,9 @@ const SafeFooter = ({
               </View>
             </View>
           ) : (
-            <View style={flexbox.center}>
-              <Spinner
-                style={{
-                  width: 28,
-                  height: 28,
-                  marginTop: 14,
-                  marginBottom: 14
-                }}
-              />
+            // As tall as the buttons it replaces, so the footer doesn't jump
+            <View style={[flexbox.center, { height: BUTTON_HEIGHT }]}>
+              <Spinner style={{ width: 28, height: 28 }} />
             </View>
           ))}
       </View>
@@ -182,14 +176,9 @@ const SafeFooter = ({
                 />
               </View>
             ) : (
-              <Spinner
-                style={{
-                  width: 28,
-                  height: 28,
-                  marginTop: 14,
-                  marginBottom: 14
-                }}
-              />
+              <View style={[flexbox.center, { height: BUTTON_HEIGHT }]}>
+                <Spinner style={{ width: 28, height: 28 }} />
+              </View>
             )}
           </View>
         ) : null}

@@ -9,7 +9,7 @@ import StarsIcon from '@common/assets/svg/StarsIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_MI } from '@common/styles/spacings'
+import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -129,6 +129,9 @@ const Badge = ({
     </>
   )
 
+  // The 16 icon is concentric with the 20 pill's round end
+  const iconSidePadding = (sizeMultiplier * (20 - 16)) / 2
+
   return (
     <View
       dataSet={
@@ -146,12 +149,10 @@ const Badge = ({
         },
         type === 'outline' && styles.outlineBadge,
         type === 'new' && styles.newBadge,
-        withRightSpacing && spacings.mrMd,
-        // Less padding on the side of the icon, as it has room around it already
+        withRightSpacing && spacings.mrTy,
+        // Less padding on the side of the icon: as far from the pill's round end as from its top
         hasIcon &&
-          (isIconLeading
-            ? { paddingLeft: sizeMultiplier * SPACING_MI }
-            : { paddingRight: sizeMultiplier * 2 }),
+          (isIconLeading ? { paddingLeft: iconSidePadding } : { paddingRight: iconSidePadding }),
         style
       ]}
       nativeID={nativeID}

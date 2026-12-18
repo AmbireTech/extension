@@ -298,8 +298,8 @@ const ManageApp = ({
                       flexbox.directionRow,
                       flexbox.alignCenter,
                       flexbox.justifySpaceBetween,
-                      spacings.phTy,
-                      spacings.pvTy,
+                      spacings.ph,
+                      spacings.pvSm,
                       { borderRadius: BORDER_RADIUS_INNER_CARD }
                     ]}
                   >
@@ -307,13 +307,8 @@ const ManageApp = ({
                       Connect Wallet
                     </Text>
                     <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                      <Avatar
-                        pfp={account.preferences.pfp}
-                        address={account.addr}
-                        size={20}
-                        style={spacings.mr0}
-                      />
-                      <Text fontSize={12} weight="medium" style={spacings.mlTy}>
+                      <Avatar pfp={account.preferences.pfp} address={account.addr} size={20} />
+                      <Text fontSize={12} weight="medium">
                         {shortenAddress(account.addr, 13)}
                       </Text>
                     </View>

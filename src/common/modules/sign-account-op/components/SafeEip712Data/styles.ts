@@ -34,7 +34,7 @@ const getStyles = (theme: ThemeProps) =>
     header: {
       backgroundColor: 'transparent',
       ...spacings.ph,
-      ...spacings.pvTy
+      ...spacings.pvSm
     },
     tabHeader: {
       ...flexbox.directionRow,

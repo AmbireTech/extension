@@ -348,7 +348,6 @@ const SmartAccountImportScreen = () => {
         <Panel
           title={t('Import JSON backup file')}
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
         >

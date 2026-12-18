@@ -198,7 +198,7 @@ const ManageApp = ({
                   flexbox.flex1,
                   { borderRadius: BORDER_RADIUS_NOTICE },
                   spacings.ph,
-                  spacings.pvTy,
+                  spacings.pvSm,
                   { backgroundColor: theme.tertiaryBackground }
                 ]}
               >

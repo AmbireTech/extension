@@ -2,9 +2,8 @@ import { memo, useMemo } from 'react'
 import { StyleProp, View } from 'react-native'
 
 import ManifestImage from '@common/components/ManifestImage'
-import { isMobile } from '@common/config/env'
 import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
-import { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { ICON_TEXT_GAP, SPACING_TY } from '@common/styles/spacings'
 import { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -75,9 +74,8 @@ const HumanizedVisualization: FC<Props> = ({
   dappIconSize = 24 * sizeMultiplierSize,
   dapp
 }) => {
-  const horizontalPadding = hasPadding
-    ? (isMobile ? SPACING_TY : SPACING_SM) * sizeMultiplierSize
-    : 0
+  // The gap to the expand icon next to it, the same at every text size
+  const horizontalPadding = hasPadding ? ICON_TEXT_GAP : 0
   const isDappIconHidden = useIsDappIconHidden()
   // The icon of the app that made the request, see `useIsDappIconHidden`
   const dappIcon = (!isDappIconHidden && dapp?.icon) || undefined

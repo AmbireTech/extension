@@ -49,7 +49,6 @@ const SeedPhraseImportScreen = () => {
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
           title={t('Import recovery phrase')}

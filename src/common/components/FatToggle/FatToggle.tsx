@@ -3,6 +3,7 @@ import { ViewStyle } from 'react-native'
 
 import Toggle, { ToggleProps } from '@common/components/Toggle/Toggle'
 import { isWeb } from '@common/config/env'
+import { getPillRadius } from '@common/styles/utils/common'
 
 const FatToggle: React.FC<
   ToggleProps & {
@@ -16,7 +17,7 @@ const FatToggle: React.FC<
       trackStyle={{
         width: width,
         height: height,
-        borderRadius: 16,
+        borderRadius: getPillRadius(height),
         ...(props.trackStyle as ViewStyle) // TODO: Figure out the mismatch between types
       }}
       toggleStyle={{

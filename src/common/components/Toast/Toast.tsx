@@ -6,12 +6,23 @@ import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import { Toast as ToastType } from '@common/contexts/toastContext'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import common, { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-import { ICON_MAP, parseTextLinks, TOAST_CLOSE_BACKGROUND_COLOR, TOAST_RADIUS } from './helpers'
+import {
+  ICON_MAP,
+  parseTextLinks,
+  TOAST_CLOSE_BACKGROUND_COLOR,
+  TOAST_CLOSE_SIZE,
+  TOAST_PADDING,
+  TOAST_RADIUS
+} from './helpers'
 import { ParsedTextLink } from './types'
+
+// The close circle sits in the text's top-right corner, so the text leaves room for it
+const CLOSE_ROOM_STYLE = { minHeight: TOAST_CLOSE_SIZE }
+const TEXT_STYLE = { marginRight: TOAST_CLOSE_SIZE + SPACING_TY }
 
 const Toast = ({
   text,
@@ -26,6 +37,8 @@ const Toast = ({
   const parsedText = parseTextLinks(text)
 
   const Icon = ICON_MAP[type]
+  // The type icon is left out on mobile, where the toast is narrow
+  const hasIcon = !isMobile
 
   return (
     <View
@@ -39,8 +52,7 @@ const Toast = ({
     >
       <View
         style={[
-          spacings.phSm,
-          spacings.pvSm,
+          { padding: TOAST_PADDING },
           flexbox.directionRow,
           { borderRadius: TOAST_RADIUS },
           {
@@ -50,9 +62,9 @@ const Toast = ({
           }
         ]}
       >
-        {!isMobile && <Icon width={20} height={20} color={theme[`${type}Decorative`]} />}
-        <View style={[flexbox.flex1, spacings.mlTy]}>
-          <Text style={spacings.mrXl}>
+        {hasIcon && <Icon width={20} height={20} color={theme[`${type}Decorative`]} />}
+        <View style={[flexbox.flex1, CLOSE_ROOM_STYLE, hasIcon && spacings.mlSm]}>
+          <Text style={TEXT_STYLE}>
             {!isTypeLabelHidden && (
               <Text
                 selectable
@@ -90,13 +102,13 @@ const Toast = ({
               position: 'absolute',
               right: 0,
               backgroundColor: TOAST_CLOSE_BACKGROUND_COLOR[type],
-              borderRadius: 16,
-              width: 20,
-              height: 20
+              borderRadius: getPillRadius(TOAST_CLOSE_SIZE),
+              width: TOAST_CLOSE_SIZE,
+              height: TOAST_CLOSE_SIZE
             }}
             onPress={() => removeToast(id)}
           >
-            <CloseIcon width={10} height={10} color={theme[`${type}Decorative`]} />
+            <CloseIcon width={16} height={16} color={theme[`${type}Decorative`]} />
           </TouchableOpacity>
         </View>
       </View>

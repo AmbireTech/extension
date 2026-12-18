@@ -31,7 +31,7 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
         { backgroundColor: theme.tertiaryBackground }
       ]}
     >
-      <MetamaskLogo width={32} height={32} style={spacings.mrTy} />
+      <MetamaskLogo width={32} height={32} style={spacings.mrSm} />
       <View style={[flexbox.flex1, spacings.mr]}>
         <Text fontSize={14} weight="medium">
           {t('Show as MetaMask')}

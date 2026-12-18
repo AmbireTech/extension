@@ -148,7 +148,7 @@ const ExportToMobileScreen = () => {
             { columnGap: SPACING_XL, maxWidth: PANEL_WIDTH * 2 + SPACING_XL }
           ]}
         >
-          <Panel type="onboarding" spacingsSize="small" panelWidth={PANEL_WIDTH} style={panelStyle}>
+          <Panel type="onboarding" panelWidth={PANEL_WIDTH} style={panelStyle}>
             <View
               style={[
                 flexbox.directionRow,
@@ -184,7 +184,7 @@ const ExportToMobileScreen = () => {
             />
           </Panel>
 
-          <Panel type="onboarding" spacingsSize="small" panelWidth={PANEL_WIDTH} style={panelStyle}>
+          <Panel type="onboarding" panelWidth={PANEL_WIDTH} style={panelStyle}>
             {/* `PanelTitle` carries `flex: 1`, which stretches it down the whole card
             unless it sits in a row of its own */}
             <View

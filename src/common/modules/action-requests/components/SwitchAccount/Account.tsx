@@ -8,7 +8,7 @@ import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import { SPACING_SM } from '@common/styles/spacings'
 import { BORDER_RADIUS_CARD, getConcentricRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -24,8 +24,7 @@ const Account: FC<Props> = ({ addr, creation, preferences, style, safeCreation }
   return (
     <View
       style={[
-        spacings.pvTy,
-        spacings.phSm,
+        { padding: SPACING_SM },
         flexbox.directionRow,
         flexbox.alignCenter,
         isWeb && flexbox.flex1,

@@ -68,8 +68,7 @@ const SafeOwnerAddress = React.memo(function SafeOwnerAddress({
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.phSm,
-        spacings.pvTy,
+        spacings.ph,
         {
           width: '100%',
           minWidth: 0,
@@ -79,7 +78,7 @@ const SafeOwnerAddress = React.memo(function SafeOwnerAddress({
         }
       ]}
     >
-      <View style={spacings.mrTy}>
+      <View style={spacings.mrSm}>
         {type === 'smart' ? (
           <WalletIcon width={20} height={20} color={theme.iconTertiary} />
         ) : (
@@ -113,7 +112,7 @@ const SafeOwnerAddress = React.memo(function SafeOwnerAddress({
         onPress={handleCopy}
         style={[
           copyIconAnimStyle,
-          spacings.mlMi,
+          spacings.mlTy,
           { flexShrink: 0 },
           isWeb && { cursor: 'pointer' }
         ]}

@@ -49,7 +49,7 @@ const getStyles = (theme: ThemeProps) =>
       borderTopLeftRadius: BORDER_RADIUS_CARD,
       borderTopRightRadius: BORDER_RADIUS_CARD
     },
-    signer: { ...spacings.pvTy, ...spacings.ph },
+    signer: { ...spacings.pvSm, ...spacings.ph },
     spinner: {
       position: 'absolute',
       top: 0,

@@ -314,7 +314,7 @@ const AccountsSettingsScreen = () => {
             account={privacyPoolsAccount}
             onRemove={setPrivacyPoolsAccountToRemove}
             withRename
-            containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
+            containerStyle={spacings.mb0}
           />
         </View>
       </View>
@@ -361,7 +361,7 @@ const AccountsSettingsScreen = () => {
               options={accountOptions}
               inverseInteractionColors
               isSelectable={false}
-              containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
+              containerStyle={spacings.mb0}
               onExtraHeightChange={onAccountExtraHeightChange}
               searchToHighlight={debouncedSearch}
             />

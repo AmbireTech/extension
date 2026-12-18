@@ -8,7 +8,7 @@ import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import Button, { Props as ButtonProps } from '@common/components/Button'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING, SPACING_LG } from '@common/styles/spacings'
+import spacings, { CARD_PADDING, SPACING } from '@common/styles/spacings'
 import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -101,8 +101,8 @@ const AlertVertical = ({
         { borderRadius: BORDER_RADIUS_NOTICE },
         flexbox.alignCenter,
         {
-          paddingHorizontal: SPACING_LG * sizeMultiplier,
-          paddingVertical: SPACING_LG * sizeMultiplier,
+          // A card of free content: 16 on every side
+          padding: CARD_PADDING,
           backgroundColor: theme[`${type}Background`]
         },
         style
@@ -112,7 +112,7 @@ const AlertVertical = ({
       {!!withIcon && (
         <View
           style={{
-            marginBottom: SPACING * sizeMultiplier
+            marginBottom: SPACING
           }}
         >
           {CustomIcon ? (

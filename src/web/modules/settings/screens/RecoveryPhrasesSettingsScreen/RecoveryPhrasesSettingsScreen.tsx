@@ -72,7 +72,6 @@ const RecoveryPhraseSettingsScreen = () => {
     return (
       <Panel
         testID={`recovery-phrase-row-${item.id}`}
-        spacingsSize="small"
         style={{
           marginBottom: index < seedsSortedByBackupStatus.length - 1 ? SPACING_TY : 0,
           backgroundColor: theme.secondaryBackground

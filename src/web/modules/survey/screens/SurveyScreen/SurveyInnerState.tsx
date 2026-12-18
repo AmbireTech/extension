@@ -47,7 +47,7 @@ const SurveyInnerState = ({
               {currentQuestion.text}
             </Text>
             {currentQuestion.responseType === 'singleChoice' && currentQuestion.responseOptions ? (
-              <View style={[spacings.mtMd, spacings.mlLg]}>
+              <View style={[spacings.mt, spacings.mlLg]}>
                 <RadioQuestions
                   selectedResponseId={typeof inputtedAnswer === 'string' ? null : inputtedAnswer}
                   setSelectedResponseId={setInputtedAnswer}

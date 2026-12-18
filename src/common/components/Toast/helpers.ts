@@ -3,6 +3,9 @@ import InfoIcon from '@common/assets/svg/InfoIcon'
 import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 
+import { BANNER_CONTROL_HEIGHT, BANNER_PADDING } from '@common/components/Banner/styles'
+import { getPillRadius } from '@common/styles/utils/common'
+
 import { ParsedTextLink } from './types'
 
 export const TOAST_CLOSE_BACKGROUND_COLOR = {
@@ -97,5 +100,9 @@ export const parseTextLinks = (text: string): (ParsedTextLink | string)[] => {
   return result.length > 0 ? result : [text]
 }
 
-/** The toast's corners: a pill when it is one row, round corners when its text wraps */
-export const TOAST_RADIUS = 28
+/** Size of the close circle in a toast's top-right corner, the same as a banner's controls */
+export const TOAST_CLOSE_SIZE = BANNER_CONTROL_HEIGHT
+/** The same on every side, so the close circle is concentric with the corner */
+export const TOAST_PADDING = BANNER_PADDING
+/** The close circle's 15 plus the padding: the toast's corners are concentric with it */
+export const TOAST_RADIUS = getPillRadius(TOAST_CLOSE_SIZE) + TOAST_PADDING

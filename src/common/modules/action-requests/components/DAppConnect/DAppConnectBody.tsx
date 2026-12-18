@@ -127,8 +127,8 @@ const DAppConnectBody: FC<{
   const spacingsStyle = useMemo(() => {
     return {
       paddingHorizontal: (isMobile ? SPACING_SM : SPACING) * responsiveSizeMultiplier,
-      paddingTop: SPACING * responsiveSizeMultiplier,
-      paddingBottom: SPACING * responsiveSizeMultiplier
+      paddingTop: SPACING,
+      paddingBottom: SPACING
     }
   }, [responsiveSizeMultiplier])
 
@@ -138,7 +138,7 @@ const DAppConnectBody: FC<{
         style={[
           styles.securityChecksContainer,
           {
-            marginBottom: SPACING * responsiveSizeMultiplier
+            marginBottom: SPACING
           },
           isBlacklisted && { borderColor: theme.errorDecorative },
           hasWarning && {

@@ -14,7 +14,7 @@ import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING, SPACING_LG, SPACING_MD, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_LG, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -87,9 +87,9 @@ const DAppConnectHeader: FC<Props> = ({
 
   const spacingsStyle = useMemo(() => {
     return {
-      paddingHorizontal: SPACING_LG * responsiveSizeMultiplier,
-      paddingTop: isMobile ? SPACING_LG : SPACING_MD * responsiveSizeMultiplier,
-      paddingBottom: SPACING_LG * responsiveSizeMultiplier
+      paddingHorizontal: SPACING_LG,
+      paddingTop: SPACING_LG,
+      paddingBottom: SPACING_LG
     }
   }, [responsiveSizeMultiplier])
 
@@ -113,7 +113,7 @@ const DAppConnectHeader: FC<Props> = ({
         appearance="secondaryText"
         style={[
           {
-            marginBottom: SPACING * responsiveSizeMultiplier
+            marginBottom: SPACING
           },
           isMobile && text.center
         ]}

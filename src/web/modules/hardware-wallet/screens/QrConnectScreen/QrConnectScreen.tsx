@@ -227,7 +227,6 @@ const QrConnectScreen = () => {
       <TabLayoutWrapperMainContent wrapperRef={wrapperRef} contentContainerStyle={spacings.mbLg}>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={handleBackButtonPressed}
           title={t('Connect QR wallet')}
