@@ -78,13 +78,14 @@ const TextArea = ({
     return onBlur(e)
   }
 
+  // A valid value keeps the neutral outline, like `Input`: only the label under the field says so
   const inputWrapperStyles = [
     styles.inputWrapper,
     {
       backgroundColor: theme.secondaryBackground,
-      borderColor: theme.secondaryBorder
+      borderColor: theme.fieldBorder
     },
-    isValid && { borderColor: theme.successDecorative },
+    isFocused && { borderColor: theme.primaryAccent },
     !!error && { borderColor: theme.errorDecorative },
     disabled && styles.disabled,
     inputWrapperStyle

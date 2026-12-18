@@ -62,11 +62,6 @@ const SeedPhraseInput = ({
     onBlur()
   }, [onCaretPositionChange, onBlur])
 
-  const inputWrapperStyle = useMemo(
-    () => [styles.inputWrapper, { borderColor: theme.tertiaryBorder }],
-    [styles.inputWrapper, theme.tertiaryBorder]
-  )
-
   return (
     <TextArea
       {...NO_KEYBOARD_LEARNING_PROPS}
@@ -82,7 +77,7 @@ const SeedPhraseInput = ({
       onFocus={handleFocus}
       onSelectionChange={handleSelectionChange}
       onBlur={handleBlur}
-      inputWrapperStyle={inputWrapperStyle}
+      inputWrapperStyle={styles.inputWrapper}
       nativeInputStyle={styles.nativeInput}
       placeholder={t('Write or paste your recovery phrase')}
       placeholderTextColor={theme.secondaryText}
