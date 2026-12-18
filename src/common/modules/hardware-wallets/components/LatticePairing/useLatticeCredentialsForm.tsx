@@ -124,11 +124,17 @@ const useLatticeCredentialsForm = ({ isBusy, onSubmit }: Params): LatticeStepPar
           autoCorrect={false}
           keyboardType="url"
           error={isRelayUrlValid ? undefined : t(LATTICE_ERROR_MESSAGES.invalidRelayUrl)}
+          // The phone blocks plain http and self-signed certificates (see `RELAY_URL_PROTOCOLS`),
+          // so a relay at a local http address, the usual Lattice Connect setup, can't be used there
           info={
             isRelayUrlValid &&
-            t(
-              'Only enter the address of a relay you run yourself or fully trust, such as your own Lattice Connect. Never use an address someone sent you. A fake relay can show you addresses that are not on your Lattice1.'
-            )
+            (isMobile
+              ? t(
+                  'Only enter the address of a relay you run yourself or fully trust, such as your own Lattice Connect. Never use an address someone sent you. A fake relay can show you addresses that are not on your Lattice1. On a phone, your relay needs a secure https:// address with a valid certificate, for example through a tunnel.'
+                )
+              : t(
+                  'Only enter the address of a relay you run yourself or fully trust, such as your own Lattice Connect. Never use an address someone sent you. A fake relay can show you addresses that are not on your Lattice1.'
+                ))
           }
           bottomLabelStyle={INFO_STYLE}
           testID="lattice-relay-url"
