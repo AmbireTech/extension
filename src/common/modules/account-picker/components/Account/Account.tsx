@@ -417,7 +417,6 @@ const Account = ({
             !!associatedKeysStats &&
             associatedKeysStats.imported < associatedKeysStats.total && (
               <Label
-                isTypeLabelHidden
                 customTextStyle={styles.label}
                 hasBottomSpacing={false}
                 text={t(
@@ -429,7 +428,6 @@ const Account = ({
             )}
           {importStatus === ImportStatus.ImportedWithDifferentKeys && (
             <Label
-              isTypeLabelHidden
               customTextStyle={styles.label}
               hasBottomSpacing={false}
               text={t(
@@ -441,7 +439,6 @@ const Account = ({
           )}
           {importStatus === ImportStatus.ImportedWithoutKey && (
             <Label
-              isTypeLabelHidden
               customTextStyle={styles.label}
               hasBottomSpacing={false}
               text={t('Already imported as view-only. Import now to be able to sign.')}

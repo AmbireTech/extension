@@ -382,7 +382,6 @@ const Main = ({
               humanizedMessage?.warnings?.map((warning) => {
                 return (
                   <Label
-                    size="md"
                     key={warning.content}
                     text={warning.content}
                     type="warning"
