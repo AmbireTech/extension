@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import AmbireLogoMono from '@common/assets/svg/AmbireLogoMono'
 import Button from '@common/components/Button'
 import Input from '@common/components/Input'
 import Panel from '@common/components/Panel'
@@ -153,11 +153,11 @@ const AmbireIceConnectScreen = () => {
           onBackButtonPress={goToPrevRoute}
           title={t('Connect Ambire Ice')}
         >
-          <AmbireLogoSquare
+          <AmbireLogoMono
             style={{ alignSelf: 'center', ...spacings.mbXl }}
             width={96}
             height={96}
-            color={theme.primary}
+            color={theme.brand}
           />
           <Text weight="medium" style={spacings.mbSm} fontSize={14}>
             {t(

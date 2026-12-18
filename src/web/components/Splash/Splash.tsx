@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Animated, StyleSheet, View } from 'react-native'
 
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import flexbox from '@common/styles/utils/flexbox'
 
 const DIMMED_OPACITY = 0.5
@@ -43,7 +43,7 @@ const Splash = ({ shouldStartDimmed = false }: Props) => {
   return (
     <View style={[StyleSheet.absoluteFill, flexbox.center]}>
       <Animated.View style={[flexbox.alignCenter, flexbox.justifyCenter, { opacity }]}>
-        <AmbireLogoWithBackgroundAndLogotype />
+        <AmbireLogoTile />
       </Animated.View>
     </View>
   )

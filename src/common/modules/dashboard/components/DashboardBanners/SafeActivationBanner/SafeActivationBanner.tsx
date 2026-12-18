@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react'
 
-import SafeIcon from '@common/assets/svg/SafeIcon'
+import SafeLogo from '@common/assets/svg/SafeLogo'
 import Banner from '@common/components/Banner'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import SafeActivationBottomSheet from '@common/components/SafeActivationBottomSheet'
@@ -46,7 +46,7 @@ const SafeActivationBanner = () => {
         <Banner
           type="info"
           isAccent
-          CustomIcon={SafeIcon}
+          CustomIcon={SafeLogo}
           title={t('Activate your Safe account')}
           // One line, as the dashboard lets a short page scroll as far as its banners are tall
           singleRow

@@ -1,6 +1,7 @@
 /// <reference types="w3c-web-usb" />
 import { randomBytes } from 'crypto'
 
+import { captureException } from '@common/config/analytics/CrashAnalytics.web'
 import { isDev } from '@common/config/env'
 import { thp, v2 } from '@trezor/protocol'
 import { callThpMessage } from '@trezor/transport-common/lib/thp/call.js'
@@ -31,6 +32,8 @@ type HandshakeResult = {
   hostStaticPublicKey: string
   /** The credential the device recognized this host by, if any */
   credential?: string
+  /** Whether that credential lets the host connect without the user allowing it on the device */
+  isAutoconnectCredential: boolean
 }
 
 /**
@@ -75,7 +78,15 @@ export type AmbireIceThpClientOptions = {
   getDevice?: () => Promise<USBDevice | undefined>
   /** Pairing credentials from an earlier pairing, used to connect without the pairing code */
   getPairing: () => Promise<AmbireIcePairing | null>
-  /** Called with new credentials once the device was paired with a code */
+  /**
+   * Asks how to give the passphrase of a new session when the device has passphrase protection
+   * on: typed in Ambire, or on the device. Without it, it's typed on the device.
+   */
+  getPassphrase?: () => Promise<{ passphrase: string } | { onDevice: true }>
+  /**
+   * Called with the credentials to keep: once the device was paired with a code, and when a
+   * known host's credential is replaced with one that connects without asking
+   */
   onPaired?: (pairing: AmbireIcePairing) => Promise<void>
   /**
    * Asks the user for the 6-digit code the device shows while pairing. Without it, a device
@@ -151,6 +162,12 @@ class AmbireIceThpClient {
   #isChannelOpen = false
 
   #hasSession = false
+
+  /**
+   * Whether the user declined on the device to let Ambire connect without asking. Not asked
+   * again until the background restarts, so declining doesn't cost a prompt on every connection.
+   */
+  #isAutoconnectDeclined = false
 
   #deviceId = ''
 
@@ -360,12 +377,22 @@ class AmbireIceThpClient {
     const { message: features } = await this.#callAndAckButtons('GetFeatures', {})
     this.#deviceId = features.device_id ?? ''
     this.#thpState!.createNewSessionId()
-    // With a passphrase turned on, it's typed on the device's touchscreen (like a Trezor
-    // Safe 5 does in Trezor Suite), Ambire never sees it
-    await this.#callAndAckButtons(
-      'ThpCreateNewSession',
-      features.passphrase_protection ? { on_device: true } : { passphrase: '' }
-    )
+    // With a passphrase turned on, it's typed in Ambire or on the device's touchscreen (the
+    // user picks, like in Trezor Suite). A device set to take it only on its touchscreen
+    // rejects one sent by Ambire, so then it isn't asked for in Ambire.
+    let sessionPassphrase: { passphrase: string } | { on_device: true } = { passphrase: '' }
+    if (features.passphrase_always_on_device) {
+      sessionPassphrase = { on_device: true }
+    } else if (features.passphrase_protection) {
+      const thpState = this.#thpState
+      const answer = (await this.#options.getPassphrase?.()) ?? { onDevice: true }
+      // Unplugging the device while the user answers drops the channel (see `reset`)
+      if (this.#thpState !== thpState) {
+        throw new Error('Your Ambire Ice was disconnected. Plug it in and try again.')
+      }
+      sessionPassphrase = 'onDevice' in answer ? { on_device: true } : answer
+    }
+    await this.#callAndAckButtons('ThpCreateNewSession', sessionPassphrase)
     this.#hasSession = true
   }
 
@@ -435,11 +462,14 @@ class AmbireIceThpClient {
       encryptedPayload: noise.encryptedPayload
     })
 
+    const credential = noise.credentials?.credential
     return {
       trezorState: completion.state,
       hostStaticKey: noise.staticKey,
       hostStaticPublicKey: noise.hostStaticKeys.publicKey.toString('hex'),
-      credential: noise.credentials?.credential
+      credential,
+      isAutoconnectCredential: !!pairing?.credentials.find((c) => c.credential === credential)
+        ?.autoconnect
     }
   }
 
@@ -460,14 +490,61 @@ class AmbireIceThpClient {
     await this.#pairNewHost(handshake, pairingMethods)
   }
 
-  /** Credential phase for a host the device knows: it asks the user to allow the connection */
-  async #confirmKnownHost({ hostStaticPublicKey, credential }: HandshakeResult) {
-    await this.#callAndAckButtons('ThpCredentialRequest', {
-      autoconnect: false,
+  /**
+   * Credential phase for a host the device knows. With an autoconnect credential the device
+   * connects without asking. Otherwise it asks the user to allow the connection, and this time
+   * also to let Ambire connect without asking from now on: the credential it then issues
+   * replaces the stored one. Without that, every first connection after the device powers on
+   * is a "Connect?" prompt of its own, and the device goes back to its homescreen before the
+   * request the user is waiting for. If the user declines that (or the device refuses it), the
+   * connection goes on with the stored credential: the device keeps the channel and asks to
+   * allow the connection again.
+   */
+  async #confirmKnownHost(handshake: HandshakeResult) {
+    if (!handshake.isAutoconnectCredential && !this.#isAutoconnectDeclined) {
+      try {
+        await this.#requestAutoconnectCredential(handshake)
+      } catch (error) {
+        if (!(error instanceof AmbireIceDeviceError)) throw error
+        if (error.code !== 'Failure_ActionCancelled') {
+          console.error('Ambire Ice: the device refused an autoconnect credential', error)
+          captureException(error)
+        }
+        this.#isAutoconnectDeclined = true
+      }
+    }
+    await this.#callAndAckButtons('ThpEndRequest', {})
+  }
+
+  /**
+   * Asks the device for a credential that connects without the user allowing it, and stores it
+   * in place of this device's current one.
+   */
+  async #requestAutoconnectCredential({
+    hostStaticKey,
+    hostStaticPublicKey,
+    credential
+  }: HandshakeResult) {
+    const { message: issued } = await this.#callAndAckButtons('ThpCredentialRequest', {
+      autoconnect: true,
       host_static_public_key: hostStaticPublicKey,
       credential
     })
-    await this.#callAndAckButtons('ThpEndRequest', {})
+    const pairing = await this.#options.getPairing()
+    const otherDevices = (pairing?.credentials ?? []).filter(
+      (c) => c.trezor_static_public_key !== issued.trezor_static_public_key
+    )
+    await this.#options.onPaired?.({
+      staticKey: hostStaticKey.toString('hex'),
+      credentials: [
+        ...otherDevices,
+        {
+          trezor_static_public_key: issued.trezor_static_public_key,
+          credential: issued.credential,
+          autoconnect: true
+        }
+      ]
+    })
   }
 
   /**

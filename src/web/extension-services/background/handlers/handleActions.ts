@@ -5,6 +5,7 @@ import wait from '@ambire-common/utils/wait'
 import LedgerKeyIterator from '@common/modules/hardware-wallet/libs/ledgerKeyIterator'
 import TrezorKeyIterator from '@common/modules/hardware-wallet/libs/trezorKeyIterator'
 import OneKeyKeyIterator from '@common/modules/hardware-wallet/libs/oneKeyKeyIterator'
+import LatticeKeyIterator from '@common/modules/hardware-wallets/libs/latticeKeyIterator'
 import QrKeyIterator from '@common/modules/hardware-wallets/libs/qrKeyIterator/qrKeyIterator'
 import { storage } from '@common/services/storage'
 import { Action, MethodAction } from '@common/types/actions'
@@ -17,7 +18,7 @@ import {
   setPanelWindowId
 } from '@web/extension-services/background/webapi/panel'
 import { MessageMeta, Port, PortMessenger } from '@web/extension-services/messengers'
-import LatticeKeyIterator from '@web/modules/hardware-wallet/libs/latticeKeyIterator'
+import { answerAmbireIcePassphrase } from '@web/modules/hardware-wallet/ambire-ice/passphrasePrompt'
 
 import sessionStorage from '../webapi/sessionStorage'
 import {
@@ -121,6 +122,9 @@ export const handleActions = async (
       // The Ambire Ice runs Trezor's firmware, so its keys are retrieved the same way
       return await mainCtrl.handleAccountPickerInitAmbireIce(TrezorKeyIterator, params?.requestId)
     }
+    case 'AMBIRE_ICE_PASSPHRASE_ANSWER': {
+      return answerAmbireIcePassphrase(params.answer)
+    }
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_ONEKEY': {
       return await mainCtrl.handleAccountPickerInitOneKey(
         OneKeyKeyIterator,
@@ -161,7 +165,7 @@ export const handleActions = async (
         return
       }
 
-      return await mainCtrl.accounts.updateAccountPreferences([
+      await mainCtrl.accounts.updateAccountPreferences([
         {
           addr: address,
           preferences: {
@@ -170,6 +174,8 @@ export const handleActions = async (
           }
         }
       ])
+      // The account's contact is derived from its name, which the address book doesn't watch
+      return await mainCtrl.addressBook.forceEmitUpdate()
     }
 
     case 'DAPPS_CONTROLLER_DISCONNECT_DAPP': {

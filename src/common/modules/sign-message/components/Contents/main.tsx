@@ -289,7 +289,7 @@ const Main = ({
             />
           )}
         </View>
-        <View style={flexbox.flex1}>
+        <View style={flexbox.flex1} testID="sign-message-content">
           <ExpandableCard
             key={messageVisualizationKey}
             enableToggleExpand={visualizeHumanized && !shouldUseTypedMessageCard}
@@ -318,6 +318,7 @@ const Main = ({
                   responsiveSizeMultiplier={responsiveSizeMultiplier}
                   messageContent={signMessageState.messageToSign?.content}
                   warnings={humanizedMessage?.warnings}
+                  addressesStatus={signMessageState.addressesStatus}
                 />
               ) : visualizeHumanized &&
                 // @TODO: Duplicate check. For some reason ts throws an error if we don't do this
@@ -365,6 +366,7 @@ const Main = ({
                   hasReachedBottom={!!hasReachedBottom}
                   messageToSign={signMessageState.messageToSign}
                   humanizedMessage={humanizedMessage}
+                  addressesStatus={signMessageState.addressesStatus}
                   responsiveSizeMultiplier={responsiveSizeMultiplier}
                   withScrollDownArrow={!isMobile}
                   disableScroll={isMobile}

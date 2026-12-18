@@ -13,7 +13,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Style>({
     addressBookButton: {
       backgroundColor:
-        themeType === THEME_TYPES.DARK ? `${theme.primary as string}14` : '#6000FF14',
+        themeType === THEME_TYPES.DARK ? `${theme.primaryAccent as string}14` : '#6000FF14',
       ...common.borderRadiusPrimary,
       ...spacings.phSm,
       ...common.borderRadiusPrimary,

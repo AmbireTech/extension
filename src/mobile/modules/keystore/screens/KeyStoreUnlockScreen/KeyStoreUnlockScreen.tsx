@@ -4,7 +4,7 @@ import { Animated as RNAnimated, Pressable, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 
 import { isValidPassword } from '@ambire-common/services/validations'
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import LockIcon from '@common/assets/svg/LockIcon'
 import Button, { BUTTON_HEIGHT } from '@common/components/Button'
 import InputPassword from '@common/components/InputPassword'
@@ -176,7 +176,7 @@ const KeyStoreUnlockScreen = () => {
                 <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
               </RNAnimated.View>
               <View ref={cardLogoRef} collapsable={false}>
-                <AmbireLogoWithBackgroundAndLogotype
+                <AmbireLogoTile
                   color={isUnlockAnimationRunning ? theme.primaryText : '#fff'}
                   style={spacings.mbXl}
                 />
@@ -270,12 +270,7 @@ const KeyStoreUnlockScreen = () => {
                     style={spacings.mtSm}
                     childrenPosition="left"
                   >
-                    <BiometricsIcon
-                      width={24}
-                      height={24}
-                      color={theme.primaryText}
-                      style={spacings.mrSm}
-                    />
+                    <BiometricsIcon width={20} height={20} color={theme.primaryText} />
                   </Button>
                 )}
               </>

@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react'
 import { ColorValue, TouchableOpacity, View, ViewProps } from 'react-native'
 
-import CheckIcon2 from '@common/assets/svg/CheckIcon2'
+import CheckIcon from '@common/assets/svg/CheckIcon'
 import Text, { Props as TextProps } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
@@ -52,19 +52,19 @@ const Checkbox = ({
             styles.webCheckbox,
             {
               borderColor: value
-                ? checkedColor || theme.success400
-                : uncheckedBorderColor || theme.neutral600
+                ? checkedColor || theme.successDecorative
+                : uncheckedBorderColor || theme.tertiaryBorder
             },
-            !!value && { backgroundColor: checkedColor || theme.success400 }
+            !!value && { backgroundColor: checkedColor || theme.successDecorative }
           ]}
           testID={testID}
           onPress={onChange}
           activeOpacity={0.6}
           disabled={isDisabled}
         >
-          {!!value && (
-            <CheckIcon2 color={checkedColor || theme.success400} checkColor={theme.neutral100} />
-          )}
+          {/* Drawn larger than the box, so the check fills about 3/4 of it. A stopgap until the
+          checkbox redesign */}
+          {!!value && <CheckIcon width={20} height={20} color={theme.neutral100} />}
         </TouchableOpacity>
       </View>
       {/* Without a label or children this would be an empty `flex: 1` view, taking up

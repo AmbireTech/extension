@@ -28,6 +28,7 @@ import HumanizedVisualization, {
   shouldUseDetailedLayout
 } from '@common/components/HumanizedVisualization'
 import HumanizerAddress from '@common/components/HumanizerAddress'
+import IconButton from '@common/components/IconButton'
 import Label from '@common/components/Label'
 import ManifestImage from '@common/components/ManifestImage'
 import Text from '@common/components/Text'
@@ -37,6 +38,7 @@ import useController from '@common/hooks/useController'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import ExpandedContent from '@common/modules/sign-account-op/components/TransactionSummary/ExpandedContent'
 import FallbackVisualization from '@common/modules/sign-account-op/components/TransactionSummary/FallbackVisualization'
 import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
@@ -206,7 +208,11 @@ const TransactionSummary = ({
 
     return getIntentText(visualizationWithRows) || call.dapp?.name || t('Transaction details')
   }, [call.dapp?.name, visualizationWithRows, t])
-  const detailedIcon = visualizationWithRows?.dapp?.icon || call.dapp?.icon
+  const isDappIconHidden = useIsDappIconHidden()
+  // The icon of the app that made the request, see `useIsDappIconHidden`
+  const detailedIcon = isDappIconHidden
+    ? undefined
+    : visualizationWithRows?.dapp?.icon || call.dapp?.icon
   const expandedContentKey = useMemo(
     () => `${call.id || ''}-${call.to || ''}-${call.data}-${call.value.toString()}-${index || ''}`,
     [call.id, call.to, call.data, call.value, index]
@@ -589,18 +595,17 @@ const TransactionSummary = ({
     return (
       <>
         {shouldShowDeleteControl && (
-          <AnimatedPressable
-            style={[
-              deleteIconAnimStyle,
+          <IconButton
+            surface="filled"
+            style={
               shouldUseTransactionSummaryLayout ? flexbox.alignSelfStart : flexbox.alignSelfCenter
-            ]}
+            }
             onPress={handleRemoveCall}
             disabled={isCallRemovedOptimistic}
-            {...bindDeleteIconAnim}
+            accessibilityLabel={t('Remove')}
             testID={`delete-txn-call-${index}`}
-          >
-            <DeleteIcon width={withMobileLayout ? 24 : 26} height={withMobileLayout ? 24 : 26} />
-          </AnimatedPressable>
+            icon={<DeleteIcon width={20} height={20} color={theme.secondaryText} />}
+          />
         )}
         {shouldShowRightControl && (
           <AnimatedPressable
@@ -621,7 +626,6 @@ const TransactionSummary = ({
   }, [
     bindDeleteIconAnim,
     deleteIconAnimStyle,
-    withMobileLayout,
     handleRemoveCall,
     index,
     isCallRemovedOptimistic,
@@ -629,7 +633,9 @@ const TransactionSummary = ({
     rightIcon,
     shouldShowDeleteControl,
     shouldShowRightControl,
-    shouldUseTransactionSummaryLayout
+    shouldUseTransactionSummaryLayout,
+    t,
+    theme.secondaryText
   ])
   const shouldRenderRightControlInDetailedHeader =
     !withMobileLayout && isDetailedLayout && !!rightControl

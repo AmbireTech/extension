@@ -27,7 +27,7 @@ test.describe.skip('Mock Relayer down', { tag: ['@relayer', '@tx', '@txBasicAcco
     await pages.initWithStorage(baParams)
 
     await test.step('block relayer route', async () => {
-      await pages.stability.blockRoute('**/relayer.ambire.com/**')
+      await pages.stability.blockRouteAndUnlock('**/relayer.ambire.com/**')
     })
 
     await test.step('assert no transaction on Activity tab', async () => {

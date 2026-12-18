@@ -26,14 +26,17 @@ import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import joinNames from '@common/utils/joinNames'
-import { getKeyDeviceName, selectKeys, selectUnsupportedKeys } from '@common/utils/keys'
+import {
+  getKeyDeviceName,
+  isKeyFromSavedSeed,
+  selectKeys,
+  selectUnsupportedKeys
+} from '@common/utils/keys'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 interface Props {
   keyToRemove: { addr: Key['addr']; type: Key['type'] }
-  /** Opened from a Safe's owners, which is what its keys are called there */
-  isSafeOwner?: boolean
   onCancel: () => void
   onRemoved: () => void
   onExportPress: () => void
@@ -70,13 +73,7 @@ type RemovalPreview = {
 }
 
 /** Asks the user to confirm removing a key from every account it signs for. */
-const RemoveKey: FC<Props> = ({
-  keyToRemove,
-  isSafeOwner = false,
-  onCancel,
-  onRemoved,
-  onExportPress
-}) => {
+const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const { addToast } = useToast()
@@ -128,10 +125,8 @@ const RemoveKey: FC<Props> = ({
   }
 
   const isPrivateKey = keyToRemove.type === 'internal'
-  const fromSeedId = storedKey?.type === 'internal' ? storedKey.meta.fromSeedId : undefined
   // A key derived from a recovery phrase saved in the app can be added again from it
-  const isSavedAsRecoveryPhrase =
-    isPrivateKey && !!fromSeedId && seeds.some((seed) => seed.id === fromSeedId)
+  const isSavedAsRecoveryPhrase = isPrivateKey && isKeyFromSavedSeed(storedKey, seeds)
   const isLostWithoutBackup = isPrivateKey && !isSavedAsRecoveryPhrase
   const deviceName = getKeyDeviceName(keyToRemove.type)
 
@@ -185,10 +180,7 @@ const RemoveKey: FC<Props> = ({
     <View>
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg]}>
         {isWeb && <PanelBackButton onPress={onCancel} style={spacings.mrSm} />}
-        <PanelTitle
-          title={isSafeOwner ? t('Remove this owner?') : t('Remove this key?')}
-          style={isWeb ? text.left : text.center}
-        />
+        <PanelTitle title={t('Remove this key?')} style={isWeb ? text.left : text.center} />
       </View>
 
       <View
@@ -302,12 +294,12 @@ const RemoveKey: FC<Props> = ({
           <Button
             type="secondary"
             size="small"
-            text={isSafeOwner ? t('Export owner') : t('Export key')}
+            text={t('Export key')}
             onPress={onExportPress}
             hasBottomSpacing={false}
             style={[spacings.mtSm, { alignSelf: 'flex-start', height: 32 }]}
           >
-            <ExportIcon style={spacings.mlTy} color={theme.primary} width={16} height={16} />
+            <ExportIcon color={theme.primaryAccent} width={16} height={16} />
           </Button>
         </Alert>
       ) : (

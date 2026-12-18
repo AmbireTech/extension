@@ -1,7 +1,7 @@
 import React from 'react'
 import { Pressable, PressableStateCallbackType, View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -81,24 +81,22 @@ const AddToAddressBook = ({
             style={({ hovered }: PressableStateWithHover) => [
               styles.addressBookButton,
               {
-                backgroundColor: hovered
-                  ? hexToRgba(theme.primaryAccent200, 0.16)
-                  : theme.primaryAccent100
+                backgroundColor: hovered ? hexToRgba(theme.primaryAccent, 0.16) : theme.accentTint
               }
             ]}
             onPress={onAddToAddressBookPress}
           >
-            <AddCircularIcon
+            <PlusCircleIcon
               width={isWeb ? 16 : 18}
               height={isWeb ? 16 : 18}
               style={spacings.mrMi}
-              color={theme.primaryAccent300}
+              color={theme.primaryAccent}
             />
             <Text
               fontSize={12}
               weight="medium"
               testID="send-form-add-to-address-book-button"
-              color={theme.primaryAccent300}
+              color={theme.primaryAccent}
             >
               {t('Add to address book')}
             </Text>

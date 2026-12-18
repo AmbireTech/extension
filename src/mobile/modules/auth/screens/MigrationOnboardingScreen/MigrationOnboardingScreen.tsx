@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { Carousel, CarouselRef } from 'react-native-reanimated-carousel'
 
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -131,7 +131,7 @@ const MigrationOnboardingScreen = () => {
               <Text
                 fontSize={16}
                 weight="medium"
-                appearance="primary"
+                appearance="primaryAccent"
                 underline
                 onPress={() => openInTab({ url: WALLET_URL })}
               >
@@ -142,7 +142,7 @@ const MigrationOnboardingScreen = () => {
             <Text
               fontSize={16}
               weight="medium"
-              appearance="primary"
+              appearance="primaryAccent"
               underline
               style={spacings.mtMd}
               onPress={() => openInTab({ url: LEARN_MORE_URL })}
@@ -223,11 +223,7 @@ const MigrationOnboardingScreen = () => {
               style={styles.heroBackground}
             />
             <View style={styles.heroContent}>
-              <AmbireLogoWithBackgroundAndLogotype
-                withText={false}
-                color="#fff"
-                style={spacings.mbSm}
-              />
+              <AmbireLogoTile withText={false} color="#fff" style={spacings.mbSm} />
               <Text
                 fontSize={28}
                 weight="semiBold"

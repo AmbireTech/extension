@@ -26,7 +26,7 @@ import {
 import useAppDataSyncExport from '@common/modules/app-data-sync/hooks/useAppDataSyncExport'
 import AnimatedQrCode from '@common/modules/hardware-wallets/components/AnimatedQrCode'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
-import spacings, { SPACING_SM, SPACING_XL } from '@common/styles/spacings'
+import spacings, { SPACING_SM, SPACING_TY, SPACING_XL } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
 import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -154,11 +154,11 @@ const ExportToMobileScreen = () => {
                 flexbox.directionRow,
                 flexbox.alignCenter,
                 spacings.mbLg,
-                { height: TITLE_ROW_HEIGHT }
+                { height: TITLE_ROW_HEIGHT, columnGap: SPACING_TY }
               ]}
             >
               <PanelBackButton onPress={handleBackButtonPress} />
-              <PanelTitle title={t('1. Download Ambire Wallet mobile')} size={16} />
+              <PanelTitle title={t('1. Download Ambire mobile')} size={16} />
               <View style={{ width: HEADER_BUTTON_SIZE }} />
             </View>
             {/* Labels only - the store listings are not live yet */}
@@ -195,7 +195,7 @@ const ExportToMobileScreen = () => {
                 { height: TITLE_ROW_HEIGHT }
               ]}
             >
-              <PanelTitle title={t('2. Scan with Ambire Wallet mobile')} size={16} />
+              <PanelTitle title={t('2. Scan with Ambire mobile')} size={16} />
             </View>
             <View
               style={[flexbox.justifyCenter, spacings.mbTy, { minHeight: SECOND_ROW_MIN_HEIGHT }]}
@@ -230,7 +230,7 @@ const ExportToMobileScreen = () => {
                       weight="medium"
                       underline
                       onPress={openSelectSheet as any}
-                      color={theme.primary}
+                      color={theme.primaryAccent}
                     >
                       {t('Edit')}
                     </Text>{' '}

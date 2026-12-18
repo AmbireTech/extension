@@ -76,7 +76,7 @@ const DashboardHeader = () => {
               {...bindNetworkStatusesAnim}
             >
               <Animated.View style={networkStatusesAnimStyle}>
-                <NetworkStatusesIcon width={20} height={20} color="#FFFFFF" />
+                <NetworkStatusesIcon width={24} height={24} color="#FFFFFF" />
               </Animated.View>
             </Pressable>
           )}
@@ -105,9 +105,9 @@ const DashboardHeader = () => {
           >
             <Animated.View style={burgerAnimStyle}>
               {isSidePanel && isSettingsTabOpen ? (
-                <CloseIcon color="#FFFFFF" width={15} height={15} />
+                <CloseIcon color="#FFFFFF" width={13} height={13} />
               ) : (
-                <BurgerIcon color="#FFFFFF" width={28} height={28} />
+                <BurgerIcon color="#FFFFFF" width={24} height={24} />
               )}
             </Animated.View>
           </Pressable>

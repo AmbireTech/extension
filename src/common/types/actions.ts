@@ -83,6 +83,11 @@ type MainControllerAccountPickerInitAmbireIceAction = {
   type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_AMBIRE_ICE'
   params?: { requestId?: string }
 }
+type AmbireIcePassphraseAnswerAction = {
+  type: 'AMBIRE_ICE_PASSPHRASE_ANSWER'
+  // null when the user cancelled
+  params: { answer: { passphrase: string } | { onDevice: true } | null }
+}
 type MainControllerAccountPickerInitOneKeyAction = {
   type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_ONEKEY'
   params: { preferredDeviceId?: string; requestId?: string }
@@ -287,7 +292,8 @@ type FlushBootProfileAction = {
 }
 
 // Mobile-only. Loads the dapp catalog and phishing lists after the dashboard has
-// rendered, keeping them off the boot path. Idempotent.
+// rendered, keeping them off the boot path. Idempotent. The extension loads them on start,
+// and only asks for the downloads of Explore from the dashboard (`useStartExploreDownloads`).
 type InitDeferredControllersAction = {
   type: 'INIT_DEFERRED_CONTROLLERS'
 }
@@ -301,6 +307,7 @@ export type Action =
   | MainControllerAccountPickerInitLatticeAction
   | MainControllerAccountPickerInitTrezorAction
   | MainControllerAccountPickerInitAmbireIceAction
+  | AmbireIcePassphraseAnswerAction
   | MainControllerAccountPickerInitOneKeyAction
   | MainControllerAccountPickerInitLedgerAction
   | HandshakeAction

@@ -40,8 +40,8 @@ const PrivacyPoolsAmountChip: FC<Props> = ({
     // A picked chip is tinted like the Max button, the others are a shade lighter than the form
     values: isSelected
       ? {
-          from: theme.primaryAccent100,
-          to: hexToRgba(theme.primaryAccent200, SELECTED_HOVER_OPACITY)
+          from: theme.accentTint,
+          to: hexToRgba(theme.primaryAccent, SELECTED_HOVER_OPACITY)
         }
       : { from: theme.tertiaryBackground, to: theme.hoverBackground }
   })
@@ -70,7 +70,7 @@ const PrivacyPoolsAmountChip: FC<Props> = ({
       <Text
         fontSize={12}
         weight={isSelected ? 'semiBold' : 'medium'}
-        appearance={isSelected ? 'primary' : 'primaryText'}
+        appearance={isSelected ? 'primaryAccent' : 'primaryText'}
       >
         {label}
       </Text>

@@ -63,6 +63,28 @@ export class TransferPage extends BasePage {
     await expect(proceedButton).not.toHaveText(HOLD_TO_PROCEED_TEXT)
   }
 
+  /**
+   * The message the send form shows under the recipient field, such as a warning or an error.
+   * Pass `exact: false` to match a message by its start, when the rest names an address or account.
+   */
+  recipientMessage(text: string, { exact = true }: { exact?: boolean } = {}) {
+    return this.page.getByText(text, { exact })
+  }
+
+  /** The short form of the address that a name typed in the recipient field resolves to, like `(0xd8dA6...A96045)`. */
+  resolvedAddressPreview(address: string) {
+    return this.page.getByText(`(${address.slice(0, 7)}...${address.slice(-6)})`, { exact: true })
+  }
+
+  /** The "Add to address book" button that the send form shows for an unknown recipient. */
+  get addToAddressBookButton() {
+    return this.page.getByTestId(selectors.sendFormAddToAddresBook)
+  }
+
+  get addToBatchButton() {
+    return this.page.getByTestId(selectors.addToBatchButton)
+  }
+
   async fillForm(token: Token, recipientAddress: string) {
     // Choose token
     await this.fillAmount(token)
@@ -321,5 +343,7 @@ export class TransferPage extends BasePage {
     await expect(
       newPage.getByTestId(selectors.transaction.explorer.txnConfirmedStep)
     ).toContainText('confirmed')
+
+    await newPage.close()
   }
 }

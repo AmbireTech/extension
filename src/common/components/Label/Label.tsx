@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import { TextStyle, View, ViewStyle } from 'react-native'
 
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
@@ -87,7 +87,7 @@ const Label = ({
         />
       )}
       {type === 'success' && (
-        <SuccessIcon
+        <CheckCircleIcon
           color={theme.successDecorative}
           width={20 * sizeMultiplier[size]}
           height={19 * sizeMultiplier[size]}

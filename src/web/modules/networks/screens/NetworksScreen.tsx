@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { LayoutChangeEvent, View } from 'react-native'
 import { useSearchParams } from 'react-router-dom'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
@@ -14,6 +14,7 @@ import Search from '@common/components/Search'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation/useNavigation.web'
+import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
 import AddNetworkBottomSheet from '@common/modules/networks/components/AddNetworkBottomSheet'
@@ -30,6 +31,7 @@ import getExplorerLink from '@common/utils/getExplorerLink'
 
 const NetworksScreen = () => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const { addToast } = useToast()
   const { isNarrowWebLayout } = useCompactLayout()
   // Reserves exactly as much scroll space as the floating footer occupies, so the last
@@ -173,7 +175,7 @@ const NetworksScreen = () => {
             childrenPosition="left"
             onPress={handleOpenAddNetworkBottomSheet}
           >
-            <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrMi} />
+            <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
           </Button>
         </FooterGlassView>
       </View>

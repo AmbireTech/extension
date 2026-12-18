@@ -32,6 +32,9 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
 
   isSidePanelModeEnabled: boolean = false
 
+  /** Whether the wallet shows browser notifications, like the one after a transaction is sent */
+  areNotificationsEnabled: boolean = true
+
   themeType: ThemeType = DEFAULT_THEME
 
   avatarType: AvatarType = 'jazzicons'
@@ -93,6 +96,10 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
       this.isSidePanelModeEnabled = await this.#storage.get(
         'isSidePanelModeEnabled',
         this.isSidePanelModeEnabled
+      )
+      this.areNotificationsEnabled = await this.#storage.get(
+        'areNotificationsEnabled',
+        this.areNotificationsEnabled
       )
 
       this.isPinned = await this.#checkIsPinned()
@@ -212,6 +219,13 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
     await applyPanelMode(enabled)
 
     this.emitUpdate()
+  }
+
+  async setAreNotificationsEnabled(enabled: boolean) {
+    this.areNotificationsEnabled = enabled
+    this.emitUpdate()
+
+    await this.#storage.set('areNotificationsEnabled', enabled)
   }
 
   toJSON() {

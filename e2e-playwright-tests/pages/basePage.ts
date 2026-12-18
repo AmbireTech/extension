@@ -18,7 +18,9 @@ import {
 import {
   BroadcastMode,
   expectBroadcastMocked,
+  failJsonRpcCalls,
   hasEarlierRealBroadcast,
+  JsonRpcFailure,
   recordRealBroadcast,
   startBroadcastMock,
   waitForMockedNoncesToSettle
@@ -58,7 +60,8 @@ const SIGN_BUTTON_READY_TIMEOUT_MS = 30000
 const SIGN_OUTCOME_TIMEOUT_MS = 30000
 // The app asks the user to wait a few seconds before trying again
 const BROADCAST_RETRY_DELAY_MS = 5000
-const HOLD_TO_SIGN_DURATION_MS = 2000
+/** How long tests hold a hold-to-proceed button. The button needs a little under 2 seconds. */
+export const HOLD_TO_SIGN_DURATION_MS = 2000
 const MAX_UNKNOWN_ERROR_TOASTS = 5
 const BLOCKING_SHEET_TIMEOUT_MS = 5000
 const SIGN_CLICK_TIMEOUT_MS = 5000
@@ -205,6 +208,12 @@ const retryFailedEstimation = async (signPage: Page, signButton: Locator) => {
     await retryButton.click()
   }
 }
+
+/** Returns the test IDs of the error toasts already on the page, to tell them from later ones. */
+const getShownErrorToastTestIds = (signPage: Page): Promise<string[]> =>
+  signPage
+    .locator(`[data-testid^="${selectors.transaction.errorToastTestIdPrefix}"]`)
+    .evaluateAll((toasts) => toasts.map((toast) => toast.getAttribute('data-testid') ?? ''))
 
 const getNewErrorToast = (signPage: Page, handledToastTestIds: string[]) => {
   const prefix = selectors.transaction.errorToastTestIdPrefix
@@ -473,8 +482,9 @@ export class BasePage {
 
   // assertion methods
   async checkUrl(url: string) {
-    await this.page.waitForURL(`**${url}`, { timeout: 3000 })
-    expect(this.page.url()).toContain(url)
+    await expect(this.page).toHaveURL((currentUrl) => currentUrl.href.includes(url), {
+      timeout: 3000
+    })
   }
 
   async expectElementVisible(selector: string) {
@@ -692,9 +702,7 @@ export class BasePage {
     let currentBroadcastMode = broadcastMode
 
     // Toasts shown before signing have nothing to do with this transaction
-    const handledToastTestIds = await signPage
-      .locator(`[data-testid^="${selectors.transaction.errorToastTestIdPrefix}"]`)
-      .evaluateAll((toasts) => toasts.map((toast) => toast.getAttribute('data-testid') ?? ''))
+    const handledToastTestIds = await getShownErrorToastTestIds(signPage)
 
     const sign = async () => {
       if (currentBroadcastMode === 'real') await waitForMockedNoncesToSettle(signPage.context())
@@ -780,6 +788,34 @@ export class BasePage {
         await sign()
       }
     }
+  }
+
+  /**
+   * Presses Sign while the node or the bundler refuses the transaction, and checks that the user
+   * sees `errorText` and can sign again. The broadcast mock has to run already, see `mockBroadcast`.
+   */
+  async expectRefusedBroadcast({
+    signPage,
+    signButton,
+    failure,
+    errorText
+  }: {
+    signPage: Page
+    signButton: Locator
+    failure: JsonRpcFailure
+    errorText: string
+  }) {
+    await retryFailedEstimation(signPage, signButton)
+    await expectSignButtonReady(signButton)
+
+    // Every attempt is refused, as the app repeats a refused transaction of a Basic Account by itself
+    const stopFailing = failJsonRpcCalls(signPage.context(), failure)
+    const earlierToastTestIds = await getShownErrorToastTestIds(signPage)
+    await pressSignButton(signPage, signButton, false)
+    await expect(getNewErrorToast(signPage, earlierToastTestIds)).toContainText(errorText)
+    stopFailing()
+
+    await expectSignButtonReady(signButton)
   }
 
   /**

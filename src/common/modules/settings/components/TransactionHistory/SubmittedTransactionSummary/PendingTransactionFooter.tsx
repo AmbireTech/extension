@@ -130,7 +130,7 @@ const PendingTransactionFooter: FC<Props> = ({ submittedAccountOp, isOwnTransact
             childrenPosition="left"
             testID="speed-up-pending-transaction"
           >
-            <SpeedUpIcon style={spacings.mrMi} width={20} height={20} />
+            <SpeedUpIcon width={20} height={20} />
           </Button>
         </View>
       </View>

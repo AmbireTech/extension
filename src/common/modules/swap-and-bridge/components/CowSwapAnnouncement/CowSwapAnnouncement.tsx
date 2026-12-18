@@ -1,7 +1,7 @@
 import React, { memo, useCallback } from 'react'
 import { View } from 'react-native'
 
-import CowSwapIcon from '@common/assets/svg/CowSwapIcon'
+import CowSwapLogo from '@common/assets/svg/CowSwapLogo'
 import Button from '@common/components/Button'
 import { HEADER_BUTTON_SIZE } from '@common/components/HeaderButton'
 import Text from '@common/components/Text'
@@ -77,7 +77,7 @@ const CowSwapAnnouncement = ({ openProviderSettingsModal, isHeaderOverlay = fals
         {
           backgroundColor: theme.secondaryBackground,
           borderWidth: 1,
-          borderColor: theme.primaryAccent,
+          borderColor: theme.accentBorder,
           borderTopRightRadius: topRightRadius,
           width: '90%'
         }
@@ -93,12 +93,12 @@ const CowSwapAnnouncement = ({ openProviderSettingsModal, isHeaderOverlay = fals
           backgroundColor: theme.secondaryBackground,
           borderLeftWidth: 1,
           borderTopWidth: 1,
-          borderColor: theme.primaryAccent,
+          borderColor: theme.accentBorder,
           transform: [{ rotate: '45deg' }]
         }}
       />
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbMi]}>
-        <CowSwapIcon width={20} height={20} />
+        <CowSwapLogo width={20} height={20} />
         <Text fontSize={14} weight="semiBold" style={spacings.mlTy}>
           {t('New provider: CoW Swap')}
         </Text>

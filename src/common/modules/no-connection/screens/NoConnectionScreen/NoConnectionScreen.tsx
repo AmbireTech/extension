@@ -1,6 +1,6 @@
 import React from 'react'
 
-import Satellite from '@common/assets/svg/Satellite'
+import SatelliteIcon from '@common/assets/svg/SatelliteIcon'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
 import Title from '@common/components/Title'
@@ -14,7 +14,7 @@ const NoConnectionScreen = () => {
 
   return (
     <ScrollableWrapper contentContainerStyle={flexboxStyles.center}>
-      <Satellite style={spacings.mbLg} />
+      <SatelliteIcon style={spacings.mbLg} />
       <Title style={textStyles.center}>{t('No Internet Connection')}</Title>
       <Text style={[spacings.mb, textStyles.center]}>
         {t(

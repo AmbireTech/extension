@@ -4,6 +4,7 @@ import { IEventEmitterRegistryController } from '@ambire-common/interfaces/event
 import { getDappIdFromUrl, getNormalizedHostnameFromUrl } from '@ambire-common/libs/dapps/helpers'
 import LedgerKeyIterator from '@common/modules/hardware-wallet/libs/ledgerKeyIterator'
 import TrezorKeyIterator from '@common/modules/hardware-wallet/libs/trezorKeyIterator'
+import LatticeKeyIterator from '@common/modules/hardware-wallets/libs/latticeKeyIterator'
 import NfcKeyIterator from '@common/modules/hardware-wallets/libs/nfcKeyIterator'
 import QrKeyIterator from '@common/modules/hardware-wallets/libs/qrKeyIterator'
 import handleProviderRequests from '@common/modules/provider/handleProviderRequests'
@@ -174,6 +175,10 @@ export const handleActions = async (
     case 'INIT_DEFERRED_CONTROLLERS': {
       void mainCtrl.phishing.init()
       setTimeout(() => {
+        // Before the load, so the load brings the catalog. Without it neither the catalog nor the
+        // trending tokens are downloaded, e.g. when a WalletConnect session loads the stored apps
+        // first.
+        mainCtrl.dapps.startExploreDownloads()
         void mainCtrl.dapps.init()
       }, 0)
       console.log(
@@ -197,6 +202,32 @@ export const handleActions = async (
       await mainCtrl.transfer.checkIsRecipientAddressUnknown()
 
       return
+    }
+
+    // Renames a contact, or the account itself when the address is one of the wallet's
+    case 'ADDRESS_BOOK_CONTROLLER_RENAME_CONTACT': {
+      const { address, newName } = params
+
+      const account = mainCtrl.accounts.accounts.find(
+        ({ addr }) => addr.toLowerCase() === address.toLowerCase()
+      )
+
+      if (!account) {
+        await mainCtrl.addressBook.renameManuallyAddedContact(address, newName)
+        return
+      }
+
+      await mainCtrl.accounts.updateAccountPreferences([
+        {
+          addr: address,
+          preferences: {
+            pfp: account.preferences.pfp,
+            label: newName
+          }
+        }
+      ])
+      // The account's contact is derived from its name, which the address book doesn't watch
+      return await mainCtrl.addressBook.forceEmitUpdate()
     }
 
     case 'DAPPS_CONTROLLER_DISCONNECT_DAPP': {
@@ -291,6 +322,10 @@ export const handleActions = async (
 
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR': {
       return await mainCtrl.handleAccountPickerInitTrezor(TrezorKeyIterator, params?.requestId)
+    }
+
+    case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_LATTICE': {
+      return await mainCtrl.handleAccountPickerInitLattice(LatticeKeyIterator, params?.requestId)
     }
 
     case 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_QR_WALLET': {

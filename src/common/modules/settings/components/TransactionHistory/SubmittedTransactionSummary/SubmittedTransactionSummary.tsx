@@ -66,6 +66,7 @@ const SubmittedTransactionSummaryInner = ({
       seamless and the whole row swaps to its final content in one step */}
       <Suspense fallback={<SummarySkeleton style={style} />}>
         <AnimatedPressable
+          testID="submitted-transaction-summary"
           onPress={handleOpenDetails}
           style={[
             styles.container,

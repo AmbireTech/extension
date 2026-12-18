@@ -44,7 +44,7 @@ const getStyles = (theme: ThemeProps) =>
       // which pushes the text off the vertical center
       ...spacings.pv0,
       height: 24,
-      borderColor: theme.primaryAccent300
+      borderColor: theme.primaryAccent
     },
     feePreviewValues: {
       ...flexbox.directionRow,

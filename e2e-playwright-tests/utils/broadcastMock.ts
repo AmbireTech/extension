@@ -16,13 +16,15 @@ import { BrowserContext, Request, Route, test, TestInfo } from '@playwright/test
 
 import { CONFIRMED_NONCE_SETTLE_MS } from '../../src/ambire-common/src/consts/activity'
 import { MOCKED_BROADCAST_ANNOTATION } from '../constants/annotations'
+import { HTTP_STATUS_OK } from './routeMock'
 
 /** How a test sends its transaction: for real, or answered by the broadcast mock so nothing reaches a chain. */
 export type BroadcastMode = 'real' | 'mocked'
 
-const RPC_METHODS = {
+export const RPC_METHODS = {
   sendRawTransaction: 'eth_sendRawTransaction',
   sendUserOperation: 'eth_sendUserOperation',
+  estimateUserOperationGas: 'eth_estimateUserOperationGas',
   getTransactionReceipt: 'eth_getTransactionReceipt',
   getTransactionCount: 'eth_getTransactionCount',
   estimateGas: 'eth_estimateGas',
@@ -44,7 +46,6 @@ const COW_SWAP_HOST_SUFFIX = 'cow.fi'
 const COW_SWAP_ORDERS_SEGMENT = 'orders'
 
 const HTTP_POST = 'POST'
-const HTTP_STATUS_OK = 200
 const JSON_RPC_VERSION = '2.0'
 const JSON_RPC_INTERNAL_ERROR = -32603
 const BLOCK_NUMBER_REQUEST_ID = 1
@@ -83,8 +84,19 @@ type JsonRpcResponse = {
   error?: { code: number; message: string }
 }
 
+/** The JSON-RPC calls that fail, and how. A call fails when it matches both `url` and `methods`. */
+export type JsonRpcFailure = {
+  /** The host and optional path start of the node or the bundler, e.g. `invictus.ambire.com/base`. Any when left out. */
+  url?: string
+  /** The JSON-RPC methods that fail. All when left out. */
+  methods?: string[]
+  /** What the node or the bundler answers. When left out it gives no answer, as when it is down. */
+  refusal?: string
+}
+
 type CallPlan =
   | { kind: 'answer'; getResult: () => Promise<unknown> }
+  | { kind: 'refuse'; message: string }
   | { kind: 'forward'; adjustResult?: (result: unknown) => unknown }
   | { kind: 'block'; description: string }
 
@@ -137,6 +149,10 @@ const jsonRpcResult = (call: JsonRpcCall, result: unknown): JsonRpcResponse => (
   result
 })
 
+const isFailureOf = (failure: JsonRpcFailure, call: JsonRpcCall, url: URL) =>
+  (!failure.url || `${url.host}${url.pathname}`.startsWith(failure.url)) &&
+  (!failure.methods || failure.methods.includes(call.method))
+
 const jsonRpcError = (call: JsonRpcCall, message: string): JsonRpcResponse => ({
   jsonrpc: JSON_RPC_VERSION,
   id: call.id,
@@ -152,6 +168,8 @@ class BroadcastMock {
   readonly blockedRequests: string[] = []
 
   answeredBroadcastCount = 0
+
+  #failures = new Set<JsonRpcFailure>()
 
   #context: BrowserContext
 
@@ -211,6 +229,19 @@ class BroadcastMock {
     }
   }
 
+  /** Makes the matching calls fail until the returned function runs. */
+  addFailure(failure: JsonRpcFailure) {
+    this.#failures.add(failure)
+
+    return () => {
+      this.#failures.delete(failure)
+    }
+  }
+
+  #findFailure(call: JsonRpcCall, url: URL) {
+    return [...this.#failures].find((failure) => isFailureOf(failure, call, url))
+  }
+
   #onContextClose = () => {
     this.#isContextClosed = true
   }
@@ -247,7 +278,14 @@ class BroadcastMock {
     }
 
     const { calls, isBatch } = parsed
-    const plans = calls.map((call) => this.#planCall(call, route))
+    const failures = calls.map((call) => this.#findFailure(call, url))
+    // One request carries the whole batch, so no call in it gets an answer from a node that is down
+    if (failures.some((failure) => failure && !failure.refusal)) return route.abort('failed')
+
+    const plans = calls.map((call, index): CallPlan => {
+      const refusal = failures[index]?.refusal
+      return refusal ? { kind: 'refuse', message: refusal } : this.#planCall(call, route)
+    })
 
     const blockedDescriptions = plans.flatMap((plan) =>
       plan.kind === 'block' ? [plan.description] : []
@@ -295,6 +333,8 @@ class BroadcastMock {
     const responses = await Promise.all(
       calls.map(async (call, index): Promise<JsonRpcResponse> => {
         const plan = plans[index]
+
+        if (plan.kind === 'refuse') return jsonRpcError(call, plan.message)
 
         if (plan.kind === 'answer') {
           try {
@@ -558,10 +598,27 @@ export const startBroadcastMock = async (context: BrowserContext, reason: string
   await mock.waitForBackgroundRequest()
 }
 
-/** Throws when the mock in `context` blocked a request, or answered no broadcast after signing. */
-export const expectBroadcastMocked = (context: BrowserContext) => {
+const getActiveMock = (context: BrowserContext) => {
   const mock = activeMocks.get(context)
   if (!mock) throw new Error('No broadcast mock runs, so the transaction may have been sent')
+
+  return mock
+}
+
+/**
+ * Makes the matching JSON-RPC calls of the app in `context` fail until the returned function runs,
+ * or until the test ends. Throws when no broadcast mock runs there, see `startBroadcastMock`.
+ */
+export const failJsonRpcCalls = (context: BrowserContext, failure: JsonRpcFailure) =>
+  getActiveMock(context).addFailure(failure)
+
+/** How many transactions the mock in `context` accepted. A refused one does not count. */
+export const getMockedBroadcastCount = (context: BrowserContext) =>
+  getActiveMock(context).answeredBroadcastCount
+
+/** Throws when the mock in `context` blocked a request, or answered no broadcast after signing. */
+export const expectBroadcastMocked = (context: BrowserContext) => {
+  const mock = getActiveMock(context)
 
   if (mock.blockedRequests.length) {
     throw new Error(`The broadcast mock blocked ${mock.blockedRequests.join('; ')}`)

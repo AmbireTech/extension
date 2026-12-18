@@ -2,7 +2,7 @@ import React, { FC, useMemo } from 'react'
 import { View } from 'react-native'
 
 import { Account as AccountType } from '@ambire-common/interfaces/account'
-import DownArrowLongIcon from '@common/assets/svg/DownArrowLongIcon'
+import ArrowRightCircleFilledIcon from '@common/assets/svg/ArrowRightCircleFilledIcon'
 import Alert from '@common/components/Alert'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
@@ -67,20 +67,14 @@ const SwitchAccountBody: FC<Props> = ({
         ]}
       >
         {!!account && <Account {...account} style={ACCOUNT_STYLE} />}
-        <View
-          style={[
-            flexbox.center,
-            spacings.mvTy,
-            {
-              width: 32 * responsiveSizeMultiplier,
-              height: 32 * responsiveSizeMultiplier,
-              borderRadius: 16,
-              backgroundColor: theme.secondaryBackground
-            }
-          ]}
-        >
-          <DownArrowLongIcon color={theme.iconPrimary} width={12} height={12} />
-        </View>
+        {/* The circled arrow of the other requests that go from one item to another, turned down */}
+        <ArrowRightCircleFilledIcon
+          width={32 * responsiveSizeMultiplier}
+          height={32 * responsiveSizeMultiplier}
+          style={[spacings.mvTy, { transform: [{ rotate: '90deg' }] }]}
+          containerColor={theme.secondaryBackground}
+          color={theme.iconPrimary}
+        />
         {nextAccountData ? (
           <Account {...nextAccountData} style={ACCOUNT_STYLE} />
         ) : (

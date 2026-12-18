@@ -1,17 +1,17 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo } from 'react'
 import { View } from 'react-native'
 
 import { HARDWARE_WALLET_DEVICE_NAMES } from '@ambire-common/consts/hardwareWallets'
 import { ExternalKey } from '@ambire-common/interfaces/keystore'
 import { HardwareWalletSigningRequest } from '@ambire-common/interfaces/signAccountOp'
 import type { IrCall } from '@ambire-common/libs/humanizer/interfaces'
-import AmbireDevice from '@common/assets/svg/AmbireDevice'
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import AmbireDeviceIcon from '@common/assets/svg/AmbireDeviceIcon'
+import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
 import DriveIcon from '@common/assets/svg/DriveIcon'
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
-import LeftPointerArrowIcon from '@common/assets/svg/LeftPointerArrowIcon'
-import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
+import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
+import OneKeyBadgeIcon from '@common/assets/svg/OneKeyBadgeIcon'
 import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
 import BottomSheet from '@common/components/BottomSheet'
@@ -21,8 +21,11 @@ import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 import useCompactLayout from '@common/hooks/useCompactLayout'
+import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import useToast from '@common/hooks/useToast'
 import LatticeSigningPairing from '@common/modules/hardware-wallets/components/LatticeSigningPairing'
 import SigningRequestDetails from '@common/modules/hardware-wallets/components/SigningRequestDetails'
 import spacings from '@common/styles/spacings'
@@ -45,14 +48,17 @@ type Props = {
 
 const iconByKeyType = {
   trezor: TrezorBadgeIcon,
-  ambire: AmbireLogoSquare,
-  onekey: OneKeyIcon,
+  ambire: AmbireIceBadgeIcon,
+  onekey: OneKeyBadgeIcon,
   ledger: LedgerBadgeIcon,
-  lattice: GridPlusIcon,
+  lattice: GridPlusBadgeIcon,
   pq1: PQ1BadgeIcon
 }
 
 const { isTab } = getUiType()
+
+const selectIsLatticeRequestShown = (state: AllControllersMappingType['LatticeController']) =>
+  state.isRequestShown
 
 const HardwareWalletSigningModal = ({
   keyType,
@@ -68,6 +74,11 @@ const HardwareWalletSigningModal = ({
   const { ref, open, close } = useSheetRef()
   const { theme } = useTheme()
   const { isCompactLayout, isNarrowWebLayout } = useCompactLayout()
+  const { addToast } = useToast()
+  const { state: isLatticeRequestShown } = useController(
+    'LatticeController',
+    selectIsLatticeRequestShown
+  )
 
   useEffect(() => {
     if (isVisible) open()
@@ -101,12 +112,26 @@ const HardwareWalletSigningModal = ({
 
   const deviceName = HARDWARE_WALLET_DEVICE_NAMES[keyType]
 
+  const handleCancel = useCallback(() => {
+    // The Lattice1 can't take a request it shows off its screen, so it stays there until the
+    // user rejects it, and Ambire sends no other request until then
+    if (keyType === 'lattice' && isLatticeRequestShown) {
+      addToast(
+        t(
+          'Signing was cancelled in Ambire. Your Lattice1 still shows the request, so reject it on your Lattice1 too.'
+        ),
+        { type: 'info' }
+      )
+    }
+    cancelReq?.()
+  }, [keyType, isLatticeRequestShown, addToast, t, cancelReq])
+
   // The sheet can't be swiped away, so this is the way out when the device never answers
   const cancelButton = !!cancelReq && (
     <Button
       type="danger"
       text={t('Cancel request')}
-      onPress={cancelReq}
+      onPress={handleCancel}
       hasBottomSpacing={false}
       style={isCompactLayout ? undefined : spacings.mtLg}
     />
@@ -150,13 +175,13 @@ const HardwareWalletSigningModal = ({
             >
               <DriveIcon style={spacings.mrLg} />
               <View style={spacings.mrLg}>
-                <LeftPointerArrowIcon color={theme.successDecorative} />
-                <LeftPointerArrowIcon
+                <ArrowRightIcon color={theme.successDecorative} />
+                <ArrowRightIcon
                   color={theme.successDecorative}
                   style={[spacings.mtMi, { transform: [{ rotate: '180deg' }] }]}
                 />
               </View>
-              <AmbireDevice />
+              <AmbireDeviceIcon />
             </View>
           }
         >
@@ -174,8 +199,9 @@ const HardwareWalletSigningModal = ({
               humanization={humanization}
             />
           )}
-          {!isCompactLayout && cancelButton}
         </LatticeSigningPairing>
+        {/* Outside the content, which the Lattice1 replaces while signing waits for it */}
+        {!isCompactLayout && cancelButton}
       </View>
     </BottomSheet>
   )

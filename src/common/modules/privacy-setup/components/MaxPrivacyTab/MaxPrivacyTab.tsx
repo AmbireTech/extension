@@ -132,6 +132,12 @@ const MaxPrivacyTab = () => {
         icon: 'user',
         title: t('Name service avatars and offchain names'),
         description: t("No profile pictures, and names stored offchain don't resolve")
+      },
+      {
+        id: 'dappCatalog',
+        icon: 'search',
+        title: t('App catalog and trending tokens in Explore'),
+        description: t('Only the apps you connected to, added or starred are listed')
       }
     ],
     [t]

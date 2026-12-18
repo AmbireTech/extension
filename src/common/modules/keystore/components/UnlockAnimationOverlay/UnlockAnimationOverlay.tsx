@@ -1,7 +1,7 @@
 import React from 'react'
 import { Animated, View } from 'react-native'
 
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -29,7 +29,7 @@ const UnlockAnimationOverlay = ({ isVisible, logoStyle }: Props) => {
   return (
     <View style={[OVERLAY_STYLE, flexbox.center, { backgroundColor: theme.primaryBackground }]}>
       <Animated.View style={logoStyle}>
-        <AmbireLogoWithBackgroundAndLogotype color={theme.primaryText} style={spacings.mbXl} />
+        <AmbireLogoTile color={theme.primaryText} style={spacings.mbXl} />
       </Animated.View>
     </View>
   )

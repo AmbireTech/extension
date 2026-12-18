@@ -2,8 +2,8 @@ import React, { useCallback } from 'react'
 import { Animated, View, ViewStyle } from 'react-native'
 
 import { Account } from '@ambire-common/interfaces/account'
-import InvisibilityIcon from '@common/assets/svg/InvisibilityIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import AccountAddress from '@common/components/AccountAddress'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
@@ -75,13 +75,13 @@ const AccountSelectOption = ({
   })
 
   const smartAccountType = account.safeCreation ? 'Safe' : account.creation ? 'Ambire' : undefined
-  const VisibilityToggleIcon = isHidden ? VisibilityIcon : InvisibilityIcon
+  const VisibilityToggleIcon = isHidden ? EyeIcon : EyeSlashIcon
   const accountInfoStyle = onToggleVisibility
     ? ACCOUNT_INFO_STYLE
     : ACCOUNT_INFO_WITHOUT_TOGGLE_STYLE
   // Animated while the account can be picked, so the card changes on hover
   const cardBackgroundColor = isSelected
-    ? theme.primaryAccent100
+    ? theme.accentTint
     : isHidden
       ? theme.secondaryBackground
       : rowHoverStyle.backgroundColor
@@ -131,7 +131,7 @@ const AccountSelectOption = ({
             height: ACCOUNT_SELECT_OPTION_HEIGHT - CARD_GAP,
             borderRadius: BORDER_RADIUS_PRIMARY,
             borderWidth: 1.5,
-            borderColor: isSelected ? theme.primaryAccent200 : 'transparent',
+            borderColor: isSelected ? theme.primaryAccent : 'transparent',
             backgroundColor: cardBackgroundColor
           }
         ]}
