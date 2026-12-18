@@ -117,6 +117,7 @@ const AccountSelectScreen = () => {
           onSelect={onAccountSelect}
           account={acc}
           withSettings={false}
+          isOnPage
           options={ACCOUNT_OPTIONS}
           withReceive
           withCopy={false}

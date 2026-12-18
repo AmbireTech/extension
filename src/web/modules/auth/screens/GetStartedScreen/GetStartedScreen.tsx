@@ -29,7 +29,7 @@ const GetStartedScreen = () => {
   const { handleAuthButtonPress, isCreatingNewAccount } = useGetStarted()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel type="onboarding">
           <View style={[flexbox.flex1]}>

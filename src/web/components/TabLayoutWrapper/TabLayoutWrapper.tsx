@@ -74,7 +74,7 @@ export const TabLayoutContainer = ({
   const paddingHorizontalStyle = useMemo(() => getTabLayoutPadding(maxWidthSize), [maxWidthSize])
 
   return (
-    <View style={[flexbox.flex1, { backgroundColor: backgroundColor || theme.primaryBackground }]}>
+    <View style={[flexbox.flex1, { backgroundColor: backgroundColor || theme.pageBackground }]}>
       {!!header && header}
       <View style={[flexbox.flex1, withHorizontalPadding && paddingHorizontalStyle]}>
         <View
@@ -83,7 +83,7 @@ export const TabLayoutContainer = ({
             flexbox.flex1,
             width !== 'full' ? flexbox.alignSelfCenter : {},
             {
-              backgroundColor: backgroundColor || theme.primaryBackground,
+              backgroundColor: backgroundColor || theme.pageBackground,
               maxWidth: tabLayoutWidths[width] as DimensionValue, // minor type mismatch
               width: '100%'
             },

@@ -29,7 +29,6 @@ import useToast from '@common/hooks/useToast'
 import useWindowSize from '@common/hooks/useWindowSize'
 import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { THEME_TYPES } from '@common/styles/themeConfig'
 import common, {
   BORDER_RADIUS_CARD,
   getConcentricRadius,
@@ -96,7 +95,7 @@ const Account = ({
     privacyUpdateMode: nameLookupMode
   })
   const { t } = useTranslation()
-  const { styles, theme, themeType } = useTheme(getStyles)
+  const { styles, theme } = useTheme(getStyles)
   const { minWidthSize, maxWidthSize } = useWindowSize()
   const { addToast } = useToast()
   const isAccountImported = importStatus !== ImportStatus.NotImported
@@ -191,8 +190,9 @@ const Account = ({
     if (isInBrandCard) return theme.primaryBackground
     if (identityDisplayMode === 'compact') return theme.secondaryBackground
 
-    return themeType === THEME_TYPES.DARK ? theme.neutral400 : theme.neutral200
-  }, [isInBrandCard, identityDisplayMode, theme, themeType])
+    // A white card on the page
+    return theme.primaryBackground
+  }, [isInBrandCard, identityDisplayMode, theme])
 
   const handleCopyAddress = useCallback(() => {
     setStringAsync(account.addr)

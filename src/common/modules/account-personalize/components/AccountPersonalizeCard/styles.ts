@@ -13,7 +13,7 @@ interface Style {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       borderRadius: BORDER_RADIUS_CARD,
       // The same on every side, like the account cards
       ...spacings.phSm,

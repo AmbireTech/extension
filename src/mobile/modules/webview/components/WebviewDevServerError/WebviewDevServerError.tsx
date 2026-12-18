@@ -50,7 +50,7 @@ const WebviewDevServerErrorInner = ({ devUrl, isDevServerReachable }: Props) => 
           spacings.ph,
           spacings.mbLg,
           { borderRadius: BORDER_RADIUS_CARD },
-          { backgroundColor: theme.secondaryBackground }
+          { backgroundColor: theme.primaryBackground }
         ]}
       >
         <Text fontSize={13} weight="mono_regular" selectable>

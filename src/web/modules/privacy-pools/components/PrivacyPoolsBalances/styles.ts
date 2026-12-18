@@ -17,7 +17,7 @@ const getStyles = (theme: ThemeProps) =>
     container: {
       borderRadius: BORDER_RADIUS_CARD,
       ...spacings.phSm,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       overflow: 'hidden'
     },
     row: {

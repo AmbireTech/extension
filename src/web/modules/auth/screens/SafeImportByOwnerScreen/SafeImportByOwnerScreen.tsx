@@ -42,7 +42,7 @@ const SafeImportByOwnerScreen = () => {
   const { theme } = useTheme()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"

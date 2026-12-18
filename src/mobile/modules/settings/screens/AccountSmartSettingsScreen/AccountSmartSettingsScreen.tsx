@@ -174,7 +174,7 @@ const AccountSmartSettingsScreen = () => {
               spacings.mbLg,
               // Like the account cards: 12 around the 36 avatar, concentric with it
               {
-                backgroundColor: theme.secondaryBackground,
+                backgroundColor: theme.primaryBackground,
                 borderRadius: getPillRadius(36) + SPACING_SM
               }
             ]}
@@ -201,7 +201,7 @@ const AccountSmartSettingsScreen = () => {
           style={[
             spacings.phSm,
             spacings.mbLg,
-            { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_CARD }
+            { backgroundColor: theme.primaryBackground, borderRadius: BORDER_RADIUS_CARD }
           ]}
         >
           {features.map(({ id, Icon, text }, index) => (
@@ -332,7 +332,7 @@ const AccountSmartSettingsScreen = () => {
               style={[
                 spacings.phSm,
                 {
-                  backgroundColor: theme.secondaryBackground,
+                  backgroundColor: theme.primaryBackground,
                   borderRadius: BORDER_RADIUS_CARD
                 }
               ]}

@@ -303,7 +303,7 @@ const AccountsSettingsScreen = () => {
           spacings.mbTy,
           // As wide as the hidden drag handle, so the content stays in place
           isPrivacyPoolsFiltered && { paddingLeft: DRAG_HANDLE_WIDTH },
-          { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_CARD }
+          { backgroundColor: theme.primaryBackground, borderRadius: BORDER_RADIUS_CARD }
         ]}
       >
         {!isPrivacyPoolsFiltered && (
@@ -319,7 +319,7 @@ const AccountsSettingsScreen = () => {
         </View>
       </View>
     ),
-    [isPrivacyPoolsFiltered, theme.secondaryBackground]
+    [isPrivacyPoolsFiltered, theme.primaryBackground]
   )
   // Adapts the draggable row renderer to the plain list shown while searching
   const renderPrivacyPoolsSearchResult = useCallback(
@@ -346,7 +346,7 @@ const AccountsSettingsScreen = () => {
             // As wide as the hidden drag handle, so the content stays in place
             isFiltered && { paddingLeft: DRAG_HANDLE_WIDTH },
             {
-              backgroundColor: theme.secondaryBackground,
+              backgroundColor: theme.primaryBackground,
               borderRadius: BORDER_RADIUS_CARD
             }
           ]}
@@ -360,6 +360,7 @@ const AccountsSettingsScreen = () => {
               maxAccountAddrLength={shortenAccountAddr()}
               options={accountOptions}
               inverseInteractionColors
+              isOnPage
               isSelectable={false}
               containerStyle={spacings.mb0}
               onExtraHeightChange={onAccountExtraHeightChange}
@@ -370,7 +371,7 @@ const AccountsSettingsScreen = () => {
       )
     },
     [
-      theme.secondaryBackground,
+      theme.primaryBackground,
       shortenAccountAddr,
       accountOptions,
       onAccountExtraHeightChange,

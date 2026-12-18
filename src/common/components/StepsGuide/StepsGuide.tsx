@@ -80,7 +80,7 @@ const StepsGuide = ({ steps, stepIndex, style, illustrationCardStyle }: Props) =
           // Enough room for the drop shadow some illustrations have to stay inside the card
           spacings.pvLg,
           spacings.mbLg,
-          { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_CARD },
+          { backgroundColor: theme.primaryBackground, borderRadius: BORDER_RADIUS_CARD },
           illustrationCardStyle
         ]}
       >

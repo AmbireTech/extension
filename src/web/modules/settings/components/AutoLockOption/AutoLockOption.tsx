@@ -29,8 +29,8 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     values: {
-      from: theme.secondaryBackground,
-      to: theme.tertiaryBackground
+      from: theme.primaryBackground,
+      to: theme.secondaryBackground
     }
   })
 

@@ -38,7 +38,7 @@ const getStyles = (theme: ThemeProps) =>
     cardContent: {
       ...spacings.ph,
       ...spacings.pvSm,
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     cardHeader: {
       ...flexbox.directionRow,

@@ -80,7 +80,7 @@ const DappItem = (dapp: DappItemProps) => {
   const getCardBackground = (hovered: boolean) => {
     if (blacklisted === 'BLACKLISTED') return theme.errorBackground
     if (isSuspiciousHosting) return theme.warningBackground
-    return hovered ? theme.tertiaryBackground : theme.secondaryBackground
+    return hovered ? theme.secondaryBackground : theme.primaryBackground
   }
 
   const [bindAnim, animStyle, isCardHovered] = useCustomHover({

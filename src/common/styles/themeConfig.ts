@@ -18,6 +18,14 @@ const ThemeColors = {
   ...ACCENT_PRIMITIVES,
   ...FEEDBACK_PRIMITIVES,
   // --- Background tokens ---
+  /**
+   * The one page background of every screen (and the extension tab card). Cards on it are
+   * `primaryBackground`, and what sits inside a card is one step off it (`fill`, `secondaryBackground`)
+   */
+  pageBackground: {
+    [THEME_TYPES.LIGHT]: '#F9FAFB',
+    [THEME_TYPES.DARK]: '#000000'
+  },
   primaryBackground: NEUTRAL_PRIMITIVES.neutral300,
   secondaryBackground: NEUTRAL_PRIMITIVES.neutral100,
   tertiaryBackground: NEUTRAL_PRIMITIVES.neutral400,

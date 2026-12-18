@@ -29,7 +29,7 @@ const PrivacySetupPanel: FC<Props> = ({ title, onBackPress, header, footer, chil
   const { theme } = useTheme()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent isOnboardingLayout>
         <Panel
           type="onboarding"

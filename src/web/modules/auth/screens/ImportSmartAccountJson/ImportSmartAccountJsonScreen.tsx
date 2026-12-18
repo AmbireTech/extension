@@ -343,7 +343,7 @@ const SmartAccountImportScreen = () => {
   }
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground} width="md">
+    <TabLayoutContainer backgroundColor={theme.brandBackground} width="md">
       <TabLayoutWrapperMainContent>
         <Panel
           title={t('Import JSON backup file')}

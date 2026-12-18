@@ -127,18 +127,18 @@ const ExportToMobileScreen = () => {
     [minHeightSize]
   )
 
-  // A filled tile rather than a border, which `secondaryBorder` makes invisible on the
-  // white card of the light theme
+  // A white tile rather than a border, which `secondaryBorder` makes invisible on the
+  // grey page of the light theme
   const storeBadgeStyle = {
     ...flexbox.flex1,
     ...flexbox.center,
     ...spacings.pvSm,
-    backgroundColor: theme.secondaryBackground,
+    backgroundColor: theme.primaryBackground,
     borderRadius: BORDER_RADIUS_INNER_CARD
   }
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground} width="lg">
+    <TabLayoutContainer backgroundColor={theme.brandBackground} width="lg">
       <TabLayoutWrapperMainContent withScroll={false} contentContainerStyle={contentContainerStyle}>
         {/* The two steps are separate cards next to each other, so neither of them scrolls */}
         <View

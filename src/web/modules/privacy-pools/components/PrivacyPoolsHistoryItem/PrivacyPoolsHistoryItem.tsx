@@ -82,8 +82,8 @@ const PrivacyPoolsHistoryItem: FC<Props> = ({ entry, style }) => {
     values: [
       {
         property: 'backgroundColor',
-        from: theme.secondaryBackground,
-        to: theme.tertiaryBackground
+        from: theme.primaryBackground,
+        to: theme.secondaryBackground
       }
     ]
   })

@@ -78,7 +78,7 @@ const KeyStoreSetupScreen = () => {
   }, [animation])
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent withScroll={false}>
         <Panel
           type="onboarding"

@@ -79,7 +79,7 @@ const MevProtectionCard = ({
         spacings.pvSm,
         spacings.mb,
         { borderRadius: BORDER_RADIUS_CARD },
-        { backgroundColor: theme.secondaryBackground }
+        { backgroundColor: theme.primaryBackground }
       ]}
       testID="mev-protection-card"
     >

@@ -28,7 +28,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.phSm,
       borderWidth: 1,
       borderColor: theme.secondaryBorder,
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     divider: {
       height: 1,

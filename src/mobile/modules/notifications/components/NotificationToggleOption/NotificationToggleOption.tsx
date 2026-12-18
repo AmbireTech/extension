@@ -54,7 +54,7 @@ const NotificationToggleOption = ({
     <View
       style={[
         { borderRadius: BORDER_RADIUS_CARD },
-        { backgroundColor: theme.secondaryBackground },
+        { backgroundColor: theme.primaryBackground },
         disabled ? DISABLED_STYLE : spacings.mbTy
       ]}
     >

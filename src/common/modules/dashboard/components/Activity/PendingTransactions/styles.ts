@@ -55,7 +55,7 @@ const getStyles = (theme: ThemeProps) =>
     chainWrapper: {
       borderWidth: 1,
       borderColor: theme.accentBorder,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       overflow: 'hidden',
       borderRadius: BORDER_RADIUS_CARD
     },
@@ -133,7 +133,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     // Hides the part of the line behind the label
     orDividerText: {
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     currentNoncePill: {
       height: 24,

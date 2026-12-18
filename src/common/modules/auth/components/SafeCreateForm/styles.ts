@@ -20,7 +20,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.ph,
       borderWidth: 1,
       borderColor: theme.secondaryBorder,
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     addOwnerDisabled: {
       opacity: 0.4

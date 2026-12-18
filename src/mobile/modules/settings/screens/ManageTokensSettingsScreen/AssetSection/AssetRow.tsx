@@ -57,7 +57,7 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
         spacings.phTy,
         spacings.pvTy,
         spacings.mbTy,
-        { backgroundColor: theme.secondaryBackground }
+        { backgroundColor: theme.primaryBackground }
       ]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.mrTy]}>

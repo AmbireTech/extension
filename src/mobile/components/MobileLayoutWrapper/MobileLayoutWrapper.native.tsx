@@ -146,7 +146,7 @@ const MobileLayoutContainer: React.FC<MobileLayoutContainerProps> = ({
       style={[
         flexbox.flex1,
         {
-          backgroundColor: backgroundColor || theme.primaryBackground,
+          backgroundColor: backgroundColor || theme.pageBackground,
           paddingTop
         }
       ]}
@@ -159,7 +159,7 @@ const MobileLayoutContainer: React.FC<MobileLayoutContainerProps> = ({
           style={[
             flexbox.flex1,
             {
-              backgroundColor: backgroundColor || theme.primaryBackground,
+              backgroundColor: backgroundColor || theme.pageBackground,
               width: '100%'
             },
             style

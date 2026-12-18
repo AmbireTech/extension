@@ -64,7 +64,7 @@ const ControlOption: FC<Props> = ({
   const { t } = useTranslation()
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground },
+    values: { from: theme.primaryBackground, to: theme.secondaryBackground },
     duration: 200
   })
   const { targetRef, isHighlighted, endHighlight } = useSettingsSearchTarget(settingsItemId)
@@ -122,7 +122,7 @@ const ControlOption: FC<Props> = ({
           flexbox.justifySpaceBetween
         ],
         {
-          backgroundColor: theme.secondaryBackground
+          backgroundColor: theme.primaryBackground
         },
         onPress ? animStyle : {},
         style

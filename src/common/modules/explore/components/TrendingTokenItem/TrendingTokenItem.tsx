@@ -38,7 +38,7 @@ const TrendingTokenItem = ({ token }: Props) => {
 
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
   })
 
   const handlePress = useCallback(() => {

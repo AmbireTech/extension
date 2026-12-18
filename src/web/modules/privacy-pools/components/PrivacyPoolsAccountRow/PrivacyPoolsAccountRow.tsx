@@ -60,7 +60,7 @@ const PrivacyPoolsAccountRow = ({
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     // The same as the regular account
-    values: { from: theme.secondaryBackground, to: theme.hoverBackground }
+    values: { from: theme.primaryBackground, to: theme.hoverBackground }
   })
 
   // The same as the selected regular account

@@ -42,7 +42,8 @@ const LayoutWrapper: FC<LayoutWrapperProps> = ({ children, backgroundStyle = {},
         flexbox.flex1,
         flexbox.alignCenter,
         { paddingTop: paddingTop },
-        { backgroundColor: theme.secondaryBackground },
+        // The browser tab around the card is the flat brand background, like onboarding
+        { backgroundColor: theme.brandBackground },
         backgroundStyle
       ]}
     >
@@ -51,7 +52,7 @@ const LayoutWrapper: FC<LayoutWrapperProps> = ({ children, backgroundStyle = {},
           maxWidth: fillsWindow ? '100%' : 600,
           width: '100%',
           height: fillsWindow ? '100%' : 600,
-          backgroundColor: theme.primaryBackground,
+          backgroundColor: theme.pageBackground,
           borderRadius: fillsWindow ? 0 : BORDER_RADIUS_TAB_CARD,
           overflow: 'hidden',
           shadowColor: theme.neutral400,

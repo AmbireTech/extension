@@ -34,7 +34,7 @@ export const ContactWrapper = ({ children }: { children: React.ReactNode }) => {
         // The contact row fills the card and pads itself, see `CONTACT_ROW_STYLE`
         ...spacings.mbTy,
         overflow: 'hidden',
-        backgroundColor: theme.secondaryBackground,
+        backgroundColor: theme.primaryBackground,
         borderRadius: BORDER_RADIUS_CARD
       }}
     >

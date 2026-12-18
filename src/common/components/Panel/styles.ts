@@ -21,7 +21,7 @@ const getStyles = (theme: ThemeProps) => {
     // Overridden when type === 'onboarding'
     onboardingContainer: {
       borderRadius: BORDER_RADIUS_CARD,
-      backgroundColor: theme.primaryBackground,
+      backgroundColor: theme.pageBackground,
       ...common.shadowTertiary,
       shadowColor: theme.neutral400,
       ...flexbox.alignSelfCenter,

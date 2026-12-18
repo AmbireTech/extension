@@ -19,7 +19,7 @@ const getStyles = (theme: ThemeProps) =>
     container: {
       width: 290,
       minHeight: 368,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       ...flexbox.alignCenter,
       // The full-width button sits 16 in from the bottom corners
       borderRadius: getPillRadius(BUTTON_HEIGHT) + SPACING,

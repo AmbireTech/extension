@@ -25,7 +25,7 @@ const FullScreenMessage = ({ title, description, children, actions, logo }: Prop
   const { theme } = useTheme()
 
   return (
-    <View style={[flexbox.flex1, flexbox.center, { backgroundColor: theme.secondaryBackground }]}>
+    <View style={[flexbox.flex1, flexbox.center, { backgroundColor: theme.pageBackground }]}>
       <View
         style={[
           spacings.pvXl,

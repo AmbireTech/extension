@@ -44,7 +44,7 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: BUY_WALLET_WRAPPER_RADIUS,
       borderWidth: 1,
       borderColor: theme.primaryBorder,
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     buyWalletButton: {
       ...spacings.mb0,

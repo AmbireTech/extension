@@ -22,7 +22,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.pvSm,
       ...spacings.mbLg,
       rowGap: SPACING_SM,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       borderRadius: BORDER_RADIUS_CARD
     },
     feePreviewRow: {

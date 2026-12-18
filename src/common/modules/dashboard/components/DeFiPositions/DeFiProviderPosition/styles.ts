@@ -21,7 +21,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       overflow: 'hidden',
       borderWidth: 1,
       borderColor: 'transparent',
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     header: {
       ...flexbox.directionRow,
