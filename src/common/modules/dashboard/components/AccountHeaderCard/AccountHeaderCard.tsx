@@ -3,6 +3,7 @@ import { StyleProp, View, ViewStyle } from 'react-native'
 
 import AccountData from '@common/components/AccountData'
 import useController from '@common/hooks/useController'
+import { SCREEN_MARGIN, SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -21,7 +22,8 @@ const selectAccountAddress = (state: AllControllersMappingType['SelectedAccountC
 
 /**
  * The dashboard's header collapsed to its row: the account's 68 tall card around the 44 account
- * pill. Screens that show the account at their top use it, so they look like the dashboard.
+ * pill. Screens opened from the dashboard (Send, Swap) show it at their top, so they look like it.
+ * Request screens show the request card instead (`ActionHeader`).
  */
 const AccountHeaderCard = ({ children, style }: Props) => {
   const { state: address } = useController('SelectedAccountController', selectAccountAddress)
@@ -30,6 +32,9 @@ const AccountHeaderCard = ({ children, style }: Props) => {
     <View
       style={[
         {
+          // Where the dashboard's header sits: on the screen's edge, 12 under the top
+          marginHorizontal: SCREEN_MARGIN,
+          marginTop: SPACING_SM,
           borderRadius: OVERVIEW_CARD_RADIUS,
           padding: OVERVIEW_CARD_PADDING,
           overflow: 'hidden'

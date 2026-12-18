@@ -11,9 +11,9 @@ import LayoutWrapper from '@common/components/LayoutWrapper'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
+import AccountHeaderCard from '@common/modules/dashboard/components/AccountHeaderCard'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
-import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
 import spacings, { SPACING_LG, SPACING_TY } from '@common/styles/spacings'
 import common, { getPillRadius } from '@common/styles/utils/common'
@@ -81,7 +81,11 @@ const BatchAdded: FC<Props> = ({
       backgroundStyle={isRequestWindow ? spacings.pt0 : {}}
     >
       {/* Same header as the Send and Swap & Bridge screens this is shown after */}
-      {isMobile ? <HeaderWithTitle title={t('Batch')} withBackButton={false} /> : <ActionHeader />}
+      {isMobile ? (
+        <HeaderWithTitle title={t('Batch')} withBackButton={false} />
+      ) : (
+        <AccountHeaderCard style={isNarrowWebLayout && spacings.mbSm} />
+      )}
       <View
         style={[
           spacings.ph,

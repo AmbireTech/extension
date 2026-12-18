@@ -4,8 +4,8 @@ import { LayoutChangeEvent, View } from 'react-native'
 import FooterGlassView from '@common/components/FooterGlassView'
 import ItemPanel from '@common/components/ItemPanel'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
+import AccountHeaderCard from '@common/modules/dashboard/components/AccountHeaderCard'
 import useCompactLayout from '@common/hooks/useCompactLayout'
-import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import spacings, { SPACING, SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
@@ -24,12 +24,15 @@ type ContentProps = {
 }
 
 const Wrapper: FC<WrapperProps> = ({ children }) => {
+  const { isNarrowWebLayout } = useCompactLayout()
+
   return (
     <LayoutWrapper
       style={isRequestWindow ? { borderRadius: 0, height: '100%' } : {}}
       backgroundStyle={isRequestWindow ? spacings.pt0 : {}}
     >
-      <ActionHeader />
+      {/* In a narrow view it spaces the content below, like on mobile */}
+      <AccountHeaderCard style={isNarrowWebLayout && spacings.mbSm} />
       {children}
     </LayoutWrapper>
   )

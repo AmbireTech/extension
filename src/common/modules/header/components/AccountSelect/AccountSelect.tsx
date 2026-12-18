@@ -14,7 +14,6 @@ import { Account } from '@ambire-common/interfaces/account'
 import { Dapp } from '@ambire-common/interfaces/dapp'
 import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
-import AccountData from '@common/components/AccountData'
 import AccountDataDetailed from '@common/components/AccountDataDetailed'
 import Button from '@common/components/Button'
 import HoverablePressable from '@common/components/HoverablePressable'
@@ -435,35 +434,19 @@ const AccountSelect = ({ dappToConnect, dappToManage, isOpen, setIsOpen }: Props
 
   const renderSelectedOption = useCallback(
     ({ toggleMenu, isMenuOpen, selectRef }: RenderSelectedOptionParams) => {
-      const canSwitchAccount = accounts.length > 1
-
-      // In the dashboard's header card, as the dashboard's account pill
-      if (isWeb)
-        return (
-          <View ref={selectRef} style={flexbox.flex1}>
-            <AccountData
-              onPress={canSwitchAccount ? toggleMenu : undefined}
-              withArrowDownIcon={canSwitchAccount}
-              // The black of the header card
-              backgroundBehindColor="#000000"
-              testID="account-select-toggle"
-            />
-          </View>
-        )
-
       const ArrowIcon = isMenuOpen ? ChevronUpIcon : ChevronDownIcon
 
       return (
         <HoverablePressable
           onPress={toggleMenu}
-          disabled={!canSwitchAccount}
+          disabled={accounts.length < 2}
           accessibilityRole="button"
           accessibilityLabel={t('Select account')}
           testID="account-select-toggle"
         >
           <View ref={selectRef} style={[flexbox.directionRow, flexbox.alignCenter]}>
             <AccountDataDetailed />
-            {canSwitchAccount && (
+            {accounts.length > 1 && (
               <View
                 style={[
                   flexbox.center,
