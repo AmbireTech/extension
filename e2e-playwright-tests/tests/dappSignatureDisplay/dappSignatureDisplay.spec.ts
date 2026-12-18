@@ -260,10 +260,11 @@ test.describe('dappSignatureDisplay', { tag: '@dappSignatureDisplay' }, () => {
       'Spender',
       UNISWAP_ROUTER_ADDRESS
     )
+    // The Permit2 descriptor names the max amount itself, so it is not the app's own "unlimited"
     await sharedPages.signMessage.expectClearSigningTokenRow(
       permit2ApprovalCard,
       'Amount',
-      'unlimited',
+      'Unlimited',
       'USDC'
     )
 
