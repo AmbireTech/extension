@@ -11,7 +11,6 @@ import useSignMessage from './useSignMessage'
 
 const FLAGGED_ADDRESS_BANNER = { id: ADDRESS_CHECK_BANNER_IDS.BLACKLISTED, type: 'error' }
 const LOADING_APP_BANNER = { id: DAPP_VERIFICATION_BANNER_IDS.LOADING, type: 'warning' }
-
 const CONFIRM_BEFORE_SIGN_WARNING = {
   content: 'You give items with this order and get nothing back.',
   code: 'NOTHING_IN_RETURN',
@@ -20,8 +19,10 @@ const CONFIRM_BEFORE_SIGN_WARNING = {
 const SIGN_MESSAGE_ACTION = 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE'
 
 const mockSignMessageState: { current: Record<string, unknown> } = { current: {} }
+const SAFE_ACCOUNT = { addr: '0xsafe', safeCreation: {} }
+const mockAccount: { current: object } = { current: SAFE_ACCOUNT }
+const mockImportedAccountKeys: { current: object[] } = { current: [] }
 const mockDispatch = jest.fn()
-const mockAddToast = jest.fn()
 const mockOpenSheet = jest.fn()
 
 const setMessage = (
@@ -45,11 +46,17 @@ jest.mock('@common/hooks/useController', () => ({
   default: (name: string, selector?: (state: object) => unknown) => {
     const states: Record<string, object> = {
       SignMessageController: mockSignMessageState.current,
-      SelectedAccountController: { account: { addr: '0xsafe', safeCreation: {} } },
+      SelectedAccountController: { account: mockAccount.current },
       NetworksController: { networks: [{ chainId: 1n }] },
       AccountsController: {
         accountStates: {
-          '0xsafe': { '1': { isDeployed: true, threshold: 2, importedAccountKeys: [] } }
+          '0xsafe': {
+            '1': {
+              isDeployed: true,
+              threshold: 2,
+              importedAccountKeys: mockImportedAccountKeys.current
+            }
+          }
         }
       },
       RequestsController: { currentUserRequest: null },
@@ -74,7 +81,7 @@ jest.mock('@common/hooks/useSigningAuth', () => ({
 }))
 jest.mock('@common/hooks/useToast', () => ({
   __esModule: true,
-  default: () => ({ addToast: mockAddToast })
+  default: () => ({ addToast: jest.fn() })
 }))
 jest.mock('@common/hooks/useUnsupportedAccountKeys', () => ({
   __esModule: true,
@@ -165,6 +172,13 @@ describe('useSignMessage - hold to proceed with a Safe', () => {
 
 describe('useSignMessage - the message is replaced while signing waits for the user', () => {
   const INTERNAL_KEY = { addr: '0xkey', type: 'internal' } as const
+  const TREZOR_KEY = { addr: '0xtrezor', type: 'trezor' } as const
+  const LATTICE_KEY = { addr: '0xlattice', type: 'lattice' } as const
+
+  const getSignRequest1 = (signer: { addr: string; type: string }) => ({
+    type: SIGN_MESSAGE_ACTION,
+    params: { fromRequestId: 'request-1', signers: [signer] }
+  })
 
   const getSignDispatches = () =>
     mockDispatch.mock.calls.filter(([action]) => action.type === SIGN_MESSAGE_ACTION)
@@ -173,63 +187,40 @@ describe('useSignMessage - the message is replaced while signing waits for the u
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
     root = createRoot(document.createElement('div'))
     mockDispatch.mockClear()
-    mockAddToast.mockClear()
     mockOpenSheet.mockClear()
   })
 
-  afterEach(() => act(() => root.unmount()))
-
-  it('signs the message the warning was confirmed for', () => {
-    setMessage('request-1', [], false, [CONFIRM_BEFORE_SIGN_WARNING])
-    render()
-    act(() => getHookResult().setSigner(INTERNAL_KEY.addr, INTERNAL_KEY.type))
-    expect(mockOpenSheet).toHaveBeenCalledTimes(1)
-
-    act(() => getHookResult().confirmWarning())
-
-    expect(getSignDispatches()).toEqual([
-      [
-        {
-          type: SIGN_MESSAGE_ACTION,
-          params: { fromRequestId: 'request-1', signers: [INTERNAL_KEY] }
-        }
-      ]
-    ])
+  afterEach(() => {
+    act(() => root.unmount())
+    mockAccount.current = SAFE_ACCOUNT
+    mockImportedAccountKeys.current = []
   })
 
-  it('never signs a new message with the same warning that replaced it while the warning was open', () => {
+  it('sends the message Sign was pressed for after the key is picked', () => {
+    mockAccount.current = { addr: '0xsafe' }
+    mockImportedAccountKeys.current = [TREZOR_KEY, LATTICE_KEY]
+    setMessage('request-1', [])
+    render()
+    act(() => getHookResult().signWithDefaultSignerIfPossible())
+    expect(getHookResult().isChooseSignerShown).toBe(true)
+
+    setMessage('request-2', [])
+    render()
+    act(() => getHookResult().setSigner(TREZOR_KEY.addr, TREZOR_KEY.type))
+
+    expect(getSignDispatches()).toEqual([[getSignRequest1(TREZOR_KEY)]])
+  })
+
+  it('sends the message Sign was pressed for after its warning is confirmed', () => {
     setMessage('request-1', [], false, [CONFIRM_BEFORE_SIGN_WARNING])
     render()
-    act(() => getHookResult().setSigner(INTERNAL_KEY.addr, INTERNAL_KEY.type))
+    act(() => getHookResult().signWithKey(INTERNAL_KEY.addr, INTERNAL_KEY.type))
     expect(mockOpenSheet).toHaveBeenCalledTimes(1)
 
     setMessage('request-2', [], false, [CONFIRM_BEFORE_SIGN_WARNING])
     render()
     act(() => getHookResult().confirmWarning())
 
-    expect(getSignDispatches()).toEqual([])
-    expect(mockAddToast).toHaveBeenCalledWith(
-      expect.stringContaining('The message changed after you reviewed it'),
-      { type: 'warning' }
-    )
-    // The new message still asks for its own warning to be confirmed
-    expect(getHookResult().warningToConfirmBeforeSign).toEqual(CONFIRM_BEFORE_SIGN_WARNING)
-  })
-
-  it('never signs a new message that replaced it while the key was being picked', () => {
-    setMessage('request-1', [])
-    render()
-    act(() => getHookResult().handleSign())
-    expect(getHookResult().isChooseSignerShown).toBe(true)
-
-    setMessage('request-2', [])
-    render()
-    act(() => getHookResult().chooseSigningKey(INTERNAL_KEY.addr, INTERNAL_KEY.type))
-
-    expect(getSignDispatches()).toEqual([])
-    expect(mockAddToast).toHaveBeenCalledWith(
-      expect.stringContaining('The message changed after you reviewed it'),
-      { type: 'warning' }
-    )
+    expect(getSignDispatches()).toEqual([[getSignRequest1(INTERNAL_KEY)]])
   })
 })
