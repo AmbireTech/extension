@@ -36,8 +36,9 @@ const INFO_STYLE = { fontSize: 12 }
  * the address of the user's own relay. The controller only derives the session key from the
  * password, it never keeps it, and the fields are cleared once the step ends. Errors are shown
  * by the steps, as none of them is about a field: the Lattice1 is locked, can't be reached, etc.
- * Only an invalid relay address is shown on its field, as the user can't connect with it. A hook, not a component, so a screen can place the
- * button apart from the fields without being rendered again from scratch (see `LatticeStepLayout`)
+ * Only an invalid relay address is shown on its field, as the user can't connect with it. A hook,
+ * not a component, so a screen can place the button apart from the fields without being rendered
+ * again from scratch (see `LatticeStepLayout`)
  */
 const useLatticeCredentialsForm = ({ isBusy, onSubmit }: Params): LatticeStepParts => {
   const { t } = useTranslation()
