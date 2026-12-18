@@ -162,6 +162,12 @@ class AmbireIceThpClient {
 
   #hasSession = false
 
+  /**
+   * Whether the user declined on the device to let Ambire connect without asking. Not asked
+   * again until the background restarts, so declining doesn't cost a prompt on every connection.
+   */
+  #isAutoconnectDeclined = false
+
   #deviceId = ''
 
   /** Runs one device operation at a time, as the device can't answer two at once */
@@ -371,9 +377,12 @@ class AmbireIceThpClient {
     this.#deviceId = features.device_id ?? ''
     this.#thpState!.createNewSessionId()
     // With a passphrase turned on, it's typed in Ambire or on the device's touchscreen (the
-    // user picks, like in Trezor Suite)
+    // user picks, like in Trezor Suite). A device set to take it only on its touchscreen
+    // rejects one sent by Ambire, so then it isn't asked for in Ambire.
     let sessionPassphrase: { passphrase: string } | { on_device: true } = { passphrase: '' }
-    if (features.passphrase_protection) {
+    if (features.passphrase_always_on_device) {
+      sessionPassphrase = { on_device: true }
+    } else if (features.passphrase_protection) {
       const answer = (await this.#options.getPassphrase?.()) ?? { onDevice: true }
       sessionPassphrase = 'onDevice' in answer ? { on_device: true } : answer
     }
@@ -481,37 +490,52 @@ class AmbireIceThpClient {
    * also to let Ambire connect without asking from now on: the credential it then issues
    * replaces the stored one. Without that, every first connection after the device powers on
    * is a "Connect?" prompt of its own, and the device goes back to its homescreen before the
-   * request the user is waiting for.
+   * request the user is waiting for. If the user declines that, the connection goes on with the
+   * stored credential: the device keeps the channel and asks to allow the connection again.
    */
-  async #confirmKnownHost({
-    hostStaticKey,
-    hostStaticPublicKey,
-    credential,
-    isAutoconnectCredential
-  }: HandshakeResult) {
-    if (!isAutoconnectCredential) {
-      const { message: issued } = await this.#callAndAckButtons('ThpCredentialRequest', {
-        autoconnect: true,
-        host_static_public_key: hostStaticPublicKey,
-        credential
-      })
-      const pairing = await this.#options.getPairing()
-      const otherDevices = (pairing?.credentials ?? []).filter(
-        (c) => c.trezor_static_public_key !== issued.trezor_static_public_key
-      )
-      await this.#options.onPaired?.({
-        staticKey: hostStaticKey.toString('hex'),
-        credentials: [
-          ...otherDevices,
-          {
-            trezor_static_public_key: issued.trezor_static_public_key,
-            credential: issued.credential,
-            autoconnect: true
-          }
-        ]
-      })
+  async #confirmKnownHost(handshake: HandshakeResult) {
+    if (!handshake.isAutoconnectCredential && !this.#isAutoconnectDeclined) {
+      try {
+        await this.#requestAutoconnectCredential(handshake)
+      } catch (error) {
+        if (!(error instanceof AmbireIceDeviceError) || error.code !== 'Failure_ActionCancelled') {
+          throw error
+        }
+        this.#isAutoconnectDeclined = true
+      }
     }
     await this.#callAndAckButtons('ThpEndRequest', {})
+  }
+
+  /**
+   * Asks the device for a credential that connects without the user allowing it, and stores it
+   * in place of this device's current one.
+   */
+  async #requestAutoconnectCredential({
+    hostStaticKey,
+    hostStaticPublicKey,
+    credential
+  }: HandshakeResult) {
+    const { message: issued } = await this.#callAndAckButtons('ThpCredentialRequest', {
+      autoconnect: true,
+      host_static_public_key: hostStaticPublicKey,
+      credential
+    })
+    const pairing = await this.#options.getPairing()
+    const otherDevices = (pairing?.credentials ?? []).filter(
+      (c) => c.trezor_static_public_key !== issued.trezor_static_public_key
+    )
+    await this.#options.onPaired?.({
+      staticKey: hostStaticKey.toString('hex'),
+      credentials: [
+        ...otherDevices,
+        {
+          trezor_static_public_key: issued.trezor_static_public_key,
+          credential: issued.credential,
+          autoconnect: true
+        }
+      ]
+    })
   }
 
   /**
