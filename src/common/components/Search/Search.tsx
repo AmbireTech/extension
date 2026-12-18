@@ -64,7 +64,7 @@ const Search = ({
           ]}
           onBlur={onBlur}
           onChangeText={onChange}
-          nativeInputStyle={{ fontSize: height >= 36 ? 16 : 14 }}
+          nativeInputStyle={{ fontSize: 14 }}
           value={value}
           childrenBeforeButtons={
             withClearButton && (

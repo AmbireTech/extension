@@ -12,7 +12,7 @@ import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING } from '@common/styles/spacings'
 import common, { getPillRadius } from '@common/styles/utils/common'
 
-const INPUT_FONT_SIZE = 16
+const INPUT_FONT_SIZE = 14
 const INPUT_LINE_HEIGHT = 20
 const INPUT_VERTICAL_PADDING =
   (INPUT_WRAPPER_HEIGHT - INPUT_LINE_HEIGHT - INPUT_BORDER_WIDTH * 2) / 2

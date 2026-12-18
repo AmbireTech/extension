@@ -133,7 +133,7 @@ const CustomGasPriceInput = memo(
         ]}
         inputStyle={{ flex: 1, height: 46, ...spacings.ph }}
         nativeInputStyle={{
-          fontSize: 16,
+          fontSize: 14,
           color: theme.primaryText
         }}
       />

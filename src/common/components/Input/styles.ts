@@ -47,7 +47,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     input: {
       // Centers the content (used because of the borderBottomWidth)
-      fontSize: 16,
+      fontSize: 14,
       ...flexbox.flex1,
       height: INPUT_HEIGHT,
       borderWidth: 0,
@@ -58,7 +58,7 @@ const getStyles = (theme: ThemeProps) =>
       height: '100%',
       fontFamily: FONT_FAMILIES.REGULAR,
       color: theme.primaryText,
-      fontSize: 16,
+      fontSize: 14,
       ...(isAndroid
         ? {
             includeFontPadding: false,

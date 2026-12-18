@@ -31,7 +31,7 @@ export const SELECT_SIZE_TO_HEIGHT = {
 /** A full select's text is a text field's, a compact one's a small pill's */
 export const SELECT_SIZE_TO_FONT_SIZE = {
   sm: 14,
-  md: 16
+  md: 14
 }
 export const MAX_MENU_HEIGHT = 400
 
