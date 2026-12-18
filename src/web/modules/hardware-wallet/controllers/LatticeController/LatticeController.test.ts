@@ -434,6 +434,31 @@ describe('LatticeController signing with an unavailable Lattice1', () => {
     expect(controller.signingStatus).toBeNull()
   })
 
+  test('counts each time it finds the Lattice1 unavailable, also after a retry that fails at once', async () => {
+    const { controller, call } = makeController(makeStore(SAVED_SESSION))
+    connectToDevice = async () => {
+      throw new Error('Failed to make request to device:\nFailed to fetch')
+    }
+    expect(controller.signingUnavailableCount).toBe(0)
+
+    const unlockPromise = controller.unlock()
+    await flushRequests()
+    expect(controller.signingStatus).toBe('unavailable')
+    expect(controller.signingUnavailableCount).toBe(1)
+
+    // The signing window tells that trying again failed by the count, not by the status
+    await call('retrySigningConnection')
+    await flushRequests()
+    expect(controller.signingStatus).toBe('unavailable')
+    expect(controller.signingUnavailableCount).toBe(2)
+
+    connectToDevice = async () => true
+    await call('retrySigningConnection')
+    await expect(unlockPromise).resolves.toBe('JUST_UNLOCKED')
+    expect(controller.signingUnavailableCount).toBe(2)
+    expect(JSON.parse(JSON.stringify(controller)).signingUnavailableCount).toBe(2)
+  })
+
   test.each([
     ['locked or showing another screen', () => latticeError(LATTICE_RESPONSE_CODE.deviceLocked)],
     ['busy', () => latticeError(LATTICE_RESPONSE_CODE.deviceBusy)],
