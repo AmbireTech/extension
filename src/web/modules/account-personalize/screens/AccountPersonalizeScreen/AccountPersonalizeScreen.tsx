@@ -41,6 +41,7 @@ export const CARD_WIDTH = 400
 
 // As tall as the header's back button (28), also while the button is hidden
 const HEADER_STYLE = { minHeight: 28 }
+const ADD_MORE_TEXT_STYLE = { fontSize: 12 }
 // Renders nothing unless the account being named is the Safe from Safe create
 const SAFE_CREATE_SUMMARY = <SafeCreateSummary />
 
@@ -274,6 +275,8 @@ const AccountPersonalizeScreen = () => {
                   disabled={isAdding}
                   style={[spacings.phMi, spacings.mtSm]}
                   size="smaller"
+                  // The long label fits the narrowest phones only at the tiny size's text
+                  textStyle={ADD_MORE_TEXT_STYLE}
                   hasBottomSpacing={false}
                   childrenPosition="left"
                 >
