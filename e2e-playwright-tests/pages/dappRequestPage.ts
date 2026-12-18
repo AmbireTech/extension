@@ -5,8 +5,6 @@ import { expect, Locator, Page } from '@playwright/test'
 import { clickButtonThatClosesWindow, REQUEST_WINDOW_CLOSE_TIMEOUT } from '../utils/requestWindow'
 import { BasePage } from './basePage'
 
-const CUSTOM_FEE_PLACEHOLDER = '0'
-
 /** The request windows that an app opens, other than connecting and signing a message. */
 export class DappRequestPage extends BasePage {
   /** The button of the sign transaction screen that must be held down when the app or the recipient is flagged. */
@@ -38,8 +36,7 @@ export class DappRequestPage extends BasePage {
 
     return {
       sheet,
-      // The fields have no test ID, and the max fee is the first one
-      maxFeeField: sheet.getByPlaceholder(CUSTOM_FEE_PLACEHOLDER, { exact: true }).first(),
+      maxFeeField: sheet.getByTestId(selectors.transaction.customGasMaxFeeInput),
       saveButton: signScreen.getByTestId(selectors.transaction.saveCustomGasButton)
     }
   }
