@@ -134,6 +134,7 @@ const SafeOwners = ({
   onSign,
   onSignAndClose,
   isSignLoading,
+  isSignDisabled = false,
   signingKeyAddr,
   chainId,
   signed = [],
@@ -149,6 +150,8 @@ const SafeOwners = ({
   onSign?: (signingKeyAddr: Key['addr'], _chosenSigningKeyType: Key['type']) => void
   onSignAndClose?: (signingKeyAddr: Key['addr'], _chosenSigningKeyType: Key['type']) => void
   isSignLoading: boolean
+  /** Shows the owners, but none of them can sign */
+  isSignDisabled?: boolean
   signingKeyAddr: string | null
   chainId: string
   signed: string[]
@@ -280,13 +283,13 @@ const SafeOwners = ({
   const handleChooseKey = useCallback(
     (keyAddr: Key['addr'], keyType: Key['type']) => {
       setOwnerAddrToChooseKeyFor(null)
-      // Sync may have been turned off while the key was being chosen
-      if (isSigningBlockedBySyncOff) return
+      // Signing may have been disabled or sync turned off while the key was being chosen
+      if (isSignDisabled || isSigningBlockedBySyncOff) return
 
       const sign = signAndCloseOwnerAddr === keyAddr && onSignAndClose ? onSignAndClose : onSign
       sign?.(keyAddr, keyType)
     },
-    [signAndCloseOwnerAddr, onSign, onSignAndClose, isSigningBlockedBySyncOff]
+    [signAndCloseOwnerAddr, onSign, onSignAndClose, isSignDisabled, isSigningBlockedBySyncOff]
   )
 
   return (
@@ -317,7 +320,7 @@ const SafeOwners = ({
             shouldSignAndClose={signAndCloseOwnerAddr === o.addr && !!onSignAndClose}
             style={[i === owners.length - 1 ? spacings.mb0 : spacings.mbTy, { width: '100%' }]}
             onSign={getOwnerSignHandler(o)}
-            isSignDisabled={isSigningBlockedBySyncOff}
+            isSignDisabled={isSignDisabled || isSigningBlockedBySyncOff}
             isSignLoading={
               o.isSmartAccount
                 ? // until the user goes back, or the sent approval is confirmed or fails

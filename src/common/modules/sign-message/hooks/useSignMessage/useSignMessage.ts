@@ -70,6 +70,7 @@ const useSignMessage = () => {
   const { ensureOneKeyAccess } = useOneKey()
   const [isChooseSignerShown, setIsChooseSignerShown] = useState(false)
   const [shouldDisplayLedgerConnectModal, setShouldDisplayLedgerConnectModal] = useState(false)
+  const [acknowledgedBannersKey, setAcknowledgedBannersKey] = useState<string | null>(null)
   const [confirmedWarningKeys, setConfirmedWarningKeys] = useState<string[]>([])
   const { ref: warningModalRef, open: openWarningModal, close: closeWarningModal } = useSheetRef()
   // The signers Sign was pressed with while the warning was shown, to sign with once it's confirmed
@@ -471,31 +472,30 @@ const useSignMessage = () => {
     setSigner(key.addr, key.type)
   }, [selectedAccountKeyStoreKeys, setSigner, account?.safeCreation, handleSign])
 
+  // What the sign button says while the message can't be signed yet
+  const notReadyButtonText = useMemo(() => {
+    if (signMessageState.isHumanizing) return t('Preparing...')
+    if (isScrollToBottomForced) return t('Read the message')
+
+    return null
+  }, [isScrollToBottomForced, signMessageState.isHumanizing, t])
+
   const resolveButtonText = useMemo(() => {
     if (signMessageState.status === SignMessageStatus.Partial) return t('Close')
-    if (signMessageState.isHumanizing) return t('Preparing...')
+    if (notReadyButtonText) return notReadyButtonText
     if (isSiwe) return t('Sign in')
-    if (isScrollToBottomForced) return t('Read the message')
 
     if (signStatus === 'LOADING') return t('Signing...')
 
     return t('Sign')
-  }, [
-    isSiwe,
-    isScrollToBottomForced,
-    signStatus,
-    signMessageState.status,
-    signMessageState.isHumanizing,
-    t
-  ])
+  }, [isSiwe, notReadyButtonText, signStatus, signMessageState.status, t])
 
   const holdToProceedButtonText = useMemo(() => {
-    if (signMessageState.isHumanizing) return t('Preparing...')
-    if (isScrollToBottomForced) return t('Read the message')
+    if (notReadyButtonText) return notReadyButtonText
     if (isSiwe) return t('Hold to sign in')
 
     return t('Hold to sign')
-  }, [isSiwe, isScrollToBottomForced, signMessageState.isHumanizing, t])
+  }, [isSiwe, notReadyButtonText, t])
 
   const holdToProceedCompleteText = useMemo(() => {
     if (signStatus === 'LOADING') return t('Signing...')
@@ -519,6 +519,19 @@ const useSignMessage = () => {
 
   const hasSafetyBanners = !!signMessageState.banners?.length
   const holdToProceedButtonType = useDappVerificationHoldButtonType(signMessageState.banners)
+  // Includes the request, so that a hold never carries over to another one with the same banners
+  const currentBannersKey = useMemo(
+    () =>
+      `${signMessageState.messageToSign?.fromRequestId}:${JSON.stringify(signMessageState.banners)}`,
+    [signMessageState.messageToSign?.fromRequestId, signMessageState.banners]
+  )
+  // Once a Safe is held for, its owners sign one by one without another hold
+  const shouldHoldToProceedWithSafe =
+    hasSafetyBanners && acknowledgedBannersKey !== currentBannersKey
+  const acknowledgeBanners = useCallback(
+    () => setAcknowledgedBannersKey(currentBannersKey),
+    [currentBannersKey]
+  )
 
   const view = useMemo(() => {
     // Happens when switching between requests
@@ -549,7 +562,8 @@ const useSignMessage = () => {
     isScrollToBottomForced ||
     humanizationHasBlockingWarnings ||
     isSafeNotDeployed ||
-    isViewOnly
+    // A Safe without usable keys can still show its owners, none of which can sign
+    (isViewOnly && !account?.safeCreation)
 
   const isLoading = !signMessageState.isInitialized || !account || !userRequest
 
@@ -603,10 +617,14 @@ const useSignMessage = () => {
     threshold,
     isSafeNotDeployed,
     isLoading,
+    notReadyButtonText,
     holdToProceedButtonText,
     holdToProceedCompleteText,
     hasSafetyBanners,
     holdToProceedButtonType,
+    currentBannersKey,
+    shouldHoldToProceedWithSafe,
+    acknowledgeBanners,
     isResolveActionDisabled,
     signingAuthSheetRef,
     cancelSigningAuth,
