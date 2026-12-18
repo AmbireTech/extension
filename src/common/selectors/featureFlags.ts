@@ -25,6 +25,10 @@ export const selectIsEmailVaultEnabled = createSelectIsFeatureEnabled('emailVaul
 /** Whether the user hasn't opted out of the app catalog in Explore */
 export const selectIsDappCatalogEnabled = createSelectIsFeatureEnabled('dappCatalog')
 
-/** Whether the features added in later versions start off for the user (`maxPrivacy`) */
+/** Whether max privacy is on, with or without the features the user turned back on */
 export const selectMaxPrivacy = (state: AllControllersMappingType['FeatureFlagsController']) =>
   state.maxPrivacy
+
+/** Whether the features added in later versions start off for the user (`newFeaturesOff`) */
+export const selectNewFeaturesOff = (state: AllControllersMappingType['FeatureFlagsController']) =>
+  state.newFeaturesOff

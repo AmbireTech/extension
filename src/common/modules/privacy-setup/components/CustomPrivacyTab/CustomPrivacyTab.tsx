@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useMemo } from 'react'
+import React, { FC, useCallback, useEffect, useMemo } from 'react'
 import { View } from 'react-native'
 
 import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
@@ -15,8 +15,9 @@ import { countNetworkConnectionTypes, RpcType } from '@common/modules/privacy-se
 import usePrivacyMode from '@common/modules/privacy-setup/hooks/usePrivacyMode'
 import useRpcTypeLabels from '@common/modules/privacy-setup/hooks/useRpcTypeLabels'
 import type { PrivacyMode } from '@common/modules/privacy-setup/types'
+import { OptOutEnableProvider } from '@common/modules/settings/components/PrivacyOptOuts/optOutEnableContext'
 import PrivacyOptOutsList from '@common/modules/settings/components/PrivacyOptOuts/PrivacyOptOutsList'
-import { selectMaxPrivacy } from '@common/selectors/featureFlags'
+import { selectMaxPrivacy, selectNewFeaturesOff } from '@common/selectors/featureFlags'
 import spacings from '@common/styles/spacings'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -36,12 +37,24 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const { state: allNetworks } = useController('NetworksController', selectAllNetworks)
-  const { state: maxPrivacy } = useController('FeatureFlagsController', selectMaxPrivacy)
+  const { state: maxPrivacy, dispatch: featureFlagsDispatch } = useController(
+    'FeatureFlagsController',
+    selectMaxPrivacy
+  )
+  const { state: newFeaturesOff } = useController('FeatureFlagsController', selectNewFeaturesOff)
   const { addToast } = useToast()
   const privacyMode = usePrivacyMode()
   const previousPrivacyMode = usePrevious<PrivacyMode>(privacyMode)
 
   const rpcTypeLabels = useRpcTypeLabels()
+
+  // Here the privacy changes one option at a time, so turning one on leaves max privacy. The
+  // Max privacy tab and the rest of the app add it as an exception instead
+  const leaveMaxPrivacy = useCallback(() => {
+    if (!maxPrivacy) return
+
+    featureFlagsDispatch({ type: 'method', params: { method: 'leaveMaxPrivacy', args: [] } })
+  }, [featureFlagsDispatch, maxPrivacy])
 
   // Every option here can take the user out of max privacy, and nothing else on the tab says so
   useEffect(() => {
@@ -70,12 +83,20 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
       .join(' · ')
   }, [allNetworks, rpcTypeLabels, t])
 
+  const getIntroText = () => {
+    if (maxPrivacy)
+      return t(
+        'Turning on anything here takes you out of Max privacy. To keep it on, add an exception in the Max privacy tab.'
+      )
+    if (newFeaturesOff) return t('Starts from Max privacy. Turn on what you need.')
+
+    return t("Starts from Default. Turn off what you don't want.")
+  }
+
   return (
     <View>
       <Text fontSize={12} appearance="secondaryText" style={spacings.mbSm}>
-        {maxPrivacy
-          ? t('Starts from Max privacy. Turn on what you need.')
-          : t("Starts from Default. Turn off what you don't want.")}
+        {getIntroText()}
       </Text>
       <NewFeaturesControlOption />
       <ControlOption
@@ -90,7 +111,9 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
       >
         <RightArrowIcon color={theme.iconSecondary} />
       </ControlOption>
-      <PrivacyOptOutsList />
+      <OptOutEnableProvider value={leaveMaxPrivacy}>
+        <PrivacyOptOutsList />
+      </OptOutEnableProvider>
     </View>
   )
 }

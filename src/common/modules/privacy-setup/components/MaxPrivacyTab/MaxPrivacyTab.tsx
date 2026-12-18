@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
+import type { FeatureFlags } from '@ambire-common/consts/featureFlags'
 import { ETHEREUM_CHAIN_ID } from '@ambire-common/consts/networks'
 import { findMevProtectionService } from '@ambire-common/libs/mevProtection/mevProtection'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
@@ -11,14 +12,17 @@ import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import MaxPrivacyExceptions from '@common/modules/privacy-setup/components/MaxPrivacyExceptions'
 import NetworkRpcBottomSheet from '@common/modules/privacy-setup/components/NetworkRpcBottomSheet'
 import PrivacyIconCircle from '@common/modules/privacy-setup/components/PrivacyIconCircle'
 import PrivacyInfoCard, {
   PrivacyInfoItem
 } from '@common/modules/privacy-setup/components/PrivacyInfoCard'
 import { getRpcConnectionLabel, getRpcType } from '@common/modules/privacy-setup/helpers/rpc'
+import { useMaxPrivacyExceptions } from '@common/modules/privacy-setup/hooks/usePrivacyMode'
 import useRpcTypeLabels from '@common/modules/privacy-setup/hooks/useRpcTypeLabels'
 import getMevProtectionUrlHost from '@common/modules/settings/components/Networks/MevProtection/getMevProtectionUrlHost'
+import { selectMaxPrivacy } from '@common/selectors/featureFlags'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -27,15 +31,33 @@ import type { AllControllersMappingType } from '@common/constants/controllersMap
 
 const selectEthereum = (state: AllControllersMappingType['NetworksController']) =>
   state.allNetworks.find(({ chainId }) => chainId === ETHEREUM_CHAIN_ID)
+const selectHasOtherNetworksOn = (state: AllControllersMappingType['NetworksController']) =>
+  state.allNetworks.some(({ chainId, disabled }) => !disabled && chainId !== ETHEREUM_CHAIN_ID)
+
+// The features each row of what stops working is about: the row goes once they are all exceptions.
+// The swap providers go by the row of Swap and Bridge, and the networks by the row of the other
+// networks, which goes once one of them is on
+const STOPPED_FEATURE_FLAGS: { [id: string]: (keyof FeatureFlags)[] } = {
+  discovery: ['tokenAndDefiAutoDiscovery'],
+  prices: ['tokenPrices'],
+  fees: ['gasTank'],
+  safe: ['safeApi'],
+  nameService: ['domainsAvatars', 'domainsCcipRead'],
+  dappCatalog: ['dappCatalog']
+}
 
 /**
  * Explains max privacy: what stops working, and that the RPC of Ethereum still sees the
- * user's data, unless they use their own. So does the MEV protection service, if one is on
+ * user's data, unless they use their own. So does the MEV protection service, if one is on.
+ * While max privacy is on, it also lists what the user turned back on as exceptions.
  */
 const MaxPrivacyTab = () => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const { state: ethereum } = useController('NetworksController', selectEthereum)
+  const { state: maxPrivacy } = useController('FeatureFlagsController', selectMaxPrivacy)
+  const { state: hasOtherNetworksOn } = useController('NetworksController', selectHasOtherNetworksOn)
+  const exceptions = useMaxPrivacyExceptions()
   const { ref: rpcSheetRef, open: openRpcSheet, close: closeRpcSheet } = useSheetRef()
 
   const rpcTypeLabels = useRpcTypeLabels()
@@ -143,6 +165,20 @@ const MaxPrivacyTab = () => {
     [t]
   )
 
+  // Before max privacy is on, the features and networks that are on aren't exceptions, so all
+  // rows stay: they say what turning it on does
+  const stillStoppedFeatures = useMemo(() => {
+    if (!maxPrivacy) return stoppedFeatures
+
+    return stoppedFeatures.filter(({ id }) => {
+      if (id === 'networks') return !hasOtherNetworksOn
+      if (id === 'swap') return !exceptions.swapProviderIds.length
+
+      const flags = STOPPED_FEATURE_FLAGS[id]
+      return !flags || !flags.every((flag) => exceptions.flags.includes(flag))
+    })
+  }, [exceptions, hasOtherNetworksOn, maxPrivacy, stoppedFeatures])
+
   return (
     <View>
       <View style={[flexbox.alignCenter, spacings.mbLg]}>
@@ -154,9 +190,10 @@ const MaxPrivacyTab = () => {
           {t('Ethereum only. No other network or service until you turn it on.')}
         </Text>
       </View>
+      {!!maxPrivacy && <MaxPrivacyExceptions style={spacings.mbLg} />}
       <PrivacyInfoCard
         title={t('What stops working')}
-        items={stoppedFeatures}
+        items={stillStoppedFeatures}
         style={spacings.mbLg}
       />
       <PrivacyInfoCard title={t('Still shared')}>
@@ -206,7 +243,7 @@ const MaxPrivacyTab = () => {
       </PrivacyInfoCard>
       <Text fontSize={12} appearance="secondaryText" style={spacings.mtSm}>
         {t(
-          'New features that need other services start off too. Turn on what you need in Custom, any time.'
+          'New features that need other services start off too. Add an exception for what you need, any time.'
         )}
       </Text>
       <NetworkRpcBottomSheet

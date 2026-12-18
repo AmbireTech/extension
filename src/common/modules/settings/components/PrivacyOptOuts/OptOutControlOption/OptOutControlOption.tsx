@@ -13,6 +13,7 @@ import FatToggle from '@common/components/FatToggle'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import { useOnOptOutEnable } from '@common/modules/settings/components/PrivacyOptOuts/optOutEnableContext'
 import { SettingsItemId } from '@common/modules/settings/constants/settingsItems'
 import spacings from '@common/styles/spacings'
 
@@ -23,7 +24,7 @@ import type { IFeatureFlagsController } from '@ambire-common/interfaces/featureF
 
 const selectFeatureFlags = (state: IFeatureFlagsController) => state.flags
 
-interface RequiredBy {
+export interface RequiredBy {
   flag: keyof FeatureFlags
   title: string
 }
@@ -32,13 +33,13 @@ interface RequiredBy {
  * Shown in place of the toggle when the option can't be changed from here, for example
  * when something has to be turned off on another screen first
  */
-interface Action {
+export interface Action {
   text: string
   onPress: () => void
 }
 
 /** Asked before turning the option off, for when that has consequences the user should know */
-interface DisableConfirmation {
+export interface DisableConfirmation {
   title: string
   text: string
 }
@@ -79,9 +80,11 @@ const OptOutControlOption = (opts: Opts) => {
   } = opts
   const isRequired = !!requiredBy && flags[flag] && flags[requiredBy.flag]
   const { ref: sheetRef, open: openSheet, close: closeSheet } = useSheetRef()
+  const onOptOutEnable = useOnOptOutEnable()
 
   const setEnabled = useCallback(
     (isEnabling: boolean) => {
+      if (isEnabling) onOptOutEnable?.()
       featureFlagsDispatch({
         type: 'method',
         params: {
@@ -90,7 +93,7 @@ const OptOutControlOption = (opts: Opts) => {
         }
       })
     },
-    [featureFlagsDispatch, flag]
+    [featureFlagsDispatch, flag, onOptOutEnable]
   )
 
   const handleToggle = useCallback(() => {
