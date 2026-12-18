@@ -15,7 +15,7 @@ import Search from '@common/components/Search'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { FIELD_LABEL_GAP } from '@common/styles/spacings'
 
 import getStyles, { DEFAULT_SELECT_SIZE } from '../styles'
 import { CommonSelectProps, RenderSelectedOptionParams } from '../types'
@@ -153,11 +153,12 @@ const SelectContainer: FC<Props> = ({
   return (
     <View style={[styles.selectContainer, containerStyle]} testID={testID}>
       {!!label && (
+        // The label of a text field: 13 medium, 6 above the select and 16 in
         <Text
           appearance="secondaryText"
-          fontSize={14}
-          weight="regular"
-          style={[spacings.mbMi, labelStyle]}
+          fontSize={13}
+          weight="medium"
+          style={[spacings.ph, { marginBottom: FIELD_LABEL_GAP }, labelStyle]}
         >
           {label}
         </Text>
