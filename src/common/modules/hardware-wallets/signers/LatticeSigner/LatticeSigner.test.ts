@@ -4,7 +4,10 @@ import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
 import LatticeController, {
   LatticeSignature
 } from '@common/modules/hardware-wallets/controllers/LatticeController'
-import { LATTICE_ERROR_MESSAGES } from '@common/modules/hardware-wallets/controllers/LatticeController/latticePairing'
+import {
+  LATTICE_ERROR_MESSAGES,
+  RELAY_HINT
+} from '@common/modules/hardware-wallets/controllers/LatticeController/latticePairing'
 
 import LatticeSigner from './LatticeSigner'
 
@@ -129,8 +132,10 @@ describe('LatticeSigner errors when the Lattice1 does not answer', () => {
     async (kind) => {
       const { signer } = makeSigner(noAnswer)
 
-      await expect(signWith[kind](signer)).rejects.toThrow(LATTICE_ERROR_MESSAGES.noAnswer)
-      await expect(signWith[kind](signer)).rejects.not.toThrow('relay')
+      // The exact message, as `toThrow` with a string only checks that the message contains it
+      await expect(signWith[kind](signer)).rejects.toMatchObject({
+        message: LATTICE_ERROR_MESSAGES.noAnswer
+      })
     }
   )
 
@@ -139,9 +144,9 @@ describe('LatticeSigner errors when the Lattice1 does not answer', () => {
     async (kind) => {
       const { signer } = makeSigner(noAnswer, undefined, RELAY_URL)
 
-      await expect(signWith[kind](signer)).rejects.toThrow(
-        `${LATTICE_ERROR_MESSAGES.noAnswer} You connect through your own relay at ${RELAY_URL}, so also check that it's running.`
-      )
+      await expect(signWith[kind](signer)).rejects.toMatchObject({
+        message: `${LATTICE_ERROR_MESSAGES.noAnswer} ${RELAY_HINT}`
+      })
     }
   )
 })

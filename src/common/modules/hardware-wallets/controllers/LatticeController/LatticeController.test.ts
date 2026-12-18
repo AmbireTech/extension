@@ -13,6 +13,7 @@ import {
   LATTICE_RESPONSE_CODE,
   normalizePairingCode,
   normalizeRelayUrl,
+  RELAY_HINT,
   withRelayHint
 } from './latticePairing'
 import { LatticeSessionStore, parseLatticeSession, serializeLatticeSession } from './latticeSession'
@@ -2172,7 +2173,6 @@ describe('normalizePairingCode', () => {
 })
 
 describe("LatticeController with the user's own relay", () => {
-  const RELAY_HINT = `You connect through your own relay at ${CUSTOM_RELAY_URL}, so also check that it's running.`
   const SAVED_SESSION_WITH_RELAY = serializeLatticeSession({
     deviceId: DEVICE_ID,
     privKey: SESSION_KEY,
@@ -2190,6 +2190,8 @@ describe("LatticeController with the user's own relay", () => {
     const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, CUSTOM_RELAY_URL)
 
     expect(reply.error).toBe(`${LATTICE_ERROR_MESSAGES.noAnswer} ${RELAY_HINT}`)
+    // Error messages can reach crash reports, and the address can identify the user
+    expect(reply.error).not.toContain(CUSTOM_RELAY_URL)
     expect(captureException).not.toHaveBeenCalled()
   })
 
