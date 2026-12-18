@@ -791,7 +791,7 @@ const NetworkForm = ({
                 isWeb && { width: 90 },
                 isMobile && { backgroundColor: theme.neutral100 }
               ]}
-              size="smaller"
+              size="regular"
             />
           )}
           <Button
@@ -800,7 +800,7 @@ const NetworkForm = ({
             disabled={!isSomethingUpdated || isSaveOrAddButtonDisabled}
             style={[isWeb && spacings.mlMi, flexbox.flex1, isWeb && { minWidth: 124 }]}
             hasBottomSpacing={false}
-            size="smaller"
+            size="regular"
           />
         </View>
       )}

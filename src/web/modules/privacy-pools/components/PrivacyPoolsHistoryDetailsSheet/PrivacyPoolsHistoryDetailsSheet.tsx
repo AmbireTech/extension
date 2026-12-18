@@ -131,7 +131,7 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
         <Button
           text={t('Open explorer')}
           type="secondary"
-          size="smaller"
+          size="regular"
           onPress={openExplorer}
           hasBottomSpacing={false}
           style={styles.footerButton}
