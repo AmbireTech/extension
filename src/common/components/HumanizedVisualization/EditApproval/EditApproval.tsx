@@ -80,6 +80,7 @@ const EditApprovalAmountInput = memo(
       <>
         <AmountInput
           type="token"
+          inputTestId="edit-approval-amount-input"
           value={draftAmount}
           onChangeText={onChange}
           onBlur={onBlur}
@@ -205,6 +206,7 @@ const EditApproval = ({
     <>
       <EditButton
         onPress={handleOpenEditApprovals}
+        testID="edit-approval-button"
         style={[spacings.mrTy, { marginLeft: -8 }, style]}
       />
       <BottomSheet
@@ -247,6 +249,7 @@ const EditApproval = ({
                 <Button
                   type="primary"
                   text={t('Save')}
+                  testID="edit-approval-save-button"
                   onPress={() => editCall(amountRef.current, token, chainId, closeEditApprovals)}
                   hasBottomSpacing={false}
                   size="regular"
@@ -259,6 +262,7 @@ const EditApproval = ({
               <Button
                 type="primary"
                 text={t('Save')}
+                testID="edit-approval-save-button"
                 onPress={() => editCall(amountRef.current, token, chainId, closeEditApprovals)}
                 hasBottomSpacing={false}
                 size="regular"
