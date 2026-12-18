@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { View } from 'react-native'
 
-import KeyStoreIcon from '@common/assets/svg/KeyStoreIcon'
+import ShieldLockIcon from '@common/assets/svg/ShieldLockIcon'
 import Button from '@common/components/Button'
 import LottieView from '@common/components/LottieView'
 import Text from '@common/components/Text'
@@ -54,7 +54,7 @@ const KeyStoreSetNewPasswordCompleted = () => {
             pointerEvents: 'none'
           }}
         />
-        <KeyStoreIcon />
+        <ShieldLockIcon />
       </View>
       <Text style={[spacings.mtLg, spacings.mb, text.center]} weight="semiBold" fontSize={16}>
         {t('Your new extension password is set!')}

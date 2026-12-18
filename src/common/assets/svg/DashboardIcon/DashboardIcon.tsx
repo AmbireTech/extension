@@ -1,9 +1,15 @@
 import React, { FC } from 'react'
 import Svg, { Rect, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const DashboardIcon: FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const DashboardIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   return (
     <Svg fill="none" viewBox="0 0 24 24" width={width} height={height} {...rest}>
@@ -14,7 +20,7 @@ const DashboardIcon: FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }
         y="4"
         stroke={color || theme.iconPrimary}
         strokeLinejoin="round"
-        strokeWidth="1.5"
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         rx="1"
       />
       <Rect
@@ -24,7 +30,7 @@ const DashboardIcon: FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }
         y="15"
         stroke={color || theme.iconPrimary}
         strokeLinejoin="round"
-        strokeWidth="1.5"
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         rx="1"
       />
       <Rect
@@ -34,7 +40,7 @@ const DashboardIcon: FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }
         y="4"
         stroke={color || theme.iconPrimary}
         strokeLinejoin="round"
-        strokeWidth="1.5"
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         rx="1"
       />
       <Rect
@@ -44,7 +50,7 @@ const DashboardIcon: FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }
         y="13"
         stroke={color || theme.iconPrimary}
         strokeLinejoin="round"
-        strokeWidth="1.5"
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         rx="1"
       />
     </Svg>

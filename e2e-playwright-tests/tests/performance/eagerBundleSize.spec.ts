@@ -35,6 +35,9 @@ import { bootstrapWithStorage } from '../../common-helpers/bootstrap'
 // instead of the extensionless `lockdown` (Firefox requires a JavaScript MIME type), so its ~0.46MB
 // is now counted. The UI was already downloading it, so no code was added to the UI.
 const EAGER_JS_BUDGET_BYTES = 13 * 1024 * 1024
+// How long scripts are collected after the `load` event. The window is fixed, because scripts
+// that start loading after `load` have no event that marks the last one.
+const DEFERRED_SCRIPTS_WINDOW_MS = 5000
 
 test.describe('performance: UI bundle size', { tag: '@performance' }, () => {
   test.setTimeout(120000)
@@ -70,7 +73,7 @@ test.describe('performance: UI bundle size', { tag: '@performance' }, () => {
 
     await page.goto(`${extensionURL}${mainConstants.urls.dashboard}`, { waitUntil: 'load' })
     // Let any deferred/entry scripts finish loading before measuring.
-    await page.waitForTimeout(5000)
+    await page.waitForTimeout(DEFERRED_SCRIPTS_WINDOW_MS)
 
     const entries = [...jsBytesByUrl.entries()].sort((a, b) => b[1] - a[1])
     const totalBytes = entries.reduce((sum, [, bytes]) => sum + bytes, 0)

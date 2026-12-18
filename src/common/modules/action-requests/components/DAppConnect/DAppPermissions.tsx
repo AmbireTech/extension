@@ -4,7 +4,7 @@ import { ColorValue, View } from 'react-native'
 
 import LockIcon from '@common/assets/svg/LockIcon'
 import TransactionsIcon from '@common/assets/svg/TransactionsIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import Text, { Props as TextProps } from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
@@ -101,7 +101,7 @@ const DAppPermissions: FC<{
       </Text>
       <DAppPermissionWrapper responsiveSizeMultiplier={responsiveSizeMultiplier}>
         <DAppPermissionIcon backgroundColor={theme.infoBackground}>
-          <VisibilityIcon
+          <EyeIcon
             width={responsiveSizeMultiplier * 24}
             height={responsiveSizeMultiplier * 24}
             color={theme.info300}
@@ -113,11 +113,11 @@ const DAppPermissions: FC<{
         </DAppPermissionText>
       </DAppPermissionWrapper>
       <DAppPermissionWrapper responsiveSizeMultiplier={responsiveSizeMultiplier}>
-        <DAppPermissionIcon backgroundColor={theme.primaryAccent100}>
+        <DAppPermissionIcon backgroundColor={theme.accentTint}>
           <TransactionsIcon
             width={responsiveSizeMultiplier * 18}
             height={responsiveSizeMultiplier * 18}
-            color={theme.primaryAccent300}
+            color={theme.primaryAccent}
           />
         </DAppPermissionIcon>
         <DAppPermissionText style={spacings.ptMi}>
@@ -130,7 +130,7 @@ const DAppPermissions: FC<{
           <LockIcon
             width={responsiveSizeMultiplier * 24}
             height={responsiveSizeMultiplier * 24}
-            color={theme.success400}
+            color={theme.successDecorative}
           />
         </DAppPermissionIcon>
         <DAppPermissionText style={spacings.ptMi}>

@@ -1,10 +1,17 @@
 import React from 'react'
 import Svg, { G, Path, Rect, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+
 import useTheme from '@common/hooks/useTheme'
 
 // Left arrow only (first path of the switch icon)
-export const SwitchIconLeft: React.FC<SvgProps> = ({ width = 20, height = 20, color, ...rest }) => {
+export const SwitchIconLeft: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 20,
+  height = 20,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
 
   return (
@@ -16,10 +23,10 @@ export const SwitchIconLeft: React.FC<SvgProps> = ({ width = 20, height = 20, co
             d="M48.256,16.064l-3.59,3.59m0,0,3.59,3.59m-3.59-3.59h7.783a2.442,2.442,0,0,0,2.679-2.679"
             transform="translate(-37.768 -3.295)"
             fill="none"
-            stroke={color || theme.primary}
+            stroke={color || theme.primaryAccent}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth="1.5"
+            strokeWidth={getGlyphStrokeWidth(20, width)}
           />
         </G>
       </G>
@@ -28,7 +35,7 @@ export const SwitchIconLeft: React.FC<SvgProps> = ({ width = 20, height = 20, co
 }
 
 // Right arrow only (second path of the switch icon)
-export const SwitchIconRight: React.FC<SvgProps> = ({
+export const SwitchIconRight: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   width = 20,
   height = 20,
   color,
@@ -45,10 +52,10 @@ export const SwitchIconRight: React.FC<SvgProps> = ({
             d="M48.256,16.064l-3.59,3.59m0,0,3.59,3.59m-3.59-3.59h7.783a2.442,2.442,0,0,0,2.679-2.679"
             transform="translate(55.128 25.834) rotate(180)"
             fill="none"
-            stroke={color || theme.primary}
+            stroke={color || theme.primaryAccent}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth="1.5"
+            strokeWidth={getGlyphStrokeWidth(20, width)}
           />
         </G>
       </G>

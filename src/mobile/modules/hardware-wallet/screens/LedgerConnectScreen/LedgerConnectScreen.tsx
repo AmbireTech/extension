@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 
 import { normalizeLedgerMessage } from '@ambire-common/libs/ledger/ledger'
-import LedgerLetterIconFilled from '@common/assets/svg/LedgerLetterIconFilled'
+import LedgerLetterFilledIcon from '@common/assets/svg/LedgerLetterFilledIcon'
 import Banner from '@common/components/Banner'
 import Button from '@common/components/Button'
 import MultistateToggleButton from '@common/components/MultistateToggleButton'
@@ -140,7 +140,7 @@ const LedgerConnectScreen = () => {
         title={t('Connect Ledger')}
         withScroll
       >
-        <LedgerLetterIconFilled
+        <LedgerLetterFilledIcon
           style={{ alignSelf: 'center', marginBottom: 32 }}
           width={96}
           height={96}

@@ -7,6 +7,7 @@ import {
   AccountWithNetworkMeta,
   ImportStatus
 } from '@ambire-common/interfaces/account'
+import { ReverseLookupOptions } from '@ambire-common/interfaces/domains'
 import { Key } from '@ambire-common/interfaces/keystore'
 import { isAmbireV1LinkedAccount } from '@ambire-common/libs/account/account'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
@@ -53,6 +54,8 @@ const Account = ({
   shouldBeDisplayedAsNew = false,
   identityDisplayMode = 'responsive',
   selectOnRowPress = true,
+  isInBrandCard = false,
+  nameLookupMode = 'whenStale',
   footer
 }: {
   account: AccountWithNetworkMeta
@@ -75,10 +78,18 @@ const Account = ({
   shouldBeDisplayedAsNew?: boolean
   identityDisplayMode?: 'responsive' | 'compact'
   selectOnRowPress?: boolean
+  /** The row sits on a `brandBackground` group card, so it is drawn as a white card */
+  isInBrandCard?: boolean
+  /**
+   * When to look up the name (ENS, Namoshi) of the account. `never` shows only a name that is
+   * already known, without any request. Defaults to `whenStale`.
+   */
+  nameLookupMode?: ReverseLookupOptions['privacyUpdateMode']
   footer?: React.ReactNode
 }) => {
   const { isLoading: isDomainResolving, name: reverseLookupName } = useReverseLookup({
-    address: account.addr
+    address: account.addr,
+    privacyUpdateMode: nameLookupMode
   })
   const { t } = useTranslation()
   const { styles, theme, themeType } = useTheme(getStyles)
@@ -170,11 +181,14 @@ const Account = ({
     [currentKeyType, getKeyTypeLabel, t]
   )
 
+  const isMobileLinked = isMobile && type === 'linked'
+
   const backgroundColor = useMemo(() => {
+    if (isInBrandCard) return theme.primaryBackground
     if (identityDisplayMode === 'compact') return theme.secondaryBackground
 
     return themeType === THEME_TYPES.DARK ? theme.neutral400 : theme.neutral200
-  }, [identityDisplayMode, theme, themeType])
+  }, [isInBrandCard, identityDisplayMode, theme, themeType])
 
   const handleCopyAddress = useCallback(() => {
     setStringAsync(account.addr)
@@ -201,8 +215,7 @@ const Account = ({
       <View
         style={[
           styles.container,
-          { backgroundColor: theme.secondaryBackground },
-          isMobile && type === 'linked' && { backgroundColor: theme.infoBackground }
+          { backgroundColor: isInBrandCard ? theme.primaryBackground : theme.secondaryBackground }
         ]}
       >
         <FatToggle
@@ -211,13 +224,19 @@ const Account = ({
           onToggle={handleSelectionChange}
           disabled={isDisabled}
           stopPropagation
-          style={flexbox.alignSelfStart}
+          style={flexbox.alignSelfCenter}
           width={44}
           height={24}
         />
 
         <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
-          <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
+          <View
+            style={
+              isMobileLinked
+                ? [flexbox.flex1, flexbox.justifyCenter, flexbox.alignStart]
+                : [flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]
+            }
+          >
             <View
               style={[
                 flexbox.directionRow,
@@ -241,7 +260,7 @@ const Account = ({
                   <Text
                     fontSize={identityFontSize}
                     weight="medium"
-                    appearance={isMobile && type === 'linked' ? 'infoText' : 'primaryText'}
+                    appearance="primaryText"
                     style={[spacings.mrTy, { flexShrink: 1, minWidth: 0 }]}
                     numberOfLines={1}
                     ellipsizeMode="tail"
@@ -270,7 +289,7 @@ const Account = ({
                     <Text
                       fontSize={identityFontSize}
                       weight="medium"
-                      appearance={isMobile && type === 'linked' ? 'infoText' : 'primaryText'}
+                      appearance="primaryText"
                       style={[spacings.mrTy, { flexShrink: 1, minWidth: 0 }]}
                       numberOfLines={1}
                       ellipsizeMode="tail"
@@ -286,7 +305,7 @@ const Account = ({
                   {!shouldShowOnlyResolvedName && (
                     <Text
                       fontSize={14}
-                      appearance={isMobile && type === 'linked' ? 'infoText' : 'secondaryText'}
+                      appearance="secondaryText"
                       style={spacings.mrMi}
                       weight="mono_regular"
                     >
@@ -310,13 +329,15 @@ const Account = ({
                   <BadgeWithPreset style={spacings.mrMi} preset="smart-account" />
                 )}
 
-                {isWeb && type === 'linked' && (
-                  <>
+                {type === 'linked' && (
+                  <View
+                    style={[flexbox.directionRow, flexbox.alignCenter, isMobile && spacings.mtMi]}
+                  >
                     <BadgeWithPreset preset="linked" style={spacings.mrMi} />
                     {isAmbireV1LinkedAccount(account.creation?.factoryAddr) && (
                       <BadgeWithPreset preset="ambire-v1" style={spacings.mrMi} />
                     )}
-                  </>
+                  </View>
                 )}
               </>
             )}

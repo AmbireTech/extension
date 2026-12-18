@@ -1,7 +1,7 @@
 import React, { FC, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import Text from '@common/components/Text'
 import { AUTO_LOCK_TIMES, getAutoLockLabel } from '@common/controllers/auto-lock'
 import useController from '@common/hooks/useController'
@@ -68,7 +68,7 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
       <Text fontSize={16} weight="medium" numberOfLines={1} style={[flexbox.flex1, spacings.mrSm]}>
         {getAutoLockLabel(time)}
       </Text>
-      {!!isSelected && <CheckIcon />}
+      {!!isSelected && <CheckCircleIcon width={20} height={20} />}
     </AnimatedPressable>
   )
 }

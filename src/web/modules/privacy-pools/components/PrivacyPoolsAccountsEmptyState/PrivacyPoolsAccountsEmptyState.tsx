@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { Pressable, PressableStateCallbackType, View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import getAddToAddressBookStyles from '@common/components/AddressSelect/AddToAddressBook/styles'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -43,18 +43,13 @@ const PrivacyPoolsAccountsEmptyState: FC<Props> = ({ onAddPress }) => {
           addToAddressBookStyles.addressBookButton,
           {
             backgroundColor: hovered
-              ? hexToRgba(theme.primaryAccent200, HOVERED_BUTTON_OPACITY)
-              : theme.primaryAccent100
+              ? hexToRgba(theme.primaryAccent, HOVERED_BUTTON_OPACITY)
+              : theme.accentTint
           }
         ]}
       >
-        <AddCircularIcon
-          width={16}
-          height={16}
-          style={spacings.mrMi}
-          color={theme.primaryAccent300}
-        />
-        <Text fontSize={12} weight="medium" color={theme.primaryAccent300}>
+        <PlusCircleIcon width={16} height={16} style={spacings.mrMi} color={theme.primaryAccent} />
+        <Text fontSize={12} weight="medium" color={theme.primaryAccent}>
           {t('Add a Privacy Pools account')}
         </Text>
       </Pressable>

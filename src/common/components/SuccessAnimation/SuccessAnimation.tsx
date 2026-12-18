@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import { Animated, View, ViewStyle } from 'react-native'
 
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import Spinner from '@common/components/Spinner'
 import { isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
@@ -55,7 +55,11 @@ const SuccessAnimation = ({
         {isLoading ? (
           <Spinner style={{ width: 20, height: 20 }} />
         ) : (
-          <SuccessIcon width={size * 0.66} height={size * 0.66} color={theme.success400} />
+          <CheckCircleIcon
+            width={size * 0.66}
+            height={size * 0.66}
+            color={theme.successDecorative}
+          />
         )}
       </Animated.View>
     </View>

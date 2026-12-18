@@ -11,7 +11,7 @@ import { TokenResult } from '@ambire-common/libs/portfolio/interfaces'
 import { IncomingTokenSaleRisk } from '@ambire-common/libs/sellCheck/sellCheck'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import Alert from '@common/components/Alert'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
@@ -330,6 +330,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
         <View style={[!isCompactLayout && flexbox.directionRow, flexbox.flex1]}>
           {hasAssetsOut && (
             <View
+              testID="simulation-assets-out"
               style={[
                 styles.simulationContainer,
                 !isCompactLayout && styles.simulationContainerWide,
@@ -426,6 +427,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
           )}
           {hasAssetsIn && (
             <View
+              testID="simulation-assets-in"
               style={[
                 styles.simulationContainer,
                 !isCompactLayout && styles.simulationContainerWide,
@@ -554,7 +556,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
               flexbox.alignCenter
             ]}
           >
-            <SuccessIcon color={theme.successDecorative} />
+            <CheckCircleIcon color={theme.successDecorative} />
             <Text
               color={theme.successDecorative}
               style={[spacings.mlSm, flexbox.flex1]}

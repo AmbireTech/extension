@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { View } from 'react-native'
 
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import Text from '@common/components/Text'
@@ -60,7 +60,7 @@ const OnboardingCompletedScreen = () => {
                   autoPlay={false}
                   loop={false}
                 />
-                <AmbireLogoWithBackgroundAndLogotype />
+                <AmbireLogoTile />
               </View>
               <Text
                 style={[spacings.mtXl, spacings.mb, text.center]}

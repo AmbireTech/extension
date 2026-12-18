@@ -15,7 +15,7 @@ import { SelectValue } from '@common/components/Select/types'
 import getStyles from '@common/components/TokenAndAmountSelector/styles'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import Text from '@common/components/Text'
-import { isWeb } from '@common/config/env'
+import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useExchangesInfo from '@common/hooks/useExchangesInfo'
@@ -47,14 +47,25 @@ const selectAccount = (state: AllControllersMappingType['SelectedAccountControll
 
 const AVAILABLE_NETWORKS_SECTION_KEY = 'available-networks'
 const SAFE_ACTIVATION_SECTION_KEY = 'safe-activation-networks'
+const UNAVAILABLE_NETWORKS_SECTION_KEY = 'unavailable-networks'
 // Fixed, as the list positions its rows by height. It fits a description wrapped to two lines
 const SAFE_ACTIVATION_SECTION_HEADER_HEIGHT = 88
+const UNAVAILABLE_NETWORKS_SECTION_HEADER_HEIGHT = 17
+// Matches the side padding of the select rows, so the header text lines up with the network icons
+const NETWORK_OPTION_HORIZONTAL_SPACING = isMobile ? spacings.phSm : spacings.ph
 
-/** Only the networks the Safe account must be activated on get a header, explaining why */
-const getToNetworksSectionHeaderHeight = (section: SectionListData<SelectValue>) =>
-  section.key === SAFE_ACTIVATION_SECTION_KEY && section.data.length > 0
-    ? SAFE_ACTIVATION_SECTION_HEADER_HEIGHT
-    : 0
+/**
+ * The networks the Safe account must be activated on get a header explaining why, and the
+ * unavailable networks below them get a divider so they don't read as part of that group
+ */
+const getToNetworksSectionHeaderHeight = (section: SectionListData<SelectValue>) => {
+  if (!section.data.length) return 0
+  if (section.key === SAFE_ACTIVATION_SECTION_KEY) return SAFE_ACTIVATION_SECTION_HEADER_HEIGHT
+  if (section.key === UNAVAILABLE_NETWORKS_SECTION_KEY)
+    return UNAVAILABLE_NETWORKS_SECTION_HEADER_HEIGHT
+
+  return 0
+}
 
 const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSettingsModal }) => {
   const { theme, themeType, styles } = useTheme(getStyles)
@@ -260,47 +271,59 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
     return toNetworksOptions.filter((opt) => opt.value === String(network.chainId))[0]
   }, [networks, toChainId, toNetworksOptions])
 
-  const toNetworksSections = useMemo(
-    () => [
+  // Networks the Safe account can be activated on come before the ones it can't use at all
+  const toNetworksSections = useMemo(() => {
+    const safeActivationOptions = toNetworksOptions.filter(
+      (option) => option.isSafeActivationNeeded
+    )
+    if (!safeActivationOptions.length)
+      return [{ key: AVAILABLE_NETWORKS_SECTION_KEY, data: toNetworksOptions }]
+
+    return [
       {
         key: AVAILABLE_NETWORKS_SECTION_KEY,
-        data: toNetworksOptions.filter((option) => !option.isSafeActivationNeeded)
+        data: toNetworksOptions.filter((option) => !option.disabled)
       },
+      { key: SAFE_ACTIVATION_SECTION_KEY, data: safeActivationOptions },
       {
-        key: SAFE_ACTIVATION_SECTION_KEY,
-        data: toNetworksOptions.filter((option) => option.isSafeActivationNeeded)
+        key: UNAVAILABLE_NETWORKS_SECTION_KEY,
+        data: toNetworksOptions.filter(
+          (option) => option.disabled && !option.isSafeActivationNeeded
+        )
       }
-    ],
-    [toNetworksOptions]
-  )
+    ]
+  }, [toNetworksOptions])
 
   const renderToNetworksSectionHeader = useCallback(
     ({ section }: { section: SectionListData<SelectValue> }) => {
-      if (getToNetworksSectionHeaderHeight(section) === 0) return null
+      const headerHeight = getToNetworksSectionHeaderHeight(section)
+      if (headerHeight === 0) return null
+      if (section.key === UNAVAILABLE_NETWORKS_SECTION_KEY)
+        return (
+          <View style={[flexbox.justifyCenter, { height: headerHeight }]}>
+            <View style={{ height: 1, backgroundColor: theme.secondaryBorder }} />
+          </View>
+        )
 
       return (
-        <View
-          style={[
-            spacings.mtTy,
-            spacings.ptSm,
-            spacings.pbTy,
-            spacings.phTy,
-            flexbox.justifyCenter,
-            {
-              height: SAFE_ACTIVATION_SECTION_HEADER_HEIGHT,
-              borderTopWidth: 1,
-              borderTopColor: theme.secondaryBorder
-            }
-          ]}
-        >
-          <Text fontSize={12} weight="medium" appearance="secondaryText" style={spacings.mbMi}>
-            {t('Not activated yet')}
-          </Text>
-          <Text fontSize={12} appearance="tertiaryText" numberOfLines={2}>
-            {t(
-              'Your Safe account needs a one-time activation on these networks before it can receive tokens there.'
-            )}
-          </Text>
+        <View style={[spacings.ptTy, { height: headerHeight }]}>
+          <View
+            style={[
+              flexbox.flex1,
+              flexbox.justifyCenter,
+              NETWORK_OPTION_HORIZONTAL_SPACING,
+              { borderTopWidth: 1, borderTopColor: theme.secondaryBorder }
+            ]}
+          >
+            <Text fontSize={12} weight="medium" appearance="secondaryText" style={spacings.mbMi}>
+              {t('Not activated yet')}
+            </Text>
+            <Text fontSize={12} appearance="tertiaryText" numberOfLines={2}>
+              {t(
+                'Your Safe account needs a one-time activation on these networks before it can receive tokens there.'
+              )}
+            </Text>
+          </View>
         </View>
       )
     },
@@ -419,8 +442,8 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
             })}
           >
             <WalletIcon
-              width={20}
-              height={20}
+              width={16}
+              height={16}
               color={simulationFailed ? theme.warningDecorative : theme.tertiaryText}
             />
             <Text
@@ -444,7 +467,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
         {!!quote?.selectedRoute && isReadyToDisplayAmounts && (
           <Text
             fontSize={12}
-            color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
+            color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
             weight="medium"
             testID="switch-currency-sab"
             style={{ marginLeft: 'auto' }}

@@ -7,6 +7,7 @@ import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
@@ -35,6 +36,9 @@ const HorizontalDappItem = ({
   isLast
 }: Props) => {
   const { theme } = useTheme()
+  const isDappIconHidden = useIsDappIconHidden()
+  // The initials show in place of a hidden icon, see `useIsDappIconHidden`
+  const icon = isDappIconHidden ? '' : dapp.icon || ''
   const navigation = useNavigation()
   const { dispatch: dappsDispatch } = useController('DappsController')
 
@@ -91,7 +95,7 @@ const HorizontalDappItem = ({
       ]}
     >
       <ManifestImage
-        uri={dapp.icon || ''}
+        uri={icon}
         size={HORIZONTAL_ITEM_ICON_SIZE}
         fallback={fallback}
         containerStyle={{

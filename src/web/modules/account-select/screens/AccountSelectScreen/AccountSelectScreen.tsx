@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { LayoutChangeEvent, View } from 'react-native'
 
 import { Account as AccountType } from '@ambire-common/interfaces/account'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
-import HeaderButton, { getHeaderIconStrokeWidth } from '@common/components/HeaderButton'
+import HeaderButton from '@common/components/HeaderButton'
 import LayoutWrapper from '@common/components/LayoutWrapper'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
@@ -247,7 +247,7 @@ const AccountSelectScreen = () => {
       childrenPosition="left"
       style={isNarrowWebLayout ? { width: '100%' } : flexbox.flex1}
     >
-      <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrTy} />
+      <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
     </Button>
   )
   const syncWithMobileButton = (
@@ -263,7 +263,7 @@ const AccountSelectScreen = () => {
       // rows. The primary action next to it takes whatever is left.
       style={isNarrowWebLayout ? { width: '100%' } : spacings.mr}
     >
-      <SyncIcon width={24} height={24} color={theme.primaryText} style={spacings.mrTy} />
+      <SyncIcon width={20} height={20} color={theme.primaryText} />
     </Button>
   )
 
@@ -271,14 +271,7 @@ const AccountSelectScreen = () => {
     <LayoutWrapper>
       <HeaderWithTitle>
         <HeaderButton
-          icon={
-            <SettingsIcon
-              width={22}
-              height={22}
-              strokeWidth={getHeaderIconStrokeWidth(28, 22)}
-              color={theme.primaryText}
-            />
-          }
+          icon={<SettingsIcon width={24} height={24} color={theme.primaryText} />}
           accessibilityLabel={t('Accounts settings')}
           onPress={() => navigate(WEB_ROUTES.accountsSettings)}
         />

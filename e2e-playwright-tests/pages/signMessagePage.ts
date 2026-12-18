@@ -2,17 +2,39 @@ import { BA_ADDRESS, LEDGER_ADDRESS } from 'constants/env'
 import selectors from 'constants/selectors'
 import { SpeculosDevice } from 'libs/speculos-device'
 
-import { expect } from '@playwright/test'
+import { expect, Locator, Page } from '@playwright/test'
 
-import { clickAndWaitForWindowClose, clickButtonThatClosesWindow } from '../utils/requestWindow'
+import {
+  clickAndWaitForWindowClose,
+  clickButtonThatClosesWindow,
+  holdAndWaitForWindowClose
+} from '../utils/requestWindow'
 import { BasePage } from './basePage'
 
+const LEDGER_CONNECTION_DETECTION_MS = 5000
+
+type SignMessageOptions = {
+  /** Runs on the request window once Sign is visible and before it is pressed */
+  checkBeforeSign?: (signWindow: Page) => Promise<void>
+}
+
 export class SignMessagePage extends BasePage {
+  /** The sign button of a sign message window, which is a hold button when the app is flagged. */
+  signButton(signWindow: Page) {
+    return signWindow.getByTestId(selectors.signMessageButton)
+  }
+
+  /** Signs with the hold button of a flagged app, and waits for the window to close. */
+  async holdToSign(signWindow: Page) {
+    await holdAndWaitForWindowClose(this.signButton(signWindow))
+  }
+
   async signMessage(
     message: string,
     type: 'plain' | 'hex' | 'typed',
     ledgerSimulatorControls: SpeculosDevice = undefined,
-    expectedSignerAddress?: string
+    expectedSignerAddress?: string,
+    { checkBeforeSign }: SignMessageOptions = {}
   ) {
     await this.page.goto('https://sigtool.ambire.com/')
 
@@ -76,9 +98,14 @@ export class SignMessagePage extends BasePage {
     const signMessageButton = signActionWindowPage.getByTestId(selectors.signMessageButton)
     await expect(signMessageButton).toBeVisible({ timeout: 30000 })
 
+    if (checkBeforeSign) await checkBeforeSign(signActionWindowPage)
+
     // Fixes flakiness caused by the emulator
+    // The app finds out that a Ledger is connected a moment after the window opens, and a press
+    // on Sign before that opens the "connect your Ledger" dialog instead of signing. Nothing in
+    // the window shows that the app found the device, so the wait is fixed.
     if (ledgerSimulatorControls) {
-      await ledgerSimulatorControls.wait(5000)
+      await ledgerSimulatorControls.wait(LEDGER_CONNECTION_DETECTION_MS)
     }
 
     await clickButtonThatClosesWindow(signMessageButton)
@@ -146,5 +173,60 @@ export class SignMessagePage extends BasePage {
     await expect(this.page.locator('.verifyFeedback-text')).toHaveText('Signature is Valid', {
       timeout: 60000
     })
+  }
+
+  /**
+   * Checks that the scope shows exactly this token amount and symbol, so `21` fails a check for
+   * `1`. They are checked one by one, as the screen shows them in separate elements next to a
+   * USD price and an edit button.
+   */
+  async expectClearSigningTokenAmount(
+    scope: Page | Locator,
+    amount: string,
+    symbol: string,
+    message = `The screen should show exactly ${amount} ${symbol}`
+  ) {
+    await expect(scope.getByText(amount, { exact: true }), message).toBeVisible()
+    await expect(scope.getByText(symbol, { exact: true }), message).toBeVisible()
+  }
+
+  /**
+   * Checks that the humanized row with this label shows exactly this token amount and symbol, in
+   * a message or a transaction. The label is matched by the row's test ID and not by its text, as
+   * the summary layout hides it for token rows. Pass a call card as the scope when the same label
+   * can show more than once.
+   */
+  async expectClearSigningTokenRow(
+    scope: Page | Locator,
+    label: string,
+    amount: string,
+    symbol: string
+  ) {
+    await this.expectClearSigningTokenAmount(
+      scope.getByTestId(selectors.clearSigningRow(label)),
+      amount,
+      symbol,
+      `The "${label}" row should show exactly ${amount} ${symbol}`
+    )
+  }
+
+  /**
+   * Checks that the humanized visualization shows exactly this address. The screen shows it
+   * shortened, so the check reads the full address from the test ID.
+   */
+  async expectClearSigningAddress(scope: Page | Locator, address: string, message?: string) {
+    await expect(
+      scope.getByTestId(selectors.clearSigningAddress(address)),
+      message ?? `The screen should show ${address}`
+    ).toBeVisible()
+  }
+
+  /** Checks that the humanized row with this label shows exactly this address. */
+  async expectClearSigningAddressRow(scope: Page | Locator, label: string, address: string) {
+    await this.expectClearSigningAddress(
+      scope.getByTestId(selectors.clearSigningRow(label)),
+      address,
+      `The "${label}" row should show ${address}`
+    )
   }
 }

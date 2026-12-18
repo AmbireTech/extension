@@ -9,7 +9,7 @@ import {
   canOrHasBecomeSmarter,
   isSmartAccount
 } from '@ambire-common/libs/account/account'
-import { getIsViewOnly } from '@ambire-common/utils/accounts'
+import { getIsViewOnly, getSigningKeyAddrs } from '@ambire-common/utils/accounts'
 import useController from '@common/hooks/useController'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -24,13 +24,19 @@ const useHasGasTank = ({ account }: { account: Account | null }) => {
   const { state: accountStates } = useController('AccountsController', selectAccountStates)
 
   const isViewOnly = useMemo(
-    () => account && getIsViewOnly(keys, account.associatedKeys),
-    [account, keys]
+    () =>
+      account && getIsViewOnly(keys, getSigningKeyAddrs(account, accountStates?.[account.addr])),
+    [account, keys, accountStates]
   )
 
   const getAccKeys = useCallback(
-    (acc: any) => keys.filter((key) => acc?.associatedKeys.includes(key.addr)),
-    [keys]
+    (acc: Account | null) => {
+      if (!acc) return []
+      const signingKeyAddrs = getSigningKeyAddrs(acc, accountStates?.[acc.addr])
+
+      return keys.filter((key) => signingKeyAddrs.includes(key.addr))
+    },
+    [keys, accountStates]
   )
 
   const canUseGasTank = useMemo(() => {

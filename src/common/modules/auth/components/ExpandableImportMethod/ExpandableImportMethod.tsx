@@ -2,9 +2,9 @@ import React from 'react'
 import { ColorValue, View } from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -23,7 +23,7 @@ export type ImportMethod = {
   onPress: () => void
   icon: React.FC<SvgProps>
   /**
-   * Icons that fill their whole box (like SafeIcon) must be drawn smaller than the slot
+   * Icons that fill their whole box (like SafeLogo) must be drawn smaller than the slot
    * to match the ones that draw a circle inset in it. The slot keeps the labels aligned.
    */
   iconSize?: number
@@ -105,7 +105,7 @@ const NestedImportMethod = React.memo(
               {t(title)}
             </Text>
           </View>
-          <RightArrowIcon color={theme.iconSecondary} />
+          <ChevronRightIcon color={theme.iconPrimary} />
         </View>
       </AnimatedPressable>
     )
@@ -174,9 +174,9 @@ const ExpandableImportMethod = ({
           </Text>
         </View>
         {isExpanded ? (
-          <UpArrowIcon color={theme.iconPrimary} />
+          <ChevronUpIcon color={theme.iconPrimary} />
         ) : (
-          <DownArrowIcon color={theme.iconPrimary} />
+          <ChevronDownIcon color={theme.iconPrimary} />
         )}
       </AnimatedPressable>
       {isExpanded && options.map((option) => <NestedImportMethod key={option.title} {...option} />)}

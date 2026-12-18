@@ -33,7 +33,7 @@ const selectAccount = (state: AllControllersMappingType['SelectedAccountControll
 
 /**
  * The alert's copy for an account whose keys on this network were all synced from a device that
- * supports them, e.g. a GridPlus key on mobile. A Safe's keys are its owners, so they are named so
+ * supports them, e.g. a OneKey key on mobile. A Safe's keys are its owners, so they are named so
  */
 const getUnsupportedKeysCopy = ({
   devices,

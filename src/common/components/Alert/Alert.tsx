@@ -5,10 +5,11 @@ import { SvgProps } from 'react-native-svg'
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import Button, { Props as ButtonProps } from '@common/components/Button'
-import HoverablePressable from '@common/components/HoverablePressable'
+import IconButton from '@common/components/IconButton'
+import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import { THEME_TYPES } from '@common/styles/themeConfig'
 import spacings from '@common/styles/spacings'
@@ -50,7 +51,7 @@ interface Props {
 const ICON_MAP = {
   error: ErrorIcon,
   warning: WarningIcon,
-  success: SuccessIcon,
+  success: CheckCircleIcon,
   info: InfoIcon
 }
 
@@ -140,6 +141,7 @@ const Alert = ({
   testID
 }: Props) => {
   const Icon = ICON_MAP[type]
+  const { t } = useTranslation()
   const { theme } = useTheme()
   const isSmall = size === 'sm' || isPopup
   const fontSize = !isSmall ? DEFAULT_MD_FONT_SIZE : DEFAULT_SM_FONT_SIZE
@@ -188,18 +190,14 @@ const Alert = ({
   )
 
   const closeButton = !!onClose && (
-    <HoverablePressable
+    <IconButton
+      surface="filled"
+      size="small"
       onPress={onClose}
-      hitSlop={8}
-      style={{
-        width: 24,
-        height: 24,
-        ...flexbox.center
-      }}
+      accessibilityLabel={t('Close')}
       testID="alert-close-button"
-    >
-      <CloseIcon color={theme.iconPrimary} strokeWidth="2" width={12} height={12} />
-    </HoverablePressable>
+      icon={<CloseIcon color={theme.secondaryText} width={10} height={10} />}
+    />
   )
 
   const titleContent = !!title && (

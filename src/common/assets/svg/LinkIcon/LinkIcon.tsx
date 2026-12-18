@@ -1,26 +1,33 @@
 import React from 'react'
 import Svg, { G, Path, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const LinkIcon: React.FC<SvgProps> = ({ width = 20, height = 20, color, ...rest }) => {
+const LinkIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 20,
+  height = 20,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   const strokeColor = color || theme.iconPrimary
 
   return (
-    <Svg width={width} height={height} viewBox="0 0 20 20" fill="none" {...rest}>
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
         stroke={strokeColor}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="1.5"
-        d="m11.667 8.333-3.333 3.334"
+        strokeWidth={getGlyphStrokeWidth(24, width)}
+        d="m14.35 9.53-4.82 4.82"
       />
       <Path
+        strokeLinejoin="round"
         stroke={strokeColor}
         strokeLinecap="round"
-        strokeWidth="1.5"
-        d="M13.333 10.833 15 9.167A2.946 2.946 0 0 0 10.833 5L9.166 6.667m-2.5 2.5L5 10.833A2.946 2.946 0 0 0 9.167 15l1.666-1.667"
+        strokeWidth={getGlyphStrokeWidth(24, width)}
+        d="m16.76 13.15 2.41-2.42a4.26 4.26 0 0 0-6.02-6.03l-2.42 2.42m-3.61 3.61L4.7 13.15a4.26 4.26 0 0 0 6.03 6.03l2.42-2.42"
       />
     </Svg>
   )

@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useMemo } from 'react'
+import React, { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
@@ -10,7 +10,6 @@ import shortenCollectibleId from '@common/utils/shortenCollectibleId'
 import Badge from '@common/components/Badge'
 import Button from '@common/components/Button'
 import CollectionThumbnail from '@common/components/CollectionThumbnail'
-import Dropdown from '@common/components/Dropdown'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import TokenIcon from '@common/components/TokenIcon'
@@ -20,8 +19,6 @@ import useManageAsset from '@common/modules/settings/hooks/useManageAsset'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
-import { openInTab } from '@common/utils/links'
-import getExplorerLink from '@common/utils/getExplorerLink'
 
 const ICON_SIZE = 32
 
@@ -42,32 +39,6 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
     tokenId
   })
   const isCollection = standard === 'ERC721'
-  const tokenExplorerLink = useMemo(() => {
-    const network = networks.find(({ chainId: nChainId }) => nChainId === chainId)
-
-    return getExplorerLink(network?.explorerUrl, `token/${address}`)
-  }, [address, chainId, networks])
-
-  const dropdownOptions = useMemo(() => {
-    if (!tokenExplorerLink) return []
-
-    return [
-      {
-        label: 'View on block explorer',
-        value: 'explorer'
-      }
-    ]
-  }, [tokenExplorerLink])
-
-  const onDropdownSelect = useCallback(
-    async ({ value }: { value: string }) => {
-      if (value !== 'explorer' || !tokenExplorerLink) return
-
-      await openInTab({ url: tokenExplorerLink })
-    },
-    [tokenExplorerLink]
-  )
-
   // The portfolio has no name for assets it can't discover
   const name = (isCollection ? asset.name : symbol) || shortenAddress(address, 13)
   const label =
@@ -147,9 +118,6 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
           onPress={isHidden ? toggleHideAsset : removeCustomAsset}
           hasBottomSpacing={false}
         />
-        {!!dropdownOptions.length && (
-          <Dropdown data={dropdownOptions} onSelect={onDropdownSelect} />
-        )}
       </View>
     </View>
   )

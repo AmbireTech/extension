@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import { Network } from '@ambire-common/interfaces/network'
 import { ActiveStepType } from '@benzin/screens/BenzinScreen/interfaces/steps'
 import { IS_MOBILE_UP_BENZIN_BREAKPOINT } from '@benzin/screens/BenzinScreen/styles'
-import AmbireLogoHorizontalMonochrome from '@common/assets/svg/AmbireLogoHorizontalMonochrome'
+import AmbireLogoTextMono from '@common/assets/svg/AmbireLogoTextMono'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
@@ -35,10 +35,7 @@ const Header: FC<Props> = ({ activeStep, network, topContent }) => {
         ]}
       >
         <View style={styles.logoWrapper}>
-          <AmbireLogoHorizontalMonochrome
-            width={isWeb ? 96 : undefined}
-            height={isWeb ? 32 : undefined}
-          />
+          <AmbireLogoTextMono width={isWeb ? 96 : undefined} height={isWeb ? 32 : undefined} />
         </View>
         <Text
           fontSize={IS_MOBILE_UP_BENZIN_BREAKPOINT ? 20 : 18}

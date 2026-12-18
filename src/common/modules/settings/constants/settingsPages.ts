@@ -1,22 +1,22 @@
 import { FC } from 'react'
 import { SvgProps } from 'react-native-svg'
 
-import AccountsIcon from '@common/assets/svg/AccountsIcon'
+import PersonPlusIcon from '@common/assets/svg/PersonPlusIcon'
 import AddressBookIcon from '@common/assets/svg/AddressBookIcon'
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import AmbireLogoMono from '@common/assets/svg/AmbireLogoMono'
 import BellIcon from '@common/assets/svg/BellIcon'
 import BugIcon from '@common/assets/svg/BugIcon'
 import CustomTokensIcon from '@common/assets/svg/CustomTokensIcon'
 import HelpIcon from '@common/assets/svg/HelpIcon'
 import KeyStoreSettingsIcon from '@common/assets/svg/KeyStoreSettingsIcon'
 import NetworksIcon from '@common/assets/svg/NetworksIcon'
-import PasswordRecoverySettingsIcon from '@common/assets/svg/PasswordRecoverySettingsIcon'
+import PasswordRecoveryIcon from '@common/assets/svg/PasswordRecoveryIcon'
 import PrivacyIcon from '@common/assets/svg/PrivacyIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
-import SidebarSecurityIcon from '@common/assets/svg/SidebarSecurityIcon'
+import ShieldCheckIcon from '@common/assets/svg/ShieldCheckIcon'
 import SignedMessageIcon from '@common/assets/svg/SignedMessageIcon'
 import StarFilledIcon from '@common/assets/svg/StarFilledIcon'
-import TransactionHistoryIcon from '@common/assets/svg/TransactionHistoryIcon'
+import HistoryIcon from '@common/assets/svg/HistoryIcon'
 import { isMobile } from '@common/config/env'
 import { EXTENSION_STORE_REVIEWS_URL } from '@common/constants/stores'
 import { ROUTES } from '@common/modules/router/constants/common'
@@ -65,7 +65,6 @@ export interface SettingsPage {
   label: PlatformText
   path: string
   Icon: FC<SvgProps>
-  iconSize?: number
   isExternal?: boolean
   /** Extra words the settings search matches, not shown */
   keywords?: string[]
@@ -91,7 +90,7 @@ export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
   accounts: {
     keywords: ['wallets', 'rename account', 'remove account', 'export private key'],
     label: 'Accounts',
-    Icon: AccountsIcon,
+    Icon: PersonPlusIcon,
     path: ROUTES.accountsSettings
   },
   'address-book': {
@@ -109,7 +108,7 @@ export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
   transactions: {
     keywords: ['history', 'activity'],
     label: 'Transaction history',
-    Icon: TransactionHistoryIcon,
+    Icon: HistoryIcon,
     path: ROUTES.transactions
   },
   messages: {
@@ -121,7 +120,7 @@ export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
   'recovery-phrases': {
     keywords: ['seed phrase', 'mnemonic', 'backup', 'secret phrase'],
     label: 'Recovery phrases',
-    Icon: SidebarSecurityIcon,
+    Icon: ShieldCheckIcon,
     path: ROUTES.recoveryPhrasesSettings
   },
   'device-password-change': {
@@ -143,7 +142,7 @@ export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
   'device-password-recovery': {
     keywords: ['forgot password', 'email', 'reset password'],
     label: 'Password recovery',
-    Icon: PasswordRecoverySettingsIcon,
+    Icon: PasswordRecoveryIcon,
     path: ROUTES.devicePasswordRecovery,
     isVisible: {
       web: ({ isEmailVaultReady, hasKeystoreRecovery }) => isEmailVaultReady && hasKeystoreRecovery
@@ -164,13 +163,12 @@ export const SETTINGS_PAGES: Record<SettingsPageKey, SettingsPage> = {
   about: {
     keywords: ['version', 'terms'],
     label: { web: 'About Ambire', mobile: 'About' },
-    Icon: AmbireLogoSquare,
+    Icon: AmbireLogoMono,
     path: ROUTES.settingsAbout
   },
   'rate-us': {
     label: 'Rate us',
     Icon: StarFilledIcon,
-    iconSize: 18,
     path: EXTENSION_STORE_REVIEWS_URL,
     isExternal: true
   },
@@ -211,9 +209,7 @@ export const SETTINGS_MENUS: Record<
       // Disabled for now - will be added in future releases
       // {
       //   key: 'email-vault',
-      //   Icon: ({color }: SvgProps) => (
-      //     <EmailVaultIcon strokeWidth={3.5} width={24} height={24} color={color} />
-      //   )),
+      //   // No icon yet: EmailVaultIcon was removed, so this needs a new envelope icon
       //   label: 'Ambire Cloud (coming soon)',
       //   path: '/settings/email-vault'
       // },
@@ -234,7 +230,7 @@ export const SETTINGS_MENUS: Record<
       'manage-tokens'
       // {
       //   key: 'transactions',
-      //   Icon: TransactionHistoryIcon,
+      //   Icon: HistoryIcon,
       //   label: 'Transaction history',
       //   path: ROUTES.transactions
       // },
@@ -252,7 +248,7 @@ export const SETTINGS_MENUS: Record<
       // },
       // {
       //   key: 'device-password-recovery',
-      //   Icon: PasswordRecoverySettingsIcon,
+      //   Icon: PasswordRecoveryIcon,
       //   label: 'Password recovery',
       //   path: ROUTES.devicePasswordRecovery
       // },
@@ -265,9 +261,7 @@ export const SETTINGS_MENUS: Record<
       // Disabled for now - will be added in future releases
       // {
       //   key: 'email-vault',
-      //   Icon: ({color }: SvgProps) => (
-      //     <EmailVaultIcon strokeWidth={3.5} width={24} height={24} color={color} />
-      //   )),
+      //   // No icon yet: EmailVaultIcon was removed, so this needs a new envelope icon
       //   label: 'Ambire Cloud (coming soon)',
       //   path: '/settings/email-vault'
       // }

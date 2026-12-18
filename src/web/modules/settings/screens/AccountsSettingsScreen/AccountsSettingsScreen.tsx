@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 
 import { Account as AccountInterface } from '@ambire-common/interfaces/account'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import DragIndicatorIcon from '@common/assets/svg/DragIndicatorIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountKeysBottomSheet from '@common/components/AccountKeysBottomSheet'
@@ -13,6 +13,7 @@ import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import { PanelTitle } from '@common/components/Panel/Panel'
+import RemoveAccountBottomSheet from '@common/components/RemoveAccountBottomSheet'
 import SafeActivationBottomSheet from '@common/components/SafeActivationBottomSheet'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
@@ -81,7 +82,7 @@ const DragHandle = React.memo(
           ]}
         >
           <DragIndicatorIcon
-            color={isDragging ? theme.primary : theme.iconPrimary}
+            color={isDragging ? theme.primaryAccent : theme.iconPrimary}
             width={DRAG_ICON_WIDTH}
           />
         </Pressable>
@@ -113,7 +114,6 @@ const AccountsSettingsScreen = () => {
   const { setCurrentSettingsPage } = useContext(SettingsRoutesContext)
   const { navigate } = useNavigation()
   const { dispatch: accountsDispatch } = useController('AccountsController')
-  const { dispatch: mainDispatch } = useController('MainController')
   const { theme } = useTheme()
   const {
     ref: sheetRefExportImportKey,
@@ -241,18 +241,7 @@ const AccountsSettingsScreen = () => {
     [setExportImportAccount, setAccountSettingsAccount, setAccountToRemove]
   )
 
-  const removeAccount = useCallback(() => {
-    if (!accountToRemove) return
-
-    mainDispatch({
-      type: 'method',
-      params: {
-        method: 'removeAccount',
-        args: [accountToRemove.addr]
-      }
-    })
-    closeRemoveAccount()
-  }, [accountToRemove, mainDispatch, closeRemoveAccount])
+  const clearAccountToRemove = useCallback(() => setAccountToRemove(null), [])
 
   const cancelRemovePrivacyPoolsAccount = useCallback(() => {
     setPrivacyPoolsAccountToRemove(null)
@@ -373,7 +362,6 @@ const AccountsSettingsScreen = () => {
               inverseInteractionColors
               isSelectable={false}
               containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
-              withReceive
               onExtraHeightChange={onAccountExtraHeightChange}
               searchToHighlight={debouncedSearch}
             />
@@ -436,7 +424,7 @@ const AccountsSettingsScreen = () => {
               submitOnEnter={false}
               childrenPosition="left"
             >
-              <SyncIcon color={theme.primaryText} width={20} height={20} style={spacings.mrMi} />
+              <SyncIcon color={theme.primaryText} width={20} height={20} />
             </Button>
             <Button
               testID="add-account-modal"
@@ -451,7 +439,7 @@ const AccountsSettingsScreen = () => {
               submitOnEnter={false}
               childrenPosition="left"
             >
-              <AddCircularIcon color="#fff" width={20} height={20} style={spacings.mrMi} />
+              <PlusCircleIcon color={theme.onAccent} width={20} height={20} />
             </Button>
           </View>
         </>
@@ -517,46 +505,12 @@ const AccountsSettingsScreen = () => {
         showExportImport
         removableKeys="all"
       />
-      <BottomSheet
-        id="remove-account-seed-sheet"
-        type="modal"
+      <RemoveAccountBottomSheet
         sheetRef={sheetRefRemoveAccount}
-        closeBottomSheet={() => {
-          setAccountToRemove(null)
-          closeRemoveAccount()
-        }}
-        onBackdropPress={() => {
-          setAccountToRemove(null)
-          closeRemoveAccount()
-        }}
-        scrollViewProps={{ contentContainerStyle: { flex: 1 } }}
-        containerInnerWrapperStyles={{ flex: 1 }}
-        style={{ maxWidth: 432, minHeight: 432, ...spacings.pvLg }}
-      >
-        <SheetHeaderRow style={spacings.mbLg}>
-          <PanelTitle
-            title={t('Remove {{ label }}', {
-              label: accountToRemove?.preferences?.label || 'account'
-            })}
-            style={text.center}
-          />
-        </SheetHeaderRow>
-        <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
-          <Text fontSize={16} weight="medium" style={{ ...spacings.mb, textAlign: 'center' }}>
-            {t('Are you sure you want to remove this account?')}
-          </Text>
-        </View>
-        <View style={flexbox.alignCenter}>
-          <Button
-            testID="confirm-remove-account-button"
-            hasBottomSpacing={false}
-            type="danger"
-            style={spacings.mtTy}
-            text={t('Remove account')}
-            onPress={removeAccount}
-          />
-        </View>
-      </BottomSheet>
+        account={accountToRemove}
+        closeBottomSheet={closeRemoveAccount}
+        onClosed={clearAccountToRemove}
+      />
       <BottomSheet
         id="remove-privacy-pools-account-sheet"
         type="modal"

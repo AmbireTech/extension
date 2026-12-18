@@ -1,16 +1,20 @@
-import React, { FC, useMemo } from 'react'
+import React, { FC, useEffect, useMemo } from 'react'
 import { View } from 'react-native'
 
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import ControlOption from '@common/components/ControlOption'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import usePrevious from '@common/hooks/usePrevious'
 import useTheme from '@common/hooks/useTheme'
+import useToast from '@common/hooks/useToast'
 import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
 import NewFeaturesControlOption from '@common/modules/privacy-setup/components/NewFeaturesControlOption'
 import { countNetworkConnectionTypes, RpcType } from '@common/modules/privacy-setup/helpers/rpc'
+import usePrivacyMode from '@common/modules/privacy-setup/hooks/usePrivacyMode'
 import useRpcTypeLabels from '@common/modules/privacy-setup/hooks/useRpcTypeLabels'
+import type { PrivacyMode } from '@common/modules/privacy-setup/types'
 import PrivacyOptOutsList from '@common/modules/settings/components/PrivacyOptOuts/PrivacyOptOutsList'
 import { selectMaxPrivacy } from '@common/selectors/featureFlags'
 import spacings from '@common/styles/spacings'
@@ -33,8 +37,21 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
   const { theme } = useTheme()
   const { state: allNetworks } = useController('NetworksController', selectAllNetworks)
   const { state: maxPrivacy } = useController('FeatureFlagsController', selectMaxPrivacy)
+  const { addToast } = useToast()
+  const privacyMode = usePrivacyMode()
+  const previousPrivacyMode = usePrevious<PrivacyMode>(privacyMode)
 
   const rpcTypeLabels = useRpcTypeLabels()
+
+  // Every option here can take the user out of max privacy, and nothing else on the tab says so
+  useEffect(() => {
+    if (previousPrivacyMode !== 'max' || privacyMode !== 'custom') return
+
+    addToast(
+      t("You're no longer in Max privacy. To go back to it, turn it on in the Max privacy tab."),
+      { type: 'info' }
+    )
+  }, [addToast, previousPrivacyMode, privacyMode, t])
 
   // Only the enabled networks, as many are off by default and the wallet doesn't connect to them
   const networkConnectionSummary = useMemo(() => {
@@ -71,7 +88,7 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
         onPress={onNetworkConnectionPress}
         testID="privacy-network-connection-btn"
       >
-        <RightArrowIcon color={theme.iconSecondary} />
+        <ChevronRightIcon color={theme.iconPrimary} />
       </ControlOption>
       <PrivacyOptOutsList />
     </View>

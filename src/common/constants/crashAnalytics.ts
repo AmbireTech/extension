@@ -104,6 +104,23 @@ export const TURBO_MODULE_CONTEXT_INTEGRATION_NAME = 'TurboModuleContext'
 
 export const CULTURE_CONTEXT_INTEGRATION_NAME = 'CultureContext'
 
+/**
+ * Reports a session on every page load and route change of the extension, not only crashes. It
+ * skips `beforeSend` and so the user's choice, and it would also report the onboarding steps,
+ * before the user can turn crash reports off. Off for the same reason on mobile
+ * (`enableAutoSessionTracking`).
+ */
+export const BROWSER_SESSION_INTEGRATION_NAME = 'BrowserSession'
+
+/**
+ * The default Sentry integrations the extension leaves out: CultureContext would add the user's
+ * locale and timezone to every event, and BrowserSession is described above.
+ */
+export const EXCLUDED_WEB_INTEGRATION_NAMES = [
+  CULTURE_CONTEXT_INTEGRATION_NAME,
+  BROWSER_SESSION_INTEGRATION_NAME
+]
+
 /** Tag that tells which OTA update a crash happened on. */
 export const OTA_VERSION_TAG = 'otaVersion'
 

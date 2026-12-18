@@ -16,6 +16,7 @@ react, react-native, react-native-web, typescript, expo (bare workflow), ethers,
 - The websites run some controllers separately without a `background`
 - The extension's scripts (background, content script, inpage, UI) and the messaging between them are documented in `src/web/extension-services/README.md` and `src/web/extension-services/messengers/README.md`
 - `src/ambire-common` is a **git submodule** that contains the business logic of the application. Changes inside it are in a separate repo and require a separate commit flow
+- The Playwright e2e tests of the extension are in `e2e-playwright-tests/`. Read its `AGENTS.md` before you write, change or debug an e2e test
 - `src/common` can be imported by all environments, but environments shouldn't import from other environments (e.g., `web/` SHOULD NOT import from `mobile/`)
 - Environment-specific files exist in two forms, so check which one applies before creating or debugging a file:
   - Have the file in the environment folder (e.g., `mobile/`, `web/`) and import it from there
@@ -48,7 +49,10 @@ react, react-native, react-native-web, typescript, expo (bare workflow), ethers,
 - When adding or changing an interaction (a choice, a go-ahead, a result the user waited for, an error they caused), add a haptic with `playHaptic(moment)` from `@common/services/haptics`. The meaning of each moment is in `src/common/services/haptics/types.ts`; reuse the closest one and NEVER add a new moment without asking. It is a no-op on web and when the user turned haptics off, so call it without platform checks. Shared components (`Toggle`, `Checkbox`, `Select`, `MultistateToggleButton`, `HoldToProceedButton`, `MaxButton`), clipboard copies (`@common/utils/clipboard`) and major errors of the sign controllers already play one, so don't add a second. Never play one on a cancel
 - Tooltips are added using the pattern: `dataSet={createGlobalTooltipDataSet(...)}` which creates a global dataset that is picked up by a `GlobalTooltip` component at the root of the app.
 - All warnings, errors, and other user-facing text (banners, toasts, etc.) must be written in plain, human-understandable language — NEVER assume the user is technical or Web3/blockchain-knowledgeable. Same rule for controller errors and humanizer warnings originating in `src/ambire-common` — see its `AGENTS.md` for the jargon-avoidance guidance and examples
-- All icons are in src/common/assets/svg/...; ALWAYS use icons from there and report if you can't find a suitable one by adding a comment instead of the icon and asking the human to add it
+- Icons live in `src/common/assets/svg/<Name>Icon/<Name>Icon.tsx`. ALWAYS reuse one from there; if none fits, add a comment instead of the icon and ask the human to add it. Name a new icon for what it draws (`ArrowUpRightIcon`), not where it is used (`SendIcon`)
+- Draw a new or changed icon like the existing ones: `viewBox="0 0 24 24"`, outline only (`fill="none"`, round caps and joins), line `getGlyphStrokeWidth(24, width)`, colour `color || theme.iconPrimary`, props `Omit<SvgProps, 'strokeWidth'>`, wrapped in `React.memo`. Copy `PlusCircleIcon` as the template
+- Build icons from the shared parts in `src/common/assets/svg/glyphs.ts` (circle, plus, check, chevrons, arrows, shield, key, person…). NEVER copy a path from another icon: move a part used by two or more icons into `glyphs.ts`, with a JSDoc comment
+- A mark inside a shape is placed with `getContainedGlyphTransform` and drawn with a line of `strokeWidth / scale`. A crossed-out icon wraps its drawing in `SlashedGlyph`. A dot is `dotPath(x, y)`
 
 ### Security:
 

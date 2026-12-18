@@ -26,8 +26,8 @@ const RetryButton: FC<Props> = ({ onPress, label, disabled, isLarge }) => {
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     values: {
-      from: hexToRgba(theme.primaryAccent100, 1),
-      to: hexToRgba(theme.primaryAccent200, 0.16)
+      from: theme.accentTint,
+      to: hexToRgba(theme.primaryAccent, 0.16)
     }
   })
 
@@ -99,14 +99,14 @@ const RetryButton: FC<Props> = ({ onPress, label, disabled, isLarge }) => {
       <Text
         fontSize={isMobile ? 14 : 12}
         weight="medium"
-        color={theme.primaryAccent300}
+        color={theme.primaryAccent}
         style={spacings.mrMi}
       >
         {buttonLabel}
       </Text>
       <Animated.View style={{ transform: [{ rotateZ: rotateInterpolate }] }}>
         <RetryIcon
-          color={theme.primaryAccent300}
+          color={theme.primaryAccent}
           width={isMobile ? 18 : 16}
           height={isMobile ? 19 : 17}
         />

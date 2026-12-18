@@ -48,7 +48,7 @@ jest.mock('@common/modules/hardware-wallets/libs/qrKeyIterator/qrKeyIterator', (
   __esModule: true,
   default: class {}
 }))
-jest.mock('@web/modules/hardware-wallet/libs/latticeKeyIterator', () => ({
+jest.mock('@common/modules/hardware-wallets/libs/latticeKeyIterator', () => ({
   __esModule: true,
   default: class {}
 }))

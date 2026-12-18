@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import MetamaskIcon from '@common/assets/svg/Metamask/MetamaskIcon'
+import MetamaskLogo from '@common/assets/svg/MetamaskLogo'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import Toggle from '@common/components/Toggle'
@@ -43,7 +43,7 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
       onPress={() => toggle(!isOn)}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mrSm]}>
-        <MetamaskIcon width={20} height={20} />
+        <MetamaskLogo width={20} height={20} />
         <Text weight="medium" fontSize={14} style={spacings.mlTy}>
           {t('Show as MetaMask')}
         </Text>

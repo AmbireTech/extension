@@ -62,7 +62,7 @@ const SurveyInnerState = ({
                 containerStyle={spacings.ptLg}
                 inputWrapperStyle={{
                   height: 200,
-                  borderColor: theme.neutral600,
+                  borderColor: theme.tertiaryBorder,
                   borderWidth: 1,
                   alignItems: 'baseline'
                 }}

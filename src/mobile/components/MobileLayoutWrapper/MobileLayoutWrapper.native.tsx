@@ -22,7 +22,7 @@ import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
 import { ScrollContainerContext } from '@common/contexts/scrollContainerContext'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_LG, SPACING_SM } from '@common/styles/spacings'
+import spacings, { SPACING_LG, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import {
@@ -217,7 +217,15 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
     return (
       <View style={[flexbox.flex1, withHorizontalPadding && spacings.phSm]}>
         {hasHeader && (
-          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg, headerStyle]}>
+          <View
+            style={[
+              flexbox.directionRow,
+              flexbox.alignCenter,
+              spacings.mbLg,
+              { columnGap: SPACING_TY },
+              headerStyle
+            ]}
+          >
             {!!withBackButton && <PanelBackButton onPress={handleBackButtonPress} />}
             {!!title && <PanelTitle title={title} size={18} />}
             {!!withBackButton && (
@@ -236,6 +244,9 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
               contentContainerStyle
             ]}
             bottomOffset={200}
+            // "layout" adds the keyboard space as a spacer view, so -1000 clamps it to 0 (the container
+            // already shrinks). The default "insets" mode would set a negative inset and block scrolling
+            mode="layout"
             extraKeyboardSpace={isInsideKeyboardAwareContainer ? -1000 : 0}
             keyboardShouldPersistTaps="handled"
             bounces={false}
@@ -258,7 +269,15 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
       style={[flexbox.flex1, withHorizontalPadding && spacings.phSm, contentContainerStyle]}
     >
       {hasHeader && (
-        <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg, headerStyle]}>
+        <View
+          style={[
+            flexbox.directionRow,
+            flexbox.alignCenter,
+            spacings.mbLg,
+            { columnGap: SPACING_TY },
+            headerStyle
+          ]}
+        >
           {!!withBackButton && <PanelBackButton onPress={handleBackButtonPress} />}
           {!!title && <PanelTitle title={title} size={18} />}
           {!!withBackButton && (

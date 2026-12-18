@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import { Dapp } from '@ambire-common/interfaces/dapp'
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
@@ -125,7 +125,7 @@ const AccountPreferences = ({
             if (closeMenu) closeMenu()
           }}
         >
-          <CheckIcon width={20} height={20} color={theme.iconPrimary} />
+          <CheckCircleIcon width={20} height={20} color={theme.iconPrimary} />
           <Text weight="medium" fontSize={14} style={spacings.mlTy}>
             {t('Connect current address')}
           </Text>

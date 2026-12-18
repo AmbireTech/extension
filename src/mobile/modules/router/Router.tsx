@@ -17,10 +17,8 @@ import { ROUTES } from '@common/modules/router/constants/common'
 import eventBus from '@common/services/event/eventBus'
 import flexbox from '@common/styles/utils/flexbox'
 import { REVEAL_UNLOCK_SCREEN_EVENT } from '@mobile/constants/splashScreen'
-import useMobileInviteGate from '@mobile/hooks/useMobileInviteGate'
 import useNativeThemeSync from '@mobile/hooks/useNativeThemeSync'
 import useLedgerConnectionLifecycle from '@mobile/modules/hardware-wallet/hooks/useLedgerConnectionLifecycle'
-import InviteVerifyScreen from '@mobile/modules/invite/screens/InviteVerifyScreen'
 import useNotificationTaps from '@mobile/modules/notifications/hooks/useNotificationTaps'
 import RequestsBottomSheet from '@mobile/modules/router/components/RequestsBottomSheet'
 import NavigationStack from '@mobile/modules/router/stack'
@@ -39,9 +37,6 @@ const Router = () => {
   const keystoreState = useController('KeystoreController').state
   const { requestModalRef, onBottomSheetClosed, onBottomSheetOpened } =
     useController('RequestsController')
-  // The mobile app is invite-only for fresh installs. Lives here rather than in a route guard,
-  // because this is the one component that is mounted no matter where the app has navigated to.
-  const { isGateEnforced } = useMobileInviteGate()
   const { dispatch } = useContext(ControllersMiddlewareContext)
   // Fonts load in parallel with controller boot (the tree mounts before fonts
   // are ready — see AppInit). Gate the splash hide on fonts too so the first
@@ -78,14 +73,13 @@ const Router = () => {
   // The status bar and the native appearance must not be touched while the
   // splash screen is still on screen, hence the gate on the fade being over
   // instead of on `isReady`.
-  useNativeThemeSync(isSplashHidden)
+  const screenStatusBarStyle = useNativeThemeSync(isSplashHidden)
 
   // A biometric unlock on open runs behind the splash, so it goes straight to the screen
   // the user unlocked into instead of flashing the unlock screen in between. Released by
   // that screen settling, or by the unlock screen once the user has to see it.
   const isHoldingSplashForBiometrics =
     !isBiometricsSplashHoldReleased &&
-    !isGateEnforced &&
     !!keystoreState.isReadyToStoreKeys &&
     // Until the device has answered, it is unknown whether the unlock screen will prompt
     (isBiometricsLoading || canUnlockWithBiometrics)
@@ -163,13 +157,12 @@ const Router = () => {
     return null
   }
 
-  // Nothing else may render until the invite code is verified. The app keeps navigating
-  // underneath, so the route the controllers picked is already there once the gate opens.
-  if (isGateEnforced) return <InviteVerifyScreen />
-
   return (
     <View style={flexbox.flex1}>
-      <NavigationStack onScreenSettled={handleScreenSettled} />
+      <NavigationStack
+        onScreenSettled={handleScreenSettled}
+        statusBarStyle={screenStatusBarStyle}
+      />
 
       <RequestsBottomSheet
         sheetRef={requestModalRef as any}

@@ -10,7 +10,7 @@ import { isMobile, isWeb } from '@common/config/env'
 import { titleChangeEventStream } from '@common/hooks/useNavigation'
 import useRoute from '@common/hooks/useRoute'
 import routesConfig from '@common/modules/router/config/routesConfig'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { tabLayoutWidths } from '@web/components/TabLayoutWrapper'
 
@@ -49,7 +49,13 @@ const Wrapper = ({
           flexbox.directionRow,
           flexbox.justifySpaceBetween,
           flexbox.alignCenter,
-          { maxWidth: Number(tabLayoutWidths[width]), width: '100%', marginHorizontal: 'auto' },
+          {
+            maxWidth: Number(tabLayoutWidths[width]),
+            width: '100%',
+            marginHorizontal: 'auto',
+            // Keeps the title off the buttons on both sides, so it stays centered
+            columnGap: SPACING_TY
+          },
           style
         ]}
       >
