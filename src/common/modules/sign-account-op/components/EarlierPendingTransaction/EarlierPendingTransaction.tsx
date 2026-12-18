@@ -569,6 +569,7 @@ const EarlierPendingTransaction = ({
       }
 
     return {
+      testID: 'replace-pending-transaction',
       text: t('Replace pending'),
       onPress: handleReplace,
       disabled: !!replacementInProgress

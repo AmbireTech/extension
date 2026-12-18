@@ -81,9 +81,10 @@ lose funds, make the user sign something other than what the screen shows, or le
   runs it on any other host, such as a listed, a lookalike or a shared hosting one.
 - **Transactions.** Tests use the broadcast mock (`utils/broadcastMock.ts`) unless they are about
   broadcasting. The flows take `broadcast: 'mocked' | 'real'`, and `'mocked'` is the default. The
-  mock confirms the transaction, so Activity shows it as confirmed. It fails the test on any
-  request that looks like a broadcast it does not know, so a mocked test cannot spend funds. Never
-  let such a request through: teach the mock the new path.
+  mock confirms the transaction, so Activity shows it as confirmed. A test about a pending
+  transaction calls `holdMockedTransactions` and decides when each one confirms. The mock fails
+  the test on any request that looks like a broadcast it does not know, so a mocked test cannot
+  spend funds. Never let such a request through: teach the mock the new path.
 - **Real funds.** `@tx` tests send real transactions on Base and Optimism from a few shared test
   accounts, and every run pays the fees. Keep them few: one real broadcast per account type and
   flow. Send funds to our own test accounts, and above `MAX_TEST_FEE_USD` the test switches to the

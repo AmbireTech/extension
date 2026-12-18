@@ -50,6 +50,7 @@ type CustomGasPriceInputProps = {
   disabledReason?: string
   /** Blocks typing more decimals than this. When not set, any number of decimals can be typed */
   precision?: number
+  testID?: string
 }
 
 const CustomGasPriceInput = memo(
@@ -65,7 +66,8 @@ const CustomGasPriceInput = memo(
     autoFocus,
     disabled,
     disabledReason,
-    precision
+    precision,
+    testID
   }: CustomGasPriceInputProps) => {
     const { theme } = useTheme()
     const [draftAmount, setDraftAmount] = useState(initialAmount)
@@ -97,6 +99,7 @@ const CustomGasPriceInput = memo(
         onChangeText={onChange}
         onBlur={onBlur}
         precision={precision}
+        testID={testID}
         error={!disabled && (inputError || inputWarning)}
         errorType={inputError ? 'error' : 'warning'}
         info={disabled ? disabledReason : undefined}
@@ -414,6 +417,7 @@ const CustomGasPrice = ({
             }}
             unitLabel="GWEI"
             autoFocus
+            testID="custom-gas-max-fee-input"
           />
           {!!is1559 && (
             <CustomGasPriceInput
@@ -496,6 +500,7 @@ const CustomGasPrice = ({
                   : { width: 100 }
             }
             size="regular"
+            testID="save-custom-gas-button"
           />
         </FooterGlassView>
       )}

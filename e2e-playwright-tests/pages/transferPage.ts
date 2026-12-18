@@ -8,6 +8,7 @@ import { expect, Page } from '@playwright/test'
 import { BroadcastMode } from '../utils/broadcastMock'
 import { AMBIRE_RPC_URL, BasePage, longPressButton } from './basePage'
 
+const DEFAULT_SEND_AMOUNT = '0.001'
 const PORTFOLIO_REFRESH_WINDOW_MS = 5000
 const FIRST_TIME_RECIPIENT_WARNING = 'First time sending to this address.'
 const HOLD_TO_PROCEED_TEXT = 'Hold to proceed'
@@ -28,7 +29,7 @@ export class TransferPage extends BasePage {
     await this.checkUrl('/settings/address-book')
   }
 
-  async fillAmount(token: Token) {
+  async fillAmount(token: Token, amount = DEFAULT_SEND_AMOUNT) {
     const bottomSheet = this.page.getByTestId(selectors.bottomSheet)
 
     // A sheet keeps its test ID until its close animation ends, and while it is there the
@@ -37,7 +38,7 @@ export class TransferPage extends BasePage {
     await this.clickOnMenuToken(token)
     // Amount
     await expect(bottomSheet).toHaveCount(0)
-    await this.entertext(selectors.transaction.amountField, '0.001')
+    await this.entertext(selectors.transaction.amountField, amount)
   }
 
   async fillRecipient(address: string) {
@@ -85,11 +86,30 @@ export class TransferPage extends BasePage {
     return this.page.getByTestId(selectors.addToBatchButton)
   }
 
-  async fillForm(token: Token, recipientAddress: string) {
+  async fillForm(token: Token, recipientAddress: string, amount?: string) {
     // Choose token
-    await this.fillAmount(token)
+    await this.fillAmount(token, amount)
     // Address
     await this.fillRecipient(recipientAddress)
+  }
+
+  /** Leaves the filled form for the sign step, with a hold when the app asks for one. */
+  async proceedToSign() {
+    await this.expectButtonEnabled(selectors.transaction.proceedBtn)
+    await longPressButton(
+      this.page.getByTestId(selectors.transaction.proceedBtn),
+      HOLD_TO_PROCEED_DURATION_MS
+    )
+  }
+
+  /** Signs on the sign step with a mocked broadcast, and closes the progress while it is confirming. */
+  async signPendingTransfer() {
+    await this.signTransaction({
+      signPage: this.page,
+      signButton: this.page.getByTestId(selectors.signButton),
+      successLocator: this.page.getByTestId(selectors.transaction.confirmingYourTransactionText)
+    })
+    await this.click(selectors.closeProgressModalButton)
   }
 
   async addToBatch() {
@@ -215,13 +235,10 @@ export class TransferPage extends BasePage {
     broadcast?: BroadcastMode
   }): Promise<BroadcastMode> {
     // Proceed
-    await this.expectButtonEnabled(selectors.transaction.proceedBtn)
     if (holdProceedButton) {
-      await longPressButton(
-        this.page.getByTestId(selectors.transaction.proceedBtn),
-        HOLD_TO_PROCEED_DURATION_MS
-      )
+      await this.proceedToSign()
     } else {
+      await this.expectButtonEnabled(selectors.transaction.proceedBtn)
       await this.click(selectors.transaction.proceedBtn)
     }
 
