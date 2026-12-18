@@ -11,8 +11,21 @@ const createSelectIsFeatureEnabled =
   (state: AllControllersMappingType['FeatureFlagsController'] | undefined) =>
     state?.flags?.[flag] !== false
 
+/**
+ * Builds a selector telling whether the user hasn't opted out of `flag`, false until the
+ * controller's state has arrived. For the requests made from the UI, which must not go out before
+ * the user's choice is known. Build it once, outside the component, so the selector is stable.
+ */
+const createSelectIsFeatureKnownEnabled =
+  (flag: keyof FeatureFlags) =>
+  (state: AllControllersMappingType['FeatureFlagsController'] | undefined) =>
+    !!state?.flags && state.flags[flag] !== false
+
 /** Whether the user hasn't opted out of token prices */
 export const selectIsTokenPricesEnabled = createSelectIsFeatureEnabled('tokenPrices')
+
+/** Whether the user hasn't opted out of token prices, false until their choice is known */
+export const selectIsTokenPricesKnownEnabled = createSelectIsFeatureKnownEnabled('tokenPrices')
 
 /** Whether the user hasn't opted out of the token and DeFi positions auto discovery */
 export const selectIsAutoDiscoveryEnabled = createSelectIsFeatureEnabled(
