@@ -109,9 +109,10 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.phSm,
       ...spacings.mbTy
     },
+    // A 26 pill with no vertical padding, so its 19 tall text line fits inside the border
     buttonContainerStylesSizeTiny: {
-      height: 20,
-      ...spacings.pvMi,
+      height: 26,
+      ...spacings.pv0,
       ...spacings.phSm,
       ...spacings.mbTy
     },
