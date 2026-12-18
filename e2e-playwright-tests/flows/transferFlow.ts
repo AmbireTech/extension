@@ -1,5 +1,5 @@
+import { BLOCK_EXPLORER_HOSTS } from 'constants/networks'
 import selectors from 'constants/selectors'
-import tokens from 'constants/tokens'
 import { SpeculosDevice } from 'libs/speculos-device/device'
 
 import { expect, test } from '@playwright/test'
@@ -95,17 +95,13 @@ export async function runSimpleTransferFlow({
 
     const viewTransactionTab = await pages.basePage.handleNewPage(viewTransactionLink)
 
-    if (sendToken == tokens.usdc.optimism) {
-      expect(viewTransactionTab.url()).toContain('optimistic.etherscan.io')
-      // TODO: add assertions on optimism exploreer
-    } else {
-      expect(viewTransactionTab.url()).toContain('explorer.ambire.com')
-
-      await pages.transfer.checkRecepientTransactionOnExplorer({
-        newPage: viewTransactionTab,
-        recepientAddress: recipientAddress
-      })
-    }
+    // The app opens the block explorer of the token's network. Only the URL is checked, as
+    // explorers can show a bot check instead of the transaction
+    const explorerHost = BLOCK_EXPLORER_HOSTS[sendToken.chainId]
+    expect(explorerHost, `No block explorer for chain ${sendToken.chainId}`).toBeTruthy()
+    const openedUrl = new URL(viewTransactionTab.url())
+    expect(openedUrl.host).toBe(explorerHost)
+    expect(openedUrl.pathname).toMatch(/^\/tx\/0x[0-9a-f]{64}$/i)
   })
 }
 
