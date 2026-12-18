@@ -26,12 +26,3 @@ export const networks: Networks = {
     explorerUrl: 'https://evm.flowscan.io'
   }
 }
-
-/** The block explorer the app opens a transaction on, by chain id, as in the app's network list */
-export const BLOCK_EXPLORER_HOSTS: Record<string, string> = {
-  '1': 'etherscan.io',
-  '10': 'optimistic.etherscan.io',
-  '137': 'polygonscan.com',
-  '8453': 'basescan.org',
-  '42161': 'arbiscan.io'
-}

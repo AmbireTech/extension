@@ -1,9 +1,9 @@
-import { BLOCK_EXPLORER_HOSTS } from 'constants/networks'
 import selectors from 'constants/selectors'
 import { SpeculosDevice } from 'libs/speculos-device/device'
 
 import { expect, test } from '@playwright/test'
 
+import { networks as appNetworks } from '../../src/ambire-common/src/consts/networks'
 import { DEFAULT_SEND_AMOUNT } from '../pages/transferPage'
 
 import type Token from 'interfaces/token'
@@ -97,10 +97,10 @@ export async function runSimpleTransferFlow({
 
     // The app opens the block explorer of the token's network. Only the URL is checked, as
     // explorers can show a bot check instead of the transaction
-    const explorerHost = BLOCK_EXPLORER_HOSTS[sendToken.chainId]
-    expect(explorerHost, `No block explorer for chain ${sendToken.chainId}`).toBeTruthy()
+    const network = appNetworks.find(({ chainId }) => chainId.toString() === sendToken.chainId)
+    expect(network, `No network for chain ${sendToken.chainId}`).toBeTruthy()
     const openedUrl = new URL(viewTransactionTab.url())
-    expect(openedUrl.host).toBe(explorerHost)
+    expect(openedUrl.host).toBe(new URL(network!.explorerUrl).host)
     expect(openedUrl.pathname).toMatch(/^\/tx\/0x[0-9a-f]{64}$/i)
   })
 }
