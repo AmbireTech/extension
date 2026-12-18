@@ -12,7 +12,7 @@ import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
-import { selectIsTokenPricesKnownEnabled } from '@common/selectors/featureFlags'
+import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import spacings from '@common/styles/spacings'
 import { openInTab } from '@common/utils/links'
 
@@ -37,11 +37,10 @@ const CoingeckoConfirmedBadge = ({ text, address, network, containerStyle }: Pro
   const { theme } = useTheme()
   const { t } = useTranslation()
   const [tokenInfoLookup, setTokenInfoLookup] = useState<TokenInfoLookup | null>(null)
-  // The badge asks CoinGecko about the token, so it stays off while token prices are off, and
-  // until the privacy settings have loaded
+  // The badge asks CoinGecko about the token, so it stays off while token prices are off
   const { state: isTokenPricesEnabled } = useController(
     'FeatureFlagsController',
-    selectIsTokenPricesKnownEnabled
+    selectIsTokenPricesEnabled
   )
 
   const tokenInfoUrl = useMemo(() => {
