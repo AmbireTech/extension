@@ -28,6 +28,7 @@ const SafeFooter = ({
   notReadyButtonText,
   shouldHoldToProceed,
   holdToProceedButtonType,
+  holdToProceedKey,
   onAcknowledgeBanners,
   onReject
 }: {
@@ -43,6 +44,7 @@ const SafeFooter = ({
   notReadyButtonText: string | null
   shouldHoldToProceed: boolean
   holdToProceedButtonType: 'dangerFilled' | 'warning' | 'primary'
+  holdToProceedKey: string
   onAcknowledgeBanners: () => void
   onReject: () => void
 }) => {
@@ -92,6 +94,7 @@ const SafeFooter = ({
       notReadyButtonText={notReadyButtonText}
       shouldHoldToProceed={shouldHoldToProceed}
       holdToProceedButtonType={holdToProceedButtonType}
+      holdToProceedKey={holdToProceedKey}
       onPress={handleSignButtonPress}
       style={style}
     />

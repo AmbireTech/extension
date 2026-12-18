@@ -16,6 +16,8 @@ type Props = {
   notReadyButtonText: string | null
   shouldHoldToProceed: boolean
   holdToProceedButtonType: HoldToProceedButtonProps['buttonType']
+  /** Changes whenever the warnings change, so that a hold has to start over */
+  holdToProceedKey: string
   onPress: () => void
   style?: StyleProp<ViewStyle>
 }
@@ -27,6 +29,7 @@ const SafeSignButton = ({
   notReadyButtonText,
   shouldHoldToProceed,
   holdToProceedButtonType,
+  holdToProceedKey,
   onPress,
   style
 }: Props) => {
@@ -43,8 +46,8 @@ const SafeSignButton = ({
   if (shouldHoldToProceed)
     return (
       <HoldToProceedButton
-        // Starts the hold over when a more serious warning shows up during it
-        key={holdToProceedButtonType}
+        // Starts the hold over when the warnings change, so it never signs with an outdated action
+        key={holdToProceedKey}
         size="large"
         text={text}
         buttonType={holdToProceedButtonType}

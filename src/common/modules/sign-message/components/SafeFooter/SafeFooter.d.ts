@@ -18,6 +18,8 @@ type Props = {
   /** Whether the safety banners have to be held for before the owners can sign */
   shouldHoldToProceed: boolean
   holdToProceedButtonType: 'dangerFilled' | 'warning' | 'primary'
+  /** Changes whenever the warnings change, so that a hold has to start over */
+  holdToProceedKey: string
   onAcknowledgeBanners: () => void
   onReject: (event: GestureResponderEvent) => void
 }

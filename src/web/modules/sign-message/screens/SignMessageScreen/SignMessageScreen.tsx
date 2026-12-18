@@ -123,6 +123,7 @@ const SignMessageScreen = () => {
                   notReadyButtonText={notReadyButtonText}
                   shouldHoldToProceed={shouldHoldToProceedWithSafe}
                   holdToProceedButtonType={holdToProceedButtonType}
+                  holdToProceedKey={currentBannersKey}
                   onAcknowledgeBanners={acknowledgeBanners}
                   onReject={handleReject}
                 />
