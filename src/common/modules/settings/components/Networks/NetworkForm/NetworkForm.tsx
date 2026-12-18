@@ -13,9 +13,9 @@ import {
 } from '@ambire-common/libs/networks/networks'
 import colibriLogo from '@common/assets/images/colibri-logo.png'
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
@@ -971,22 +971,8 @@ const NetworkForm = ({
                             number: rpcUrls.length - COLLAPSED_RPC_URLS_COUNT
                           })}
                       </Text>
-                      {!!showAllRpcUrls && (
-                        <UpArrowIcon
-                          width={12}
-                          height={6}
-                          color={theme.linkText}
-                          strokeWidth="1.7"
-                        />
-                      )}
-                      {!showAllRpcUrls && (
-                        <DownArrowIcon
-                          width={12}
-                          height={6}
-                          color={theme.linkText}
-                          strokeWidth="1.7"
-                        />
-                      )}
+                      {!!showAllRpcUrls && <ChevronUpIcon color={theme.linkText} />}
+                      {!showAllRpcUrls && <ChevronDownIcon color={theme.linkText} />}
                     </Pressable>
                   )}
                 </View>

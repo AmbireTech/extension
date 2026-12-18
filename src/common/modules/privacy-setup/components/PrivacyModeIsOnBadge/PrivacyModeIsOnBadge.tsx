@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { View } from 'react-native'
 
-import CheckIcon2 from '@common/assets/svg/CheckIcon2'
+import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
@@ -28,7 +28,12 @@ const PrivacyModeIsOnBadge: FC<Props> = ({ text }) => {
         { backgroundColor: theme.successBackground }
       ]}
     >
-      <CheckIcon2 width={14} height={14} color={theme.successDecorative} style={spacings.mrMi} />
+      <CheckCircleFilledIcon
+        width={14}
+        height={14}
+        color={theme.successDecorative}
+        style={spacings.mrMi}
+      />
       <Text fontSize={14} weight="medium" color={theme.successText}>
         {text}
       </Text>

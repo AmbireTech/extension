@@ -14,11 +14,11 @@ interface Style {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     // The search above has no margin of its own, so the tabs keep their distance from it. The
-    // distance to the list is a margin too: padding on the list would scroll the rows up to the tabs
+    // distance to the list is a margin too: padding on the list would scroll the rows up to the tabs.
+    // No side padding, so the first tab lines up with the list's left edge
     container: {
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
-      ...spacings.phTy,
       ...spacings.mtSm,
       ...spacings.mbSm,
       columnGap: SPACING_TY
@@ -26,7 +26,8 @@ const getStyles = (theme: ThemeProps) =>
     tab: {
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
-      ...spacings.plMi,
+      // The icon has its own inset, so 8 before it looks like the 12 after the label
+      ...spacings.plTy,
       ...spacings.prSm,
       ...spacings.pvMi,
       columnGap: SPACING_MI,

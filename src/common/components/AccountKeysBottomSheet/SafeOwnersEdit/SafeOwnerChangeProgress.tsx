@@ -5,7 +5,7 @@ import { Hex } from 'viem'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { SafeOwnerSetup } from '@ambire-common/libs/safe/ownerChanges'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Badge from '@common/components/Badge'
 import { BadgeType } from '@common/components/Badge/types'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
@@ -196,7 +196,7 @@ const SafeOwnerChangeProgress = ({ account, previous, target, changes, onClose }
               <Text fontSize={14} appearance="secondaryText">
                 {getApprovalsNeededText(t, previous)}
               </Text>
-              <RightArrowIcon
+              <ChevronRightIcon
                 width={6}
                 height={11}
                 color={theme.secondaryText}

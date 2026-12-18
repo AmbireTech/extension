@@ -1,5 +1,9 @@
 import React from 'react'
 
+import ClockIcon from '@common/assets/svg/ClockIcon'
+import NewsletterIcon from '@common/assets/svg/NewsletterIcon'
+import SignedMessageIcon from '@common/assets/svg/SignedMessageIcon'
+import SwapAndBridgeIcon from '@common/assets/svg/SwapAndBridgeIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import Button from '@common/components/Button'
@@ -9,12 +13,6 @@ import { isiOS } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 
 import NotificationInfoRow from '../NotificationInfoRow'
-import {
-  BRIDGES_ICON,
-  NEWS_ICON,
-  SAFE_SIGNATURES_ICON,
-  TIME_ICON
-} from '../NotificationInfoRow/rowIcons'
 
 interface Props {
   sheetRef: React.RefObject<any>
@@ -36,26 +34,26 @@ const StopAmbireServersSheet = ({ sheetRef, closeBottomSheet, onConfirm }: Props
         {t('Ambire will no longer be able to reach this phone. Here is what changes:')}
       </Text>
       <NotificationInfoRow
-        icon={NEWS_ICON}
+        Icon={NewsletterIcon}
         title={t('No news and offers')}
         description={t('You will stop getting them.')}
       />
       <NotificationInfoRow
-        icon={SAFE_SIGNATURES_ICON}
+        Icon={SignedMessageIcon}
         title={t('Later Safe signatures')}
         description={t('Requests can come up to 30 minutes late, or when you open the app.')}
       />
       {isiOS && (
         <>
           <NotificationInfoRow
-            icon={TIME_ICON}
+            Icon={ClockIcon}
             title={t('Later results')}
             description={t(
               'Your phone checks less often while the app is closed, so results can come later.'
             )}
           />
           <NotificationInfoRow
-            icon={BRIDGES_ICON}
+            Icon={SwapAndBridgeIcon}
             title={t('Bridges on the Lock Screen')}
             description={t('The card stops updating until you open the app.')}
           />

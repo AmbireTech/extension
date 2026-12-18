@@ -12,8 +12,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { Dapp } from '@ambire-common/interfaces/dapp'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import AccountDataDetailed from '@common/components/AccountDataDetailed'
 import Button from '@common/components/Button'
 import HoverablePressable from '@common/components/HoverablePressable'
@@ -434,7 +434,7 @@ const AccountSelect = ({ dappToConnect, dappToManage, isOpen, setIsOpen }: Props
 
   const renderSelectedOption = useCallback(
     ({ toggleMenu, isMenuOpen, selectRef }: RenderSelectedOptionParams) => {
-      const ArrowIcon = isMenuOpen ? UpArrowIcon : DownArrowIcon
+      const ArrowIcon = isMenuOpen ? ChevronUpIcon : ChevronDownIcon
 
       return (
         <HoverablePressable

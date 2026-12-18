@@ -9,7 +9,7 @@ import { SwapAndBridgeToToken } from '@ambire-common/interfaces/swapAndBridge'
 import { ExchangeInfoMap } from '@ambire-common/libs/portfolio/interfaces'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import BatchIcon from '@common/assets/svg/BatchIcon'
-import PendingToBeConfirmedIcon from '@common/assets/svg/PendingToBeConfirmedIcon'
+import ClockIcon from '@common/assets/svg/ClockIcon'
 import SwapAndBridgeIcon from '@common/assets/svg/SwapAndBridgeIcon'
 import CopyText from '@common/components/CopyText'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
@@ -147,7 +147,7 @@ const TokenSelectOptionLabel = React.memo(
                   label={t('confirming')}
                   backgroundColor={theme.infoBackground}
                   textColor={theme.infoText}
-                  Icon={PendingToBeConfirmedIcon}
+                  Icon={ClockIcon}
                 />
               )}
               {!!pendingDelivery && !!pendingDeliveryFormatted && (

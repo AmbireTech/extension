@@ -3,9 +3,9 @@ import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Animated, Easing, LayoutChangeEvent, View } from 'react-native'
 
 import { isSafeRejectionCall } from '@ambire-common/libs/accountOp/accountOp'
-import LeftArrowIcon from '@common/assets/svg/LeftArrowIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
-import HoverablePressable from '@common/components/HoverablePressable'
+import ChevronLeftIcon from '@common/assets/svg/ChevronLeftIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
+import IconButton from '@common/components/IconButton'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -191,40 +191,30 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
             <Text fontSize={16} weight="semiBold">
               {t('Nonce')}
             </Text>
-            <HoverablePressable
+            <IconButton
+              surface="filled"
+              size="small"
               testID={`pending-transactions-prev-nonce-${group.network.chainId.toString()}`}
-              accessibilityRole="button"
               accessibilityLabel={t('Show previous nonce')}
               accessibilityState={{ disabled: !hasPrevNonce }}
               disabled={!hasPrevNonce}
               onPress={handlePrevNonce}
-              style={[
-                styles.nonceNavigationButton,
-                flexbox.center,
-                spacings.mlSm,
-                !hasPrevNonce && styles.nonceNavigationButtonDisabled
-              ]}
-            >
-              <LeftArrowIcon width={6} height={11} color={theme.tertiaryText} />
-            </HoverablePressable>
+              style={spacings.mlTy}
+              icon={<ChevronLeftIcon width={6} height={10} color={theme.secondaryText} />}
+            />
             <Text fontSize={16} weight="semiBold" color={nonceColor} style={spacings.mhTy}>
               {nonceGroup.nonce.toString()}
             </Text>
-            <HoverablePressable
+            <IconButton
+              surface="filled"
+              size="small"
               testID={`pending-transactions-next-nonce-${group.network.chainId.toString()}`}
-              accessibilityRole="button"
               accessibilityLabel={t('Show next nonce')}
               accessibilityState={{ disabled: !hasNextNonce }}
               disabled={!hasNextNonce}
               onPress={handleNextNonce}
-              style={[
-                styles.nonceNavigationButton,
-                flexbox.center,
-                !hasNextNonce && styles.nonceNavigationButtonDisabled
-              ]}
-            >
-              <RightArrowIcon width={6} height={11} color={theme.tertiaryText} />
-            </HoverablePressable>
+              icon={<ChevronRightIcon width={6} height={10} color={theme.secondaryText} />}
+            />
           </View>
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtTy]}>
             {isCurrentNonce && (

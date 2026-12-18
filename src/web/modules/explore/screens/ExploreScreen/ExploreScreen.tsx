@@ -166,12 +166,15 @@ const ExploreScreen = () => {
       if (!matching) return null
 
       let actionIcon: React.ReactNode
+      let actionLabel: string | undefined
       let onActionPress: (() => void) | undefined
       if (matching.showTrash) {
-        actionIcon = <DeleteIcon width={24} height={24} strokeWidth="1.75" />
+        actionIcon = <DeleteIcon width={20} height={20} color={theme.secondaryText} />
+        actionLabel = t('Clear recent apps')
         onActionPress = handleClearRecentsPress
       } else if (matching.type === 'connected') {
         actionIcon = <ConnectedIcon width={20} height={20} color={theme.errorDecorative} />
+        actionLabel = t('Disconnect all apps')
         onActionPress = handleDisconnectAllPress
       }
 
@@ -181,11 +184,12 @@ const ExploreScreen = () => {
           title={matching.title}
           onPress={() => handleOpenSection(matching)}
           actionIcon={actionIcon}
+          actionLabel={actionLabel}
           onActionPress={onActionPress}
         />
       )
     },
-    [sections, handleOpenSection, handleClearRecentsPress, handleDisconnectAllPress, theme]
+    [sections, handleOpenSection, handleClearRecentsPress, handleDisconnectAllPress, theme, t]
   )
 
   const sectionKeyExtractor = useCallback((item: SectionItem, index: number) => {

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ListRenderItemInfo, View } from 'react-native'
 
 import { getKeySeedId } from '@ambire-common/libs/keys/keys'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
@@ -141,12 +141,7 @@ const SavedSeedPhrasesBottomSheet = ({
             // On mobile secondary buttons share the card's background, so it takes the web one
             style={isMobile ? { backgroundColor: theme.primaryBackground } : undefined}
           >
-            <AddCircularIcon
-              width={20}
-              height={20}
-              color={theme.primaryText}
-              style={spacings.mrMi}
-            />
+            <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
           </Button>
         </View>
         {seedAccounts.map((a, accountIndex) => {

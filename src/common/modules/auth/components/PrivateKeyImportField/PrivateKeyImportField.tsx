@@ -4,10 +4,10 @@ import { View } from 'react-native'
 
 import DeleteIcon from '@common/assets/svg/DeleteIcon'
 import Input from '@common/components/Input'
+import IconButton from '@common/components/IconButton'
 import { INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
 import { useTranslation } from '@common/config/localization'
 import { NO_AUTOFILL_PROPS } from '@common/constants/textInput'
-import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -44,7 +44,6 @@ const PrivateKeyImportField: FC<Props> = ({
 }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const [bindRemoveAnim, removeAnimStyle] = useHover({ preset: 'opacityInverted' })
 
   const handleRemove = useCallback(() => onRemove(index), [index, onRemove])
 
@@ -75,19 +74,13 @@ const PrivateKeyImportField: FC<Props> = ({
             onSubmitEditing={onSubmitEditing}
           />
           {canRemove && (
-            <AnimatedPressable
+            <IconButton
               testID={`remove-private-key-field-${index}`}
-              style={[
-                removeAnimStyle,
-                spacings.mlTy,
-                flexbox.justifyCenter,
-                { height: INPUT_WRAPPER_HEIGHT }
-              ]}
+              style={[spacings.mlTy, flexbox.justifyCenter, { height: INPUT_WRAPPER_HEIGHT }]}
               onPress={handleRemove}
-              {...bindRemoveAnim}
-            >
-              <DeleteIcon width={24} height={24} />
-            </AnimatedPressable>
+              accessibilityLabel={t('Remove private key')}
+              icon={<DeleteIcon width={20} height={20} color={theme.secondaryText} />}
+            />
           )}
         </View>
       )}

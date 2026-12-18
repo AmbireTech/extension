@@ -2,7 +2,7 @@ import React from 'react'
 import { SvgProps } from 'react-native-svg'
 
 import { NfcWalletType } from '@ambire-common/interfaces/keystore'
-import KeycardIcon from '@common/assets/svg/KeycardIcon'
+import KeycardBadgeIcon from '@common/assets/svg/KeycardBadgeIcon'
 
 /**
  * The icon of every supported card. Kept apart from `NfcWalletConfigs`, so the
@@ -10,5 +10,5 @@ import KeycardIcon from '@common/assets/svg/KeycardIcon'
  * controller) do not pull SVG components into their bundles.
  */
 export const NfcWalletIcons: Record<NfcWalletType, React.FC<SvgProps>> = {
-  keycard: KeycardIcon
+  keycard: KeycardBadgeIcon
 }

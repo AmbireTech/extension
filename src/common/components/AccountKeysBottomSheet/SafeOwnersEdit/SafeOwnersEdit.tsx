@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import { Account } from '@ambire-common/interfaces/account'
 import { Hex } from '@ambire-common/interfaces/hex'
 import { SafeOwnerGroup } from '@ambire-common/libs/safe/ownerChanges'
-import AddIcon from '@common/assets/svg/AddIcon'
+import PlusIcon from '@common/assets/svg/PlusIcon'
 import Alert from '@common/components/Alert'
 import SafeOwnerGroupHeader from '@common/components/AccountKeysBottomSheet/SafeOwnerGroupHeader'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
@@ -257,7 +257,7 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
           ]}
         >
           <View style={styles.addOwnerIcon}>
-            <AddIcon width={18} height={18} color={theme.primary} />
+            <PlusIcon width={18} height={18} color={theme.primary} />
           </View>
           <Text fontSize={14} weight="semiBold" appearance="primaryAccent" style={spacings.mlSm}>
             {t('Add owner')}

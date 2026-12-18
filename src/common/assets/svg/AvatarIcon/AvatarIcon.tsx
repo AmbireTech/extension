@@ -1,9 +1,15 @@
 import React, { FC, memo } from 'react'
 import Svg, { Circle, Path, SvgProps } from 'react-native-svg'
 
+import { CIRCLE_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const AvatarIcon: FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const AvatarIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
 
   return (
@@ -13,14 +19,18 @@ const AvatarIcon: FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) =
         cy="10"
         r="3"
         stroke={color || theme.iconPrimary}
-        strokeLinecap="round"
-        strokeWidth="1.5"
+        strokeWidth={getGlyphStrokeWidth(24, width)}
       />
-      <Circle cx="12" cy="12" r="9" stroke={color || theme.iconPrimary} strokeWidth="1.5" />
       <Path
+        d={CIRCLE_PATH}
+        stroke={color || theme.iconPrimary}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
+      />
+      <Path
+        strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth="1.5"
+        strokeWidth={getGlyphStrokeWidth(24, width)}
         d="M18 18.706c-.354-1.063-1.134-2.003-2.219-2.673C14.697 15.363 13.367 15 12 15s-2.697.363-3.781 1.033c-1.085.67-1.865 1.61-2.219 2.673"
       />
     </Svg>

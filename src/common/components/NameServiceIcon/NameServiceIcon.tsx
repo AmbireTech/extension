@@ -2,10 +2,10 @@ import React, { FC } from 'react'
 import { ColorValue } from 'react-native'
 
 import { NameServiceId } from '@ambire-common/services/nameResolvers'
-import EnsIcon from '@common/assets/svg/EnsIcon'
-import GnsIcon from '@common/assets/svg/GnsIcon'
-import NamoshiIcon from '@common/assets/svg/NamoshiIcon'
-import WnsIcon from '@common/assets/svg/WnsIcon'
+import EnsLogo from '@common/assets/svg/EnsLogo'
+import GnsLogo from '@common/assets/svg/GnsLogo'
+import NamoshiLogo from '@common/assets/svg/NamoshiLogo'
+import WnsLogo from '@common/assets/svg/WnsLogo'
 
 interface IconProps {
   width: number
@@ -14,10 +14,10 @@ interface IconProps {
 }
 
 const NAME_SERVICE_ICONS: Record<NameServiceId, FC<IconProps>> = {
-  ens: (props) => <EnsIcon {...props} />,
-  namoshi: (props) => <NamoshiIcon {...props} isActive />,
-  gns: (props) => <GnsIcon {...props} isActive />,
-  wns: (props) => <WnsIcon {...props} isActive />
+  ens: (props) => <EnsLogo {...props} />,
+  namoshi: (props) => <NamoshiLogo {...props} isActive />,
+  gns: (props) => <GnsLogo {...props} isActive />,
+  wns: (props) => <WnsLogo {...props} isActive />
 }
 
 interface Props {

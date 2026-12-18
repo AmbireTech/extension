@@ -5,7 +5,7 @@ import { View } from 'react-native'
 import { getSessionConnectionSource, Session } from '@ambire-common/classes/session'
 import { ConnectionSource, Dapp } from '@ambire-common/interfaces/dapp'
 import AmbireLogo from '@common/assets/svg/AmbireLogo'
-import WalletConnectIcon from '@common/assets/svg/WalletConnectIcon'
+import WalletConnectLogo from '@common/assets/svg/WalletConnectLogo'
 import Button from '@common/components/Button'
 import Text, { TextAppearance } from '@common/components/Text'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -82,7 +82,7 @@ const ConnectionCard = ({
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         {isWalletConnect ? (
-          <WalletConnectIcon width={22} height={22} />
+          <WalletConnectLogo width={22} height={22} />
         ) : (
           // Square like its other uses: the artwork overflows its viewBox and a tight box clips it
           <AmbireLogo width={22} height={22} />

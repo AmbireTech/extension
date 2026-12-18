@@ -35,25 +35,28 @@ const PrivacyPoolsAccountPersonalizeCard = ({
     [sourceText]
   )
 
+  const sourceLine = useMemo(
+    () => (
+      <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+        {sourceText}
+      </Text>
+    ),
+    [sourceText]
+  )
+
   return (
     <View style={[styles.container, spacings.mb0]}>
       <View testID="personalize-account" style={[flexbox.directionRow, flexbox.alignCenter]}>
         <PrivacyPoolsAccountAvatar style={spacings.mrTy} />
-        <View style={flexbox.flex1}>
-          <View style={flexbox.directionRow}>
-            <EditableAccountName
-              identity={identity}
-              name={name}
-              onSave={onSaveName}
-              testID="edit-name-field-0"
-              textProps={NAME_TEXT_PROPS}
-              disabled={disableEdit}
-            />
-          </View>
-          <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
-            {sourceText}
-          </Text>
-        </View>
+        <EditableAccountName
+          identity={identity}
+          name={name}
+          onSave={onSaveName}
+          testID="edit-name-field-0"
+          textProps={NAME_TEXT_PROPS}
+          disabled={disableEdit}
+          subtitle={sourceLine}
+        />
       </View>
     </View>
   )

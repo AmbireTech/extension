@@ -7,7 +7,7 @@ import { ISignAccountOpController, SpeedCalc } from '@ambire-common/interfaces/s
 import { canFeeOptionCoverAmount } from '@ambire-common/libs/account/feeOptions'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import GasTankIcon from '@common/assets/svg/GasTankIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import DualChoiceWarningModal from '@common/components/DualChoiceWarningModal'
 import Text from '@common/components/Text'
 import TokenIcon from '@common/components/TokenIcon'
@@ -128,7 +128,7 @@ const GasFeeUpdatedModal = ({ signAccountOpState, onAccept, onCancel }: Props) =
               <FeeValue fee={signAccountOpState.previousFee} token={token} />
             </View>
             <View style={[styles.arrowColumn, flexbox.center]}>
-              <RightArrowIcon color={theme.secondaryText} width={8} height={15} weight="1.5" />
+              <ChevronRightIcon color={theme.secondaryText} />
             </View>
             <View testID="updated-fee-amount" style={[flexbox.flex1]}>
               <FeeValue fee={updatedFee} token={token} />

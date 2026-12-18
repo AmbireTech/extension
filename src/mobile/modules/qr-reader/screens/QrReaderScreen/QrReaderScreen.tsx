@@ -10,7 +10,7 @@ import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import HeaderButton, { getHeaderIconStrokeWidth } from '@common/components/HeaderButton'
+import HeaderButton from '@common/components/HeaderButton'
 import Input from '@common/components/Input'
 import Text from '@common/components/Text'
 import useNavigation from '@common/hooks/useNavigation'
@@ -147,14 +147,7 @@ const QrReaderScreen = () => {
 
   const rightIcon = permissionGranted ? (
     <HeaderButton
-      icon={
-        <GalleryIcon
-          width={16}
-          height={16}
-          strokeWidth={getHeaderIconStrokeWidth(22, 16)}
-          color={theme.primaryText}
-        />
-      }
+      icon={<GalleryIcon width={24} height={24} color={theme.primaryText} />}
       accessibilityLabel={t('Scan from an image')}
       onPress={handleGalleryPress}
     />
@@ -171,7 +164,7 @@ const QrReaderScreen = () => {
         containerStyle={{ height: 44 }}
         style={{ height: 44 }}
       >
-        <EditPenIcon width={24} height={24} style={spacings.mrMi} />
+        <EditPenIcon width={20} height={20} />
       </Button>
     </View>
   ) : (

@@ -1,7 +1,7 @@
 import React, { FC, RefObject, useMemo } from 'react'
 import { View } from 'react-native'
 
-import CheckIcon2 from '@common/assets/svg/CheckIcon2'
+import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
@@ -42,7 +42,7 @@ const MaxPrivacyIsOnBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, onCl
     >
       <View style={[flexbox.alignCenter, spacings.mbLg]}>
         <PrivacyIconCircle>
-          <CheckIcon2
+          <CheckCircleFilledIcon
             width={18}
             height={18}
             style={{ position: 'absolute', right: 0, bottom: 0 }}

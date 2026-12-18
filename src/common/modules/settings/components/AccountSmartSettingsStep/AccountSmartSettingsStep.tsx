@@ -1,7 +1,7 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import CheckIcon2 from '@common/assets/svg/CheckIcon2'
+import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
@@ -23,7 +23,7 @@ const AccountSmartSettingsStep = ({ number, title, description, isCompleted, chi
   return (
     <View style={[flexbox.directionRow, spacings.mbTy]}>
       {isCompleted ? (
-        <CheckIcon2 width={22} height={22} />
+        <CheckCircleFilledIcon width={22} height={22} />
       ) : (
         <View
           style={[

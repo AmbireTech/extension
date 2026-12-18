@@ -442,8 +442,8 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
             })}
           >
             <WalletIcon
-              width={20}
-              height={20}
+              width={16}
+              height={16}
               color={simulationFailed ? theme.warningDecorative : theme.tertiaryText}
             />
             <Text
