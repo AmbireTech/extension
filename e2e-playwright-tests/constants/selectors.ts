@@ -157,6 +157,7 @@ const selectors = {
     feeSpeedApe: 'option-ape',
     feeSpeedCustom: 'option-custom',
     advancedOptionsButton: 'advanced-options-button',
+    customGasMaxFeeInput: 'custom-gas-max-fee-input',
     saveCustomGasButton: 'save-custom-gas-button',
     resetCustomGasButton: 'reset-custom-gas-button',
     replacePendingButton: 'replace-pending-transaction',
