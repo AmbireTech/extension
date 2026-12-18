@@ -14,16 +14,22 @@ import LatticeController, {
 } from '@web/modules/hardware-wallet/controllers/LatticeController'
 import {
   isLatticeRequestFailure,
-  LATTICE_ERROR_MESSAGES
+  LATTICE_ERROR_MESSAGES,
+  withRelayHint
 } from '@web/modules/hardware-wallet/controllers/LatticeController/latticePairing'
 
 /**
  * The error to show when a request to sign fails. One the Lattice1 didn't answer gets a plain
- * message, others keep theirs.
+ * message (asking to check the user's own relay at `customRelayUrl` too, when they have one),
+ * others keep theirs.
  */
-const toSigningError = (error: any, fallbackMessage: string) => {
+const toSigningError = (
+  error: any,
+  fallbackMessage: string,
+  customRelayUrl: string | null | undefined
+) => {
   if (isLatticeRequestFailure(error))
-    return new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
+    return new ExternalSignerError(withRelayHint(LATTICE_ERROR_MESSAGES.noAnswer, customRelayUrl))
 
   // An `error.err` message might come from the Lattice .sign() failure
   const errorMessage = error?.message || error?.err
@@ -235,7 +241,11 @@ class LatticeSigner implements KeystoreSignerInterface {
 
       return signedTxn.serialized
     } catch (error: any) {
-      throw toSigningError(error, 'latticeSigner: singing failed for unknown reason')
+      throw toSigningError(
+        error,
+        'latticeSigner: singing failed for unknown reason',
+        this.controller?.customRelayUrl
+      )
     }
   }
 
@@ -274,7 +284,9 @@ class LatticeSigner implements KeystoreSignerInterface {
 
     const res = await this.controller!.walletSDK!.sign(req).catch((error: unknown) => {
       throw isLatticeRequestFailure(error)
-        ? new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
+        ? new ExternalSignerError(
+            withRelayHint(LATTICE_ERROR_MESSAGES.noAnswer, this.controller?.customRelayUrl)
+          )
         : error
     })
     if (!res.sig || typeof res.sig.v === 'undefined')
@@ -379,7 +391,11 @@ class LatticeSigner implements KeystoreSignerInterface {
 
       return signedTxn.serialized as Hex
     } catch (error: any) {
-      throw toSigningError(error, 'latticeSigner: EIP-7702 signing failed for unknown reason')
+      throw toSigningError(
+        error,
+        'latticeSigner: EIP-7702 signing failed for unknown reason',
+        this.controller?.customRelayUrl
+      )
     }
   }
 }

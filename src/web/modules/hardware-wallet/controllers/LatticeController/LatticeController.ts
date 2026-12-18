@@ -13,6 +13,7 @@ import { captureBackgroundException } from '@web/extension-services/background/C
 
 import {
   callLattice,
+  getCustomRelayUrl,
   getLatticeErrorMessage,
   getLatticeResponseCode,
   isLatticeRequestFailure,
@@ -24,7 +25,8 @@ import {
   normalizePairingCode,
   normalizeRelayUrl,
   PAIRING_CODE_LENGTH,
-  PAIRING_CODE_LIFETIME_MS
+  PAIRING_CODE_LIFETIME_MS,
+  withRelayHint
 } from './latticePairing'
 import {
   deriveLatticeSessionKey,
@@ -126,13 +128,14 @@ const logLatticeError = (context: string, error: unknown) => {
 }
 
 /**
- * The error to show for a failed request to the Lattice1, in plain language. Errors Ambire
- * doesn't know are reported, as the shown error can't carry the original one.
+ * The error to show for a failed request to the Lattice1 through the relay at `relayUrl`, in
+ * plain language. Errors Ambire doesn't know are reported, as the shown error can't carry the
+ * original one.
  */
-const toLatticeError = (error: unknown): ExternalSignerError => {
+const toLatticeError = (error: unknown, relayUrl?: string): ExternalSignerError => {
   if (error instanceof ExternalSignerError) return error
 
-  const { message, isExpected } = getLatticeErrorMessage(error)
+  const { message, isExpected } = getLatticeErrorMessage(error, relayUrl)
   if (!isExpected) captureBackgroundException(error)
 
   return new ExternalSignerError(message)
@@ -170,6 +173,12 @@ class LatticeController extends EventEmitter implements ExternalSignerController
   /** What the signing window shows for the Lattice1, or null when signing doesn't need it */
   signingStatus: LatticeSigningStatus | null = null
 
+  /**
+   * The address of the user's own relay the connected Lattice1 is reached through, null for the
+   * GridPlus relay. Set with `#session`, for the signing window to tell to check it
+   */
+  customRelayUrl: string | null = null
+
   // Private, behind an accessor, so it is not part of the state sent to the UI (see
   // `EventEmitter.toJSON`): the SDK client holds the session key
   #walletSDK: GridPlusSDKClient | null = null
@@ -182,8 +191,13 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     this.#walletSDK = walletSDK
   }
 
-  /** The session of the SDK client in `walletSDK`, set and cleared with it */
+  /** The session of the SDK client in `walletSDK`, set and cleared with it (see `#setSession`) */
   #session: LatticeSession | null = null
+
+  #setSession(session: LatticeSession | null) {
+    this.#session = session
+    this.customRelayUrl = getCustomRelayUrl(session?.baseUrl)
+  }
 
   /**
    * The latest connect sent with each SDK client, so a late answer to an older one leaves the
@@ -348,7 +362,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     // A Lattice1 paired on the connect screen while the saved session was loading is newer
     if (this.walletSDK) return
 
-    this.#session = session
+    this.#setSession(session)
     this.walletSDK = createClient(session)
   }
 
@@ -499,7 +513,9 @@ class LatticeController extends EventEmitter implements ExternalSignerController
         if (pairing.client.isPaired) {
           logLatticeError('paired, but could not read the active wallet', error)
         } else {
-          if (getLatticeResponseCode(error) !== LATTICE_RESPONSE_CODE.pairFailed) throw error
+          if (getLatticeResponseCode(error) !== LATTICE_RESPONSE_CODE.pairFailed) {
+            throw toLatticeError(error, pairing.session.baseUrl)
+          }
 
           // Only a failed pairing closes the code screen. After other errors (e.g. no answer
           // in time), the code may still be shown and can be sent again.
@@ -611,7 +627,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       if (this.#isCompleted(pairing)) return 'paired'
 
       this.#updatePendingPairing(pairing, { codeShownAt: null })
-      throw error
+      throw toLatticeError(error, pairing.session.baseUrl)
     }
     if (this.#isCompleted(pairing)) return 'paired'
     // A late answer to a pairing that was cancelled or replaced in the meantime
@@ -632,7 +648,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     this.#pairing = null
     this.pendingPairing = null
     this._resetDefaults()
-    this.#session = pairing.session
+    this.#setSession(pairing.session)
     this.walletSDK = pairing.client
     this.deviceId = this._getCurrentWalletUID()
     this.emitUpdate()
@@ -865,7 +881,9 @@ class LatticeController extends EventEmitter implements ExternalSignerController
       )
     } catch (error: any) {
       if (isLatticeRequestFailure(error)) {
-        throw new ExternalSignerError(LATTICE_ERROR_MESSAGES.noAnswer)
+        throw new ExternalSignerError(
+          withRelayHint(LATTICE_ERROR_MESSAGES.noAnswer, this.customRelayUrl)
+        )
       }
       throw new ExternalSignerError(
         error?.message || 'Signing the EIP-7702 authorization failed.',
@@ -878,7 +896,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
 
   _resetDefaults() {
     this.#unsavedSession = null
-    this.#session = null
+    this.#setSession(null)
     this.deviceId = ''
     this.walletSDK = null
   }
@@ -891,6 +909,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     // Both are set together (see `#restoreSession` and `#completePairing`)
     const { walletSDK } = this
     const deviceId = this.#session?.deviceId
+    const relayUrl = this.#session?.baseUrl
     if (!walletSDK || !deviceId)
       throw new ExternalSignerError(
         'Could not connect to the Lattice1 device. Please try again or contact Ambire support.',
@@ -908,7 +927,7 @@ class LatticeController extends EventEmitter implements ExternalSignerController
     } catch (error) {
       // Signing waits for the user to try again (see `#reconnectForSigning`)
       if (isLatticeUnavailable(error)) {
-        throw new LatticeUnavailableError(getLatticeErrorMessage(error).message)
+        throw new LatticeUnavailableError(getLatticeErrorMessage(error, relayUrl).message)
       }
       throw toLatticeError(error)
     }

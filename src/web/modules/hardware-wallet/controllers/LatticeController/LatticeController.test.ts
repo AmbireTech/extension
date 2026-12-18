@@ -11,7 +11,8 @@ import {
   PAIRING_CODE_LIFETIME_MS,
   LATTICE_RESPONSE_CODE,
   normalizePairingCode,
-  normalizeRelayUrl
+  normalizeRelayUrl,
+  withRelayHint
 } from './latticePairing'
 import { LatticeSessionStore, parseLatticeSession, serializeLatticeSession } from './latticeSession'
 
@@ -1566,6 +1567,98 @@ describe('normalizePairingCode', () => {
       expect(normalizePairingCode(input)).toBeNull()
     }
   )
+})
+
+describe("LatticeController with the user's own relay", () => {
+  const RELAY_HINT = `You connect through your own relay at ${CUSTOM_RELAY_URL}, so also check that it's running.`
+  const SAVED_SESSION_WITH_RELAY = serializeLatticeSession({
+    deviceId: DEVICE_ID,
+    privKey: SESSION_KEY,
+    baseUrl: CUSTOM_RELAY_URL,
+    appName: APP_NAME
+  })
+  const requestFailure = () => new Error('Failed to make request to device:\nFailed to fetch')
+
+  test('asks to check the relay too when pairing gets no answer through it', async () => {
+    const { call } = makeController(makeStore())
+    connectToDevice = async () => {
+      throw requestFailure()
+    }
+
+    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, CUSTOM_RELAY_URL)
+
+    expect(reply.error).toBe(`${LATTICE_ERROR_MESSAGES.noAnswer} ${RELAY_HINT}`)
+    expect(captureBackgroundException).not.toHaveBeenCalled()
+  })
+
+  test('asks to check the relay too when a code gets no answer through it', async () => {
+    const { call } = makeController(makeStore())
+    connectToDevice = async () => false
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, CUSTOM_RELAY_URL)
+    pairWithCode = async () => {
+      throw requestFailure()
+    }
+
+    const reply = await call('submitPairingCode', PAIRING_CODE)
+
+    expect(reply.error).toBe(`${LATTICE_ERROR_MESSAGES.noAnswer} ${RELAY_HINT}`)
+  })
+
+  test('asks to check the relay too when the saved Lattice1 gets no answer through it', async () => {
+    const { controller } = makeController(makeStore(SAVED_SESSION_WITH_RELAY))
+    connectToDevice = async () => {
+      throw requestFailure()
+    }
+
+    await expect(controller.connectForAccountList()).rejects.toThrow(
+      `${LATTICE_ERROR_MESSAGES.noAnswer} ${RELAY_HINT}`
+    )
+  })
+
+  test('tells the signing window which relay to check while the Lattice1 is unavailable', async () => {
+    const { controller } = makeController(makeStore(SAVED_SESSION_WITH_RELAY))
+    connectToDevice = async () => {
+      throw requestFailure()
+    }
+
+    void controller.unlock()
+    await flushRequests()
+
+    expect(controller.signingStatus).toBe('unavailable')
+    expect(controller.customRelayUrl).toBe(CUSTOM_RELAY_URL)
+    expect(JSON.parse(JSON.stringify(controller)).customRelayUrl).toBe(CUSTOM_RELAY_URL)
+  })
+
+  test('has no relay to check for the GridPlus relay, or once the Lattice1 is forgotten', async () => {
+    const { controller, call } = makeController(makeStore(SAVED_SESSION))
+    await controller.unlock()
+    expect(controller.customRelayUrl).toBeNull()
+
+    await call('connectWithCredentials', DEVICE_ID, PASSWORD, CUSTOM_RELAY_URL)
+    expect(controller.customRelayUrl).toBe(CUSTOM_RELAY_URL)
+
+    await call('forgetLattice')
+    expect(controller.customRelayUrl).toBeNull()
+  })
+
+  test('leaves errors the Lattice1 answered with as they are', async () => {
+    const { call } = makeController(makeStore())
+    connectToDevice = async () => {
+      throw latticeError(LATTICE_RESPONSE_CODE.deviceLocked)
+    }
+
+    const reply = await call('connectWithCredentials', DEVICE_ID, PASSWORD, CUSTOM_RELAY_URL)
+
+    expect(reply.error).toBe(LATTICE_ERROR_MESSAGES.locked)
+  })
+})
+
+describe('withRelayHint', () => {
+  test.each([[null], [undefined], [''], [BASE_URL]])('adds nothing for %j', (relayUrl) => {
+    expect(withRelayHint(LATTICE_ERROR_MESSAGES.noAnswer, relayUrl)).toBe(
+      LATTICE_ERROR_MESSAGES.noAnswer
+    )
+  })
 })
 
 describe('normalizeRelayUrl', () => {
