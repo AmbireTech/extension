@@ -1,10 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { StyleProp, View, ViewStyle } from 'react-native'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { Key } from '@ambire-common/interfaces/keystore'
-import Button, { BUTTON_HEIGHT, Props as ButtonProps } from '@common/components/Button'
+import { BUTTON_HEIGHT, Props as ButtonProps } from '@common/components/Button'
 import GlassView from '@common/components/GlassView'
 import Spinner from '@common/components/Spinner'
 import useCompactLayout from '@common/hooks/useCompactLayout'
@@ -13,6 +13,8 @@ import SafeOwners from '@common/modules/sign-account-op/components/SafeOwners'
 import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
 import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+
+import SafeSignButton from './SafeSignButton'
 
 // Concentric with the 50 buttons 16 in from its bottom corners (25 + 16)
 const FOOTER_RADIUS = getPillRadius(BUTTON_HEIGHT) + SPACING
@@ -26,6 +28,12 @@ const SafeFooter = ({
   signed = [],
   importedKeys,
   threshold,
+  isSignDisabled,
+  notReadyButtonText,
+  shouldHoldToProceed,
+  holdToProceedButtonType,
+  holdToProceedKey,
+  onAcknowledgeBanners,
   onReject
 }: {
   account: Account
@@ -36,11 +44,19 @@ const SafeFooter = ({
   signed: string[]
   importedKeys: Key[]
   threshold: number
+  isSignDisabled: boolean
+  notReadyButtonText: string | null
+  shouldHoldToProceed: boolean
+  holdToProceedButtonType: 'dangerFilled' | 'primary'
+  holdToProceedKey: string
+  onAcknowledgeBanners: () => void
   onReject: () => void
 }) => {
   const { t } = useTranslation()
   const { isCompactLayout } = useCompactLayout()
   const [showSafeSigners, setShowSafeSigners] = useState(false)
+
+  const areSignersShown = showSafeSigners && !shouldHoldToProceed
 
   const isSingle = useMemo(() => {
     return threshold === 1 && importedKeys.length === 1
@@ -53,6 +69,16 @@ const SafeFooter = ({
     onSign(signer.addr, signer.type)
   }, [isSingle, onSign, importedKeys])
 
+  const handleSignButtonPress = useCallback(() => {
+    onAcknowledgeBanners()
+    if (isSingle) {
+      onSingleSignerSign()
+      return
+    }
+
+    setShowSafeSigners((prev) => (shouldHoldToProceed ? true : !prev))
+  }, [onAcknowledgeBanners, isSingle, onSingleSignerSign, shouldHoldToProceed])
+
   const rejectButton = (props?: { size?: ButtonProps['size']; style?: ButtonProps['style'] }) => (
     <RejectRequestButton
       text={t('Reject')}
@@ -64,13 +90,28 @@ const SafeFooter = ({
     />
   )
 
+  const signButton = (style?: StyleProp<ViewStyle>) => (
+    <SafeSignButton
+      isSingle={isSingle}
+      areSignersShown={areSignersShown}
+      isSignDisabled={isSignDisabled}
+      notReadyButtonText={notReadyButtonText}
+      shouldHoldToProceed={shouldHoldToProceed}
+      holdToProceedButtonType={holdToProceedButtonType}
+      holdToProceedKey={holdToProceedKey}
+      onPress={handleSignButtonPress}
+      style={style}
+    />
+  )
+
   if (isCompactLayout) {
     return (
       <View style={[spacings.ptSm, spacings.phSm, spacings.pb]}>
-        {showSafeSigners && (
+        {areSignersShown && (
           <SafeOwners
             account={account}
             isSignLoading={isSignLoading}
+            isSignDisabled={isSignDisabled}
             onSign={onSign}
             chainId={chainId}
             signed={signed}
@@ -84,15 +125,7 @@ const SafeFooter = ({
         {threshold > 0 && isSingle && (
           <View style={[flexbox.directionRow, { columnGap: SPACING_TY }]}>
             <View style={flexbox.flex1}>{rejectButton({ size: 'large' })}</View>
-            <View style={flexbox.flex1}>
-              <Button
-                size="large"
-                type="primary"
-                hasBottomSpacing={false}
-                onPress={onSingleSignerSign}
-                text="Sign"
-              />
-            </View>
+            <View style={flexbox.flex1}>{signButton({ width: '100%' })}</View>
           </View>
         )}
         {threshold > 0 &&
@@ -100,16 +133,7 @@ const SafeFooter = ({
           (threshold > signed.length ? (
             <View style={[flexbox.directionRow, { columnGap: SPACING_TY }]}>
               <View style={flexbox.flex1}>{rejectButton({ size: 'large' })}</View>
-              <View style={flexbox.flex1}>
-                <Button
-                  key={showSafeSigners ? 'close-signing' : 'begin-signing'}
-                  size="large"
-                  type="primary"
-                  hasBottomSpacing={false}
-                  onPress={() => setShowSafeSigners((prev) => !prev)}
-                  text={!showSafeSigners ? 'Begin signing' : 'Close signing'}
-                />
-              </View>
+              <View style={flexbox.flex1}>{signButton({ width: '100%' })}</View>
             </View>
           ) : (
             // As tall as the buttons it replaces, so the footer doesn't jump
@@ -129,10 +153,11 @@ const SafeFooter = ({
         borderRadius={FOOTER_RADIUS}
         cssStyle={{ flexDirection: 'column', paddingBottom: SPACING }}
       >
-        {showSafeSigners && (
+        {areSignersShown && (
           <SafeOwners
             account={account}
             isSignLoading={isSignLoading}
+            isSignDisabled={isSignDisabled}
             onSign={onSign}
             chainId={chainId}
             signed={signed}
@@ -151,14 +176,7 @@ const SafeFooter = ({
           <View style={[flexbox.directionRow, flexbox.justifyCenter, spacings.pt, spacings.ph]}>
             <View style={[flexbox.directionRow]}>
               {rejectButton({ size: 'large', style: [{ maxWidth: 'auto' }] })}
-              <Button
-                size="large"
-                type="primary"
-                hasBottomSpacing={false}
-                onPress={onSingleSignerSign}
-                text={'Sign'}
-                style={[{ maxWidth: 'auto' }, spacings.ml]}
-              />
+              {signButton([{ maxWidth: 'auto' }, spacings.ml])}
             </View>
           </View>
         ) : threshold > 0 ? (
@@ -166,14 +184,7 @@ const SafeFooter = ({
             {threshold > signed.length ? (
               <View style={[flexbox.directionRow, flexbox.justifySpaceBetween, { width: '100%' }]}>
                 {rejectButton({ size: 'large', style: [{ maxWidth: 'auto' }] })}
-                <Button
-                  size="large"
-                  type="primary"
-                  hasBottomSpacing={false}
-                  onPress={() => setShowSafeSigners((prev) => !prev)}
-                  text={!showSafeSigners ? 'Begin signing' : 'Close signing'}
-                  style={[{ maxWidth: 'auto' }]}
-                />
+                {signButton({ maxWidth: 'auto' })}
               </View>
             ) : (
               <View style={[flexbox.center, { height: BUTTON_HEIGHT }]}>

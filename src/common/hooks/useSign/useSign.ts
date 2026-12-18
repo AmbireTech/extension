@@ -158,10 +158,12 @@ const useSign = ({
   // Once held for a payer, the hold is not asked again for it, so the sign button can show
   // its loading state, but switching to another new payer asks for it again
   const feePayer = signAccountOpState?.accountOp.gasFeePayment?.paidBy ?? null
-  const isLinkingNewFeePayerToSafe =
-    !!signAccountOpState?.isFeePayerNotLinkedToSafe &&
-    !!signAccountOpState?.canBroadcast &&
-    acknowledgedNewFeePayer !== feePayer
+  const isFeePayerNewToSafe =
+    !!signAccountOpState?.isFeePayerNotLinkedToSafe && !!signAccountOpState?.canBroadcast
+  const isLinkingNewFeePayerToSafe = isFeePayerNewToSafe && acknowledgedNewFeePayer !== feePayer
+  // Changes with everything the user holds for, so a hold button that stays on the screen after
+  // a hold starts over
+  const holdToProceedKey = `${currentBannersKey}:${isFeePayerNewToSafe ? feePayer : ''}`
   const shouldHoldToProceed =
     (!!signAccountOpState?.banners.length && acknowledgedBannersKey !== currentBannersKey) ||
     isLinkingNewFeePayerToSafe
@@ -1013,6 +1015,7 @@ const useSign = ({
     setIsChooseFeePayerKeyShown,
     shouldHoldToProceed,
     isLinkingNewFeePayerToSafe,
+    holdToProceedKey,
     holdToProceedButtonType,
     shouldDisplayQrSigningModal,
     handleQrSigningFlowOnContinuePressed,
