@@ -79,9 +79,11 @@ const Filters: FC<Props> = ({
     <View
       style={[flexbox.directionRow, flexbox.alignEnd, flexbox.justifySpaceBetween, spacings.mb]}
     >
-      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+      <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
         <Search
           containerStyle={{
+            // Takes the room the select and the button leave, so the row fits the settings card
+            ...flexbox.flex1,
             minWidth: 280,
             ...spacings.mrTy
           }}
