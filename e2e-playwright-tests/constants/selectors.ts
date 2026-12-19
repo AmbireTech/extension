@@ -45,7 +45,7 @@ const selectors = {
   dashboard: {
     dashboardGasTankBalance: 'dashboard-gas-tank-balance',
     appsButton: 'dashboard-button-explore',
-    tokensTabButton: 'tokens-defi',
+    tokensTabButton: 'tab-tokens',
     noTokensText: 'no-tokens-text',
     tokenTitleText: '[data-testid^="token-balance-"]',
     nftTabButton: 'tab-nft',
@@ -143,8 +143,8 @@ const selectors = {
       customNameTokenText: 'custom-token-name', // visible after entering valid address
       confirmedPillText: 'confirmed-pill-text',
       addTokenButton: 'add-token-button',
-      addedTokenSnackbar: '//span[contains(text(),"Added token")]',
-      tokenRemovedSnackbar: '//span[contains(text(),"Token removed")]',
+      addedTokenSnackbar: '//div[contains(text(),"Added token")]',
+      tokenRemovedSnackbar: '//div[contains(text(),"Token removed")]',
       removeCustomTokenButton: 'remove-button'
     }
   },
@@ -198,7 +198,7 @@ const selectors = {
     rejectButton: '//div[contains(text(),"Reject")]',
     autoLoginSwitch: 'label > input[type="checkbox"] ~ div',
     signRequestForEVMText: '//div[contains(text(), "SigTool for EVM")]',
-    deceptiveAppError: '//span[contains(text(),"Deceptive")]',
+    deceptiveAppError: '//div[contains(text(),"Deceptive")]',
     deceptiveAppErrorDescription: '//div[contains(text(),"The app")]',
     signInSiweButton: '//div[contains(text(),"Sign in")]',
     error: '#error',
