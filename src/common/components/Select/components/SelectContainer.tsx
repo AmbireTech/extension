@@ -196,8 +196,9 @@ const SelectContainer: FC<Props> = ({
                 autoFocus
                 control={control}
                 height={MENU_SEARCH_HEIGHT}
-                // 12 in from the menu's corners, concentric with them, and 8 above the options
-                containerStyle={{ ...spacings.ptSm, ...spacings.phSm, ...spacings.pbTy }}
+                // 12 in from the menu's corners, concentric with them, and 8 above the options. The
+                // menu pads its top
+                containerStyle={{ ...spacings.phSm, ...spacings.pbTy }}
               />
             )}
             {menuHeader}
@@ -214,7 +215,8 @@ const SelectContainer: FC<Props> = ({
                 autoFocus
                 control={control}
                 height={MENU_SEARCH_HEIGHT}
-                containerStyle={{ ...spacings.ptTy, ...spacings.phSm, ...spacings.pbSm }}
+                // The menu pads its bottom
+                containerStyle={{ ...spacings.ptTy, ...spacings.phSm }}
               />
             )}
           </MenuContainer>

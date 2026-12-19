@@ -112,6 +112,7 @@ const MenuOption = React.memo(
         style={[
           styles.menuOption,
           size && styles[`${size}MenuOption`],
+          mode === 'select' && styles.dropdownMenuOption,
           mode === 'bottomSheet' && styles.sheetMenuOption,
           !!height && { height },
           isSelected && {

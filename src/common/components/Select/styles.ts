@@ -3,10 +3,14 @@ import { ImageStyle, StyleSheet, ViewProps, ViewStyle } from 'react-native'
 import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
 import { DROPDOWN_BORDER_RADIUS } from '@common/components/Dropdown/styles'
 import { isMobile } from '@common/config/env'
-import spacings, { BLOCK_GAP, ICON_TEXT_GAP } from '@common/styles/spacings'
+import spacings, { BLOCK_GAP, ICON_TEXT_GAP, SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
 import { INPUT_BORDER_WIDTH } from '@common/components/Input/styles'
-import common, { BORDER_RADIUS_INNER_CARD, getPillRadius } from '@common/styles/utils/common'
+import common, {
+  BORDER_RADIUS_INNER_CARD,
+  getConcentricRadius,
+  getPillRadius
+} from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -17,6 +21,7 @@ interface Style {
   mdSelect: ViewStyle
   menuContainer: ViewStyle
   menuOption: ViewProps
+  dropdownMenuOption: ViewStyle
   smMenuOption: ViewStyle
   mdMenuOption: ViewStyle
   sheetMenuOption: ViewStyle
@@ -77,6 +82,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     menuContainer: {
       backgroundColor: theme.primaryBackground,
       ...spacings.mvMi,
+      // Keeps the first and last options clear of the rounded corners
+      ...spacings.pvSm,
       // The same menu as `Dropdown`
       borderRadius: DROPDOWN_BORDER_RADIUS,
       overflow: 'hidden',
@@ -90,6 +97,11 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
       ...(isMobile ? spacings.mvMi : {})
+    },
+    // 12 in from the menu's sides like its search, the corners concentric with the menu's
+    dropdownMenuOption: {
+      marginHorizontal: SPACING_SM,
+      borderRadius: getConcentricRadius(DROPDOWN_BORDER_RADIUS, SPACING_SM)
     },
     sheetMenuOption: {
       borderRadius: BORDER_RADIUS_INNER_CARD
