@@ -44,6 +44,8 @@ interface Props {
   account: Account
   /** The account's own keystore keys, so a list of rows subscribes to them only once */
   accountKeys: Pick<Key, 'type'>[]
+  /** On the accent tint of a selected row, where the see-through grey of the view-only badge fades */
+  isOnSelectedRow?: boolean
 }
 
 /** Tells the user that the account has no keys to sign with, so it is view-only */
@@ -105,7 +107,7 @@ const ViewOnlyBadge = React.memo(({ style }: { style?: ViewStyle }) => {
  * Tells the user which kinds of keys can sign for the account, in a single badge that starts
  * with a key icon and names each kind. Without keys, it tells that the account is view-only.
  */
-const AccountKeysBadge = ({ account, accountKeys }: Props) => {
+const AccountKeysBadge = ({ account, accountKeys, isOnSelectedRow = false }: Props) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const keyTypes = useMemo(() => {
@@ -125,7 +127,13 @@ const AccountKeysBadge = ({ account, accountKeys }: Props) => {
     )
   }
 
-  if (!keyTypes.length) return <ViewOnlyBadge />
+  if (!keyTypes.length)
+    return (
+      <ViewOnlyBadge
+        // Solid like the balance badge next to it
+        style={isOnSelectedRow ? { backgroundColor: theme.primaryBackground } : undefined}
+      />
+    )
 
   const segmentDividerColor = hexToRgba(theme.secondaryAccent400, 0.3)
 

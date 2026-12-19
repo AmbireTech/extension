@@ -406,6 +406,8 @@ const Account = ({
     </View>
   )
 
+  const isMarkedSelected = isSelectable && !!options.markSelected && addr === selectedAccount?.addr
+
   // The balance, the keys badge and the other badges share the row below the avatar, at the full
   // width of the row, wrapping one by one
   const badges = (
@@ -470,7 +472,11 @@ const Account = ({
             </View>
           </Badge>
         ) : (
-          <AccountKeysBadge account={account} accountKeys={badgeKeys || accountKeys} />
+          <AccountKeysBadge
+            account={account}
+            accountKeys={badgeKeys || accountKeys}
+            isOnSelectedRow={isMarkedSelected && !inverseInteractionColors}
+          />
         ))}
       <AccountBadges
         accountData={account}
@@ -515,8 +521,6 @@ const Account = ({
       )}
     </View>
   )
-
-  const isMarkedSelected = isSelectable && !!options.markSelected && addr === selectedAccount?.addr
 
   // The background the avatar sits on, so the ring of its badge blends into it
   const getAvatarBadgeRingColor = () => {
