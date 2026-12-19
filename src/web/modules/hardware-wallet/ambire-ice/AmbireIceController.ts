@@ -1,4 +1,5 @@
 /// <reference types="w3c-web-usb" />
+import { captureException } from '@common/config/analytics/CrashAnalytics.web'
 import type {
   TrezorControllerInterface,
   TrezorWalletSDK
@@ -7,7 +8,8 @@ import type {
 import AmbireIceThpClient from './AmbireIceThpClient'
 import AmbireIceWalletSDK from './AmbireIceWalletSDK'
 import { isAmbireIceUsbDevice } from './constants'
-import { getAmbireIcePairing } from './pairingStorage'
+import { getAmbireIcePairing, setAmbireIcePairing } from './pairingStorage'
+import { AmbireIcePassphraseUi, requestAmbireIcePassphrase } from './passphrasePrompt'
 
 /**
  * The controller of the `ambire` keys (the Ambire Ice). The Ambire Ice runs Trezor's firmware, so its keys
@@ -37,8 +39,13 @@ class AmbireIceController implements TrezorControllerInterface {
 
   #client: AmbireIceThpClient
 
-  constructor() {
-    this.#client = new AmbireIceThpClient({ getPairing: getAmbireIcePairing })
+  /** @param passphraseUi The open Ambire pages, where the passphrase of a new session is asked */
+  constructor(passphraseUi: AmbireIcePassphraseUi) {
+    this.#client = new AmbireIceThpClient({
+      getPairing: getAmbireIcePairing,
+      onPaired: setAmbireIcePairing,
+      getPassphrase: () => requestAmbireIcePassphrase(passphraseUi)
+    })
     this.walletSDK = new AmbireIceWalletSDK(this.#client) as unknown as TrezorWalletSDK
 
     // Unplugging powers the device off, which drops its channel. Registered once for the
@@ -55,9 +62,16 @@ class AmbireIceController implements TrezorControllerInterface {
     this.unlockedPathKeyAddr = ''
   }
 
-  // A request already on the device can't be cancelled from here, the user rejects it on the
-  // device. There's no popup to close either, unlike with Trezor Connect.
-  async signingCleanup() {}
+  // Rejects the request the device asks the user to confirm. A request that isn't on the device
+  // yet still reaches it. There's no popup to close, unlike with Trezor Connect.
+  async signingCleanup() {
+    try {
+      await this.#client.cancel()
+    } catch (error) {
+      console.error('Ambire Ice: failed to cancel the request on the device', error)
+      captureException(error)
+    }
+  }
 }
 
 export default AmbireIceController

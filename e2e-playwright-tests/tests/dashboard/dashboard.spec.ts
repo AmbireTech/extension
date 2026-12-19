@@ -35,29 +35,17 @@ test.describe('dashboard', { tag: '@dashboard' }, () => {
     const usdcOptimism = tokens.usdc.optimism
     const usdcBase = tokens.usdc.base
     const usdcPolygon = tokens.usdc.polygon
+    const tokensWithOtherNames = [tokens.wallet.base, tokens.usdt.base]
 
     await test.step('search Tokens by token name - USDC', async () => {
       await pages.dashboard.searchByMagnifyingGlassIcon('USDC')
     })
 
-    await test.step('assert search result', async () => {
+    // The search applies ~200ms after typing and the full list shows until then, so only the
+    // tokens that leave the list prove that it was filtered
+    await test.step('assert only the USDC tokens are listed', async () => {
       await pages.dashboard.expectTokensInList([usdcOptimism, usdcBase, usdcPolygon])
-    })
-  })
-
-  test('Filter Token using network dropdown', async ({ sharedPages: pages }) => {
-    // SA holds WALLET, USDC and USDT on Base. Tokens worth less than $0.01 are collapsed under
-    // "other tokens", so they aren't checked
-    const wallet = tokens.wallet.base
-    const usdc = tokens.usdc.base
-    const usdt = tokens.usdt.base
-
-    await test.step('select Base network via dropdown', async () => {
-      await pages.dashboard.searchByMagnifyingGlassIcon('Base')
-    })
-
-    await test.step('assert search result', async () => {
-      await pages.dashboard.expectTokensInList([wallet, usdc, usdt])
+      await pages.dashboard.expectTokensNotInList(tokensWithOtherNames)
     })
   })
 

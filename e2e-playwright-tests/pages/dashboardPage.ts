@@ -4,12 +4,13 @@ import BootstrapContext from 'interfaces/bootstrapContext'
 import Tabs from 'interfaces/tabs'
 import Token from 'interfaces/token'
 
-import { expect } from '@playwright/test'
+import { expect, Page } from '@playwright/test'
 
 import { BasePage, parseUsdAmount } from './basePage'
 
 const SELECT_ACCOUNT_TIMEOUT = 15000
 const PORTFOLIO_READY_TIMEOUT_MS = 60000
+const SHORT_ADDRESS_END_CHARS = 4
 
 const networkDropdownByTab: Record<Tabs, string> = {
   tokens: selectors.dashboard.tokensNetworksDropdownButton,
@@ -32,7 +33,10 @@ export class DashboardPage extends BasePage {
     await this.navigateToURL(`${this.extensionURL}/tab.html#/`)
   }
 
-  /** Selects the account through the account switcher and waits until the wallet has saved it. */
+  /**
+   * Selects the account through the account switcher and waits until the wallet has saved it and
+   * the dashboard shows it.
+   */
   async selectAccount(accountAddr: string) {
     await this.navigateToDashboard()
     await this.click(selectors.accountSelectBtn)
@@ -44,6 +48,10 @@ export class DashboardPage extends BasePage {
         timeout: SELECT_ACCOUNT_TIMEOUT
       })
       .toBe(accountAddr)
+    // The button shows a shortened address
+    await expect(this.page.getByTestId(selectors.accountSelectBtn)).toContainText(
+      accountAddr.slice(-SHORT_ADDRESS_END_CHARS)
+    )
   }
 
   /** The USD value of a token on the dashboard, or 0 when it has no row there, like with no balance or a collapsed dust amount. Throws when the row shows no price. */
@@ -150,6 +158,75 @@ export class DashboardPage extends BasePage {
       selectors.dashboard.noTransactionOnActivityTab,
       "Ambire doesn't retrieve transactions made before installing the extension, but you can check your address on etherscan.io."
     )
+  }
+
+  /** Opens the dashboard and waits until every network of the portfolio has loaded. */
+  async openLoadedDashboard() {
+    await this.navigateToDashboard()
+    await expect(
+      this.page.getByTestId(selectors.dashboard.tokensListFooter),
+      'the portfolio of every network has loaded'
+    ).toBeAttached({ timeout: PORTFOLIO_READY_TIMEOUT_MS })
+  }
+
+  /** The full balance of a token from its tooltip, as the row itself cuts the decimals. */
+  async getExactTokenBalance(token: Token): Promise<string> {
+    const tooltip = await this.page
+      .getByTestId(selectors.dashboard.tokenBalanceDyn(token.address, token.chainId))
+      .getAttribute('data-tooltip')
+    if (!tooltip) throw new Error(`The ${token.symbol} balance has no tooltip`)
+
+    return JSON.parse(tooltip).content
+  }
+
+  /** The mark on a token that shows how much of it the transactions waiting for a signature move. */
+  awaitingSignatureMark(token: Token) {
+    return this.page.getByTestId(
+      selectors.dashboard.tokenAwaitingSignature(token.address, token.chainId)
+    )
+  }
+
+  /** The banner that says the DeFi positions update after a transaction. */
+  get defiPendingUpdateBanner() {
+    return this.page.getByTestId(selectors.dashboard.defiPendingUpdateBanner)
+  }
+
+  async openDefiTab() {
+    await this.click(selectors.dashboard.defiTabButton)
+    await expect(this.page.getByTestId(selectors.dashboard.defiNetworkDropdownButton)).toBeVisible()
+  }
+
+  /** The mark on a token that shows how much of it a pending transaction moves. */
+  confirmingMark(token: Token) {
+    return this.page.getByTestId(selectors.dashboard.tokenConfirming(token.address, token.chainId))
+  }
+
+  /** Opens Activity and checks that its only transaction shows each of `texts`. */
+  async expectSingleActivityRow(...texts: string[]) {
+    await this.navigateToDashboard()
+    await this.click(selectors.dashboard.activityTabButton)
+    const row = this.page.getByTestId(selectors.settings.historyTransactionRow)
+
+    for (const text of texts) {
+      await expect(row.first(), `the Activity row shows "${text}"`).toContainText(text)
+    }
+    await expect(row, 'transactions in Activity').toHaveCount(1)
+  }
+
+  /** Opens the details of the only transaction in Activity, which has to be open already. */
+  async openActivityDetails() {
+    await this.page.getByTestId(selectors.settings.historyTransactionRow).click()
+    const details = this.page.getByTestId(selectors.dashboard.activityTransactionDetails)
+    await expect(details).toBeVisible()
+
+    return details
+  }
+
+  /** Presses Speed up or Cancel of the pending transaction in Activity. Returns the sign screen. */
+  async openReplacement(buttonTestId: string): Promise<Page> {
+    await this.openActivityDetails()
+
+    return this.handleNewPage(this.page.getByTestId(buttonTestId))
   }
 
   // TODO: use this method to check activity tab after POM refactor
