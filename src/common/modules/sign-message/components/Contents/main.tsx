@@ -300,7 +300,7 @@ const Main = ({
             isInitiallyExpanded={!visualizeHumanized && !isHumanizing}
             style={{
               marginBottom: SPACING_TY,
-              backgroundColor: theme.secondaryBackground,
+              backgroundColor: theme.primaryBackground,
               // The compact layout would otherwise stretch the expanded card to the footer
               flexGrow: 0,
               ...(humanizedMessage?.warnings?.length ? styles.warningContainer : {})

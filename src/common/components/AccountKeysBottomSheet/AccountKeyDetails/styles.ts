@@ -11,9 +11,7 @@ const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
       backgroundColor: theme.primaryBackground,
-      borderRadius: BORDER_RADIUS_CARD,
-      borderWidth: 1,
-      borderColor: theme.secondaryBorder
+      borderRadius: BORDER_RADIUS_CARD
     }
   })
 

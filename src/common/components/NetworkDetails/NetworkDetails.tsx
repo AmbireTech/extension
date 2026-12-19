@@ -431,7 +431,6 @@ const NetworkDetails = ({
                   onPress={openBottomSheet as any}
                   hasBottomSpacing={false}
                   childrenPosition="left"
-                  style={{ backgroundColor: theme.neutral400 }}
                 >
                   <EditPenIcon width={20} height={20} color={theme.primaryText} />
                 </Button>

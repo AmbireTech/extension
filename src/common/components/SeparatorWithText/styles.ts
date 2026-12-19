@@ -11,7 +11,7 @@ const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     line: {
       height: 1,
-      backgroundColor: theme.secondaryBorder,
+      backgroundColor: theme.separator,
       flex: 1
     }
   })

@@ -165,8 +165,6 @@ const SummaryDetails = ({
         spacings.pvSm,
         {
           backgroundColor: theme.secondaryBackground,
-          borderWidth: 1,
-          borderColor: theme.secondaryBorder,
           borderRadius: BORDER_RADIUS_CARD
         }
       ]}
@@ -266,8 +264,6 @@ const SummaryDetails = ({
                   spacings.pvSm,
                   {
                     backgroundColor: theme.secondaryBackground,
-                    borderWidth: 1,
-                    borderColor: theme.secondaryBorder,
                     borderRadius: BORDER_RADIUS_CARD
                   }
                 ]}

@@ -49,7 +49,7 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.accentTint
     },
     fetchButtonLoading: {
-      backgroundColor: theme.tertiaryBackground
+      backgroundColor: theme.fill
     },
     // Hidden overflow, so that the header gets clipped by the rounded corners
     chainWrapper: {

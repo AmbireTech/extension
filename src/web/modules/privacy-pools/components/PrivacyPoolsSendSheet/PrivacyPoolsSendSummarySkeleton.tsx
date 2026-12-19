@@ -77,7 +77,7 @@ const PrivacyPoolsSendSummarySkeleton: FC<Props> = ({ broadcaster, style }) => {
               <View
                 style={{
                   height: 1,
-                  backgroundColor: theme.secondaryBorder,
+                  backgroundColor: theme.separator,
                   marginTop: SPACING_SM
                 }}
               />

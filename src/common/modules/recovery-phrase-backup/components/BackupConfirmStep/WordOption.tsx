@@ -72,7 +72,7 @@ const WordOption = ({
             bottom: '25%',
             right: 0,
             width: 1,
-            backgroundColor: theme.secondaryBorder
+            backgroundColor: theme.separator
           }}
         />
       )}

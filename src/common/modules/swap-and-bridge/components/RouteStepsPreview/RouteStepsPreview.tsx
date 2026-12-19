@@ -347,10 +347,7 @@ const RouteStepsPreview = ({
       <View
         style={
           !isDisabled &&
-          hasRouteDetails && [
-            spacings.ptMi,
-            { borderTopWidth: 1, borderTopColor: theme.secondaryBorder }
-          ]
+          hasRouteDetails && [spacings.ptMi, { borderTopWidth: 1, borderTopColor: theme.separator }]
         }
       >
         {!isDisabled && (

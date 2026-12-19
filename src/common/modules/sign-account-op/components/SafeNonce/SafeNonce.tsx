@@ -245,8 +245,6 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
               {
                 width: nonceConflict.kind === 'taken' ? 280 : 270,
                 borderRadius: BORDER_RADIUS_PLAIN_CARD,
-                borderWidth: 1,
-                borderColor: theme.secondaryBorder,
                 backgroundColor: theme.tertiaryBackground,
                 shadowColor: theme.shadowPrimary,
                 shadowOffset: { width: 0, height: 4 },

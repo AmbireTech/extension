@@ -8,7 +8,6 @@ import flexbox from '@common/styles/utils/flexbox'
 type Styles = {
   container: ViewStyle
   header: ViewStyle
-  expandedHeader: ViewStyle
   providerData: ViewStyle
   positionData: ViewStyle
 }
@@ -32,10 +31,6 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       // Inside the container's 1px border
       borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, 1),
       borderWidth: 1,
-      borderColor: 'transparent'
-    },
-    expandedHeader: {
-      backgroundColor: theme.tertiaryBackground,
       borderColor: 'transparent'
     },
     providerData: {

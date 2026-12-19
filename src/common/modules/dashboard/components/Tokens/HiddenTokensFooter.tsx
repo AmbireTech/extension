@@ -38,7 +38,7 @@ const HiddenTokensFooter = ({ hiddenTokensCount, isNetworkFiltered }: Props) => 
             {
               // About 24 tall: the 12px text's line plus 4 above and below
               borderRadius: getPillRadius(24),
-              backgroundColor: theme.secondaryBackground
+              backgroundColor: theme.fill
             }
           ]}
           onPress={goToManageTokens}

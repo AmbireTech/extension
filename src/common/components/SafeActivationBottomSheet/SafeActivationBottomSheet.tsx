@@ -236,7 +236,7 @@ const SafeActivationBottomSheet: FC<Props> = ({
               testID={`safe-activation-network-${chainId}`}
               style={{
                 borderBottomWidth: index !== listedNetworks.length - 1 ? 1 : 0,
-                borderBottomColor: theme.secondaryBorder
+                borderBottomColor: theme.separator
               }}
             >
               <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}>

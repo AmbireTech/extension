@@ -159,7 +159,7 @@ const ManageApp = ({
                   flexbox.alignCenter,
                   spacings.ph,
                   {
-                    backgroundColor: theme.tertiaryBackground,
+                    backgroundColor: theme.secondaryBackground,
                     height: 50,
                     borderRadius: getPillRadius(50)
                   }
@@ -198,7 +198,7 @@ const ManageApp = ({
                   { borderRadius: BORDER_RADIUS_NOTICE },
                   spacings.ph,
                   spacings.pvSm,
-                  { backgroundColor: theme.tertiaryBackground }
+                  { backgroundColor: theme.secondaryBackground }
                 ]}
               >
                 <Text fontSize={14} appearance="secondaryText">
@@ -228,7 +228,7 @@ const ManageApp = ({
                 ? [
                     spacings.mtSm,
                     {
-                      backgroundColor: theme.tertiaryBackground,
+                      backgroundColor: theme.secondaryBackground,
                       borderRadius: BORDER_RADIUS_CARD
                     }
                   ]

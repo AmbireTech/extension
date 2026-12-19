@@ -20,7 +20,7 @@ const getStyles = (theme: ThemeProps): Style =>
       ...spacings.ph,
       ...spacings.mb,
       ...flexbox.alignCenter,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       borderRadius: BORDER_RADIUS_CARD
     },
     tokenInfo: {

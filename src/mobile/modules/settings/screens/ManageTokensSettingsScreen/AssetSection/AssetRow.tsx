@@ -109,8 +109,7 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
         testID={isHidden ? 'unhide-button' : 'remove-button'}
         type="secondary"
         size="small"
-        // Stands out against the row's own background
-        style={{ width: 88, backgroundColor: theme.tertiaryBackground }}
+        style={{ width: 88 }}
         text={isHidden ? t('Unhide') : t('Remove')}
         onPress={isHidden ? toggleHideAsset : removeCustomAsset}
         hasBottomSpacing={false}

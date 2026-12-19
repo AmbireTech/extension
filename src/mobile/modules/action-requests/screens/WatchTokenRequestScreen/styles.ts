@@ -28,7 +28,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...common.fullWidth,
       borderRadius: BORDER_RADIUS_CARD,
       overflow: 'hidden',
-      backgroundColor: theme.tertiaryBackground
+      backgroundColor: theme.primaryBackground
     },
     contentHeader: {
       ...flexbox.alignCenter,
@@ -36,7 +36,6 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.ph
     },
     contentBody: {
-      backgroundColor: theme.secondaryBackground,
       ...spacings.pv,
       ...spacings.ph
     },

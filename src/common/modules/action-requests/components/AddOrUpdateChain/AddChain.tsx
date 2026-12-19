@@ -155,7 +155,7 @@ const AddChain = ({
               nativeAssetName={networkDetails.nativeAssetName}
               explorerUrl={networkDetails.explorerUrl || '-'}
               style={{
-                backgroundColor: theme.secondaryBackground,
+                backgroundColor: theme.primaryBackground,
                 ...(isCompactLayout && spacings.mbSm)
               }}
               responsiveSizeMultiplier={responsiveSizeMultiplier}

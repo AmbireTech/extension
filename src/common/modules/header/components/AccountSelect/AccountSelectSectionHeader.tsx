@@ -104,9 +104,7 @@ const AccountSelectSectionHeader = ({
       }}
     >
       {/* A background line, as a top border can leak onto the next screen on native */}
-      {!isVisibleSection && (
-        <View style={{ height: 1, backgroundColor: theme.tertiaryBackground }} />
-      )}
+      {!isVisibleSection && <View style={{ height: 1, backgroundColor: theme.separator }} />}
       {/* The first section's header sits right under the search, so it starts at the top */}
       <View
         style={[

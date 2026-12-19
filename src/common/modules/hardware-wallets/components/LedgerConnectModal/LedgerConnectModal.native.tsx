@@ -13,7 +13,6 @@ import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import { isAndroid } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
-import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
@@ -45,7 +44,6 @@ const LedgerConnectModal = ({
   const { ref, open, close } = useSheetRef()
   const { t } = useTranslation()
   const { addToast } = useToast()
-  const { theme } = useTheme()
   const [tab, setTab] = useState<LedgerTransportType>('ble')
   const [isConnecting, setIsConnecting] = useState(false)
 
@@ -172,7 +170,6 @@ const LedgerConnectModal = ({
               text={device.name}
               onPress={() => handleSelectDevice(device)}
               hasBottomSpacing
-              style={{ backgroundColor: theme.neutral400 }}
             />
           ))}
           {isScanning && (

@@ -27,13 +27,11 @@ const getStyles = (theme: ThemeProps) =>
     card: {
       borderRadius: BORDER_RADIUS_CARD,
       ...spacings.ph,
-      borderWidth: 1,
-      borderColor: theme.secondaryBorder,
       backgroundColor: theme.secondaryBackground
     },
     divider: {
       height: 1,
-      backgroundColor: theme.secondaryBorder
+      backgroundColor: theme.separator
     },
     removedOwner: {
       opacity: 0.5

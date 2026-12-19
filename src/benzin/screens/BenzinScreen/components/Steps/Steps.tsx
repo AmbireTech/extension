@@ -313,8 +313,6 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                   spacings.pv,
                   {
                     backgroundColor: theme.secondaryBackground,
-                    borderWidth: 1,
-                    borderColor: theme.secondaryBorder,
                     borderRadius: BORDER_RADIUS_PLAIN_CARD
                   }
                 ]}
@@ -332,8 +330,6 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                   spacings.pv,
                   {
                     backgroundColor: theme.secondaryBackground,
-                    borderWidth: 1,
-                    borderColor: theme.secondaryBorder,
                     borderRadius: BORDER_RADIUS_PLAIN_CARD
                   }
                 ]}
@@ -377,8 +373,6 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                   spacings.pv,
                   {
                     backgroundColor: theme.secondaryBackground,
-                    borderWidth: 1,
-                    borderColor: theme.secondaryBorder,
                     borderRadius: BORDER_RADIUS_PLAIN_CARD
                   }
                 ]}

@@ -64,7 +64,7 @@ const NeverSharedNotice = ({ text }: { text: string }) => {
         // 12 all round, as it sits 12 in from the card's corners
         { padding: SPACING_SM },
         spacings.mtSm,
-        { backgroundColor: theme.primaryBackground }
+        { backgroundColor: theme.secondaryBackground }
       ]}
     >
       <LockIcon width={20} height={20} color={theme.primaryText} />

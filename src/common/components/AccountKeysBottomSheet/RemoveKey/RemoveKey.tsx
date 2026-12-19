@@ -248,9 +248,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
               {(becomesViewOnly || !!keysLeft) && (
                 <>
                   {/* A view rather than a border, as per-side borders can leave stray lines on native */}
-                  <View
-                    style={[spacings.mvSm, { height: 1, backgroundColor: theme.secondaryBorder }]}
-                  />
+                  <View style={[spacings.mvSm, { height: 1, backgroundColor: theme.separator }]} />
                   <View style={flexbox.directionRow}>
                     {becomesViewOnly ? (
                       <Badge type="warning" text={t('Will become view-only after removal')} />

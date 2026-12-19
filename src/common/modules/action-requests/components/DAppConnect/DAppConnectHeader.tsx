@@ -102,7 +102,7 @@ const DAppConnectHeader: FC<Props> = ({
             ? theme.errorBackground
             : hasWarning
               ? theme.warningBackground
-              : theme.tertiaryBackground
+              : theme.primaryBackground
         },
         spacingsStyle
       ]}

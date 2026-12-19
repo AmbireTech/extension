@@ -68,9 +68,7 @@ const LeverageChip: FC<{ value: string }> = ({ value }) => {
         {
           height: PILL_HEIGHT,
           borderRadius: PILL_RADIUS,
-          backgroundColor: theme.secondaryBackground,
-          borderWidth: 1,
-          borderColor: theme.secondaryBorder
+          backgroundColor: theme.secondaryBackground
         }
       ]}
     >

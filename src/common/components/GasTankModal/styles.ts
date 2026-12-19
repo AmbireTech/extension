@@ -38,7 +38,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     overlay: {
       ...StyleSheet.absoluteFill,
-      backgroundColor: 'white',
+      backgroundColor: theme.primaryBackground,
       opacity: 0.5,
       zIndex: 1
     },

@@ -80,6 +80,8 @@ const DappItem = (dapp: DappItemProps) => {
   const getCardBackground = (hovered: boolean) => {
     if (blacklisted === 'BLACKLISTED') return theme.errorBackground
     if (isSuspiciousHosting) return theme.warningBackground
+    // In the manage sheet it is a card inside a sheet, which is grey, and it can't be pressed
+    if (isInSettings) return theme.secondaryBackground
     return hovered ? theme.secondaryBackground : theme.primaryBackground
   }
 
@@ -187,7 +189,7 @@ const DappItem = (dapp: DappItemProps) => {
                 size={40}
                 fallback={fallbackIcon}
                 containerStyle={{
-                  backgroundColor: theme.secondaryBackground,
+                  backgroundColor: theme.fill,
                   borderRadius: getIconTileRadius(40)
                 }}
                 iconScale={1}

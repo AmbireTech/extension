@@ -563,7 +563,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                   bottom: 0,
                   left: 8.5,
                   width: 1,
-                  backgroundColor: theme.secondaryBorder
+                  backgroundColor: theme.separator
                 }}
               />
             )}
@@ -595,7 +595,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
       sizeMultiplierSize,
       t,
       textSize,
-      theme.secondaryBorder,
+      theme.separator,
       theme.secondaryText
     ]
   )
@@ -667,7 +667,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                       style={{
                         height: 1,
                         width: '100%',
-                        backgroundColor: theme.secondaryBorder,
+                        backgroundColor: theme.separator,
                         marginTop: SPACING_SM
                       }}
                     />

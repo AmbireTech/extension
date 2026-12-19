@@ -23,8 +23,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       paddingVertical: SPACING_MI / 2,
       // A pill, as are the segments, which sit evenly 2 in from it
       borderRadius: FLEXIBLE_PILL_RADIUS,
-      backgroundColor:
-        themeType === THEME_TYPES.DARK ? theme.secondaryBackground : theme.tertiaryBackground
+      backgroundColor: theme.fill
     },
     element: {
       ...flexbox.directionRow,

@@ -37,7 +37,7 @@ const PrivacyItemIconTile: FC<Props> = ({ type, style }) => {
           width: TILE_SIZE,
           height: TILE_SIZE,
           borderRadius: getIconTileRadius(TILE_SIZE),
-          backgroundColor: theme.primaryBackground
+          backgroundColor: theme.fill
         },
         style
       ]}
