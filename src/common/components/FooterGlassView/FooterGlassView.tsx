@@ -27,6 +27,8 @@ const params: {
 // The glass hugs its buttons like the iOS 26 bars, its corners concentric with theirs
 const GLASS_PADDING = SPACING_TY
 const GLASS_BORDER_RADIUS = getPillRadius(BUTTON_HEIGHT) + GLASS_PADDING
+/** The height of the floating glass footer with buttons of the regular size, before it is measured */
+export const FOOTER_GLASS_HEIGHT = BUTTON_HEIGHT + 2 * GLASS_PADDING
 
 const FooterGlassView: FC<{
   children: React.ReactNode
