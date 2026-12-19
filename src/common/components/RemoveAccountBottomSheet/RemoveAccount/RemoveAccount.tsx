@@ -263,7 +263,7 @@ const RemoveAccount: FC<Props> = ({ account, onCancel, onRemoved, onExportPress 
         />
       ))}
 
-      <Text fontSize={13} appearance="secondaryText" style={[spacings.mtTy, spacings.mbLg]}>
+      <Text fontSize={14} appearance="secondaryText" style={[spacings.mtTy, spacings.mbLg]}>
         {t(
           "This doesn't affect your funds. It only removes the account from Ambire on this device."
         )}

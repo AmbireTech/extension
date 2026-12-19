@@ -53,12 +53,12 @@ const WebviewDevServerErrorInner = ({ devUrl, isDevServerReachable }: Props) => 
           { backgroundColor: theme.primaryBackground }
         ]}
       >
-        <Text fontSize={13} weight="mono_regular" selectable>
+        <Text fontSize={14} weight="mono_regular" selectable>
           yarn dev:webview
         </Text>
       </View>
       <Text
-        fontSize={13}
+        fontSize={14}
         appearance="tertiaryText"
         style={[spacings.mbTy, { textAlign: 'center' }]}
       >

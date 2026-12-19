@@ -57,7 +57,7 @@ const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {
 
   if (!row.delegatedContractName) {
     return (
-      <Text fontSize={13} appearance="secondaryText">
+      <Text fontSize={14} appearance="secondaryText">
         {t('Not delegated')}
       </Text>
     )
@@ -66,7 +66,7 @@ const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {
   return (
     // Wraps the logo and name onto a second line together when they don't fit
     <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
-      <Text fontSize={13} appearance="secondaryText" style={spacings.mrMi}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mrMi}>
         {t('Delegated to')}
       </Text>
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -76,7 +76,7 @@ const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {
         {row.delegatedContractName === 'METAMASK' && (
           <MetamaskLogo width={14} height={14} style={spacings.mrMi} />
         )}
-        <Text fontSize={13} appearance="successText">
+        <Text fontSize={14} appearance="successText">
           {row.delegatedContractName === 'AMBIRE' && 'Ambire'}
           {row.delegatedContractName === 'METAMASK' && 'MetaMask'}
           {row.delegatedContractName === 'UNKNOWN' && t('an unknown contract')}
@@ -184,7 +184,7 @@ const AccountSmartSettingsScreen = () => {
               <Text fontSize={15} weight="medium" numberOfLines={1}>
                 {account.preferences.label}
               </Text>
-              <Text fontSize={13} appearance="secondaryText">
+              <Text fontSize={14} appearance="secondaryText">
                 {shortenAddress(account.addr, 13)}
               </Text>
             </View>
@@ -222,7 +222,7 @@ const AccountSmartSettingsScreen = () => {
                   <Icon width={22} height={22} color={theme.iconPrimary} />
                 </View>
                 <Text
-                  fontSize={13}
+                  fontSize={14}
                   appearance="secondaryText"
                   style={[flexbox.flex1, spacings.mlSm]}
                 >
@@ -244,7 +244,7 @@ const AccountSmartSettingsScreen = () => {
             <Text fontSize={16} weight="semiBold" style={spacings.mbTy}>
               {t('Networks')}
             </Text>
-            <Text fontSize={13} appearance="secondaryText" style={spacings.mb}>
+            <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
               {t(
                 'Only networks that support this upgrade are listed. More will be added as they support it.'
               )}

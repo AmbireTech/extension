@@ -97,7 +97,7 @@ const CheckRow = React.memo(function CheckRow({ check }: { check: SafeTransactio
       ) : (
         <WarningIcon width={16} height={16} color={theme.warningDecorative} />
       )}
-      <Text fontSize={13} style={[flexbox.flex1, spacings.mlTy]}>
+      <Text fontSize={14} style={[flexbox.flex1, spacings.mlTy]}>
         {t(check.label)}
       </Text>
     </View>
@@ -272,7 +272,7 @@ const SigningRequestDetailsContent = ({
         <View
           style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifyCenter, spacings.pvTy]}
         >
-          <Text fontSize={13} weight="medium" appearance="secondaryText" style={spacings.mrTy}>
+          <Text fontSize={14} weight="medium" appearance="secondaryText" style={spacings.mrTy}>
             {isExpanded ? t('Hide verification details') : t('Show verification details')}
           </Text>
           {isExpanded ? <ChevronUpIcon /> : <ChevronDownIcon />}

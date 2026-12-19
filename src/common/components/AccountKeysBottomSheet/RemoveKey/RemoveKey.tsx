@@ -201,7 +201,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
               ? t('Private key')
               : [deviceName, storedKey?.meta?.deviceModel].filter(Boolean).join(' · ')}
           </Text>
-          <Text fontSize={13} appearance="secondaryText">
+          <Text fontSize={14} appearance="secondaryText">
             {shortenAddress(keyToRemove.addr, 13)}
           </Text>
         </View>
@@ -209,7 +209,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
 
       {!!affectedAccounts.length && (
         <View style={spacings.mbLg}>
-          <Text fontSize={13} weight="medium" appearance="secondaryText" style={spacings.mbTy}>
+          <Text fontSize={14} weight="medium" appearance="secondaryText" style={spacings.mbTy}>
             {affectedAccounts.length === 1
               ? t('Will be removed from 1 account')
               : t('Will be removed from {{count}} accounts', { count: affectedAccounts.length })}

@@ -224,7 +224,7 @@ const MevProtectionSetupSheet = ({
           }
         ]}
       >
-        <Text fontSize={13} weight="semiBold" color={theme.primaryAccent}>
+        <Text fontSize={14} weight="semiBold" color={theme.primaryAccent}>
           {index}
         </Text>
       </View>
@@ -232,7 +232,7 @@ const MevProtectionSetupSheet = ({
         <Text fontSize={14} weight="medium">
           {title}
         </Text>
-        <Text fontSize={13} appearance="secondaryText">
+        <Text fontSize={14} appearance="secondaryText">
           {description}
         </Text>
       </View>
@@ -241,7 +241,7 @@ const MevProtectionSetupSheet = ({
 
   const renderStepOne = () => (
     <>
-      <Text fontSize={13} appearance="secondaryText" style={spacings.mb}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
         {t(
           'Bots watch transactions while they wait to be confirmed. They can push in front of your swap and leave you with a worse price. This is called MEV (Maximal Extractable Value). MEV protection keeps your transaction out of their sight until it is confirmed.'
         )}
@@ -273,8 +273,8 @@ const MevProtectionSetupSheet = ({
         ]}
       >
         <WarningIcon width={18} height={18} color={theme.warningDecorative} />
-        <Text fontSize={13} appearance="secondaryText" style={[spacings.mlSm, flexbox.flex1]}>
-          <Text fontSize={13} weight="medium">
+        <Text fontSize={14} appearance="secondaryText" style={[spacings.mlSm, flexbox.flex1]}>
+          <Text fontSize={14} weight="medium">
             {t("Things it doesn't change. ")}
           </Text>
           {t(
@@ -366,7 +366,7 @@ const MevProtectionSetupSheet = ({
 
   const renderStepTwo = () => (
     <>
-      <Text fontSize={13} appearance="secondaryText" style={spacings.mb}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
         {services.length
           ? t('These services are free. You can change this at any time.')
           : t(
@@ -420,7 +420,7 @@ const MevProtectionSetupSheet = ({
           ) : undefined
       })}
       {!!checkFailure && (
-        <Text fontSize={13} color={theme.errorText} style={spacings.mtTy}>
+        <Text fontSize={14} color={theme.errorText} style={spacings.mtTy}>
           {t(CHECK_FAILURE_MESSAGES[checkFailure], { networkName })}
         </Text>
       )}

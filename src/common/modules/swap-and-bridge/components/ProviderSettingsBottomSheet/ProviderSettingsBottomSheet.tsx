@@ -182,7 +182,7 @@ const SwapProviderSettingsComponent = ({
 
   return (
     <>
-      <Text fontSize={isGrouped ? 13 : 14} appearance="secondaryText" style={spacings.mbTy}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mbTy}>
         {isGrouped
           ? t('Choose who can suggest routes for your swaps and bridges.')
           : t('Choose your providers for suggesting swap and bridge routes.')}

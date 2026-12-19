@@ -169,7 +169,7 @@ const AccountSelectOption = ({
                 ]}
               >
                 <VisibilityToggleIcon width={16} height={16} color={theme.iconPrimary} />
-                <Text fontSize={13} weight="medium" appearance="secondaryText">
+                <Text fontSize={14} weight="medium" appearance="secondaryText">
                   {isHidden ? t('Show') : t('Hide')}
                 </Text>
               </View>
