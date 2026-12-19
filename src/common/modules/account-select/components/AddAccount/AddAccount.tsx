@@ -20,12 +20,11 @@ import EyeIcon from '@common/assets/svg/EyeIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
-import ListRow from '@common/components/ListRow'
+import ListRow, { ListRowIconTile } from '@common/components/ListRow'
 import ListSection from '@common/components/ListSection'
 import { isAmbireIceEnabled, isMobile, isPrivacyPoolsSupported, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import AddPrivacyPoolsAccountBottomSheet from '@common/modules/account-select/components/AddPrivacyPoolsAccountBottomSheet'
 import SavedSeedPhrasesBottomSheet from '@common/modules/account-select/components/SavedSeedPhrasesBottomSheet'
 import useCreateNewSeedAccount from '@common/modules/auth/hooks/useCreateNewSeedAccount'
@@ -36,53 +35,20 @@ import { NfcWalletConfigs } from '@common/modules/hardware-wallets/nfc/wallets'
 import { NfcWalletIcons } from '@common/modules/hardware-wallets/nfc/wallets/icons'
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings, { GROUP_GAP } from '@common/styles/spacings'
-import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
-
-/** The size of the 36 tile, and of a badge icon whose disc fills 20 of its 24 */
-const OPTION_ICON_TILE_SIZE = 36
-const OPTION_BADGE_ICON_SIZE = (OPTION_ICON_TILE_SIZE * 24) / 20
-const OPTION_ICON_SIZE = 20
 
 type AddAccountOption = {
   key: string
   title: string
   subtitle: string
   icon: React.FC<SvgProps>
-  /** A brand mark drawn on its own disc, so it fills the tile instead of sitting on one */
+  /** A brand mark drawn on its own disc. See `ListRowIconTile` */
   isBadge?: boolean
   onPress: () => void
   disabled?: boolean
   testID: string
 }
-
-const OptionIcon = React.memo(
-  ({ icon: Icon, isBadge }: Pick<AddAccountOption, 'icon' | 'isBadge'>) => {
-    const { theme } = useTheme()
-
-    return (
-      <View
-        style={[
-          flexbox.center,
-          {
-            width: OPTION_ICON_TILE_SIZE,
-            height: OPTION_ICON_TILE_SIZE,
-            borderRadius: OPTION_ICON_TILE_SIZE / 2,
-            // White on the grey card; a badge brings its own disc
-            backgroundColor: isBadge ? 'transparent' : theme.primaryBackground
-          }
-        ]}
-      >
-        {isBadge ? (
-          <Icon width={OPTION_BADGE_ICON_SIZE} height={OPTION_BADGE_ICON_SIZE} />
-        ) : (
-          <Icon width={OPTION_ICON_SIZE} height={OPTION_ICON_SIZE} />
-        )}
-      </View>
-    )
-  }
-)
 
 const selectSeeds = (state: AllControllersMappingType['KeystoreController']) => state.seeds
 
@@ -437,7 +403,7 @@ const AddAccount = ({
                 key={option.key}
                 title={option.title}
                 subtitle={option.subtitle}
-                icon={<OptionIcon icon={option.icon} isBadge={option.isBadge} />}
+                icon={<ListRowIconTile icon={option.icon} isBadge={option.isBadge} />}
                 accessory="chevron"
                 onPress={option.onPress}
                 disabled={option.disabled}

@@ -1,21 +1,24 @@
-import { FC, memo } from 'react'
+import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
 import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const SyncDevicesIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
-  width = 64,
-  height = 64,
+/** A phone: an upright frame with a short line near its bottom */
+const PhoneIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
   color,
   ...rest
 }) => {
   const { theme } = useTheme()
+  const iconColor = color || theme.iconPrimary
+
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
       <Path
-        d="M4 15V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1.5M2 18.5h9.5M15.5 10h4a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-8a1.5 1.5 0 0 1 1.5-1.5Z"
-        stroke={color || theme.iconTertiary}
+        d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"
+        stroke={iconColor}
         strokeWidth={getGlyphStrokeWidth(24, width)}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -24,4 +27,4 @@ const SyncDevicesIcon: FC<Omit<SvgProps, 'strokeWidth'>> = ({
   )
 }
 
-export default memo(SyncDevicesIcon)
+export default React.memo(PhoneIcon)
