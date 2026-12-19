@@ -4,7 +4,7 @@ import { isWeb } from '@common/config/env'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import { getPillRadius } from '@common/styles/utils/common'
+import { DISABLED_OPACITY, getPillRadius } from '@common/styles/utils/common'
 import text from '@common/styles/utils/text'
 
 /** The height of the tallest buttons (`large` and `regular`) */
@@ -129,7 +129,7 @@ const getStyles = (theme: ThemeProps) =>
 
     // Default button disabled styles
     disabled: {
-      opacity: 0.5
+      opacity: DISABLED_OPACITY
     }
   })
 

@@ -52,6 +52,7 @@ const selectors = {
     noCollectiblesText: 'no-collectibles-text',
     defiTabButton: 'tab-defi',
     noProtocolsText: 'no-protocols-text',
+    defiPendingUpdateBanner: 'defi-pending-update-banner',
     suggestProtocolText: 'suggest-protocol-text',
     openTicketLink: 'open-ticket-link',
     activityTabButton: 'tab-activity',
@@ -67,6 +68,9 @@ const selectors = {
     swapAndBridgeTransactionText: '//div[contains(text(),"Swap/Bridge")]', // TODO: change once we have id on FE
     activityTabConfirmedPill: '//div[contains(text(),"Confirmed")]',
     confirmedTransactionPill: '(//div[contains(text(),"Confirmed")])[2]', // TODO: chage once we have id on FE
+    activityTransactionDetails: 'activity-transaction-details-step',
+    speedUpPendingTransactionButton: 'speed-up-pending-transaction',
+    cancelPendingTransactionButton: 'cancel-pending-transaction',
     activityTransactionConfirmed: 'activity-confirmed-step',
     fuelGasTankTransactionPill: '//div[contains(text(),"Fuel gas tank with")]', // TODO: chage once we have id on FE,
     grantApprovalText: '//div[contains(text(),"Approve")]', // TODO: change once we have id on FE,
@@ -79,6 +83,12 @@ const selectors = {
     tokenBalance: '[data-testid^="token-balance"]',
     // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
     tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,
+    tokenBalanceDyn: (address: string, chainId: string) => `token-balance-${address}.${chainId}`,
+    // The amount that the transactions waiting for a signature move
+    tokenAwaitingSignature: (address: string, chainId: string) =>
+      `token-awaiting-signature-${address}.${chainId}`,
+    // The amount of a sent transaction that is not confirmed yet
+    tokenConfirming: (address: string, chainId: string) => `token-confirming-${address}.${chainId}`,
     // Renders only once every network of the portfolio has loaded
     tokensListFooter: 'tokens-list-footer',
     networkBase: '//div[text()="Base"]',
@@ -145,6 +155,12 @@ const selectors = {
     feeSpeedMedium: 'option-medium',
     feeSpeedFast: 'option-fast',
     feeSpeedApe: 'option-ape',
+    feeSpeedCustom: 'option-custom',
+    advancedOptionsButton: 'advanced-options-button',
+    customGasMaxFeeInput: 'custom-gas-max-fee-input',
+    saveCustomGasButton: 'save-custom-gas-button',
+    resetCustomGasButton: 'reset-custom-gas-button',
+    replacePendingButton: 'replace-pending-transaction',
     feeTokenInDollars: '//div[contains(text(), "<$") or contains(text(), "$")]',
     confirmingYourTransactionText: 'confirming-your',
     explorer: {
@@ -367,6 +383,13 @@ const selectors = {
   clearSigningAddress: (address: string) => `visualization-address-${address.toLowerCase()}`, // a humanized address, by its full address
   rejectRequestOptionCurrent: 'reject-request-option-current',
   transactionCallDyn: (index: number) => `recipient-address-${index}`, // one card per call on the sign transaction screen
+  // Every card of a call on the sign transaction screen, to count them
+  transactionCalls: '[data-testid^="recipient-address-"]',
+  editApprovalButton: 'edit-approval-button',
+  editApprovalAmountInput: 'edit-approval-amount-input',
+  editApprovalSaveButton: 'edit-approval-save-button',
+  simulationAssetsOut: 'simulation-assets-out',
+  simulationAssetsIn: 'simulation-assets-in',
   // The account select in the header of the dapp connect screen
   dappConnectAccountSelect: 'account-select-toggle',
   dappConnectAccountOption: (addr: string) => `account-select-option-${addr}`,

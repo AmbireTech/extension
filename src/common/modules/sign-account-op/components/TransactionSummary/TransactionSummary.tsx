@@ -269,7 +269,6 @@ const TransactionSummary = ({
     return call.warnings?.map((warning) => {
       return (
         <Label
-          size={size}
           key={`${warning.content}-${warning.address || ''}`}
           text={warning.content}
           type="warning"
@@ -1023,7 +1022,7 @@ const TransactionSummary = ({
         {!call.validationError ? (
           humanizerWarningLabels
         ) : (
-          <Label size={size} key={call.validationError} text={call.validationError} type="error" />
+          <Label key={call.validationError} text={call.validationError} type="error" />
         )}
       </View>
     </ExpandableCard>

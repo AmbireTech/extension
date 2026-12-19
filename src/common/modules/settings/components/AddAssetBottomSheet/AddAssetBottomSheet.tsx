@@ -75,7 +75,11 @@ const AddAssetBottomSheet: FC<Props> = ({
     () =>
       networks.map((n) => ({
         value: n.name,
-        label: <Text weight="medium">{t(n.name)}</Text>,
+        label: (
+          <Text weight="medium" fontSize={14}>
+            {t(n.name)}
+          </Text>
+        ),
         icon: (
           <NetworkIcon
             key={n.chainId.toString()}

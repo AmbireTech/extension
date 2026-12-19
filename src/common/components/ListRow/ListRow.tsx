@@ -7,6 +7,7 @@ import Text from '@common/components/Text'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING, SPACING_SM } from '@common/styles/spacings'
+import { DISABLED_OPACITY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** A one-line row's height, from the design. Two lines or a 40 avatar make it 64 on their own */
@@ -120,7 +121,7 @@ const ListRow = ({
       role="button"
       onPress={onPress}
       disabled={disabled}
-      style={[ROW_STYLE, hoverStyle, disabled && { opacity: 0.4 }]}
+      style={[ROW_STYLE, hoverStyle, disabled && { opacity: DISABLED_OPACITY }]}
       testID={testID}
       {...bindHover}
     >

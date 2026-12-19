@@ -282,7 +282,6 @@ const BaseTokenItem = ({
                     address={address}
                     chainId={chainId}
                     xWalletAmount={token.amount}
-                    tooltipId={`dashboard-x-wallet-legacy-${tokenId}`}
                     testID="dashboard-x-wallet-legacy-badge"
                   />
                 </View>
@@ -343,6 +342,7 @@ const BaseTokenItem = ({
                   amount={pendingToBeSigned}
                   amountFormatted={pendingToBeSignedFormatted}
                   label="awaiting signature"
+                  testID={`token-awaiting-signature-${tokenId}`}
                   backgroundColor={theme.warningBackground}
                   textColor={theme.warningText}
                   Icon={BatchIcon}
@@ -357,6 +357,7 @@ const BaseTokenItem = ({
                   amount={pendingToBeConfirmed}
                   amountFormatted={pendingToBeConfirmedFormatted}
                   label="confirming"
+                  testID={`token-confirming-${tokenId}`}
                   backgroundColor={theme.infoBackground}
                   textColor={theme.infoText}
                   Icon={ClockIcon}

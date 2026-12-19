@@ -14,7 +14,6 @@ const KNOB_SIZE = SWITCH_HEIGHT - KNOB_INSET * 2
 /** How far the knob moves between off and on */
 export const SWITCH_KNOB_TRAVEL = SWITCH_WIDTH - KNOB_SIZE - KNOB_INSET * 2
 export const SWITCH_ANIMATION_DURATION = 200
-export const SWITCH_DISABLED_OPACITY = 0.4
 const KNOB_SHADOW = '0px 3px 8px rgba(0, 0, 0, 0.15), 0px 1px 1px rgba(0, 0, 0, 0.16)'
 
 // A type, not an interface, so it fits `StyleSheet.create`'s index signature

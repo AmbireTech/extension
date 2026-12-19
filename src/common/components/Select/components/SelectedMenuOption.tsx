@@ -8,10 +8,11 @@ import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { DISABLED_OPACITY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-import getStyles, { DEFAULT_SELECT_SIZE, SELECT_SIZE_TO_FONT_SIZE } from '../styles'
+import getStyles from '../styles'
 import { SelectProps } from '../types'
 import { Option } from './MenuOption'
 
@@ -26,6 +27,7 @@ type SelectedMenuOptionProps = Pick<
   | 'hoveredSelectStyle'
   | 'selectBorderWrapperStyle'
   | 'size'
+  | 'hasRoundIcon'
 > & {
   isMenuOpen: boolean
   selectRef: React.RefObject<View>
@@ -44,7 +46,8 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
   selectStyle,
   hoveredSelectStyle,
   selectBorderWrapperStyle,
-  size
+  size,
+  hasRoundIcon
 }) => {
   const { t } = useTranslation()
   const { theme, styles, themeType } = useTheme(getStyles)
@@ -63,7 +66,7 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
       style={[
         styles.selectBorderWrapper,
         // @ts-ignore
-        disabled && { opacity: 0.6, cursor: 'default' },
+        disabled && { opacity: DISABLED_OPACITY, cursor: 'default' },
         selectBorderWrapperStyle
       ]}
       onPress={onPressWrapped}
@@ -76,17 +79,17 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
             size && styles[`${size}Select`],
             // An open full select is outlined like a focused text field
             isMenuOpen && size === 'md' && { borderColor: theme.primaryAccent },
+            // A round icon sits as far from the field's round end as from its top, like the
+            // recipient's avatar. The chevron stays as far in as a field's text
+            (!!value?.icon || hasRoundIcon) && size === 'md' && { paddingLeft: SPACING_TY },
             selectStyle,
             (hovered || isMenuOpen) && hoveredSelectStyle
           ]}
         >
           <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter, spacings.prTy]}>
-            {!!value && <Option item={value} size={size} />}
+            {!!value && <Option item={value} />}
             {!value && (
-              <Text
-                fontSize={SELECT_SIZE_TO_FONT_SIZE[size ?? DEFAULT_SELECT_SIZE]}
-                appearance="secondaryText"
-              >
+              <Text fontSize={14} appearance="secondaryText">
                 {placeholder || t('Select...')}
               </Text>
             )}

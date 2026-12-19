@@ -46,9 +46,6 @@ const getStyles = () =>
     missingDetailsInput: {
       ...spacings.mbTy
     },
-    // The input's own background matches the card, so a border keeps it visible. The semantic
-    // border tokens match the input's background (`secondaryBorder` is white in the light
-    // theme), so this uses the neutral that other input-like fields use for their border
     missingDetailsLookupText: {
       ...spacings.mtSm,
       textAlign: 'center'

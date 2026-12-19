@@ -12,6 +12,15 @@ type Props = {
   signed: string[]
   importedKeys: Key[]
   threshold: number
+  isSignDisabled: boolean
+  /** Replaces the sign button's label while the message can't be signed yet */
+  notReadyButtonText: string | null
+  /** Whether the safety banners have to be held for before the owners can sign */
+  shouldHoldToProceed: boolean
+  holdToProceedButtonType: 'dangerFilled' | 'primary'
+  /** Changes whenever the warnings change, so that a hold has to start over */
+  holdToProceedKey: string
+  onAcknowledgeBanners: () => void
   onReject: (event: GestureResponderEvent) => void
 }
 

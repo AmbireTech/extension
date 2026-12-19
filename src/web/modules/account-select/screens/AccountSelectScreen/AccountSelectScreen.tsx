@@ -9,7 +9,7 @@ import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import FooterGlassView from '@common/components/FooterGlassView'
+import FooterGlassView, { FOOTER_GLASS_HEIGHT } from '@common/components/FooterGlassView'
 import HeaderButton from '@common/components/HeaderButton'
 import LayoutWrapper from '@common/components/LayoutWrapper'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
@@ -64,8 +64,6 @@ const extractTriggerAddAccountSheetParam = (search: string | undefined): boolean
 
 const ACCOUNT_OPTIONS = { markSelected: true }
 const privacyPoolsAccountKeyExtractor = (account: PrivacyPoolsAccountDisplay) => account.seedId
-/** Used until the footer has been measured */
-const FALLBACK_FOOTER_HEIGHT = 88
 
 const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
   state.account
@@ -116,7 +114,8 @@ const AccountSelectScreen = () => {
     // Under the list rather than over it, so the list needs no room for it
     if (isNarrowWebLayout) return 0
 
-    return footerHeight ? footerHeight + SPACING_SM : FALLBACK_FOOTER_HEIGHT
+    // Estimated as the footer it measures, so a list scrolled to its end doesn't move once it does
+    return (footerHeight || FOOTER_GLASS_HEIGHT) + SPACING_SM
   }
   const listBottomInset = getListBottomInset()
   const {

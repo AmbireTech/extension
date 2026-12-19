@@ -4,11 +4,11 @@ import { View } from 'react-native'
 import { Dapp } from '@ambire-common/interfaces/dapp'
 import PlugDisconnectIcon from '@common/assets/svg/PlugDisconnectIcon'
 import Text from '@common/components/Text'
+import { MENU_ITEM_RADIUS } from '@common/components/Dropdown/styles'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 const DisconnectButton = ({
@@ -24,7 +24,7 @@ const DisconnectButton = ({
   const [bindAnim, animStyle, isHovered] = useCustomHover({
     property: 'backgroundColor',
     values: {
-      from: theme.secondaryBackground,
+      from: theme.primaryBackground,
       to: theme.errorBackground
     }
   })
@@ -35,11 +35,11 @@ const DisconnectButton = ({
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.ph,
+        spacings.phTy,
         spacings.pvSm,
         spacings.mbTy,
         animStyle,
-        { borderRadius: BORDER_RADIUS_INNER_CARD }
+        { borderRadius: MENU_ITEM_RADIUS }
       ]}
       onPress={() => {
         dispatch({

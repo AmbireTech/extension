@@ -94,10 +94,9 @@ const PendingTransactionFooter: FC<Props> = ({ submittedAccountOp, isOwnTransact
   )
 
   const buttonStyle = useMemo(
-    () => [styles.footerButton, isMobile && { height: 46 }, { width: '100%' as const }],
+    () => [styles.footerButton, { width: '100%' as const }],
     [styles.footerButton]
   )
-  const buttonSize = isMobile ? 'regular' : 'smaller'
 
   return (
     <View
@@ -114,7 +113,7 @@ const PendingTransactionFooter: FC<Props> = ({ submittedAccountOp, isOwnTransact
             type="danger"
             text={loadingReplacement === 'cancel' ? t('Loading...') : t('Cancel')}
             onPress={handleCancel}
-            size={buttonSize}
+            size="regular"
             hasBottomSpacing={false}
             disabled={isDisabled}
             style={buttonStyle}
@@ -126,7 +125,7 @@ const PendingTransactionFooter: FC<Props> = ({ submittedAccountOp, isOwnTransact
             type="primary"
             text={loadingReplacement === 'speedUp' ? t('Loading...') : t('Speed up')}
             onPress={handleSpeedUp}
-            size={buttonSize}
+            size="regular"
             hasBottomSpacing={false}
             disabled={isDisabled}
             style={buttonStyle}

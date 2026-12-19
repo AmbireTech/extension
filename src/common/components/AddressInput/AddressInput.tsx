@@ -186,12 +186,8 @@ const AddressInput: React.FC<Props> = ({
 
   return (
     <>
-      {label && (
-        <Text fontSize={14} appearance="secondaryText" weight="regular" style={styles.label}>
-          {label}
-        </Text>
-      )}
       <Input
+        label={label}
         {...NO_AUTOFILL_PROPS}
         // Stops the keyboard from adding a space after the dot when typing a domain, like name.eth.
         // Mobile only, because on web it sets `type="url"` on the input.
@@ -215,7 +211,6 @@ const AddressInput: React.FC<Props> = ({
         customBottomLabel={fixNotice || customBottomLabel}
         isValid={!isError && !isValidationInDomainResolvingState && isSuccessShown}
         placeholder={placeholder || addressInputLabel}
-        bottomLabelStyle={styles.bottomLabel}
         info={
           !isError && severity === 'info'
             ? message

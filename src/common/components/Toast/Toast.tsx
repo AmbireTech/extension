@@ -3,7 +3,7 @@ import { View, ViewStyle } from 'react-native'
 
 import Text from '@common/components/Text'
 import { Toast as ToastType } from '@common/contexts/toastContext'
-import useHover, { AnimatedPressable } from '@common/hooks/useHover'
+import { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
@@ -45,7 +45,6 @@ const Toast = ({
   removeToast: (id: number) => void
 }) => {
   const { theme, themeType } = useTheme()
-  const [bindAnim, animStyle] = useHover({ preset: 'opacityInverted' })
   const parsedText = parseTextLinks(text)
   const tone = {
     success: theme.successText,
@@ -66,8 +65,8 @@ const Toast = ({
 
   return (
     <AnimatedPressable
+      // Not faded on hover: it shows up under the cursor of whatever made it, so it would read faded
       onPress={handleDismiss}
-      {...bindAnim}
       style={[
         TOAST_STYLE,
         {
@@ -77,8 +76,7 @@ const Toast = ({
             theme.shadowTone as string,
             0.12
           )}, 0 12px 32px ${hexToRgba(theme.shadowTone as string, 0.28)}`
-        },
-        animStyle
+        }
       ]}
       testID={`${type}-${id}`}
     >

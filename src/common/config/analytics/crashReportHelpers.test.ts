@@ -49,6 +49,19 @@ describe('getReportableAction', () => {
     })
   })
 
+  it('keeps only the type of an action whose params hold a secret', () => {
+    const action = {
+      type: 'AMBIRE_ICE_PASSPHRASE_ANSWER',
+      params: { answer: { passphrase: 'correct horse battery staple' } }
+    } as any
+
+    const result = getReportableAction(action)
+
+    expect(result).toEqual({ type: 'AMBIRE_ICE_PASSPHRASE_ANSWER' })
+    expect(JSON.stringify(result)).not.toContain('correct horse battery staple')
+    expect(action.params.answer.passphrase).toBe('correct horse battery staple')
+  })
+
   const nonMethodActions = [
     { type: 'HANDSHAKE' },
     { type: 'UPDATE_PORT_URL', params: { url: 'https://ambire.com' } },

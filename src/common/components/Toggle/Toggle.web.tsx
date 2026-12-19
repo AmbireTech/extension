@@ -1,12 +1,11 @@
 import React, { useCallback } from 'react'
+import { StyleSheet } from 'react-native'
+
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
+import { DISABLED_OPACITY } from '@common/styles/utils/common'
 
-import getStyles, {
-  SWITCH_ANIMATION_DURATION,
-  SWITCH_DISABLED_OPACITY,
-  SWITCH_KNOB_TRAVEL
-} from './styles'
+import getStyles, { SWITCH_ANIMATION_DURATION, SWITCH_KNOB_TRAVEL } from './styles'
 import { ToggleProps } from './Toggle'
 
 const TRANSITION = `${SWITCH_ANIMATION_DURATION}ms ease`
@@ -20,6 +19,7 @@ const Toggle: React.FC<ToggleProps> = ({
   children,
   disabled,
   stopPropagation,
+  style,
   testID
 }) => {
   const { theme, styles } = useTheme(getStyles)
@@ -42,7 +42,9 @@ const Toggle: React.FC<ToggleProps> = ({
         ...(styles.container as React.CSSProperties),
         display: 'flex',
         cursor: disabled ? 'default' : 'pointer',
-        opacity: disabled ? SWITCH_DISABLED_OPACITY : 1
+        opacity: disabled ? DISABLED_OPACITY : 1,
+        // The caller's style, like on native, e.g. a margin
+        ...(StyleSheet.flatten(style) as React.CSSProperties)
       }}
     >
       <input

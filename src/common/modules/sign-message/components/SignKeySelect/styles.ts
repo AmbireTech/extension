@@ -1,15 +1,15 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import spacings, { SPACING_LG } from '@common/styles/spacings'
+import { getMenuPanelStyle, MENU_ITEM_RADIUS } from '@common/components/Dropdown/styles'
+import spacings, { SPACING_LG, SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_CARD, getDropdownBorderStyle } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
   container: ViewStyle
   overlay: ViewStyle
   title: TextStyle
-  signer: ViewStyle
+  key: ViewStyle
   spinner: ViewStyle
 }
 
@@ -23,13 +23,11 @@ const getStyles = (theme: ThemeProps) =>
           translateY: -SPACING_LG
         }
       ],
-      borderRadius: BORDER_RADIUS_CARD,
-      ...common.shadowPrimary,
-      ...getDropdownBorderStyle(theme),
-      backgroundColor: theme.primaryBackground,
+      // The panel of every menu, with its options 12 in from every side
+      ...getMenuPanelStyle(theme),
+      padding: SPACING_SM,
       // The sign flow can be in a sheet, so the component puts this above the sheets
-      zIndex: 8,
-      overflow: 'hidden'
+      zIndex: 8
     },
     overlay: {
       width: '100%',
@@ -40,16 +38,16 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.backdrop,
       zIndex: 7
     },
+    // The heading of a menu, lined up with the options' content
     title: {
-      ...spacings.pvTy,
-      ...spacings.ph,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder,
-      backgroundColor: theme.secondaryBackground,
-      borderTopLeftRadius: BORDER_RADIUS_CARD,
-      borderTopRightRadius: BORDER_RADIUS_CARD
+      ...spacings.phTy,
+      ...spacings.pbTy
     },
-    signer: { ...spacings.pvSm, ...spacings.ph },
+    // An option of the menu, concentric with its corners
+    key: {
+      borderRadius: MENU_ITEM_RADIUS,
+      overflow: 'hidden'
+    },
     spinner: {
       position: 'absolute',
       top: 0,

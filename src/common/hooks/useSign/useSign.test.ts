@@ -4,6 +4,7 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 
+import { ADDRESS_CHECK_BANNER_IDS } from '@ambire-common/interfaces/phishing'
 import { ISignAccountOpController, SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 
 import useSign, {
@@ -16,6 +17,7 @@ const mockLedgerKey = { addr: '0xeoa', type: 'ledger' }
 const mockQrKey = { addr: '0xeoa', type: 'qr' }
 
 const mockIsLedgerConnected = { value: false }
+const mockIsGasFeeExtreme = { value: false }
 
 const buildSignAccountOpState = (
   overrides: Record<string, unknown> = {}
@@ -187,6 +189,7 @@ const rerender = () => {
 beforeEach(() => {
   jest.clearAllMocks()
   mockIsLedgerConnected.value = false
+  mockIsGasFeeExtreme.value = false
   mockSignAccountOpState.current = buildSignAccountOpState()
 })
 
@@ -339,6 +342,68 @@ describe('useSign - signing flow selection after choosing a key', () => {
 
     expect(getHookResult().renderedButNotNecessarilyVisibleModal).toBe('qr-sign')
     expect(broadcastDispatches()).toHaveLength(1)
+  })
+})
+
+describe('useSign - hold button color', () => {
+  it('stays red for a flagged address when the network fee is extreme too', () => {
+    mockIsGasFeeExtreme.value = true
+    mockSignAccountOpState.current = buildSignAccountOpState({
+      banners: [{ id: ADDRESS_CHECK_BANNER_IDS.BLACKLISTED, type: 'error' }]
+    })
+    mount()
+
+    expect(getHookResult().shouldHoldToProceed).toBe(true)
+    expect(getHookResult().holdToProceedButtonType).toBe('dangerFilled')
+  })
+
+  it('stays accent for an extreme network fee, the banner carries the warning', () => {
+    mockIsGasFeeExtreme.value = true
+    mockSignAccountOpState.current = buildSignAccountOpState({
+      banners: [{ id: 'safe-delegate-call', type: 'warning' }]
+    })
+    mount()
+
+    expect(getHookResult().holdToProceedButtonType).toBe('primary')
+  })
+})
+
+describe('useSign - what a hold covers', () => {
+  const FLAGGED_ADDRESS_BANNER = { id: ADDRESS_CHECK_BANNER_IDS.BLACKLISTED, type: 'error' }
+  const DELEGATE_CALL_BANNER = { id: 'safe-delegate-call', type: 'warning' }
+
+  const setSafeState = (overrides: Record<string, unknown>) => {
+    mockSignAccountOpState.current = buildSignAccountOpState({
+      account: { safeCreation: {} },
+      safeSmartAccountOwners: [],
+      isFeePayerNotLinkedToSafe: true,
+      canBroadcast: false,
+      banners: [DELEGATE_CALL_BANNER],
+      ...overrides
+    })
+  }
+
+  it('starts over for a new warning and for a new fee payer, but not because of the hold itself', () => {
+    setSafeState({})
+    mount()
+    const firstKey = getHookResult().holdToProceedKey
+
+    act(() => {
+      getHookResult().onSignButtonClick()
+    })
+    expect(getHookResult().shouldHoldToProceed).toBe(false)
+    expect(getHookResult().holdToProceedKey).toBe(firstKey)
+
+    setSafeState({ banners: [DELEGATE_CALL_BANNER, FLAGGED_ADDRESS_BANNER] })
+    rerender()
+    expect(getHookResult().shouldHoldToProceed).toBe(true)
+    expect(getHookResult().holdToProceedKey).not.toBe(firstKey)
+
+    // Same warnings as held for, but now the Safe is ready to execute with a payer new to it
+    setSafeState({ canBroadcast: true })
+    rerender()
+    expect(getHookResult().isLinkingNewFeePayerToSafe).toBe(true)
+    expect(getHookResult().holdToProceedKey).not.toBe(firstKey)
   })
 })
 

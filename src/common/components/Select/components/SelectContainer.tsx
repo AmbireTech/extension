@@ -15,7 +15,7 @@ import Search from '@common/components/Search'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { FIELD_LABEL_GAP } from '@common/styles/spacings'
 
 import getStyles, { DEFAULT_SELECT_SIZE } from '../styles'
 import { CommonSelectProps, RenderSelectedOptionParams } from '../types'
@@ -62,6 +62,7 @@ const SelectContainer: FC<Props> = ({
   control,
   children,
   size = DEFAULT_SELECT_SIZE,
+  hasRoundIcon,
   mode = isMobile ? 'bottomSheet' : 'select',
   testID,
   renderSelectedOption,
@@ -153,11 +154,12 @@ const SelectContainer: FC<Props> = ({
   return (
     <View style={[styles.selectContainer, containerStyle]} testID={testID}>
       {!!label && (
+        // The label of a text field: 13 medium, 6 above the select and 16 in
         <Text
           appearance="secondaryText"
-          fontSize={14}
-          weight="regular"
-          style={[spacings.mbMi, labelStyle]}
+          fontSize={13}
+          weight="medium"
+          style={[spacings.ph, { marginBottom: FIELD_LABEL_GAP }, labelStyle]}
         >
           {label}
         </Text>
@@ -178,6 +180,7 @@ const SelectContainer: FC<Props> = ({
           selectStyle={selectStyle}
           hoveredSelectStyle={hoveredSelectStyle}
           size={size}
+          hasRoundIcon={hasRoundIcon}
         />
       )}
 
@@ -195,8 +198,9 @@ const SelectContainer: FC<Props> = ({
                 autoFocus
                 control={control}
                 height={MENU_SEARCH_HEIGHT}
-                // 12 in from the menu's corners, concentric with them, and 8 above the options
-                containerStyle={{ ...spacings.ptSm, ...spacings.phSm, ...spacings.pbTy }}
+                // 12 in from the menu's corners, concentric with them, and 8 above the options. The
+                // menu pads its top
+                containerStyle={{ ...spacings.phSm, ...spacings.pbTy }}
               />
             )}
             {menuHeader}
@@ -213,7 +217,8 @@ const SelectContainer: FC<Props> = ({
                 autoFocus
                 control={control}
                 height={MENU_SEARCH_HEIGHT}
-                containerStyle={{ ...spacings.ptTy, ...spacings.phSm, ...spacings.pbSm }}
+                // The menu pads its bottom
+                containerStyle={{ ...spacings.ptTy, ...spacings.phSm }}
               />
             )}
           </MenuContainer>

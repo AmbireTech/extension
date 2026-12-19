@@ -161,8 +161,6 @@ const QrReaderScreen = () => {
         onPress={handleEnterManually}
         childrenPosition="left"
         hasBottomSpacing={false}
-        containerStyle={{ height: 44 }}
-        style={{ height: 44 }}
       >
         <EditPenIcon width={20} height={20} />
       </Button>

@@ -7,6 +7,7 @@ import LiFiLogo from '@common/assets/svg/LiFiLogo'
 import ShieldCheckFilledIcon from '@common/assets/svg/ShieldCheckFilledIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import UniswapLogo from '@common/assets/svg/UniswapLogo'
+import Badge from '@common/components/Badge'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
@@ -19,7 +20,7 @@ import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { FLEXIBLE_PILL_RADIUS, getIconTileRadius, hexToRgba } from '@common/styles/utils/common'
+import { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { SwapProviderInfo } from '@ambire-common/interfaces/swapAndBridge'
@@ -38,6 +39,7 @@ const ICON_TILE_STYLE = {
   ...flexbox.center
 }
 const ROW_STYLE = { columnGap: SPACING_SM }
+const MEV_BADGE_STYLE = { ...flexbox.alignSelfStart, ...spacings.mtMi }
 
 const selectSwapProviders = (state: AllControllersMappingType['SwapAndBridgeController']) =>
   state.swapProviders
@@ -63,13 +65,13 @@ const ProviderRowComponent = ({
   isEnabled,
   setProviderEnabled,
   isGrouped,
-  isFirst
+  hasSeparator
 }: {
   provider: SwapProviderInfo
   isEnabled: boolean
   setProviderEnabled: (providerId: SwapProviderInfo['id'], isEnabled: boolean) => void
   isGrouped: boolean
-  isFirst: boolean
+  hasSeparator: boolean
 }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
@@ -90,29 +92,12 @@ const ProviderRowComponent = ({
         subtitle={isCowSwap ? undefined : t('No MEV protection')}
         badge={
           isCowSwap && (
-            <View
-              style={[
-                flexbox.directionRow,
-                flexbox.alignCenter,
-                flexbox.alignSelfStart,
-                spacings.mtMi,
-                spacings.phTy,
-                {
-                  backgroundColor: theme.successBackground,
-                  // A 22 pill, the height of a badge
-                  height: 22,
-                  borderRadius: FLEXIBLE_PILL_RADIUS
-                }
-              ]}
-            >
+            <Badge type="success" text={t('MEV protected')} isIconLeading style={MEV_BADGE_STYLE}>
               <ShieldCheckFilledIcon width={10} height={12} color={theme.successText} />
-              <Text fontSize={12} weight="medium" color={theme.successText} style={spacings.mlMi}>
-                {t('MEV protected')}
-              </Text>
-            </View>
+            </Badge>
           )
         }
-        isFirst={isFirst}
+        hasSeparator={hasSeparator}
         isOn={isEnabled}
         onToggle={onValueChange}
         toggleTestID={toggleTestID}
@@ -135,28 +120,14 @@ const ProviderRowComponent = ({
           </Text>
         )}
         {provider.id === COW_SWAP_PROVIDER_ID && (
-          <View
-            style={[
-              flexbox.directionRow,
-              flexbox.alignCenter,
-              flexbox.alignSelfStart,
-              spacings.mtMi,
-              spacings.phTy,
-              {
-                // A 22 pill, the height of a badge
-                height: 22,
-                borderRadius: FLEXIBLE_PILL_RADIUS,
-                backgroundColor: theme.accentTint,
-                borderColor: hexToRgba(theme.primaryAccent, 0.4),
-                borderWidth: 1
-              }
-            ]}
+          <Badge
+            type="primaryAccent"
+            text={t('MEV protected')}
+            isIconLeading
+            style={MEV_BADGE_STYLE}
           >
             <ShieldCheckFilledIcon width={10} height={12} color={theme.primaryAccent} />
-            <Text fontSize={12} weight="medium" color={theme.primaryAccent} style={spacings.mlMi}>
-              {t('MEV protected')}
-            </Text>
-          </View>
+          </Badge>
         )}
       </View>
       <Toggle testID={toggleTestID} isOn={isEnabled} onToggle={onValueChange} />
@@ -232,7 +203,7 @@ const SwapProviderSettingsComponent = ({
             isEnabled={!disabledSwapProviderIds.includes(provider.id)}
             setProviderEnabled={setProviderEnabled}
             isGrouped={isGrouped}
-            isFirst={index === 0}
+            hasSeparator={index < swapProviders.length - 1}
           />
         ))}
       </View>

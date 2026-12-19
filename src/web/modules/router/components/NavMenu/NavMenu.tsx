@@ -1,17 +1,19 @@
-import React, { useEffect } from 'react'
+import React, { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
+import LockIcon from '@common/assets/svg/LockIcon'
 import MaximizeIcon from '@common/assets/svg/MaximizeIcon'
 import BackButton from '@common/components/BackButton'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import HeaderButton from '@common/components/HeaderButton'
+import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import SettingsMenu from '@common/modules/settings/components/SettingsMenu'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 import { getUiType } from '@common/utils/uiType'
@@ -22,15 +24,28 @@ import {
 } from '@web/components/TabLayoutWrapper/TabLayoutWrapper'
 import commonWebStyles from '@web/styles/utils/common'
 
+import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
 export { SOCIAL } from '@common/modules/settings/components/SettingsMenu'
 
 const { isTab } = getUiType()
 const expandViewTooltipId = 'expand-view-tooltip'
+const lockTooltipId = 'lock-wallet-tooltip'
+
+const selectHasPasswordSecret = (state: AllControllersMappingType['KeystoreController']) =>
+  state.hasPasswordSecret
 
 const NavMenu = () => {
   const { t } = useTranslation()
   const { navigate } = useNavigation()
   const { theme } = useTheme()
+  // Without a password there is nothing to unlock with, so the wallet can't be locked
+  const { state: hasPasswordSecret } = useController('KeystoreController', selectHasPasswordSecret)
+  const { dispatch: mainDispatch } = useController('MainController')
+
+  const handleLock = useCallback(() => {
+    mainDispatch({ type: 'method', params: { method: 'lock', args: [] } })
+  }, [mainDispatch])
 
   useEffect(() => {
     if (isTab) {
@@ -46,7 +61,25 @@ const NavMenu = () => {
       footerStyle={{ maxWidth: tabLayoutWidths.xl }}
       header={
         <HeaderWithTitle title={t('Menu')}>
-          <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, { columnGap: SPACING_TY }]}>
+            {!!hasPasswordSecret && (
+              <HeaderButton
+                testID="menu-lock-button"
+                icon={
+                  <LockIcon
+                    color={theme.primaryText}
+                    dataSet={createGlobalTooltipDataSet({
+                      id: lockTooltipId,
+                      content: t('Lock wallet')
+                    })}
+                    width={24}
+                    height={24}
+                  />
+                }
+                accessibilityLabel={t('Lock wallet')}
+                onPress={handleLock}
+              />
+            )}
             <HeaderButton
               icon={
                 <MaximizeIcon

@@ -19,7 +19,6 @@ import MevProtectionServiceIcon from './MevProtectionServiceIcon'
 const ICON_WIDTH = 22
 /** The service's icon sits under the shield, so its name lines up with the title */
 const SERVICE_ICON_SLOT: ViewStyle = { width: ICON_WIDTH, alignItems: 'center' }
-/** The toggle's track keeps room for a label by default, which would push it off the edge */
 
 type Props = {
   chainId: bigint

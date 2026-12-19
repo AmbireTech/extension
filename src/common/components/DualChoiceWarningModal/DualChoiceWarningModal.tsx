@@ -164,7 +164,7 @@ const DualChoiceWarningModal = ({
           onPress={onPrimaryButtonPress}
           type={type === 'error' ? 'dangerFilled' : 'primary'}
           hasBottomSpacing={false}
-          size={isCompactLayout ? 'regular' : 'smaller'}
+          size="regular"
           style={isCompactLayout ? { flexGrow: 1 } : undefined}
           {...primaryButtonProps}
         />
@@ -174,7 +174,7 @@ const DualChoiceWarningModal = ({
             onPress={onSecondaryButtonPress}
             type="secondary"
             hasBottomSpacing={false}
-            size={isCompactLayout ? 'regular' : 'smaller'}
+            size="regular"
             {...secondaryButtonProps}
             style={[
               isCompactLayout ? { flexGrow: 1 } : spacings.mrLg,

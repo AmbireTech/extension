@@ -71,8 +71,6 @@ const SafeImportByOwnerScreen = () => {
                     // The onboarding panel is too narrow to fit a full address
                     withShortenedAddresses
                     includeSelectedAccount
-                    // The parent has the same color as the default input background, so use the focused
-                    // input color to keep the input visible and the same before and after focus
                     // Nothing can be searched until the user turns sync back on
                     disabled={!isSafeApiEnabled}
                   />

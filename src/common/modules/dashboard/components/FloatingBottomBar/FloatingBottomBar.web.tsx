@@ -35,13 +35,18 @@ const FloatingBottomBar: React.FC<FloatingBottomBarProps> = ({
       ]}
     >
       <GlassView borderRadius={28} cssStyle={{ pointerEvents: 'all' }} isSimpleBlur={false}>
-        <View style={[spacings.phTy, spacings.pvTy, flexbox.directionRow, flexbox.alignCenter]}>
+        <View
+          style={[
+            spacings.phTy,
+            spacings.pvTy,
+            flexbox.directionRow,
+            flexbox.alignCenter,
+            // The pill groups its buttons into one control: 4 between them, 8 in from its 28 corners
+            { columnGap: SPACING_MI }
+          ]}
+        >
           {!!control && <DashboardSearch control={control} placeholder={searchPlaceholder} />}
-          {!!networkFilterTab && (
-            <View style={control ? { marginLeft: SPACING_MI } : undefined}>
-              <SelectNetwork currentTab={networkFilterTab} />
-            </View>
-          )}
+          {!!networkFilterTab && <SelectNetwork currentTab={networkFilterTab} />}
           {displayCurrentApp && <CurrentApp />}
         </View>
       </GlassView>

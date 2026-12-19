@@ -13,6 +13,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Account } from '@ambire-common/interfaces/account'
 import { Network } from '@ambire-common/interfaces/network'
 import NetworksIcon from '@common/assets/svg/NetworksIcon'
+import Avatar from '@common/components/Avatar'
 import NetworkIcon from '@common/components/NetworkIcon'
 import AccountOption from '@common/components/Option/AccountOption'
 import Pagination from '@common/components/Pagination'
@@ -76,7 +77,11 @@ const HistorySettingsPage: FC<Props> = ({
   const ALL_NETWORKS_OPTION = useMemo(
     () => ({
       value: 'all',
-      label: <Text weight="medium">All networks</Text>,
+      label: (
+        <Text weight="medium" fontSize={14}>
+          All networks
+        </Text>
+      ),
       icon: (
         <View
           style={[
@@ -109,7 +114,18 @@ const HistorySettingsPage: FC<Props> = ({
   const accountsOptions: SelectValue[] = useMemo(() => {
     return accounts.map((acc) => ({
       value: acc.addr,
-      label: <AccountOption acc={acc} />,
+      // As the option's icon, so the select places it like every other round icon
+      icon: (
+        <Avatar
+          pfp={acc.preferences.pfp}
+          address={acc.addr}
+          size={32}
+          smartAccountType={(acc.creation && 'Ambire') || (acc.safeCreation && 'Safe')}
+          // The option already spaces its icon from the text
+          style={spacings.pr0}
+        />
+      ),
+      label: <AccountOption acc={acc} withAvatar={false} />,
       extraSearchProps: { accountLabel: acc.preferences.label }
     }))
   }, [accounts])
@@ -119,7 +135,11 @@ const HistorySettingsPage: FC<Props> = ({
       ALL_NETWORKS_OPTION,
       ...networks.map((n) => ({
         value: n.name,
-        label: <Text weight="medium">{n.name}</Text>,
+        label: (
+          <Text weight="medium" fontSize={14}>
+            {n.name}
+          </Text>
+        ),
         icon: <NetworkIcon key={n.chainId.toString()} id={n.chainId.toString()} />
       }))
     ],

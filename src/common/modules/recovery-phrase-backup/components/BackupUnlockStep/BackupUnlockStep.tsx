@@ -96,7 +96,6 @@ const BackupUnlockStep = ({
             error={unlockErrorMessage}
             onSubmitEditing={handleStartWithPassword}
             containerStyle={[spacings.mbXl as ViewStyle, common.fullWidth]}
-            // The sheet itself is on primaryBackground, so the field needs to stand out from it
           />
         )}
         <Button

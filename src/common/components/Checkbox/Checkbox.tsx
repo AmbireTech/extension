@@ -5,11 +5,10 @@ import CheckIcon from '@common/assets/svg/CheckIcon'
 import Text, { Props as TextProps } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
-import { hexToRgba } from '@common/styles/utils/common'
+import { DISABLED_OPACITY, hexToRgba } from '@common/styles/utils/common'
 
 import styles, { CHECKBOX_CHECK_SIZE } from './styles'
 
-const DISABLED_OPACITY = 0.4
 // Grows the 24 circle towards a 44 tap target
 const HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 }
 
@@ -47,7 +46,7 @@ const Checkbox = ({
 
   const checkedFill = isDestructive ? theme.errorFill : theme.primaryAccent
   // White on the red fill in both themes, like a filled destructive button
-  const checkColor = isDestructive ? theme.onInverse : theme.onAccent
+  const checkColor = isDestructive ? theme.onStatusFill : theme.onAccent
   const circleStyle = [
     styles.checkbox,
     value
