@@ -99,7 +99,7 @@ const AccountSelectOption = ({
         />
       </View>
       <View style={[flexbox.flex1, { minWidth: 0 }, isHidden && { opacity: HIDDEN_OPACITY }]}>
-        <Text fontSize={15} weight="medium" numberOfLines={1}>
+        <Text fontSize={16} weight="medium" numberOfLines={1}>
           {account.preferences.label}
         </Text>
         <AccountAddress {...reverseLookup} address={account.addr} fontSize={12} withCopy={false} />

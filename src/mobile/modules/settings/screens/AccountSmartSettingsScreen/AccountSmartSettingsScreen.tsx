@@ -181,7 +181,7 @@ const AccountSmartSettingsScreen = () => {
           >
             <Avatar pfp={account.preferences.pfp} address={account.addr} size={36} />
             <View style={flexbox.flex1}>
-              <Text fontSize={15} weight="medium" numberOfLines={1}>
+              <Text fontSize={16} weight="medium" numberOfLines={1}>
                 {account.preferences.label}
               </Text>
               <Text fontSize={14} appearance="secondaryText">
@@ -350,7 +350,7 @@ const AccountSmartSettingsScreen = () => {
                   >
                     <NetworkIcon id={row.network.chainId.toString()} size={32} />
                     <View style={[flexbox.flex1, spacings.mhSm]}>
-                      <Text fontSize={15} weight="medium" style={spacings.mbMi}>
+                      <Text fontSize={16} weight="medium" style={spacings.mbMi}>
                         {row.network.name}
                       </Text>
                       <NetworkStatus row={row} />

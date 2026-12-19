@@ -99,7 +99,7 @@ const SafeOwnerAddress = React.memo(function SafeOwnerAddress({
         <HumanizerAddress
           address={address}
           chainId={chainId}
-          fontSize={15}
+          fontSize={16}
           numberOfLines={1}
           hideActions
           actionsMode="inline"

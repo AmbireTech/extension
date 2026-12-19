@@ -36,8 +36,8 @@ const ICON_MAP = {
 }
 
 /** The notice's sizes, from the design: an icon over a bold title and the text, all centred */
-const TITLE_FONT_SIZE = 15
-const TEXT_FONT_SIZE = 13
+const TITLE_FONT_SIZE = 16
+const TEXT_FONT_SIZE = 14
 const TEXT_LINE_HEIGHT = 18
 const ICON_SIZE = 24
 

@@ -970,7 +970,7 @@ const Estimation = ({
         ]}
       >
         <Text
-          fontSize={15}
+          fontSize={16}
           weight="semiBold"
           numberOfLines={1}
           style={[flexbox.flex1, spacings.plTy]}

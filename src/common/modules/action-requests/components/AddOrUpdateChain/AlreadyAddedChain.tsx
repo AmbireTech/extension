@@ -39,7 +39,7 @@ const AlreadyAddedChain = ({ networkAlreadyAdded, successStateText }: AlreadyAdd
         <Text fontSize={20} weight="medium" style={spacings.mb}>
           {networkAlreadyAdded.name} {t('Network')}
         </Text>
-        <Text fontSize={15} appearance="secondaryText">
+        <Text fontSize={16} appearance="secondaryText">
           {successStateText}
         </Text>
       </View>

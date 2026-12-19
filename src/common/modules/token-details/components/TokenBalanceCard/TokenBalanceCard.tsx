@@ -71,10 +71,10 @@ const TokenBalanceCard = ({
         <View style={styles.tokenInfo}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
             <Text
-              fontSize={15}
+              fontSize={16}
               selectable
               weight="semiBold"
-              style={{ ...spacings.mrSm, lineHeight: 20 }}
+              style={{ ...spacings.mrSm, lineHeight: 22 }}
             >
               {symbol}
             </Text>
@@ -123,7 +123,7 @@ const TokenBalanceCard = ({
           )}
         </View>
         <View style={flexbox.alignEnd}>
-          <Text fontSize={15} weight="number_bold" style={{ lineHeight: 20 }}>
+          <Text fontSize={16} weight="number_bold" style={{ lineHeight: 22 }}>
             {balanceUSDFormatted}
           </Text>
           {typeof change24h === 'number' && (

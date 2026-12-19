@@ -54,7 +54,7 @@ const ICON_MAP = {
 }
 
 /** The inline notice's padding, text and icon sizes, from the design */
-const NOTICE_FONT_SIZE = 13
+const NOTICE_FONT_SIZE = 14
 const NOTICE_LINE_HEIGHT = 18
 const NOTICE_ICON_SIZE = 20
 // The icon is a bit taller than a line, so it sits centered on the first line
