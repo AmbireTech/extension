@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react'
 import { View, ViewStyle } from 'react-native'
 
+import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
 import SectionHeading from '@common/components/SectionHeading'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
@@ -21,6 +22,7 @@ interface Props {
 /** A group of `ListRow`s in one card, under an optional heading, like an iOS grouped list */
 const ListSection = ({ title, children, style, testID }: Props) => {
   const { theme } = useTheme()
+  const isInsideBottomSheet = useIsInsideBottomSheet()
   // Without the empty slots of rows that are shown only sometimes, so the last row is the real one
   const rows = React.Children.toArray(children).filter(React.isValidElement)
 
@@ -30,7 +32,10 @@ const ListSection = ({ title, children, style, testID }: Props) => {
       <View
         style={{
           borderRadius: BORDER_RADIUS_CARD,
-          backgroundColor: theme.primaryBackground,
+          // White on the page, grey in a sheet, which is white itself
+          backgroundColor: isInsideBottomSheet
+            ? theme.secondaryBackground
+            : theme.primaryBackground,
           overflow: 'hidden'
         }}
       >
