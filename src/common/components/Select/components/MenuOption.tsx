@@ -78,7 +78,8 @@ const MenuOption = React.memo(
     onHoverOut,
     disabled,
     size,
-    mode
+    mode,
+    hasRoundIcon
   }: {
     sectionIndex: number
     index: number
@@ -94,6 +95,7 @@ const MenuOption = React.memo(
     disabled?: boolean
     size: SelectProps['size']
     mode: SelectProps['mode']
+    hasRoundIcon?: SelectProps['hasRoundIcon']
   }) => {
     const { theme, styles } = useTheme(getStyles)
 
@@ -113,6 +115,7 @@ const MenuOption = React.memo(
           styles.menuOption,
           size && styles[`${size}MenuOption`],
           mode === 'select' && styles.dropdownMenuOption,
+          mode === 'select' && (!!item.icon || hasRoundIcon) && styles.menuOptionWithIcon,
           mode === 'bottomSheet' && styles.sheetMenuOption,
           !!height && { height },
           isSelected && {

@@ -3,7 +3,7 @@ import { ImageStyle, StyleSheet, ViewProps, ViewStyle } from 'react-native'
 import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
 import { DROPDOWN_BORDER_RADIUS } from '@common/components/Dropdown/styles'
 import { isMobile } from '@common/config/env'
-import spacings, { BLOCK_GAP, ICON_TEXT_GAP, SPACING_SM } from '@common/styles/spacings'
+import spacings, { BLOCK_GAP, ICON_TEXT_GAP, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
 import { INPUT_BORDER_WIDTH } from '@common/components/Input/styles'
 import common, {
@@ -22,6 +22,7 @@ interface Style {
   menuContainer: ViewStyle
   menuOption: ViewProps
   dropdownMenuOption: ViewStyle
+  menuOptionWithIcon: ViewStyle
   smMenuOption: ViewStyle
   mdMenuOption: ViewStyle
   sheetMenuOption: ViewStyle
@@ -102,6 +103,10 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     dropdownMenuOption: {
       marginHorizontal: SPACING_SM,
       borderRadius: getConcentricRadius(DROPDOWN_BORDER_RADIUS, SPACING_SM)
+    },
+    // A round icon sits as far from the row's round end as from its top, like in the select
+    menuOptionWithIcon: {
+      paddingLeft: SPACING_TY
     },
     sheetMenuOption: {
       borderRadius: BORDER_RADIUS_INNER_CARD

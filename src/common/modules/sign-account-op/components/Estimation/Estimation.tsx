@@ -993,7 +993,8 @@ const Estimation = ({
             payValue || (isSafeFeePayerChoiceRequired ? chooseSafeFeePayerOption : NO_FEE_OPTIONS)
           }
           disabled={isFeeTokenSelectDisabled}
-          selectStyle={spacings.ph}
+          // Every fee option starts with its token's icon. Without one, only a line of text is shown
+          hasRoundIcon={!!payValue}
           defaultValue={payValue ?? undefined}
           withSearch={!!payOptionsPaidByUsOrGasTank.length || !!payOptionsPaidByEOA.length}
           stickySectionHeadersEnabled

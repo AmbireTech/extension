@@ -62,6 +62,7 @@ const SelectContainer: FC<Props> = ({
   control,
   children,
   size = DEFAULT_SELECT_SIZE,
+  hasRoundIcon,
   mode = isMobile ? 'bottomSheet' : 'select',
   testID,
   renderSelectedOption,
@@ -179,6 +180,7 @@ const SelectContainer: FC<Props> = ({
           selectStyle={selectStyle}
           hoveredSelectStyle={hoveredSelectStyle}
           size={size}
+          hasRoundIcon={hasRoundIcon}
         />
       )}
 

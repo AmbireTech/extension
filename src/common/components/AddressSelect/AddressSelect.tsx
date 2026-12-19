@@ -760,6 +760,8 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
         sections={sections}
         headerHeight={32}
         menuOptionHeight={54}
+        // Every contact and account starts with its avatar
+        hasRoundIcon
         withSearch={false}
         renderSectionHeader={renderSectionHeader}
         renderSelectedOption={renderSelectedOption}
