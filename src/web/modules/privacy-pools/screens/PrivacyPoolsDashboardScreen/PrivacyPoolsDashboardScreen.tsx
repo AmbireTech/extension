@@ -127,6 +127,8 @@ const PrivacyPoolsDashboardScreen = () => {
           <Alert
             type="info"
             title={t('First sync')}
+            // The 8 every dashboard banner keeps below it, so the tabs sit as far from it
+            style={spacings.mbTy}
             text={t(
               'Reading {{networks}} for the first time. This happens once and usually takes under a minute. Keep the wallet unlocked - you can use your other accounts meanwhile.',
               { networks: firstSyncNetworkNames.join(', ') }
