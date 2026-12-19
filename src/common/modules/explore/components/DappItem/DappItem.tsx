@@ -131,7 +131,8 @@ const DappItem = (dapp: DappItemProps) => {
     <View testID="dapp-wrapper" style={styles.dappItemWrapper}>
       <Container {...(containerProps as any)}>
         <AnimatedPressable
-          style={[styles.container, animStyle]}
+          // In the Manage app sheet it's a card among cards, so its content sits 16 in like theirs
+          style={[styles.container, !!isInSettings && spacings.ph, animStyle]}
           onPress={() => {
             if (onPressOverride) {
               onPressOverride()
