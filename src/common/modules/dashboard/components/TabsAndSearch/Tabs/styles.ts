@@ -5,7 +5,7 @@ import { getConcentricRadius, getPillRadius, hexToRgba } from '@common/styles/ut
 import flexbox from '@common/styles/utils/flexbox'
 
 /** Height of the segmented control that switches the dashboard pages */
-export const TABS_HEIGHT = 40
+export const TABS_HEIGHT = 36
 /** Gap between the control's edge and the selected segment */
 export const TABS_PADDING = 3
 
