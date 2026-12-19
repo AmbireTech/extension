@@ -27,7 +27,8 @@ const CurrentApp = () => {
           style: {
             width: 40,
             height: 40,
-            backgroundColor: !isBlacklisted ? theme.primaryBackground : theme.errorBackground,
+            // See-through grey, so the circle shows on the glass in both themes until the bar is redesigned
+            backgroundColor: !isBlacklisted ? theme.fill : theme.errorBackground,
             borderRadius: 20,
             ...flexbox.center,
             ...(isBlacklisted && !currentDapp.isConnected ? ({ cursor: 'default' } as any) : {})

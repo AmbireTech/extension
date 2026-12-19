@@ -96,9 +96,8 @@ const DashboardSearch: FC<Props> = ({ control, placeholder }) => {
               style={{
                 width: 40,
                 height: 40,
-                backgroundColor: isSearchFieldDisplayed
-                  ? theme.tertiaryBackground
-                  : theme.primaryBackground,
+                // See-through grey, so the circle shows on the glass in both themes until the bar is redesigned
+                backgroundColor: isSearchFieldDisplayed ? theme.tertiaryBackground : theme.fill,
                 borderRadius: 20,
                 ...flexbox.center
               }}
