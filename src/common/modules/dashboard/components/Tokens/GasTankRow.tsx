@@ -78,9 +78,17 @@ const GasTankRow = ({ onPress }: Props) => {
       ? `${SAFE_GAS_TANK_BANNER_DISMISSED_STORAGE_KEY_PREFIX}:${accountAddr.toLowerCase()}`
       : null
 
+  const gasTankState = portfolio?.portfolioState?.gasTank
+  // Right after an account switch there is no result yet, which isn't an error: it's loading
+  const isGasTankLoading =
+    !portfolio.isReadyToVisualize ||
+    !gasTankState ||
+    (gasTankState.isLoading && !gasTankState.result)
+
   const rowState = useMemo(() => {
     if (!canUseGasTank) return 'generic'
     if (!isGasTankEnabled) return 'disabled'
+    if (isGasTankLoading) return 'loading'
     if (totalBalanceGasTankDetails.token === null) return 'error'
     if (totalBalanceGasTankDetails.balanceUSDFormatted) return 'balance'
 
@@ -88,6 +96,7 @@ const GasTankRow = ({ onPress }: Props) => {
   }, [
     canUseGasTank,
     isGasTankEnabled,
+    isGasTankLoading,
     totalBalanceGasTankDetails.balanceUSDFormatted,
     totalBalanceGasTankDetails.token
   ])
@@ -152,7 +161,7 @@ const GasTankRow = ({ onPress }: Props) => {
       : `${totalBalanceGasTankDetails.balanceUSDFormatted}`
 
   const renderValue = () => {
-    if (!portfolio.isReadyToVisualize) {
+    if (!portfolio.isReadyToVisualize || rowState === 'loading') {
       return (
         <SkeletonLoader
           lowOpacity
