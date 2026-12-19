@@ -1,11 +1,10 @@
 import React from 'react'
-import { ColorValue, Pressable, View } from 'react-native'
+import { ColorValue, Pressable, TextStyle, View, ViewStyle } from 'react-native'
 
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import LoadingPulse from '@common/components/LoadingPulse'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import Text from '@common/components/Text'
-import { isiOS, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -13,9 +12,12 @@ import { privateValue } from '@common/utils/ui'
 
 // Shared so both the balance amount and its skeleton have the same height;
 // otherwise showing/hiding the refresh button next to it causes a layout shift.
-export const BALANCE_HEIGHT = 40
+export const BALANCE_HEIGHT = 46
 export const BALANCE_SKELETON_WIDTH = 180
 export const THRESHOLD_AMOUNT_TO_HIDE_BALANCE_DECIMALS = 10000
+
+const AMOUNT_STYLE: ViewStyle = { ...flexbox.directionRow, alignItems: 'baseline' }
+const LINE_STYLE: TextStyle = { lineHeight: BALANCE_HEIGHT }
 
 type Variant = 'skeleton' | 'ready' | 'cached'
 
@@ -62,13 +64,14 @@ const DashboardBalance: React.FC<Props> = ({
   const [integerPart, decimalPart] = formattedAmount.split('.')
 
   const amount = (
-    <Pressable testID={testID} onPress={onPress} style={[flexbox.directionRow, flexbox.alignEnd]}>
+    // The cents sit on the dollars' baseline, and both lines are the balance's height, so the
+    // amount is centred in it on every platform
+    <Pressable testID={testID} onPress={onPress} style={AMOUNT_STYLE}>
       <Text
-        fontSize={34}
+        fontSize={40}
         shouldScale={false}
         weight="number_bold"
-        // Line height should be constant based on font size, not on parent height
-        style={!isWeb ? { lineHeight: 36 } : { lineHeight: 28 }}
+        style={LINE_STYLE}
         color={color}
         testID="total-portfolio-amount-integer"
       >
@@ -78,11 +81,11 @@ const DashboardBalance: React.FC<Props> = ({
         !isPrivacyModeEnabled &&
         typeof decimalPart === 'string' && (
           <Text
-            fontSize={20}
+            fontSize={22}
             shouldScale={false}
             weight="number_bold"
             color={color}
-            style={!isWeb ? { lineHeight: isiOS ? 30 : 28 } : { lineHeight: 20 }}
+            style={LINE_STYLE}
           >
             {t('.')}
             {decimalPart}
