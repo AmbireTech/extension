@@ -183,7 +183,7 @@ const ThemeColors = {
   },
   /** A row card among the dashboard's bare rows, like Gas Tank above the tokens */
   rowCardBackground: {
-    [THEME_TYPES.LIGHT]: '#F9F8FE',
+    [THEME_TYPES.LIGHT]: '#F0EDFB',
     [THEME_TYPES.DARK]: 'rgba(226, 215, 255, 0.07)'
   },
   /**
