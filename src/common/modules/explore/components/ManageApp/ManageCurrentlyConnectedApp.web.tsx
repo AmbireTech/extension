@@ -103,6 +103,8 @@ const ManageApp = ({
     top?: number
     bottom?: number
     left: number
+    /** The room left between the trigger and the screen's edge, so the menu never touches it */
+    maxHeight?: number
     isAbove: boolean
     // Horizontal offset of the trigger's center within the menu, used as the scale origin
     originX: number
@@ -135,8 +137,8 @@ const ManageApp = ({
       const positionAbove = hasSpaceAbove || (!hasSpaceBelow && spaceAbove >= spaceBelow)
 
       const verticalPos = positionAbove
-        ? { bottom: screenHeight - pageY + GAP }
-        : { top: pageY + height + GAP }
+        ? { bottom: screenHeight - pageY + GAP, maxHeight: spaceAbove - 2 * GAP }
+        : { top: pageY + height + GAP, maxHeight: spaceBelow - 2 * GAP }
 
       let left = pageX - SPACING_SM
       // Doesn't fit to the right of the trigger, so push it as far right as the viewport allows
@@ -264,6 +266,8 @@ const ManageApp = ({
               top: position.top,
               bottom: position.bottom,
               left: position.left,
+              // The network list shrinks to fit, see `NetworkSelector`
+              maxHeight: position.maxHeight,
               zIndex: BOTTOM_SHEET_Z_INDEX - 1,
               transform: [
                 {

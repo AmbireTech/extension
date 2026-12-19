@@ -169,7 +169,8 @@ const NetworkSelector = ({
   )
 
   return (
-    <View>
+    // Shrinks with the menu when the screen is too short, so the network list scrolls instead
+    <View style={{ flexShrink: 1, minHeight: 0 }}>
       {isAbove && networkList}
       {isAbove && searchInput}
       <AnimatedPressable
