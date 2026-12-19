@@ -13,9 +13,11 @@ interface Style {
 
 // One line of badges under the avatar, the label and the address, with a separator between
 // them. Rows whose badges wrap are taller, which they report to the list, see `onExtraHeightChange`.
-// On mobile: 2 border + 2 * 12 padding + 36 avatar + 12 + 1 separator + 12 + 20 badges (26 on web).
-// More than the content needs would be left empty below the badges, as the row is at least this tall
-export const ACCOUNT_SELECT_ACCOUNT_HEIGHT = isWeb ? 113 : 107
+// The list places its rows by this height, so a row taller by even a fraction moves a list opened
+// on a selected account once the rows above it render. Rows are at least this tall, so a whole
+// number at or above what the content measures makes every row exactly this tall: 88.4 on web
+// (its text is scaled), so 115, and up to 84 on iOS, so 110
+export const ACCOUNT_SELECT_ACCOUNT_HEIGHT = isWeb ? 115 : 110
 export const ACCOUNT_SELECT_ACCOUNT_MB = SPACING_TY
 /** Also the size of the icons in place of it in rows like it, see `SyncOptionRow` */
 export const ACCOUNT_AVATAR_SIZE = 36

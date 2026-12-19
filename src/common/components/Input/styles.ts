@@ -1,10 +1,10 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import { isAndroid, isWeb } from '@common/config/env'
+import { isAndroid } from '@common/config/env'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import spacings, { BLOCK_GAP, FIELD_LABEL_GAP } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import { getPillRadius } from '@common/styles/utils/common'
+import { DISABLED_OPACITY, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 export interface Style {
@@ -24,10 +24,12 @@ export interface Style {
   customBottomLabelContainer: ViewStyle
 }
 
-export const INPUT_HEIGHT = 48
-export const INPUT_WRAPPER_HEIGHT = INPUT_HEIGHT + 2 // 1px border top and bottom
-// Fits one line of every label below the input, the 12px ones with an icon being the tallest
-const BOTTOM_LABEL_LINE_HEIGHT = 18
+export const INPUT_BORDER_WIDTH = 1.5
+/** The field's outer height, border included, the same as a regular button */
+export const INPUT_WRAPPER_HEIGHT = 50
+/** The height inside the border */
+export const INPUT_HEIGHT = INPUT_WRAPPER_HEIGHT - INPUT_BORDER_WIDTH * 2
+const HINT_LINE_HEIGHT = 18
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
@@ -39,7 +41,7 @@ const getStyles = (theme: ThemeProps) =>
     inputWrapper: {
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
-      borderWidth: 1,
+      borderWidth: INPUT_BORDER_WIDTH,
       height: INPUT_WRAPPER_HEIGHT,
       borderRadius: getPillRadius(INPUT_WRAPPER_HEIGHT)
     },
@@ -54,8 +56,8 @@ const getStyles = (theme: ThemeProps) =>
     },
     nativeInput: {
       height: '100%',
-      fontFamily: isWeb ? FONT_FAMILIES.REGULAR : FONT_FAMILIES.LIGHT,
-      color: theme.secondaryText,
+      fontFamily: FONT_FAMILIES.REGULAR,
+      color: theme.primaryText,
       fontSize: 14,
       ...(isAndroid
         ? {
@@ -65,11 +67,11 @@ const getStyles = (theme: ThemeProps) =>
           }
         : {})
     },
-    // The hint and the label: 6 from the field and 16 in, on the line of the field's text
+    // The hint line under the field, on the 16 content line like the label
     bottomLabel: {
       ...spacings.ph,
       marginTop: FIELD_LABEL_GAP,
-      lineHeight: BOTTOM_LABEL_LINE_HEIGHT
+      lineHeight: HINT_LINE_HEIGHT
     },
     label: {
       ...spacings.ph,
@@ -84,14 +86,14 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: getPillRadius(INPUT_HEIGHT)
     },
     buttonWithBackground: {
-      backgroundColor: theme.tertiaryBackground
+      backgroundColor: theme.fill
     },
     leftIcon: {
       ...flexbox.justifyCenter,
       ...spacings.pl
     },
     disabled: {
-      opacity: 0.6
+      opacity: DISABLED_OPACITY
     },
     tooltipWrapper: {
       position: 'absolute',
@@ -114,7 +116,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     // The margin on top matches `bottomLabel`
     customBottomLabelContainer: {
-      minHeight: FIELD_LABEL_GAP + BOTTOM_LABEL_LINE_HEIGHT
+      minHeight: FIELD_LABEL_GAP + HINT_LINE_HEIGHT
     }
   })
 

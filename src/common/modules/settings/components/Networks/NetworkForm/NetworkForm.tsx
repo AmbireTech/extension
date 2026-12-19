@@ -783,7 +783,7 @@ const NetworkForm = ({
             <Button
               onPress={onCancel}
               text={t('Cancel')}
-              type="outline"
+              type="secondary"
               hasBottomSpacing={false}
               style={[
                 flexbox.flex1,
@@ -791,7 +791,7 @@ const NetworkForm = ({
                 isWeb && { width: 90 },
                 isMobile && { backgroundColor: theme.neutral100 }
               ]}
-              size="smaller"
+              size="regular"
             />
           )}
           <Button
@@ -800,7 +800,7 @@ const NetworkForm = ({
             disabled={!isSomethingUpdated || isSaveOrAddButtonDisabled}
             style={[isWeb && spacings.mlMi, flexbox.flex1, isWeb && { minWidth: 124 }]}
             hasBottomSpacing={false}
-            size="smaller"
+            size="regular"
           />
         </View>
       )}
@@ -842,7 +842,6 @@ const NetworkForm = ({
                 control={control}
                 render={({ field: { onChange, onBlur, value, ref } }) => (
                   <Input
-                    backgroundColor={theme.secondaryBackground}
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
@@ -864,7 +863,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -881,7 +879,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -901,7 +898,6 @@ const NetworkForm = ({
                 render={({ field: { onChange, onBlur, value, ref } }) => (
                   <View style={[flexbox.directionRow, flexbox.alignStart]}>
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -917,7 +913,7 @@ const NetworkForm = ({
                             ? t('Adding...')
                             : t('Add')
                         }
-                        type="gray"
+                        type="secondary"
                         disabled={
                           !value.length ||
                           (!!errors.rpcUrl && errors.rpcUrl.message !== NO_RPC_URL_ERROR) ||
@@ -1012,17 +1008,13 @@ const NetworkForm = ({
                       onValueChange={onChange}
                       isDisabled={isMobile}
                     >
-                      <Pressable
-                        style={[flexbox.directionRow, flexbox.alignCenter]}
-                        onPress={() => onChange(!value)}
-                        disabled={isMobile}
-                      >
+                      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                         <Image
                           source={colibriLogo as ImageSourcePropType}
                           style={{ width: 22, height: 22, marginRight: 8 }}
                           resizeMode="contain"
                         />
-                        <Text appearance="secondaryText" fontSize={12} shouldScale={false}>
+                        <Text fontSize={14} weight="medium" shouldScale={false}>
                           {t('Enable Colibri for RPC verification')}
                         </Text>
                         {isMobile && (
@@ -1035,7 +1027,7 @@ const NetworkForm = ({
                             />
                           </View>
                         )}
-                      </Pressable>
+                      </View>
                     </Checkbox>
                   )}
                   name="isColibriEnabled"
@@ -1047,7 +1039,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <NumberInput
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value as any}
@@ -1064,7 +1055,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -1082,7 +1072,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <NumberInput
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value as any}
@@ -1099,7 +1088,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -1118,7 +1106,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}

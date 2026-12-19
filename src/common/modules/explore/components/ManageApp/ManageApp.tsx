@@ -144,7 +144,6 @@ const ManageApp = ({
           label={t('Chain')}
           withSearch
           bottomSheetTitle={t('Chain')}
-          selectStyle={{ backgroundColor: theme.tertiaryBackground }}
         />
 
         {!!connectedAccount && (
@@ -169,7 +168,7 @@ const ManageApp = ({
                 <AccountOption acc={connectedAccount} />
               </View>
               <Button
-                type="tertiary"
+                type="secondary"
                 text={t('Manage')}
                 onPress={() => setIsManageAccountsOpen(true)}
                 hasBottomSpacing={false}
@@ -210,7 +209,7 @@ const ManageApp = ({
               </View>
               {!!dapp.canBeTrustedByUser && (
                 <Button
-                  type={dapp.isTrustedByUser ? 'tertiary' : 'warning'}
+                  type="secondary"
                   text={dapp.isTrustedByUser ? t('Untrust') : t('Trust')}
                   onPress={onToggleTrust}
                   hasBottomSpacing={false}

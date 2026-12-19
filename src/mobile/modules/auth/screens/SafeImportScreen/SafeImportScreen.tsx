@@ -83,7 +83,6 @@ const SafeImportScreen = () => {
                     value={value}
                     isValid={isAddressValid}
                     containerStyle={spacings.mbLg}
-                    backgroundColor={theme.secondaryBackground}
                     error={value.length ? errors?.safeAddress?.message : ''}
                     autoCorrect={false}
                     keyboardType="url"

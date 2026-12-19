@@ -7,7 +7,7 @@ import { QrRequest } from '@ambire-common/interfaces/keystore'
 import { SiweMessageUserRequest } from '@ambire-common/interfaces/userRequest'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import Alert from '@common/components/Alert'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import NetworkBadge from '@common/components/NetworkBadge'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
@@ -400,19 +400,17 @@ const SignInWithEthereum = ({
                   isMobile && spacings.mbSm
                 ]}
               >
-                <FatToggle
+                <Toggle
                   isOn={isAutoLoginEnabledByUser}
                   onToggle={updateIsAutoLoginEnabled}
                   disabled={isAutoLoginBlockedByScamChecker}
                   testID="siwe-auto-login-toggle"
-                  width={36}
-                  height={20}
                 />
 
                 <Text
                   fontSize={14 * responsiveSizeMultiplier}
                   appearance="secondaryText"
-                  style={[spacings.mrSm, isWeb && { flexShrink: 1 }]}
+                  style={[spacings.mlSm, spacings.mrSm, isWeb && { flexShrink: 1 }]}
                 >
                   {t('Auto-login on this network for the next')}
                 </Text>
@@ -431,7 +429,6 @@ const SignInWithEthereum = ({
                     // Convert the duration to hours for comparison with the option values
                     Number(option.value) === siweMessageToSign.autoLoginDuration
                 )}
-                selectStyle={{ backgroundColor: theme.secondaryBackground }}
                 withSearch={false}
                 bottomSheetTitle="Auto-login period"
                 disabled={!isAutoLoginEnabledByUser}

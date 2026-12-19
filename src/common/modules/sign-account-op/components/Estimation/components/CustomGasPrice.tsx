@@ -133,7 +133,7 @@ const CustomGasPriceInput = memo(
         ]}
         inputStyle={{ flex: 1, height: 46, ...spacings.ph }}
         nativeInputStyle={{
-          fontSize: 16,
+          fontSize: 14,
           color: theme.primaryText
         }}
       />
@@ -391,12 +391,7 @@ const CustomGasPrice = ({
         </Text>
       )}
       {unavailableReason ? (
-        <Alert
-          type="info"
-          size="sm"
-          title={unavailableReason.title}
-          text={unavailableReason.text}
-        />
+        <Alert type="info" title={unavailableReason.title} text={unavailableReason.text} />
       ) : (
         <View>
           <CustomGasPriceInput

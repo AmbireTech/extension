@@ -39,7 +39,6 @@ const ExtremeGasFeeWarning = ({
   return (
     <Alert
       type="warning"
-      size="md"
       title={t('Unusually high network fee')}
       text={text}
       style={spacings.mbSm}

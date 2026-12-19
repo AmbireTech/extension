@@ -348,7 +348,6 @@ const AccountsOnPageList = ({
                         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                           <Badge
                             type="info"
-                            size="md"
                             withRightSpacing
                             text={`Linked Smart Account (found on page ${state.page})`}
                             tooltipText="Linked smart accounts are accounts that were not created with a given key originally, but this key was authorized for that given account on any supported network."
@@ -374,7 +373,6 @@ const AccountsOnPageList = ({
                     <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mb]}>
                       <Badge
                         type="info"
-                        size="md"
                         withRightSpacing
                         text={`Linked Smart Account (found on page ${state.page})`}
                         tooltipText={
@@ -405,8 +403,7 @@ const AccountsOnPageList = ({
                       text={accountPickerState.linkedAccountsError}
                       buttonProps={{
                         onPress: handleRetryFindingLinkedAccounts,
-                        text: t('Retry'),
-                        type: 'warning'
+                        text: t('Retry')
                       }}
                     />
                   )}

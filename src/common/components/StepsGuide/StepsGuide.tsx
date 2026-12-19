@@ -168,9 +168,7 @@ const StepsGuideFooter = ({
       </View>
       <Button
         testID={isLastStep ? finishButtonTestID : nextButtonTestID}
-        // `tertiary` is the filled grey button of the design. `secondary` is the same on
-        // mobile, but on web it is white, which is invisible on the white panel.
-        type={isLastStep ? finishButtonType : 'tertiary'}
+        type={isLastStep ? finishButtonType : 'secondary'}
         text={isLastStep ? finishText : t('Next')}
         onPress={handleNext}
         hasBottomSpacing={false}

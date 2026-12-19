@@ -28,8 +28,6 @@ const selectLoadAccountsStatus = (state: AllControllersMappingType['PQ1Controlle
   state.statuses.loadAccounts
 
 const ACCOUNT_LIST_STYLE = { maxHeight: 240 }
-const ACCOUNT_LABEL_PROPS = { fontSize: 14, appearance: 'primaryText' } as const
-
 type DiscoveredAccountRowProps = {
   accountIndex: number
   address: string
@@ -54,7 +52,6 @@ const DiscoveredAccountRow = React.memo(function DiscoveredAccountRow({
         index: accountIndex,
         address: shortenAddress(address, 13)
       })}
-      labelProps={ACCOUNT_LABEL_PROPS}
       style={spacings.mbSm}
       testID={`pq1-account-${accountIndex}`}
     />

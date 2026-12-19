@@ -71,12 +71,16 @@ const GlassView: React.FC<GlassViewProps & ViewProps> = ({
         return
       }
 
+      const brightness = themeType === THEME_TYPES.DARK ? 1.1 : 1
+      const saturate = themeType === THEME_TYPES.DARK ? 1.5 : 1
       let filter: string
-      if (engine !== 'webkit' || isSimpleBlur || !displacementUrl) {
+      if (isSimpleBlur) {
         filter = `blur(${blurAmount}px)`
+      } else if (engine !== 'webkit' || !displacementUrl) {
+        // Without the displacement map (Firefox) a light blur leaves what's behind readable, so the
+        // see-through fills on the glass look empty. A heavier blur hides it as the map does
+        filter = `blur(${blurAmount * 3}px) brightness(${brightness}) saturate(${saturate})`
       } else {
-        const brightness = themeType === THEME_TYPES.DARK ? 1.1 : 1
-        const saturate = themeType === THEME_TYPES.DARK ? 1.5 : 1
         filter = `blur(${blurAmount / 2}px) url('${displacementUrl}') blur(${blurAmount}px) brightness(${brightness}) saturate(${saturate})`
       }
       el.style.backdropFilter = filter

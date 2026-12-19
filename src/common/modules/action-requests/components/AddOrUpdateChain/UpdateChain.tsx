@@ -6,7 +6,6 @@ import { AddNetworkRequestParams, Network, NetworkFeature } from '@ambire-common
 import { UserRequest } from '@ambire-common/interfaces/userRequest'
 import ArrowRightCircleFilledIcon from '@common/assets/svg/ArrowRightCircleFilledIcon'
 import Alert from '@common/components/Alert'
-import Banner from '@common/components/Banner'
 import NetworkAvailableFeatures from '@common/components/NetworkAvailableFeatures'
 import RequestingDappInfo from '@common/components/RequestingDappInfo'
 import Text from '@common/components/Text'
@@ -147,11 +146,10 @@ const UpdateChain = ({
               marginBottom: SPACING
             }}
           >
-            <Banner
-              title={t(
+            <Alert
+              text={t(
                 'Make sure you trust this site and provider. You can change the RPC URL anytime in the network settings.'
               )}
-              titleFontSize={14}
               type="info"
             />
           </View>

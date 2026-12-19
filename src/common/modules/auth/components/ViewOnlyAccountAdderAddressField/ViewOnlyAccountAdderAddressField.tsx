@@ -154,7 +154,6 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
               value={value.fieldValue}
               autoFocus
               withDetails
-              backgroundColor={theme.secondaryBackground}
               disabled={isLoading}
               resolvedAddress={value.resolvedAddress}
               resolvedAddressType={value.resolvedAddressType}

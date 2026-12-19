@@ -47,7 +47,7 @@ const BackupRevealStep = ({ seedWords, onCopyPress, onContinuePress }: Props) =>
           ]}
         >
           <Button
-            type="tertiary"
+            type="secondary"
             text={t('Copy recovery phrase')}
             hasBottomSpacing={false}
             size="smaller"

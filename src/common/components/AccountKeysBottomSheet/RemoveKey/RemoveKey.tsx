@@ -257,9 +257,6 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
                     ) : (
                       <Badge
                         type="default"
-                        // Stands out from the card in either theme, like the balance badge on the
-                        // account select screen
-                        style={{ backgroundColor: theme.primaryBackground }}
                         text={
                           account.safeCreation
                             ? keysLeft === 1
@@ -282,31 +279,23 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
       {isLostWithoutBackup ? (
         <Alert
           type="error"
-          size="sm"
           style={spacings.mbLg}
           title={
             viewOnlyNames
               ? t("Without a backup, you'll lose access to {{names}}.", { names: viewOnlyNames })
               : t("Without a backup, you won't be able to add this key again.")
           }
-        >
-          <Button
-            type="secondary"
-            size="small"
-            text={t('Export key')}
-            onPress={onExportPress}
-            hasBottomSpacing={false}
-            style={[spacings.mtSm, { alignSelf: 'flex-start', height: 32 }]}
-          >
-            <ExportIcon color={theme.primaryAccent} width={16} height={16} />
-          </Button>
-        </Alert>
+          buttonProps={{
+            text: t('Export key'),
+            onPress: onExportPress,
+            children: <ExportIcon width={16} height={16} />
+          }}
+        />
       ) : (
         <>
           {!!viewOnlyNames && (
             <Alert
               type="warning"
-              size="sm"
               style={spacings.mbSm}
               title={t('{{names}} will become view-only.', { names: viewOnlyNames })}
               text={t(
@@ -316,17 +305,14 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
           )}
           <Alert
             type="info"
-            size="sm"
             style={spacings.mbLg}
             title={
-              <Text fontSize={13} weight="semiBold" appearance="primaryText">
-                {isPrivateKey
-                  ? t('You can import this key again from your saved recovery phrase.')
-                  : t(
-                      'The key stays on your {{device}} device. You can import it again at any time.',
-                      { device: deviceName }
-                    )}
-              </Text>
+              isPrivateKey
+                ? t('You can import this key again from your saved recovery phrase.')
+                : t(
+                    'The key stays on your {{device}} device. You can import it again at any time.',
+                    { device: deviceName }
+                  )
             }
           />
         </>

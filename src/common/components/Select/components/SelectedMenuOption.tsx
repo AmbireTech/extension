@@ -8,7 +8,8 @@ import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { DISABLED_OPACITY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from '../styles'
@@ -26,6 +27,7 @@ type SelectedMenuOptionProps = Pick<
   | 'hoveredSelectStyle'
   | 'selectBorderWrapperStyle'
   | 'size'
+  | 'hasRoundIcon'
 > & {
   isMenuOpen: boolean
   selectRef: React.RefObject<View>
@@ -44,7 +46,8 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
   selectStyle,
   hoveredSelectStyle,
   selectBorderWrapperStyle,
-  size
+  size,
+  hasRoundIcon
 }) => {
   const { t } = useTranslation()
   const { theme, styles, themeType } = useTheme(getStyles)
@@ -63,7 +66,7 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
       style={[
         styles.selectBorderWrapper,
         // @ts-ignore
-        disabled && { opacity: 0.6, cursor: 'default' },
+        disabled && { opacity: DISABLED_OPACITY, cursor: 'default' },
         selectBorderWrapperStyle
       ]}
       onPress={onPressWrapped}
@@ -74,6 +77,11 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
           style={[
             styles.select,
             size && styles[`${size}Select`],
+            // An open full select is outlined like a focused text field
+            isMenuOpen && size === 'md' && { borderColor: theme.primaryAccent },
+            // A round icon sits as far from the field's round end as from its top, like the
+            // recipient's avatar. The chevron stays as far in as a field's text
+            (!!value?.icon || hasRoundIcon) && size === 'md' && { paddingLeft: SPACING_TY },
             selectStyle,
             (hovered || isMenuOpen) && hoveredSelectStyle
           ]}

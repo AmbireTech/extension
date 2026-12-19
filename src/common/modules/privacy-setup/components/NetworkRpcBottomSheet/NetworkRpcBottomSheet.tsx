@@ -270,7 +270,6 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
                   ? hexToRgba(String(theme.primaryAccent), 0.5)
                   : theme.primaryAccent
               }}
-              backgroundColor={theme.secondaryBackground}
               onButtonPress={handleAddRpcUrl}
               containerStyle={spacings.mbTy}
               testID="network-rpc-url-input"

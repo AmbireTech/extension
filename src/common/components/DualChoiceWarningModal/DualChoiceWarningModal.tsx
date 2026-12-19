@@ -133,8 +133,7 @@ const DualChoiceWarningModal = ({
   descriptionStyle?: TextStyle
   type?: Type
 }) => {
-  const { theme } = useTheme()
-  const { isCompactLayout, isNarrowWebLayout } = useCompactLayout()
+  const { isCompactLayout } = useCompactLayout()
   const isInSheet = useIsInsideBottomSheet()
 
   return (
@@ -163,9 +162,9 @@ const DualChoiceWarningModal = ({
           testID="dual-choice-modal-primary-button"
           text={primaryButtonText}
           onPress={onPrimaryButtonPress}
-          type={type === 'error' ? 'dangerFilled' : type}
+          type={type === 'error' ? 'dangerFilled' : 'primary'}
           hasBottomSpacing={false}
-          size={isCompactLayout ? 'regular' : 'smaller'}
+          size="regular"
           style={isCompactLayout ? { flexGrow: 1 } : undefined}
           {...primaryButtonProps}
         />
@@ -173,12 +172,9 @@ const DualChoiceWarningModal = ({
           <Button
             text={secondaryButtonText}
             onPress={onSecondaryButtonPress}
-            // On web secondary is primaryBackground, which vanishes on the sheet - tertiary is the
-            // mobile secondary fill
-            type={isNarrowWebLayout ? 'tertiary' : 'secondary'}
+            type="secondary"
             hasBottomSpacing={false}
-            accentColor={theme.secondaryText}
-            size={isCompactLayout ? 'regular' : 'smaller'}
+            size="regular"
             {...secondaryButtonProps}
             style={[
               isCompactLayout ? { flexGrow: 1 } : spacings.mrLg,

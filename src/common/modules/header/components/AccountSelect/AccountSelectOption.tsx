@@ -105,12 +105,7 @@ const AccountSelectOption = ({
         <AccountAddress {...reverseLookup} address={account.addr} fontSize={12} withCopy={false} />
       </View>
       {isSelected && (
-        <Badge
-          type="primaryAccent"
-          text={selectedBadgeText ?? t('Selected')}
-          // The card already has the accent background, so the badge stands out on the page one
-          style={{ ...spacings.mlTy, backgroundColor: theme.primaryBackground }}
-        />
+        <Badge type="selected" text={selectedBadgeText ?? t('Selected')} style={spacings.mlTy} />
       )}
     </>
   )

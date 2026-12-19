@@ -367,7 +367,6 @@ const ImportFromMobileScreen = () => {
       >
         <Alert
           type="info"
-          size="sm"
           title={t('Make sure you are entering the password of your Ambire mobile.')}
         />
 

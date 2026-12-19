@@ -98,7 +98,6 @@ const ErrorInformation = () => {
           <>
             <AlertVertical.Text
               type="warning"
-              size="sm"
               style={[styles.alertText, spacings.mbTy, { maxWidth: '100%' }]}
             >
               {code ? getErrorCodeStringFromReason(code || '', false) : text}
@@ -148,7 +147,6 @@ const ErrorInformation = () => {
   return (
     <AlertVertical
       type="warning"
-      size="sm"
       title={visibleErrors[0]?.title}
       text={errorText}
       style={spacings.mbLg}

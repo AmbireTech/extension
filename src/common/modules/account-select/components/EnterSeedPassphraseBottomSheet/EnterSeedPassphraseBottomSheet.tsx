@@ -138,7 +138,6 @@ const EnterSeedPassphraseBottomSheet = ({
         onSubmitEditing={handleContinue}
         placeholder={t('Enter passphrase')}
         error={isWrongPassphrase ? t('Wrong passphrase.') : undefined}
-        backgroundColor={theme.secondaryBackground}
         autoFocus
         testID="enter-seed-passphrase-input"
       />

@@ -66,7 +66,7 @@ const ViewOnlyAccountAdderScreen = () => {
                   />
                 ))}
                 <Button
-                  type="outline"
+                  type="secondary"
                   testID="add-one-more-address"
                   disabled={isSubmitting}
                   style={{ height: 40 }}

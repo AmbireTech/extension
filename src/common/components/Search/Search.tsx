@@ -31,7 +31,7 @@ const Search = ({
   control,
   containerStyle = {},
   inputWrapperStyle = {},
-  height = 40,
+  height = 44,
   hasLeftIcon = true,
   onSearchCleared,
   withClearButton = true,
@@ -56,18 +56,15 @@ const Search = ({
             ...spacings.plTy,
             height: '100%'
           }}
+          // A filled grey pill, like the iOS search field
+          borderless
           inputWrapperStyle={[
-            {
-              height,
-              borderRadius: getPillRadius(height),
-              backgroundColor: theme.tertiaryBackground
-            },
+            { height, borderRadius: getPillRadius(height), backgroundColor: theme.fill },
             inputWrapperStyle
           ]}
-          placeholderTextColor={theme.secondaryText}
           onBlur={onBlur}
           onChangeText={onChange}
-          nativeInputStyle={{ fontSize: height >= 36 ? 16 : 14 }}
+          nativeInputStyle={{ fontSize: 14 }}
           value={value}
           childrenBeforeButtons={
             withClearButton && (

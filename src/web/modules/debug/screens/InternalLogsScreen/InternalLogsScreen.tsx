@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import LayoutWrapper from '@common/components/LayoutWrapper'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
@@ -85,7 +85,7 @@ const InternalLogsScreen = () => {
             <Text fontSize={14} weight="medium">
               {name}
             </Text>
-            <FatToggle isOn={enabled} onToggle={() => toggle(name, enabled)} disabled={false} />
+            <Toggle isOn={enabled} onToggle={() => toggle(name, enabled)} disabled={false} />
           </View>
         ))}
 

@@ -16,7 +16,7 @@ export type Props = Omit<
   holdDuration?: number // in milliseconds
   holdText?: string
   completeText?: string
-  buttonType?: 'primary' | 'dangerFilled' | 'warning'
+  buttonType?: 'primary' | 'dangerFilled'
 }
 
 const HoldToProceedButton: FC<Props> = ({
@@ -46,8 +46,7 @@ const HoldToProceedButton: FC<Props> = ({
   const progressColorMap = {
     // The held button already shows the accent, so the progress is drawn in its text colour
     primary: theme.onAccent,
-    dangerFilled: theme.error100,
-    warning: theme.warning100
+    dangerFilled: theme.error100
   }
 
   const startHold = useCallback(() => {

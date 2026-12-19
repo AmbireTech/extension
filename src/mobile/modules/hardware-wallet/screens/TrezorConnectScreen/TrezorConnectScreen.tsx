@@ -2,7 +2,7 @@ import React, { useCallback } from 'react'
 import { View } from 'react-native'
 
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
-import Banner from '@common/components/Banner'
+import Alert from '@common/components/Alert'
 import Button from '@common/components/Button'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
@@ -72,10 +72,10 @@ const TrezorConnectScreen = () => {
         </Text>
 
         {isiOS && (
-          <Banner
+          <Alert
             type="info"
             style={spacings.mbLg}
-            title={t('On iOS, only Trezor devices with Bluetooth are supported.')}
+            text={t('On iOS, only Trezor devices with Bluetooth are supported.')}
           />
         )}
 

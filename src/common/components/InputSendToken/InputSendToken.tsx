@@ -100,10 +100,8 @@ const InputSendToken = ({
 
   return (
     <View style={spacings.mbLg}>
-      <Text weight="regular" fontSize={14} appearance="secondaryText" style={spacings.mbMi}>
-        {t('Enter Amount')}
-      </Text>
       <NumberInput
+        label={t('Enter amount')}
         testID="amount-field"
         onChangeText={handleOnTokenAmountChange}
         containerStyle={spacings.mbMi}

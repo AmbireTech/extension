@@ -32,7 +32,7 @@ const getHoldButtonType = (rating: PrivacyPoolsRating | undefined) => {
   if (rating === 'standard') return null
   if (rating === 'traceable') return 'dangerFilled'
 
-  return 'warning'
+  return 'primary'
 }
 
 interface Props {
@@ -187,10 +187,8 @@ const PrivacyPoolsSendSheet: FC<Props> = ({
                   as the alert shows its icon on the title's row and the text below it */}
               <Alert
                 type="info"
-                size="sm"
                 style={spacings.mbSm}
-                titleWeight="regular"
-                title={t(FEE_NOTICES[operation.broadcaster], { symbol })}
+                text={t(FEE_NOTICES[operation.broadcaster], { symbol })}
               />
 
               {/* For the deposits the proof actually spends. The amount can't change here

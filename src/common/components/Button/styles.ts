@@ -3,8 +3,8 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 import { isWeb } from '@common/config/env'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import spacings from '@common/styles/spacings'
-import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import { getPillRadius } from '@common/styles/utils/common'
+import { ThemeProps } from '@common/styles/themeConfig'
+import { DISABLED_OPACITY, getPillRadius } from '@common/styles/utils/common'
 import text from '@common/styles/utils/text'
 
 /** The height of the tallest buttons (`large` and `regular`) */
@@ -15,9 +15,7 @@ interface Style {
   buttonText: TextStyle
   buttonTextUnderline: TextStyle
 
-  buttonContainerPrimary: ViewStyle
-  buttonContainerSecondary: ViewStyle
-  buttonContainerDanger: ViewStyle
+  buttonContainerFilled: ViewStyle
   buttonContainerOutline: ViewStyle
   buttonContainerGhost: ViewStyle
 
@@ -36,7 +34,7 @@ interface Style {
   disabled: ViewStyle
 }
 
-const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
+const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     // Default button container styles
     buttonContainer: {
@@ -63,19 +61,12 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       textDecorationLine: 'underline'
     },
 
-    // Button container styles by type
-    buttonContainerPrimary: {
+    // Button container styles by type. Every type but `outline` and `ghost` is a flat fill
+    buttonContainerFilled: {
       borderWidth: 0
-    },
-    buttonContainerSecondary: {
-      borderWidth: 0
-    },
-    buttonContainerDanger: {
-      borderColor: theme.errorDecorative,
-      borderWidth: 1
     },
     buttonContainerOutline: {
-      borderColor: theme.primaryBorder
+      borderColor: theme.primaryAccent
     },
     buttonContainerGhost: {
       backgroundColor: 'transparent',
@@ -84,7 +75,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.pv0
     },
 
-    // Button sizes (large/regular/small)
+    // Button sizes: large and regular 50, smaller 40, small 36, tiny 32
     buttonContainerStylesSizeLarge: {
       height: BUTTON_HEIGHT,
       ...spacings.pvMi,
@@ -98,7 +89,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.mbSm
     },
     buttonContainerStylesSmaller: {
-      height: 48,
+      height: 40,
       ...spacings.phSm,
       ...spacings.pvSm,
       ...spacings.mbSm
@@ -109,10 +100,9 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.phSm,
       ...spacings.mbTy
     },
-    // A 26 pill with no vertical padding, so its 19 tall text line fits inside the border
     buttonContainerStylesSizeTiny: {
-      height: 26,
-      ...spacings.pv0,
+      height: 32,
+      ...spacings.pvMi,
       ...spacings.phSm,
       ...spacings.mbTy
     },
@@ -139,7 +129,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
 
     // Default button disabled styles
     disabled: {
-      opacity: 0.5
+      opacity: DISABLED_OPACITY
     }
   })
 

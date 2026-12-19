@@ -6,7 +6,6 @@ import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
 import Alert from '@common/components/Alert'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import Spinner from '@common/components/Spinner'
-import Text from '@common/components/Text'
 import TrackProgress from '@common/components/TrackProgress'
 import Completed from '@common/components/TrackProgress/ByStatus/Completed'
 import Failed from '@common/components/TrackProgress/ByStatus/Failed'
@@ -207,24 +206,19 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
                           }
                         }}
                       >
-                        <Text appearance="warningText" underline>
+                        <Alert.Text weight="semiBold" underline>
                           {t('Learn more')}
-                        </Text>
+                        </Alert.Text>
                       </Pressable>
                       .
                     </Trans>
                   }
-                  isTypeLabelHidden
                 />
               </View>
             )}
             {isTopUp && canUseGasTank && (
               <View style={spacings.pt}>
-                <Alert
-                  type="warning"
-                  title={t('Gas Tank deposits cannot be withdrawn')}
-                  isTypeLabelHidden
-                />
+                <Alert type="warning" title={t('Gas Tank deposits cannot be withdrawn')} />
               </View>
             )}
           </View>

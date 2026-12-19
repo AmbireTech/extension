@@ -41,7 +41,6 @@ const StakingDetailsCard = ({ form }: Props) => {
               text={t('Tier details')}
               type="outline"
               size="tiny"
-              accentColor={theme.primaryAccent}
               onPress={onOpenFeeInfoBottomSheet}
               hasBottomSpacing={false}
               submitOnEnter={false}

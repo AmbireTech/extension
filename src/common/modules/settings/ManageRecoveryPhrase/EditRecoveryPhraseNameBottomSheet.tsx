@@ -5,7 +5,6 @@ import Input from '@common/components/Input'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 
 /** The longest recovery phrase name a user can enter */
@@ -26,7 +25,6 @@ type Props = {
  */
 const EditRecoveryPhraseNameBottomSheet = ({ recoveryPhrase, onClosed }: Props) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { dispatchAndWait: keystoreDispatchAndWait } = useController('KeystoreController')
   const [label, setLabel] = useState(recoveryPhrase.label)
   const [passphraseLabel, setPassphraseLabel] = useState(recoveryPhrase.passphraseLabel || '')
@@ -80,8 +78,6 @@ const EditRecoveryPhraseNameBottomSheet = ({ recoveryPhrase, onClosed }: Props) 
             onSubmitEditing={save}
             maxLength={RECOVERY_PHRASE_NAME_MAX_LENGTH}
             label={t('Recovery phrase name')}
-            // The default background is the sheet's own, which hides the field while it isn't focused
-            backgroundColor={theme.secondaryBackground}
             autoFocus
             containerStyle={recoveryPhrase.withPassphrase ? spacings.mb : spacings.mb0}
             testID="edit-recovery-phrase-name-input"
@@ -99,7 +95,6 @@ const EditRecoveryPhraseNameBottomSheet = ({ recoveryPhrase, onClosed }: Props) 
                   {t('Passphrase')}
                 </Text>
               )}
-              backgroundColor={theme.secondaryBackground}
               containerStyle={spacings.mb0}
               testID="edit-passphrase-name-input"
             />

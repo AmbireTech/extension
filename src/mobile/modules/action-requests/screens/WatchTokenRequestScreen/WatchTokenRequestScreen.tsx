@@ -191,7 +191,6 @@ const WatchTokenRequestScreen = () => {
               {!!showAlreadyInPortfolioMessage && (
                 <View style={spacings.pt}>
                   <Alert
-                    size="sm"
                     type="info"
                     title={
                       isTokenCustom

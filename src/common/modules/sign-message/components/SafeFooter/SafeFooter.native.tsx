@@ -41,7 +41,7 @@ const SafeFooter = ({
   isSignDisabled: boolean
   notReadyButtonText: string | null
   shouldHoldToProceed: boolean
-  holdToProceedButtonType: 'dangerFilled' | 'warning' | 'primary'
+  holdToProceedButtonType: 'dangerFilled' | 'primary'
   holdToProceedKey: string
   onAcknowledgeBanners: () => void
   onReject: () => void

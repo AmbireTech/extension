@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import FingerprintIcon from '@common/assets/svg/FingerprintIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import useBiometrics from '@common/hooks/useBiometrics'
 import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useController from '@common/hooks/useController'
@@ -142,7 +142,7 @@ const BiometricsOption = () => {
         style={spacings.mbTy}
         renderIcon={<FingerprintIcon width={24} height={24} />}
       >
-        <FatToggle
+        <Toggle
           isOn={hasBiometricsSecret}
           onToggle={toggleBiometrics}
           style={spacings.mr0}

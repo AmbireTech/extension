@@ -134,16 +134,13 @@ const Authorization7702 = ({
             style={spacings.mb0}
             onValueChange={onDoNotAskMeAgainChange}
             label={t('Do not ask me again')}
-            labelProps={{ fontSize: 14 }}
           />
 
           {!!doNotAskMeAgain && (
             <Alert
               type="info"
               style={spacings.ml}
-              size="sm"
-              title={t('You can always change this from account settings')}
-              titleWeight="regular"
+              text={t('You can always change this from account settings')}
             />
           )}
         </View>

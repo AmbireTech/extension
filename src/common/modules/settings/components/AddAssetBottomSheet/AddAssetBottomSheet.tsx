@@ -15,7 +15,6 @@ import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -70,14 +69,17 @@ const AddAssetBottomSheet: FC<Props> = ({
   children
 }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { networks, isInitialized } = useController('NetworksController').state
 
   const networksOptions = useMemo(
     () =>
       networks.map((n) => ({
         value: n.name,
-        label: <Text weight="medium">{t(n.name)}</Text>,
+        label: (
+          <Text weight="medium" fontSize={14}>
+            {t(n.name)}
+          </Text>
+        ),
         icon: (
           <NetworkIcon
             key={n.chainId.toString()}
@@ -113,7 +115,6 @@ const AddAssetBottomSheet: FC<Props> = ({
             label={t('Choose network')}
             bottomSheetTitle={t('Choose network')}
             containerStyle={spacings.mb}
-            selectStyle={{ backgroundColor: theme.secondaryBackground }}
           />
           <Controller
             control={control}
@@ -128,7 +129,6 @@ const AddAssetBottomSheet: FC<Props> = ({
                 value={value}
                 containerStyle={spacings.mbSm}
                 error={addressError}
-                backgroundColor={theme.secondaryBackground}
               />
             )}
           />

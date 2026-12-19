@@ -37,7 +37,7 @@ import Select, { SectionedSelect } from '@common/components/Select'
 import { RenderSelectedOptionParams, SelectValue } from '@common/components/Select/types'
 import Text from '@common/components/Text'
 import TitleAndIcon from '@common/components/TitleAndIcon'
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useCallSignAccountOpMethod, {
   getSignAccountOpType
@@ -343,7 +343,6 @@ const Estimation = ({
     return (
       <Alert
         type="info"
-        size="sm"
         title={t('More fee payment options are available')}
         text={t(
           'Enable ERC-4337 to use smart account gas estimation, gas tank, sponsored gas, and token fee payments for this transaction.'
@@ -520,7 +519,6 @@ const Estimation = ({
     return (
       <Alert
         type="warning"
-        size="sm"
         title={t('This links {{payer}} to this Safe', { payer: getPayerName(payValue) })}
         text={t(
           "Paying the fee from {{payer}} will show publicly that it belongs to the same owner as this Safe. This can't be undone.",
@@ -657,9 +655,6 @@ const Estimation = ({
   const currentGas = signAccountOpState?.accountOp.gasFeePayment?.simulatedGasLimit.toString() || ''
   const canSetCustomGasPrices = !!signAccountOpState?.canSetCustomGasPrices
   const canSetCustomGas = !!signAccountOpState?.canSetCustomGas
-  // The fee token select needs the opposite fill of what it sits on to stay visible
-  const selectBackgroundColor =
-    isOneClick || isMobile ? theme.secondaryBackground : theme.primaryBackground
   // The replacement must be paid the same way as the pending transaction it replaces
   const isFeeTokenLockedBySpeedUp = !!speedUpMeta?.enabled || isReplacingPendingAccountOp
   // Not compared once the speed up is no longer needed, as the new fee won't be paid
@@ -867,7 +862,6 @@ const Estimation = ({
       <View style={spacings.ptTy}>
         <Alert
           type="warning"
-          size="sm"
           title={`${messagePrefix} We'll keep trying, but it is possible that there's an issue with this network or RPC - please change your RPC provider or contact Ambire support if this issue persists.`}
         />
       </View>
@@ -907,7 +901,6 @@ const Estimation = ({
     return (
       <Alert
         type="success"
-        size="md"
         text={t('No fee payment required- this is a gasless (meta) transaction.')}
         style={spacings.mbSm}
       />
@@ -1000,7 +993,8 @@ const Estimation = ({
             payValue || (isSafeFeePayerChoiceRequired ? chooseSafeFeePayerOption : NO_FEE_OPTIONS)
           }
           disabled={isFeeTokenSelectDisabled}
-          selectStyle={{ backgroundColor: selectBackgroundColor, ...spacings.ph }}
+          // Every fee option starts with its token's icon. Without one, only a line of text is shown
+          hasRoundIcon={!!payValue}
           defaultValue={payValue ?? undefined}
           withSearch={!!payOptionsPaidByUsOrGasTank.length || !!payOptionsPaidByEOA.length}
           stickySectionHeadersEnabled

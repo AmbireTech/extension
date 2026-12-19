@@ -178,7 +178,6 @@ const CustomHDPathBottomSheet: FC<Props> = ({
               testID="hd-path-start-index-input"
               value={value}
               onChangeText={onChange}
-              backgroundColor={theme.secondaryBackground}
               error={errors.startIndex && errors.startIndex.message}
             />
           )}

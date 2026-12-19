@@ -61,12 +61,7 @@ const Failed: FC<FailedProps> = ({
       <View
         style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifyCenter, spacings.mbLg]}
       >
-        <AlertVertical
-          size="md"
-          title={title}
-          text={errorMessage}
-          style={{ flexShrink: 1, ...alertStyle }}
-        >
+        <AlertVertical title={title} text={errorMessage} style={{ flexShrink: 1, ...alertStyle }}>
           {!!toToken && (
             <AnimatedPressable
               style={{

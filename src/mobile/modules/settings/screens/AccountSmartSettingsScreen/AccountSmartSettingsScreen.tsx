@@ -236,7 +236,6 @@ const AccountSmartSettingsScreen = () => {
         {!canUpgrade ? (
           <Alert
             type="info"
-            size="md"
             title={t('Smart features are not available for this account')}
             text={t('They work only for accounts whose key is in this app or on a Ledger.')}
           />
@@ -254,7 +253,6 @@ const AccountSmartSettingsScreen = () => {
             {!isEip7702Enabled && !isUnsupportedLedger && (
               <Alert
                 type="info"
-                size="md"
                 style={spacings.mb}
                 title={t('Smart features are turned off')}
                 text={t('Turn them on to upgrade your account on the networks below.')}
@@ -265,7 +263,6 @@ const AccountSmartSettingsScreen = () => {
             {!!unsupportedLedgerTitle && (
               <Alert
                 type="warning"
-                size="md"
                 style={spacings.mb}
                 title={unsupportedLedgerTitle}
                 text={t(
@@ -277,7 +274,6 @@ const AccountSmartSettingsScreen = () => {
             {canInstallAmbireSigner && isEip7702Enabled && (
               <Alert
                 type="info"
-                size="md"
                 style={spacings.mb}
                 customIcon={LedgerLetterIcon}
                 title={
@@ -290,9 +286,7 @@ const AccountSmartSettingsScreen = () => {
                       { columnGap: SPACING_TY, rowGap: SPACING_MI }
                     ]}
                   >
-                    <Text fontSize={14} weight="semiBold">
-                      {t('One more step for Ledger')}
-                    </Text>
+                    <Alert.Text weight="semiBold">{t('One more step for Ledger')}</Alert.Text>
                     <Badge type="warning" text={t('Experimental')} />
                   </View>
                 }
@@ -315,7 +309,7 @@ const AccountSmartSettingsScreen = () => {
                       }
                     >
                       <Button
-                        type="info"
+                        type="primary"
                         size="small"
                         disabled={!!installStep}
                         style={spacings.mb0}
@@ -325,11 +319,11 @@ const AccountSmartSettingsScreen = () => {
                     </Step>
                   )}
                   <Step number={2} title={t('Enable the networks you want below')} />
-                  <Text fontSize={13} appearance="secondaryText">
+                  <Alert.Text>
                     {t(
                       'Works with Ledger Nano S Plus, Stax, Flex and Nano Gen5. Ambire Signer is not in Ledger Wallet, you can install it only from here.'
                     )}
-                  </Text>
+                  </Alert.Text>
                 </View>
               </Alert>
             )}
@@ -364,17 +358,13 @@ const AccountSmartSettingsScreen = () => {
                     {row.isLoading && <SkeletonLoader width={84} height={40} />}
                     {!row.isLoading && (
                       <Button
-                        type={row.delegatedContract ? 'danger' : 'success'}
+                        type={row.delegatedContract ? 'danger' : 'secondary'}
                         size="small"
                         hasBottomSpacing={false}
                         style={[
-                          { minWidth: 84, height: 40 },
+                          { minWidth: 84 },
                           // A light green Enable, to match the light red Revoke
-                          !row.delegatedContract && {
-                            backgroundColor: theme.successBackground,
-                            borderWidth: 1,
-                            borderColor: theme.successDecorative
-                          }
+                          !row.delegatedContract && { backgroundColor: theme.successBackground }
                         ]}
                         textStyle={!row.delegatedContract && { color: theme.successText }}
                         // An unsupported Ledger can't sign either, as the warning above explains

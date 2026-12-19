@@ -7,7 +7,6 @@ import EditNameBottomSheet from '@common/components/EditNameBottomSheet'
 import Input from '@common/components/Input'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
-import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -45,7 +44,6 @@ const EditAccountNameBottomSheet = ({
   testID = 'edit-account-name'
 }: Props) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const [name, setName] = useState(currentName)
 
   const trimmedName = name.trim()
@@ -92,7 +90,6 @@ const EditAccountNameBottomSheet = ({
             maxLength={ACCOUNT_NAME_MAX_LENGTH}
             label={t('Account name')}
             // The default background is the sheet's own, which hides the field while it isn't focused
-            backgroundColor={theme.secondaryBackground}
             autoFocus
             containerStyle={spacings.mb0}
             testID={testID}

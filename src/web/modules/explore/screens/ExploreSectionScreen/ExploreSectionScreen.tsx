@@ -191,10 +191,9 @@ const ExploreSectionScreen = () => {
                   selectStyle={{
                     height: 32,
                     ...spacings.prSm,
-                    ...spacings.plMi,
-                    backgroundColor: theme.secondaryBackground
+                    ...spacings.plMi
                   }}
-                  hoveredSelectStyle={{ backgroundColor: theme.tertiaryBackground }}
+                  hoveredSelectStyle={{ backgroundColor: theme.fillHovered }}
                 />
               </View>
               <View>
@@ -212,10 +211,9 @@ const ExploreSectionScreen = () => {
                   menuProps={{ width: 230 }}
                   selectStyle={{
                     height: 32,
-                    ...spacings.phSm,
-                    backgroundColor: theme.secondaryBackground
+                    ...spacings.phSm
                   }}
-                  hoveredSelectStyle={{ backgroundColor: theme.tertiaryBackground }}
+                  hoveredSelectStyle={{ backgroundColor: theme.fillHovered }}
                 />
               </View>
             </View>

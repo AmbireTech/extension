@@ -144,8 +144,6 @@ const Footer: FC<Props> = ({
 
   if (!showsReplacementButtons && !canRepeatTransaction && !isMinedTransaction) return null
 
-  const buttonSize = isMobile ? 'regular' : 'smaller'
-
   if (showsReplacementButtons)
     return (
       <PendingTransactionFooter
@@ -165,14 +163,13 @@ const Footer: FC<Props> = ({
     >
       <Button
         text={t('Open explorer')}
-        type="outline"
+        type="secondary"
         onPress={handleOpenExplorer}
-        size={buttonSize}
+        size="regular"
         disabled={areExplorerButtonsDisabled}
         hasBottomSpacing={false}
         style={[
           styles.footerButton,
-          isMobile && { height: 46 },
           isNarrowWebLayout && {
             width: '100%',
             ...spacings.plTy,
@@ -200,15 +197,14 @@ const Footer: FC<Props> = ({
       })}
     >
       <Button
-        type="tertiary"
+        type="secondary"
         text={t('Repeat')}
         onPress={handleRepeatTransaction}
-        size={buttonSize}
+        size="regular"
         hasBottomSpacing={false}
         disabled={!canRepeatTransaction}
         style={[
           styles.footerButton,
-          isMobile && { height: 46 },
           !isMobile && !isNarrowWebLayout && spacings.mrTy,
           isNarrowWebLayout && {
             width: '100%',
@@ -236,7 +232,7 @@ const Footer: FC<Props> = ({
         text={t('Copy link')}
         onPress={handleCopyTransaction}
         type="primary"
-        size={isCompactLayout ? 'regular' : 'smaller'}
+        size="regular"
         disabled={areExplorerButtonsDisabled}
         hasBottomSpacing={false}
         style={[

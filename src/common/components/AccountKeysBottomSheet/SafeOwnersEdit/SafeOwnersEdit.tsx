@@ -206,10 +206,8 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
       {!!unfinishedChangeChainIds.length && (
         <Alert
           type="warning"
-          isTypeLabelHidden
           style={spacings.mtSm}
           title={t("An owner change isn't finished yet")}
-          titleWeight="semiBold"
           text={getUnfinishedChangeText({
             t,
             networkNames: unfinishedChangeNetworkNames,
@@ -324,10 +322,8 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
       {willLoseAllSigners && (
         <Alert
           type="warning"
-          isTypeLabelHidden
           style={spacings.mtLg}
           title={t("You won't be able to use this Safe account here")}
-          titleWeight="semiBold"
           text={t(
             "None of these owners can sign in this wallet. Once the change goes through, you won't be able to send anything from this Safe account here."
           )}
@@ -337,7 +333,6 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
       {willNeedOtherOwners && (
         <Alert
           type="info"
-          isTypeLabelHidden
           style={spacings.mtLg}
           text={t(
             "Once the change goes through, other owners will need to approve what you send from this Safe account, as you can't sign for enough owners here."

@@ -145,7 +145,6 @@ const QrConnectScreen = () => {
 
         <Alert
           type="warning"
-          size="sm"
           style={spacings.mtSm}
           title={t('Behavior may vary when importing from unlisted QR wallets.')}
         />

@@ -129,8 +129,7 @@ jest.mock('@common/hooks/useExtremeGasFeeWarning', () => ({
   default: () => ({
     isActive: false,
     isProceedDelayed: false,
-    remainingSeconds: 0,
-    signButtonType: mockIsGasFeeExtreme.value ? 'warning' : 'primary'
+    remainingSeconds: 0
   })
 }))
 
@@ -358,14 +357,14 @@ describe('useSign - hold button color', () => {
     expect(getHookResult().holdToProceedButtonType).toBe('dangerFilled')
   })
 
-  it('warns about an extreme network fee when the banner has no color of its own', () => {
+  it('stays accent for an extreme network fee, the banner carries the warning', () => {
     mockIsGasFeeExtreme.value = true
     mockSignAccountOpState.current = buildSignAccountOpState({
       banners: [{ id: 'safe-delegate-call', type: 'warning' }]
     })
     mount()
 
-    expect(getHookResult().holdToProceedButtonType).toBe('warning')
+    expect(getHookResult().holdToProceedButtonType).toBe('primary')
   })
 })
 

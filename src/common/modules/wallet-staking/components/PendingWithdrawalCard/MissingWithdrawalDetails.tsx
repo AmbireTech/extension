@@ -91,8 +91,6 @@ const MissingWithdrawalDetails = ({
           autoCorrect={false}
           error={txnIdErrorMessage}
           containerStyle={styles.missingDetailsInput}
-          // Without an error, the input's border would be transparent
-          inputWrapperStyle={txnIdErrorMessage ? undefined : styles.missingDetailsInputWrapper}
         />
         <Button
           text={isTxnIdLookupLoading ? t('Finding...') : t('Find withdrawal')}

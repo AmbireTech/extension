@@ -415,7 +415,7 @@ const AccountsSettingsScreen = () => {
             <Button
               testID="button-sync-with-mobile"
               text={t('Sync with mobile')}
-              type="tertiary"
+              type="secondary"
               size="smaller"
               textStyle={{ fontSize: 12 }}
               style={[spacings.phSm, spacings.mrSm, { height: 40 }, !isHeaderRow && flexbox.flex1]}

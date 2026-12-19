@@ -203,7 +203,6 @@ const ExportToMobileScreen = () => {
               <Alert
                 testID="sync-qr-warning"
                 type="info"
-                size="sm"
                 title={t(
                   'Your QR code includes sensitive information. Do not share it with anyone.'
                 )}

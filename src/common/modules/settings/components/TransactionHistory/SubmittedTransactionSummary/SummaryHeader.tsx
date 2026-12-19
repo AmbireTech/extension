@@ -36,7 +36,6 @@ const SummaryHeader = ({
     <View style={[styles.header, spacings.phSm]}>
       {isSpeedingUp(submittedAccountOp) ? (
         <Badge
-          size="md"
           type="primaryAccent"
           weight="medium"
           text={isCancelAccountOp(submittedAccountOp) ? t('Canceling') : t('Speeding up')}

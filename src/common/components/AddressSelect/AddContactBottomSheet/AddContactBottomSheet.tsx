@@ -11,7 +11,6 @@ import Input from '@common/components/Input'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
-import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -24,7 +23,6 @@ interface Props {
 
 const AddContactBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, address }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { addToast } = useToast()
   const { dispatch } = useControllersMiddleware()
   const [name, setName] = useState('')
@@ -52,7 +50,6 @@ const AddContactBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, address 
         onChangeText={setName}
         defaultValue={name}
         maxLength={32}
-        backgroundColor={theme.secondaryBackground}
         onSubmitEditing={handleAddContact}
       />
       <Text fontSize={14} appearance="secondaryText">

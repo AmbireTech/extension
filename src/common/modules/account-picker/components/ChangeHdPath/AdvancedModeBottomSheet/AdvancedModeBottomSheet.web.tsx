@@ -155,7 +155,6 @@ const CustomHDPathBottomSheet: FC<Props> = ({
             label={t('Enter a page number to jump to')}
             value={value}
             onChangeText={onChange}
-            backgroundColor={theme.secondaryBackground}
             error={errors.startIndex && errors.startIndex.message}
             containerStyle={PAGE_FIELD_STYLE}
           />

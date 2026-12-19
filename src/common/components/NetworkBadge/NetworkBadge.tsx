@@ -13,8 +13,6 @@ import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-const BORDER_WIDTH = 1
-
 interface Props {
   chainId?: bigint
   withOnPrefix?: boolean
@@ -70,11 +68,11 @@ const NetworkBadge: FC<Props> = ({
         ...flexbox.alignCenter,
         paddingLeft: SPACING_SM,
         // The icon at the round end is as far from it as from the top and the bottom
-        paddingRight: withIcon ? (badgeHeight - BORDER_WIDTH * 2 - iconSizeScaled) / 2 : SPACING_SM,
+        paddingRight: withIcon ? (badgeHeight - iconSizeScaled) / 2 : SPACING_SM,
         borderRadius: getPillRadius(badgeHeight),
-        borderWidth: BORDER_WIDTH,
         height: badgeHeight,
-        borderColor: theme.primaryBorder,
+        // A grey pill, like the other chips, rather than an outline
+        backgroundColor: theme.fill,
         ...(isNarrowWebLayout ? { flexShrink: 1, minWidth: 0 } : {}),
         ...style
       }}

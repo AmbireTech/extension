@@ -28,6 +28,8 @@ export const BORDER_RADIUS_INNER_CARD = 16
 export const BORDER_RADIUS_PLAIN_CARD = 16
 /** An inline notice (`Alert`) on a screen */
 export const BORDER_RADIUS_NOTICE = 18
+/** How faded a control is while disabled. It keeps its colours, so it is only faded, never grey */
+export const DISABLED_OPACITY = 0.5
 /** Pill shape (buttons, fields, badges): half the element's height */
 export const getPillRadius = (height: number) => height / 2
 /** Pill shape for an element whose height follows its content: the corners clamp to half of it */

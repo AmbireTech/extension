@@ -400,7 +400,6 @@ const MevProtectionSetupSheet = ({
                 onChangeText={handleCustomUrlChange}
                 // A Flashbots example would fail its check where Flashbots doesn't run
                 placeholder={flashbots ? 'https://rpc.flashbots.net/fast?refund=…' : 'https://…'}
-                backgroundColor={theme.secondaryBackground}
                 containerStyle={{ ...spacings.mtTy, ...spacings.mb0 }}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -441,7 +440,7 @@ const MevProtectionSetupSheet = ({
       {step === 1 ? (
         <>
           <Button
-            type="outline"
+            type="secondary"
             text={t('Not now')}
             onPress={close}
             hasBottomSpacing={false}
@@ -459,7 +458,7 @@ const MevProtectionSetupSheet = ({
       ) : (
         <>
           <Button
-            type="outline"
+            type="secondary"
             text={t('Back')}
             onPress={() => setStep(1)}
             // A check that ends after going back would still turn protection on

@@ -72,7 +72,6 @@ const StructuredTypedMessageContent = ({
         <View style={[spacings.mbLg, flexbox.alignCenter, isMobile && flexbox.justifyCenter]}>
           {warnings.map((warning) => (
             <Label
-              size="md"
               key={`${warning.content}-${warning.address || ''}`}
               text={warning.content}
               type="warning"

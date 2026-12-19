@@ -74,7 +74,6 @@ const NftImagesDisabledHint = ({ style }: Props) => {
         <ModalHeader title={t('Missing image')} handleClose={closeModal} />
         <Alert
           type="info"
-          size="sm"
           title={t('Images are hidden')}
           text={t(
             'The token and NFT privacy setting is on, so NFT images and token icons are not loaded. Turn it off to see them.'

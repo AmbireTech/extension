@@ -14,7 +14,6 @@ import Input from '@common/components/Input'
 import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
-import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -34,7 +33,6 @@ interface Props {
 
 const ManageContact: FC<Props> = ({ address, name, canRename, canDelete }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { addToast } = useToast()
   const { dispatch } = useControllersMiddleware()
   const { dispatch: addressBookDispatch } = useController('AddressBookController')
@@ -126,7 +124,6 @@ const ManageContact: FC<Props> = ({ address, name, canRename, canDelete }) => {
                 maxLength={CONTACT_NAME_MAX_LENGTH}
                 label={t('Contact name')}
                 // The default background is the sheet's own, which hides the field while it isn't focused
-                backgroundColor={theme.secondaryBackground}
                 autoFocus
                 containerStyle={spacings.mb0}
                 testID="edit-contact-name"

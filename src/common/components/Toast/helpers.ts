@@ -1,26 +1,15 @@
-import ErrorIcon from '@common/assets/svg/ErrorIcon'
-import InfoIcon from '@common/assets/svg/InfoIcon'
-import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
-import WarningIcon from '@common/assets/svg/WarningIcon'
-
-import { BANNER_CONTROL_HEIGHT, BANNER_PADDING } from '@common/components/Banner/styles'
-import { SPACING } from '@common/styles/spacings'
-import { getPillRadius } from '@common/styles/utils/common'
+import CheckIcon from '@common/assets/svg/CheckIcon'
+import ExclamationIcon from '@common/assets/svg/ExclamationIcon'
+import InfoMarkIcon from '@common/assets/svg/InfoMarkIcon'
 
 import { ParsedTextLink } from './types'
 
-export const TOAST_CLOSE_BACKGROUND_COLOR = {
-  success: '#0186491A',
-  error: '#EA01291A',
-  warning: '#CA7E041A',
-  info: '#6000FF1A'
-}
-
+/** The mark in a toast's circle: the same "!" for errors and warnings, as the circle's colour tells them apart */
 export const ICON_MAP = {
-  error: ErrorIcon,
-  warning: WarningIcon,
-  success: CheckCircleIcon,
-  info: InfoIcon
+  error: ExclamationIcon,
+  warning: ExclamationIcon,
+  success: CheckIcon,
+  info: InfoMarkIcon
 }
 
 const DOMAIN_WHITELIST = ['ambire.com']
@@ -100,12 +89,3 @@ export const parseTextLinks = (text: string): (ParsedTextLink | string)[] => {
   // If no links were found return the original text
   return result.length > 0 ? result : [text]
 }
-
-/** Size of the close circle in a toast's top-right corner, the same as a banner's controls */
-export const TOAST_CLOSE_SIZE = BANNER_CONTROL_HEIGHT
-/** Above, below and on the right, so the close circle is concentric with the corner */
-export const TOAST_PADDING = BANNER_PADDING
-/** On the left the text (or the icon) keeps off the round corner, 16 in like a row's content */
-export const TOAST_PADDING_LEFT = SPACING
-/** The close circle's 15 plus the padding: the toast's corners are concentric with it */
-export const TOAST_RADIUS = getPillRadius(TOAST_CLOSE_SIZE) + TOAST_PADDING
