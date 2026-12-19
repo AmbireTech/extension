@@ -394,6 +394,9 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
     'isPending' in toTokenValue &&
     'pendingBalanceFormatted' in toTokenValue &&
     'balanceFormatted' in toTokenValue
+  const hasUsdValue = !!quote?.selectedRoute && isReadyToDisplayAmounts
+  // Until a token is picked the balance row would be an empty gap under the network select
+  const hasBalanceRow = hasSelectedToToken || hasUsdValue
 
   return (
     <ItemPanel style={spacings.pvSm}>
@@ -407,7 +410,12 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
         }
       />
       <View
-        style={[flexbox.directionRow, flexbox.alignEnd, flexbox.justifySpaceBetween, spacings.mbMi]}
+        style={[
+          flexbox.directionRow,
+          flexbox.alignEnd,
+          flexbox.justifySpaceBetween,
+          hasBalanceRow ? spacings.mbMi : spacings.mb
+        ]}
       >
         <Text appearance="secondaryText" fontSize={14} weight="medium" style={spacings.mbSm}>
           {t('You receive')}
@@ -431,51 +439,53 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
           />
         </View>
       </View>
-      <View style={styles.balanceRow}>
-        {hasSelectedToToken && (
-          <View
-            style={[flexbox.directionRow, flexbox.alignCenter]}
-            dataSet={createGlobalTooltipDataSet({
-              id: 'to-token-balance-tooltip',
-              content: t('Balance may be inaccurate'),
-              hidden: !simulationFailed
-            })}
-          >
-            <WalletIcon
-              width={16}
-              height={16}
-              color={simulationFailed ? theme.warningDecorative : theme.tertiaryText}
-            />
-            <Text
-              testID="max-available-amount"
-              numberOfLines={1}
-              fontSize={12}
-              style={spacings.mlMi}
-              weight="medium"
-              appearance="tertiaryText"
-              ellipsizeMode="tail"
-              color={simulationFailed ? theme.warningDecorative : theme.tertiaryText}
+      {hasBalanceRow && (
+        <View style={styles.balanceRow}>
+          {hasSelectedToToken && (
+            <View
+              style={[flexbox.directionRow, flexbox.alignCenter]}
+              dataSet={createGlobalTooltipDataSet({
+                id: 'to-token-balance-tooltip',
+                content: t('Balance may be inaccurate'),
+                hidden: !simulationFailed
+              })}
             >
-              {`${
-                toTokenValue.isPending
-                  ? toTokenValue.pendingBalanceFormatted
-                  : toTokenValue.balanceFormatted
-              } ${toTokenValue.symbol}`}
+              <WalletIcon
+                width={16}
+                height={16}
+                color={simulationFailed ? theme.warningDecorative : theme.tertiaryText}
+              />
+              <Text
+                testID="max-available-amount"
+                numberOfLines={1}
+                fontSize={12}
+                style={spacings.mlMi}
+                weight="medium"
+                appearance="tertiaryText"
+                ellipsizeMode="tail"
+                color={simulationFailed ? theme.warningDecorative : theme.tertiaryText}
+              >
+                {`${
+                  toTokenValue.isPending
+                    ? toTokenValue.pendingBalanceFormatted
+                    : toTokenValue.balanceFormatted
+                } ${toTokenValue.symbol}`}
+              </Text>
+            </View>
+          )}
+          {hasUsdValue && (
+            <Text
+              fontSize={12}
+              color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
+              weight="medium"
+              testID="switch-currency-sab"
+              style={{ marginLeft: 'auto' }}
+            >
+              {formatDecimals(quote?.selectedRoute?.outputValueInUsd || 0, 'price')}
             </Text>
-          </View>
-        )}
-        {!!quote?.selectedRoute && isReadyToDisplayAmounts && (
-          <Text
-            fontSize={12}
-            color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
-            weight="medium"
-            testID="switch-currency-sab"
-            style={{ marginLeft: 'auto' }}
-          >
-            {formatDecimals(quote.selectedRoute.outputValueInUsd || 0, 'price')}
-          </Text>
-        )}
-      </View>
+          )}
+        </View>
+      )}
       <View style={styles.tokenRow}>
         <View style={flexbox.flex1}>
           <ToTokenSelect
