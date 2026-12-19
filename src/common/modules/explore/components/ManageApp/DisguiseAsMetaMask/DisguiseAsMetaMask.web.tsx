@@ -7,11 +7,11 @@ import MetamaskLogo from '@common/assets/svg/MetamaskLogo'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import Toggle from '@common/components/Toggle'
+import { getMenuItemHoverValues, MENU_ITEM_RADIUS } from '@common/components/Dropdown/styles'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useDisguiseAsMetaMask from '@common/modules/explore/hooks/useDisguiseAsMetaMask'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { DisguiseAsMetaMaskProps } from './DisguiseAsMetaMask'
@@ -23,10 +23,7 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
 
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: {
-      from: theme.secondaryBackground,
-      to: theme.primaryBackground
-    }
+    values: getMenuItemHoverValues(theme)
   })
 
   return (
@@ -36,10 +33,10 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
         flexbox.directionRow,
         flexbox.alignCenter,
         flexbox.justifySpaceBetween,
-        spacings.ph,
+        spacings.phTy,
         spacings.pvSm,
         animStyle,
-        { borderRadius: BORDER_RADIUS_INNER_CARD }
+        { borderRadius: MENU_ITEM_RADIUS }
       ]}
       onPress={() => toggle(!isOn)}
     >
