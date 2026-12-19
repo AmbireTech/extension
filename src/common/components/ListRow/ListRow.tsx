@@ -95,7 +95,7 @@ const ListRow = ({
             {title}
           </Text>
           {typeof subtitle === 'string' ? (
-            <Text fontSize={13} appearance="secondaryText" style={SUBTITLE_STYLE}>
+            <Text fontSize={14} appearance="secondaryText" style={SUBTITLE_STYLE}>
               {subtitle}
             </Text>
           ) : (
