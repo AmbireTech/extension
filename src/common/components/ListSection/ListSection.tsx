@@ -30,8 +30,6 @@ const ListSection = ({ title, children, style, testID }: Props) => {
       <View
         style={{
           borderRadius: BORDER_RADIUS_CARD,
-          borderWidth: 1,
-          borderColor: theme.cardBorder,
           backgroundColor: theme.primaryBackground,
           overflow: 'hidden'
         }}

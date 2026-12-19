@@ -23,11 +23,9 @@ export const STEPPER_ICON_SIZE = 18
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     card: {
-      // The stepper sits in the top-right corner, 12 in plus the 1px border
-      borderRadius: getPillRadius(STEPPER_HEIGHT) + SPACING_SM + 1,
+      // The stepper sits in the top-right corner, 12 in
+      borderRadius: getPillRadius(STEPPER_HEIGHT) + SPACING_SM,
       ...spacings.phSm,
-      borderWidth: 1,
-      borderColor: theme.cardBorder,
       backgroundColor: theme.primaryBackground
     },
     divider: {

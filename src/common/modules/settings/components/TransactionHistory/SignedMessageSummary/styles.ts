@@ -19,9 +19,7 @@ const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
       backgroundColor: theme.primaryBackground,
-      borderWidth: 1,
       borderRadius: BORDER_RADIUS_CARD,
-      borderColor: theme.cardBorder,
       minHeight: 52,
       ...spacings.ph
     },

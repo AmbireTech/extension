@@ -20,8 +20,6 @@ const getStyles = (theme: ThemeProps) =>
     card: {
       borderRadius: BORDER_RADIUS_CARD,
       ...spacings.ph,
-      borderWidth: 1,
-      borderColor: theme.cardBorder,
       backgroundColor: theme.primaryBackground
     },
     row: {

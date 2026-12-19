@@ -216,7 +216,7 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: 'rgba(13, 14, 15, 0.08)',
     [THEME_TYPES.DARK]: 'rgba(84, 84, 88, 0.6)'
   },
-  /** The 1px outline of a grouped card on the screen background */
+  /** A 1px ring around a small shape on the screen background, like the receive screen's networks. Cards have no outline */
   cardBorder: {
     [THEME_TYPES.LIGHT]: '#E3E6EB',
     [THEME_TYPES.DARK]: '#38383A'

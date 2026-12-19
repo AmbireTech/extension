@@ -33,9 +33,7 @@ const FullScreenMessage = ({ title, description, children, actions, logo }: Prop
           flexbox.alignCenter,
           {
             borderRadius: BORDER_RADIUS_CARD,
-            backgroundColor: hexToRgba(theme.primaryBackground, 0.6),
-            borderColor: theme.cardBorder,
-            borderWidth: 1
+            backgroundColor: hexToRgba(theme.primaryBackground, 0.6)
           }
         ]}
       >
