@@ -596,7 +596,6 @@ const TransactionSummary = ({
       <>
         {shouldShowDeleteControl && (
           <IconButton
-            surface="filled"
             style={
               shouldUseTransactionSummaryLayout ? flexbox.alignSelfStart : flexbox.alignSelfCenter
             }

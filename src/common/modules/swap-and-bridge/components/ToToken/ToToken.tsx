@@ -522,12 +522,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
               {formattedToAmount}
             </Text>
           ) : (
-            <SkeletonLoader
-              appearance="primaryBackground"
-              width={100}
-              height={32}
-              style={{ marginLeft: 'auto' }}
-            />
+            <SkeletonLoader width={100} height={32} style={{ marginLeft: 'auto' }} />
           )}
         </View>
       </View>

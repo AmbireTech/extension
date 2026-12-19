@@ -166,7 +166,8 @@ const PrivacyPoolsAccountRow = ({
           {menuOptions.length > 0 && (
             <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
               <Dropdown
-                buttonSurface="filled"
+                // Grey on the white row, white on the accent tint of the selected one
+                buttonSurface={isSelected ? 'filled' : 'white'}
                 data={menuOptions}
                 externalPosition={dropdownPosition}
                 setExternalPosition={setDropdownPosition}

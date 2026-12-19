@@ -125,7 +125,6 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
             {title}
           </Text>
           <IconButton
-            surface="filled"
             size="small"
             onPress={dismissBanner}
             accessibilityLabel={t('Close')}
