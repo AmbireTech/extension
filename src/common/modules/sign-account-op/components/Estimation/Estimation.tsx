@@ -54,6 +54,7 @@ import ServiceFee from '@common/modules/sign-account-op/components/Estimation/co
 import SpeedUpFeeComparison from '@common/modules/sign-account-op/components/Estimation/components/SpeedUpFeeComparison'
 import Sponsored from '@common/modules/sign-account-op/components/Estimation/components/Sponsored'
 import spacings from '@common/styles/spacings'
+import { DISABLED_OPACITY, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { NO_FEE_OPTIONS } from './consts'
@@ -63,6 +64,9 @@ import { DispatchUpdate, Props } from './types'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const FEE_SECTION_LIST_MENU_HEADER_HEIGHT = 34
+// The "Network fee" row is as tall as its speed pill and gear, so the footer's top padding is
+// the same as its side padding
+const FEE_HEADER_BUTTON_SIZE = 36
 // The web menu opens under the speed select, but needs extra room for "Medium <$0.01"
 const FEE_SPEED_MENU_EXTRA_WIDTH = 100
 
@@ -146,6 +150,10 @@ const Estimation = ({
   )
   const { t } = useTranslation()
   const { theme } = useTheme()
+  const feeSelectStyle = useMemo(
+    () => ({ backgroundColor: theme.fill, borderColor: 'transparent' }),
+    [theme.fill]
+  )
   const {
     ref: customGasPriceSheetRef,
     open: openCustomGasPriceSheet,
@@ -765,7 +773,17 @@ const Estimation = ({
         <HoverablePressable
           onPress={toggleMenu}
           disabled={disabled}
-          style={[flexbox.directionRow, flexbox.alignCenter, disabled && { opacity: 0.6 }]}
+          style={[
+            flexbox.directionRow,
+            flexbox.alignCenter,
+            {
+              height: FEE_HEADER_BUTTON_SIZE,
+              borderRadius: getPillRadius(FEE_HEADER_BUTTON_SIZE),
+              paddingHorizontal: 10,
+              backgroundColor: theme.fill
+            },
+            disabled && { opacity: DISABLED_OPACITY }
+          ]}
           testID="fee-speed-select-trigger"
         >
           <View ref={selectRef} style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -792,13 +810,17 @@ const Estimation = ({
               {isCustomFeeSpeedSelected ? t('Custom') : t(getFeeSpeedLabelText(selectedFee.speed))}
             </Text>
             <View style={spacings.mlTy}>
-              {isMenuOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
+              {isMenuOpen ? (
+                <ChevronUpIcon width={16} height={16} color={theme.secondaryText} />
+              ) : (
+                <ChevronDownIcon width={16} height={16} color={theme.secondaryText} />
+              )}
             </View>
           </View>
         </HoverablePressable>
       )
     },
-    [disabled, isCustomFeeSpeedSelected, selectedFee, t]
+    [disabled, isCustomFeeSpeedSelected, selectedFee, t, theme.fill, theme.secondaryText]
   )
 
   const renderFeeSpeedSelect = useCallback(() => {
@@ -870,16 +892,10 @@ const Estimation = ({
 
   if (!signAccountOpState || (!payValue && !isSafeFeePayerChoiceRequired)) {
     if (enableErc4337Prompt) {
-      return <View style={spacings.ptTy}>{enableErc4337Prompt}</View>
+      return <View>{enableErc4337Prompt}</View>
     }
 
-    return (
-      <EstimationSkeleton
-        // Overwrite the appearance in Swap/Transfer as the background behind the skeleton is different
-        // and it isn't visible in dark mode otherwise
-        appearance={updateType === 'Requests' ? undefined : 'tertiaryBackground'}
-      />
-    )
+    return <EstimationSkeleton />
   }
 
   if (isSponsored) {
@@ -949,10 +965,16 @@ const Estimation = ({
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
-          spacings.mbSm
+          spacings.mbTy,
+          { height: FEE_HEADER_BUTTON_SIZE }
         ]}
       >
-        <Text fontSize={16} weight="medium" numberOfLines={1} style={flexbox.flex1}>
+        <Text
+          fontSize={15}
+          weight="semiBold"
+          numberOfLines={1}
+          style={[flexbox.flex1, spacings.plTy]}
+        >
           {estimationTitle}
         </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -960,7 +982,6 @@ const Estimation = ({
           {signAccountOpState.canAccountBroadcastByItself && (
             <>
               <IconButton
-                surface="filled"
                 onPress={openAdvancedOptions}
                 style={!!selectedFee && spacings.mlTy}
                 accessibilityLabel={t('Advanced fee settings')}
@@ -989,6 +1010,8 @@ const Estimation = ({
           sections={feeOptionSelectSections}
           renderSectionHeader={renderFeeOptionSectionHeader}
           containerStyle={spacings.mb0}
+          // A grey pill in the footer, not an outlined field
+          selectStyle={feeSelectStyle}
           value={
             payValue || (isSafeFeePayerChoiceRequired ? chooseSafeFeePayerOption : NO_FEE_OPTIONS)
           }
