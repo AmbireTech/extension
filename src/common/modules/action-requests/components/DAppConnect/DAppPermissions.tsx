@@ -30,7 +30,7 @@ const DAppPermissionWrapper = ({
         style={[
           flexbox.directionRow,
           {
-            marginBottom: SPACING_SM * responsiveSizeMultiplier
+            marginBottom: SPACING_SM
           }
         ]}
       >
@@ -92,7 +92,7 @@ const DAppPermissions: FC<{
   return (
     <View
       style={{
-        marginBottom: SPACING_TY * responsiveSizeMultiplier,
+        marginBottom: SPACING_TY,
         flexGrow: 1
       }}
     >

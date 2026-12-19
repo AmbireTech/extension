@@ -17,7 +17,7 @@ import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import usePrivacyPoolsAccounts from '@common/hooks/usePrivacyPoolsAccounts'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
-import spacings from '@common/styles/spacings'
+import spacings, { ICON_TEXT_GAP } from '@common/styles/spacings'
 import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
@@ -139,14 +139,18 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
             />
           )}
           {isStoreReady && !account && (
-            <PrivacyPoolsAccountAvatar size={ACCOUNT_PILL_AVATAR_SIZE} style={spacings.mrTy} />
+            <PrivacyPoolsAccountAvatar
+              size={ACCOUNT_PILL_AVATAR_SIZE}
+              style={{ marginRight: ICON_TEXT_GAP }}
+            />
           )}
+          {/* Spaced like the avatar, so the name doesn't move when the avatar replaces it */}
           {!isStoreReady && (
             <SkeletonLoader
               width={ACCOUNT_PILL_AVATAR_SIZE}
               height={ACCOUNT_PILL_AVATAR_SIZE}
               borderRadius={ACCOUNT_PILL_AVATAR_SIZE / 2}
-              style={spacings.mrTy}
+              style={{ marginRight: ICON_TEXT_GAP }}
             />
           )}
           {/* The name and the address on two rows. They take the button's free width, which pushes

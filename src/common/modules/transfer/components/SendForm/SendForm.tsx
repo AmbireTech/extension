@@ -405,7 +405,6 @@ const SendForm = ({
       {!!privacyPoolsRecipient && !tokens.length && areDefaultsSet && (
         <Alert
           type="info"
-          size="sm"
           style={spacings.mbTy}
           text={t(
             'None of your tokens can be sent to a Privacy Pools account. It accepts ETH, USDC, USDT and a few other tokens on Ethereum.'
@@ -462,7 +461,7 @@ const SendForm = ({
       )}
 
       {!!privacyPoolsRecipient && !!tokens.length && !!privacyPoolsDepositError && (
-        <Alert type="error" size="sm" style={spacings.mtSm} text={privacyPoolsDepositError} />
+        <Alert type="error" style={spacings.mtSm} text={privacyPoolsDepositError} />
       )}
     </>
   )

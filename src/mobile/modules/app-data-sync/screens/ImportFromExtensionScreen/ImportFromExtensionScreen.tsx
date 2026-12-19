@@ -329,7 +329,7 @@ const ImportFromExtensionScreen = () => {
                 disabled={isImporting}
                 onPress={handleContinue}
                 hasBottomSpacing={false}
-                style={spacings.mtMd}
+                style={spacings.mt}
               />
             )}
           </>
@@ -420,7 +420,6 @@ const ImportFromExtensionScreen = () => {
         >
           <Alert
             type="info"
-            size="sm"
             title={t('Make sure you are entering the password of your Ambire extension.')}
           />
           {/* The password is set up along with the synced accounts, so with none of them

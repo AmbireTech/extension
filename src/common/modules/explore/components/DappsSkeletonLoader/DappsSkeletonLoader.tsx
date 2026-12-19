@@ -37,7 +37,7 @@ const DappsSkeletonLoader = () => {
   const isLoading = !isReady || !isReadyToDisplayDapps
 
   return (
-    <View style={[flexbox.flex1, spacings.phSm, spacings.pvSm]}>
+    <View style={[flexbox.flex1, spacings.ph, spacings.pvSm]}>
       {isLoading ? (
         <>
           <SkeletonLoader
@@ -109,7 +109,7 @@ const DappsSkeletonLoader = () => {
             </Text>
             <Button
               text={t('Try again')}
-              type="warning"
+              type="secondary"
               onPress={() => {
                 dappsDispatch({
                   type: 'method',

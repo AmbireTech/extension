@@ -70,7 +70,7 @@ const TokenDetailsScreen = () => {
         <Header.BackButton />
         <Header.Logo />
       </Header.Wrapper>
-      <ScrollableWrapper contentContainerStyle={spacings.phSm}>
+      <ScrollableWrapper contentContainerStyle={spacings.ph}>
         <HideTokenModal
           modalRef={hideTokenModalRef}
           handleClose={closeHideTokenModal}

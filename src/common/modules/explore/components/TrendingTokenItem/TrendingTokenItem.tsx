@@ -51,8 +51,8 @@ const TrendingTokenItem = ({ token }: Props) => {
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.phSm,
-        spacings.pvTy,
+        spacings.ph,
+        spacings.pvSm,
         spacings.mbTy,
         { borderRadius: BORDER_RADIUS_CARD, minHeight: 64 },
         animStyle

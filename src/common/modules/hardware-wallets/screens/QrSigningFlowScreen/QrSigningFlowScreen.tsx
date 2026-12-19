@@ -155,7 +155,7 @@ const QrSigningFlowScreen = ({
               onPress={() => close()}
               size="regular"
               hasBottomSpacing={false}
-              type={withMobileLayout ? 'tertiary' : 'secondary'}
+              type="secondary"
             />
           </FooterGlassView>
         </View>

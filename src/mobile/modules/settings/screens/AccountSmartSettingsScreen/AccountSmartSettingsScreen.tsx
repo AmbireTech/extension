@@ -27,7 +27,7 @@ import useAccountSmartSettings, {
   SmartSettingsNetworkRow
 } from '@common/modules/settings/hooks/useAccountSmartSettings'
 import useAmbireSignerInstall from '@common/modules/settings/hooks/useAmbireSignerInstall'
-import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
@@ -170,18 +170,17 @@ const AccountSmartSettingsScreen = () => {
             style={[
               flexbox.directionRow,
               flexbox.alignCenter,
-              spacings.phSm,
-              spacings.pvTy,
+              { padding: SPACING_SM },
               spacings.mbLg,
-              // Grows around the 36 avatar, 8 above and below it
+              // Like the account cards: 12 around the 36 avatar, concentric with it
               {
                 backgroundColor: theme.secondaryBackground,
-                borderRadius: getPillRadius(36) + SPACING_TY
+                borderRadius: getPillRadius(36) + SPACING_SM
               }
             ]}
           >
             <Avatar pfp={account.preferences.pfp} address={account.addr} size={36} />
-            <View style={[flexbox.flex1, spacings.mlTy]}>
+            <View style={flexbox.flex1}>
               <Text fontSize={15} weight="medium" numberOfLines={1}>
                 {account.preferences.label}
               </Text>
@@ -192,7 +191,7 @@ const AccountSmartSettingsScreen = () => {
           </View>
         )}
 
-        <Text fontSize={14} appearance="secondaryText" style={spacings.mbMd}>
+        <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
           {t(
             'Smart features let your account do more. Your address, balances and DeFi positions stay exactly the same.'
           )}
@@ -237,7 +236,6 @@ const AccountSmartSettingsScreen = () => {
         {!canUpgrade ? (
           <Alert
             type="info"
-            size="md"
             title={t('Smart features are not available for this account')}
             text={t('They work only for accounts whose key is in this app or on a Ledger.')}
           />
@@ -246,7 +244,7 @@ const AccountSmartSettingsScreen = () => {
             <Text fontSize={16} weight="semiBold" style={spacings.mbTy}>
               {t('Networks')}
             </Text>
-            <Text fontSize={13} appearance="secondaryText" style={spacings.mbMd}>
+            <Text fontSize={13} appearance="secondaryText" style={spacings.mb}>
               {t(
                 'Only networks that support this upgrade are listed. More will be added as they support it.'
               )}
@@ -255,8 +253,7 @@ const AccountSmartSettingsScreen = () => {
             {!isEip7702Enabled && !isUnsupportedLedger && (
               <Alert
                 type="info"
-                size="md"
-                style={spacings.mbMd}
+                style={spacings.mb}
                 title={t('Smart features are turned off')}
                 text={t('Turn them on to upgrade your account on the networks below.')}
                 buttonProps={{ text: t('Turn on smart features'), onPress: enableEip7702 }}
@@ -266,8 +263,7 @@ const AccountSmartSettingsScreen = () => {
             {!!unsupportedLedgerTitle && (
               <Alert
                 type="warning"
-                size="md"
-                style={spacings.mbMd}
+                style={spacings.mb}
                 title={unsupportedLedgerTitle}
                 text={t(
                   'Enabling or revoking them needs a small companion app that this Ledger does not allow. Managing delegation works on newer devices like Ledger Nano S Plus, Stax, Flex and Nano Gen5.'
@@ -278,8 +274,7 @@ const AccountSmartSettingsScreen = () => {
             {canInstallAmbireSigner && isEip7702Enabled && (
               <Alert
                 type="info"
-                size="md"
-                style={spacings.mbMd}
+                style={spacings.mb}
                 customIcon={LedgerLetterIcon}
                 title={
                   // Wraps the badge under the title when both don't fit on one line
@@ -291,9 +286,7 @@ const AccountSmartSettingsScreen = () => {
                       { columnGap: SPACING_TY, rowGap: SPACING_MI }
                     ]}
                   >
-                    <Text fontSize={14} weight="semiBold">
-                      {t('One more step for Ledger')}
-                    </Text>
+                    <Alert.Text weight="semiBold">{t('One more step for Ledger')}</Alert.Text>
                     <Badge type="warning" text={t('Experimental')} />
                   </View>
                 }
@@ -316,7 +309,7 @@ const AccountSmartSettingsScreen = () => {
                       }
                     >
                       <Button
-                        type="info"
+                        type="primary"
                         size="small"
                         disabled={!!installStep}
                         style={spacings.mb0}
@@ -326,11 +319,11 @@ const AccountSmartSettingsScreen = () => {
                     </Step>
                   )}
                   <Step number={2} title={t('Enable the networks you want below')} />
-                  <Text fontSize={13} appearance="secondaryText">
+                  <Alert.Text>
                     {t(
                       'Works with Ledger Nano S Plus, Stax, Flex and Nano Gen5. Ambire Signer is not in Ledger Wallet, you can install it only from here.'
                     )}
-                  </Text>
+                  </Alert.Text>
                 </View>
               </Alert>
             )}
@@ -365,17 +358,13 @@ const AccountSmartSettingsScreen = () => {
                     {row.isLoading && <SkeletonLoader width={84} height={40} />}
                     {!row.isLoading && (
                       <Button
-                        type={row.delegatedContract ? 'danger' : 'success'}
+                        type={row.delegatedContract ? 'danger' : 'secondary'}
                         size="small"
                         hasBottomSpacing={false}
                         style={[
-                          { minWidth: 84, height: 40 },
+                          { minWidth: 84 },
                           // A light green Enable, to match the light red Revoke
-                          !row.delegatedContract && {
-                            backgroundColor: theme.successBackground,
-                            borderWidth: 1,
-                            borderColor: theme.successDecorative
-                          }
+                          !row.delegatedContract && { backgroundColor: theme.successBackground }
                         ]}
                         textStyle={!row.delegatedContract && { color: theme.successText }}
                         // An unsupported Ledger can't sign either, as the warning above explains

@@ -650,7 +650,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 // Only needed when the title sits directly above the rows. When the rows are
                 // rendered into their own slot the gap comes from the slot itself.
                 shouldShowTransactionSummaryTitle && {
-                  marginTop: SPACING_TY * sizeMultiplierSize
+                  marginTop: SPACING_TY
                 },
                 { width: '100%', minWidth: 0 }
               ]}
@@ -668,7 +668,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                         height: 1,
                         width: '100%',
                         backgroundColor: theme.secondaryBorder,
-                        marginTop: SPACING_SM * sizeMultiplierSize
+                        marginTop: SPACING_SM
                       }}
                     />
                   )}
@@ -678,7 +678,8 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                       flexbox.directionRow,
                       flexbox.alignCenter,
                       flexbox.justifySpaceBetween,
-                      { marginTop: SPACING_SM * sizeMultiplierSize },
+                      // The same gap at every text size, as in the rest of the summary
+                      { marginTop: SPACING_SM },
                       { width: '100%', minWidth: 0 }
                     ]}
                   >

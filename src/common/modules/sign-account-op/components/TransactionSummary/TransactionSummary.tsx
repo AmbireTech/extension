@@ -41,7 +41,7 @@ import useToast from '@common/hooks/useToast'
 import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import ExpandedContent from '@common/modules/sign-account-op/components/TransactionSummary/ExpandedContent'
 import FallbackVisualization from '@common/modules/sign-account-op/components/TransactionSummary/FallbackVisualization'
-import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -269,7 +269,6 @@ const TransactionSummary = ({
     return call.warnings?.map((warning) => {
       return (
         <Label
-          size={size}
           key={`${warning.content}-${warning.address || ''}`}
           text={warning.content}
           type="warning"
@@ -651,7 +650,7 @@ const TransactionSummary = ({
           {!!detailedIcon && (
             <ManifestImage
               uri={detailedIcon}
-              containerStyle={spacings.mrTy}
+              containerStyle={spacings.mrSm}
               size={24 * sizeMultiplier[size]}
               skeletonAppearance="secondaryBackground"
               imageStyle={{
@@ -808,8 +807,8 @@ const TransactionSummary = ({
       contentStyle={
         isWeb && !withMobileLayout
           ? {
-              paddingHorizontal: SPACING_SM,
-              paddingVertical: type !== 'history' ? SPACING_SM * sizeMultiplier[size] : 0,
+              paddingHorizontal: SPACING,
+              paddingVertical: type !== 'history' ? SPACING_SM : 0,
               ...(shouldAlignContentStart ? flexbox.alignStart : {})
             }
           : shouldAlignContentStart
@@ -828,7 +827,7 @@ const TransactionSummary = ({
                         flexbox.directionRow,
                         flexbox.alignCenter,
                         {
-                          marginBottom: SPACING_TY * sizeMultiplier[size],
+                          marginBottom: SPACING_TY,
                           minWidth: 0,
                           width: '100%'
                         }
@@ -837,7 +836,7 @@ const TransactionSummary = ({
                       {!!detailedIcon && (
                         <ManifestImage
                           uri={detailedIcon}
-                          containerStyle={{ marginRight: SPACING_TY * sizeMultiplier[size] }}
+                          containerStyle={{ marginRight: SPACING_TY }}
                           size={24 * sizeMultiplier[size]}
                           skeletonAppearance="secondaryBackground"
                           imageStyle={{
@@ -865,7 +864,7 @@ const TransactionSummary = ({
                         height: 1,
                         width: '100%',
                         backgroundColor: theme.secondaryBorder,
-                        marginBottom: SPACING_TY * sizeMultiplier[size]
+                        marginBottom: SPACING_TY
                       }}
                     />
                   </>
@@ -908,12 +907,7 @@ const TransactionSummary = ({
               />
             )
           ) : (
-            <FallbackVisualization
-              call={call}
-              sizeMultiplierSize={sizeMultiplier[size]}
-              textSize={textSize}
-              hasPadding={enableExpand}
-            />
+            <FallbackVisualization call={call} textSize={textSize} hasPadding={enableExpand} />
           )}
           {hasCallFailed && (
             <Text fontSize={12} appearance="errorText" weight="semiBold">
@@ -933,8 +927,8 @@ const TransactionSummary = ({
         <View
           key={expandedContentKey}
           style={{
-            paddingHorizontal: SPACING_SM * sizeMultiplier[size],
-            paddingBottom: SPACING_SM * sizeMultiplier[size]
+            paddingHorizontal: SPACING,
+            paddingBottom: SPACING_SM
           }}
         >
           {tabOptions.length > 1 && (
@@ -944,7 +938,7 @@ const TransactionSummary = ({
                 flexDirection: 'row',
                 borderBottomWidth: 1,
                 borderBottomColor: theme.secondaryBorder,
-                marginBottom: SPACING_SM * sizeMultiplier[size]
+                marginBottom: SPACING_SM
               }}
             >
               {tabOptions.map(([tab, label]) => {
@@ -955,7 +949,7 @@ const TransactionSummary = ({
                     key={tab}
                     onPress={(event) => handleExpandedTabPress(event, tab)}
                     style={{
-                      paddingVertical: SPACING_TY * sizeMultiplier[size],
+                      paddingVertical: SPACING_TY,
                       marginRight: SPACING_TY,
                       borderBottomWidth: 2,
                       borderBottomColor: isActive ? theme.secondaryAccent400 : 'transparent'
@@ -974,12 +968,7 @@ const TransactionSummary = ({
             </View>
           )}
           {currentTxDataTab === 'raw' ? (
-            <ExpandedContent
-              call={call}
-              size={size}
-              sizeMultiplier={sizeMultiplier}
-              styles={styles}
-            />
+            <ExpandedContent call={call} styles={styles} />
           ) : decodedCall ? (
             <View style={styles.bodyText}>
               <Text selectable style={{ color: theme.secondaryText }} fontSize={12}>
@@ -1002,9 +991,9 @@ const TransactionSummary = ({
             style={{
               // Full width of the card rather than indented under the title, so the row
               // labels and their values sit symmetrically against both edges
-              paddingLeft: SPACING_SM,
-              paddingRight: SPACING_SM,
-              paddingBottom: SPACING_SM * sizeMultiplier[size]
+              paddingLeft: SPACING,
+              paddingRight: SPACING,
+              paddingBottom: SPACING_SM
             }}
           >
             <HumanizedVisualization
@@ -1033,7 +1022,7 @@ const TransactionSummary = ({
         {!call.validationError ? (
           humanizerWarningLabels
         ) : (
-          <Label size={size} key={call.validationError} text={call.validationError} type="error" />
+          <Label key={call.validationError} text={call.validationError} type="error" />
         )}
       </View>
     </ExpandableCard>

@@ -19,7 +19,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     smartAccountWrapper: {
       borderRadius: BORDER_RADIUS_CARD,
-      ...spacings.ptMd,
+      ...spacings.pt,
       ...spacings.phSm,
       ...spacings.pbSm,
       borderWidth: 1,

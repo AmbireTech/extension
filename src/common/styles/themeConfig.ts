@@ -100,6 +100,16 @@ const ThemeColors = {
     [THEME_TYPES.DARK]: '#D70015'
   },
   errorBackground: FEEDBACK_PRIMITIVES.error100,
+  /** Solid green behind white marks (the circle of a success toast), the same in both themes */
+  successFill: {
+    [THEME_TYPES.LIGHT]: '#1F7A36',
+    [THEME_TYPES.DARK]: '#1F7A36'
+  },
+  /** White marks and text on a solid status fill (`successFill`, `errorFill`), in both themes */
+  onStatusFill: {
+    [THEME_TYPES.LIGHT]: '#FFFFFF',
+    [THEME_TYPES.DARK]: '#FFFFFF'
+  },
   // --- Privacy Pools tokens ---
   privacyPoolsText: {
     [THEME_TYPES.LIGHT]: '#B34205',
@@ -113,6 +123,16 @@ const ThemeColors = {
   backdrop: {
     [THEME_TYPES.LIGHT]: hexToRgba('#2C2F33', 0.8),
     [THEME_TYPES.DARK]: hexToRgba('#000000', 0.55)
+  },
+  /** The tone of every coloured shadow, mixed in at the strength each shadow needs */
+  shadowTone: {
+    [THEME_TYPES.LIGHT]: '#2A1866',
+    [THEME_TYPES.DARK]: '#000000'
+  },
+  /** The hairline ring around a floating surface, drawn as a shadow so it follows the corners */
+  ring: {
+    [THEME_TYPES.LIGHT]: 'rgba(13, 14, 15, 0.1)',
+    [THEME_TYPES.DARK]: 'rgba(255, 255, 255, 0.08)'
   },
   shadowPrimary: {
     [THEME_TYPES.LIGHT]: '#2F343D',
@@ -153,10 +173,36 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: '#EBE3FF',
     [THEME_TYPES.DARK]: '#150D2E'
   },
-  /** Grey buttons and the round X / back / edit buttons */
-  fill: NEUTRAL_PRIMITIVES.neutral100,
+  /**
+   * Grey buttons and the round X / back / edit buttons. See-through (iOS tertiarySystemFill), so
+   * it stays one step darker than any surface it sits on, white or grey
+   */
+  fill: {
+    [THEME_TYPES.LIGHT]: 'rgba(118, 118, 128, 0.12)',
+    [THEME_TYPES.DARK]: 'rgba(118, 118, 128, 0.24)'
+  },
+  /** Destructive buttons that aren't the primary action (Cancel in a request), with `errorText` text */
+  dangerSoft: {
+    [THEME_TYPES.LIGHT]: 'rgba(215, 0, 21, 0.1)',
+    [THEME_TYPES.DARK]: 'rgba(255, 112, 137, 0.16)'
+  },
+  /** `dangerSoft` on hover */
+  dangerSoftHovered: {
+    [THEME_TYPES.LIGHT]: 'rgba(215, 0, 21, 0.16)',
+    [THEME_TYPES.DARK]: 'rgba(255, 112, 137, 0.24)'
+  },
+  /** `fill` on hover (iOS systemFill) */
+  fillHovered: {
+    [THEME_TYPES.LIGHT]: 'rgba(118, 118, 128, 0.2)',
+    [THEME_TYPES.DARK]: 'rgba(118, 118, 128, 0.36)'
+  },
   /** Cards inside a sheet */
   fill2: NEUTRAL_PRIMITIVES.neutral100,
+  /** Outline of a text field or select */
+  fieldBorder: {
+    [THEME_TYPES.LIGHT]: '#D0D5DD',
+    [THEME_TYPES.DARK]: '#48484A'
+  },
   /** Hairlines between rows */
   separator: {
     [THEME_TYPES.LIGHT]: 'rgba(13, 14, 15, 0.08)',
@@ -174,13 +220,21 @@ const ThemeColors = {
   },
   /** Secondary label under a sheet title or a row title */
   label2: NEUTRAL_PRIMITIVES.neutral700,
-  /** Switch track when on */
+  /** Switch track when on, the iOS green */
   switchOn: {
-    [THEME_TYPES.LIGHT]: FEEDBACK_PRIMITIVES.success400[THEME_TYPES.LIGHT],
+    [THEME_TYPES.LIGHT]: '#34C759',
     [THEME_TYPES.DARK]: '#30D158'
   },
-  /** Switch track when off */
-  switchOff: NEUTRAL_PRIMITIVES.neutral600,
+  /** Switch track when off, see-through like the iOS one */
+  switchOff: {
+    [THEME_TYPES.LIGHT]: 'rgba(120, 120, 128, 0.16)',
+    [THEME_TYPES.DARK]: 'rgba(120, 120, 128, 0.32)'
+  },
+  /** The switch knob, white in both themes like iOS. Draw an icon on it in `surfaceInverse` */
+  switchKnob: {
+    [THEME_TYPES.LIGHT]: '#FFFFFF',
+    [THEME_TYPES.DARK]: '#FFFFFF'
+  },
   /** The handle at the top of a bottom sheet */
   grabber: NEUTRAL_PRIMITIVES.neutral600,
   /** A dark surface that stays dark in both themes (hardware wallet tiles, the dashboard overview) */

@@ -39,7 +39,6 @@ const ViewOnlyAccountAdderScreen = () => {
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
           title={t('Import a view-only address')}
@@ -67,7 +66,7 @@ const ViewOnlyAccountAdderScreen = () => {
                   />
                 ))}
                 <Button
-                  type="outline"
+                  type="secondary"
                   testID="add-one-more-address"
                   disabled={isSubmitting}
                   style={{ height: 40 }}

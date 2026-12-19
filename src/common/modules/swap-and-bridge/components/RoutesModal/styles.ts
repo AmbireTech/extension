@@ -16,9 +16,9 @@ const getStyles = (theme: ThemeProps) =>
     itemContainer: {
       backgroundColor: theme.secondaryBackground,
       borderRadius: BORDER_RADIUS_CARD,
-      ...spacings.pbSm,
+      ...spacings.pb,
       ...spacings.pt,
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.mbTy,
       borderWidth: 1,
       borderColor: 'transparent'

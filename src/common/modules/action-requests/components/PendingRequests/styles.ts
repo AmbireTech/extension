@@ -71,8 +71,8 @@ const getStyles = (theme: ThemeProps) =>
       overflow: 'hidden'
     },
     card: {
-      ...spacings.phSm,
-      ...spacings.pvTy,
+      ...spacings.ph,
+      ...spacings.pvSm,
       ...spacings.mbSm,
       borderWidth: 1,
       borderColor: theme.primaryBorder,

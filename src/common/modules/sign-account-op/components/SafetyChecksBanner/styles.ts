@@ -44,7 +44,8 @@ const getStyles = (theme: ThemeProps) =>
     },
     iconContainer: {
       ...flexbox.center,
-      ...spacings.mr,
+      // The gap from an icon to its text
+      ...spacings.mrSm,
       width: 40,
       height: 40,
       borderRadius: 20,
@@ -61,14 +62,13 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.directionRow,
       ...flexbox.alignStart,
       ...spacings.mtSm,
-      ...spacings.phSm,
-      ...spacings.pvTy,
+      padding: SPACING_SM,
       // In the banner's bottom corner, 12 in from its edge
       borderRadius: getConcentricRadius(BORDER_RADIUS_NOTICE, SPACING_SM)
     },
     secondaryText: {
       ...flexbox.flex1,
-      ...spacings.mlTy
+      ...spacings.mlSm
     }
   })
 

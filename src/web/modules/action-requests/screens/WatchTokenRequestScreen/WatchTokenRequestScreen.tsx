@@ -187,9 +187,8 @@ const WatchTokenRequestScreen = () => {
             </View>
 
             {!!showAlreadyInPortfolioMessage && (
-              <View style={spacings.ptMd}>
+              <View style={spacings.pt}>
                 <Alert
-                  size="sm"
                   type="info"
                   title={
                     isTokenCustom
@@ -201,7 +200,7 @@ const WatchTokenRequestScreen = () => {
             )}
 
             {tokenData?.address && tokenValidationError?.message && (
-              <View style={spacings.ptMd}>
+              <View style={spacings.pt}>
                 <Alert
                   type={tokenValidationError.type === 'network' ? 'warning' : 'error'}
                   title={tokenValidationError.message}
@@ -210,7 +209,7 @@ const WatchTokenRequestScreen = () => {
             )}
 
             {!tokenNetwork && !isLoading && !tokenValidationError?.message && (
-              <View style={spacings.ptMd}>
+              <View style={spacings.pt}>
                 <Alert type="error" title={t('This token type is not supported.')} />
               </View>
             )}

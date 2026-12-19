@@ -68,7 +68,7 @@ const DappConnectScreen = () => {
                 buttonType={
                   !!dappToConnect && dappToConnect.blacklisted === 'BLACKLISTED'
                     ? 'dangerFilled'
-                    : 'warning'
+                    : 'primary'
                 }
               />
             ) : undefined

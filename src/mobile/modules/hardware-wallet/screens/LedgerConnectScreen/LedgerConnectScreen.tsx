@@ -3,7 +3,7 @@ import { View } from 'react-native'
 
 import { normalizeLedgerMessage } from '@ambire-common/libs/ledger/ledger'
 import LedgerLetterFilledIcon from '@common/assets/svg/LedgerLetterFilledIcon'
-import Banner from '@common/components/Banner'
+import Alert from '@common/components/Alert'
 import Button from '@common/components/Button'
 import MultistateToggleButton from '@common/components/MultistateToggleButton'
 import Spinner from '@common/components/Spinner'
@@ -171,10 +171,10 @@ const LedgerConnectScreen = () => {
         )}
 
         {!isUsbTab && bluetoothOn === false && (
-          <Banner
+          <Alert
             type="error"
             style={spacings.mbLg}
-            title={t('Bluetooth is turned off. Please enable it to continue.')}
+            text={t('Bluetooth is turned off. Please enable it to continue.')}
           />
         )}
 

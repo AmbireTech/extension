@@ -19,6 +19,7 @@ type Props = Pick<
   | 'menuPosition'
   | 'renderOption'
   | 'closeMenuOnSelect'
+  | 'hasRoundIcon'
 > & {
   value: SelectProps['value']
   data: SectionedSelectProps['sections']
@@ -44,6 +45,7 @@ const useSelectInternal = ({
   onSearch,
   renderOption,
   closeMenuOnSelect = true,
+  hasRoundIcon,
   isMenuOpen: controlledIsMenuOpen,
   setIsMenuOpen: setControlledIsMenuOpen,
   listRef: externalListRef
@@ -184,6 +186,7 @@ const useSelectInternal = ({
     handleOptionSelect,
     mode,
     renderOption,
+    hasRoundIcon,
     listRef: externalListRef
   })
 

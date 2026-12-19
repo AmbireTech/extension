@@ -11,6 +11,7 @@ import {
   useOpenBottomSheetsCount
 } from '@common/components/BottomSheet/bottomSheetEventStream'
 import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
+import { MENU_ITEM_RADIUS } from '@common/components/Dropdown/styles'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
@@ -75,10 +76,10 @@ const SigningKeySelect = ({
             }
           ]}
         >
-          <Text style={styles.title} fontSize={16} weight="medium" appearance="secondaryText">
+          <Text style={styles.title} fontSize={14} weight="medium" appearance="secondaryText">
             {type === 'signing' ? t('Select a signing key') : t('Select a fee payer key')}
           </Text>
-          <View style={spacings.pvMi}>
+          <View>
             {selectedAccountKeyStoreKeys.map((key, i) => {
               const isImported = keys.some((k) => k.addr === key.addr && k.type === key.type)
 
@@ -87,11 +88,7 @@ const SigningKeySelect = ({
                   key={`${key.addr}-${key.type}`}
                   onPress={() => handleChooseKey(key.addr, key.type)}
                   disabled={isSigning}
-                  style={[
-                    spacings.pvMi,
-                    spacings.phMi,
-                    { backgroundColor: theme.primaryBackground }
-                  ]}
+                  style={styles.key}
                 >
                   {({ hovered }: any) => (
                     <AccountKey
@@ -102,10 +99,11 @@ const SigningKeySelect = ({
                       account={account}
                       keyIconColor={theme.iconPrimary as string}
                       isLast
+                      // The menu's grey on hover, its content 20 in like the other menus
+                      style={spacings.phTy}
                       containerStyle={{
-                        borderWidth: 1,
-                        borderColor: hovered ? theme.primaryBorder : 'transparent',
-                        backgroundColor: theme.secondaryBackground
+                        borderRadius: MENU_ITEM_RADIUS,
+                        backgroundColor: hovered ? theme.fill : 'transparent'
                       }}
                     />
                   )}

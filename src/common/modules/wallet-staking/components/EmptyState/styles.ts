@@ -21,7 +21,7 @@ const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Styles>({
     emptyState: {
       ...flexbox.alignCenter,
-      ...spacings.phMd
+      ...spacings.ph
     },
     emptyIcon: {
       ...flexbox.center,

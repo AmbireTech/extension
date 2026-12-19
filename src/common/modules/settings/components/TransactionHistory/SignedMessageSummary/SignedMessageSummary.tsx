@@ -83,7 +83,7 @@ const SignedMessageSummary = ({ signedMessage, style }: Props) => {
                   uri={signedMessage?.dapp?.icon || ''}
                   size={32}
                   fallback={() => <ManifestFallbackIcon />}
-                  containerStyle={spacings.mrTy}
+                  containerStyle={spacings.mrSm}
                 />
               )}
             <Text

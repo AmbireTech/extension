@@ -47,7 +47,7 @@ const SafeFooter = ({
   isSignDisabled: boolean
   notReadyButtonText: string | null
   shouldHoldToProceed: boolean
-  holdToProceedButtonType: 'dangerFilled' | 'warning' | 'primary'
+  holdToProceedButtonType: 'dangerFilled' | 'primary'
   holdToProceedKey: string
   onAcknowledgeBanners: () => void
   onReject: () => void
@@ -106,7 +106,7 @@ const SafeFooter = ({
 
   if (isCompactLayout) {
     return (
-      <View style={[spacings.ptSm, spacings.phSm, spacings.pbMd]}>
+      <View style={[spacings.ptSm, spacings.phSm, spacings.pb]}>
         {areSignersShown && (
           <SafeOwners
             account={account}
@@ -136,15 +136,9 @@ const SafeFooter = ({
               <View style={flexbox.flex1}>{signButton({ width: '100%' })}</View>
             </View>
           ) : (
-            <View style={flexbox.center}>
-              <Spinner
-                style={{
-                  width: 28,
-                  height: 28,
-                  marginTop: 14,
-                  marginBottom: 14
-                }}
-              />
+            // As tall as the buttons it replaces, so the footer doesn't jump
+            <View style={[flexbox.center, { height: BUTTON_HEIGHT }]}>
+              <Spinner style={{ width: 28, height: 28 }} />
             </View>
           ))}
       </View>
@@ -193,14 +187,9 @@ const SafeFooter = ({
                 {signButton({ maxWidth: 'auto' })}
               </View>
             ) : (
-              <Spinner
-                style={{
-                  width: 28,
-                  height: 28,
-                  marginTop: 14,
-                  marginBottom: 14
-                }}
-              />
+              <View style={[flexbox.center, { height: BUTTON_HEIGHT }]}>
+                <Spinner style={{ width: 28, height: 28 }} />
+              </View>
             )}
           </View>
         ) : null}

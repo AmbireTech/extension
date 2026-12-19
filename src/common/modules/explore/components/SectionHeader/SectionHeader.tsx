@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { View } from 'react-native'
 
 import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
-import IconButton from '@common/components/IconButton'
+import IconButton, { ICON_BUTTON_SIZES } from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -22,6 +22,7 @@ type Props = {
 const SectionHeader = ({ icon, title, onPress, actionIcon, actionLabel, onActionPress }: Props) => {
   const { theme } = useTheme()
   const [isHovered, setIsHovered] = useState(false)
+  const hasAction = !!actionIcon && !!actionLabel && !!onActionPress
   const [bindAnim, animStyle] = useCustomHover({
     property: 'opacity',
     values: { from: 1, to: 0.7 }
@@ -43,7 +44,14 @@ const SectionHeader = ({ icon, title, onPress, actionIcon, actionLabel, onAction
       <AnimatedPressable
         {...bindAnim}
         onPress={onPress}
-        style={[flexbox.directionRow, flexbox.alignCenter, animStyle, flexbox.flex1]}
+        style={[
+          flexbox.directionRow,
+          flexbox.alignCenter,
+          animStyle,
+          flexbox.flex1,
+          // As tall as the action button, so the header keeps its height when hover reveals it
+          hasAction && { minHeight: ICON_BUTTON_SIZES.large }
+        ]}
       >
         {icon}
         <Text
@@ -57,7 +65,7 @@ const SectionHeader = ({ icon, title, onPress, actionIcon, actionLabel, onAction
 
         <ChevronRightIcon style={spacings.mlSm} />
       </AnimatedPressable>
-      {!!actionIcon && !!actionLabel && !!onActionPress && isHovered && (
+      {hasAction && isHovered && (
         <IconButton icon={actionIcon} accessibilityLabel={actionLabel} onPress={onActionPress} />
       )}
     </View>

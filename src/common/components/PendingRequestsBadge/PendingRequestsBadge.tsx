@@ -38,7 +38,7 @@ const PendingRequestsBadge = ({ count }: Props) => {
           {
             minWidth: COUNTER_SIZE,
             height: COUNTER_SIZE,
-            paddingHorizontal: 3,
+            paddingHorizontal: SPACING_MI,
             borderRadius: COUNTER_SIZE / 2,
             borderWidth: 1,
             borderColor: theme.warningText

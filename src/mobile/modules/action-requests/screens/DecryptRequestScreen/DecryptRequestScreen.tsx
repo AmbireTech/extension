@@ -99,7 +99,6 @@ const DecryptRequestScreen = () => {
                           onPress={handleDecryptForPreview}
                           type="outline"
                           hasBottomSpacing={false}
-                          accentColor={theme.infoDecorative}
                           disabled={isDisabled}
                           size="small"
                         />

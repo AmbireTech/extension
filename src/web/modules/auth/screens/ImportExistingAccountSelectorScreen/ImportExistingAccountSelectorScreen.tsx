@@ -278,7 +278,7 @@ const ImportExistingAccountSelectorScreen = () => {
       return (
         <Button
           key={title}
-          type="tertiary"
+          type="secondary"
           onPress={onPress}
           testID={getImportMethodTestID(title)}
           childrenContainerStyle={{
@@ -317,7 +317,6 @@ const ImportExistingAccountSelectorScreen = () => {
       <TabLayoutWrapperMainContent wrapperRef={wrapperRef} contentContainerStyle={spacings.mbLg}>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
           title={t('Select import method')}

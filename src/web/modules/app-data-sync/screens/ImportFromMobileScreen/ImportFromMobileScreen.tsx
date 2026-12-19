@@ -270,7 +270,6 @@ const ImportFromMobileScreen = () => {
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={handleBackButtonPress}
           title={t('Import from mobile')}
@@ -323,7 +322,7 @@ const ImportFromMobileScreen = () => {
                   disabled={isImporting}
                   onPress={handleContinue}
                   hasBottomSpacing={false}
-                  style={spacings.mtMd}
+                  style={spacings.mt}
                 />
               )}
             </>
@@ -368,7 +367,6 @@ const ImportFromMobileScreen = () => {
       >
         <Alert
           type="info"
-          size="sm"
           title={t('Make sure you are entering the password of your Ambire mobile.')}
         />
 

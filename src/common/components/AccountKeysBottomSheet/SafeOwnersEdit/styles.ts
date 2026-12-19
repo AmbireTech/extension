@@ -26,7 +26,7 @@ const getStyles = (theme: ThemeProps) =>
     // As the cards of Safe create, so editing looks like creating
     card: {
       borderRadius: BORDER_RADIUS_CARD,
-      ...spacings.phSm,
+      ...spacings.ph,
       borderWidth: 1,
       borderColor: theme.secondaryBorder,
       backgroundColor: theme.secondaryBackground

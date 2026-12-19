@@ -193,17 +193,17 @@ const RouteInfo: FC<Props> = ({
 
           <Button
             text={isFeeSuccess ? t('Tier details') : t('Reduce fee')}
-            type={isFeeSuccess ? 'success' : 'primary'}
+            type="outline"
             size="tiny"
             onPress={handleOpenFeeInfoBottomSheet}
             accessibilityLabel={isFeeSuccess ? t('Details') : t('Reduce fee')}
             testID="swap-and-bridge-fee-info-button"
             hasBottomSpacing={false}
             submitOnEnter={false}
-            style={[spacings.phTy, { height: 'auto', paddingTop: 2, paddingBottom: 2 }]}
+            style={spacings.phTy}
             childrenPosition="right"
           >
-            <ChevronRightIcon color={isFeeSuccess ? theme.primaryBackground : theme.onAccent} />
+            <ChevronRightIcon />
           </Button>
         </View>
 

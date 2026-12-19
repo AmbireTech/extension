@@ -49,8 +49,8 @@ const OtherTokensSummary = ({ count, onPress, variant, totalUSD }: Props) => {
         flexbox.alignCenter,
         flexbox.justifySpaceBetween,
         spacings.pvTy,
-        spacings.phTy,
-        spacings.mhTy,
+        // Its text on the column of the token icons above it
+        spacings.phSm,
         spacings.mvMi,
         {
           // About 36 tall: the 14px text's line plus 8 above and below

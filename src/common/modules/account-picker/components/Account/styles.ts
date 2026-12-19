@@ -1,6 +1,6 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import spacings from '@common/styles/spacings'
+import spacings, { ROW_TWO_LINES_MIN_HEIGHT } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -14,12 +14,12 @@ const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
       ...flexbox.directionRow,
-      ...spacings.pvTy,
+      ...spacings.pvSm,
       ...flexbox.flex1,
       ...spacings.phSm,
       width: '100%',
-      // One height for every row, so a row with a badge under the address matches the others
-      height: 64
+      // The height of every two-line row, also with a badge under the address
+      minHeight: ROW_TWO_LINES_MIN_HEIGHT
     },
     networkIcon: {
       borderRadius: 50,

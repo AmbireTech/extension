@@ -31,7 +31,7 @@ const Search = ({
   control,
   containerStyle = {},
   inputWrapperStyle = {},
-  height = 40,
+  height = 44,
   hasLeftIcon = true,
   onSearchCleared,
   withClearButton = true,
@@ -51,28 +51,28 @@ const Search = ({
           leftIcon={hasLeftIcon ? () => <SearchIcon color={theme.secondaryText} /> : leftIcon}
           placeholder={placeholder}
           style={style}
-          leftIconStyle={spacings.plSm}
+          leftIconStyle={spacings.pl}
           inputStyle={{
             ...spacings.plTy,
             height: '100%'
           }}
+          // A filled grey pill, like the iOS search field
+          borderless
           inputWrapperStyle={[
-            {
-              height,
-              borderRadius: getPillRadius(height),
-              backgroundColor: theme.tertiaryBackground
-            },
+            { height, borderRadius: getPillRadius(height), backgroundColor: theme.fill },
             inputWrapperStyle
           ]}
-          placeholderTextColor={theme.secondaryText}
           onBlur={onBlur}
           onChangeText={onChange}
-          nativeInputStyle={{ fontSize: height >= 36 ? 16 : 14 }}
+          nativeInputStyle={{ fontSize: 14 }}
           value={value}
           childrenBeforeButtons={
             withClearButton && (
               // Holds its place while empty, so the text doesn't move when the X appears
-              <View style={[CLEAR_BUTTON_SLOT, spacings.mrTy]}>
+              // Concentric with the bar's round end: as far from its edge as from its top
+              <View
+                style={[CLEAR_BUTTON_SLOT, { marginRight: (height - ICON_BUTTON_SIZES.small) / 2 }]}
+              >
                 {!!value && (
                   <IconButton
                     size="small"

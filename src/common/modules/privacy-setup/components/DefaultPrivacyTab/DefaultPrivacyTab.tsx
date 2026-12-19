@@ -69,7 +69,7 @@ const DefaultPrivacyTab = () => {
             </Badge>
           )}
         </View>
-        <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
+        <Text fontSize={12} appearance="secondaryText">
           {t(
             "All features are on, today's and new ones, for the best experience. In return, several services get some of your data."
           )}

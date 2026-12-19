@@ -37,12 +37,6 @@ const selectNetworks = (state: AllControllersMappingType['NetworksController']) 
 // `Text` resets the line height whenever it gets a custom font size
 const UPDATE_AVAILABLE_SUBTITLE_STYLE = { ...spacings.mtMi, lineHeight: 18 }
 
-const getBannerStyle = (isSingleRow: boolean, isUpdateAvailable: boolean) => {
-  if (isUpdateAvailable) return { ...spacings.phSm, ...spacings.pvTy }
-
-  return isSingleRow ? spacings.pbTy : undefined
-}
-
 const DashboardBanner = ({
   banner
 }: {
@@ -107,7 +101,7 @@ const DashboardBanner = ({
     const fontSize = isMobile ? 12 : 14
 
     return (
-      <View style={[flexbox.directionRow, flexbox.alignCenter, { marginTop: 2 }]}>
+      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         <Text fontSize={fontSize} appearance="secondaryText">
           {t('On')}
         </Text>
@@ -360,7 +354,6 @@ const DashboardBanner = ({
         text={text}
         singleRow={isSingleRow}
         isAccent={isUpdateAvailable}
-        style={getBannerStyle(isSingleRow, isUpdateAvailable)}
         buttonText={primaryAction?.label}
         onCloseIconPress={
           dismissAction && !dismissAction.label ? () => handleActionPress(dismissAction) : undefined

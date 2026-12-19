@@ -81,7 +81,7 @@ const PrivateKeyExport: FC<Props> = ({ privateKey, blurred, setBlurred, openConf
           {/* Fills the box, so the Android BlurView has the whole area to blur */}
           <BlurTargetView
             ref={blurTargetRef}
-            style={[spacings.pvMd, spacings.phMd, { backgroundColor: theme.secondaryBackground }]}
+            style={[spacings.pv, spacings.ph, { backgroundColor: theme.secondaryBackground }]}
           >
             <Text testID="private-key-value" fontSize={14} color={theme.secondaryText}>
               {/* Before the key is revealed, render a dummy hex so the blur (CSS filter on web,
@@ -161,7 +161,6 @@ const PrivateKeyExport: FC<Props> = ({ privateKey, blurred, setBlurred, openConf
         </View>
       </View>
       <Alert
-        size="sm"
         type="warning"
         title={t(
           'Warning: Never disclose this key. Anyone with your private key can steal any assets held in your account.'

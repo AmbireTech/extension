@@ -40,12 +40,11 @@ const AccountPickerScreen = () => {
       <TabLayoutWrapperMainContent contentContainerStyle={spacings.pb2Xl}>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           panelWidth={800}
           innerStyle={{ ...spacings.phSm }}
           style={{ maxHeight: 900, height: '100%' }}
         >
-          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbMd]}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mb]}>
             <PanelBackButton onPress={goToPrevRoute} style={spacings.mr} />
             <PanelTitle
               title={setTitle(accountPickerState.type, accountPickerState.subType)}

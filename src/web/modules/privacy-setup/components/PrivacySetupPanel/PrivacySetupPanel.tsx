@@ -33,7 +33,6 @@ const PrivacySetupPanel: FC<Props> = ({ title, onBackPress, header, footer, chil
       <TabLayoutWrapperMainContent isOnboardingLayout>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={onBackPress}
           title={title}

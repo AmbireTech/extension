@@ -13,7 +13,8 @@ const styles = StyleSheet.create<Style>({
     zIndex: 999,
     elevation: 20,
     alignItems: 'center',
-    ...spacings.ph
+    // A toast floats above the page, so it keeps off the content's 16 edges
+    ...spacings.phLg
   }
 })
 

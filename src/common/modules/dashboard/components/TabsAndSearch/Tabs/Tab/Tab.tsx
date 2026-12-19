@@ -4,7 +4,10 @@ import { Pressable, View, ViewStyle } from 'react-native'
 
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
+import { getConcentricRadius, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+
+import { TABS_HEIGHT, TABS_PADDING } from '../styles'
 
 export type TabType = 'tokens' | 'collectibles' | 'defi' | 'activity'
 
@@ -47,7 +50,12 @@ const Tab = ({
         handleChangeQuery(tab)
         setOpenTab(tab)
       }}
-      style={[flexbox.flex1, flexbox.center]}
+      style={[
+        flexbox.flex1,
+        flexbox.center,
+        // The selected segment's corners, so the keyboard focus ring is that shape on every tab
+        { borderRadius: getConcentricRadius(getPillRadius(TABS_HEIGHT), TABS_PADDING) }
+      ]}
     >
       {({ hovered }: any) => (
         <View style={[flexbox.directionRow, flexbox.alignCenter, style]}>

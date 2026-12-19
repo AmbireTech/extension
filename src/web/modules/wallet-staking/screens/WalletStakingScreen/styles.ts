@@ -11,7 +11,7 @@ const getStyles = () =>
   StyleSheet.create<Styles>({
     screenContent: {
       ...flexbox.flex1,
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pbSm
     }
   })

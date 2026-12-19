@@ -145,7 +145,6 @@ const QrConnectScreen = () => {
 
         <Alert
           type="warning"
-          size="sm"
           style={spacings.mtSm}
           title={t('Behavior may vary when importing from unlisted QR wallets.')}
         />
@@ -181,7 +180,7 @@ const QrWalletRow = React.memo(
           flexbox.justifySpaceBetween,
           height < 700 ? spacings.mbTy : spacings.mbSm,
           { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_CARD },
-          spacings.phSm,
+          spacings.ph,
           height < 700 ? spacings.pvTy : spacings.pvSm
         ]}
       >

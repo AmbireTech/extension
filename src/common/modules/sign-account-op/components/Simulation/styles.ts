@@ -21,10 +21,10 @@ interface Style {
 const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Style>({
     simulationSection: {
-      ...(isMobile ? spacings.pbSm : spacings.pbMd)
+      ...(isMobile ? spacings.pbSm : spacings.pb)
     },
     simulationScrollView: {
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pvSm
     },
     simulationContainer: {
@@ -49,8 +49,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     simulationContainerHeader: {
       backgroundColor: theme.secondaryBackground,
-      ...spacings.phSm,
-      ...spacings.pvTy,
+      ...spacings.ph,
+      ...spacings.pvSm,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
       ...flexbox.justifySpaceBetween
@@ -64,8 +64,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     simulationWarningFooter: {
       borderTopWidth: 1,
       borderTopColor: theme.primaryBorder,
-      ...spacings.phSm,
-      ...spacings.pvTy,
+      ...spacings.ph,
+      ...spacings.pvSm,
       ...flexbox.directionRow,
       ...flexbox.alignCenter
     },

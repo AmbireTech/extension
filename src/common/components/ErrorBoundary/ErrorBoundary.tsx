@@ -119,8 +119,8 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
             selectable
             style={[
               { borderRadius: BORDER_RADIUS_NOTICE },
-              spacings.pvMd,
-              spacings.phMd,
+              spacings.pv,
+              spacings.ph,
               {
                 backgroundColor: theme.warningBackground,
                 borderColor: theme.warningDecorative,

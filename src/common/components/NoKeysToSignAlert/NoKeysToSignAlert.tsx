@@ -6,15 +6,9 @@ import NoKeysIcon from '@common/assets/svg/NoKeysIcon'
 import AccountKeysBottomSheet from '@common/components/AccountKeysBottomSheet'
 import Alert from '@common/components/Alert'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
-import Button from '@common/components/Button'
-import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import useUnsupportedAccountKeys from '@common/hooks/useUnsupportedAccountKeys'
 import AddAccount from '@common/modules/account-select/components/AddAccount'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { getPillRadius } from '@common/styles/utils/common'
-import flexbox from '@common/styles/utils/flexbox'
 import joinNames from '@common/utils/joinNames'
 import { getKeyDeviceName } from '@common/utils/keys'
 
@@ -85,7 +79,6 @@ const NoKeysToSignAlert: FC<Props> = ({ style, isTransaction = true, type = 'lon
   const { ref: addAccountsRef, open: openAddAccounts, close: closeAddAccounts } = useSheetRef()
   const unsupportedKeys = useUnsupportedAccountKeys(account, chainId)
   const { t } = useTranslation()
-  const { theme } = useTheme()
 
   /**
    * The names of the devices behind the account's keys that this device can't sign with,
@@ -122,39 +115,14 @@ const NoKeysToSignAlert: FC<Props> = ({ style, isTransaction = true, type = 'lon
   return (
     <View style={{ display: 'flex', alignContent: 'center', justifyContent: 'center', ...style }}>
       {type === 'short' ? (
-        <View
-          style={[
-            flexbox.directionRow,
-            flexbox.center,
-            spacings.phTy,
-            spacings.pvTy,
-            {
-              // Concentric with the small (36) Check button, 8 padding + 1 border in
-              borderRadius: getPillRadius(36) + SPACING_TY + 1,
-              borderWidth: 1,
-              backgroundColor: theme.errorBackground,
-              borderColor: theme.errorDecorative
-            }
-          ]}
-        >
-          <NoKeysIcon />
-          <Text
-            fontSize={14}
-            appearance="primaryText"
-            style={[spacings.mhSm, flexbox.flex1, { minWidth: 0 }]}
-          >
-            {title}
-          </Text>
-          <Button
-            hasBottomSpacing={false}
-            size="small"
-            type="dangerFilled"
-            textStyle={{ fontSize: 12 }}
-            onPress={() => openBottomSheet()}
-            text={t('Check')}
-            style={{ flexShrink: 0 }}
-          />
-        </View>
+        // One line: the title with its button on the right
+        <Alert
+          type="error"
+          title={title}
+          customIcon={() => <NoKeysIcon />}
+          isButtonTopRight
+          buttonProps={{ onPress: () => openBottomSheet(), text: t('Check') }}
+        />
       ) : (
         <Alert
           type="error"
@@ -165,7 +133,7 @@ const NoKeysToSignAlert: FC<Props> = ({ style, isTransaction = true, type = 'lon
           // so Import goes straight to adding one and the list stays a step away to remove it
           buttonProps={{
             onPress: () => (unsupportedDeviceNames ? openAddAccounts() : openBottomSheet()),
-            text: isSafe ? t('Import Owner') : t('Import Key')
+            text: isSafe ? t('Import owner') : t('Import key')
           }}
           secondaryButtonProps={
             unsupportedDeviceNames

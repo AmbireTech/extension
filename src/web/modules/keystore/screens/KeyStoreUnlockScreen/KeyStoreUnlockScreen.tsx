@@ -8,8 +8,9 @@ import FingerprintIcon from '@common/assets/svg/FingerprintIcon'
 import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
 import LockIcon from '@common/assets/svg/LockIcon'
 import EyeIcon from '@common/assets/svg/EyeIcon'
-import Button, { BUTTON_HEIGHT } from '@common/components/Button'
-import FatToggle from '@common/components/FatToggle'
+import Button from '@common/components/Button'
+import Toggle from '@common/components/Toggle'
+import { SWITCH_HEIGHT, SWITCH_WIDTH } from '@common/components/Toggle/styles'
 import {
   createGlobalTooltipDataSet,
   GLOBAL_TOOLTIP_REFRESH_EVENT
@@ -218,7 +219,7 @@ const KeyStoreUnlockScreen = () => {
               flexbox.directionRow,
               flexbox.justifySpaceBetween,
               flexbox.alignCenter,
-              spacings.phSm,
+              spacings.ph,
               spacings.mb3Xl
             ]}
           >
@@ -228,7 +229,7 @@ const KeyStoreUnlockScreen = () => {
                 content: t(`Balances: ${isPrivacyModeEnabled ? 'Hidden' : 'Visible'}`)
               })}
             >
-              <FatToggle
+              <Toggle
                 isOn={!isPrivacyModeEnabled}
                 onToggle={() =>
                   walletStateDispatch({
@@ -239,16 +240,14 @@ const KeyStoreUnlockScreen = () => {
                     }
                   })
                 }
-                width={44}
-                height={24}
                 style={spacings.mr0}
               >
                 {!isPrivacyModeEnabled ? (
-                  <EyeIcon width={18} height={18} />
+                  <EyeIcon width={18} height={18} color={theme.surfaceInverse} />
                 ) : (
-                  <EyeSlashIcon width={18} height={18} />
+                  <EyeSlashIcon width={18} height={18} color={theme.surfaceInverse} />
                 )}
-              </FatToggle>
+              </Toggle>
             </View>
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
               <Text fontSize={20} weight="semiBold" color="#fff" appearance="primaryText">
@@ -256,7 +255,7 @@ const KeyStoreUnlockScreen = () => {
               </Text>
               <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
             </View>
-            <View style={{ width: 44, height: 24 }} />
+            <View style={{ width: SWITCH_WIDTH, height: SWITCH_HEIGHT }} />
           </View>
           <AmbireLogoTile color="#fff" style={spacings.mbXl} />
           <Text weight="medium" color="#B9BFC9" style={text.center}>
@@ -325,11 +324,6 @@ const KeyStoreUnlockScreen = () => {
                   onBlur={onBlur}
                   placeholder={t('Enter your password')}
                   autoFocus={isWeb}
-                  inputStyle={{ height: BUTTON_HEIGHT - 2 }} // minus the 2px border
-                  inputWrapperStyle={{
-                    backgroundColor: theme.secondaryBackground,
-                    height: BUTTON_HEIGHT
-                  }}
                   onChangeText={(val: string) => {
                     onChange(val)
                     if (errorMessage) {
@@ -362,7 +356,7 @@ const KeyStoreUnlockScreen = () => {
 
             {canUseBiometrics && (
               <Button
-                type={isSidePanel ? 'tertiary' : 'secondary'}
+                type="secondary"
                 hasBottomSpacing={false}
                 style={[styles.switchButton, spacings.mt]}
                 text={t('Unlock with biometrics')}

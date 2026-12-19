@@ -66,7 +66,7 @@ const DualChoiceModal: FC<Props> = ({
           <Button
             text={secondaryButtonText}
             onPress={onSecondaryButtonPress}
-            type="tertiary"
+            type="secondary"
             hasBottomSpacing={false}
             style={flexbox.flex1}
             testID={secondaryButtonTestID}

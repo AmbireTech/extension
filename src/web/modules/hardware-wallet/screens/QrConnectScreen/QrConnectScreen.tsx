@@ -227,7 +227,6 @@ const QrConnectScreen = () => {
       <TabLayoutWrapperMainContent wrapperRef={wrapperRef} contentContainerStyle={spacings.mbLg}>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={handleBackButtonPressed}
           title={t('Connect QR wallet')}
@@ -266,7 +265,7 @@ const QrConnectScreen = () => {
                 />
               </View>
             </View>
-            <View style={spacings.mtMd}>
+            <View style={spacings.mt}>
               {qrWallets.slice(0, VISIBLE_WALLETS_COUNT).map(renderWalletRow)}
               <Animated.View
                 style={{
@@ -335,12 +334,11 @@ const QrConnectScreen = () => {
                     borderBottomWidth: 1,
                     borderColor: theme.primaryBorder
                   },
-                  spacings.mvMd
+                  spacings.mv
                 ]}
               />
               <Alert
                 type="warning"
-                size="sm"
                 title={t('Behavior may vary when importing from unlisted QR wallets.')}
               />
             </View>

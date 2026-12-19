@@ -127,7 +127,7 @@ const SafeApprovalsNeeded = ({
       <View style={styles.divider} />
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}>
         <InfoIcon width={18} height={18} color={theme.iconPrimary} />
-        <Text fontSize={14} appearance="secondaryText" style={[flexbox.flex1, spacings.mlTy]}>
+        <Text fontSize={14} appearance="secondaryText" style={[flexbox.flex1, spacings.mlSm]}>
           {description}
         </Text>
       </View>

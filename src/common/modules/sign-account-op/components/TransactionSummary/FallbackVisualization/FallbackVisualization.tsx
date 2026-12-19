@@ -5,22 +5,16 @@ import { View } from 'react-native'
 
 import { IrCall } from '@ambire-common/libs/humanizer/interfaces'
 import Text from '@common/components/Text'
-import { SPACING_SM } from '@common/styles/spacings'
+import { ICON_TEXT_GAP } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Props {
   call: IrCall
-  sizeMultiplierSize: number
   textSize: number
   hasPadding?: boolean
 }
 
-const FallbackVisualization: FC<Props> = ({
-  call,
-  sizeMultiplierSize,
-  textSize,
-  hasPadding = true
-}) => {
+const FallbackVisualization: FC<Props> = ({ call, textSize, hasPadding = true }) => {
   const { t } = useTranslation()
 
   return (
@@ -31,7 +25,8 @@ const FallbackVisualization: FC<Props> = ({
         flexbox.alignCenter,
         flexbox.wrap,
         {
-          paddingHorizontal: hasPadding ? SPACING_SM * sizeMultiplierSize : 0
+          // The same as a humanized call's
+          paddingHorizontal: hasPadding ? ICON_TEXT_GAP : 0
         }
       ]}
     >

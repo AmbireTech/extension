@@ -164,7 +164,7 @@ const ExploreSectionScreen = () => {
     <LayoutWrapper>
       <HeaderWithTitle title={title} />
       <View style={[flexbox.flex1]}>
-        <View style={[spacings.pbTy, spacings.phSm]}>
+        <View style={[spacings.pbTy, spacings.ph]}>
           <Search
             placeholder={t('Search')}
             control={control}
@@ -191,10 +191,9 @@ const ExploreSectionScreen = () => {
                   selectStyle={{
                     height: 32,
                     ...spacings.prSm,
-                    ...spacings.plMi,
-                    backgroundColor: theme.secondaryBackground
+                    ...spacings.plMi
                   }}
-                  hoveredSelectStyle={{ backgroundColor: theme.tertiaryBackground }}
+                  hoveredSelectStyle={{ backgroundColor: theme.fillHovered }}
                 />
               </View>
               <View>
@@ -212,10 +211,9 @@ const ExploreSectionScreen = () => {
                   menuProps={{ width: 230 }}
                   selectStyle={{
                     height: 32,
-                    ...spacings.phSm,
-                    backgroundColor: theme.secondaryBackground
+                    ...spacings.phSm
                   }}
-                  hoveredSelectStyle={{ backgroundColor: theme.tertiaryBackground }}
+                  hoveredSelectStyle={{ backgroundColor: theme.fillHovered }}
                 />
               </View>
             </View>
@@ -230,7 +228,7 @@ const ExploreSectionScreen = () => {
             sectionType === 'apps' && isWalletStakingVisible ? WalletStakingCard : undefined
           }
           ListFooterComponent={isDappCatalogOffCardVisible ? DappCatalogOffCard : undefined}
-          style={spacings.phSm}
+          style={spacings.ph}
           contentContainerStyle={spacings.pr0}
           ListEmptyComponent={
             sectionType === 'apps' ? null : (

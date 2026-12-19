@@ -19,7 +19,7 @@ const getStyles = (theme: ThemeProps) =>
     // The rows bring their own vertical padding, so the dividers run between them
     card: {
       borderRadius: BORDER_RADIUS_CARD,
-      ...spacings.phSm,
+      ...spacings.ph,
       borderWidth: 1,
       borderColor: theme.secondaryBorder,
       backgroundColor: theme.secondaryBackground

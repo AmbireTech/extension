@@ -36,7 +36,7 @@ const getStyles = (theme: ThemeProps) =>
       ...StyleSheet.absoluteFill
     },
     cardContent: {
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pvSm,
       backgroundColor: theme.secondaryBackground
     },

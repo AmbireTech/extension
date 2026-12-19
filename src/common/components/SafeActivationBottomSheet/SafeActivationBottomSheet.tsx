@@ -210,7 +210,7 @@ const SafeActivationBottomSheet: FC<Props> = ({
       />
       <View
         style={[
-          spacings.phSm,
+          spacings.ph,
           { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.secondaryBackground }
         ]}
       >
@@ -252,7 +252,7 @@ const SafeActivationBottomSheet: FC<Props> = ({
                   <Button
                     type="primary"
                     size="tiny"
-                    style={[spacings.mb0, { minWidth: 88, height: 32 }]}
+                    style={[spacings.mb0, { minWidth: 88 }]}
                     // While it waits for the signature, pressing it brings the signing window
                     // back (the controller focuses the request it already has)
                     disabled={rowState?.isLoading || progress === 'activating'}

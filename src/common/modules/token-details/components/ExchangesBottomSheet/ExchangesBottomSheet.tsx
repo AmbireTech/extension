@@ -44,7 +44,7 @@ const ExchangeItem = ({ name, image, url }: { name: string; image: string; url: 
           ...flexbox.directionRow,
           ...flexbox.alignCenter,
           ...flexbox.justifySpaceBetween,
-          ...spacings.phSm,
+          ...spacings.ph,
           ...spacings.mbTy,
           borderRadius: getPillRadius(BUTTON_HEIGHT)
         }
@@ -53,7 +53,7 @@ const ExchangeItem = ({ name, image, url }: { name: string; image: string; url: 
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         <ManifestImage size={20} uri={image} />
-        <Text fontSize={14} appearance="secondaryText" weight="medium" style={spacings.mlTy}>
+        <Text fontSize={14} appearance="secondaryText" weight="medium" style={spacings.mlSm}>
           {name}
         </Text>
       </View>

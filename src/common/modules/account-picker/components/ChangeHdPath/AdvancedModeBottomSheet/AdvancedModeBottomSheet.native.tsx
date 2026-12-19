@@ -111,7 +111,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
               flexbox.alignCenter,
               flexbox.directionRow,
               { borderRadius: getPillRadius(BUTTON_HEIGHT) },
-              spacings.phMd,
+              spacings.ph,
               spacings.mbTy,
               { width: '100%', height: BUTTON_HEIGHT },
               {
@@ -178,7 +178,6 @@ const CustomHDPathBottomSheet: FC<Props> = ({
               testID="hd-path-start-index-input"
               value={value}
               onChangeText={onChange}
-              backgroundColor={theme.secondaryBackground}
               error={errors.startIndex && errors.startIndex.message}
             />
           )}

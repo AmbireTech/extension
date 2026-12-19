@@ -1,7 +1,7 @@
 import type { TextStyle, ViewStyle } from 'react-native'
 import { StyleSheet } from 'react-native'
 
-import { SPACING_MD, SPACING_SM } from '@common/styles/spacings'
+import { SPACING, SPACING_MD, SPACING_SM } from '@common/styles/spacings'
 import {
   BORDER_RADIUS_CARD,
   getConcentricRadius,
@@ -90,11 +90,11 @@ const getStyles = (theme: ThemeProps) =>
     bundleFooter: {
       marginTop: SPACING_SM
     },
-    // Sits under an OR divider, below the bundles of the nonce. The paddings are not on the
-    // spacing scale. The bottom one is the 10 of the row plus the 12 bottom padding of the box.
+    // Sits under an OR divider, below the bundles of the nonce. The bottom padding is the 12 of
+    // the row plus the 12 bottom padding of the box.
     cancellationRow: {
-      paddingTop: 10,
-      paddingBottom: 22,
+      paddingTop: SPACING_SM,
+      paddingBottom: SPACING_SM * 2,
       paddingHorizontal: SPACING_SM
     },
     // The 12px button text, the same as the one of the Open button
@@ -114,7 +114,7 @@ const getStyles = (theme: ThemeProps) =>
     // laid through the middle of it
     orDivider: {
       height: 21,
-      marginVertical: SPACING_MD
+      marginVertical: SPACING
     },
     orDividerLine: {
       position: 'absolute',

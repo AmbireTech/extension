@@ -242,7 +242,7 @@ const MevProtectionSetupSheet = ({
 
   const renderStepOne = () => (
     <>
-      <Text fontSize={13} appearance="secondaryText" style={spacings.mbMd}>
+      <Text fontSize={13} appearance="secondaryText" style={spacings.mb}>
         {t(
           'Bots watch transactions while they wait to be confirmed. They can push in front of your swap and leave you with a worse price. This is called MEV (Maximal Extractable Value). MEV protection keeps your transaction out of their sight until it is confirmed.'
         )}
@@ -267,14 +267,14 @@ const MevProtectionSetupSheet = ({
       <View
         style={[
           flexbox.directionRow,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
           spacings.mtTy,
           { borderRadius: BORDER_RADIUS_NOTICE, backgroundColor: theme.warningBackground }
         ]}
       >
         <WarningIcon width={18} height={18} color={theme.warningDecorative} />
-        <Text fontSize={13} appearance="secondaryText" style={[spacings.mlTy, flexbox.flex1]}>
+        <Text fontSize={13} appearance="secondaryText" style={[spacings.mlSm, flexbox.flex1]}>
           <Text fontSize={13} weight="medium">
             {t("Things it doesn't change. ")}
           </Text>
@@ -305,7 +305,7 @@ const MevProtectionSetupSheet = ({
         onPress={() => handleSelectOption(option)}
         style={[
           flexbox.directionRow,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
           spacings.mbSm,
           {
@@ -366,7 +366,7 @@ const MevProtectionSetupSheet = ({
 
   const renderStepTwo = () => (
     <>
-      <Text fontSize={13} appearance="secondaryText" style={spacings.mbMd}>
+      <Text fontSize={13} appearance="secondaryText" style={spacings.mb}>
         {services.length
           ? t('These services are free. You can change this at any time.')
           : t(
@@ -400,7 +400,6 @@ const MevProtectionSetupSheet = ({
                 onChangeText={handleCustomUrlChange}
                 // A Flashbots example would fail its check where Flashbots doesn't run
                 placeholder={flashbots ? 'https://rpc.flashbots.net/fast?refund=…' : 'https://…'}
-                backgroundColor={theme.secondaryBackground}
                 containerStyle={{ ...spacings.mtTy, ...spacings.mb0 }}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -441,7 +440,7 @@ const MevProtectionSetupSheet = ({
       {step === 1 ? (
         <>
           <Button
-            type="outline"
+            type="secondary"
             text={t('Not now')}
             onPress={close}
             hasBottomSpacing={false}
@@ -459,7 +458,7 @@ const MevProtectionSetupSheet = ({
       ) : (
         <>
           <Button
-            type="outline"
+            type="secondary"
             text={t('Back')}
             onPress={() => setStep(1)}
             // A check that ends after going back would still turn protection on
@@ -492,7 +491,7 @@ const MevProtectionSetupSheet = ({
       autoOpen
       style={isCompactLayout ? undefined : WIDE_MODAL_STYLE}
     >
-      <SheetHeaderRow style={spacings.mbMd}>
+      <SheetHeaderRow style={spacings.mb}>
         <Text fontSize={20} weight="medium">
           {step === 1 ? t('How MEV protection works') : t('Choose a protection service')}
         </Text>

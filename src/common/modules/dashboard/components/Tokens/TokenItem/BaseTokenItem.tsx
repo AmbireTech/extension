@@ -282,7 +282,6 @@ const BaseTokenItem = ({
                     address={address}
                     chainId={chainId}
                     xWalletAmount={token.amount}
-                    tooltipId={`dashboard-x-wallet-legacy-${tokenId}`}
                     testID="dashboard-x-wallet-legacy-badge"
                   />
                 </View>

@@ -64,7 +64,7 @@ const OpenExplorerButton: FC<Pick<Props, 'handleOpenExplorer' | 'disableOpenExpl
                 : { width: 170, marginRight: SPACING }),
               ...(!isMobileLike && { borderWidth: 2 })
             }
-          : { height: 46 }
+          : undefined
       }
     >
       <OpenIcon width={20} height={20} color={theme.primaryText} />
@@ -97,7 +97,7 @@ const CopyButton: FC<Pick<Props, 'handleCopyText'>> = ({ handleCopyText }) => {
               ...spacings.phTy,
               marginTop: isCompactLayout && isBenzin ? SPACING_TY : 0
             }
-          : { height: 46 }
+          : undefined
       }
       onPress={handleCopyText}
       text="Copy link"

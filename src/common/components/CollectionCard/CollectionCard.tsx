@@ -14,12 +14,12 @@ import NetworkIcon from '@common/components/NetworkIcon'
 import { NetworkIconIdType } from '@common/components/NetworkIcon/NetworkIcon'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
-import { getPillRadius } from '@common/styles/utils/common'
+import spacings, { ITEM_GAP } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD, getConcentricRadius, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 
-import getStyles from './styles'
+import getStyles, { COLLECTION_CARD_PADDING } from './styles'
 
 interface Props {
   address: string
@@ -37,6 +37,9 @@ interface Props {
 }
 
 const { isTab } = getUiType()
+// The thumbnails in the card's corners are concentric with it
+const THUMBNAIL_RADIUS = getConcentricRadius(BORDER_RADIUS_CARD, COLLECTION_CARD_PADDING)
+const THUMBNAILS_GAP_STYLE = { columnGap: ITEM_GAP, rowGap: ITEM_GAP }
 
 const CollectionCard: FC<Props> = ({
   address,
@@ -64,7 +67,7 @@ const CollectionCard: FC<Props> = ({
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
-          spacings.mbMd,
+          spacings.mbTy,
           flexbox.flex1
         ]}
       >
@@ -86,7 +89,7 @@ const CollectionCard: FC<Props> = ({
               {collectibles.length}
             </Text>
           </View>
-          {isCustom && <Badge text={t('Custom')} />}
+          {isCustom && <Badge text={t('Custom')} style={spacings.mlTy} />}
         </View>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <View
@@ -108,9 +111,9 @@ const CollectionCard: FC<Props> = ({
           </Text>
         </View>
       </View>
-      <View style={[flexbox.directionRow, flexbox.wrap]}>
+      <View style={[flexbox.directionRow, flexbox.wrap, THUMBNAILS_GAP_STYLE]}>
         {!collectibles.length && (
-          <View style={spacings.mbSm}>
+          <View>
             <CollectionThumbnail
               address={address}
               chainId={BigInt(chainId)}
@@ -119,12 +122,9 @@ const CollectionCard: FC<Props> = ({
             />
           </View>
         )}
-        {collectibles.map((collectible, index) => (
+        {collectibles.map((collectible) => (
           <Collectible
-            style={{
-              ...spacings.mbSm,
-              ...((index + 1) % 6 !== 0 ? spacings.mrTy : {})
-            }}
+            borderRadius={THUMBNAIL_RADIUS}
             key={address + collectible}
             id={collectible}
             collectionData={{

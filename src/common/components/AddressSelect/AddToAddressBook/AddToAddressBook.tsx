@@ -89,7 +89,7 @@ const AddToAddressBook = ({
             <PlusCircleIcon
               width={isWeb ? 16 : 18}
               height={isWeb ? 16 : 18}
-              style={spacings.mrMi}
+              style={spacings.mrTy}
               color={theme.primaryAccent}
             />
             <Text

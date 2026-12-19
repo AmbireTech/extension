@@ -1,6 +1,6 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_2XL } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 
@@ -38,7 +38,7 @@ const getStyles = () =>
     hero: {
       height: isRequestWindow ? 360 : 324,
       width: '100%',
-      ...spacings.phSm
+      ...spacings.ph
     },
     container: {
       maxWidth: 352,
@@ -50,7 +50,7 @@ const getStyles = () =>
       width: '100%',
       ...flexbox.flex1,
       ...flexbox.alignCenter,
-      ...spacings.phSm
+      ...spacings.ph
     },
     biometricsContainer: {
       width: '100%',
@@ -61,7 +61,7 @@ const getStyles = () =>
       height: 90,
       borderRadius: 52,
       backgroundColor: '#F3F4F7',
-      marginBottom: 50,
+      marginBottom: SPACING_2XL,
       ...flexbox.center
     },
     switchButton: {

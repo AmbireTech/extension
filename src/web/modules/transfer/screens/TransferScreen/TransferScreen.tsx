@@ -719,24 +719,19 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
                           }
                         }}
                       >
-                        <Text appearance="warningText" underline>
+                        <Alert.Text weight="semiBold" underline>
                           {t('Learn more')}
-                        </Text>
+                        </Alert.Text>
                       </Pressable>
                       .
                     </Trans>
                   }
-                  isTypeLabelHidden
                 />
               </View>
             )}
             {isTopUp && canUseGasTank && (
               <View style={spacings.ptLg}>
-                <Alert
-                  type="warning"
-                  title={t('Gas Tank deposits cannot be withdrawn')}
-                  isTypeLabelHidden
-                />
+                <Alert type="warning" title={t('Gas Tank deposits cannot be withdrawn')} />
               </View>
             )}
           </View>

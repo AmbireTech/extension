@@ -186,8 +186,8 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
     >
       <View
         style={[
-          spacings.phSm,
-          spacings.pvTy,
+          spacings.ph,
+          spacings.pvSm,
           {
             backgroundColor: theme.secondaryBackground
           }
@@ -200,8 +200,8 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
       <View
         style={[
           flexbox.flex1,
-          spacings.phSm,
-          spacings.pvSm,
+          spacings.ph,
+          spacings.pv,
           {
             backgroundColor: theme.primaryBackground
           }
@@ -309,8 +309,8 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                 style={[
                   flexbox.directionRow,
                   flexbox.alignCenter,
-                  spacings.phSm,
-                  spacings.pvSm,
+                  spacings.ph,
+                  spacings.pv,
                   {
                     backgroundColor: theme.secondaryBackground,
                     borderWidth: 1,
@@ -328,8 +328,8 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
             {hasBalanceChangesFailed && (
               <View
                 style={[
-                  spacings.phSm,
-                  spacings.pvSm,
+                  spacings.ph,
+                  spacings.pv,
                   {
                     backgroundColor: theme.secondaryBackground,
                     borderWidth: 1,
@@ -373,8 +373,8 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
             {hasBalanceChangesLoaded && !assetsOut.length && !assetsIn.length && (
               <View
                 style={[
-                  spacings.phSm,
-                  spacings.pvSm,
+                  spacings.ph,
+                  spacings.pv,
                   {
                     backgroundColor: theme.secondaryBackground,
                     borderWidth: 1,

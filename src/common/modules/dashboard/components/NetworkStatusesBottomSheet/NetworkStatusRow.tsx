@@ -6,7 +6,7 @@ import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { ROW_TWO_LINES_MIN_HEIGHT } from '@common/styles/spacings'
 import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -107,8 +107,10 @@ export const NetworkStatusRowShell: FC<{
         flexbox.directionRow,
         flexbox.alignCenter,
         spacings.mbTy,
-        spacings.pvTy,
-        { borderRadius: BORDER_RADIUS_CARD },
+        // A two-line row: the header lines its columns up with the same 16
+        spacings.ph,
+        spacings.pvSm,
+        { minHeight: ROW_TWO_LINES_MIN_HEIGHT, borderRadius: BORDER_RADIUS_CARD },
         {
           backgroundColor: theme.secondaryBackground,
           opacity: isLoading ? pulseOpacityAnim : 1
@@ -117,12 +119,7 @@ export const NetworkStatusRowShell: FC<{
     >
       {/* Network data */}
       <View style={[{ flex: 1.75 }, flexbox.directionRow, flexbox.alignCenter]}>
-        <NetworkIcon
-          id={networkKey}
-          size={32}
-          scale={0.7}
-          style={{ ...spacings.mrMi, ...spacings.mlTy }}
-        />
+        <NetworkIcon id={networkKey} size={32} scale={0.7} style={spacings.mrSm} />
         <View>
           <Text fontSize={14} weight="medium">
             {name}

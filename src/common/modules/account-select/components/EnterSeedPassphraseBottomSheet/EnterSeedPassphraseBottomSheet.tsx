@@ -102,16 +102,16 @@ const EnterSeedPassphraseBottomSheet = ({
         />
       }
     >
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mbMd}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
         {description ?? t('To add accounts from this recovery phrase, enter its passphrase.')}
       </Text>
       <View
         style={[
           flexbox.directionRow,
           flexbox.alignCenter,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
-          spacings.mbMd,
+          spacings.mb,
           { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.secondaryBackground }
         ]}
       >
@@ -138,7 +138,6 @@ const EnterSeedPassphraseBottomSheet = ({
         onSubmitEditing={handleContinue}
         placeholder={t('Enter passphrase')}
         error={isWrongPassphrase ? t('Wrong passphrase.') : undefined}
-        backgroundColor={theme.secondaryBackground}
         autoFocus
         testID="enter-seed-passphrase-input"
       />

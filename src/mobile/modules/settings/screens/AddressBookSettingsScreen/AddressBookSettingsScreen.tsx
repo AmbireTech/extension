@@ -24,15 +24,18 @@ import {
   MobileLayoutWrapperMainContent
 } from '@mobile/components/MobileLayoutWrapper'
 
+/** A contact's row: 16 in and 12 above and below, filling its card */
+const CONTACT_ROW_STYLE = { ...spacings.ph, ...spacings.pvSm, borderRadius: BORDER_RADIUS_CARD }
+
 const ContactWrapper = ({ children }: { children: React.ReactNode }) => {
   const { theme } = useTheme()
 
   return (
     <View
       style={{
-        ...spacings.phMi,
-        ...spacings.pvMi,
+        // The contact row fills the card and pads itself, see `CONTACT_ROW_STYLE`
         ...spacings.mbTy,
+        overflow: 'hidden',
         backgroundColor: theme.secondaryBackground,
         borderRadius: BORDER_RADIUS_CARD
       }}
@@ -91,14 +94,11 @@ const AddressBookSettingsScreen = () => {
         <ScrollableWrapper style={flexbox.flex1} keyboardDismissMode="on-drag">
           {walletAccountsSourcedContacts.length > 0 ? (
             <View style={spacings.mbSm}>
-              <TitleAndIcon
-                title={t('My wallets')}
-                icon={WalletIcon}
-                style={{ ...spacings.pl0, ...spacings.mbMi }}
-              />
+              <TitleAndIcon title={t('My wallets')} icon={WalletIcon} />
               {walletAccountsSourcedContacts.map((contact) => (
                 <ContactWrapper key={`${contact.address}-wallet`}>
                   <AddressBookContact
+                    style={CONTACT_ROW_STYLE}
                     fontSize={16}
                     withCopy={false}
                     plainAddressMaxLength={32}
@@ -115,14 +115,11 @@ const AddressBookSettingsScreen = () => {
           ) : null}
           {manuallyAddedContacts.length > 0 ? (
             <>
-              <TitleAndIcon
-                title={t('Contacts')}
-                icon={AddressBookIcon}
-                style={{ ...spacings.pl0, ...spacings.mbMi }}
-              />
+              <TitleAndIcon title={t('Contacts')} icon={AddressBookIcon} />
               {manuallyAddedContacts.map((contact) => (
                 <ContactWrapper key={`${contact.address}-address`}>
                   <AddressBookContact
+                    style={CONTACT_ROW_STYLE}
                     testID="contact-name-text"
                     withCopy={false}
                     plainAddressMaxLength={32}

@@ -17,7 +17,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     optionsContainer: {},
     optionWrapper: {},
     option: {
-      ...spacings.phSm,
+      ...spacings.ph,
       height: BUTTON_HEIGHT,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,

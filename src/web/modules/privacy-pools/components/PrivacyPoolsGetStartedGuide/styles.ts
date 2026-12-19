@@ -27,7 +27,7 @@ const styles = StyleSheet.create<Style>({
     overflow: 'hidden'
   },
   stepText: {
-    ...spacings.phSm
+    ...spacings.ph
   },
   // The design's line heights, which are tighter than the font's own, so the guide fits the popup
   title: {

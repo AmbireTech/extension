@@ -8,7 +8,6 @@ import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import BottomSheet from '@common/components/BottomSheet'
 import Checkbox from '@common/components/Checkbox'
 import DualChoiceWarningModal from '@common/components/DualChoiceWarningModal'
-import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -77,7 +76,6 @@ const PriceImpactWarningModal: FC<Props> = ({
   acknowledgeHighPriceImpact,
   highPriceImpactOrSlippageWarning
 }) => {
-  const { theme } = useTheme()
   const { t } = useTranslation()
   const [isConfirmed, setIsConfirmed] = useState(false)
   const [isExtremePhraseValid, setIsExtremePhraseValid] = useState(false)
@@ -155,13 +153,7 @@ const PriceImpactWarningModal: FC<Props> = ({
           <Checkbox
             label={t('I understand ')}
             value={isConfirmed}
-            labelProps={{
-              fontSize: 16,
-              weight: 'medium',
-              color: theme.errorText
-            }}
-            uncheckedBorderColor={theme.errorDecorative}
-            checkedColor={theme.errorDecorative}
+            isDestructive
             onValueChange={setIsConfirmed}
             style={{ ...spacings.mtLg, ...flexbox.alignCenter }}
           />

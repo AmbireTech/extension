@@ -15,7 +15,7 @@ import CopyIcon from '@common/assets/svg/CopyIcon'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
 import BadgeWithPreset from '@common/components/BadgeWithPreset'
-import FatToggle from '@common/components/FatToggle'
+import Checkbox from '@common/components/Checkbox'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Label from '@common/components/Label'
 import NetworkIcon from '@common/components/NetworkIcon'
@@ -227,15 +227,13 @@ const Account = ({
           { backgroundColor: isInBrandCard ? theme.primaryBackground : theme.secondaryBackground }
         ]}
       >
-        <FatToggle
-          id={`add-account-toggle-${account.addr}`}
-          isOn={isSelected}
-          onToggle={handleSelectionChange}
-          disabled={isDisabled}
-          stopPropagation
-          style={flexbox.alignSelfCenter}
-          width={44}
-          height={24}
+        <Checkbox
+          value={isSelected}
+          onValueChange={handleSelectionChange}
+          isDisabled={isDisabled}
+          // Not `add-account-…`: the row locators of the e2e tests count those
+          testID={`account-picker-checkbox-${account.addr}`}
+          style={[flexbox.alignSelfCenter, spacings.mb0]}
         />
 
         <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
@@ -339,9 +337,7 @@ const Account = ({
                 )}
 
                 {type === 'linked' && (
-                  <View
-                    style={[flexbox.directionRow, flexbox.alignCenter, isMobile && spacings.mtMi]}
-                  >
+                  <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                     <BadgeWithPreset preset="linked" style={spacings.mrMi} />
                     {isAmbireV1LinkedAccount(account.creation?.factoryAddr) && (
                       <BadgeWithPreset preset="ambire-v1" style={spacings.mrMi} />
@@ -421,7 +417,6 @@ const Account = ({
             !!associatedKeysStats &&
             associatedKeysStats.imported < associatedKeysStats.total && (
               <Label
-                isTypeLabelHidden
                 customTextStyle={styles.label}
                 hasBottomSpacing={false}
                 text={t(
@@ -433,7 +428,6 @@ const Account = ({
             )}
           {importStatus === ImportStatus.ImportedWithDifferentKeys && (
             <Label
-              isTypeLabelHidden
               customTextStyle={styles.label}
               hasBottomSpacing={false}
               text={t(
@@ -445,7 +439,6 @@ const Account = ({
           )}
           {importStatus === ImportStatus.ImportedWithoutKey && (
             <Label
-              isTypeLabelHidden
               customTextStyle={styles.label}
               hasBottomSpacing={false}
               text={t('Already imported as view-only. Import now to be able to sign.')}

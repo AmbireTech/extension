@@ -9,7 +9,7 @@ import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING_MI, SPACING_SM } from '@common/styles/spacings'
 import {
   BORDER_RADIUS_CARD,
   BORDER_RADIUS_PLAIN_CARD,
@@ -239,8 +239,9 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           />
           <View
             style={[
-              spacings.phSm,
-              spacings.pvTy,
+              // Padded like an inline notice
+              spacings.ph,
+              spacings.pvSm,
               {
                 width: nonceConflict.kind === 'taken' ? 280 : 270,
                 borderRadius: BORDER_RADIUS_PLAIN_CARD,
@@ -363,8 +364,8 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
       style={[
         flexbox.directionRow,
         flexbox.alignStart,
-        spacings.pvTy,
-        spacings.phSm,
+        spacings.pvSm,
+        spacings.ph,
         spacings.mbSm,
         {
           borderRadius: BORDER_RADIUS_CARD,
@@ -373,7 +374,8 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
         }
       ]}
     >
-      <View style={flexbox.flex1}>
+      {/* 12 on both sides of the line */}
+      <View style={[flexbox.flex1, spacings.prSm]}>
         <Text fontSize={12} appearance="secondaryText">
           {t('Network')}
         </Text>
@@ -384,7 +386,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
             fontSize={16}
             weight="medium"
             numberOfLines={1}
-            style={[spacings.mlTy, { flexShrink: 1 }]}
+            style={[spacings.mlSm, { flexShrink: 1 }]}
           >
             {network?.name || t('Unknown network')}
           </Text>
@@ -395,7 +397,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
         style={{
           width: 1,
           alignSelf: 'stretch',
-          marginVertical: -SPACING_TY,
+          marginVertical: -SPACING_SM,
           backgroundColor: theme.primaryBorder
         }}
       />

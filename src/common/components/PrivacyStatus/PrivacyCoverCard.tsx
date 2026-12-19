@@ -74,7 +74,7 @@ const PrivacyCoverCard: FC<Props> = ({ stage, cover, severity, style }) => {
         ]}
       >
         <PrivacyCoverShield cover={cover} youColor={youColor} />
-        <View style={[flexbox.flex1, spacings.mlMd]}>
+        <View style={[flexbox.flex1, spacings.mlSm]}>
           <View style={[flexbox.directionRow, { alignItems: 'baseline' }]}>
             <Text fontSize={28} weight="number_bold" color={numberColor}>
               {cover}

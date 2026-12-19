@@ -31,7 +31,7 @@ const BackupRevealStep = ({ seedWords, onCopyPress, onContinuePress }: Props) =>
 
   return (
     <View style={flexbox.flex1}>
-      <Text weight="medium" appearance="secondaryText" style={spacings.mbMd}>
+      <Text weight="medium" appearance="secondaryText" style={spacings.mb}>
         {t('Write down and secure the recovery phrase for your account.')}
       </Text>
 
@@ -47,7 +47,7 @@ const BackupRevealStep = ({ seedWords, onCopyPress, onContinuePress }: Props) =>
           ]}
         >
           <Button
-            type="tertiary"
+            type="secondary"
             text={t('Copy recovery phrase')}
             hasBottomSpacing={false}
             size="smaller"

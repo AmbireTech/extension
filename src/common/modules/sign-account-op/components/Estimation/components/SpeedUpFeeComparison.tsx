@@ -85,9 +85,11 @@ const SpeedUpFeeComparison = ({ token, originalAmount, newAmount }: Props) => {
           style={[
             spacings.phTy,
             {
+              // A 22 pill, the height of a badge
+              height: 22,
+              justifyContent: 'center',
               borderRadius: FLEXIBLE_PILL_RADIUS,
-              backgroundColor: theme.infoBackground,
-              paddingVertical: 2
+              backgroundColor: theme.infoBackground
             }
           ]}
         >

@@ -1,28 +1,27 @@
 import React from 'react'
-import { TextProps, View, ViewStyle } from 'react-native'
+import { StyleProp, TextProps, View, ViewStyle } from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
-import Button, { Props as ButtonProps } from '@common/components/Button'
+import Alert from '@common/components/Alert'
+import { Props as ButtonProps } from '@common/components/Button'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING, SPACING_LG } from '@common/styles/spacings'
+import spacings, { CARD_PADDING, SPACING_SM } from '@common/styles/spacings'
 import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import Text, { TextWeight } from '../Text'
 
 interface Props {
+  /** Bold, above the text */
   title?: string | React.ReactNode
-  titleWeight?: TextWeight
   text?: string | React.ReactNode
   type?: 'error' | 'warning' | 'success' | 'info'
   style?: ViewStyle
   children?: React.ReactNode
-  size?: 'sm' | 'md'
-  isTypeLabelHidden?: boolean
   buttonProps?: ButtonProps
   customIcon?: React.FC<SvgProps>
   withIcon?: boolean
@@ -36,38 +35,32 @@ const ICON_MAP = {
   info: InfoIcon
 }
 
-const SIZES = {
-  title: 20,
-  text: 16,
-  icon: 40
-}
-
-const SIZE_MULTIPLIERS = {
-  sm: 0.8,
-  md: 1
-}
+/** The notice's sizes, from the design: an icon over a bold title and the text, all centred */
+const TITLE_FONT_SIZE = 15
+const TEXT_FONT_SIZE = 13
+const TEXT_LINE_HEIGHT = 18
+const ICON_SIZE = 24
 
 interface AlertVerticalTextProps extends TextProps {
   children: React.ReactNode
-  size?: Props['size']
   type?: Props['type']
+  weight?: TextWeight
 }
 
+/** Text in the notice's size and in its type's colour, for content its `text` can't hold */
 const AlertVerticalText: React.FC<AlertVerticalTextProps> = ({
   children,
-  size = 'md',
   type = 'info',
+  weight = 'regular',
   style,
   ...rest
 }) => {
-  const fontSize = SIZES.text * SIZE_MULTIPLIERS[size]
-
   return (
     <Text
       selectable
-      fontSize={fontSize}
-      weight="regular"
-      style={[spacings.mrTy, { textAlign: 'center' }, style]}
+      fontSize={TEXT_FONT_SIZE}
+      weight={weight}
+      style={[{ lineHeight: TEXT_LINE_HEIGHT, textAlign: 'center' }, style]}
       appearance={`${type}Text`}
       {...rest}
     >
@@ -76,15 +69,13 @@ const AlertVerticalText: React.FC<AlertVerticalTextProps> = ({
   )
 }
 
+/** The inline notice for free content: its type's tint, with an icon over a centred title and text */
 const AlertVertical = ({
   title,
-  titleWeight,
   text,
   type = 'info',
   style,
   children,
-  size = 'md',
-  isTypeLabelHidden = true,
   buttonProps,
   customIcon: CustomIcon,
   withIcon = true,
@@ -92,8 +83,6 @@ const AlertVertical = ({
 }: Props) => {
   const Icon = ICON_MAP[type]
   const { theme } = useTheme()
-  const sizeMultiplier = SIZE_MULTIPLIERS[size]
-  const titleFontSize = SIZES.title * sizeMultiplier
 
   return (
     <View
@@ -101,8 +90,8 @@ const AlertVertical = ({
         { borderRadius: BORDER_RADIUS_NOTICE },
         flexbox.alignCenter,
         {
-          paddingHorizontal: SPACING_LG * sizeMultiplier,
-          paddingVertical: SPACING_LG * sizeMultiplier,
+          // A card of free content: 16 on every side
+          padding: CARD_PADDING,
           backgroundColor: theme[`${type}Background`]
         },
         style
@@ -110,84 +99,38 @@ const AlertVertical = ({
       testID={testID}
     >
       {!!withIcon && (
-        <View
-          style={{
-            marginBottom: SPACING * sizeMultiplier
-          }}
-        >
+        <View style={{ marginBottom: SPACING_SM }}>
           {CustomIcon ? (
             <CustomIcon />
           ) : (
-            <Icon
-              width={SIZES.icon * sizeMultiplier}
-              height={SIZES.icon * sizeMultiplier}
-              color={theme[`${type}Text`]}
-            />
+            <Icon width={ICON_SIZE} height={ICON_SIZE} color={theme[`${type}Text`]} />
           )}
         </View>
       )}
       {!!title && (
         <Text
-          style={[
-            text ? spacings.mbTy : {},
-            {
-              textAlign: 'center'
-            }
-          ]}
+          selectable
+          appearance={`${type}Text`}
+          fontSize={TITLE_FONT_SIZE}
+          weight="semiBold"
+          style={[!!text && spacings.mbMi, { textAlign: 'center' }]}
         >
-          {!isTypeLabelHidden && (
-            <Text
-              selectable
-              appearance={`${type}Text`}
-              fontSize={titleFontSize}
-              weight={titleWeight || 'semiBold'}
-              style={{ textTransform: 'capitalize' }}
-            >
-              {type}:{' '}
-            </Text>
-          )}
-          <Text
-            selectable
-            appearance={`${type}Text`}
-            fontSize={titleFontSize}
-            weight={titleWeight || 'semiBold'}
-          >
-            {title}
-          </Text>
+          {title}
         </Text>
       )}
-      <View
-        style={[
-          flexbox.directionRow,
-          flexbox.alignCenter,
-          flexbox.justifyCenter,
-          {
-            maxWidth: '100%'
-          }
-        ]}
-      >
-        {!!text &&
-          (typeof text === 'string' ? (
-            <AlertVerticalText size={size} type={type}>
-              {text}{' '}
-            </AlertVerticalText>
+      {!!text && (
+        <View style={{ maxWidth: '100%' }}>
+          {typeof text === 'string' ? (
+            <AlertVerticalText type={type}>{text}</AlertVerticalText>
           ) : (
             text
-          ))}
-      </View>
-      {buttonProps && (
-        <Button
-          style={{
-            alignSelf: 'flex-end',
-            ...spacings.mtTy
-          }}
-          textStyle={type === 'error' && { fontSize: 14 }}
-          size="small"
-          type="primary"
-          hasBottomSpacing={false}
-          text={buttonProps.text}
-          onPress={buttonProps.onPress}
+          )}
+        </View>
+      )}
+      {!!buttonProps && (
+        <Alert.Button
           {...buttonProps}
+          style={[spacings.mtSm, buttonProps.style] as StyleProp<ViewStyle>}
         />
       )}
       {children}

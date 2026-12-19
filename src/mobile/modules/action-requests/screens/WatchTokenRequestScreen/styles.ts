@@ -1,6 +1,6 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { ICON_TEXT_GAP, ROW_MIN_HEIGHT } from '@common/styles/spacings'
 import { THEME_TYPES, ThemeProps, ThemeType } from '@common/styles/themeConfig'
 import common, { BORDER_RADIUS_CARD, BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -32,8 +32,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     contentHeader: {
       ...flexbox.alignCenter,
-      ...spacings.pvMd,
-      ...spacings.phMd
+      ...spacings.pv,
+      ...spacings.ph
     },
     contentBody: {
       backgroundColor: theme.secondaryBackground,
@@ -42,19 +42,18 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     tokenInfoContainer: {
       backgroundColor: theme.secondaryBackground,
-      height: 36,
-      ...spacings.phTy,
+      minHeight: ROW_MIN_HEIGHT,
+      ...spacings.ph,
+      ...spacings.pvSm,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
       borderRadius: BORDER_RADIUS_INNER_CARD,
       ...flexbox.justifySpaceBetween
     },
     tokenInfoIconWrapper: {
-      width: 32,
-      height: 32,
       ...flexbox.alignCenter,
       ...flexbox.justifyCenter,
-      ...spacings.mrMi
+      marginRight: ICON_TEXT_GAP
     }
   })
 

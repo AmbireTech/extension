@@ -87,7 +87,8 @@ const EditNameBottomSheet = ({
   const renderSaveButton = (buttonStyle?: ViewStyle) => (
     <ButtonWithLoader
       type="primary"
-      size="smaller"
+      // Full width and 50 tall like the field in the sheet footer, 40 in the wide modal's glass pill
+      size={isCompactLayout ? 'regular' : 'smaller'}
       text={isSaving ? '' : t('Save')}
       onPress={handleSave}
       disabled={!canSave}

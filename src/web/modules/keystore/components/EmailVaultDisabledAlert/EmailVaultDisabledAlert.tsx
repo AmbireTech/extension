@@ -34,10 +34,8 @@ const EmailVaultDisabledAlert = ({ style }: { style?: ViewStyle }) => {
   return (
     <Alert
       type="info"
-      isTypeLabelHidden
       style={style}
       title={t('Email vault is currently disabled')}
-      titleWeight="semiBold"
       text={
         isUnlocked
           ? t(

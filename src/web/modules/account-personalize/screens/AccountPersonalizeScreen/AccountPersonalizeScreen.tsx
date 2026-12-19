@@ -41,6 +41,7 @@ export const CARD_WIDTH = 400
 
 // As tall as the header's back button (28), also while the button is hidden
 const HEADER_STYLE = { minHeight: 28 }
+const ADD_MORE_TEXT_STYLE = { fontSize: 12 }
 // Renders nothing unless the account being named is the Safe from Safe create
 const SAFE_CREATE_SUMMARY = <SafeCreateSummary />
 
@@ -130,7 +131,7 @@ const AccountPersonalizeScreen = () => {
         {!(isPinned && hasWalletOpened) && <PinExtension />}
         <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
           <TabLayoutWrapperMainContent>
-            <Panel type="onboarding" spacingsSize="small" style={spacings.ptMd}>
+            <Panel type="onboarding" style={spacings.pt}>
               <SuccessAnimation
                 style={{ ...spacings.mb2Xl, ...flexbox.alignSelfCenter, ...spacings.mt }}
               />
@@ -200,7 +201,6 @@ const AccountPersonalizeScreen = () => {
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           // The header stays, as tall as with the back button, so nothing moves once it shows up
           withBackButton={hasBackButton}
           titleContainerStyle={HEADER_STYLE}
@@ -267,14 +267,16 @@ const AccountPersonalizeScreen = () => {
               {!!addMoreText && (
                 <Button
                   testID="add-more-accounts-btn"
-                  type="outline"
+                  type="secondary"
                   text={addMoreText}
                   // Adding more accounts is a step forward, even when the picker is the screen
                   // this flow arrived from (hardware wallets)
                   onPress={() => goToNextRoute(WEB_ROUTES.accountPicker, FORWARD_NAVIGATION_STATE)}
                   disabled={isAdding}
-                  style={{ ...spacings.phMi, ...spacings.mtSm, height: 40 }}
-                  size="tiny"
+                  style={[spacings.phMi, spacings.mtSm]}
+                  size="smaller"
+                  // The long label fits the narrowest phones only at the tiny size's text
+                  textStyle={ADD_MORE_TEXT_STYLE}
                   hasBottomSpacing={false}
                   childrenPosition="left"
                 >

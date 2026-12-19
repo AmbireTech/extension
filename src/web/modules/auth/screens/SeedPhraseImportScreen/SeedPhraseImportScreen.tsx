@@ -49,7 +49,6 @@ const SeedPhraseImportScreen = () => {
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
           title={t('Import recovery phrase')}
@@ -97,7 +96,6 @@ const SeedPhraseImportScreen = () => {
                         <InputPassword
                           testID="input-passphrase"
                           onBlur={onBlur}
-                          backgroundColor={theme.secondaryBackground}
                           onChangeText={onChange}
                           value={value}
                           placeholder="Passphrase"

@@ -22,7 +22,13 @@ import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
 import { ScrollContainerContext } from '@common/contexts/scrollContainerContext'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_LG, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import spacings, {
+  SCREEN_MARGIN,
+  SHEET_PADDING,
+  SPACING,
+  SPACING_SM,
+  SPACING_TY
+} from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import {
@@ -33,10 +39,13 @@ import getStyles from './styles'
 
 const KeyboardAwareContainerContext = createContext(false)
 
-// Starts the overlay right under the header, which has a SPACING_LG bottom margin
+const SCREEN_MARGIN_STYLE: ViewStyle = { paddingHorizontal: SCREEN_MARGIN }
+const SHEET_PADDING_STYLE: ViewStyle = { paddingHorizontal: SHEET_PADDING }
+
+// Starts the overlay right under the header, which has a SPACING bottom margin
 const HEADER_OVERLAY_STYLE: ViewStyle = {
   position: 'absolute',
-  top: -SPACING_LG,
+  top: -SPACING,
   left: 0,
   right: 0,
   bottom: 0
@@ -117,7 +126,7 @@ const MobileLayoutContainer: React.FC<MobileLayoutContainerProps> = ({
     }
   }, [])
 
-  const paddingTop = isInsideBottomSheet ? 0 : insets.top + (withTopPadding ? SPACING_SM : 0)
+  const paddingTop = isInsideBottomSheet ? 0 : insets.top + (withTopPadding ? SPACING_TY : 0)
 
   // A sheet opening turns the avoidance off mid keyboard-hide animation, leaving the content
   // sized for a keyboard that has gone. It stays on until the keyboard is actually down.
@@ -142,8 +151,10 @@ const MobileLayoutContainer: React.FC<MobileLayoutContainerProps> = ({
         }
       ]}
     >
-      {!!header && <View style={[spacings.phSm, spacings.mbSm]}>{header}</View>}
-      <View style={[flexbox.flex1, withHorizontalPadding ? spacings.phSm : undefined]}>
+      {/* Only request screens pass a header and padding here: they are request sheets, with the
+      sheet's 12 content padding and the header card concentric with its corners */}
+      {!!header && <View style={[SHEET_PADDING_STYLE, spacings.mbSm]}>{header}</View>}
+      <View style={[flexbox.flex1, withHorizontalPadding ? SHEET_PADDING_STYLE : undefined]}>
         <View
           style={[
             flexbox.flex1,
@@ -164,7 +175,7 @@ const MobileLayoutContainer: React.FC<MobileLayoutContainerProps> = ({
           style={[
             { paddingBottom: insets.bottom || SPACING_SM },
             spacings.ptSm,
-            spacings.phSm,
+            SCREEN_MARGIN_STYLE,
             footerStyle
           ]}
         >
@@ -215,13 +226,13 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
 
   if (withScroll) {
     return (
-      <View style={[flexbox.flex1, withHorizontalPadding && spacings.phSm]}>
+      <View style={[flexbox.flex1, withHorizontalPadding && SCREEN_MARGIN_STYLE]}>
         {hasHeader && (
           <View
             style={[
               flexbox.directionRow,
               flexbox.alignCenter,
-              spacings.mbLg,
+              spacings.mb,
               { columnGap: SPACING_TY },
               headerStyle
             ]}
@@ -266,14 +277,14 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
   return (
     <View
       ref={wrapperRef}
-      style={[flexbox.flex1, withHorizontalPadding && spacings.phSm, contentContainerStyle]}
+      style={[flexbox.flex1, withHorizontalPadding && SCREEN_MARGIN_STYLE, contentContainerStyle]}
     >
       {hasHeader && (
         <View
           style={[
             flexbox.directionRow,
             flexbox.alignCenter,
-            spacings.mbLg,
+            spacings.mb,
             { columnGap: SPACING_TY },
             headerStyle
           ]}

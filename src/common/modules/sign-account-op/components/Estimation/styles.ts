@@ -41,7 +41,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...common.hidden,
       ...flexbox.alignCenter,
       ...flexbox.directionRow,
-      ...spacings.phSm,
+      ...spacings.ph,
       width: '100%',
       height: SELECT_SIZE_TO_HEIGHT[DEFAULT_SELECT_SIZE],
       backgroundColor: theme.secondaryBackground

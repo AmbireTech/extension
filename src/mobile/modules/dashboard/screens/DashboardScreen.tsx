@@ -16,7 +16,7 @@ import DashboardShell from '@common/modules/dashboard/components/DashboardShell'
 import PendingActionWindowModal from '@common/modules/dashboard/components/PendingActionWindowModal'
 import useDashboardReload from '@common/modules/dashboard/hooks/useDashboardReload'
 import getStyles from '@common/modules/dashboard/screens/styles' // Keeping styles in common
-import { SPACING_MI, SPACING_SM, SPACING_XL } from '@common/styles/spacings'
+import { getTopContentGap } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
 import StatusBannerHaptics from '@mobile/modules/dashboard/components/StatusBannerHaptics'
@@ -43,11 +43,7 @@ const DashboardScreen = () => {
 
   const { reloadAccount, isManuallyRefreshing } = useDashboardReload()
   const { top: safeTop } = useSafeAreaInsets()
-  // Devices with a notch/dynamic island already reserve a gap below it within the
-  // top inset, so the full top padding would make the space above the overview
-  // visibly larger than the horizontal one. Devices without a notch get no such
-  // gap, so there the padding is kept in full.
-  const overviewPaddingTop = safeTop > SPACING_XL ? SPACING_MI : SPACING_SM
+  const overviewPaddingTop = getTopContentGap(safeTop)
 
   const { areAllControllerStatesLoaded } = useContext(ControllersStateLoadedContext)
   const { dispatch } = useControllersMiddleware()

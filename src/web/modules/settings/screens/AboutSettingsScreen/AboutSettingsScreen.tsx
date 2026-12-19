@@ -43,7 +43,7 @@ const AboutSettingsScreen = () => {
   return (
     <>
       <SettingsPageHeader title="About Ambire Wallet" style={flexbox.justifyStart}>
-        <Badge size="md" type="info" text={`v${APP_VERSION}`} style={spacings.ml} />
+        <Badge type="info" text={`v${APP_VERSION}`} style={spacings.ml} />
       </SettingsPageHeader>
       <ControlOption
         style={spacings.mbTy}
