@@ -1,7 +1,7 @@
 import React, { FC, useCallback, useMemo, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import DashboardBalance, {
@@ -18,7 +18,6 @@ import { isExtension } from '@web/constants/browserapi'
 
 import BalanceAffectingErrors from './BalanceAffectingErrors'
 import ColibriVerificationBadge from './ColibriVerificationBadge'
-import GasTankButton from './GasTankButton'
 import { OverviewBackdrop, OverviewBackdropContext } from './OverviewBackdropBlur'
 import { OverviewBackground } from './OverviewBackground'
 import OverviewCollapsible from './OverviewCollapsible'
@@ -28,7 +27,6 @@ import RefreshIcon from './RefreshIcon'
 import getStyles from './styles'
 
 interface Props {
-  openGasTankModal?: () => void
   /** The overview is never resized: the pages slide over its collapsing part instead. */
   onCollapsibleHeightChange?: OverviewCollapsibleProps['onHeightChange']
   /** How far the pages have slid over the collapsing part. Moves the background. */
@@ -50,11 +48,7 @@ export const OVERVIEW_CARD_RADIUS = 34
  */
 export const OVERVIEW_CARD_PADDING = SPACING_SM
 
-const DashboardOverview: FC<Props> = ({
-  openGasTankModal,
-  onCollapsibleHeightChange,
-  overviewCollapse
-}) => {
+const DashboardOverview: FC<Props> = ({ onCollapsibleHeightChange, overviewCollapse }) => {
   const { theme } = useTheme(getStyles)
   const { state: isOffline } = useController('MainController', 'isOffline')
   const { account, portfolio } = useController('SelectedAccountController').state
@@ -133,8 +127,6 @@ const DashboardOverview: FC<Props> = ({
                   flexbox.directionRow,
                   flexbox.alignCenter,
                   flexbox.justifyCenter,
-                  isWeb && spacings.mbMi,
-                  isMobile && spacings.mbTy,
                   { height: BALANCE_HEIGHT, width: '100%' }
                 ]}
                 onMouseEnter={() => setIsBalanceHovered(true)}
@@ -207,9 +199,6 @@ const DashboardOverview: FC<Props> = ({
                     <View style={{ width: 28, height: 28 }} />
                   ) /* Placeholder to keep balance centered on mobile */
                 }
-              </View>
-              <View style={[flexbox.directionRow, flexbox.justifyCenter, flexbox.alignCenter]}>
-                <GasTankButton onPress={() => openGasTankModal?.()} account={account} />
               </View>
             </View>
             <OverviewBackdropContext.Provider value={backdrop}>

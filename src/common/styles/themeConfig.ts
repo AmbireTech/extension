@@ -181,6 +181,11 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: '#EBE3FF',
     [THEME_TYPES.DARK]: '#150D2E'
   },
+  /** A row card among the dashboard's bare rows, like Gas Tank above the tokens */
+  rowCardBackground: {
+    [THEME_TYPES.LIGHT]: '#F9F8FE',
+    [THEME_TYPES.DARK]: 'rgba(226, 215, 255, 0.07)'
+  },
   /**
    * Grey buttons and the round X / back / edit buttons. See-through (iOS tertiarySystemFill), so
    * it stays one step darker than any surface it sits on, white or grey

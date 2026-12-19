@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react'
 import { StyleProp, View, ViewStyle } from 'react-native'
 
-import SkeletonLoader from '@common/components/SkeletonLoader'
 import useController from '@common/hooks/useController'
 import DashboardBalance, {
   BALANCE_HEIGHT
@@ -20,7 +19,6 @@ import {
   isCachedDashboardBalanceStale
 } from '@common/modules/dashboard/helpers/dashboardBalanceCache'
 import spacings from '@common/styles/spacings'
-import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -74,7 +72,7 @@ const DashboardShell = ({ contentContainerStyle }: Props) => {
           <View style={{ zIndex: 2 }}>
             <DashboardHeader />
             <View style={[flexbox.alignCenter, spacings.pt]}>
-              <View style={[{ height: BALANCE_HEIGHT }, flexbox.center, spacings.mbMi]}>
+              <View style={[{ height: BALANCE_HEIGHT }, flexbox.center, spacings.mb]}>
                 <DashboardBalance
                   variant={showBalanceSkeleton ? 'skeleton' : 'cached'}
                   totalAmount={cachedBalance?.totalBalance || 0}
@@ -87,16 +85,6 @@ const DashboardShell = ({ contentContainerStyle }: Props) => {
                       </View>
                     ) : null
                   }
-                />
-              </View>
-              {/* The gas-tank balance is never cached, so it always loads as a skeleton.
-              Matches the GasTankButton loading skeleton and the balance block's margin. */}
-              <View style={spacings.mb}>
-                <SkeletonLoader
-                  lowOpacity
-                  width={80}
-                  height={26}
-                  borderRadius={getPillRadius(26)}
                 />
               </View>
               <Routes />
