@@ -25,7 +25,7 @@ const FullScreenMessage = ({ title, description, children, actions, logo }: Prop
   const { theme } = useTheme()
 
   return (
-    <View style={[flexbox.flex1, flexbox.center, { backgroundColor: theme.secondaryBackground }]}>
+    <View style={[flexbox.flex1, flexbox.center, { backgroundColor: theme.pageBackground }]}>
       <View
         style={[
           spacings.pvXl,
@@ -33,9 +33,7 @@ const FullScreenMessage = ({ title, description, children, actions, logo }: Prop
           flexbox.alignCenter,
           {
             borderRadius: BORDER_RADIUS_CARD,
-            backgroundColor: hexToRgba(theme.primaryBackground, 0.6),
-            borderColor: theme.secondaryBorder,
-            borderWidth: 1
+            backgroundColor: hexToRgba(theme.primaryBackground, 0.6)
           }
         ]}
       >

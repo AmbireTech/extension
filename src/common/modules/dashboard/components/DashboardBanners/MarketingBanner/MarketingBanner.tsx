@@ -53,8 +53,8 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
     values: [
       {
         property: 'backgroundColor',
-        from: theme.secondaryBackground,
-        to: theme.tertiaryBackground
+        from: theme.primaryBackground,
+        to: theme.secondaryBackground
       },
       {
         property: 'borderColor',
@@ -125,7 +125,6 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
             {title}
           </Text>
           <IconButton
-            surface="filled"
             size="small"
             onPress={dismissBanner}
             accessibilityLabel={t('Close')}

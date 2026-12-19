@@ -71,7 +71,7 @@ const RecoveryPhrasesSettingsScreen = () => {
         testID={`recovery-phrase-row-${item.id}`}
         style={{
           marginBottom: index < seedsSortedByBackupStatus.length - 1 ? SPACING_TY : 0,
-          backgroundColor: theme.secondaryBackground
+          backgroundColor: theme.primaryBackground
         }}
       >
         <View
@@ -97,8 +97,6 @@ const RecoveryPhrasesSettingsScreen = () => {
             text={t('Manage')}
             hasBottomSpacing={false}
             onPress={() => setRecoveryPhraseToManage(item)}
-            // Secondary buttons share the card's background on mobile, so it takes the web one
-            style={{ backgroundColor: theme.primaryBackground }}
           >
             <SettingsIcon width={16} height={16} color={theme.primaryText} />
           </Button>

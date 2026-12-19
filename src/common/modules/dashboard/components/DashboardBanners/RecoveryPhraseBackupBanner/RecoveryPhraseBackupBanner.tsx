@@ -33,8 +33,8 @@ const RecoveryPhraseBackupBanner = () => {
   // warning. The icon and the button stay warning coloured to keep the nudge visible.
   // A Privacy Pools account keeps the warning colour: it cannot be used at all until then
   const neutralBackgroundStyle = useMemo(
-    () => ({ backgroundColor: theme.secondaryBackground }),
-    [theme.secondaryBackground]
+    () => ({ backgroundColor: theme.primaryBackground }),
+    [theme.primaryBackground]
   )
 
   if (!seedIdOfSelectedAccountNeedingBackup) return null

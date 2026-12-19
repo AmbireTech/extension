@@ -55,7 +55,7 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
         spacings.mbTy,
         spacings.pvTy,
         {
-          backgroundColor: theme.secondaryBackground
+          backgroundColor: theme.primaryBackground
         }
       ]}
     >

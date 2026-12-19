@@ -140,7 +140,7 @@ const FeeInfoBottomSheet = ({
           <Text appearance="successText" fontSize={14} weight="semiBold">
             {t('No fee for this operation')}
           </Text>
-          <Text appearance="secondaryText" fontSize={13} style={spacings.mtMi}>
+          <Text appearance="secondaryText" fontSize={14} style={spacings.mtMi}>
             {feeExemptionExplanation}
           </Text>
         </View>

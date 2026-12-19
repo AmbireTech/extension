@@ -303,7 +303,7 @@ const SignInWithEthereum = ({
         <View style={isMobile ? { flex: 1 } : { flexGrow: 0, flexShrink: 1 }}>
           <ScrollableWrapper
             style={{
-              backgroundColor: theme.secondaryBackground,
+              backgroundColor: theme.primaryBackground,
               paddingHorizontal: SPACING_SM,
               paddingVertical: SPACING,
               marginBottom: isMobile ? SPACING_SM : SPACING,

@@ -142,7 +142,7 @@ const ActivityPositions: FC<Props> = ({ openTab, sessionId, initTab, network }) 
       // lays over the page used to sit above. Web only, as mobile never had them here
       if (item === 'header') {
         return (
-          <View style={{ backgroundColor: theme.primaryBackground }}>
+          <View style={{ backgroundColor: theme.pageBackground }}>
             {!!accountsOps[sessionId] && (
               <View style={spacings.mbMi}>
                 {currentAccountBanners.map((banner) => (

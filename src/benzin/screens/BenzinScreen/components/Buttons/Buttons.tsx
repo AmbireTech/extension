@@ -35,12 +35,13 @@ interface Props {
   showCopyBtn: boolean
   showOpenExplorerBtn: boolean
   disableOpenExplorerBtn?: boolean
+  /** Space below the button, on mobile only by default. Off when it is the last in a footer */
+  hasBottomSpacing?: boolean
 }
 
-const OpenExplorerButton: FC<Pick<Props, 'handleOpenExplorer' | 'disableOpenExplorerBtn'>> = ({
-  handleOpenExplorer,
-  disableOpenExplorerBtn
-}) => {
+const OpenExplorerButton: FC<
+  Pick<Props, 'handleOpenExplorer' | 'disableOpenExplorerBtn' | 'hasBottomSpacing'>
+> = ({ handleOpenExplorer, disableOpenExplorerBtn, hasBottomSpacing = isMobile }) => {
   const { theme } = useTheme()
   const isCompactLayout = useIsCompactBenzinButtonsLayout()
   // A narrow extension view lays its footer out as on mobile, where both actions are secondary
@@ -52,7 +53,7 @@ const OpenExplorerButton: FC<Pick<Props, 'handleOpenExplorer' | 'disableOpenExpl
       onPress={handleOpenExplorer}
       text="Open explorer"
       childrenPosition="left"
-      hasBottomSpacing={isMobile}
+      hasBottomSpacing={hasBottomSpacing}
       size={getButtonSize(isCompactLayout)}
       disabled={disableOpenExplorerBtn}
       style={
@@ -85,7 +86,10 @@ const OpenExplorerButton: FC<Pick<Props, 'handleOpenExplorer' | 'disableOpenExpl
   )
 }
 
-const CopyButton: FC<Pick<Props, 'handleCopyText'>> = ({ handleCopyText }) => {
+const CopyButton: FC<Pick<Props, 'handleCopyText' | 'hasBottomSpacing'>> = ({
+  handleCopyText,
+  hasBottomSpacing = isMobile
+}) => {
   const isCompactLayout = useIsCompactBenzinButtonsLayout()
 
   return (
@@ -101,7 +105,7 @@ const CopyButton: FC<Pick<Props, 'handleCopyText'>> = ({ handleCopyText }) => {
       }
       onPress={handleCopyText}
       text="Copy link"
-      hasBottomSpacing={isMobile}
+      hasBottomSpacing={hasBottomSpacing}
       type={isExtension || isMobile ? 'secondary' : 'primary'}
       childrenPosition="left"
       size={getButtonSize(isCompactLayout)}

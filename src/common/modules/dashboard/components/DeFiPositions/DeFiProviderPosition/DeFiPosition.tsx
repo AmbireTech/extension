@@ -116,9 +116,7 @@ const DeFiPosition: FC<Props> = ({
         spacings.mvMi,
         {
           borderRadius: BORDER_RADIUS_INNER_CARD,
-          borderWidth: 1,
-          borderColor: theme.neutral400,
-          backgroundColor: theme.primaryBackground
+          backgroundColor: theme.secondaryBackground
         }
       ]}
     >

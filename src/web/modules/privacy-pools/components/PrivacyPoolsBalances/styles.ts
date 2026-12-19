@@ -17,7 +17,7 @@ const getStyles = (theme: ThemeProps) =>
     container: {
       borderRadius: BORDER_RADIUS_CARD,
       ...spacings.phSm,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       overflow: 'hidden'
     },
     row: {
@@ -26,7 +26,7 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.justifySpaceBetween,
       ...spacings.pvSm,
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder
+      borderBottomColor: theme.separator
     },
     emptyContainer: {
       ...flexbox.alignCenter,

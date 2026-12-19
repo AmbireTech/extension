@@ -110,7 +110,7 @@ const Collectible: FC<Props> = ({
         <NftImage
           uri={imageUrl}
           size="100%"
-          skeletonAppearance="primaryBackground"
+          skeletonAppearance="fill"
           iconSize={size / 2}
           // Matches the placeholder of a collection without an image
           backgroundColor={theme.neutral200}

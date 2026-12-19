@@ -18,10 +18,8 @@ interface Style {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
-      backgroundColor: theme.secondaryBackground,
-      borderWidth: 1,
+      backgroundColor: theme.primaryBackground,
       borderRadius: BORDER_RADIUS_CARD,
-      borderColor: theme.secondaryBorder,
       minHeight: 52,
       ...spacings.ph
     },

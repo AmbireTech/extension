@@ -129,7 +129,7 @@ const TokenDetailsScreen = () => {
         style={
           isNarrowWebLayout
             ? {
-                backgroundColor: theme.primaryBackground,
+                backgroundColor: theme.pageBackground,
                 justifyContent: 'flex-end'
               }
             : undefined

@@ -47,7 +47,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...flexbox.directionRow,
       alignSelf: 'stretch',
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder,
+      borderBottomColor: theme.separator,
       marginBottom: SPACING_SM
     },
     tabButton: {

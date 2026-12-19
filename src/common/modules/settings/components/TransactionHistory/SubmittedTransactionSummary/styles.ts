@@ -39,8 +39,8 @@ const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
       borderRadius: BORDER_RADIUS_CARD,
-      backgroundColor: theme.secondaryBackground,
-      borderColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground,
+      borderColor: theme.primaryBackground
     },
     header: {
       ...flexbox.directionRow,

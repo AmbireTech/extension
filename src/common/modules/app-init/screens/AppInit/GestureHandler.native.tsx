@@ -56,7 +56,7 @@ const GestureHandler = ({ children }: { children: ReactNode }) => {
     // feed the extra entropy pool used when generating seeds and Keystore secrets. They do not
     // take part in responder negotiation, so the touch still reaches the element underneath.
     <GestureHandlerRootView
-      style={[flexbox.flex1, { backgroundColor: theme.primaryBackground }]}
+      style={[flexbox.flex1, { backgroundColor: theme.pageBackground }]}
       {...entropyTouchHandlers}
     >
       {children}

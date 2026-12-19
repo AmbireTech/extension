@@ -41,7 +41,7 @@ const getStyles = (theme: ThemeProps) =>
     pendingHeader: {
       minHeight: 42,
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder
+      borderBottomColor: theme.separator
     },
     fetchButton: {
       height: 34,
@@ -49,19 +49,19 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.accentTint
     },
     fetchButtonLoading: {
-      backgroundColor: theme.tertiaryBackground
+      backgroundColor: theme.fill
     },
     // Hidden overflow, so that the header gets clipped by the rounded corners
     chainWrapper: {
       borderWidth: 1,
       borderColor: theme.accentBorder,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       overflow: 'hidden',
       borderRadius: BORDER_RADIUS_CARD
     },
     chainHeader: {
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder,
+      borderBottomColor: theme.separator,
       backgroundColor: theme.hoverBackground
     },
     animatedContentWrapper: {
@@ -81,7 +81,7 @@ const getStyles = (theme: ThemeProps) =>
       paddingHorizontal: SPACING_SM
     },
     bundleCard: {
-      backgroundColor: theme.primaryBackground,
+      backgroundColor: theme.secondaryBackground,
       // The more specific paddings, because the frame of the humanized calls sets them too
       paddingHorizontal: SPACING_SM,
       paddingVertical: SPACING_SM,
@@ -108,7 +108,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     divider: {
       height: 1,
-      backgroundColor: theme.secondaryBorder
+      backgroundColor: theme.separator
     },
     // The margins are measured to the label, which is as tall as the row, and the line is
     // laid through the middle of it
@@ -133,7 +133,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     // Hides the part of the line behind the label
     orDividerText: {
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     currentNoncePill: {
       height: 24,

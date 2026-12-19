@@ -71,7 +71,7 @@ const AssetTabs: FC<Props> = ({ activeTab, setActiveTab }) => {
         flexbox.directionRow,
         flexbox.alignCenter,
         spacings.mb,
-        { borderBottomWidth: 1, borderBottomColor: theme.secondaryBorder }
+        { borderBottomWidth: 1, borderBottomColor: theme.separator }
       ]}
     >
       {TABS.map(({ type, label, testID }, index) => (

@@ -39,7 +39,7 @@ const KeyStoreEmailRecoveryScreen = () => {
   }, [navigate])
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground} header={<HeaderWithLogoOnly />}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground} header={<HeaderWithLogoOnly />}>
       <TabLayoutWrapperMainContent withScroll={false}>
         <Panel
           type="onboarding"

@@ -47,7 +47,7 @@ const Separator = ({ inset = 0 }: { inset?: number }) => {
   const { theme } = useTheme()
 
   // A 1px view, as per-side borders can leak onto the next screen on native
-  return <View style={{ height: 1, marginLeft: inset, backgroundColor: theme.secondaryBorder }} />
+  return <View style={{ height: 1, marginLeft: inset, backgroundColor: theme.separator }} />
 }
 
 const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {
@@ -57,7 +57,7 @@ const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {
 
   if (!row.delegatedContractName) {
     return (
-      <Text fontSize={13} appearance="secondaryText">
+      <Text fontSize={14} appearance="secondaryText">
         {t('Not delegated')}
       </Text>
     )
@@ -66,7 +66,7 @@ const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {
   return (
     // Wraps the logo and name onto a second line together when they don't fit
     <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
-      <Text fontSize={13} appearance="secondaryText" style={spacings.mrMi}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mrMi}>
         {t('Delegated to')}
       </Text>
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -76,7 +76,7 @@ const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {
         {row.delegatedContractName === 'METAMASK' && (
           <MetamaskLogo width={14} height={14} style={spacings.mrMi} />
         )}
-        <Text fontSize={13} appearance="successText">
+        <Text fontSize={14} appearance="successText">
           {row.delegatedContractName === 'AMBIRE' && 'Ambire'}
           {row.delegatedContractName === 'METAMASK' && 'MetaMask'}
           {row.delegatedContractName === 'UNKNOWN' && t('an unknown contract')}
@@ -174,7 +174,7 @@ const AccountSmartSettingsScreen = () => {
               spacings.mbLg,
               // Like the account cards: 12 around the 36 avatar, concentric with it
               {
-                backgroundColor: theme.secondaryBackground,
+                backgroundColor: theme.primaryBackground,
                 borderRadius: getPillRadius(36) + SPACING_SM
               }
             ]}
@@ -184,7 +184,7 @@ const AccountSmartSettingsScreen = () => {
               <Text fontSize={15} weight="medium" numberOfLines={1}>
                 {account.preferences.label}
               </Text>
-              <Text fontSize={13} appearance="secondaryText">
+              <Text fontSize={14} appearance="secondaryText">
                 {shortenAddress(account.addr, 13)}
               </Text>
             </View>
@@ -201,7 +201,7 @@ const AccountSmartSettingsScreen = () => {
           style={[
             spacings.phSm,
             spacings.mbLg,
-            { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_CARD }
+            { backgroundColor: theme.primaryBackground, borderRadius: BORDER_RADIUS_CARD }
           ]}
         >
           {features.map(({ id, Icon, text }, index) => (
@@ -215,14 +215,14 @@ const AccountSmartSettingsScreen = () => {
                       width: 40,
                       height: 40,
                       borderRadius: 20,
-                      backgroundColor: theme.primaryBackground
+                      backgroundColor: theme.secondaryBackground
                     }
                   ]}
                 >
                   <Icon width={22} height={22} color={theme.iconPrimary} />
                 </View>
                 <Text
-                  fontSize={13}
+                  fontSize={14}
                   appearance="secondaryText"
                   style={[flexbox.flex1, spacings.mlSm]}
                 >
@@ -244,7 +244,7 @@ const AccountSmartSettingsScreen = () => {
             <Text fontSize={16} weight="semiBold" style={spacings.mbTy}>
               {t('Networks')}
             </Text>
-            <Text fontSize={13} appearance="secondaryText" style={spacings.mb}>
+            <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
               {t(
                 'Only networks that support this upgrade are listed. More will be added as they support it.'
               )}
@@ -332,7 +332,7 @@ const AccountSmartSettingsScreen = () => {
               style={[
                 spacings.phSm,
                 {
-                  backgroundColor: theme.secondaryBackground,
+                  backgroundColor: theme.primaryBackground,
                   borderRadius: BORDER_RADIUS_CARD
                 }
               ]}

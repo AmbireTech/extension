@@ -129,12 +129,12 @@ const NetworksSettings = () => {
       <Text
         weight="medium"
         fontSize={16}
-        style={[{ backgroundColor: theme.primaryBackground }, spacings.mbTy]}
+        style={[{ backgroundColor: theme.pageBackground }, spacings.mbTy]}
       >
         {title}
       </Text>
     ),
-    [theme.primaryBackground]
+    [theme.pageBackground]
   )
 
   const renderSectionFooter = useCallback(

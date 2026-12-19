@@ -92,7 +92,7 @@ const Panel: React.FC<PanelProps> = ({
             styles.progress,
             index > 0 ? spacings.mlMi : undefined,
             {
-              backgroundColor: index < step ? theme.successDecorative : theme.tertiaryBackground
+              backgroundColor: index < step ? theme.successDecorative : theme.fill
             }
           ]}
         />

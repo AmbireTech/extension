@@ -7,7 +7,7 @@ import { IS_MOBILE_UP_BENZIN_BREAKPOINT } from '@benzin/screens/BenzinScreen/sty
 import AmbireLogoTextMono from '@common/assets/svg/AmbireLogoTextMono'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
-import { isWeb } from '@common/config/env'
+import { isMobile, isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -25,26 +25,29 @@ const Header: FC<Props> = ({ activeStep, network, topContent }) => {
 
   return (
     <>
-      <View
-        style={[
-          IS_MOBILE_UP_BENZIN_BREAKPOINT
-            ? {}
-            : { flexDirection: 'row-reverse', ...flexbox.justifySpaceBetween },
-          spacings.mbSm,
-          flexbox.alignCenter
-        ]}
-      >
-        <View style={styles.logoWrapper}>
-          <AmbireLogoTextMono width={isWeb ? 96 : undefined} height={isWeb ? 32 : undefined} />
-        </View>
-        <Text
-          fontSize={IS_MOBILE_UP_BENZIN_BREAKPOINT ? 20 : 18}
-          weight="medium"
-          style={[IS_MOBILE_UP_BENZIN_BREAKPOINT ? { textAlign: 'center' } : { marginLeft: -8 }]}
+      {/* The app's sheet draws the title in its own header, next to the X */}
+      {!isMobile && (
+        <View
+          style={[
+            IS_MOBILE_UP_BENZIN_BREAKPOINT
+              ? {}
+              : { flexDirection: 'row-reverse', ...flexbox.justifySpaceBetween },
+            spacings.mbSm,
+            flexbox.alignCenter
+          ]}
         >
-          Transaction Progress
-        </Text>
-      </View>
+          <View style={styles.logoWrapper}>
+            <AmbireLogoTextMono width={isWeb ? 96 : undefined} height={isWeb ? 32 : undefined} />
+          </View>
+          <Text
+            fontSize={IS_MOBILE_UP_BENZIN_BREAKPOINT ? 20 : 18}
+            weight="medium"
+            style={[IS_MOBILE_UP_BENZIN_BREAKPOINT ? { textAlign: 'center' } : { marginLeft: -8 }]}
+          >
+            Transaction Progress
+          </Text>
+        </View>
+      )}
       {topContent}
 
       <View style={styles.network}>

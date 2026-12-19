@@ -30,7 +30,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.pvTy,
       // The QR code is a picture, so the tile around it is a plain card
       borderRadius: BORDER_RADIUS_PLAIN_CARD,
-      backgroundColor: themeType === THEME_TYPES.DARK ? '#fff' : theme.secondaryBackground,
+      backgroundColor: themeType === THEME_TYPES.DARK ? '#fff' : theme.primaryBackground,
       overflow: 'hidden'
     },
     accountAddress: {
@@ -68,7 +68,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.mvMi,
       borderRadius: 32,
       borderWidth: 1,
-      borderColor: theme.secondaryBorder
+      borderColor: theme.cardBorder
     },
     accountAddressWrapper: {
       marginHorizontal: 'auto',
@@ -76,7 +76,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.pvSm,
       ...spacings.mbSm,
       borderRadius: BORDER_RADIUS_CARD,
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     seeMoreWrapper: {
       ...flexbox.directionRow,

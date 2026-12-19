@@ -80,7 +80,9 @@ const DappItem = (dapp: DappItemProps) => {
   const getCardBackground = (hovered: boolean) => {
     if (blacklisted === 'BLACKLISTED') return theme.errorBackground
     if (isSuspiciousHosting) return theme.warningBackground
-    return hovered ? theme.tertiaryBackground : theme.secondaryBackground
+    // In the manage sheet it is a card inside a sheet, which is grey, and it can't be pressed
+    if (isInSettings) return theme.secondaryBackground
+    return hovered ? theme.secondaryBackground : theme.primaryBackground
   }
 
   const [bindAnim, animStyle, isCardHovered] = useCustomHover({
@@ -129,7 +131,8 @@ const DappItem = (dapp: DappItemProps) => {
     <View testID="dapp-wrapper" style={styles.dappItemWrapper}>
       <Container {...(containerProps as any)}>
         <AnimatedPressable
-          style={[styles.container, animStyle]}
+          // In the Manage app sheet it's a card among cards, so its content sits 16 in like theirs
+          style={[styles.container, !!isInSettings && spacings.ph, animStyle]}
           onPress={() => {
             if (onPressOverride) {
               onPressOverride()
@@ -187,7 +190,7 @@ const DappItem = (dapp: DappItemProps) => {
                 size={40}
                 fallback={fallbackIcon}
                 containerStyle={{
-                  backgroundColor: theme.primaryBackground,
+                  backgroundColor: theme.fill,
                   borderRadius: getIconTileRadius(40)
                 }}
                 iconScale={1}

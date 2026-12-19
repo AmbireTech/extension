@@ -54,12 +54,12 @@ const NotificationToggleOption = ({
     <View
       style={[
         { borderRadius: BORDER_RADIUS_CARD },
-        { backgroundColor: theme.secondaryBackground },
+        { backgroundColor: theme.primaryBackground },
         disabled ? DISABLED_STYLE : spacings.mbTy
       ]}
     >
       {option}
-      <View style={[styles.separator, { backgroundColor: theme.secondaryBorder }]} />
+      <View style={[styles.separator, { backgroundColor: theme.separator }]} />
       <View style={[spacings.ph, spacings.pvSm]}>{children}</View>
     </View>
   )

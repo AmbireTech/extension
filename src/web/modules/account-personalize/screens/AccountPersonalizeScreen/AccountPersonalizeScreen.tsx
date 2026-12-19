@@ -129,7 +129,7 @@ const AccountPersonalizeScreen = () => {
       <>
         {/* Pinned, it only says to open the wallet, which has opened already */}
         {!(isPinned && hasWalletOpened) && <PinExtension />}
-        <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+        <TabLayoutContainer backgroundColor={theme.brandBackground}>
           <TabLayoutWrapperMainContent>
             <Panel type="onboarding" style={spacings.pt}>
               <SuccessAnimation
@@ -197,7 +197,7 @@ const AccountPersonalizeScreen = () => {
   }
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"

@@ -26,7 +26,7 @@ const getStyles = (theme: ThemeProps) =>
       height: HEIGHT,
       borderRadius: BORDER_RADIUS_CARD,
       overflow: 'hidden',
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     // In percent of the illustration, so the ray scales with it without measuring it
     rayLayer: {

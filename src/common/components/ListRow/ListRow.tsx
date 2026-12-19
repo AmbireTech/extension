@@ -3,6 +3,7 @@ import { View, ViewStyle } from 'react-native'
 
 import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
+import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
 import Text from '@common/components/Text'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -72,9 +73,14 @@ const ListRow = ({
   testID
 }: ListRowProps) => {
   const { theme } = useTheme()
+  const isInsideBottomSheet = useIsInsideBottomSheet()
+  // The colour of the `ListSection` card it sits in
   const [bindHover, hoverStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.primaryBackground, to: theme.hoverBackground }
+    values: {
+      from: isInsideBottomSheet ? theme.secondaryBackground : theme.primaryBackground,
+      to: theme.hoverBackground
+    }
   })
   const AccessoryIcon = accessory === 'open' ? OpenIcon : ChevronRightIcon
 
@@ -89,7 +95,7 @@ const ListRow = ({
             {title}
           </Text>
           {typeof subtitle === 'string' ? (
-            <Text fontSize={13} appearance="secondaryText" style={SUBTITLE_STYLE}>
+            <Text fontSize={14} appearance="secondaryText" style={SUBTITLE_STYLE}>
               {subtitle}
             </Text>
           ) : (

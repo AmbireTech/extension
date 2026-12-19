@@ -39,10 +39,10 @@ const getStyles = (theme: ThemeProps) =>
           ...flexbox.alignCenter
         },
     contentBody: {
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     securityChecksContainer: {
-      backgroundColor: theme.primaryBackground,
+      backgroundColor: theme.secondaryBackground,
       borderRadius: BORDER_RADIUS_CARD,
       ...spacings.ph,
       ...spacings.pvSm

@@ -154,10 +154,10 @@ const SelectContainer: FC<Props> = ({
   return (
     <View style={[styles.selectContainer, containerStyle]} testID={testID}>
       {!!label && (
-        // The label of a text field: 13 medium, 6 above the select and 16 in
+        // The label of a text field: 14 medium, 6 above the select and 16 in
         <Text
           appearance="secondaryText"
-          fontSize={13}
+          fontSize={14}
           weight="medium"
           style={[spacings.ph, { marginBottom: FIELD_LABEL_GAP }, labelStyle]}
         >

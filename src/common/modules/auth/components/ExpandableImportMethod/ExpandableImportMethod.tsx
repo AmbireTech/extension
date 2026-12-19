@@ -66,7 +66,7 @@ const NestedImportMethod = React.memo(
     const { t } = useTranslation()
     const [bindHover, hoverStyle] = useCustomHover({
       property: 'backgroundColor',
-      values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+      values: { from: theme.primaryBackground, to: theme.secondaryBackground }
     })
     // Drawn as small as the slot, keeping the size difference between icons
     const nestedIconSize =
@@ -90,7 +90,7 @@ const NestedImportMethod = React.memo(
               height: NESTED_IMPORT_METHOD_HEIGHT,
               // Starts at the indent, like the list dividers of a settings screen
               borderTopWidth: 1,
-              borderTopColor: theme.secondaryBorder
+              borderTopColor: theme.separator
             }
           ]}
         >
@@ -138,7 +138,7 @@ const ExpandableImportMethod = ({
   const { t } = useTranslation()
   const [bindHover, hoverStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
   })
 
   return (
@@ -147,7 +147,7 @@ const ExpandableImportMethod = ({
         spacings.mbSm,
         {
           // The same as the import method buttons, open or not, so it reads as one of them
-          backgroundColor: theme.secondaryBackground,
+          backgroundColor: theme.primaryBackground,
           borderRadius: getPillRadius(BUTTON_HEIGHT),
           overflow: 'hidden'
         }

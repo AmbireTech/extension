@@ -36,7 +36,7 @@ const AccountPickerScreen = () => {
   const { goToPrevRoute } = useOnboardingNavigation()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground} width="lg">
+    <TabLayoutContainer backgroundColor={theme.brandBackground} width="lg">
       <TabLayoutWrapperMainContent contentContainerStyle={spacings.pb2Xl}>
         <Panel
           type="onboarding"

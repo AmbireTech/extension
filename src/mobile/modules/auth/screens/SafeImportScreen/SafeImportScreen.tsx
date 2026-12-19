@@ -93,11 +93,7 @@ const SafeImportScreen = () => {
                     childrenBeforeButtons={
                       !isAddressValid &&
                       isSafeApiEnabled && (
-                        <AddressScanButton
-                          onScanned={onChange}
-                          surface="filled"
-                          style={spacings.mrTy}
-                        />
+                        <AddressScanButton onScanned={onChange} style={spacings.mrTy} />
                       )
                     }
                   />

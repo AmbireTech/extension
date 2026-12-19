@@ -13,10 +13,8 @@ interface Style {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
-      backgroundColor: theme.secondaryBackground,
-      borderWidth: 1,
-      borderRadius: BORDER_RADIUS_CARD,
-      borderColor: theme.secondaryBorder
+      backgroundColor: theme.primaryBackground,
+      borderRadius: BORDER_RADIUS_CARD
     },
     warningContainer: {
       borderWidth: 1,

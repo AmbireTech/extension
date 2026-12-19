@@ -51,8 +51,8 @@ const SubmittedTransactionSummaryInner = ({
     values: [
       {
         property: 'backgroundColor',
-        from: theme.secondaryBackground,
-        to: theme.tertiaryBackground
+        from: theme.primaryBackground,
+        to: theme.secondaryBackground
       }
     ]
   })
@@ -84,7 +84,7 @@ const SubmittedTransactionSummaryInner = ({
               spacings.mhSm,
               {
                 height: 1,
-                backgroundColor: theme.secondaryBorder
+                backgroundColor: theme.separator
               }
             ]}
           />

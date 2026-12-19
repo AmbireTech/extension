@@ -44,7 +44,8 @@ const ActionHeader = ({ accountSelectProps }: Props) => {
           {
             // The request header card: 13 in from the edges of the 38 request sheet (38 - 13)
             borderRadius: 25,
-            backgroundColor: theme.secondaryBackground
+            // A white card on the request page
+            backgroundColor: theme.primaryBackground
           }
         ]}
       >

@@ -50,7 +50,7 @@ import {
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
 import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import { playHaptic } from '@common/services/haptics'
-import spacings, { BUTTONS_ROW_GAP } from '@common/styles/spacings'
+import spacings, { BUTTONS_ROW_GAP, FIELD_LABEL_GAP } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { setStringAsync } from '@common/utils/clipboard'
@@ -929,7 +929,13 @@ const NetworkForm = ({
                 name="rpcUrl"
               />
 
-              <Text appearance="secondaryText" fontSize={14} weight="regular" style={spacings.mbMi}>
+              {/* The label of a field, like the RPC URL field's above: 16 in and 6 above the list */}
+              <Text
+                appearance="secondaryText"
+                fontSize={14}
+                weight="medium"
+                style={[spacings.ph, { marginBottom: FIELD_LABEL_GAP }]}
+              >
                 {rpcUrls.length > 1 ? t('Select default RPC URL') : 'Default RPC URL'}
               </Text>
               {isWeb ? (

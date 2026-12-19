@@ -31,7 +31,7 @@ const WebviewDevServerErrorInner = ({ devUrl, isDevServerReachable }: Props) => 
         StyleSheet.absoluteFill,
         flexbox.center,
         spacings.ph,
-        { backgroundColor: theme.primaryBackground, zIndex: 100, elevation: 100 }
+        { backgroundColor: theme.pageBackground, zIndex: 100, elevation: 100 }
       ]}
     >
       <Text fontSize={20} weight="semiBold" style={[spacings.mbSm, { textAlign: 'center' }]}>
@@ -50,15 +50,15 @@ const WebviewDevServerErrorInner = ({ devUrl, isDevServerReachable }: Props) => 
           spacings.ph,
           spacings.mbLg,
           { borderRadius: BORDER_RADIUS_CARD },
-          { backgroundColor: theme.secondaryBackground }
+          { backgroundColor: theme.primaryBackground }
         ]}
       >
-        <Text fontSize={13} weight="mono_regular" selectable>
+        <Text fontSize={14} weight="mono_regular" selectable>
           yarn dev:webview
         </Text>
       </View>
       <Text
-        fontSize={13}
+        fontSize={14}
         appearance="tertiaryText"
         style={[spacings.mbTy, { textAlign: 'center' }]}
       >

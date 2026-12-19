@@ -68,9 +68,7 @@ const LeverageChip: FC<{ value: string }> = ({ value }) => {
         {
           height: PILL_HEIGHT,
           borderRadius: PILL_RADIUS,
-          backgroundColor: theme.secondaryBackground,
-          borderWidth: 1,
-          borderColor: theme.secondaryBorder
+          backgroundColor: theme.secondaryBackground
         }
       ]}
     >
@@ -166,7 +164,7 @@ const PerpDetails: FC<{
         spacings.phSm,
         spacings.pbSm,
         spacings.ptMi,
-        { borderTopWidth: 1, borderTopColor: theme.secondaryBorder }
+        { borderTopWidth: 1, borderTopColor: theme.separator }
       ]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>

@@ -74,12 +74,12 @@ const TokenDetailsButton: FC<Props> = ({
 
     return styles.action
   }
-  // Side panel uses the tertiary (mobile-like) hover colors instead of the popup/tab secondary ones.
+  // Side panel uses the grey (mobile-like) colors instead of the popup/tab white ones.
   const [bindAnim, animStyle, isHovered] = useCustomHover({
     property: 'backgroundColor',
     values: {
       from: isWeb && !isSidePanel ? theme.primaryBackground : theme.secondaryBackground,
-      to: isWeb && !isSidePanel ? theme.secondaryBackground : theme.tertiaryBackground
+      to: isWeb && !isSidePanel ? theme.secondaryBackground : theme.hoverBackground
     }
   })
   const tooltipId = `tooltip-${id}`

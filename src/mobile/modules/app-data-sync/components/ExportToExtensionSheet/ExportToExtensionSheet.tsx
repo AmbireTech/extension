@@ -178,7 +178,7 @@ const ExportToExtensionSheet = ({ sheetRef, closeBottomSheet }: Props) => {
                 height: qrSize,
                 borderRadius: BORDER_RADIUS_CARD,
                 overflow: 'hidden',
-                backgroundColor: theme.tertiaryBackground
+                backgroundColor: theme.fill
               }
             ]}
             {...bindPlaceholderAnim}

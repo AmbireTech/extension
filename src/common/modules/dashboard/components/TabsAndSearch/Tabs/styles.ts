@@ -1,11 +1,12 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
+import { isWeb } from '@common/config/env'
 import { ThemeProps } from '@common/styles/themeConfig'
 import { getConcentricRadius, getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-/** Height of the segmented control that switches the dashboard pages */
-export const TABS_HEIGHT = 36
+/** Height of the segmented control that switches the dashboard pages. 2 less on web, the denser pointer UI */
+export const TABS_HEIGHT = isWeb ? 34 : 36
 /** Gap between the control's edge and the selected segment */
 export const TABS_PADDING = 3
 

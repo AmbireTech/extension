@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import Alert from '@common/components/Alert'
 import RequestingDappInfo from '@common/components/RequestingDappInfo'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
+import { REQUEST_FOOTER_LAYOUT_STYLE } from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import DappSafetyBanners from '@common/modules/action-requests/components/DappSafetyBanners'
 import useGetEncryptionPublicKeyRequest from '@common/modules/action-requests/hooks/useGetEncryptionPublicKeyRequest'
@@ -30,7 +31,7 @@ const GetEncryptionPublicKeyRequestScreen = () => {
   return (
     <MobileLayoutContainer
       header={<ActionHeader />}
-      footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+      footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
       footer={
         <ActionFooter
           onReject={handleDeny}

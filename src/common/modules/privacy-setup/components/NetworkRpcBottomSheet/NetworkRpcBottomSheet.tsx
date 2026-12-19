@@ -224,7 +224,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
             {t('Pick the RPC your wallet uses on {{name}}.', { name: network.name })}
           </Text>
           {network.chainId !== ETHEREUM_CHAIN_ID && !!toggleCopy && (
-            <ItemPanel style={spacings.mbLg}>
+            <ItemPanel style={{ ...spacings.mbLg, backgroundColor: theme.secondaryBackground }}>
               <Text fontSize={14} weight="medium" style={spacings.mbMi}>
                 {toggleCopy.title}
               </Text>
@@ -279,7 +279,14 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
             </Text>
             {/* The rows pad themselves, 16 on the sides and 12 above and below */}
             <ItemPanel
-              style={{ ...spacings.ph0, ...spacings.pv0, ...spacings.mbSm, overflow: 'hidden' }}
+              style={{
+                ...spacings.ph0,
+                ...spacings.pv0,
+                ...spacings.mbSm,
+                overflow: 'hidden',
+                // A card inside the sheet, so grey rather than the page's white
+                backgroundColor: theme.secondaryBackground
+              }}
             >
               {rpcUrls.map((rpcUrl, index) => (
                 <RpcSelectorItem

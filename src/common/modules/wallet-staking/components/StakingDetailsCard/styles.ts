@@ -22,7 +22,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.pvSm,
       ...spacings.mbLg,
       rowGap: SPACING_SM,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       borderRadius: BORDER_RADIUS_CARD
     },
     feePreviewRow: {
@@ -34,7 +34,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.pbSm,
       // At the top of the details card, 12 in from its edges
       borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, SPACING_SM),
-      backgroundColor: theme.tertiaryBackground
+      backgroundColor: theme.secondaryBackground
     },
     feePreviewLabel: {
       ...flexbox.alignStart

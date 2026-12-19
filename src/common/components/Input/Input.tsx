@@ -152,7 +152,7 @@ const Input = ({
     <View style={[styles.inputContainer, containerStyle]}>
       {!!label && (
         <View style={[flexbox.directionRow, flexbox.alignCenter, styles.label]}>
-          <Text appearance="secondaryText" fontSize={13} weight="medium">
+          <Text appearance="secondaryText" fontSize={14} weight="medium">
             {label}
           </Text>
           {!!tooltip && (
@@ -235,7 +235,7 @@ const Input = ({
           <Text
             style={[styles.bottomLabel, bottomLabelStyle]}
             weight="medium"
-            fontSize={13}
+            fontSize={14}
             appearance={errorType === 'warning' ? 'warningText' : 'errorText'}
           >
             {error}
@@ -246,7 +246,7 @@ const Input = ({
           <Text
             style={[styles.bottomLabel, bottomLabelStyle]}
             weight="medium"
-            fontSize={13}
+            fontSize={14}
             appearance={validLabelAppearance || 'successText'}
           >
             {validLabel}
@@ -258,7 +258,7 @@ const Input = ({
             weight="medium"
             appearance="secondaryText"
             style={[styles.bottomLabel, bottomLabelStyle]}
-            fontSize={13}
+            fontSize={14}
           >
             {info}
           </Text>
@@ -272,7 +272,7 @@ const Input = ({
           <Text
             style={[styles.bottomLabel, bottomLabelStyle]}
             weight="medium"
-            fontSize={13}
+            fontSize={14}
             // Purposefully render a space to keep the input height consistent
           >
             {' '}

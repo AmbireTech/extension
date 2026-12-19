@@ -8,7 +8,7 @@ const GestureHandler = ({ children }: { children: ReactNode }) => {
   const { theme } = useTheme()
 
   return (
-    <GestureHandlerRootView style={[flexbox.flex1, { backgroundColor: theme.primaryBackground }]}>
+    <GestureHandlerRootView style={[flexbox.flex1, { backgroundColor: theme.pageBackground }]}>
       {children}
     </GestureHandlerRootView>
   )

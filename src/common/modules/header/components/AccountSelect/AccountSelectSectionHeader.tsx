@@ -36,7 +36,7 @@ const SectionAction = React.memo(function SectionAction({ type, text, onPress }:
   // Filled like a tertiary button
   const [bindHover, hoverStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    values: { from: theme.secondaryBackground, to: theme.hoverBackground }
   })
 
   return (
@@ -52,7 +52,7 @@ const SectionAction = React.memo(function SectionAction({ type, text, onPress }:
         hoverStyle
       ]}
     >
-      <Text fontSize={13} weight="medium" appearance="primaryAccent">
+      <Text fontSize={14} weight="medium" appearance="primaryAccent">
         {text}
       </Text>
     </AnimatedPressable>
@@ -87,7 +87,7 @@ const AccountSelectSectionHeader = ({
   const isVisibleSection = type === 'visible'
   const SectionIcon = isVisibleSection ? EyeIcon : EyeSlashIcon
   const accentColor = isVisibleSection ? theme.successText : theme.secondaryText
-  const accentBackground = isVisibleSection ? theme.successBackground : theme.tertiaryBackground
+  const accentBackground = isVisibleSection ? theme.successBackground : theme.fill
   const hasAction = !!actionText && !!onAction
   const visibleHeaderHeight =
     hasAction && isActionOnOwnRow
@@ -104,9 +104,7 @@ const AccountSelectSectionHeader = ({
       }}
     >
       {/* A background line, as a top border can leak onto the next screen on native */}
-      {!isVisibleSection && (
-        <View style={{ height: 1, backgroundColor: theme.tertiaryBackground }} />
-      )}
+      {!isVisibleSection && <View style={{ height: 1, backgroundColor: theme.separator }} />}
       {/* The first section's header sits right under the search, so it starts at the top */}
       <View
         style={[
@@ -130,7 +128,7 @@ const AccountSelectSectionHeader = ({
         >
           <SectionIcon width={16} height={16} color={accentColor} />
         </View>
-        <Text fontSize={13} weight="medium" appearance="secondaryText" numberOfLines={1}>
+        <Text fontSize={14} weight="medium" appearance="secondaryText" numberOfLines={1}>
           {isVisibleSection ? t('Visible to the app') : t('Hidden from the app')}
         </Text>
         <View

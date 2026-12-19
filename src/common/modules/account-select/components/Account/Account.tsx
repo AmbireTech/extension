@@ -78,6 +78,7 @@ const Account = ({
   withBalance = true,
   withSafeSignerBadges = false,
   isOnSecondaryBackground = false,
+  isOnPage = false,
   withBadges = true,
   withAccountStatus = true,
   badgeKeys,
@@ -121,6 +122,8 @@ const Account = ({
    * gets a card of its own in the primary one
    */
   isOnSecondaryBackground?: boolean
+  /** For a row that sits straight on the page, so it is drawn as a white card on it */
+  isOnPage?: boolean
   /** Set to false to show only the avatar, the label and the address, without the badges row */
   withBadges?: boolean
   /**
@@ -169,12 +172,18 @@ const Account = ({
   const { dispatchAndWait: accountsDispatchAndWait } = useController('AccountsController')
   const reverseLookup = useReverseLookup({ address: addr, privacyUpdateMode: 'never' })
   const accountKeys = useAccountKeys(account)
+  // The web's inverse rows turn one step lighter on hover, the rest one step darker
+  const getHoverBackground = () => {
+    if (!inverseInteractionColors) return theme.hoverBackground
+
+    return isOnPage ? theme.secondaryBackground : theme.primaryBackground
+  }
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     values: {
-      // A card in the secondary background, so its edges show on the primary one
-      from: theme.secondaryBackground,
-      to: !inverseInteractionColors ? theme.hoverBackground : theme.primaryBackground
+      // A card one step off what it sits on, so its edges show: white on the page, grey in a sheet
+      from: isOnPage ? theme.primaryBackground : theme.secondaryBackground,
+      to: getHoverBackground()
     }
   })
 
@@ -356,6 +365,7 @@ const Account = ({
     if (isOnSecondaryBackground && !isSelectable) return 'white'
     // Turns from grey to white on hover, which only the web has
     if (inverseInteractionColors && isWeb) return 'changing'
+    if (isOnPage) return 'white'
     return 'filled'
   }
   const buttonSurface = getButtonSurface()
@@ -529,7 +539,7 @@ const Account = ({
     // Animated, so that it changes along with the row on hover
     if (isSelectable) return animStyle.backgroundColor
 
-    if (isOnSecondaryBackground) return theme.primaryBackground
+    if (isOnSecondaryBackground || isOnPage) return theme.primaryBackground
 
     // Not interactive, the row has no background of its own and sits on its list's card
     return theme.secondaryBackground

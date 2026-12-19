@@ -30,7 +30,7 @@ const ExchangeItem = ({ name, image, url }: { name: string; image: string; url: 
     property: 'backgroundColor',
     values: {
       from: theme.secondaryBackground,
-      to: theme.tertiaryBackground
+      to: theme.hoverBackground
     }
   })
 

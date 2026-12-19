@@ -11,7 +11,7 @@ interface Styles {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Styles>({
     card: {
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       // Concentric with the 36 tall small button in its corner, 12 in
       borderRadius: getPillRadius(36) + SPACING_SM
     }

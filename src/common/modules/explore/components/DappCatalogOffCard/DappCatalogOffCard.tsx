@@ -31,7 +31,7 @@ const DappCatalogOffCard = () => {
         spacings.ph,
         spacings.mbSm,
         flexbox.alignCenter,
-        { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_CARD }
+        { backgroundColor: theme.primaryBackground, borderRadius: BORDER_RADIUS_CARD }
       ]}
       testID="dapp-catalog-off-card"
     >

@@ -117,7 +117,6 @@ const WatchTokenRequestScreen = () => {
               chainId={tokenNetwork?.chainId}
               fontSize={12}
               style={{
-                backgroundColor: theme.primaryBackground,
                 ...spacings.mb,
                 ...spacings.pr
               }}

@@ -39,7 +39,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       width: WRAPPER_SIZE,
       height: WRAPPER_SIZE,
       borderRadius: WRAPPER_SIZE / 2,
-      backgroundColor: theme.primaryBackground
+      // The page's colour, so the ring reads as the gap between the two panels it straddles
+      backgroundColor: theme.pageBackground
     },
     switchTokensButton: {
       borderRadius: BUTTON_SIZE / 2,

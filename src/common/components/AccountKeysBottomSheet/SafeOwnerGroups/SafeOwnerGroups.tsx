@@ -44,7 +44,7 @@ const SafeOwnerGroupCard = ({ group, renderOwner, onEditPress }: GroupProps) => 
     values: { from: theme.secondaryBackground, to: theme.hoverBackground }
   })
 
-  const divider = <View style={{ height: 1, backgroundColor: theme.secondaryBorder }} />
+  const divider = <View style={{ height: 1, backgroundColor: theme.separator }} />
 
   return (
     // One card for the group, with its owners as rows in it, as a group of settings rows

@@ -301,7 +301,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
       if (section.key === UNAVAILABLE_NETWORKS_SECTION_KEY)
         return (
           <View style={[flexbox.justifyCenter, { height: headerHeight }]}>
-            <View style={{ height: 1, backgroundColor: theme.secondaryBorder }} />
+            <View style={{ height: 1, backgroundColor: theme.separator }} />
           </View>
         )
 
@@ -312,7 +312,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
               flexbox.flex1,
               flexbox.justifyCenter,
               NETWORK_OPTION_HORIZONTAL_SPACING,
-              { borderTopWidth: 1, borderTopColor: theme.secondaryBorder }
+              { borderTopWidth: 1, borderTopColor: theme.separator }
             ]}
           >
             <Text fontSize={12} weight="medium" appearance="secondaryText" style={spacings.mbMi}>
@@ -327,7 +327,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
         </View>
       )
     },
-    [theme.secondaryBorder, t]
+    [theme.separator, t]
   )
 
   const handleChangeToToken = useCallback(
@@ -522,12 +522,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
               {formattedToAmount}
             </Text>
           ) : (
-            <SkeletonLoader
-              appearance="primaryBackground"
-              width={100}
-              height={32}
-              style={{ marginLeft: 'auto' }}
-            />
+            <SkeletonLoader width={100} height={32} style={{ marginLeft: 'auto' }} />
           )}
         </View>
       </View>

@@ -18,6 +18,14 @@ const ThemeColors = {
   ...ACCENT_PRIMITIVES,
   ...FEEDBACK_PRIMITIVES,
   // --- Background tokens ---
+  /**
+   * The one page background of every screen (and the extension tab card). Cards on it are
+   * `primaryBackground`, and what sits inside a card is one step off it (`fill`, `secondaryBackground`)
+   */
+  pageBackground: {
+    [THEME_TYPES.LIGHT]: '#F9FAFB',
+    [THEME_TYPES.DARK]: '#000000'
+  },
   primaryBackground: NEUTRAL_PRIMITIVES.neutral300,
   secondaryBackground: NEUTRAL_PRIMITIVES.neutral100,
   tertiaryBackground: NEUTRAL_PRIMITIVES.neutral400,
@@ -173,6 +181,11 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: '#EBE3FF',
     [THEME_TYPES.DARK]: '#150D2E'
   },
+  /** A row card among the dashboard's bare rows, like Gas Tank above the tokens */
+  rowCardBackground: {
+    [THEME_TYPES.LIGHT]: '#F0EDFB',
+    [THEME_TYPES.DARK]: 'rgba(226, 215, 255, 0.07)'
+  },
   /**
    * Grey buttons and the round X / back / edit buttons. See-through (iOS tertiarySystemFill), so
    * it stays one step darker than any surface it sits on, white or grey
@@ -208,7 +221,7 @@ const ThemeColors = {
     [THEME_TYPES.LIGHT]: 'rgba(13, 14, 15, 0.08)',
     [THEME_TYPES.DARK]: 'rgba(84, 84, 88, 0.6)'
   },
-  /** The 1px outline of a grouped card on the screen background */
+  /** A 1px ring around a small shape on the screen background, like the receive screen's networks. Cards have no outline */
   cardBorder: {
     [THEME_TYPES.LIGHT]: '#E3E6EB',
     [THEME_TYPES.DARK]: '#38383A'

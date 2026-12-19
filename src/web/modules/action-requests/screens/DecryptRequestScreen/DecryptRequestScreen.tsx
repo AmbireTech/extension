@@ -5,7 +5,6 @@ import Button from '@common/components/Button'
 import ExpandableCard from '@common/components/ExpandableCard'
 import RequestingDappInfo from '@common/components/RequestingDappInfo'
 import Text from '@common/components/Text'
-import useTheme from '@common/hooks/useTheme'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
@@ -17,7 +16,6 @@ import SmallNotificationWindowWrapper from '@web/components/SmallNotificationWin
 import { TabLayoutContainer, TabLayoutWrapperMainContent } from '@web/components/TabLayoutWrapper'
 
 const DecryptRequestScreen = () => {
-  const { theme } = useTheme()
   const {
     t,
     name,
@@ -109,9 +107,6 @@ const DecryptRequestScreen = () => {
                     )}
                   </View>
                 }
-                style={{
-                  backgroundColor: theme.secondaryBackground
-                }}
               />
             )}
           </View>

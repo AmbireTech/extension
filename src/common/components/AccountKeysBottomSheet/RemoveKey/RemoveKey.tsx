@@ -201,7 +201,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
               ? t('Private key')
               : [deviceName, storedKey?.meta?.deviceModel].filter(Boolean).join(' · ')}
           </Text>
-          <Text fontSize={13} appearance="secondaryText">
+          <Text fontSize={14} appearance="secondaryText">
             {shortenAddress(keyToRemove.addr, 13)}
           </Text>
         </View>
@@ -209,7 +209,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
 
       {!!affectedAccounts.length && (
         <View style={spacings.mbLg}>
-          <Text fontSize={13} weight="medium" appearance="secondaryText" style={spacings.mbTy}>
+          <Text fontSize={14} weight="medium" appearance="secondaryText" style={spacings.mbTy}>
             {affectedAccounts.length === 1
               ? t('Will be removed from 1 account')
               : t('Will be removed from {{count}} accounts', { count: affectedAccounts.length })}
@@ -248,9 +248,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
               {(becomesViewOnly || !!keysLeft) && (
                 <>
                   {/* A view rather than a border, as per-side borders can leave stray lines on native */}
-                  <View
-                    style={[spacings.mvSm, { height: 1, backgroundColor: theme.secondaryBorder }]}
-                  />
+                  <View style={[spacings.mvSm, { height: 1, backgroundColor: theme.separator }]} />
                   <View style={flexbox.directionRow}>
                     {becomesViewOnly ? (
                       <Badge type="warning" text={t('Will become view-only after removal')} />

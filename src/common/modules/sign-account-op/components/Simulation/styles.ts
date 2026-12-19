@@ -28,9 +28,11 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...spacings.pvSm
     },
     simulationContainer: {
+      // Outlined only to warn, so the warning doesn't change its size
       borderWidth: 1,
       borderRadius: BORDER_RADIUS_CARD,
-      borderColor: theme.primaryBorder,
+      borderColor: 'transparent',
+      backgroundColor: theme.primaryBackground,
       overflow: 'hidden'
     },
     // Side by side (wide layout), "Assets out"/"Assets in" are row siblings that should match
@@ -48,7 +50,6 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...(isWeb ? { maxHeight: '100%' as const } : {})
     },
     simulationContainerHeader: {
-      backgroundColor: theme.secondaryBackground,
       ...spacings.ph,
       ...spacings.pvSm,
       ...flexbox.directionRow,
@@ -63,7 +64,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     simulationWarningFooter: {
       borderTopWidth: 1,
-      borderTopColor: theme.primaryBorder,
+      borderTopColor: theme.separator,
       ...spacings.ph,
       ...spacings.pvSm,
       ...flexbox.directionRow,

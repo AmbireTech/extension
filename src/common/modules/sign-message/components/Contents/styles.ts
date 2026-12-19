@@ -55,7 +55,7 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.directionRow,
       alignSelf: 'stretch',
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder,
+      borderBottomColor: theme.separator,
       marginBottom: SPACING_SM
     },
     typedMessageTabButton: {

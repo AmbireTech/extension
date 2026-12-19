@@ -29,8 +29,8 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     values: {
-      from: theme.secondaryBackground,
-      to: theme.tertiaryBackground
+      from: theme.primaryBackground,
+      to: theme.secondaryBackground
     }
   })
 
@@ -56,11 +56,11 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
           borderRadius: getPillRadius(50),
           height: 50,
           borderWidth: 1,
-          borderColor: theme.secondaryBorder
+          borderColor: theme.cardBorder
         },
         animStyle,
         isSelected && {
-          backgroundColor: theme.tertiaryBackground
+          backgroundColor: theme.accentTint
         }
       ]}
       {...bindAnim}

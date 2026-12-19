@@ -33,7 +33,7 @@ const LatticeConnectScreen = () => {
   const { isContinuing, continueToAccounts, renderConnected } = useLatticeContinueToAccounts()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"

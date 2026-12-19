@@ -50,7 +50,8 @@ const SelectNetwork = ({ currentTab }: Props) => {
       style={{
         width: 40,
         height: 40,
-        backgroundColor: theme.primaryBackground,
+        // See-through grey, so the circle shows on the glass in both themes until the bar is redesigned
+        backgroundColor: theme.fill,
         borderRadius: 20,
         ...flexbox.center
       }}

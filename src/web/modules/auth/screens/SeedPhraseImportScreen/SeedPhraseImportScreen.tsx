@@ -45,7 +45,7 @@ const SeedPhraseImportScreen = () => {
   const { theme, styles } = useTheme(getStyles)
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"

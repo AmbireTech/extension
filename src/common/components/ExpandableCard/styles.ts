@@ -10,8 +10,9 @@ interface Style {
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
+    // A white card on the page
     container: {
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       borderRadius: BORDER_RADIUS_CARD
     },
     hoverOverlay: {

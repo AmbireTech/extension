@@ -79,7 +79,7 @@ const InternalLogsScreen = () => {
               spacings.pvTy,
               spacings.mbMi,
               { borderRadius: BORDER_RADIUS_CARD },
-              { backgroundColor: theme.secondaryBackground }
+              { backgroundColor: theme.primaryBackground }
             ]}
           >
             <Text fontSize={14} weight="medium">

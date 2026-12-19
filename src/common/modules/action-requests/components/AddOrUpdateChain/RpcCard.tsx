@@ -64,7 +64,7 @@ const RpcCard = ({
           // Both cards get a border, so they keep the same size side by side
           borderWidth: 1,
           borderColor: isNew ? newRpcColors.border : 'transparent',
-          backgroundColor: theme.secondaryBackground,
+          backgroundColor: theme.primaryBackground,
           overflow: 'hidden'
         }
       ]}
@@ -75,7 +75,7 @@ const RpcCard = ({
           flexbox.justifySpaceBetween,
           spacings.ph,
           spacings.pvSm,
-          { backgroundColor: isNew ? newRpcColors.headerBackground : theme.tertiaryBackground }
+          { backgroundColor: isNew ? newRpcColors.headerBackground : theme.primaryBackground }
         ]}
       >
         <View style={flexbox.flex1}>
@@ -116,7 +116,7 @@ const RpcCard = ({
             spacings.ph,
             spacings.pv,
             sizingStyle,
-            { backgroundColor: theme.secondaryBackground }
+            { backgroundColor: theme.primaryBackground }
           ]}
         >
           {children}

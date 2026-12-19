@@ -68,7 +68,7 @@ const StakingDetailsCard = ({ form }: Props) => {
         <StakingApy />
         {mode === 'unstake' && (
           <DetailRow label={t('Lock')}>
-            <Text fontSize={13} appearance="secondaryText">
+            <Text fontSize={14} appearance="secondaryText">
               {t('30 days unbond period')}
             </Text>
           </DetailRow>

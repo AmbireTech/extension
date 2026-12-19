@@ -52,7 +52,8 @@ const Sponsored = ({ sponsor, isOneClick }: { sponsor?: Sponsor; isOneClick?: bo
     <View
       style={[
         flexbox.alignCenter,
-        !isOneClick ? [flexbox.directionRow, spacings.pt] : spacings.pvXl
+        // The footer's own padding is the space above it
+        !isOneClick ? flexbox.directionRow : spacings.pbXl
       ]}
     >
       {isAmbireSponsor && (

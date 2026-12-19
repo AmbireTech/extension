@@ -98,7 +98,7 @@ const TokenBalanceCard = ({
             )}
           </View>
           <Text
-            fontSize={13}
+            fontSize={14}
             appearance="secondaryText"
             weight="medium"
             dataSet={createGlobalTooltipDataSet({
@@ -128,7 +128,7 @@ const TokenBalanceCard = ({
           </Text>
           {typeof change24h === 'number' && (
             <Text
-              fontSize={13}
+              fontSize={14}
               weight="number_medium"
               appearance={change24h >= 0 ? 'successText' : 'errorText'}
               style={spacings.mlMi}

@@ -14,7 +14,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.pvSm,
       ...spacings.ph,
       borderRadius: BORDER_RADIUS_INNER_CARD,
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     }
   })
 

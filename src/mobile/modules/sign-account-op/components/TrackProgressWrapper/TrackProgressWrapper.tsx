@@ -52,7 +52,7 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
         </View>
 
         {!isRequestWindow && (
-          <View style={{ height: 1, backgroundColor: theme.secondaryBorder, ...spacings.mvLg }} />
+          <View style={{ height: 1, backgroundColor: theme.separator, ...spacings.mvLg }} />
         )}
 
         <FooterGlassView absolute={false} size="sm" style={isWeb ? spacings.mbTy : {}}>

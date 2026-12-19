@@ -166,7 +166,7 @@ const PQ1ConnectScreen = () => {
   const isConnecting = isGrantingPermission || loadAccountsStatus === 'LOADING'
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"

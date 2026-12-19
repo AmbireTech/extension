@@ -63,7 +63,7 @@ const SafeCreateOwnerRow = ({ owner, withDivider, badge: badgeOverride, testID }
         </View>
         <Badge type={badge.type} text={badge.text} />
       </View>
-      {withDivider && <View style={{ height: 1, backgroundColor: theme.secondaryBorder }} />}
+      {withDivider && <View style={{ height: 1, backgroundColor: theme.separator }} />}
     </>
   )
 }

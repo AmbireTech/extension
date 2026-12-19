@@ -1,21 +1,39 @@
 import React from 'react'
-import { ColorValue, Pressable, View } from 'react-native'
+import { ColorValue, Pressable, TextStyle, View, ViewStyle } from 'react-native'
 
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import LoadingPulse from '@common/components/LoadingPulse'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import Text from '@common/components/Text'
-import { isiOS, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { privateValue } from '@common/utils/ui'
 
+// Roboto's metrics, in units of its 2048 em: the text box is its ascent (1900) plus descent
+// (500), and digits are as tall as its capitals (1456)
+const ROBOTO_TEXT_BOX_RATIO = 2400 / 2048
+/** How far above the middle of its text box the middle of a Roboto digit sits */
+const ROBOTO_DIGIT_OFFSET_RATIO = (2400 / 2 - (1900 - 1456 / 2)) / 2048
+const DOLLARS_FONT_SIZE = 38
+const CENTS_FONT_SIZE = 20
+
 // Shared so both the balance amount and its skeleton have the same height;
 // otherwise showing/hiding the refresh button next to it causes a layout shift.
-export const BALANCE_HEIGHT = 40
+export const BALANCE_HEIGHT = Math.round(DOLLARS_FONT_SIZE * ROBOTO_TEXT_BOX_RATIO)
 export const BALANCE_SKELETON_WIDTH = 180
 export const THRESHOLD_AMOUNT_TO_HIDE_BALANCE_DECIMALS = 10000
+
+// The cents sit on the dollars' baseline, inside the dollars' box. Each text is as tall as its
+// font's own box, so no platform adds space above or below it, and the amount is moved down by
+// the little that Roboto's digits sit high in that box, which centres them in the balance's height
+const AMOUNT_STYLE: ViewStyle = {
+  ...flexbox.directionRow,
+  alignItems: 'baseline',
+  transform: [{ translateY: DOLLARS_FONT_SIZE * ROBOTO_DIGIT_OFFSET_RATIO }]
+}
+const DOLLARS_STYLE: TextStyle = { lineHeight: BALANCE_HEIGHT }
+const CENTS_STYLE: TextStyle = { lineHeight: Math.round(CENTS_FONT_SIZE * ROBOTO_TEXT_BOX_RATIO) }
 
 type Variant = 'skeleton' | 'ready' | 'cached'
 
@@ -62,13 +80,12 @@ const DashboardBalance: React.FC<Props> = ({
   const [integerPart, decimalPart] = formattedAmount.split('.')
 
   const amount = (
-    <Pressable testID={testID} onPress={onPress} style={[flexbox.directionRow, flexbox.alignEnd]}>
+    <Pressable testID={testID} onPress={onPress} style={AMOUNT_STYLE}>
       <Text
-        fontSize={34}
+        fontSize={DOLLARS_FONT_SIZE}
         shouldScale={false}
         weight="number_bold"
-        // Line height should be constant based on font size, not on parent height
-        style={!isWeb ? { lineHeight: 36 } : { lineHeight: 28 }}
+        style={DOLLARS_STYLE}
         color={color}
         testID="total-portfolio-amount-integer"
       >
@@ -78,11 +95,11 @@ const DashboardBalance: React.FC<Props> = ({
         !isPrivacyModeEnabled &&
         typeof decimalPart === 'string' && (
           <Text
-            fontSize={20}
+            fontSize={CENTS_FONT_SIZE}
             shouldScale={false}
             weight="number_bold"
             color={color}
-            style={!isWeb ? { lineHeight: isiOS ? 30 : 28 } : { lineHeight: 20 }}
+            style={CENTS_STYLE}
           >
             {t('.')}
             {decimalPart}

@@ -20,9 +20,7 @@ const getStyles = (theme: ThemeProps) =>
     card: {
       borderRadius: BORDER_RADIUS_CARD,
       ...spacings.ph,
-      borderWidth: 1,
-      borderColor: theme.secondaryBorder,
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     row: {
       ...flexbox.directionRow,
@@ -32,7 +30,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     divider: {
       height: 1,
-      backgroundColor: theme.secondaryBorder
+      backgroundColor: theme.separator
     },
     networksIcon: {
       ...flexbox.center,

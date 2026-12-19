@@ -117,7 +117,7 @@ const TokenData: FC<Props> = ({ token, hideContractAddress, children }) => {
   const { theme } = useTheme()
   const [bindWebsiteAnim, websiteAnimStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
   })
   const website = token.meta?.website
 
@@ -164,7 +164,7 @@ const TokenData: FC<Props> = ({ token, hideContractAddress, children }) => {
           spacings.pv,
           !!token.meta?.website && spacings.mbTy,
           {
-            backgroundColor: theme.secondaryBackground,
+            backgroundColor: theme.primaryBackground,
             borderRadius: BORDER_RADIUS_CARD
           }
         ]}

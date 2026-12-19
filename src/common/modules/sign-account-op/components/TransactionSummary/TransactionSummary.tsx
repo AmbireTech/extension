@@ -596,7 +596,6 @@ const TransactionSummary = ({
       <>
         {shouldShowDeleteControl && (
           <IconButton
-            surface="filled"
             style={
               shouldUseTransactionSummaryLayout ? flexbox.alignSelfStart : flexbox.alignSelfCenter
             }
@@ -863,7 +862,7 @@ const TransactionSummary = ({
                       style={{
                         height: 1,
                         width: '100%',
-                        backgroundColor: theme.secondaryBorder,
+                        backgroundColor: theme.separator,
                         marginBottom: SPACING_TY
                       }}
                     />
@@ -937,7 +936,7 @@ const TransactionSummary = ({
                 alignSelf: 'stretch',
                 flexDirection: 'row',
                 borderBottomWidth: 1,
-                borderBottomColor: theme.secondaryBorder,
+                borderBottomColor: theme.separator,
                 marginBottom: SPACING_SM
               }}
             >

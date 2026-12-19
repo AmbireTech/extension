@@ -17,8 +17,9 @@ interface Style {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
-      backgroundColor: theme.tertiaryBackground,
-      borderColor: theme.secondaryBorder,
+      // The grey track of a segmented control, like the dashboard's
+      backgroundColor: theme.fill,
+      borderColor: 'transparent',
       // Concentric with the tabs, 2 in behind the border
       borderRadius: getPillRadius(TAB_HEIGHT) + 2,
       borderWidth: 2,

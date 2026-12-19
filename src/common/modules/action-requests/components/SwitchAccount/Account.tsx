@@ -32,7 +32,8 @@ const Account: FC<Props> = ({ addr, creation, preferences, style, safeCreation }
           // 12 in from the corners of the box it sits in
           borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, SPACING_SM),
           width: isWeb ? '100%' : 'auto',
-          backgroundColor: theme.secondaryBackground
+          // White on the grey box it sits in
+          backgroundColor: theme.primaryBackground
         },
         style
       ]}

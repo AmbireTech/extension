@@ -28,7 +28,7 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
         { borderRadius: BORDER_RADIUS_CARD },
         spacings.ph,
         spacings.pvSm,
-        { backgroundColor: theme.tertiaryBackground }
+        { backgroundColor: theme.secondaryBackground }
       ]}
     >
       <MetamaskLogo width={32} height={32} style={spacings.mrSm} />

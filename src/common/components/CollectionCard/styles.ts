@@ -14,7 +14,7 @@ export const COLLECTION_CARD_PADDING = SPACING_SM
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       borderRadius: BORDER_RADIUS_CARD,
       // The same on every side, so the corner thumbnails are concentric with the card
       padding: COLLECTION_CARD_PADDING,

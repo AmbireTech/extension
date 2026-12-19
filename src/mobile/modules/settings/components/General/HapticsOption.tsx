@@ -48,7 +48,7 @@ const HapticsOption = () => {
     <View
       style={[
         spacings.mbTy,
-        { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.secondaryBackground }
+        { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.primaryBackground }
       ]}
     >
       <ControlOption

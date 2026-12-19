@@ -38,7 +38,7 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: 9,
       backgroundColor: theme.primaryBackground,
       borderWidth: 2,
-      borderColor: theme.secondaryBorder
+      borderColor: theme.separator
     },
     nextCircle: {
       borderColor: theme.successDecorative

@@ -14,8 +14,8 @@ interface Style {
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
-    // Mirrors the mobile SignAccountOpScreen footer (the iOS variant - a top-only accent line), but on
-    // secondaryBackground so the web selects (primaryBackground) stay visible
+    // Mirrors the mobile SignAccountOpScreen footer (the iOS variant - a top-only accent line): a
+    // white card over the page, with grey selects in it
     compactFooterContainer: {
       borderTopStartRadius: FOOTER_TOP_RADIUS,
       borderTopEndRadius: FOOTER_TOP_RADIUS,
@@ -23,7 +23,7 @@ const getStyles = (theme: ThemeProps) =>
       shadowColor: theme.primaryAccent,
       shadowOpacity: 1,
       shadowRadius: 0,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       ...spacings.phSm,
       ...spacings.ptSm,
       ...spacings.pbSm

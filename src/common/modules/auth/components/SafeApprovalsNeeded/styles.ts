@@ -23,16 +23,14 @@ export const STEPPER_ICON_SIZE = 18
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     card: {
-      // The stepper sits in the top-right corner, 12 in plus the 1px border
-      borderRadius: getPillRadius(STEPPER_HEIGHT) + SPACING_SM + 1,
+      // The stepper sits in the top-right corner, 12 in
+      borderRadius: getPillRadius(STEPPER_HEIGHT) + SPACING_SM,
       ...spacings.phSm,
-      borderWidth: 1,
-      borderColor: theme.secondaryBorder,
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     divider: {
       height: 1,
-      backgroundColor: theme.secondaryBorder
+      backgroundColor: theme.separator
     },
     stepper: {
       ...flexbox.directionRow,
@@ -52,7 +50,7 @@ const getStyles = (theme: ThemeProps) =>
     stepperDivider: {
       width: 1,
       height: STEPPER_HEIGHT / 2,
-      backgroundColor: theme.secondaryBorder
+      backgroundColor: theme.separator
     },
     // The size of the plus icon in the other stepper button, so both buttons are as wide
     minusSign: {

@@ -174,7 +174,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                   style={[
                     {
                       borderBottomWidth: 1,
-                      borderBottomColor: theme.secondaryBorder
+                      borderBottomColor: theme.separator
                     },
                     flexbox.directionRow,
                     flexbox.alignCenter,
@@ -203,7 +203,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                 style={[
                   {
                     borderBottomWidth: 1,
-                    borderBottomColor: theme.secondaryBorder
+                    borderBottomColor: theme.separator
                   },
                   flexbox.directionRow,
                   spacings.pbTy
@@ -241,7 +241,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                     style={[
                       {
                         borderBottomWidth: i !== networkRows.length - 1 ? 1 : 0,
-                        borderBottomColor: theme.secondaryBorder
+                        borderBottomColor: theme.separator
                       },
                       flexbox.directionRow,
                       flexbox.alignCenter,

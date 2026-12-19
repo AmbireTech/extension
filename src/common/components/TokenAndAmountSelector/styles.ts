@@ -16,11 +16,12 @@ const AMOUNT_NOTE_OVERLAP = 8
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create({
-    // A ring in the panel's own colour until there is an error, so the panel doesn't resize for one
+    // A ring in the panel's own colour (`ItemPanel`'s) until there is an error, so the panel
+    // doesn't resize for one
     outerContainer: {
       borderWidth: 2,
       borderRadius: BORDER_RADIUS_CARD,
-      borderColor: theme.secondaryBackground,
+      borderColor: theme.primaryBackground,
       overflow: 'hidden'
     },
     outerContainerError: {

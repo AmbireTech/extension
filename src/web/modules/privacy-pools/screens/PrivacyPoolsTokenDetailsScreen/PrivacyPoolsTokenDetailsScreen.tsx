@@ -181,7 +181,7 @@ const PrivacyPoolsTokenDetailsScreen = () => {
         fullWidth={isNarrowWebLayout}
         style={
           isNarrowWebLayout
-            ? { backgroundColor: theme.primaryBackground, justifyContent: 'flex-end' }
+            ? { backgroundColor: theme.pageBackground, justifyContent: 'flex-end' }
             : undefined
         }
         innerContainerStyle={

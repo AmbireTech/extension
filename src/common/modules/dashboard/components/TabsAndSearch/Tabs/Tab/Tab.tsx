@@ -62,7 +62,7 @@ const Tab = ({
           <Text
             weight="semiBold"
             color={isActive || hovered ? theme.primaryText : theme.secondaryText}
-            fontSize={13}
+            fontSize={14}
             numberOfLines={1}
           >
             {t(tabLabel)}

@@ -266,7 +266,7 @@ const ImportFromMobileScreen = () => {
   const handleClosePasswordSheet = useCallback(() => closePasswordSheet(), [closePasswordSheet])
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"

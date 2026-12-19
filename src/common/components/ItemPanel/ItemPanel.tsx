@@ -19,7 +19,7 @@ const ItemPanel: FC<ItemPanelProps> = ({ children, style = {} }) => {
       style={{
         ...spacings.ph,
         ...spacings.pv,
-        backgroundColor: theme.secondaryBackground,
+        backgroundColor: theme.primaryBackground,
         borderRadius: BORDER_RADIUS_CARD,
         ...style
       }}

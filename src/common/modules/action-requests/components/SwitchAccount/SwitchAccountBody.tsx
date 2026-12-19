@@ -72,7 +72,7 @@ const SwitchAccountBody: FC<Props> = ({
           width={32 * responsiveSizeMultiplier}
           height={32 * responsiveSizeMultiplier}
           style={[spacings.mvTy, { transform: [{ rotate: '90deg' }] }]}
-          containerColor={theme.secondaryBackground}
+          containerColor={theme.primaryBackground}
           color={theme.iconPrimary}
         />
         {nextAccountData ? (

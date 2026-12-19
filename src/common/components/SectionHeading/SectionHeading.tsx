@@ -15,7 +15,7 @@ interface Props {
 /** The heading over a group of rows or cards, 16 in like the rows' text */
 const SectionHeading = ({ children, style }: Props) => (
   <Text
-    fontSize={13}
+    fontSize={14}
     weight="medium"
     appearance="secondaryText"
     role="heading"

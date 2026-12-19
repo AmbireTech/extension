@@ -1,5 +1,5 @@
 import React, { FC, useMemo } from 'react'
-import { View } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 
 import { useTranslation } from '@common/config/localization'
 
@@ -34,6 +34,8 @@ interface Props {
   networks: Network[]
   /** Labels a collection the user added themselves, which shows only the collectibles they added */
   isCustom?: boolean
+  /** Turns the card grey inside a sheet, as it is white on the page */
+  style?: ViewStyle
 }
 
 const { isTab } = getUiType()
@@ -49,7 +51,8 @@ const CollectionCard: FC<Props> = ({
   priceIn,
   openCollectibleModal,
   networks,
-  isCustom
+  isCustom,
+  style
 }) => {
   const { t } = useTranslation()
   const { theme, styles } = useTheme(getStyles)
@@ -61,7 +64,7 @@ const CollectionCard: FC<Props> = ({
   }, [chainId, networks])
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, style]}>
       <View
         style={[
           flexbox.directionRow,
@@ -82,7 +85,7 @@ const CollectionCard: FC<Props> = ({
               ...flexbox.center,
               ...spacings.mlTy,
               borderRadius: getPillRadius(20),
-              backgroundColor: theme.primaryBackground
+              backgroundColor: theme.secondaryBackground
             }}
           >
             <Text fontSize={12} appearance="secondaryText">
@@ -94,7 +97,7 @@ const CollectionCard: FC<Props> = ({
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <View
             style={{
-              backgroundColor: theme.primaryBackground,
+              backgroundColor: theme.secondaryBackground,
               borderRadius: (isTab ? 20 : 16) / 2,
               width: isTab ? 20 : 16,
               height: isTab ? 20 : 16,

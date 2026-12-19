@@ -50,7 +50,7 @@ const PrivacyInfoCard: FC<Props> = ({ title, items, children, style }) => {
               spacings.pvSm,
               index !== items.length - 1 && {
                 borderBottomWidth: 1,
-                borderBottomColor: theme.secondaryBorder
+                borderBottomColor: theme.separator
               }
             ]}
           >

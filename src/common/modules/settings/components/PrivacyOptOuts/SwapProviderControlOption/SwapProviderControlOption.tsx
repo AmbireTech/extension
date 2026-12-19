@@ -26,7 +26,7 @@ const SwapProviderControlOption = () => {
         spacings.mbTy,
         spacings.ph,
         spacings.pvSm,
-        { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.secondaryBackground }
+        { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.primaryBackground }
       ]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>

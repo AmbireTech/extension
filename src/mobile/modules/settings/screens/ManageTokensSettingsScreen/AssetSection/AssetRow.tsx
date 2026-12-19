@@ -57,7 +57,7 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
         spacings.phTy,
         spacings.pvTy,
         spacings.mbTy,
-        { backgroundColor: theme.secondaryBackground }
+        { backgroundColor: theme.primaryBackground }
       ]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.mrTy]}>
@@ -109,8 +109,7 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
         testID={isHidden ? 'unhide-button' : 'remove-button'}
         type="secondary"
         size="small"
-        // Stands out against the row's own background
-        style={{ width: 88, backgroundColor: theme.tertiaryBackground }}
+        style={{ width: 88 }}
         text={isHidden ? t('Unhide') : t('Remove')}
         onPress={isHidden ? toggleHideAsset : removeCustomAsset}
         hasBottomSpacing={false}

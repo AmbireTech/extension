@@ -130,7 +130,7 @@ const TrendingTokenDetailsScreen = () => {
 
   const [bindCoingeckoAnim, coingeckoAnimStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
   })
 
   const { hideTokenModalRef, closeHideTokenModal, handleHideTokenFromModal, actions } =
@@ -278,7 +278,7 @@ const TrendingTokenDetailsScreen = () => {
             // instead of a glass pill floating over it
             absolute={!isNarrowWebLayout}
             fullWidth={isNarrowWebLayout}
-            style={isNarrowWebLayout ? { backgroundColor: theme.primaryBackground } : undefined}
+            style={isNarrowWebLayout ? { backgroundColor: theme.pageBackground } : undefined}
             innerContainerStyle={
               isNarrowWebLayout ? { flexDirection: 'row', gap: SPACING_MI } : undefined
             }

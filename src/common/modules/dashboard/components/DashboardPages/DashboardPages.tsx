@@ -25,6 +25,8 @@ interface Props {
   overviewHeight?: number
   /** See `DashboardPagesCarouselProps['onOverviewCollapseChange']` */
   onOverviewCollapseChange?: DashboardPagesCarouselProps['onOverviewCollapseChange']
+  /** Opens the Gas Tank sheet, from the row above the tokens */
+  openGasTankModal: () => void
 }
 
 const selectDashboardNetworkFilter = (
@@ -36,7 +38,8 @@ const DashboardPages = ({
   refreshing,
   onRefresh,
   overviewHeight,
-  onOverviewCollapseChange
+  onOverviewCollapseChange,
+  openGasTankModal
 }: Props) => {
   const { t } = useTranslation()
   const route = useRoute()
@@ -126,6 +129,7 @@ const DashboardPages = ({
           openTab={pagesOpenTab}
           initTab={initTab}
           dashboardNetworkFilterName={dashboardNetworkFilterName}
+          openGasTankModal={openGasTankModal}
         />
         <DeFiPositions
           openTab={pagesOpenTab}

@@ -179,7 +179,7 @@ const QrWalletRow = React.memo(
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
           height < 700 ? spacings.mbTy : spacings.mbSm,
-          { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_CARD },
+          { backgroundColor: theme.primaryBackground, borderRadius: BORDER_RADIUS_CARD },
           spacings.ph,
           height < 700 ? spacings.pvTy : spacings.pvSm
         ]}

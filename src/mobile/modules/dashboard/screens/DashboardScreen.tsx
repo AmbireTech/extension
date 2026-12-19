@@ -89,7 +89,6 @@ const DashboardScreen = () => {
                 onLayout={onOverviewLayout}
               >
                 <DashboardOverview
-                  openGasTankModal={openGasTankModal}
                   onCollapsibleHeightChange={setCollapsibleOverviewHeight}
                   overviewCollapse={overviewCollapse}
                 />
@@ -109,6 +108,7 @@ const DashboardScreen = () => {
                   refreshing={isManuallyRefreshing}
                   overviewHeight={collapsibleOverviewHeight}
                   onOverviewCollapseChange={setOverviewCollapse}
+                  openGasTankModal={openGasTankModal}
                 />
               </View>
             </>

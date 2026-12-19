@@ -47,7 +47,7 @@ const SwapAndBridgeFeeCardContent = () => {
         <Text appearance="primaryText" fontSize={16} weight="semiBold">
           {t('Reduce your swap & bridge fees')}
         </Text>
-        <Text appearance="secondaryText" fontSize={13}>
+        <Text appearance="secondaryText" fontSize={14}>
           {t('Stake $WALLET and pay as little as 0%')}
         </Text>
         <View
