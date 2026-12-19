@@ -13,6 +13,7 @@ import TokenIcon from '@common/components/TokenIcon'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
+import { REQUEST_FOOTER_LAYOUT_STYLE } from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import DappSafetyBanners from '@common/modules/action-requests/components/DappSafetyBanners'
 import useWatchToken from '@common/modules/action-requests/hooks/useWatchToken'
@@ -69,7 +70,7 @@ const WatchTokenRequestScreen = () => {
     <MobileLayoutContainer
       withHorizontalPadding
       header={<ActionHeader />}
-      footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+      footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
       footer={
         <ActionFooter
           onReject={handleCancel}

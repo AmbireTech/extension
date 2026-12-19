@@ -10,10 +10,21 @@ import { getPillRadius } from '@common/styles/utils/common'
 const FOOTER_TOP_RADIUS = getPillRadius(BUTTON_HEIGHT) + SPACING_SM
 
 /**
- * The mobile footer that holds the network fee and the sign buttons: a card with rounded top
- * corners and a purple line along its top edge, over the transaction details above it.
+ * The layout's `footerStyle` for a request sheet's footer, which pads itself down to the
+ * sheet's bottom edge (see `bottomInset` below)
  */
-const getFeeFooterContainerStyle = (theme: ThemeProps): ViewStyle => ({
+export const REQUEST_FOOTER_LAYOUT_STYLE: ViewStyle = {
+  ...spacings.ph0,
+  ...spacings.pt0,
+  ...spacings.pb0
+}
+
+/**
+ * The mobile footer of a request sheet, like the one holding the network fee and the sign
+ * buttons: a card with rounded top corners and a purple line along its top edge, over the
+ * content above it. Given the screen's bottom safe area inset, it runs down to the sheet's edge.
+ */
+const getFeeFooterContainerStyle = (theme: ThemeProps, bottomInset?: number): ViewStyle => ({
   borderTopStartRadius: FOOTER_TOP_RADIUS,
   borderTopEndRadius: FOOTER_TOP_RADIUS,
   ...(isiOS && {
@@ -31,7 +42,8 @@ const getFeeFooterContainerStyle = (theme: ThemeProps): ViewStyle => ({
   }),
   backgroundColor: theme.primaryBackground,
   ...spacings.phSm,
-  ...spacings.ptSm
+  ...spacings.ptSm,
+  ...(bottomInset !== undefined && { paddingBottom: bottomInset || SPACING_SM })
 })
 
 export default getFeeFooterContainerStyle
