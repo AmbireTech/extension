@@ -89,7 +89,7 @@ const CollectionCard: FC<Props> = ({
               {collectibles.length}
             </Text>
           </View>
-          {isCustom && <Badge text={t('Custom')} />}
+          {isCustom && <Badge text={t('Custom')} style={spacings.mlTy} />}
         </View>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <View
