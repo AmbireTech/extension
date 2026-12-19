@@ -206,7 +206,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                   wrapperStyle={{
                     width: 160,
                     height: 112,
-                    backgroundColor: theme.secondaryBackground,
+                    backgroundColor: theme.primaryBackground,
                     borderRadius: BORDER_RADIUS_CARD,
                     ...flexbox.center
                   }}
@@ -217,9 +217,10 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                   <View
                     style={{
                       borderRadius: 18,
-                      backgroundColor: theme.secondaryBackground,
+                      backgroundColor: theme.primaryBackground,
                       borderWidth: 4,
-                      borderColor: theme.secondaryBorder,
+                      // The page colour, so it looks cut out of the two cards
+                      borderColor: theme.pageBackground,
                       ...flexbox.alignCenter,
                       ...flexbox.justifyCenter,
                       width: 36,
@@ -248,7 +249,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                   wrapperStyle={{
                     width: 160,
                     height: 112,
-                    backgroundColor: theme.secondaryBackground,
+                    backgroundColor: theme.primaryBackground,
                     borderRadius: BORDER_RADIUS_CARD,
                     ...flexbox.center
                   }}

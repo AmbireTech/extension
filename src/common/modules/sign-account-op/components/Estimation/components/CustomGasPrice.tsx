@@ -118,7 +118,8 @@ const CustomGasPriceInput = memo(
                 // 8 in from the field's pill corners
                 {
                   borderRadius: getConcentricRadius(getPillRadius(48), SPACING_TY),
-                  backgroundColor: theme.tertiaryBackground
+                  // One step off the grey field
+                  backgroundColor: theme.fill
                 }
               ]}
             >

@@ -202,8 +202,7 @@ const MevProtectionSetupSheet = ({
             {
               height: 4,
               borderRadius: 2,
-              backgroundColor:
-                indicatorStep <= step ? theme.primaryAccent : theme.tertiaryBackground
+              backgroundColor: indicatorStep <= step ? theme.primaryAccent : theme.fill
             }
           ]}
         />
@@ -311,8 +310,9 @@ const MevProtectionSetupSheet = ({
           {
             borderRadius: BORDER_RADIUS_CARD,
             borderWidth: 1.5,
-            borderColor: isSelected ? theme.primaryAccent : theme.secondaryBorder,
-            backgroundColor: theme.primaryBackground
+            borderColor: isSelected ? theme.primaryAccent : 'transparent',
+            // A card inside the sheet, so grey
+            backgroundColor: theme.secondaryBackground
           }
         ]}
         testID={`mev-protection-option-${option}`}

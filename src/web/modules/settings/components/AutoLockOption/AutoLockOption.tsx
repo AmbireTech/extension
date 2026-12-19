@@ -60,7 +60,7 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
         },
         animStyle,
         isSelected && {
-          backgroundColor: theme.tertiaryBackground
+          backgroundColor: theme.accentTint
         }
       ]}
       {...bindAnim}

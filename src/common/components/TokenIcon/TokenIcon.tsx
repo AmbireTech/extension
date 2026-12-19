@@ -61,7 +61,7 @@ const TokenIcon: React.FC<Props> = ({
   onGasTank = false,
   networkSize = 14,
   networkWrapperStyle,
-  skeletonAppearance = 'primaryBackground',
+  skeletonAppearance = 'fill',
   ...props
 }) => {
   const { styles } = useTheme(getStyles)

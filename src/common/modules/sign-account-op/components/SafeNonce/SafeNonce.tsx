@@ -228,13 +228,10 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
                 right: 24,
                 width: 10,
                 height: 10,
-                backgroundColor: theme.tertiaryBackground,
-                borderColor: theme.secondaryBorder,
+                backgroundColor: theme.primaryBackground,
                 transform: [{ rotate: '45deg' }]
               },
-              isMobile
-                ? { top: -5, borderTopWidth: 1, borderLeftWidth: 1 }
-                : { bottom: -5, borderBottomWidth: 1, borderRightWidth: 1 }
+              isMobile ? { top: -5 } : { bottom: -5 }
             ]}
           />
           <View
@@ -245,7 +242,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
               {
                 width: nonceConflict.kind === 'taken' ? 280 : 270,
                 borderRadius: BORDER_RADIUS_PLAIN_CARD,
-                backgroundColor: theme.tertiaryBackground,
+                backgroundColor: theme.primaryBackground,
                 shadowColor: theme.shadowPrimary,
                 shadowOffset: { width: 0, height: 4 },
                 shadowOpacity: 1,
@@ -295,7 +292,8 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
             fontSize: hasNetworkLayout ? 16 : 14,
             textAlign: 'center'
           }}
-          backgroundColor={theme.tertiaryBackground}
+          // A grey field inside the white card
+          backgroundColor={theme.fill}
         />
       </View>
     ),
@@ -328,8 +326,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           {
             height: 40,
             borderRadius: getPillRadius(40),
-            borderWidth: 1,
-            borderColor: theme.primaryBorder
+            backgroundColor: theme.primaryBackground
           }
         ]}
       >
@@ -367,8 +364,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
         spacings.mbSm,
         {
           borderRadius: BORDER_RADIUS_CARD,
-          borderWidth: 1,
-          borderColor: theme.primaryBorder
+          backgroundColor: theme.primaryBackground
         }
       ]}
     >
@@ -396,7 +392,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           width: 1,
           alignSelf: 'stretch',
           marginVertical: -SPACING_SM,
-          backgroundColor: theme.primaryBorder
+          backgroundColor: theme.separator
         }}
       />
       <View style={[flexbox.flex1, spacings.plSm, { position: 'relative' }]}>

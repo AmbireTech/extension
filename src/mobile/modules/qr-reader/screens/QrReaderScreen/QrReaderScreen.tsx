@@ -205,7 +205,6 @@ const QrReaderScreen = () => {
         sheetRef={manualEntrySheetRef}
         closeBottomSheet={handleManualCancel}
         shouldBeClosableOnDrag={false}
-        backgroundColor="secondaryBackground"
         FooterComponent={
           <View style={spacings.ptLg}>
             <Button

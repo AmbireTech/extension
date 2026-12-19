@@ -120,7 +120,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
                     backgroundColor: 'transparent'
                   },
                   (!!hovered || isActive) && {
-                    backgroundColor: theme.tertiaryBackground,
+                    backgroundColor: theme.secondaryBackground,
                     borderColor: theme.neutral400
                   }
                 ]}

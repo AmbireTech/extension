@@ -31,7 +31,7 @@ const AlreadyAddedChain = ({ networkAlreadyAdded, successStateText }: AlreadyAdd
             maxWidth: 420,
             ...spacings.pv3Xl,
             ...flexbox.center,
-            backgroundColor: theme.secondaryBackground
+            backgroundColor: theme.primaryBackground
           }
         ]}
       >

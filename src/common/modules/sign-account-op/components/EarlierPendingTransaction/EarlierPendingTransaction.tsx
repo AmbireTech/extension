@@ -603,7 +603,6 @@ const EarlierPendingTransaction = ({
         onOpen={handleSheetOpen}
         onClosed={handleSheetClosed}
         type={isCompactLayout ? 'bottom-sheet' : 'modal'}
-        backgroundColor="secondaryBackground"
         HeaderComponent={sheetHeader}
       >
         {sheetContent}

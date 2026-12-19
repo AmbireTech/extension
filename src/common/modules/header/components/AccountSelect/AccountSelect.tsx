@@ -455,7 +455,8 @@ const AccountSelect = ({ dappToConnect, dappToManage, isOpen, setIsOpen }: Props
                     width: 32,
                     height: 32,
                     borderRadius: 16,
-                    backgroundColor: theme.primaryBackground
+                    // Grey on the white request header card and on grey cards alike
+                    backgroundColor: theme.fill
                   }
                 ]}
               >

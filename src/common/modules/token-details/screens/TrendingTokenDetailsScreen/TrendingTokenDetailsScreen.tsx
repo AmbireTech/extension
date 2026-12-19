@@ -130,7 +130,7 @@ const TrendingTokenDetailsScreen = () => {
 
   const [bindCoingeckoAnim, coingeckoAnimStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
   })
 
   const { hideTokenModalRef, closeHideTokenModal, handleHideTokenFromModal, actions } =

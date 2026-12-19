@@ -926,7 +926,7 @@ const Estimation = ({
   return (
     <Fragment>
       <CustomGasPrice
-        backgroundColor={theme.tertiaryBackground}
+        backgroundColor={theme.secondaryBackground}
         closeBottomSheet={() => closeCustomGasPriceSheet()}
         canSetCustomGas={canSetCustomGas}
         unavailableReason={customGasPricesUnavailableReason}

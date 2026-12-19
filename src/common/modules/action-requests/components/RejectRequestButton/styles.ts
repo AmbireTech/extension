@@ -25,7 +25,8 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: BORDER_RADIUS_CARD,
       ...spacings.ph,
       minHeight: 50,
-      backgroundColor: theme.primaryBackground
+      // A card inside the sheet, so grey
+      backgroundColor: theme.secondaryBackground
     }
   })
 

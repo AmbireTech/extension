@@ -23,7 +23,7 @@ const TooltipInner = ({ tooltipRef, style, border, ...rest }: TooltipProps) => {
         maxWidth: 'min(380px, calc(100vw - 48px))',
         fontSize: 14,
         fontFamily: FONT_FAMILIES.REGULAR,
-        backgroundColor: theme.tertiaryBackground as any,
+        backgroundColor: theme.primaryBackground as any,
         color: theme.secondaryText as any,
         borderRadius: BORDER_RADIUS_PLAIN_CARD,
         zIndex: 1000,
@@ -31,7 +31,7 @@ const TooltipInner = ({ tooltipRef, style, border, ...rest }: TooltipProps) => {
         ...style
       }}
       opacity={1}
-      border={border || `1px solid ${theme.secondaryBorder as any}`}
+      border={border || `1px solid ${theme.separator as any}`}
       {...rest}
     />
   )

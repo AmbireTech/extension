@@ -227,10 +227,7 @@ const ManageRecoveryPhrase = ({
               spacings.pv,
               spacings.ph,
               {
-                backgroundColor:
-                  themeType === THEME_TYPES.DARK
-                    ? theme.tertiaryBackground
-                    : theme.secondaryBackground
+                backgroundColor: theme.secondaryBackground
               }
             ]}
           >

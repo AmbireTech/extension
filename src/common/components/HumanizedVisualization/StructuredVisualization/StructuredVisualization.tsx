@@ -360,7 +360,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
             uri={valueItem.content}
             containerStyle={isLinePart ? spacings.mrSm : undefined}
             size={imageSize}
-            skeletonAppearance="primaryBackground"
+            skeletonAppearance="fill"
             fallback={() => (
               <View
                 style={[

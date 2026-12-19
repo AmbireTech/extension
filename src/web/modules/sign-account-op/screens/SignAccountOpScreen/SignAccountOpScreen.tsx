@@ -78,7 +78,7 @@ const SignAccountOpScreen = () => {
   // The transaction being sped up was processed first, so all that's left is closing the request
   const isSpeedUpNotNeeded = signAccountOpState?.status?.type === SigningStatus.SpeedUpNotNeeded
   const { t } = useTranslation()
-  const { theme, styles } = useTheme(getStyles)
+  const { styles } = useTheme(getStyles)
   const closeActionWindow = useCloseActionWindow()
   const [containerHeight, setContainerHeight] = useState(0)
   const [contentHeight, setContentHeight] = useState(0)
@@ -448,7 +448,6 @@ const SignAccountOpScreen = () => {
       )}
       <TabLayoutContainer
         width="full"
-        backgroundColor={theme.primaryBackground}
         header={<ActionHeader />}
         renderDirectChildren={() =>
           isNarrowWebLayout ? (

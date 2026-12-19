@@ -67,7 +67,7 @@ const PrivacyPoolsSendSummarySkeleton: FC<Props> = ({ broadcaster, style }) => {
           width={TITLE_BAR_WIDTH}
           height={TITLE_BAR_HEIGHT}
           borderRadius={getPillRadius(TITLE_BAR_HEIGHT)}
-          appearance="tertiaryBackground"
+          appearance="fill"
         />
       </View>
       <View style={{ marginTop: SPACING_TY }}>
@@ -94,13 +94,13 @@ const PrivacyPoolsSendSummarySkeleton: FC<Props> = ({ broadcaster, style }) => {
                 width={labelWidth}
                 height={BAR_HEIGHT}
                 borderRadius={getPillRadius(BAR_HEIGHT)}
-                appearance="tertiaryBackground"
+                appearance="fill"
               />
               <SkeletonLoader
                 width={VALUE_BAR_WIDTH}
                 height={BAR_HEIGHT}
                 borderRadius={getPillRadius(BAR_HEIGHT)}
-                appearance="tertiaryBackground"
+                appearance="fill"
               />
             </View>
           </React.Fragment>

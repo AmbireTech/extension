@@ -147,7 +147,8 @@ const EnterSeedPassphraseBottomSheet = ({
         description={t("You won't be asked for it next time you add accounts.")}
         isOn={shouldSavePassphrase}
         onToggle={toggleShouldSavePassphrase}
-        style={spacings.mbLg}
+        // A card inside the sheet, so grey rather than the page's white
+        style={{ ...spacings.mbLg, backgroundColor: theme.secondaryBackground }}
       />
     </BottomSheet>
   )

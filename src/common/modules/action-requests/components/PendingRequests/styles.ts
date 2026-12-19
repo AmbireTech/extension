@@ -40,12 +40,10 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.ptMi,
       ...spacings.pbMi,
       minHeight: 44,
-      backgroundColor: theme.primaryBackground,
-      borderWidth: 1,
-      borderColor: theme.primaryBorder,
+      // One step off the white header card above it
+      backgroundColor: theme.secondaryBackground,
       borderTopLeftRadius: 0,
       borderTopRightRadius: 0,
-      borderTopWidth: 0,
       marginTop: -8
     },
     summaryContent: {
@@ -65,7 +63,8 @@ const getStyles = (theme: ThemeProps) =>
     },
     summaryIcon: {
       borderWidth: 2,
-      borderColor: theme.primaryBackground,
+      // The colour of the tab, so the stacked icons look cut out of each other
+      borderColor: theme.secondaryBackground,
       // A 22 app icon in a 2px ring: the icon's tile corners plus the ring
       borderRadius: getIconTileRadius(22) + 2,
       overflow: 'hidden'
@@ -74,10 +73,9 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.ph,
       ...spacings.pvSm,
       ...spacings.mbSm,
-      borderWidth: 1,
-      borderColor: theme.primaryBorder,
       borderRadius: BORDER_RADIUS_CARD,
-      backgroundColor: theme.primaryBackground
+      // A card inside the sheet, so grey
+      backgroundColor: theme.secondaryBackground
     },
     cardHeader: {
       ...flexbox.directionRow,
@@ -106,10 +104,8 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.mtSm,
       ...spacings.phTy,
       ...spacings.pvTy,
-      borderWidth: 1,
-      borderColor: theme.primaryBorder,
       borderRadius: BORDER_RADIUS_INNER_CARD,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       overflow: 'hidden',
       width: '100%'
     },

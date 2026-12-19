@@ -368,7 +368,6 @@ const PendingRequests = ({ style }: Props) => {
         onOpen={handleSheetOpen}
         onClosed={handleSheetClosed}
         type={isCompactLayout ? 'bottom-sheet' : 'modal'}
-        backgroundColor="secondaryBackground"
         HeaderComponent={sheetHeader}
       >
         {visibleUserRequests.map((request, index) => (

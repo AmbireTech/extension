@@ -186,14 +186,6 @@ const Account = ({
 
   const isMobileLinked = isMobile && type === 'linked'
 
-  const backgroundColor = useMemo(() => {
-    if (isInBrandCard) return theme.primaryBackground
-    if (identityDisplayMode === 'compact') return theme.secondaryBackground
-
-    // A white card on the page
-    return theme.primaryBackground
-  }, [isInBrandCard, identityDisplayMode, theme])
-
   const handleCopyAddress = useCallback(() => {
     setStringAsync(account.addr)
     addToast(t('Address copied to clipboard!') as string, { timeout: 2500 })
@@ -216,12 +208,12 @@ const Account = ({
         common.hidden,
         // @ts-expect-error react-native-web supports `cursor`, but it's missing from React Native StyleProp<ViewStyle> types
         isWeb && !selectOnRowPress && { cursor: 'default' },
-        { backgroundColor }
+        { backgroundColor: theme.primaryBackground }
       ]}
       onPress={isDisabled || !selectOnRowPress ? undefined : handlePress}
       testID={`add-account-${account.addr}`}
     >
-      <View style={[styles.container, { backgroundColor }]}>
+      <View style={[styles.container, { backgroundColor: theme.primaryBackground }]}>
         <Checkbox
           value={isSelected}
           onValueChange={handleSelectionChange}
@@ -381,7 +373,7 @@ const Account = ({
                     width={54}
                     height={20}
                     borderRadius={getPillRadius(20)}
-                    appearance="tertiaryBackground"
+                    appearance="fill"
                   />
                 )}
               </View>

@@ -36,7 +36,7 @@ const SectionAction = React.memo(function SectionAction({ type, text, onPress }:
   // Filled like a tertiary button
   const [bindHover, hoverStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    values: { from: theme.secondaryBackground, to: theme.hoverBackground }
   })
 
   return (
@@ -87,7 +87,7 @@ const AccountSelectSectionHeader = ({
   const isVisibleSection = type === 'visible'
   const SectionIcon = isVisibleSection ? EyeIcon : EyeSlashIcon
   const accentColor = isVisibleSection ? theme.successText : theme.secondaryText
-  const accentBackground = isVisibleSection ? theme.successBackground : theme.tertiaryBackground
+  const accentBackground = isVisibleSection ? theme.successBackground : theme.fill
   const hasAction = !!actionText && !!onAction
   const visibleHeaderHeight =
     hasAction && isActionOnOwnRow
