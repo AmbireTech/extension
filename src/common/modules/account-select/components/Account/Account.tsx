@@ -397,7 +397,7 @@ const Account = ({
         {...reverseLookup}
         containerStyle={spacings.pb0}
         address={addr}
-        textType={hasLabel ? 'rowSubtitle' : 'rowTitle'}
+        textType={hasLabel ? 'caption' : 'rowTitle'}
         plainAddressMaxLength={maxAccountAddrLength}
         // On web the copy button fits next to the address, unlike on mobile, where it
         // sits next to the account to keep the touch targets apart
