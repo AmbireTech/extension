@@ -55,7 +55,7 @@ const SafeCreateOwnerRow = ({ owner, withDivider, badge: badgeOverride, testID }
               {owner.name || shortenedAddress}
             </Text>
             {!!details && (
-              <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
+              <Text type="caption" appearance="secondaryText" numberOfLines={1}>
                 {details}
               </Text>
             )}
