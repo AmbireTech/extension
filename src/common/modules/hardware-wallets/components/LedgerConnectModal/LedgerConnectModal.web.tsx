@@ -110,9 +110,7 @@ const LedgerConnectModal = ({
         <Text style={spacings.mbTy}>
           {t('1. Plug in your Ledger via cable and enter a PIN to unlock it.')}
         </Text>
-        <Text style={{ marginBottom: 40 }}>
-          {t('2. Open the Ethereum app.')}
-        </Text>
+        <Text style={{ marginBottom: 40 }}>{t('2. Open the Ethereum app.')}</Text>
       </View>
       <View
         style={[flexbox.directionRow, flexbox.alignSelfCenter, flexbox.alignCenter, spacings.mb3Xl]}
@@ -126,9 +124,7 @@ const LedgerConnectModal = ({
           t('If not previously granted, Ambire will ask for permission to connect to a HID device.')
         ) : (
           <Trans>
-            <Text>
-              If it still doesn&apos;t work after completing these steps,{' '}
-            </Text>
+            <Text>If it still doesn&apos;t work after completing these steps, </Text>
             <Text
               weight="semiBold"
               underline
@@ -137,9 +133,7 @@ const LedgerConnectModal = ({
             >
               try re-authorizing Ambire to connect
             </Text>
-            <Text>
-              .
-            </Text>
+            <Text>.</Text>
           </Trans>
         )}
       </Text>

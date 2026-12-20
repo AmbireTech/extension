@@ -26,7 +26,8 @@ const SpeedUpNotNeededFee = ({ isSpeedUpNotNeeded, isCancel, children }: Props) 
     <View>
       <View style={isSpeedUpNotNeeded && { opacity: 0.45, pointerEvents: 'none' }}>{children}</View>
       {isSpeedUpNotNeeded && (
-        <Text type="caption"
+        <Text
+          type="caption"
           testID="speed-up-not-needed-notice"
           appearance="secondaryText"
           style={[spacings.mtSm, textStyles.center]}

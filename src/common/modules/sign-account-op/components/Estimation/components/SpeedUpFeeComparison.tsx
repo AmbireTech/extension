@@ -71,7 +71,8 @@ const SpeedUpFeeComparison = ({ token, originalAmount, newAmount }: Props) => {
         <Text type="caption" appearance="secondaryText" numberOfLines={1} style={spacings.mrMi}>
           {t('Original fee')}
         </Text>
-        <Text type="caption"
+        <Text
+          type="caption"
           appearance="secondaryText"
           numberOfLines={1}
           style={{ textDecorationLine: 'line-through' }}

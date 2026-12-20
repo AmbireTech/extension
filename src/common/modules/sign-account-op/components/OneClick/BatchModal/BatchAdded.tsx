@@ -112,10 +112,7 @@ const BatchAdded: FC<Props> = ({
           <Text type="title" style={[spacings.mbSm, spacings.mtLg, text.center]}>
             {t('Successfully added to batch!')}
           </Text>
-          <Text
-            appearance="secondaryText"
-            style={[text.center, { marginBottom: SPACING_LG }]}
-          >
+          <Text appearance="secondaryText" style={[text.center, { marginBottom: SPACING_LG }]}>
             {t('You are saving on gas fees compared to sending\nindividually.')}
           </Text>
           <View

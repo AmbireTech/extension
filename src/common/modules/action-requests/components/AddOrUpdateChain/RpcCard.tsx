@@ -83,6 +83,7 @@ const RpcCard = ({
             {title}
           </Text>
           <Text
+            weight="semiBold"
             color={theme.primaryText}
             // Wrap the full URL instead of truncating it, so the user sees exactly what they approve
             style={[

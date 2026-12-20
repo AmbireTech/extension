@@ -81,7 +81,7 @@ const RouteDetailsRow = ({
         )}
         <Text
           type="caption"
-          weight={hasWarning ? 'semiBold' : undefined}
+          weight={hasWarning ? 'semiBold' : 'medium'}
           appearance={hasWarning ? 'warningText' : 'primaryText'}
         >
           {value}

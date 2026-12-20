@@ -77,10 +77,7 @@ const BalanceBadge = ({
           />
         </View>
       ) : (
-        <Text
-          type="badge"
-          color={isPartial ? theme.warningDecorative2 : theme.primaryText}
-        >
+        <Text type="badge" color={isPartial ? theme.warningDecorative2 : theme.primaryText}>
           {formatDecimals(balance, 'value')}
         </Text>
       )}

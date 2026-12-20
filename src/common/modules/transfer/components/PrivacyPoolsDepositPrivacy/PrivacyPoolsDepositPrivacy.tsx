@@ -109,7 +109,7 @@ const PrivacyPoolsDepositPrivacy: FC<Props> = ({
               content: t(PRIVACY_POOLS_DEPOSIT_FEE_TOOLTIP)
             })}
           />
-          <Text type="caption" appearance="primaryAccent" style={spacings.mlMi}>
+          <Text type="caption" weight="semiBold" appearance="primaryAccent" style={spacings.mlMi}>
             {/* Charged on top, so the whole typed amount still goes into the pool */}
             {t('{{amount}} ({{percent}}%)', {
               amount: formatPrivacyPoolsAmount(feeAmount, token.decimals, token.symbol),

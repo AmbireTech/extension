@@ -171,10 +171,7 @@ const SavedSeedPhrasesBottomSheet = ({
           )
         })}
         {!seedAccounts.length && (
-          <Text
-            appearance="secondaryText"
-            style={[spacings.mv, text.center]}
-          >
+          <Text appearance="secondaryText" style={[spacings.mv, text.center]}>
             {item.id === 'legacy-saved-seed' &&
             statuses.associateAccountKeysWithLegacySavedSeedMigration !== 'INITIAL'
               ? t('Linking accounts to this recovery phrase. This may take a moment...')

@@ -105,14 +105,8 @@ const FeeSpeedLabel = ({
       testID={SPEED_TEST_IDS[speed.type]}
     >
       {/* The same size as the selected value */}
-      <Text style={spacings.mrMi}>
-        {t(getFeeSpeedLabelText(speed))}
-      </Text>
-      <Text
-        style={spacings.mlMi}
-        numberOfLines={1}
-        appearance="secondaryText"
-      >
+      <Text style={spacings.mrMi}>{t(getFeeSpeedLabelText(speed))}</Text>
+      <Text style={spacings.mlMi} numberOfLines={1} appearance="secondaryText">
         {!isFeeTokenPriceUnavailable
           ? formatDecimals(Number(speed.amountUsd), 'value')
           : `${formatDecimals(Number(speed.amountFormatted), 'precise')} ${payValue?.token.symbol}`}
@@ -964,11 +958,7 @@ const Estimation = ({
           { height: FEE_HEADER_BUTTON_SIZE }
         ]}
       >
-        <Text
-          type="rowTitle"
-          numberOfLines={1}
-          style={[flexbox.flex1, spacings.plTy]}
-        >
+        <Text type="rowTitle" numberOfLines={1} style={[flexbox.flex1, spacings.plTy]}>
           {estimationTitle}
         </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>

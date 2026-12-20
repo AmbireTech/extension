@@ -173,7 +173,8 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
             </View>
           </HoverablePressable>
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
-            <Text type="rowTitle"
+            <Text
+              type="rowTitle"
               selectable
               dataSet={{
                 tooltipId: `${amountToSendSign}token-summary-${tokenId}`
@@ -189,9 +190,7 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
                 })}
               >{`${amountToSendSign}${formattedAmount}`}</Text>
               {!!priceInUsd && (
-                <Text type="rowTitle"
-                  appearance="secondaryText"
-                >{` ($${priceInUsd})`}</Text>
+                <Text type="rowTitle" appearance="secondaryText">{` ($${priceInUsd})`}</Text>
               )}
             </Text>
             {suspiciousTokenWarning}
@@ -205,7 +204,8 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
   const row = (
     <View style={[styles.container, !hasRowBottomSpacing && spacings.mb0]}>
       <View style={spacings.mrTy}>{tokenIcon}</View>
-      <Text type="rowTitle"
+      <Text
+        type="rowTitle"
         selectable
         dataSet={{
           tooltipId: `${amountToSendSign}token-summary-${tokenId}`
@@ -238,7 +238,8 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
         </View>
       </HoverablePressable>
       {!!priceInUsd && (
-        <Text type="rowTitle"
+        <Text
+          type="rowTitle"
           selectable
           appearance="secondaryText"
           style={spacings.mlMi}

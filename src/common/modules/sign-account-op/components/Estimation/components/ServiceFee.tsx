@@ -35,9 +35,7 @@ const ServiceFee = ({
   return (
     <>
       <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
-        <Text style={spacings.mvTy}>
-          {serviceFee.label?.title ?? t('Additional bridge fee')}
-        </Text>
+        <Text style={spacings.mvTy}>{serviceFee.label?.title ?? t('Additional bridge fee')}</Text>
         <InfoIcon width={16} height={16} data-tooltip-id="bridge-fee-icon" style={spacings.mlTy} />
         <Tooltip id="bridge-fee-icon" clickable>
           <View>

@@ -136,7 +136,8 @@ const SafeEip712Data: FC<Props> = ({
           <View style={styles.rows}>
             {rows.map(([label, value]) => (
               <View key={label} style={styles.row}>
-                <Text type="caption"
+                <Text
+                  type="caption"
                   appearance="secondaryText"
                   numberOfLines={1}
                   style={styles.label}
@@ -144,7 +145,8 @@ const SafeEip712Data: FC<Props> = ({
                   {t(label)}
                 </Text>
                 <View style={styles.rowRight}>
-                  <Text type="caption"
+                  <Text
+                    type="caption"
                     selectable
                     weight="mono_regular"
                     appearance="primaryText"

@@ -69,9 +69,7 @@ const SafeHashFormula = React.memo(function SafeHashFormula({
 
   return (
     <View style={spacings.mtMi}>
-      <MonoText>
-        {t('Safe hash = keccak256(0x1901 ‖ Domain hash ‖ Message hash)')}
-      </MonoText>
+      <MonoText>{t('Safe hash = keccak256(0x1901 ‖ Domain hash ‖ Message hash)')}</MonoText>
       <Text
         type="caption"
         appearance={formula.isMatch ? 'successText' : 'errorText'}
@@ -96,9 +94,7 @@ const CheckRow = React.memo(function CheckRow({ check }: { check: SafeTransactio
       ) : (
         <WarningIcon width={16} height={16} color={theme.warningDecorative} />
       )}
-      <Text style={[flexbox.flex1, spacings.mlTy]}>
-        {t(check.label)}
-      </Text>
+      <Text style={[flexbox.flex1, spacings.mlTy]}>{t(check.label)}</Text>
     </View>
   )
 })

@@ -84,9 +84,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
       style={SHEET_STYLE}
     >
       <SheetHeaderRow>
-        <Text type="title">
-          {t('Custom address HD path')}
-        </Text>
+        <Text type="title">{t('Custom address HD path')}</Text>
       </SheetHeaderRow>
       <View style={OPTIONS_STYLE}>
         <Text type="label" appearance="secondaryText" style={OPTIONS_LABEL_STYLE}>
@@ -125,9 +123,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
                   }
                 ]}
               >
-                <Text type="rowTitle">
-                  {option.label}
-                </Text>
+                <Text type="rowTitle">{option.label}</Text>
               </Pressable>
             )
           })}

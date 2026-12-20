@@ -150,10 +150,7 @@ const QrScannerWithPermission = ({
 
     return (
       <View style={[flexbox.flex1, flexbox.center, spacings.ph]}>
-        <Text
-          color={theme.secondaryText}
-          style={[spacings.mbSm, { textAlign: 'center' }]}
-        >
+        <Text color={theme.secondaryText} style={[spacings.mbSm, { textAlign: 'center' }]}>
           {t('To scan a QR code, camera access needs to be enabled.')}
         </Text>
         <Button

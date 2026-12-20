@@ -59,7 +59,7 @@ const RecoveryPhraseWords = ({ words }: { words: string[] }) => {
               {index + 1}.
             </Text>
           </View>
-          <Text>{word}</Text>
+          <Text type="label">{word}</Text>
           {/* Drawn as views rather than the cell's own borderRight/borderBottom, because */}
           {/* per side border widths were leaking onto the next step as stray grey lines */}
           {(index + 1) % COLUMNS !== 0 && (

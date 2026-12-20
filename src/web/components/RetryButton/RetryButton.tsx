@@ -3,13 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { Animated } from 'react-native'
 
 import RetryIcon from '@common/assets/svg/RetryIcon'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+
+// 12 on web keeps the label inside the 20 tall pill
+const RETRY_TEXT_TYPE: TextType = isMobile ? 'label' : 'sectionHeading'
 
 type Props = {
   onPress: () => void
@@ -96,7 +99,7 @@ const RetryButton: FC<Props> = ({ onPress, label, disabled, isLarge }) => {
       disabled={disabled}
       {...mergedBindAnim}
     >
-      <Text type="label" color={theme.primaryAccent} style={spacings.mrMi}>
+      <Text type={RETRY_TEXT_TYPE} color={theme.primaryAccent} style={spacings.mrMi}>
         {buttonLabel}
       </Text>
       <Animated.View style={{ transform: [{ rotateZ: rotateInterpolate }] }}>

@@ -128,9 +128,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
             <View style={[styles.radioOuter, isActive && styles.radioOuterActive]}>
               <View style={[styles.radioInner, isActive && styles.radioInnerActive]} />
             </View>
-            <Text type="rowTitle">
-              {option.label}
-            </Text>
+            <Text type="rowTitle">{option.label}</Text>
           </Pressable>
         )
       })}

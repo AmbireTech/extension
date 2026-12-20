@@ -53,8 +53,8 @@ export const Cell: FC<{
         backgroundColor: backgroundColor,
         ...(isMobile ? spacings.phMi : spacings.phTy),
         ...spacings.pvMi,
-        // About 22 / 25 tall: the text's line plus 4 above and below
-        borderRadius: getPillRadius(isMobile ? 22 : 25),
+        // 22 tall: the badge's 14 line plus 4 above and below
+        borderRadius: getPillRadius(22),
         minWidth: isMobile ? 52 : 60,
         alignItems: 'center'
       }}

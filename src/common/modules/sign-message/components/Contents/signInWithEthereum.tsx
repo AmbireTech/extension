@@ -310,9 +310,7 @@ const SignInWithEthereum = ({
                 {row.label === 'Resources' && Array.isArray(row.value) && (
                   <View style={isWeb && flexbox.alignEnd}>
                     {row.value.map((resource: string) => (
-                      <Value key={resource}>
-                        {resource}
-                      </Value>
+                      <Value key={resource}>{resource}</Value>
                     ))}
                   </View>
                 )}
@@ -336,9 +334,7 @@ const SignInWithEthereum = ({
                 {row.label === 'Account' && typeof row.value === 'string' && (
                   <>
                     {/* Truncated in the middle so both ends stay visible; the full address is in the tooltip */}
-                    <Value tooltipId="account">
-                      {shortenAddress(row.value, 18)}
-                    </Value>
+                    <Value tooltipId="account">{shortenAddress(row.value, 18)}</Value>
                     <Tooltip content={row.value} id="account" />
                   </>
                 )}

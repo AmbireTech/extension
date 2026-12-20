@@ -96,11 +96,8 @@ const AddChain = ({
             />
 
             <View style={flexbox.flex1}>
-              <Text type="rowTitle">
-                {existingNetwork.name}
-              </Text>
-              <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={2}
-              >
+              <Text type="rowTitle">{existingNetwork.name}</Text>
+              <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={2}>
                 {t("found in Ambire Wallet but it's disabled. Do you wish to enable it?")}
               </Text>
             </View>

@@ -293,11 +293,7 @@ const Account = ({
                     </Text>
                   ) : null}
                   {!shouldShowOnlyResolvedName && (
-                    <Text
-                      appearance="secondaryText"
-                      style={spacings.mrMi}
-                      weight="mono_regular"
-                    >
+                    <Text appearance="secondaryText" style={spacings.mrMi} weight="mono_regular">
                       {reverseLookupName || (isWeb && isDomainResolving) ? '(' : ''}
                       {formattedAddress}
                       {reverseLookupName || (isWeb && isDomainResolving) ? ')' : ''}
@@ -342,9 +338,7 @@ const Account = ({
             )}
             {shouldShowUsedOnNetworks && !isMobile && (
               <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                <Text type="caption">
-                  {t('used on ')}
-                </Text>
+                <Text type="caption">{t('used on ')}</Text>
                 {hasUsedOnNetworks && usedOnNetworks ? (
                   usedOnNetworks.slice(0, 7).map((n, index: number, arr: string | any[]) => {
                     return (

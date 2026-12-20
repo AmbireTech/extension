@@ -77,9 +77,7 @@ const DAppWebsiteContentUpdate: FC<{
         </View>
         {websiteContentUpdate.status === 'LOADING' && <Spinner style={{ width: 18, height: 18 }} />}
         {websiteContentUpdate.status === 'FAILED' && (
-          <Text appearance="secondaryText">
-            {t("Couldn't check")}
-          </Text>
+          <Text appearance="secondaryText">{t("Couldn't check")}</Text>
         )}
         {!!updatedAtText && (
           <Text

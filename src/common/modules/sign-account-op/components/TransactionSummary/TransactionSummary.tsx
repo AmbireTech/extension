@@ -126,7 +126,7 @@ const DataArgs = ({
           <View>
             <Text type="caption" selectable style={breakableStyle}>
               {`${arg.key}: function call `}
-              <Text type="caption" selectable style={[breakableStyle, { fontWeight: '900' }]}>
+              <Text type="caption" weight="semiBold" selectable style={breakableStyle}>
                 {arg.val.signature}
               </Text>
             </Text>
@@ -288,7 +288,7 @@ const TransactionSummary = ({
         </Label>
       )
     })
-  }, [type, call.warnings, size, chainId, textType])
+  }, [type, call.warnings, chainId, textType])
 
   const innerEditApproval = useCallback(
     (newAmount: string, token: string, tokenChainId: bigint, closeEditApprovals: () => void) => {

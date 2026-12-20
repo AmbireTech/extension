@@ -156,9 +156,7 @@ const SignAccountOpHardwareWalletSigningModal: React.FC<Props> = ({
 
       {shouldSignAuth ? (
         <View style={[flexbox.alignCenter, flexbox.justifyCenter, spacings.ptLg]}>
-          <Text type="rowTitle">
-            {shouldSignAuth.text}
-          </Text>
+          <Text type="rowTitle">{shouldSignAuth.text}</Text>
         </View>
       ) : null}
 

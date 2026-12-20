@@ -14,13 +14,13 @@ const StatusBadge: FC<Props> = ({ status }) => {
 
   switch (status) {
     case AccountOpStatus.Failure:
-      return <Badge type="error" weight="medium" text={t('Failed')} withRightSpacing />
+      return <Badge type="error" text={t('Failed')} withRightSpacing />
 
     case AccountOpStatus.Success:
-      return <Badge type="success" weight="medium" text={t('Confirmed')} withRightSpacing />
+      return <Badge type="success" text={t('Confirmed')} withRightSpacing />
 
     case AccountOpStatus.BroadcastedButNotConfirmed:
-      return <Badge type="info" weight="medium" text={t('Pending')} withRightSpacing />
+      return <Badge type="info" text={t('Pending')} withRightSpacing />
 
     case AccountOpStatus.BroadcastButStuck:
       return (
@@ -50,9 +50,7 @@ const StatusBadge: FC<Props> = ({ status }) => {
       )
 
     case AccountOpStatus.PartiallyComplete:
-      return (
-        <Badge type="warning" weight="medium" text={t('Partially Completed')} withRightSpacing />
-      )
+      return <Badge type="warning" text={t('Partially Completed')} withRightSpacing />
 
     default:
       return null

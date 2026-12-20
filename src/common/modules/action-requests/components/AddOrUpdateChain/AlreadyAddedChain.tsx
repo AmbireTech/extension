@@ -39,9 +39,7 @@ const AlreadyAddedChain = ({ networkAlreadyAdded, successStateText }: AlreadyAdd
         <Text type="title" style={spacings.mb}>
           {networkAlreadyAdded.name} {t('Network')}
         </Text>
-        <Text appearance="secondaryText">
-          {successStateText}
-        </Text>
+        <Text appearance="secondaryText">{successStateText}</Text>
       </View>
     </View>
   )

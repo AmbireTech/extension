@@ -185,9 +185,7 @@ const HardwareWalletSigningModal = ({
           }
         >
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
-            <Text type="heading">
-              {statusText ?? t('Sending signing request...')}
-            </Text>
+            <Text type="heading">{statusText ?? t('Sending signing request...')}</Text>
           </View>
           {children}
           {!!signingRequest && (

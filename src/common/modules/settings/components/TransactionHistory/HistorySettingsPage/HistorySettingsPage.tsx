@@ -77,7 +77,7 @@ const HistorySettingsPage: FC<Props> = ({
   const ALL_NETWORKS_OPTION = useMemo(
     () => ({
       value: 'all',
-      label: <Text>All networks</Text>,
+      label: <Text type="label">All networks</Text>,
       icon: (
         <View
           style={[
@@ -131,7 +131,7 @@ const HistorySettingsPage: FC<Props> = ({
       ALL_NETWORKS_OPTION,
       ...networks.map((n) => ({
         value: n.name,
-        label: <Text>{n.name}</Text>,
+        label: <Text type="label">{n.name}</Text>,
         icon: <NetworkIcon key={n.chainId.toString()} id={n.chainId.toString()} />
       }))
     ],

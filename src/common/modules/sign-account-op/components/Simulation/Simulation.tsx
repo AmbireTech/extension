@@ -357,11 +357,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
                     </Text>
                   </View>
                 ) : (
-                  <Text
-                    type="sectionHeading"
-                    appearance="secondaryText"
-                    numberOfLines={1}
-                  >
+                  <Text type="sectionHeading" appearance="secondaryText" numberOfLines={1}>
                     {t('Assets out')}
                   </Text>
                 )}
@@ -410,7 +406,8 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
               {isBalanceDecreaseShownOnAssetsOut && (
                 <View style={styles.simulationWarningFooter}>
                   <InfoIcon width={14} height={14} color={theme.warningText} />
-                  <Text type="caption"
+                  <Text
+                    type="caption"
                     color={theme.warningText}
                     style={[spacings.mlTy, flexbox.flex1]}
                   >
@@ -454,11 +451,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
                     </Text>
                   </View>
                 ) : (
-                  <Text
-                    type="sectionHeading"
-                    appearance="secondaryText"
-                    numberOfLines={1}
-                  >
+                  <Text type="sectionHeading" appearance="secondaryText" numberOfLines={1}>
                     {t('Assets in')}
                   </Text>
                 )}
@@ -508,7 +501,8 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
               {!!assetsInWarning && (
                 <View style={styles.simulationWarningFooter}>
                   <InfoIcon width={14} height={14} color={assetsInWarning.textColor} />
-                  <Text type="caption"
+                  <Text
+                    type="caption"
                     color={assetsInWarning.textColor}
                     style={[spacings.mlTy, flexbox.flex1]}
                   >

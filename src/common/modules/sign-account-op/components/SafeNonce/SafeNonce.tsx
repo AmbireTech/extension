@@ -5,7 +5,7 @@ import { Keyboard, Pressable, View, ViewStyle } from 'react-native'
 import { isSafeRejectionCall } from '@ambire-common/libs/accountOp/accountOp'
 import NetworkIcon from '@common/components/NetworkIcon'
 import NumberInput from '@common/components/NumberInput'
-import Text, { TEXT_TYPES } from '@common/components/Text'
+import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
@@ -289,7 +289,6 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           inputStyle={[spacings.phTy as ViewStyle, { height: 30 }]}
           nativeInputStyle={{
             color: theme.primaryText,
-            fontSize: TEXT_TYPES.body.fontSize,
             textAlign: 'center'
           }}
           // A grey field inside the white card
@@ -330,13 +329,12 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           }
         ]}
       >
-        <Text appearance="secondaryText">
-          {t('Nonce')}
-        </Text>
+        <Text appearance="secondaryText">{t('Nonce')}</Text>
         <View style={[flexbox.flex1, spacings.mlTy]}>{nonceInput}</View>
       </View>
       {canEdit && !!validationMessage && (
-        <Text type="caption"
+        <Text
+          type="caption"
           appearance="errorText"
           numberOfLines={1}
           style={{ position: 'absolute', top: 42, right: 0, textAlign: 'right' }}
@@ -375,10 +373,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
         {/* Same height as the nonce input so both values are centered with one another */}
         <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtMi, { height: 32 }]}>
           <NetworkIcon id={signAccountOpState.accountOp.chainId.toString()} size={20} scale={1} />
-          <Text type="rowTitle"
-            numberOfLines={1}
-            style={[spacings.mlSm, { flexShrink: 1 }]}
-          >
+          <Text numberOfLines={1} style={[spacings.mlSm, { flexShrink: 1 }]}>
             {network?.name || t('Unknown network')}
           </Text>
         </View>
@@ -400,7 +395,8 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           {nonceInput}
         </View>
         {canEdit && !!validationMessage && (
-          <Text type="caption"
+          <Text
+            type="caption"
             appearance="errorText"
             numberOfLines={1}
             style={{

@@ -59,7 +59,7 @@ const BaseAddressOption: FC<Props> = ({
           {renderIcon()}
         </View>
         <View style={spacings.mlTy}>
-          <Text>{title}</Text>
+          <Text type="label">{title}</Text>
           {!!text && (
             <Text
               type="caption"

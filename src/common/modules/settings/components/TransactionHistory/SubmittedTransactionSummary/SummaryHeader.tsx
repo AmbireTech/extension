@@ -37,7 +37,6 @@ const SummaryHeader = ({
       {isSpeedingUp(submittedAccountOp) ? (
         <Badge
           type="primaryAccent"
-          weight="medium"
           text={isCancelAccountOp(submittedAccountOp) ? t('Canceling') : t('Speeding up')}
           withRightSpacing
         />

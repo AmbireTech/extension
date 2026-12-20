@@ -45,9 +45,8 @@ const LockAmbireControlOption = () => {
     >
       <Button
         testID="lock-extension-button"
-        textStyle={{ marginTop: 2 }}
         hasBottomSpacing={false}
-        style={{ width: 92, height: 40 }}
+        style={{ minWidth: 92, height: 40 }}
         childrenPosition="left"
         text={hasPasswordSecret ? t('Lock') : 'Create'}
         onPress={hasPasswordSecret ? handleLockAmbire : handleGoToDevicePasswordSet}

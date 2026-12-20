@@ -107,7 +107,8 @@ const AddPrivacyPoolsAccountBottomSheet = ({
           return (
             <View key={seed.id} style={[styles.seedRow, hasAccount && styles.seedRowWithAccount]}>
               <View style={[flexbox.flex1, flexbox.alignStart, spacings.mrSm]}>
-                <Text type="rowTitle"
+                <Text
+                  type="rowTitle"
                   appearance={hasAccount ? 'secondaryText' : 'primaryText'}
                   numberOfLines={1}
                 >
@@ -118,10 +119,7 @@ const AddPrivacyPoolsAccountBottomSheet = ({
                 )}
               </View>
               {hasAccount ? (
-                <Text type="rowTitle"
-                  appearance="secondaryText"
-                  style={spacings.phSm}
-                >
+                <Text type="rowTitle" appearance="secondaryText" style={spacings.phSm}>
                   {t('Already added')}
                 </Text>
               ) : (

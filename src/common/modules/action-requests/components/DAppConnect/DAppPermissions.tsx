@@ -70,11 +70,7 @@ const DAppPermissionText = ({
   ...rest
 }: { children: React.ReactNode } & TextProps) => {
   return (
-    <Text
-      appearance="secondaryText"
-      style={[isMobile && { flexShrink: 1 }, style]}
-      {...rest}
-    >
+    <Text appearance="secondaryText" style={[isMobile && { flexShrink: 1 }, style]} {...rest}>
       {children}
     </Text>
   )

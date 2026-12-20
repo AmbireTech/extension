@@ -95,9 +95,7 @@ const Sponsored = ({ sponsor, isOneClick }: { sponsor?: Sponsor; isOneClick?: bo
             currentUserRequest?.dappPromises?.[0]?.session.name ||
             "The App you're connected to"}
         </Text>
-        <Text appearance="secondaryText">
-          {t('is sponsoring this transaction')}
-        </Text>
+        <Text appearance="secondaryText">{t('is sponsoring this transaction')}</Text>
       </View>
     </View>
   )

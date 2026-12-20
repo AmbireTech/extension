@@ -1,6 +1,5 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import { getTextTypeStyle } from '@common/components/Text'
 import { ThemeProps } from '@common/styles/themeConfig'
 import { BORDER_RADIUS_CARD, BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 
@@ -46,7 +45,6 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.neutral800
     },
     currentTierBadgeText: {
-      ...getTextTypeStyle('badge'),
       color: theme.primaryBackground
     },
     stakeButton: {

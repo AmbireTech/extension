@@ -48,7 +48,7 @@ const DetailLine = ({ label, value, valueAppearance = 'primaryText' }: DetailLin
     <Text type="caption" appearance="secondaryText">
       {label}
     </Text>
-    <Text type="caption" appearance={valueAppearance}>
+    <Text type="caption" weight="medium" appearance={valueAppearance}>
       {value}
     </Text>
   </View>

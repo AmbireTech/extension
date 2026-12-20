@@ -35,7 +35,6 @@ const selectVisibleUserRequests = (state: AllControllersMappingType['RequestsCon
   state.visibleUserRequests
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
-// `Text` resets the line height whenever it gets a custom font size
 const UPDATE_AVAILABLE_SUBTITLE_STYLE = spacings.mtMi
 
 const DashboardBanner = ({

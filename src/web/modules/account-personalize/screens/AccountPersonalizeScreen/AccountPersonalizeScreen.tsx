@@ -274,7 +274,7 @@ const AccountPersonalizeScreen = () => {
                   disabled={isAdding}
                   style={[spacings.phMi, spacings.mtSm]}
                   size="smaller"
-                  // The long label fits the narrowest phones only at the tiny size's text
+                  // The long label fits the narrowest phones only at 12px
                   textStyle={ADD_MORE_TEXT_STYLE}
                   hasBottomSpacing={false}
                   childrenPosition="left"

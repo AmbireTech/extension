@@ -21,7 +21,6 @@ interface Props {
   title: string
   titleAccessory?: React.ReactNode
   description: string
-  /** Overrides the description's size, which is the row subtitle's by default */
   forceDescriptionOnMobile?: boolean
   /**
    * Puts the title accessory and the description on their own rows under the title, in one column

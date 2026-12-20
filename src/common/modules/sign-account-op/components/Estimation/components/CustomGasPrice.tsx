@@ -15,7 +15,7 @@ import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
 import NumberInput from '@common/components/NumberInput'
-import Text, { TEXT_TYPES } from '@common/components/Text'
+import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
@@ -137,7 +137,6 @@ const CustomGasPriceInput = memo(
         ]}
         inputStyle={{ flex: 1, height: 46, ...spacings.ph }}
         nativeInputStyle={{
-          fontSize: TEXT_TYPES.body.fontSize,
           color: theme.primaryText
         }}
       />

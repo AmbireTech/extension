@@ -80,12 +80,8 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: Props) => {
           <Text style={spacings.mbTy}>
             {t('1. Turn on your Lattice1 and enter its PIN to unlock it.')}
           </Text>
-          <Text style={spacings.mbTy}>
-            {t('2. Connect it to the internet (Wi-Fi).')}
-          </Text>
-          <Text>
-            {t('3. If it shows another screen, go back to its home screen.')}
-          </Text>
+          <Text style={spacings.mbTy}>{t('2. Connect it to the internet (Wi-Fi).')}</Text>
+          <Text>{t('3. If it shows another screen, go back to its home screen.')}</Text>
         </View>
         {illustration}
         <Button

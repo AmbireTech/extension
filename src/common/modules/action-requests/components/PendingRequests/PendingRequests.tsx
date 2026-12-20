@@ -226,10 +226,7 @@ const RequestCard = React.memo(function RequestCard({
       {isWaitingForSafeActivation && (
         <View style={styles.waitingNote}>
           <InfoIcon width={16} height={16} color={theme.warningText} />
-          <Text
-            color={theme.warningText}
-            style={[spacings.mlMi, styles.waitingNoteText]}
-          >
+          <Text color={theme.warningText} style={[spacings.mlMi, styles.waitingNoteText]}>
             {t('Opens once your Safe account is active on {{network}}.', {
               network: networkLabel
             })}
@@ -344,9 +341,7 @@ const PendingRequests = ({ style }: Props) => {
       <View style={[styles.summary, style]}>
         <View style={styles.summaryContent}>
           {previewIcons}
-          <Text type="label">
-            {requestCountText}
-          </Text>
+          <Text type="label">{requestCountText}</Text>
           <HoverablePressable
             onPress={handleSummaryPress}
             hitSlop={12}

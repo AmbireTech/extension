@@ -92,10 +92,7 @@ const SwitchAccountBody: FC<Props> = ({
           )}
         />
       ) : (
-        <Text
-          appearance="secondaryText"
-          style={text.center}
-        >
+        <Text appearance="secondaryText" style={text.center}>
           {reasonText}
         </Text>
       )}

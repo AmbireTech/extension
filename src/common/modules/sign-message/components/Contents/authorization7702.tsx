@@ -59,9 +59,7 @@ const Authorization7702 = ({
       {!!displayFullInformation && (
         <>
           <View style={[flexbox.directionRow]}>
-            <Text type="title">
-              {t('Make your account smarter')}
-            </Text>
+            <Text type="title">{t('Make your account smarter')}</Text>
           </View>
           <View style={[flexbox.directionRow, flexbox.center, spacings.pv]}>
             <BasicToSmartIcon />
@@ -73,9 +71,7 @@ const Authorization7702 = ({
           {t(
             "You can do more with your EOA! Thanks to the recent upgrade to Ethereum's protocol,\nyour account gains "
           )}
-          <Text weight="medium">
-            {t('additional smart features:')}
-          </Text>
+          <Text weight="medium">{t('additional smart features:')}</Text>
         </Text>
       </View>
 
@@ -113,17 +109,9 @@ const Authorization7702 = ({
       <Trans>
         <Text style={spacings.mb} appearance="secondaryText">
           Once enabled in Ambire Wallet,{' '}
-          <Text weight="medium">
-            these features won’t change your account
-          </Text>
-          . You keep the{' '}
-          <Text weight="medium">
-            same address across all networks
-          </Text>
-          , and your{' '}
-          <Text weight="medium">
-            portfolio and DeFi positions (if any) won’t be affected.
-          </Text>
+          <Text weight="medium">these features won’t change your account</Text>. You keep the{' '}
+          <Text weight="medium">same address across all networks</Text>, and your{' '}
+          <Text weight="medium">portfolio and DeFi positions (if any) won’t be affected.</Text>
         </Text>
       </Trans>
 

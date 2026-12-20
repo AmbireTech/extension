@@ -6,7 +6,7 @@ import CloseIcon from '@common/assets/svg/CloseIcon'
 import SearchIcon from '@common/assets/svg/SearchIcon'
 import IconButton from '@common/components/IconButton'
 import Input from '@common/components/Input'
-import Text, { TEXT_TYPES } from '@common/components/Text'
+import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
@@ -142,7 +142,6 @@ const DashboardSearch: FC<Props> = ({ control, placeholder }) => {
                     }}
                     inputStyle={{ height: '100%', ...spacings.plMi, ...spacings.prTy }}
                     containerStyle={{ ...flexbox.flex1, ...spacings.mb0 }}
-                    nativeInputStyle={{ fontSize: TEXT_TYPES.body.fontSize }}
                     placeholder={placeholder}
                     placeholderTextColor={theme.tertiaryText}
                     onChangeText={onChange}

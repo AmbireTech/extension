@@ -22,7 +22,7 @@ const TermsComponent = ({ hasBottomSpacing = true }: Props) => {
 
   return (
     <View style={[flexbox.alignSelfCenter]}>
-      <Text selectable style={[styles.text, styles.bold]}>
+      <Text selectable weight="semiBold" style={styles.text}>
         {t('Effective starting 26 November 2021')}
       </Text>
       <Text selectable style={styles.text}>

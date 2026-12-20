@@ -124,12 +124,8 @@ const LedgerConnectModal = ({
         height={72}
       />
 
-      <Text style={spacings.mbTy}>
-        {t('1. Turn on your Ledger and unlock it with your PIN.')}
-      </Text>
-      <Text style={spacings.mbLg}>
-        {stepTwoText}
-      </Text>
+      <Text style={spacings.mbTy}>{t('1. Turn on your Ledger and unlock it with your PIN.')}</Text>
+      <Text style={spacings.mbLg}>{stepTwoText}</Text>
 
       {isAndroid && (
         <MultistateToggleButton
@@ -189,9 +185,7 @@ const LedgerConnectModal = ({
           )}
           {!isScanning && devices.length === 0 && (
             <View style={[flexbox.alignCenter, spacings.pvLg]}>
-              <Text appearance="secondaryText">
-                {t('No devices were found')}
-              </Text>
+              <Text appearance="secondaryText">{t('No devices were found')}</Text>
             </View>
           )}
           {!isUsbTab && needsBlePermission && (

@@ -210,7 +210,8 @@ const PayOption = ({
             {isPaidByAnotherAccount ? (
               // Only a long account name is cut, "Paid by" and the address always stay whole
               <View style={[flexbox.directionRow, flexbox.alignCenter, { gap: SPACING_MI }]}>
-                <Text type="caption"
+                <Text
+                  type="caption"
                   appearance="secondaryText"
                   numberOfLines={1}
                   style={{ flexShrink: 0 }}
@@ -233,7 +234,8 @@ const PayOption = ({
                   {paidByAccountLabel || shortenAddress(feeOption.paidBy, 13)}
                 </Text>
                 {!!paidByAccountLabel && (
-                  <Text type="caption"
+                  <Text
+                    type="caption"
                     appearance="secondaryText"
                     numberOfLines={1}
                     style={{ flexShrink: 0 }}
