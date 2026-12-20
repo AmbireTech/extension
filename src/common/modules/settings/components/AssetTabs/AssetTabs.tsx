@@ -45,7 +45,7 @@ const Tab: FC<TabProps> = ({ type, label, testID, isActive, setActiveTab, isFirs
           ]}
         >
           <Text
-            type="sectionHeading"
+            type="label"
             weight={isActive ? 'semiBold' : undefined}
             color={isActive || hovered ? theme.primaryText : theme.tertiaryText}
           >

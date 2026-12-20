@@ -23,25 +23,25 @@ export type TextWeight =
  * iOS size × 0.927, so Poppins (8% taller letters than SF Pro) reads like the iOS text style.
  */
 export type TextType =
-  /** 32/40 semibold: the balance, a token price, the amount being typed (iOS Large title) */
+  /** 32/40 semibold: the balance and a token price (iOS Large title) */
   | 'bigNumber'
   /** 26/32 semibold: the title of an entry screen or an empty state (iOS Title 1) */
   | 'hero'
-  /** 20/26 semibold: page and sheet titles (iOS Title 2) */
+  /** 20/26 semibold: page and sheet titles, the amount being typed (iOS Title 2) */
   | 'title'
   /** 18/24 semibold: the heading of a content block, never above a list of rows (iOS Title 3) */
   | 'heading'
   /** 16/22 medium: row and card titles (iOS Body) */
   | 'rowTitle'
-  /** 16/22 semibold: button labels of every button size (iOS Headline) */
+  /** 16/22 semibold: the labels of 50 tall buttons (iOS Headline). Shorter buttons use `label` or `caption` in semibold */
   | 'button'
   /** 14/20 regular: body text, descriptions, notices and the text in fields (iOS Subheadline) */
   | 'body'
   /** 14/18 regular: the grey second line of a row, so a two-line row stays 64 tall */
   | 'rowSubtitle'
-  /** 14/20 medium: field labels and chips */
+  /** 14/20 medium: field labels, chips, tabs and segmented controls, banner titles */
   | 'label'
-  /** 12/16 medium: the heading above a group of rows, segmented controls and tabs */
+  /** 12/16 medium: the heading above a group of rows */
   | 'sectionHeading'
   /** 12/16 regular: hints, captions, the text under a field, addresses (iOS Footnote) */
   | 'caption'

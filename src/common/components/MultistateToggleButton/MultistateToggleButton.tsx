@@ -50,7 +50,7 @@ const StateButton = ({ text, testID, icon, index, isActive, onPress }: StateButt
     >
       {icon}
       <Text
-        type="sectionHeading"
+        type="label"
         weight={isActive ? 'semiBold' : undefined}
         style={[styles.text, isActive && styles.activeText]}
       >

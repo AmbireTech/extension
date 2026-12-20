@@ -86,7 +86,7 @@ const AccountsTabs: FC<Props> = ({ activeTab, onTabChange, disabledTabReasons, s
           >
             <Icon width={24} height={24} color={isActive ? activeIconColor : undefined} />
             <Text
-              type="sectionHeading"
+              type="label"
               weight={isActive ? 'semiBold' : undefined}
               appearance={isActive ? 'primaryText' : 'secondaryText'}
             >

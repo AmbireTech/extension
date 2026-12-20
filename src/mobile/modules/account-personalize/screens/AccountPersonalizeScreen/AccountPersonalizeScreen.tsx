@@ -6,7 +6,7 @@ import EditAccountIcon from '@common/assets/svg/EditAccountIcon'
 import RemoveAccountIcon from '@common/assets/svg/RemoveAccountIcon'
 import Button from '@common/components/Button'
 import DotsLoadingAnimation from '@common/components/DotsLoadingAnimation'
-import Text from '@common/components/Text'
+import Text, { getTextTypeStyle } from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import AccountsLoadingAnimation from '@common/modules/account-personalize/components/AccountsLoadingAnimation'
@@ -26,7 +26,8 @@ import {
 
 // As tall as the header's back button (28), also while the button is hidden
 const HEADER_STYLE = { minHeight: 28 }
-const ADD_MORE_TEXT_STYLE = { fontSize: 12 }
+// 12 with its own line height: the 22 tall line of a bigger label sinks 12px text and cuts it off on iOS
+const ADD_MORE_TEXT_STYLE = getTextTypeStyle('caption', 'semiBold')
 // Renders nothing unless the account being named is the Safe from Safe create
 const SAFE_CREATE_SUMMARY = <SafeCreateSummary />
 

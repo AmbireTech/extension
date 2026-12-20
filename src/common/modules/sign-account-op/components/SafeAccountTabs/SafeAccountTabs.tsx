@@ -122,7 +122,7 @@ const SafeAccountTabs: FC<Props> = ({
               ]}
             >
               <Text
-                type="sectionHeading"
+                type="label"
                 weight={isActive ? 'semiBold' : undefined}
                 color={isActive ? theme.secondaryAccent400 : theme.secondaryText}
                 numberOfLines={1}

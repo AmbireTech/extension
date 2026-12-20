@@ -48,7 +48,7 @@ const Tabs = ({
             style={[styles.tab, isSelected ? styles.selectedTab : {}]}
           >
             <Text
-              type="sectionHeading"
+              type="label"
               weight={isSelected ? 'semiBold' : undefined}
               style={[
                 spacings.phSm,

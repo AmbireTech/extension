@@ -29,7 +29,7 @@ const StakingTab = ({ mode, activeMode, label, onSelect }: TabProps) => {
   return (
     <AnimatedPressable onPress={handlePress} style={[styles.tab, isActive && styles.activeTab]}>
       <Text
-        type="sectionHeading"
+        type="label"
         weight={isActive ? 'semiBold' : undefined}
         appearance={isActive ? 'primaryText' : 'tertiaryText'}
       >

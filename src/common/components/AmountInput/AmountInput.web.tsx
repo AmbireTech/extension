@@ -23,7 +23,7 @@ const AmountInput = ({
   onChangeText,
   disabled,
   inputTestId,
-  textType = 'bigNumber',
+  textType = 'title',
   inputWrapperStyle,
   backgroundColor,
   ...rest

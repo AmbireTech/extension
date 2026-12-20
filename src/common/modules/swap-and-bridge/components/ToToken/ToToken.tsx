@@ -501,7 +501,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
         >
           {isReadyToDisplayAmounts ? (
             <Text
-              type="bigNumber"
+              type="title"
               numberOfLines={1}
               ellipsizeMode="tail"
               appearance={

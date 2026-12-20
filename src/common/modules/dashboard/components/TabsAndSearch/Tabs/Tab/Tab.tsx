@@ -60,7 +60,7 @@ const Tab = ({
       {({ hovered }: any) => (
         <View style={[flexbox.directionRow, flexbox.alignCenter, style]}>
           <Text
-            type="sectionHeading"
+            type="label"
             weight={isActive ? 'semiBold' : undefined}
             color={isActive || hovered ? theme.primaryText : theme.secondaryText}
             numberOfLines={1}

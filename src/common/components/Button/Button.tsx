@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react'
-import { Animated, ColorValue, PressableProps, ViewStyle } from 'react-native'
+import { Animated, ColorValue, PressableProps, TextStyle, ViewStyle } from 'react-native'
 
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import { isWeb } from '@common/config/env'
@@ -247,6 +247,12 @@ const Button = ({
     tiny: styles.buttonContainerStylesSizeTiny
   }
 
+  const textStylesSizes: { [key in ButtonSizes]?: TextStyle } = {
+    smaller: styles.buttonTextSizeSmall,
+    small: styles.buttonTextSizeSmall,
+    tiny: styles.buttonTextSizeTiny
+  }
+
   const buttonTextColors: {
     [key in ButtonTypes]: AnimationValues[]
   } = useMemo(() => {
@@ -413,6 +419,7 @@ const Button = ({
             selectable={false}
             style={[
               styles.buttonText,
+              textStylesSizes[size],
               !!textUnderline && styles.buttonTextUnderline,
               { ...buttonTextAnimatedStyle },
               !!accentColor && { color: accentColor },

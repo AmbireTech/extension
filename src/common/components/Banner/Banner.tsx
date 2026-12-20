@@ -119,7 +119,7 @@ const Banner = React.memo(
             />
             <View style={[flexbox.flex1, spacings.mlSm]}>
               <Text
-                type="rowTitle"
+                type="label"
                 weight={isAccent ? 'semiBold' : undefined}
                 numberOfLines={singleRow ? 1 : undefined}
                 style={!singleRow && isMobile && { marginTop: 2 }}
