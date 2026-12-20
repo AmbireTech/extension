@@ -3,6 +3,7 @@ import { View } from 'react-native'
 
 import Spinner from '@common/components/Spinner'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
+import { REQUEST_FOOTER_LAYOUT_STYLE } from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import DappSafetyBanners from '@common/modules/action-requests/components/DappSafetyBanners'
 import AddChain from '@common/modules/action-requests/components/AddOrUpdateChain/AddChain'
@@ -62,7 +63,7 @@ const AddOrUpdateNetworkScreen = () => {
     return (
       <MobileLayoutContainer
         header={<ActionHeader />}
-        footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+        footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
         footer={
           <ActionFooter
             onReject={handleDenyButtonPress}
@@ -103,7 +104,7 @@ const AddOrUpdateNetworkScreen = () => {
     return (
       <MobileLayoutContainer
         header={<ActionHeader />}
-        footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+        footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
         footer={
           <ActionFooter
             onReject={undefined}
@@ -131,7 +132,7 @@ const AddOrUpdateNetworkScreen = () => {
   return (
     <MobileLayoutContainer
       header={<ActionHeader />}
-      footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+      footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
       footer={
         <ActionFooter
           onReject={handleDenyButtonPress}

@@ -2,7 +2,7 @@ import React from 'react'
 import { ViewStyle } from 'react-native'
 
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import spacings from '@common/styles/spacings'
 
 type Props = {
@@ -26,14 +26,7 @@ const PassphraseToggle = ({ title, description, isOn, onToggle, style, testID }:
     forceDescriptionOnMobile
     style={{ ...spacings.pvTy, ...style }}
   >
-    <FatToggle
-      testID={testID}
-      isOn={isOn}
-      onToggle={onToggle}
-      width={44}
-      height={24}
-      trackStyle={spacings.mr0}
-    />
+    <Toggle testID={testID} isOn={isOn} onToggle={onToggle} />
   </ControlOption>
 )
 

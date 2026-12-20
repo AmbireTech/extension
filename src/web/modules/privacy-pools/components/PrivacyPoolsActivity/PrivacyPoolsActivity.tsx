@@ -60,7 +60,6 @@ const PrivacyPoolsActivity: FC<Props> = ({ sessionId }) => {
       {!!session?.error && (
         <Alert
           type="error"
-          size="sm"
           title={session.error}
           buttonProps={{ text: t('Try again'), onPress: retry, type: 'secondary' }}
           style={spacings.mbSm}

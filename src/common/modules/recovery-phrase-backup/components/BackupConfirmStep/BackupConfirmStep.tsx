@@ -8,10 +8,9 @@ import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import { WordToConfirm } from '@common/modules/recovery-phrase-backup/hooks/useRecoveryPhraseBackup/useRecoveryPhraseBackup'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-import WordOption from './WordOption'
+import WordOption, { WORD_OPTIONS_RADIUS } from './WordOption'
 
 type Props = {
   wordsToConfirm: WordToConfirm[]
@@ -35,7 +34,7 @@ const BackupConfirmStep = ({
 
   return (
     <View style={flexbox.flex1}>
-      <Text weight="semiBold" fontSize={16} style={spacings.mbMd}>
+      <Text weight="semiBold" fontSize={16} style={spacings.mb}>
         {t("Let's double check it")}
       </Text>
 
@@ -45,7 +44,7 @@ const BackupConfirmStep = ({
           const selectedOptionIndex = options.indexOf(selectedWord)
 
           return (
-            <View key={position} style={spacings.mbMd}>
+            <View key={position} style={spacings.mb}>
               <Text fontSize={14} appearance="secondaryText" style={spacings.mbTy}>
                 {t('Select word #{{position}}', { position })}
               </Text>
@@ -53,8 +52,7 @@ const BackupConfirmStep = ({
                 style={[
                   flexbox.directionRow,
                   flexbox.alignCenter,
-                  common.borderRadiusPrimary,
-                  { backgroundColor: theme.secondaryBackground }
+                  { borderRadius: WORD_OPTIONS_RADIUS, backgroundColor: theme.secondaryBackground }
                 ]}
               >
                 {options.map((option, optionIndex) => {
@@ -81,7 +79,7 @@ const BackupConfirmStep = ({
           )
         })}
 
-        <Text fontSize={12} appearance="secondaryText" style={spacings.mbMd}>
+        <Text fontSize={12} appearance="secondaryText" style={spacings.mb}>
           {t('Please make sure your recovery phrase is written down correctly.')}
         </Text>
       </View>

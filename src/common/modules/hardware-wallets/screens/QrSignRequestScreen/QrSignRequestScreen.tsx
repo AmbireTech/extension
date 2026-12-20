@@ -94,7 +94,6 @@ const QrSignRequestScreen = ({
       {isTooLargeForDevice && (
         <Alert
           type="warning"
-          size="sm"
           title={t('This request may be too large for your device')}
           text={t(
             'Some devices can\'t display this much data and may reject it with an error such as "Invalid QR Code". If that happens, go back and sign with a different key, or contact your device maker\'s support.'

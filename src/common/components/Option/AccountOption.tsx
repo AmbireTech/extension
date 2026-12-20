@@ -5,10 +5,13 @@ import AccountAddress from '@common/components/AccountAddress'
 import Avatar from '@common/components/Avatar'
 import Text from '@common/components/Text'
 import useReverseLookup from '@common/hooks/useReverseLookup'
-import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
-const AccountOption = ({ acc }: { acc: Account }) => {
+/**
+ * An account's name and address. Pass `withAvatar={false}` when the avatar is drawn elsewhere,
+ * like a select option's `icon`
+ */
+const AccountOption = ({ acc, withAvatar = true }: { acc: Account; withAvatar?: boolean }) => {
   const reverseLookup = useReverseLookup({
     address: acc.addr,
     privacyUpdateMode: 'never'
@@ -16,13 +19,14 @@ const AccountOption = ({ acc }: { acc: Account }) => {
 
   return (
     <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
-      <Avatar
-        pfp={acc.preferences.pfp}
-        address={acc.addr}
-        size={32}
-        style={spacings.prTy}
-        smartAccountType={(acc.creation && 'Ambire') || (acc.safeCreation && 'Safe')}
-      />
+      {withAvatar && (
+        <Avatar
+          pfp={acc.preferences.pfp}
+          address={acc.addr}
+          size={32}
+          smartAccountType={(acc.creation && 'Ambire') || (acc.safeCreation && 'Safe')}
+        />
+      )}
       <View style={flexbox.flex1}>
         <Text fontSize={14} weight="medium" style={{ lineHeight: 20 }} numberOfLines={1}>
           {acc.preferences.label}

@@ -123,26 +123,22 @@ const PrivacyModal: FC<Props> = ({
           <Alert
             key={leak.id}
             type={leak.type}
-            size="sm"
             title={t(leak.title)}
             text={leak.text ? t(leak.text) : undefined}
-            style={spacings.mbMd}
-          >
-            {/* Primary, not the alert's own color, as it fixes the problem */}
-            {!!action && !!actionText && (
-              <Button
-                testID={`privacy-pools-${stage}-${leak.id}-action`}
-                type="primary"
-                // Enter belongs to the send form behind the sheet
-                submitOnEnter={false}
-                size="small"
-                text={actionText}
-                onPress={() => runAction(action)}
-                hasBottomSpacing={false}
-                style={[flexbox.alignSelfEnd, spacings.mtSm]}
-              />
-            )}
-          </Alert>
+            style={spacings.mb}
+            // A suggestion, like every notice's button: the send stays the one main action
+            buttonProps={
+              !!action && !!actionText
+                ? {
+                    testID: `privacy-pools-${stage}-${leak.id}-action`,
+                    // Enter belongs to the send form behind the sheet
+                    submitOnEnter: false,
+                    text: actionText,
+                    onPress: () => runAction(action)
+                  }
+                : undefined
+            }
+          />
         )
       })}
 

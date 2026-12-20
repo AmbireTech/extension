@@ -5,7 +5,7 @@ import DarkThemeIcon from '@common/assets/svg/DarkThemeIcon'
 import LightThemeIcon from '@common/assets/svg/LightThemeIcon'
 import SystemThemeIcon from '@common/assets/svg/SystemThemeIcon'
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import useBiometrics from '@common/hooks/useBiometrics'
 import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useController from '@common/hooks/useController'
@@ -77,7 +77,7 @@ const BiometricsOption = () => {
         )
       }
     >
-      <FatToggle isOn={hasBiometricsSecret} onToggle={toggleBiometrics} style={spacings.mr0} />
+      <Toggle isOn={hasBiometricsSecret} onToggle={toggleBiometrics} style={spacings.mr0} />
     </ControlOption>
   )
 }

@@ -50,9 +50,10 @@ const Option = ({
   const { theme, styles, themeType } = useTheme(getStyles)
   const [bindAnim, animStyle, isHovered] = useCustomHover({
     property: 'backgroundColor',
+    // A card inside a sheet, so grey
     values: {
-      from: theme.primaryBackground,
-      to: theme.secondaryBackground
+      from: theme.secondaryBackground,
+      to: theme.hoverBackground
     }
   })
 

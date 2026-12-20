@@ -16,7 +16,7 @@ const getStyles = () =>
     container: {
       ...flexbox.alignCenter,
       ...spacings.ptXl,
-      ...spacings.phSm
+      ...spacings.ph
     },
     description: {
       ...spacings.mb,

@@ -70,8 +70,8 @@ const DeFiPositionHeader: FC<Props> = ({
     values: [
       {
         property: 'backgroundColor',
-        from: theme.secondaryBackground,
-        to: theme.tertiaryBackground
+        from: theme.primaryBackground,
+        to: theme.secondaryBackground
       },
       {
         property: 'borderColor',
@@ -119,19 +119,7 @@ const DeFiPositionHeader: FC<Props> = ({
   const shouldStackHealthRateBadge = isMobile || (isWeb && isCompactLayout)
 
   return (
-    <AnimatedPressable
-      onPress={toggleExpanded}
-      style={[
-        styles.header,
-        animStyle,
-        !!isExpanded && styles.expandedHeader,
-        isExpanded && {
-          backgroundColor: theme.tertiaryBackground,
-          borderColor: theme.primaryBorder
-        }
-      ]}
-      {...bindAnim}
-    >
+    <AnimatedPressable onPress={toggleExpanded} style={[styles.header, animStyle]} {...bindAnim}>
       {/* Shrinks so a long provider name is truncated instead of pushing the value out */}
       <View style={[styles.providerData, flexbox.flex1, { minWidth: 0 }]}>
         <ProtocolIcon iconUrl={iconUrl} providerName={providerName} chainId={chainId} />

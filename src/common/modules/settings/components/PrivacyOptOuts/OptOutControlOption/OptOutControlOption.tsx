@@ -9,7 +9,7 @@ import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import ControlOption from '@common/components/ControlOption'
 import DualChoiceWarningModal from '@common/components/DualChoiceWarningModal'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
@@ -141,7 +141,7 @@ const OptOutControlOption = (opts: Opts) => {
       >
         {action ? (
           <Button
-            type="success"
+            type="secondary"
             size="smaller"
             style={spacings.phLg}
             text={action.text}
@@ -149,14 +149,9 @@ const OptOutControlOption = (opts: Opts) => {
             hasBottomSpacing={false}
           />
         ) : (
-          <FatToggle
-            isOn={flags[flag]}
-            onToggle={handleToggle}
-            disabled={isRequired}
-            trackStyle={spacings.mr0}
-          >
-            {isRequired && <LockIcon width={14} height={14} color={theme.primaryAccent} />}
-          </FatToggle>
+          <Toggle isOn={flags[flag]} onToggle={handleToggle} disabled={isRequired}>
+            {isRequired && <LockIcon width={14} height={14} color={theme.surfaceInverse} />}
+          </Toggle>
         )}
       </ControlOption>
       {!!disableConfirmation && (

@@ -132,7 +132,7 @@ const NetworksScreen = () => {
     <LayoutWrapper>
       <HeaderWithTitle displayBackButtonIn="always" />
       {/* In a narrow view the footer pads its own bottom edge */}
-      <View style={[flexbox.flex1, spacings.pv, spacings.phSm, isNarrowWebLayout && spacings.pb0]}>
+      <View style={[flexbox.flex1, spacings.pv, spacings.ph, isNarrowWebLayout && spacings.pb0]}>
         <Search control={control} autoFocus containerStyle={spacings.mbSm} />
         <NetworkBottomSheet
           chainId={settingsChainId}

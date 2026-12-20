@@ -5,7 +5,7 @@ import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 const Badge = ({
@@ -29,7 +29,7 @@ const Badge = ({
               ...spacings.mrTy,
               ...flexbox.justifyCenter,
               height: 28,
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: getPillRadius(28),
               backgroundColor: `${String(theme[`${type}Decorative`])}14`,
               ...style
             }

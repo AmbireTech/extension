@@ -1,10 +1,16 @@
 import { ImageStyle, StyleSheet, ViewProps, ViewStyle } from 'react-native'
 
 import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
+import { DROPDOWN_BORDER_RADIUS } from '@common/components/Dropdown/styles'
 import { isMobile } from '@common/config/env'
-import spacings, { SPACING_MI } from '@common/styles/spacings'
+import spacings, { BLOCK_GAP, ICON_TEXT_GAP, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { INPUT_BORDER_WIDTH } from '@common/components/Input/styles'
+import common, {
+  BORDER_RADIUS_INNER_CARD,
+  getConcentricRadius,
+  getPillRadius
+} from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -15,6 +21,8 @@ interface Style {
   mdSelect: ViewStyle
   menuContainer: ViewStyle
   menuOption: ViewProps
+  dropdownMenuOption: ViewStyle
+  menuOptionWithIcon: ViewStyle
   smMenuOption: ViewStyle
   mdMenuOption: ViewStyle
   sheetMenuOption: ViewStyle
@@ -43,32 +51,42 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Style>({
     selectContainer: {
       width: '100%',
-      ...spacings.mbSm
+      // As far from the next field as an `Input`
+      marginBottom: BLOCK_GAP
     },
     selectBorderWrapper: {
-      borderRadius: 8,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.md),
       ...common.hidden
     },
     select: {
       width: '100%',
-      ...common.borderRadiusPrimary,
-      backgroundColor: theme.primaryBackground,
       ...common.hidden,
       ...flexbox.alignCenter,
       ...flexbox.directionRow
     },
+    // A compact select is a filled grey pill, with no outline
     smSelect: {
       height: SELECT_SIZE_TO_HEIGHT.sm,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.sm),
+      backgroundColor: theme.fill,
       ...spacings.phSm
     },
+    // A full select looks like a text field
     mdSelect: {
       height: SELECT_SIZE_TO_HEIGHT.md,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.md),
+      backgroundColor: theme.primaryBackground,
+      borderWidth: INPUT_BORDER_WIDTH,
+      borderColor: theme.fieldBorder,
       ...spacings.ph
     },
     menuContainer: {
       backgroundColor: theme.primaryBackground,
       ...spacings.mvMi,
-      ...common.borderRadiusPrimary,
+      // Keeps the first and last options clear of the rounded corners
+      ...spacings.pvSm,
+      // The same menu as `Dropdown`
+      borderRadius: DROPDOWN_BORDER_RADIUS,
       overflow: 'hidden',
       ...common.shadowSecondary,
       position: 'absolute',
@@ -81,23 +99,34 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...flexbox.alignCenter,
       ...(isMobile ? spacings.mvMi : {})
     },
+    // 12 in from the menu's sides like its search, the corners concentric with the menu's
+    dropdownMenuOption: {
+      marginHorizontal: SPACING_SM,
+      borderRadius: getConcentricRadius(DROPDOWN_BORDER_RADIUS, SPACING_SM)
+    },
+    // A round icon sits as far from the row's round end as from its top, like in the select
+    menuOptionWithIcon: {
+      paddingLeft: SPACING_TY
+    },
     sheetMenuOption: {
-      marginBottom: SPACING_MI / 2,
-      borderRadius: BORDER_RADIUS_PRIMARY
+      borderRadius: BORDER_RADIUS_INNER_CARD
     },
     smMenuOption: {
       height: SELECT_SIZE_TO_HEIGHT.sm,
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.sm),
       ...spacings.phTy
     },
     mdMenuOption: {
       height: SELECT_SIZE_TO_HEIGHT.md,
-      ...(isMobile ? spacings.phSm : spacings.ph)
+      borderRadius: getPillRadius(SELECT_SIZE_TO_HEIGHT.md),
+      // A row: its content 16 in, on every platform
+      ...spacings.ph
     },
     optionIcon: {
       width: 30,
       height: 30,
-      borderRadius: BORDER_RADIUS_PRIMARY,
-      ...(spacings.mrTy as ImageStyle) // TODO: spacings has type mismatch with ImageStyle
+      borderRadius: 15,
+      marginRight: ICON_TEXT_GAP
     }
   })
 

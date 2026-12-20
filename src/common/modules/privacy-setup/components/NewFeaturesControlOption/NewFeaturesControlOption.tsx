@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react'
 
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
@@ -36,12 +36,7 @@ const NewFeaturesControlOption = () => {
       forceDescriptionOnMobile
       renderIcon={<PrivacyItemIconTile type="sparkles" />}
     >
-      <FatToggle
-        isOn={areNewFeaturesOn}
-        onToggle={toggleNewFeatures}
-        trackStyle={spacings.mr0}
-        testID="new-features-toggle"
-      />
+      <Toggle isOn={areNewFeaturesOn} onToggle={toggleNewFeatures} testID="new-features-toggle" />
     </ControlOption>
   )
 }

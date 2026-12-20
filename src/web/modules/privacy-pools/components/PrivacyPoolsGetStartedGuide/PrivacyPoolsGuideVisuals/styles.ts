@@ -77,6 +77,16 @@ const accountChip: CSSProperties = {
   padding: `${SPACING_MI}px ${SPACING}px ${SPACING_MI}px ${SPACING_MI}px`
 }
 
+/**
+ * The corners of the glass pieces, which `GlassView` takes as a prop: the send button and the
+ * clock are a pill and a circle, and the token row is concentric with its token, 8 in
+ */
+export const glassRadii = {
+  sendButton: SEND_BUTTON_HEIGHT / 2,
+  clock: CLOCK_SIZE / 2,
+  tokenRow: AVATAR_SIZE / 2 + SPACING_TY
+}
+
 export const glassCssStyles = {
   publicAccountChip: accountChip,
   privateAccountChip: {

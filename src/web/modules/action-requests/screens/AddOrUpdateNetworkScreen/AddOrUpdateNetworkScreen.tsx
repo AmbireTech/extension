@@ -3,7 +3,6 @@ import { View, ViewStyle } from 'react-native'
 
 import Spinner from '@common/components/Spinner'
 import useCompactLayout from '@common/hooks/useCompactLayout'
-import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import DappSafetyBanners from '@common/modules/action-requests/components/DappSafetyBanners'
@@ -57,7 +56,6 @@ const AddOrUpdateNetworkScreen = () => {
     holdToProceed,
     view
   } = useAddOrUpdateNetwork()
-  const { responsiveSizeMultiplier } = useResponsiveActionWindow({ maxBreakpoints: 2 })
   const { isCompactLayout, isNarrowWebLayout } = useCompactLayout()
 
   if (view === 'loading') {
@@ -93,7 +91,7 @@ const AddOrUpdateNetworkScreen = () => {
       >
         <TabLayoutWrapperMainContent
           style={{
-            marginBottom: isNarrowWebLayout ? 0 : SPACING_LG * responsiveSizeMultiplier
+            marginBottom: isNarrowWebLayout ? 0 : SPACING_LG
           }}
           withScroll={isCompactLayout}
           contentContainerStyle={isNarrowWebLayout ? [spacings.mt0, spacings.pbSm] : undefined}
@@ -171,7 +169,7 @@ const AddOrUpdateNetworkScreen = () => {
     >
       <TabLayoutWrapperMainContent
         style={{
-          marginBottom: isNarrowWebLayout ? 0 : SPACING_LG * responsiveSizeMultiplier
+          marginBottom: isNarrowWebLayout ? 0 : SPACING_LG
         }}
         withScroll={isCompactLayout}
         contentContainerStyle={

@@ -149,7 +149,7 @@ const Step: FC<StepProps> = ({
             style={{
               width: 2,
               flex: 1,
-              borderLeftColor: theme.secondaryBorder,
+              borderLeftColor: theme.separator,
               borderLeftWidth: 2,
               borderStyle: 'dotted'
             }}

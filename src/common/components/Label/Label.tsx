@@ -18,18 +18,22 @@ type Props = {
   type: 'error' | 'warning' | 'info' | 'success'
   hasBottomSpacing?: boolean
   hasRightSpacing?: boolean
-  isTypeLabelHidden?: boolean
-  size?: 'sm' | 'md' | 'lg'
   customTextStyle?: TextStyle
   style?: ViewStyle
   isCentered?: boolean
   children?: React.ReactNode
 }
 
-const sizeMultiplier = {
-  sm: 0.75,
-  md: 0.85,
-  lg: 1
+/** A warning or note in place, on the item it is about: an icon next to text, in one size */
+const LABEL_FONT_SIZE = 14
+// 16 next to text, like the rest of the icons that sit next to text
+const LABEL_ICON_SIZE = 16
+
+const ICON_MAP = {
+  error: WarningIcon,
+  warning: WarningIcon,
+  info: InfoIcon,
+  success: CheckCircleIcon
 }
 
 const Label = ({
@@ -37,15 +41,12 @@ const Label = ({
   type,
   hasBottomSpacing = true,
   hasRightSpacing = true,
-  isTypeLabelHidden = false,
-  size = 'lg',
   customTextStyle = {},
   style = {},
   isCentered = false,
   children
 }: Props) => {
   const { styles, theme } = useTheme(getStyles)
-  const typeLabel = `${type.charAt(0).toUpperCase()}${type.slice(1)}`
   const textParts = useMemo(() => {
     let offset = 0
 
@@ -63,37 +64,10 @@ const Label = ({
     type === 'error' && styles.errorText,
     customTextStyle
   ]
+  const Icon = ICON_MAP[type]
+  // In the type's text colour, like the icon of a notice
   const icon = (
-    <>
-      {type === 'warning' && (
-        <WarningIcon
-          color={theme.warningDecorative}
-          width={20 * sizeMultiplier[size]}
-          height={19 * sizeMultiplier[size]}
-        />
-      )}
-      {type === 'error' && (
-        <WarningIcon
-          color={theme.errorDecorative}
-          width={20 * sizeMultiplier[size]}
-          height={19 * sizeMultiplier[size]}
-        />
-      )}
-      {type === 'info' && (
-        <InfoIcon
-          color={theme.infoDecorative}
-          width={20 * sizeMultiplier[size]}
-          height={19 * sizeMultiplier[size]}
-        />
-      )}
-      {type === 'success' && (
-        <CheckCircleIcon
-          color={theme.successDecorative}
-          width={20 * sizeMultiplier[size]}
-          height={19 * sizeMultiplier[size]}
-        />
-      )}
-    </>
+    <Icon color={theme[`${type}Text`]} width={LABEL_ICON_SIZE} height={LABEL_ICON_SIZE} />
   )
 
   if (isCentered) {
@@ -107,21 +81,14 @@ const Label = ({
           style
         ]}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View style={spacings.mrTy}>{icon}</View>
-          {!isTypeLabelHidden && (
-            <Text fontSize={16 * sizeMultiplier[size]} weight="semiBold" style={textStyle}>
-              {`${typeLabel}:`}
-            </Text>
-          )}
-        </View>
+        <View style={spacings.mbMi}>{icon}</View>
         <View
           style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifyCenter, flexbox.wrap]}
         >
           {textParts.map((part) => (
             <Text
               key={part.key}
-              fontSize={16 * sizeMultiplier[size]}
+              fontSize={LABEL_FONT_SIZE}
               weight="regular"
               style={[textStyle, { textAlign: 'center' }]}
             >
@@ -146,18 +113,8 @@ const Label = ({
       >
         <View style={spacings.mrTy}>{icon}</View>
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap, flexbox.flex1]}>
-          {!isTypeLabelHidden && (
-            <Text fontSize={16 * sizeMultiplier[size]} weight="semiBold" style={textStyle}>
-              {`${typeLabel}: `}
-            </Text>
-          )}
           {textParts.map((part) => (
-            <Text
-              key={part.key}
-              fontSize={16 * sizeMultiplier[size]}
-              weight="regular"
-              style={textStyle}
-            >
+            <Text key={part.key} fontSize={LABEL_FONT_SIZE} weight="regular" style={textStyle}>
               {`${part.value} `}
             </Text>
           ))}
@@ -177,15 +134,12 @@ const Label = ({
       ]}
     >
       <View style={spacings.mrTy}>{icon}</View>
-      <Text style={isMobile ? { flexShrink: 1 } : undefined}>
-        {!isTypeLabelHidden && (
-          <Text fontSize={16 * sizeMultiplier[size]} weight="semiBold" style={textStyle}>
-            {`${typeLabel}: `}
-          </Text>
-        )}
-        <Text fontSize={16 * sizeMultiplier[size]} weight="regular" style={textStyle}>
-          {text}
-        </Text>
+      <Text
+        fontSize={LABEL_FONT_SIZE}
+        weight="regular"
+        style={[textStyle, isMobile ? { flexShrink: 1 } : undefined]}
+      >
+        {text}
       </Text>
     </View>
   )

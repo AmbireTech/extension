@@ -174,7 +174,7 @@ const DecodedRequest = ({ requestCalls, humanization }: Props) => {
         ))
       ) : (
         <>
-          <Text fontSize={13} weight="semiBold" style={spacings.mbTy}>
+          <Text fontSize={14} weight="semiBold" style={spacings.mbTy}>
             {requestCalls.isBatch
               ? t('Transactions in the batch ({{count}})', { count: requestCalls.calls.length })
               : t('Transaction')}

@@ -1,7 +1,6 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
-import { isMobile } from '@common/config/env'
-import spacings from '@common/styles/spacings'
+import spacings, { ROW_TWO_LINES_MIN_HEIGHT } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -14,9 +13,11 @@ const getStyles = () =>
       display: 'flex',
       ...flexbox.directionRow,
       ...flexbox.justifySpaceBetween,
-      paddingVertical: 6,
-      ...spacings.phTy,
-      ...(isMobile ? spacings.mvMi : {})
+      // A bare row on the dashboard's 16 edge: its icon sits on the 28 column of the header
+      // avatar. Two lines make it 64 tall, like every two-line row
+      minHeight: ROW_TWO_LINES_MIN_HEIGHT,
+      ...spacings.pvSm,
+      ...spacings.phSm
     }
   })
 

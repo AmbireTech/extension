@@ -151,14 +151,11 @@ const ManageTokensSettingsScreen = () => {
             menuOptionHeight={38}
             menuProps={{ width: 200 }}
             containerStyle={{ flexShrink: 1, marginBottom: 0 }}
-            selectBorderWrapperStyle={{ borderRadius: FILTERS_HEIGHT + 2 }}
             selectStyle={{
-              borderRadius: FILTERS_HEIGHT + 2,
               height: FILTERS_HEIGHT,
               ...spacings.prSm,
               // Matches the search input's left icon inset, so both icons align
-              ...spacings.plSm,
-              backgroundColor: theme.secondaryBackground
+              ...spacings.pl
             }}
             bottomSheetTitle={t('Select network')}
           />

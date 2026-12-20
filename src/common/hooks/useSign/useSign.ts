@@ -167,9 +167,7 @@ const useSign = ({
   const shouldHoldToProceed =
     (!!signAccountOpState?.banners.length && acknowledgedBannersKey !== currentBannersKey) ||
     isLinkingNewFeePayerToSafe
-  const dappVerificationHoldButtonType = useDappVerificationHoldButtonType(
-    signAccountOpState?.banners
-  )
+  const holdToProceedButtonType = useDappVerificationHoldButtonType(signAccountOpState?.banners)
   const shouldShowSafeSigners = showSafeSigners && !shouldHoldToProceed
 
   const [slowRequest, setSlowRequest] = useState<boolean>(false)
@@ -889,23 +887,10 @@ const useSign = ({
   const {
     isActive: isExtremeGasFeeActive,
     isProceedDelayed: isExtremeGasFeeProceedDelayed,
-    remainingSeconds: extremeGasFeeProceedDelaySeconds,
-    signButtonType: extremeGasFeeSignButtonType
+    remainingSeconds: extremeGasFeeProceedDelaySeconds
   } = useExtremeGasFeeWarning(signAccountOpState, signAccountOpState?.accountOp.chainId)
 
-  // View-only accounts can't sign, so skip the warning-styled button and delay UX.
-  const signButtonType = useMemo(
-    () => (isViewOnly ? ('primary' as const) : extremeGasFeeSignButtonType),
-    [isViewOnly, extremeGasFeeSignButtonType]
-  )
-  // Linking a new fee payer to the Safe and an extreme fee are warnings, unless a safety check
-  // already calls for more
-  const holdToProceedButtonType =
-    dappVerificationHoldButtonType === 'primary' &&
-    (isLinkingNewFeePayerToSafe || signButtonType === 'warning')
-      ? 'warning'
-      : dappVerificationHoldButtonType
-
+  // View-only accounts can't sign, so skip the delay UX.
   const isExtremeGasFeeProceedDelayedForSign = isExtremeGasFeeProceedDelayed && !isViewOnly
 
   const isSignDisabled = useMemo(() => {
@@ -1022,7 +1007,6 @@ const useSign = ({
     signButtonText,
     holdToSignButtonText,
     isExtremeGasFeeActive,
-    extremeGasFeeSignButtonType: signButtonType,
     bundlerNonceDiscrepancy,
     isChooseFeePayerKeyShown,
     setIsChooseFeePayerKeyShown,

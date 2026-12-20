@@ -10,11 +10,13 @@ import SearchIcon from '@common/assets/svg/SearchIcon'
 import Input from '@common/components/Input'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
+import { getMenuItemHoverValues, MENU_ITEM_RADIUS } from '@common/components/Dropdown/styles'
 import useController from '@common/hooks/useController'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { sortNetworksByBalance } from '@common/utils/sorting'
 import ChevronDownIcon from '@legends/common/assets/svg/ChevronDownIcon'
@@ -33,10 +35,7 @@ const NetworkOption = ({
   const { theme } = useTheme()
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: {
-      from: theme.secondaryBackground,
-      to: theme.primaryBackground
-    }
+    values: getMenuItemHoverValues(theme)
   })
 
   return (
@@ -47,10 +46,10 @@ const NetworkOption = ({
         flexbox.alignCenter,
         flexbox.justifySpaceBetween,
         spacings.phTy,
-        spacings.pvTy,
+        spacings.pvSm,
         animStyle,
         {
-          borderRadius: 8
+          borderRadius: MENU_ITEM_RADIUS
         }
       ]}
       onPress={() => {
@@ -59,7 +58,7 @@ const NetworkOption = ({
     >
       <View style={flexbox.directionRow}>
         <NetworkIcon id={network.chainId.toString()} size={20} />
-        <Text fontSize={14} weight="medium" style={[spacings.mlTy, spacings.mrMd]}>
+        <Text fontSize={14} weight="medium" style={[spacings.mlSm, spacings.mrTy]}>
           {network.name}
         </Text>
       </View>
@@ -108,10 +107,7 @@ const NetworkSelector = ({
 
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: {
-      from: theme.secondaryBackground,
-      to: theme.primaryBackground
-    }
+    values: getMenuItemHoverValues(theme)
   })
 
   const onSelectNetwork = useCallback(
@@ -147,16 +143,18 @@ const NetworkSelector = ({
   const searchInput = isExpanded && (
     <Input
       containerStyle={spacings.mvMi}
+      // A filled grey pill, like the search field
+      borderless
       inputWrapperStyle={{
-        borderRadius: 42,
+        borderRadius: getPillRadius(40),
         height: 40,
-        // Matches the dropdown's `minWidth: 216` in ManageCurrentlyConnectedApp.web.tsx,
-        // minus its horizontal padding (`spacings.phTy` = 8 on each side)
-        width: 200,
-        backgroundColor: theme.tertiaryBackground
+        // Matches the menu's `minWidth: 216` in ManageCurrentlyConnectedApp.web.tsx,
+        // minus its padding (`SPACING_SM` = 12 on each side)
+        width: 192,
+        backgroundColor: theme.fill
       }}
       leftIcon={() => <SearchIcon color={theme.secondaryText} />}
-      leftIconStyle={spacings.plSm}
+      leftIconStyle={spacings.pl}
       inputStyle={spacings.plTy}
       placeholder={t('Search network...')}
       value={search}
@@ -166,7 +164,8 @@ const NetworkSelector = ({
   )
 
   return (
-    <View>
+    // Shrinks with the menu when the screen is too short, so the network list scrolls instead
+    <View style={{ flexShrink: 1, minHeight: 0 }}>
       {isAbove && networkList}
       {isAbove && searchInput}
       <AnimatedPressable
@@ -176,9 +175,9 @@ const NetworkSelector = ({
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
           spacings.phTy,
-          spacings.pvTy,
+          spacings.pvSm,
           animStyle,
-          { borderRadius: 8 }
+          { borderRadius: MENU_ITEM_RADIUS }
         ]}
         onPress={() => {
           if (isExpanded) setSearch('')

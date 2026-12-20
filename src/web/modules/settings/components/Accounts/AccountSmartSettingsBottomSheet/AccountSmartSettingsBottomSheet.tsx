@@ -84,7 +84,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
       scrollViewProps={{ contentContainerStyle: { flex: 1 } }}
       isScrollEnabled={false}
       containerInnerWrapperStyles={{ flex: 1 }}
-      style={{ maxWidth: TAB_CONTENT_WIDTH * 0.85, ...spacings.pvMd }}
+      style={{ maxWidth: TAB_CONTENT_WIDTH * 0.85, ...spacings.pv }}
     >
       <>
         <SheetHeaderRow>
@@ -100,14 +100,13 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
               {canInstallAmbireSigner && isEip7702Enabled && (
                 <Alert
                   type="info"
-                  size="md"
-                  style={spacings.mbMd}
+                  style={spacings.mb}
                   customIcon={LedgerLetterIcon}
                   title={
                     <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                      <Text fontSize={14} weight="semiBold">
+                      <Alert.Text weight="semiBold">
                         {t('Extra step for Ledger devices')}
-                      </Text>
+                      </Alert.Text>
                       <Badge type="warning" text={t('Experimental')} style={spacings.mlTy} />
                     </View>
                   }
@@ -134,7 +133,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                         }
                       >
                         <Button
-                          type="info"
+                          type="primary"
                           size="small"
                           disabled={!!installStep}
                           style={spacings.mb0}
@@ -144,16 +143,16 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                       </Step>
                     )}
                     <Step number={2} title={t('Turn on the networks you want, below')} />
-                    <Text fontSize={14} appearance="secondaryText">
+                    <Alert.Text>
                       {t(
                         'Ambire Signer is not available in Ledger Wallet. Install and manage it only from these smart settings. Requires a Ledger device that supports custom apps: Nano S Plus, Stax, Flex or Nano Gen5.'
                       )}
-                    </Text>
+                    </Alert.Text>
                   </View>
                 </Alert>
               )}
 
-              <Text fontSize={14} style={[spacings.mbMd]} appearance="secondaryText">
+              <Text fontSize={14} style={[spacings.mb]} appearance="secondaryText">
                 {t(
                   'While we support multiple networks, only those that have implemented EIP-7702 are listed here. As more networks adopt this upgrade, we will update the list to reflect broader availability.'
                 )}
@@ -162,8 +161,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
               {!!unsupportedLedgerTitle && (
                 <Alert
                   type="warning"
-                  size="md"
-                  style={spacings.mbMd}
+                  style={spacings.mb}
                   title={unsupportedLedgerTitle}
                   text={t(
                     'Enabling or revoking them needs a small companion app that this Ledger does not allow. Managing delegation works on newer devices like Ledger Nano S Plus, Stax, Flex and Nano Gen5.'
@@ -176,12 +174,12 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                   style={[
                     {
                       borderBottomWidth: 1,
-                      borderBottomColor: theme.secondaryBorder
+                      borderBottomColor: theme.separator
                     },
                     flexbox.directionRow,
                     flexbox.alignCenter,
-                    spacings.pbTy,
-                    spacings.mbTy
+                    spacings.pbSm,
+                    spacings.mbSm
                   ]}
                 >
                   <View style={flexbox.flex1}>
@@ -193,7 +191,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                     <Button
                       type="primary"
                       size="tiny"
-                      style={[spacings.mb0, { minWidth: 78, height: 32 }]}
+                      style={[spacings.mb0, { minWidth: 78 }]}
                       onPress={enableEip7702}
                       text={t('Enable')}
                     />
@@ -205,10 +203,10 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                 style={[
                   {
                     borderBottomWidth: 1,
-                    borderBottomColor: theme.secondaryBorder
+                    borderBottomColor: theme.separator
                   },
                   flexbox.directionRow,
-                  spacings.pbMi
+                  spacings.pbTy
                 ]}
               >
                 <View style={[flexbox.flex1]}>
@@ -243,17 +241,17 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                     style={[
                       {
                         borderBottomWidth: i !== networkRows.length - 1 ? 1 : 0,
-                        borderBottomColor: theme.secondaryBorder
+                        borderBottomColor: theme.separator
                       },
                       flexbox.directionRow,
                       flexbox.alignCenter,
-                      spacings.pvTy
+                      spacings.pvSm
                     ]}
                   >
                     <View style={[flexbox.flex1]}>
                       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                         <NetworkIcon id={net.chainId.toString()} />
-                        <Text style={spacings.mlTy} fontSize={14}>
+                        <Text style={spacings.mlSm} fontSize={14}>
                           {net.name}
                         </Text>
                       </View>
@@ -296,17 +294,13 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                           }
                         >
                           <Button
-                            type={!delegatedContract ? 'success' : 'danger'}
-                            size="tiny"
+                            type={!delegatedContract ? 'secondary' : 'danger'}
+                            size="small"
                             style={[
                               spacings.mb0,
-                              { minWidth: 78, height: 32 },
+                              { minWidth: 78 },
                               // A light green Enable, to match the light red Revoke
-                              !delegatedContract && {
-                                backgroundColor: theme.successBackground,
-                                borderWidth: 1,
-                                borderColor: theme.successDecorative
-                              }
+                              !delegatedContract && { backgroundColor: theme.successBackground }
                             ]}
                             textStyle={!delegatedContract && { color: theme.successText }}
                             // An unsupported Ledger can't sign either, as the warning above explains
@@ -327,13 +321,12 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
             </>
           ) : (
             <View>
-              <Alert type="info" size="md">
-                <Text fontSize={16} appearance="infoText">
-                  {t(
-                    'Turning EOAs into Smart is only available for hot wallets (a wallet whose key is directly imported into the extension)'
-                  )}
-                </Text>
-              </Alert>
+              <Alert
+                type="info"
+                text={t(
+                  'Turning EOAs into Smart is only available for hot wallets (a wallet whose key is directly imported into the extension)'
+                )}
+              />
             </View>
           )}
         </Authorization7702>

@@ -8,7 +8,7 @@ import { captureException } from '@common/config/analytics/CrashAnalytics.web'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 import { browser, engine, isSafari } from '@web/constants/browserapi'
@@ -225,7 +225,7 @@ const QrScannerWithPermission = ({
         style={[
           flexbox.flex1,
           flexbox.justifyCenter,
-          common.borderRadiusPrimary,
+          { borderRadius: BORDER_RADIUS_INNER_CARD },
           spacings.pv,
           spacings.ph,
           {
@@ -280,7 +280,7 @@ const QrScannerWithPermission = ({
     <View
       style={[
         flexbox.flex1,
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_INNER_CARD },
         {
           height: 290,
           overflow: 'hidden',

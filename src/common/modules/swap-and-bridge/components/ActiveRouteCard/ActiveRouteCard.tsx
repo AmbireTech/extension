@@ -124,7 +124,7 @@ const ActiveRouteCard = ({ activeRoute }: { activeRoute: SwapAndBridgeActiveRout
   }, [activeRoute])
 
   return (
-    <Panel spacingsSize="small" style={getPanelContainerStyle()}>
+    <Panel style={getPanelContainerStyle()}>
       {(activeRoute.routeStatus === 'completed' || activeRoute.routeStatus === 'refunded') && (
         <IconButton
           surface="filled"

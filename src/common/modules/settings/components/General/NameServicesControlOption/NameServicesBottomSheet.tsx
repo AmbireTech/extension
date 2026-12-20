@@ -36,12 +36,12 @@ const NAME_SERVICE_EXAMPLES: Record<NameServiceId, string> = {
 const NameServiceRowComponent = ({
   id,
   isEnabled,
-  isFirst,
+  hasSeparator,
   setNameServiceEnabled
 }: {
   id: NameServiceId
   isEnabled: boolean
-  isFirst: boolean
+  hasSeparator: boolean
   setNameServiceEnabled: (id: NameServiceId, isEnabled: boolean) => void
 }) => {
   const { t } = useTranslation()
@@ -55,7 +55,7 @@ const NameServiceRowComponent = ({
       icon={<NameServiceIcon id={id} />}
       title={NAME_SERVICE_LABELS[id]}
       subtitle={t('Names like {{examples}}', { examples: NAME_SERVICE_EXAMPLES[id] })}
-      isFirst={isFirst}
+      hasSeparator={hasSeparator}
       isOn={isEnabled}
       onToggle={onToggle}
       toggleTestID={`name-service-${id}-toggle`}
@@ -99,7 +99,7 @@ const NameServicesBottomSheet = ({
       HeaderComponent={headerComponent}
       style={SHEET_STYLE}
     >
-      <Text fontSize={13} appearance="secondaryText" style={spacings.mbTy}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mbTy}>
         {t(SETTINGS_ITEMS.nameServices.description)}
       </Text>
       <View style={[GROUPED_CARD_STYLE, { backgroundColor: theme.secondaryBackground }]}>
@@ -108,7 +108,7 @@ const NameServicesBottomSheet = ({
             key={id}
             id={id}
             isEnabled={!disabledNameServiceIds.includes(id)}
-            isFirst={index === 0}
+            hasSeparator={index < NAME_SERVICE_IDS.length - 1}
             setNameServiceEnabled={setNameServiceEnabled}
           />
         ))}
@@ -119,7 +119,7 @@ const NameServicesBottomSheet = ({
         testID="name-services-privacy-link"
         {...bindLinkAnim}
       >
-        <Text fontSize={13} weight="medium" color={theme.linkText}>
+        <Text fontSize={14} weight="medium" color={theme.linkText}>
           {t('Privacy options for names')}
         </Text>
       </AnimatedPressable>

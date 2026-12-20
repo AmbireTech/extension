@@ -24,7 +24,7 @@ type Props = {
   infoTooltip?: string
   onPress: () => void
   disabled: boolean
-  type?: 'secondary' | 'tertiary'
+  type?: 'secondary'
   size?: 'regular' | 'smaller' | 'large'
   style?: ViewStyle
   testID: string

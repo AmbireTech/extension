@@ -38,7 +38,7 @@ const SeedPhraseImportScreen = () => {
   const { goToPrevRoute } = useOnboardingNavigation()
   const { t } = useTranslation()
 
-  const { theme, styles } = useTheme(getStyles)
+  const { styles } = useTheme(getStyles)
 
   return (
     <MobileLayoutContainer
@@ -99,7 +99,6 @@ const SeedPhraseImportScreen = () => {
                     {...NO_AUTOFILL_PROPS}
                     testID="input-passphrase"
                     onBlur={onBlur}
-                    backgroundColor={theme.secondaryBackground}
                     onChangeText={onChange}
                     value={value}
                     placeholder="Passphrase"

@@ -4,7 +4,6 @@ import { View, ViewStyle } from 'react-native'
 
 import AmbireLogoMono from '@common/assets/svg/AmbireLogoMono'
 import DashboardIcon from '@common/assets/svg/DashboardIcon'
-import GlassView from '@common/components/GlassView'
 import HeaderButton from '@common/components/HeaderButton'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
@@ -18,6 +17,7 @@ import useSettingsPages from '@common/modules/settings/hooks/useSettingsPages'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
+import { getSettingsCardStyle } from '../../contexts/SettingsRoutesContext/styles'
 import getStyles from './styles'
 
 // Fills the rest of the sidebar, so the links below the search still scroll
@@ -45,26 +45,20 @@ const Sidebar = ({ activeLink }: { activeLink?: string }) => {
     }
   }, [isDashboardPreviousPage, isTransferPreviousPage, validBackRoute])
 
-  const glassViewStyle: ViewStyle & React.CSSProperties = {
-    flexDirection: 'column',
-    paddingLeft: SPACING_TY,
-    paddingBottom: SPACING_TY,
-    paddingRight: SPACING_TY,
-    height: '100%',
-    display: 'flex'
-  }
-
   return (
-    <View
-      style={{
-        ...spacings.pbLg,
-        ...spacings.mlTy,
-        ...spacings.mvTy,
-        height: '100%',
-        position: 'relative'
-      }}
-    >
-      <GlassView cssStyle={glassViewStyle} style={glassViewStyle}>
+    <View style={{ ...spacings.ml, height: '100%', position: 'relative' }}>
+      <View
+        style={[
+          getSettingsCardStyle(theme),
+          {
+            flexDirection: 'column',
+            paddingLeft: SPACING_TY,
+            paddingBottom: SPACING_TY,
+            paddingRight: SPACING_TY,
+            height: '100%'
+          }
+        ]}
+      >
         <View style={styles.settingsTitleWrapper}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
             <AmbireLogoMono width={28} height={28} color={theme.neutral900} />
@@ -115,7 +109,7 @@ const Sidebar = ({ activeLink }: { activeLink?: string }) => {
             })}
           </ScrollableWrapper>
         </SettingsSearch>
-      </GlassView>
+      </View>
     </View>
   )
 }

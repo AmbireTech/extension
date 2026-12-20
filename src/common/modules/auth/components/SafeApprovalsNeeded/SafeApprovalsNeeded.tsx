@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react'
-import { View } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 
 import PlusIcon from '@common/assets/svg/PlusIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
@@ -24,6 +24,8 @@ type Props = {
   previous?: { requiredConfirmations: number; ownersCount: number }
   /** Prefixes the test ids, e.g. `safe-create` */
   testIDPrefix: string
+  /** Turns the card grey inside a sheet, as it is white on the page */
+  style?: ViewStyle
 }
 
 /**
@@ -38,7 +40,8 @@ const SafeApprovalsNeeded = ({
   onDecrease,
   onIncrease,
   previous,
-  testIDPrefix
+  testIDPrefix,
+  style
 }: Props) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
@@ -72,7 +75,7 @@ const SafeApprovalsNeeded = ({
       previous.ownersCount !== ownersCount)
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, style]}>
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}>
         <View style={[flexbox.flex1, spacings.mrSm]}>
           <Text
@@ -127,7 +130,7 @@ const SafeApprovalsNeeded = ({
       <View style={styles.divider} />
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}>
         <InfoIcon width={18} height={18} color={theme.iconPrimary} />
-        <Text fontSize={14} appearance="secondaryText" style={[flexbox.flex1, spacings.mlTy]}>
+        <Text fontSize={14} appearance="secondaryText" style={[flexbox.flex1, spacings.mlSm]}>
           {description}
         </Text>
       </View>

@@ -25,6 +25,7 @@ import { getUiType } from '@common/utils/uiType'
 
 import DashboardPageScrollContainer from '../DashboardPageScrollContainer'
 import { TabType } from '../TabsAndSearch/Tabs/Tab/Tab'
+import GasTankRow from './GasTankRow'
 import HiddenTokensFooter from './HiddenTokensFooter'
 import OtherTokensSummary from './OtherTokensSummary'
 import TokenItem from './TokenItem'
@@ -49,6 +50,7 @@ interface Props {
     [key: string]: boolean
   }
   dashboardNetworkFilterName: string | null
+  openGasTankModal: () => void
 }
 
 // if any of the post amount (during simulation) or the current state
@@ -131,7 +133,7 @@ const isCollapsibleToken = (
 
 const { isPopup } = getUiType()
 
-const Tokens = ({ openTab, initTab, dashboardNetworkFilterName }: Props) => {
+const Tokens = ({ openTab, initTab, dashboardNetworkFilterName, openGasTankModal }: Props) => {
   const { t } = useTranslation()
   const { state: networks } = useController('NetworksController', selectNetworks)
   const { state: isTokenPricesEnabled } = useController(
@@ -274,14 +276,7 @@ const Tokens = ({ openTab, initTab, dashboardNetworkFilterName }: Props) => {
     })
 
     return decorated.map(({ token }) => token)
-  }, [
-    tokens,
-    networks,
-    customTokenKeys,
-    userHasNoBalance,
-    isPortfolioAllReady,
-    balancesInUSD
-  ])
+  }, [tokens, networks, customTokenKeys, userHasNoBalance, isPortfolioAllReady, balancesInUSD])
 
   const { visibleTokens, dustTokens } = useMemo(() => {
     if (userHasNoBalance || searchValue.length > 0) {
@@ -343,6 +338,11 @@ const Tokens = ({ openTab, initTab, dashboardNetworkFilterName }: Props) => {
   const listData = useMemo(() => {
     const data: any[] = []
 
+    // First, above the tokens and their skeletons. Search results show only what matches
+    if (showTokens && !searchValue) {
+      data.push('gas-tank')
+    }
+
     // Skeleton 1, order matters
     if (!hasAnyTokens && !isPortfolioAllReady) {
       data.push('skeleton')
@@ -375,13 +375,23 @@ const Tokens = ({ openTab, initTab, dashboardNetworkFilterName }: Props) => {
     }
 
     return data
-  }, [hasAnyTokens, isPortfolioAllReady, showTokens, visibleTokens, dustTokens, isDustExpanded])
+  }, [
+    hasAnyTokens,
+    isPortfolioAllReady,
+    showTokens,
+    searchValue,
+    visibleTokens,
+    dustTokens,
+    isDustExpanded
+  ])
 
   const expandDust = useCallback(() => setIsDustExpanded(true), [])
   const collapseDust = useCallback(() => setIsDustExpanded(false), [])
 
   const renderItem = useCallback(
     ({ item }: any) => {
+      if (item === 'gas-tank') return <GasTankRow onPress={openGasTankModal} />
+
       if (item === 'empty') {
         return (
           <TokensEmptyState
@@ -447,7 +457,8 @@ const Tokens = ({ openTab, initTab, dashboardNetworkFilterName }: Props) => {
       dustTotalUSD,
       expandDust,
       collapseDust,
-      getTokenPendingDelivery
+      getTokenPendingDelivery,
+      openGasTankModal
     ]
   )
 

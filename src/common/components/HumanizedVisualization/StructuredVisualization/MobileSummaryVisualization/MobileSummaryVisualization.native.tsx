@@ -11,7 +11,7 @@ import {
 } from '@common/components/HumanizedVisualization/StructuredVisualization/helpers'
 import Text from '@common/components/Text'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import common, { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 
@@ -34,7 +34,7 @@ const MobileSummaryVisualization = ({
     () => ({
       width: dappIconSize,
       height: dappIconSize,
-      borderRadius: dappIconSize / 2
+      borderRadius: getIconTileRadius(dappIconSize)
     }),
     [dappIconSize]
   )

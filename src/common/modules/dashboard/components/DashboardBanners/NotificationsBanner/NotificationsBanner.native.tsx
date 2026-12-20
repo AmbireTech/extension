@@ -9,7 +9,6 @@ import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useToast from '@common/hooks/useToast'
-import spacings from '@common/styles/spacings'
 import NotificationPermissionSheet from '@mobile/modules/notifications/components/NotificationPermissionSheet'
 import { IS_NOTIFICATIONS_BANNER_DISMISSED_STORAGE_KEY } from '@mobile/modules/notifications/constants'
 import useNotificationPermission from '@mobile/modules/notifications/hooks/useNotificationPermission'
@@ -111,7 +110,6 @@ const NotificationsBanner = () => {
         onPress={openSheet}
         onCloseIconPress={handleDismiss}
         // The same as the top padding, so the single row sits in the middle
-        style={spacings.pbTy}
       />
       <NotificationPermissionSheet
         sheetRef={sheetRef}

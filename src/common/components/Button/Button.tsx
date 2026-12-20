@@ -2,14 +2,14 @@ import React, { useCallback, useMemo } from 'react'
 import { Animated, ColorValue, PressableProps, TextStyle, ViewStyle } from 'react-native'
 
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import { AnimatedPressable, useCustomHover, useMultiHover } from '@common/hooks/useHover'
 import { AnimatedText } from '@common/hooks/useHover/useHover'
 import { AnimationValues } from '@common/hooks/useHover/useMultiHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import useOnEnterKeyPress from '@web/hooks/useOnEnterKeyPress'
 
@@ -18,21 +18,17 @@ import getStyles from './styles'
 
 export { BUTTON_HEIGHT } from './styles'
 
-type ButtonTypes =
-  | 'primary'
-  | 'secondary'
-  | 'tertiary'
-  // Use danger if the button is a secondary action and dangerFilled
-  // if it's the primary action on the screen
-  | 'danger'
-  | 'dangerFilled'
-  | 'outline'
-  | 'ghost'
-  | 'ghost2'
-  | 'warning'
-  | 'info'
-  | 'success'
-  | 'gray'
+/**
+ * The looks of the new design:
+ * - `primary`: the accent fill. One per view
+ * - `secondary`: the grey fill, for every other action
+ * - `danger`: the red tint with red text (Cancel in a request, a destructive secondary action)
+ * - `dangerFilled`: the red fill with white text, when the destructive action is the primary one
+ * - `outline`: the accent outline with accent text, a quiet link inside a row or card
+ *   ("Reduce fee", "Tier details")
+ * - `ghost`: no fill until hovered, for a text-only action
+ */
+type ButtonTypes = 'primary' | 'secondary' | 'danger' | 'dangerFilled' | 'outline' | 'ghost'
 
 // We should rethink these sizes
 type ButtonSizes = 'regular' | 'smaller' | 'small' | 'large' | 'tiny'
@@ -42,6 +38,7 @@ export interface Props extends PressableProps {
   size?: ButtonSizes
   textStyle?: any
   textUnderline?: boolean
+  /** Colours the text, the icon and an `outline`'s border in place of the type's own colour */
   accentColor?: ColorValue
   hasBottomSpacing?: boolean
   containerStyle?: PressableProps['style']
@@ -63,12 +60,6 @@ export interface Props extends PressableProps {
   tooltipIconStyle?: ViewStyle
 }
 
-const OPACITY_ANIMATION = {
-  property: 'opacity' as keyof ViewStyle,
-  from: 1,
-  to: 0.7
-}
-
 const buttonTypesWithInnerContainer = ['ghost']
 
 const ButtonInnerContainer = ({
@@ -85,27 +76,20 @@ const ButtonInnerContainer = ({
 } & PressableProps) => {
   const { theme } = useTheme()
 
-  const buttonInnerContainerColors = useMemo(
+  const buttonInnerContainerColors: { [key in ButtonTypes]: AnimationValues[] } = useMemo(
     () => ({
       primary: [],
       secondary: [],
-      tertiary: [],
       danger: [],
       dangerFilled: [],
       outline: [],
       ghost: [
         {
           property: 'backgroundColor',
-          from: `${String(theme.neutral400)}00`,
-          to: theme.neutral400
+          from: 'transparent',
+          to: theme.fill
         }
-      ],
-      ghost2: [],
-      warning: [],
-      info: [],
-      info2: [],
-      success: [],
-      gray: []
+      ]
     }),
     [theme]
   )
@@ -123,8 +107,7 @@ const ButtonInnerContainer = ({
           flexbox.alignCenter,
           spacings.phTy,
           spacings.pvMi,
-          common.borderRadiusPrimary,
-          { height: 32 },
+          { height: 32, borderRadius: getPillRadius(32) },
           buttonInnerContainerAnimatedStyle,
           !!innerContainerStyle && innerContainerStyle(isHovered)
         ]}
@@ -212,22 +195,15 @@ const Button = ({
       secondary: [
         {
           property: 'backgroundColor',
-          from: isMobile ? theme.secondaryBackground : theme.primaryBackground,
-          to: theme.tertiaryBackground
-        }
-      ],
-      tertiary: [
-        {
-          property: 'backgroundColor',
-          from: theme.secondaryBackground,
-          to: theme.tertiaryBackground
+          from: theme.fill,
+          to: theme.fillHovered
         }
       ],
       danger: [
         {
           property: 'backgroundColor',
-          from: theme.errorBackground,
-          to: theme.errorDecorative
+          from: theme.dangerSoft,
+          to: theme.dangerSoftHovered
         }
       ],
       dangerFilled: [
@@ -240,33 +216,11 @@ const Button = ({
       outline: [
         {
           property: 'backgroundColor',
-          from: hexToRgba(theme.tertiaryBackground, 0),
-          to: hexToRgba(theme.tertiaryBackground, 1)
-        },
-        {
-          property: 'borderColor',
-          from: theme.primaryBorder,
-          to: theme.neutral400
+          from: hexToRgba(theme.primaryAccent, 0),
+          to: hexToRgba(theme.primaryAccent, 0.08)
         }
       ],
-      ghost: [],
-      ghost2: [],
-      warning: [
-        {
-          property: 'backgroundColor',
-          from: theme.warningBackground,
-          to: theme.warningText
-        }
-      ],
-      info: [OPACITY_ANIMATION],
-      success: [OPACITY_ANIMATION],
-      gray: [
-        {
-          property: 'backgroundColor',
-          from: `${String(theme.neutral400)}00`,
-          to: theme.neutral400
-        }
-      ]
+      ghost: []
     }),
     [theme]
   )
@@ -277,33 +231,12 @@ const Button = ({
   })
 
   const containerStyles: { [key in ButtonTypes]: ViewStyle } = {
-    primary: styles.buttonContainerPrimary,
-    secondary: styles.buttonContainerSecondary,
-    tertiary: styles.buttonContainerSecondary,
-    danger: styles.buttonContainerDanger,
+    primary: styles.buttonContainerFilled,
+    secondary: styles.buttonContainerFilled,
+    danger: styles.buttonContainerFilled,
+    dangerFilled: styles.buttonContainerFilled,
     outline: styles.buttonContainerOutline,
-    ghost: styles.buttonContainerGhost,
-    ghost2: {},
-    dangerFilled: {
-      backgroundColor: theme.errorFill,
-      borderWidth: 0
-    },
-    warning: {
-      borderColor: theme.warningDecorative,
-      borderWidth: 1
-    },
-    info: {
-      backgroundColor: theme.infoText,
-      borderWidth: 0
-    },
-    success: {
-      backgroundColor: theme.successText,
-      borderWidth: 0
-    },
-    gray: {
-      backgroundColor: theme.neutral400,
-      borderWidth: 0
-    }
+    ghost: styles.buttonContainerGhost
   }
 
   const containerStylesSizes: { [key in ButtonSizes]: ViewStyle } = {
@@ -314,98 +247,23 @@ const Button = ({
     tiny: styles.buttonContainerStylesSizeTiny
   }
 
-  // @ts-ignore
   const buttonTextColors: {
     [key in ButtonTypes]: AnimationValues[]
-  } = useMemo(
-    () => ({
-      primary: [
-        {
-          property: 'color',
-          from: theme.onAccent,
-          to: theme.onAccent
-        }
-      ],
-      secondary: [
-        {
-          property: 'color',
-          from: theme.primaryText,
-          to: theme.primaryText
-        }
-      ],
-      tertiary: [
-        {
-          property: 'color',
-          from: theme.primaryText,
-          to: theme.primaryText
-        }
-      ],
-      danger: [
-        {
-          property: 'color',
-          from: theme.errorText,
-          to: theme.error100
-        }
-      ],
-      dangerFilled: [
-        {
-          property: 'color',
-          from: '#fff',
-          to: '#fff'
-        }
-      ],
-      outline: [
-        {
-          property: 'color',
-          from: theme.primaryText,
-          to: theme.primaryText
-        }
-      ],
-      ghost: [
-        {
-          property: 'color',
-          from: theme.primaryText,
-          to: theme.primaryText
-        }
-      ],
-      ghost2: [
-        {
-          property: 'color',
-          from: theme.secondaryText,
-          to: theme.primaryText
-        }
-      ],
-      warning: [
-        {
-          property: 'color',
-          from: theme.warningText,
-          to: theme.warning100
-        }
-      ],
-      info: [
-        {
-          property: 'color',
-          from: theme.primaryBackground,
-          to: theme.primaryBackground
-        }
-      ],
-      success: [
-        {
-          property: 'color',
-          from: theme.primaryBackground,
-          to: theme.primaryBackground
-        }
-      ],
-      gray: [
-        {
-          property: 'color',
-          from: theme.primaryText,
-          to: theme.primaryText
-        }
-      ]
-    }),
-    [theme]
-  )
+  } = useMemo(() => {
+    const textColor = (color: ColorValue): AnimationValues[] => [
+      { property: 'color', from: color, to: color }
+    ]
+
+    return {
+      primary: textColor(theme.onAccent),
+      secondary: textColor(theme.primaryText),
+      danger: textColor(theme.errorText),
+      // White on the red fill in both themes: onAccent is dark on the dark theme
+      dangerFilled: textColor(theme.onStatusFill),
+      outline: textColor(theme.primaryAccent),
+      ghost: textColor(theme.primaryText)
+    }
+  }, [theme])
 
   const [buttonTextBind, buttonTextAnimatedStyle, isHovered] = useMultiHover({
     values: buttonTextColors[type],

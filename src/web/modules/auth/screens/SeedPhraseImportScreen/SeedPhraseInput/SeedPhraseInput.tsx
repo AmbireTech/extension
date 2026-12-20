@@ -28,6 +28,8 @@ type Props = {
  */
 const SELECTION_DATA_SET = { seedPhraseInput: 'true' }
 
+const INPUT_WRAPPER_STYLE = { backgroundColor: 'transparent' }
+
 /**
  * Lets the user type their recovery phrase and underlines the words that are not
  * valid recovery phrase words. The typed text itself is transparent and a backdrop
@@ -134,11 +136,6 @@ const SeedPhraseInput = ({
     [styles.nativeInput, theme.primaryText]
   )
 
-  const inputWrapperStyle = useMemo(
-    () => ({ backgroundColor: 'transparent', borderColor: theme.tertiaryBorder }),
-    [theme.tertiaryBorder]
-  )
-
   return (
     <TextArea
       setInputRef={setNativeInputRef}
@@ -156,7 +153,7 @@ const SeedPhraseInput = ({
       onScroll={syncBackdropScroll}
       customInputContent={backdrop}
       inputStyle={styles.inputBox}
-      inputWrapperStyle={inputWrapperStyle}
+      inputWrapperStyle={INPUT_WRAPPER_STYLE}
       nativeInputStyle={nativeInputStyle}
       placeholder={t('Write or paste your recovery phrase')}
       placeholderTextColor={theme.secondaryText}

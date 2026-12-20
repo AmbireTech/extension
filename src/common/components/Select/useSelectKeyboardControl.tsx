@@ -6,7 +6,7 @@ import usePrevious from '@common/hooks/usePrevious'
 
 import { SectionedSelectProps, SelectProps, SelectValue } from './types'
 
-type Props = Pick<SelectProps, 'size' | 'value' | 'mode' | 'renderOption'> &
+type Props = Pick<SelectProps, 'size' | 'value' | 'mode' | 'renderOption' | 'hasRoundIcon'> &
   Pick<SectionedSelectProps, 'sections'> & {
     listHeight: number
     optionHeight: number
@@ -31,6 +31,7 @@ const useSelectKeyboardControl = ({
   handleOptionSelect,
   mode,
   renderOption,
+  hasRoundIcon,
   listRef: externalListRef
 }: Props) => {
   const internalListRef = useRef(null)
@@ -325,6 +326,7 @@ const useSelectKeyboardControl = ({
           disabled={!!item?.disabled}
           size={size}
           mode={mode}
+          hasRoundIcon={hasRoundIcon}
         />
       )
     },
@@ -338,7 +340,8 @@ const useSelectKeyboardControl = ({
       handleSetHoverOut,
       sections,
       mode,
-      renderOption
+      renderOption,
+      hasRoundIcon
     ]
   )
 

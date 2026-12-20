@@ -99,10 +99,9 @@ const OneKeyConnectScreen = () => {
   }, [addToast, initAccountPicker, isReauthorization, requestId, requestsDispatch, t])
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
-          spacingsSize="small"
           type="onboarding"
           withBackButton
           onBackButtonPress={goToPrevRoute}

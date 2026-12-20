@@ -7,7 +7,7 @@ import { LeanThemeProvider } from '@common/contexts/themeContext/context'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import { DEFAULT_THEME } from '@common/styles/theme/types'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Props {
@@ -31,7 +31,7 @@ const WebviewDevServerErrorInner = ({ devUrl, isDevServerReachable }: Props) => 
         StyleSheet.absoluteFill,
         flexbox.center,
         spacings.ph,
-        { backgroundColor: theme.primaryBackground, zIndex: 100, elevation: 100 }
+        { backgroundColor: theme.pageBackground, zIndex: 100, elevation: 100 }
       ]}
     >
       <Text fontSize={20} weight="semiBold" style={[spacings.mbSm, { textAlign: 'center' }]}>
@@ -47,18 +47,18 @@ const WebviewDevServerErrorInner = ({ devUrl, isDevServerReachable }: Props) => 
       <View
         style={[
           spacings.pvSm,
-          spacings.phMd,
+          spacings.ph,
           spacings.mbLg,
-          common.borderRadiusPrimary,
-          { backgroundColor: theme.secondaryBackground }
+          { borderRadius: BORDER_RADIUS_CARD },
+          { backgroundColor: theme.primaryBackground }
         ]}
       >
-        <Text fontSize={13} weight="mono_regular" selectable>
+        <Text fontSize={14} weight="mono_regular" selectable>
           yarn dev:webview
         </Text>
       </View>
       <Text
-        fontSize={13}
+        fontSize={14}
         appearance="tertiaryText"
         style={[spacings.mbTy, { textAlign: 'center' }]}
       >

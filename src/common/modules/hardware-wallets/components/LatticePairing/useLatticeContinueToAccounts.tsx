@@ -7,7 +7,7 @@ import { useTranslation } from '@common/config/localization'
 import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks/useAccountPickerHardwareInit'
 import spacings from '@common/styles/spacings'
 
-import { LATTICE_SECONDARY_BUTTON_TYPE, LatticeStepParts } from './latticeStepLayout'
+import { LatticeStepParts } from './latticeStepLayout'
 
 import type { LatticePairing } from './useLatticePairing'
 
@@ -57,7 +57,7 @@ const useLatticeContinueToAccounts = () => {
             testID="lattice-continue-button"
           />
           <Button
-            type={LATTICE_SECONDARY_BUTTON_TYPE}
+            type="secondary"
             text={t('Use another Lattice1')}
             disabled={isContinuing || isBusy}
             onPress={switchToAnotherLattice}

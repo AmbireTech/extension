@@ -17,12 +17,15 @@ import useTheme from '@common/hooks/useTheme'
 import AddContactFormModal from '@common/modules/settings/components/AddContactFormModal'
 import useContactsSearch from '@common/modules/settings/hooks/useContactsSearch'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
   MobileLayoutWrapperMainContent
 } from '@mobile/components/MobileLayoutWrapper'
+
+/** A contact's row: 16 in and 12 above and below, filling its card */
+const CONTACT_ROW_STYLE = { ...spacings.ph, ...spacings.pvSm, borderRadius: BORDER_RADIUS_CARD }
 
 const ContactWrapper = ({ children }: { children: React.ReactNode }) => {
   const { theme } = useTheme()
@@ -30,11 +33,11 @@ const ContactWrapper = ({ children }: { children: React.ReactNode }) => {
   return (
     <View
       style={{
-        ...spacings.phMi,
-        ...spacings.pvMi,
+        // The contact row fills the card and pads itself, see `CONTACT_ROW_STYLE`
         ...spacings.mbTy,
-        backgroundColor: theme.secondaryBackground,
-        borderRadius: BORDER_RADIUS_PRIMARY
+        overflow: 'hidden',
+        backgroundColor: theme.primaryBackground,
+        borderRadius: BORDER_RADIUS_CARD
       }}
     >
       {children}
@@ -91,14 +94,11 @@ const AddressBookSettingsScreen = () => {
         <ScrollableWrapper style={flexbox.flex1} keyboardDismissMode="on-drag">
           {walletAccountsSourcedContacts.length > 0 ? (
             <View style={spacings.mbSm}>
-              <TitleAndIcon
-                title={t('My wallets')}
-                icon={WalletIcon}
-                style={{ ...spacings.pl0, ...spacings.mbMi }}
-              />
+              <TitleAndIcon title={t('My wallets')} icon={WalletIcon} />
               {walletAccountsSourcedContacts.map((contact) => (
                 <ContactWrapper key={`${contact.address}-wallet`}>
                   <AddressBookContact
+                    style={CONTACT_ROW_STYLE}
                     fontSize={16}
                     withCopy={false}
                     plainAddressMaxLength={32}
@@ -115,14 +115,11 @@ const AddressBookSettingsScreen = () => {
           ) : null}
           {manuallyAddedContacts.length > 0 ? (
             <>
-              <TitleAndIcon
-                title={t('Contacts')}
-                icon={AddressBookIcon}
-                style={{ ...spacings.pl0, ...spacings.mbMi }}
-              />
+              <TitleAndIcon title={t('Contacts')} icon={AddressBookIcon} />
               {manuallyAddedContacts.map((contact) => (
                 <ContactWrapper key={`${contact.address}-address`}>
                   <AddressBookContact
+                    style={CONTACT_ROW_STYLE}
                     testID="contact-name-text"
                     withCopy={false}
                     plainAddressMaxLength={32}

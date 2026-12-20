@@ -36,7 +36,7 @@ const TrendingTokensScreen = () => {
         data={(trendingTokens || []) as TrendingToken[]}
         renderItem={renderItem as any}
         keyExtractor={(item: TrendingToken) => item.id}
-        style={spacings.phSm}
+        style={spacings.ph}
         ListEmptyComponent={
           <View style={[flexbox.center, spacings.pv]}>
             <Text appearance="secondaryText" style={text.center}>

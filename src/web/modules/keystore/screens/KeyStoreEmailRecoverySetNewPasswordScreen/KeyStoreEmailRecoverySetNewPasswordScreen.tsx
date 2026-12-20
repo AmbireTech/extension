@@ -51,10 +51,7 @@ const KeyStoreEmailRecoverySetNewPasswordScreen = () => {
   return (
     <>
       {!!passwordResetCompleted && <PinExtension />}
-      <TabLayoutContainer
-        backgroundColor={theme.secondaryBackground}
-        header={<HeaderWithLogoOnly />}
-      >
+      <TabLayoutContainer backgroundColor={theme.brandBackground} header={<HeaderWithLogoOnly />}>
         <TabLayoutWrapperMainContent withScroll={false}>
           <Panel
             type="onboarding"
@@ -63,7 +60,6 @@ const KeyStoreEmailRecoverySetNewPasswordScreen = () => {
                 ? t('Password reset completed')
                 : t('Restore extension password')
             }
-            spacingsSize="small"
             withBackButton={!passwordResetCompleted && !emailVault.hasConfirmedRecoveryEmail}
             onBackButtonPress={handleBackButtonPress}
             step={passwordResetCompleted ? undefined : 2}

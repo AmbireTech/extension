@@ -17,7 +17,7 @@ import NotConnected from '@common/modules/explore/components/DappIcon/NotConnect
 import ManageApp from '@common/modules/explore/components/ManageApp'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Props {
@@ -71,7 +71,7 @@ const DappWebViewFooter: React.FC<Props> = ({
   }, [canGoBackInHistory, goBack, navigate, route.state])
 
   return (
-    <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.phSm, spacings.ptSm]}>
+    <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.ph, spacings.ptSm]}>
       <Pressable
         onPress={showBackButton ? goBack : handleNavigateToApps}
         style={[
@@ -100,7 +100,7 @@ const DappWebViewFooter: React.FC<Props> = ({
           spacings.phTy,
           {
             backgroundColor: theme.secondaryBackground,
-            borderRadius: BORDER_RADIUS_PRIMARY,
+            borderRadius: getPillRadius(40),
             height: 40
           }
         ]}

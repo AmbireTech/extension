@@ -8,7 +8,6 @@ import QrScanFeedbackAlert from '@common/modules/hardware-wallets/components/QrS
 import QrScannerWithPermission from '@common/modules/hardware-wallets/screens/QrScannerWithPermission'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
@@ -19,6 +18,8 @@ type Props = {
 }
 
 const SCANNER_SIZE = 280
+// Concentric with the camera scan frame's 20 corners, 2 in from the box's edges
+const SCANNER_RADIUS = 20 + 2
 
 const QrSignResponseScanner = ({ onSignatureScanned }: Props) => {
   const { isCompactLayout: withMobileLayout } = useCompactLayout()
@@ -44,7 +45,7 @@ const QrSignResponseScanner = ({ onSignatureScanned }: Props) => {
             ? {
                 width: SCANNER_SIZE + 4,
                 height: SCANNER_SIZE + 4,
-                borderRadius: BORDER_RADIUS_PRIMARY + 6,
+                borderRadius: SCANNER_RADIUS,
                 overflow: 'hidden'
               }
             : [flexbox.center, { width: '100%', maxWidth: 300 }]

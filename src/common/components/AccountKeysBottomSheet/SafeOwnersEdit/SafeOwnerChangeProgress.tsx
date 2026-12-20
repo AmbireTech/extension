@@ -229,7 +229,7 @@ const SafeOwnerChangeProgress = ({ account, previous, target, changes, onClose }
               testID={`safe-owner-change-progress-${chainId}`}
             >
               <NetworkIcon id={chainId.toString()} size={20} withTooltip={false} />
-              <Text fontSize={14} style={[spacings.mlTy, flexbox.flex1]} numberOfLines={1}>
+              <Text fontSize={14} style={[spacings.mlSm, flexbox.flex1]} numberOfLines={1}>
                 {getNetworkName(chainId)}
               </Text>
               <Badge type={STATUS_BADGE_TYPES[status]} text={getStatusText(t, status)} />

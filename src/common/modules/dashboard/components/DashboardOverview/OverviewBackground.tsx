@@ -12,7 +12,6 @@ import {
 
 import { isFirefoxBuild } from '@common/config/env'
 import useController from '@common/hooks/useController'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import { getAvatarColors } from '@common/utils/avatars'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -163,7 +162,8 @@ export function OverviewBackground({
         StyleSheet.absoluteFill,
         {
           backgroundColor: '#000000',
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          // `OVERVIEW_CARD_RADIUS`, the card's own radius (imported, it would be an import cycle)
+          borderRadius: 34,
           overflow: 'hidden'
         }
       ]}

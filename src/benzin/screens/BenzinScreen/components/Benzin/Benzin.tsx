@@ -36,10 +36,13 @@ import getExplorerLink from '@common/utils/getExplorerLink'
 const Benzin = ({
   state,
   children,
+  header,
   topContent
 }: {
   state: ReturnType<typeof useBenzin>
   children?: ReactNode
+  /** Pinned above the scrolling steps, over the background picture */
+  header?: ReactNode
   topContent?: ReactNode
 }) => {
   const { isNarrowWebLayout } = useCompactLayout()
@@ -261,6 +264,7 @@ const Benzin = ({
           />
         </View>
       )}
+      {header}
       <ScrollView
         style={flexbox.flex1}
         scrollEnabled={!isNarrowWebLayout || isNarrowWebLayoutScrollEnabled}

@@ -8,10 +8,12 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import useCowSwapAnnouncement from '@common/modules/swap-and-bridge/hooks/useCowSwapAnnouncement'
-import spacings from '@common/styles/spacings'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import spacings, { SPACING } from '@common/styles/spacings'
+import common, { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
+// Concentric with the 36 small buttons 16 in from its edges, plus its 1px border
+const CARD_RADIUS = getPillRadius(36) + SPACING + 1
 const CARET_SIZE = 10
 // The caret is a rotated square, so it's as wide as its diagonal
 const CARET_HALF_WIDTH = Math.ceil((CARET_SIZE * Math.SQRT2) / 2)
@@ -60,16 +62,12 @@ const CowSwapAnnouncement = ({ openProviderSettingsModal, isHeaderOverlay = fals
   // The card is aligned to the right edge of the header, same as the settings button
   const caretCenterFromRight = HEADER_BUTTON_SIZE / 2
   // Keeps the caret on the straight part of the top border instead of the rounded corner
-  const topRightRadius = Math.min(
-    BORDER_RADIUS_PRIMARY,
-    caretCenterFromRight - CARET_HALF_WIDTH - 1
-  )
+  const topRightRadius = Math.min(CARD_RADIUS, caretCenterFromRight - CARET_HALF_WIDTH - 1)
 
   return (
     <View
       testID="swap-cow-swap-announcement"
       style={[
-        common.borderRadiusPrimary,
         common.shadowPrimary,
         spacings.ph,
         spacings.pv,
@@ -78,6 +76,7 @@ const CowSwapAnnouncement = ({ openProviderSettingsModal, isHeaderOverlay = fals
           backgroundColor: theme.secondaryBackground,
           borderWidth: 1,
           borderColor: theme.accentBorder,
+          borderRadius: CARD_RADIUS,
           borderTopRightRadius: topRightRadius,
           width: '90%'
         }

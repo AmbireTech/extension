@@ -17,7 +17,7 @@ import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import common, { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** How much hidden content (px) it takes to show the hint, so a rounding gap doesn't */
@@ -126,7 +126,8 @@ const ScrollableWithMoreHint = ({
               spacings.phSm,
               spacings.pvTy,
               { marginBottom: hintBottom },
-              common.borderRadiusPrimary,
+              // A pill: 12px text (about 16 tall) + 2 × 8 padding
+              { borderRadius: getPillRadius(16 + SPACING_TY * 2) },
               common.shadowSecondary,
               { backgroundColor: theme.primaryBackground }
             ]}

@@ -59,7 +59,7 @@ const NetworkBottomSheet = ({ sheetRef, chainId, closeBottomSheet, openBlockExpl
       <SheetHeaderRow style={spacings.mbLg}>
         <View style={[styles.item, spacings.pvSm, spacings.mb0]}>
           {!!chainId && <NetworkIcon size={28} id={chainId.toString()} />}
-          <Text fontSize={16} weight="medium" style={spacings.mlTy}>
+          <Text fontSize={16} weight="medium" style={spacings.mlSm}>
             {networkData?.name || t('Unknown Network')}
           </Text>
         </View>

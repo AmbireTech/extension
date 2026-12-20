@@ -125,7 +125,7 @@ const NetworksScreen = () => {
   return (
     <LayoutWrapper>
       <HeaderWithTitle displayBackButtonIn="always" />
-      <View style={[flexbox.flex1, spacings.phSm]}>
+      <View style={[flexbox.flex1, spacings.ph]}>
         <Search control={control} containerStyle={spacings.mbSm} />
         <NetworkBottomSheet
           chainId={settingsChainId}

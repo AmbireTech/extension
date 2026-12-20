@@ -17,7 +17,6 @@ import TokenIcon from '@common/components/TokenIcon'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { BigIntMath } from '@common/utils/bigint'
 import { getTokenId } from '@common/utils/token'
@@ -105,11 +104,11 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
             {
               width: 24,
               height: 24,
+              borderRadius: 12,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: theme.accentTint
-            },
-            common.borderRadiusPrimary
+            }
           ]}
         >
           <GasTankIcon width={14} height={14} color={theme.primaryAccent} />

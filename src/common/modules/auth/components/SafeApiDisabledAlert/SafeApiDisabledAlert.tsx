@@ -24,10 +24,8 @@ const SafeApiDisabledAlert = ({
   return (
     <Alert
       type="info"
-      isTypeLabelHidden
       style={style}
       title={t('Safe accounts sync is turned off')}
-      titleWeight="semiBold"
       text={
         text ||
         t(

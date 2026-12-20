@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import { View, ViewStyle } from 'react-native'
+import { View } from 'react-native'
 
 import { findMevProtectionService } from '@ambire-common/libs/mevProtection/mevProtection'
 import Text from '@common/components/Text'
@@ -12,9 +12,6 @@ import getMevProtectionUrlHost from './getMevProtectionUrlHost'
 import MevProtectionServiceIcon from './MevProtectionServiceIcon'
 import MevProtectionSetupSheet from './MevProtectionSetupSheet'
 import useSaveMevProtectionRpcUrl from './useSaveMevProtectionRpcUrl'
-
-/** The toggle's track keeps room for a label by default, which would push it off the edge */
-const TRACK_WITHOUT_LABEL_SPACE: ViewStyle = { marginRight: 0 }
 
 type Props = {
   chainId: bigint
@@ -88,7 +85,6 @@ const MevProtectionToggle = ({
         isOn={isOn}
         onToggle={handleToggle}
         disabled={isSaving}
-        trackStyle={TRACK_WITHOUT_LABEL_SPACE}
         testID="mev-protection-details-toggle"
       />
       {isSetupOpen && (
