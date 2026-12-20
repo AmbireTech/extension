@@ -135,7 +135,8 @@ const ActiveRouteCard = ({ activeRoute }: { activeRoute: SwapAndBridgeActiveRout
         />
       )}
       <Text
-        type="sectionHeading"
+        type="caption"
+        weight="medium"
         appearance="secondaryText"
         style={isMobile ? spacings.mbSm : spacings.mbMi}
       >

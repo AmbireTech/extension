@@ -44,7 +44,7 @@ const HashBlock = React.memo(function HashBlock({ hash }: { hash: VerificationHa
     <View style={spacings.mbTy}>
       <MonoBox>
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
-          <Text type="sectionHeading" appearance="secondaryText">
+          <Text type="caption" weight="medium" appearance="secondaryText">
             {t(hash.label)}
           </Text>
           <CopyText text={hash.value} iconSize={16} iconColor={theme.secondaryText} />

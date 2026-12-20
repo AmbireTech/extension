@@ -12,7 +12,7 @@ import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 // 12 on web keeps the label inside the 20 tall pill
-const RETRY_TEXT_TYPE: TextType = isMobile ? 'label' : 'sectionHeading'
+const RETRY_TEXT_TYPE: TextType = isMobile ? 'label' : 'caption'
 
 type Props = {
   onPress: () => void
@@ -99,7 +99,12 @@ const RetryButton: FC<Props> = ({ onPress, label, disabled, isLarge }) => {
       disabled={disabled}
       {...mergedBindAnim}
     >
-      <Text type={RETRY_TEXT_TYPE} color={theme.primaryAccent} style={spacings.mrMi}>
+      <Text
+        type={RETRY_TEXT_TYPE}
+        weight="medium"
+        color={theme.primaryAccent}
+        style={spacings.mrMi}
+      >
         {buttonLabel}
       </Text>
       <Animated.View style={{ transform: [{ rotateZ: rotateInterpolate }] }}>

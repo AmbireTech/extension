@@ -210,13 +210,19 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                 ]}
               >
                 <View style={[flexbox.flex1]}>
-                  <Text type="sectionHeading">{t('Network')}</Text>
+                  <Text type="caption" weight="medium">
+                    {t('Network')}
+                  </Text>
                 </View>
                 <View style={[flexbox.flex1, flexbox.alignCenter]}>
-                  <Text type="sectionHeading">{t('Delegation')}</Text>
+                  <Text type="caption" weight="medium">
+                    {t('Delegation')}
+                  </Text>
                 </View>
                 <View style={[flexbox.flex1, flexbox.alignEnd]}>
-                  <Text type="sectionHeading">{t('Action')}</Text>
+                  <Text type="caption" weight="medium">
+                    {t('Action')}
+                  </Text>
                 </View>
               </View>
               {networkRows.map(

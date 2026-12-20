@@ -161,10 +161,10 @@ const FeeInfoBottomSheet = ({
               spacings.mbMi
             ]}
           >
-            <Text type="sectionHeading" appearance="secondaryText">
+            <Text type="caption" weight="medium" appearance="secondaryText">
               {t('Total $stkWALLET held')}
             </Text>
-            <Text type="sectionHeading" appearance="secondaryText" style={spacings.mlSm}>
+            <Text type="caption" weight="medium" appearance="secondaryText" style={spacings.mlSm}>
               {t('Swap & Bridge fee')}
             </Text>
           </View>

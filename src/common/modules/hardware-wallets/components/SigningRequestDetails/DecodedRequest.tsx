@@ -97,7 +97,7 @@ const CallCard = React.memo(function CallCard({
     <View style={spacings.mbTy}>
       <MonoBox>
         {!!title && (
-          <Text type="sectionHeading" appearance="secondaryText" style={spacings.mbMi}>
+          <Text type="caption" weight="medium" appearance="secondaryText" style={spacings.mbMi}>
             {title}
           </Text>
         )}

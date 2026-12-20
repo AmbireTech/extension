@@ -41,7 +41,7 @@ export type TextType =
   | 'rowSubtitle'
   /** 14/20 medium: field labels, chips, tabs and segmented controls, banner titles */
   | 'label'
-  /** 12/16 medium: the heading above a group of rows */
+  /** 14/20 medium: the heading above a group of rows or a card. Table column headers use `caption` in medium */
   | 'sectionHeading'
   /** 12/16 regular: hints, captions, the text under a field, addresses (iOS Footnote) */
   | 'caption'
@@ -62,7 +62,7 @@ export const TEXT_TYPES: Record<
   body: { fontSize: 14, lineHeight: 20, weight: 'regular' },
   rowSubtitle: { fontSize: 14, lineHeight: 18, weight: 'regular' },
   label: { fontSize: 14, lineHeight: 20, weight: 'medium' },
-  sectionHeading: { fontSize: 12, lineHeight: 16, weight: 'medium' },
+  sectionHeading: { fontSize: 14, lineHeight: 20, weight: 'medium' },
   caption: { fontSize: 12, lineHeight: 16, weight: 'regular' },
   badge: { fontSize: 11, lineHeight: 14, weight: 'semiBold' }
 }

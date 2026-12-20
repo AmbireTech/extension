@@ -15,14 +15,15 @@ const NetworkStatusesHeader: FC<{
     // 16 in, like the rows, so the columns line up
     <View style={[flexbox.directionRow, spacings.ph]}>
       <View style={{ flex: 1.75 }}>
-        <Text type="sectionHeading" numberOfLines={1} appearance="secondaryText">
+        <Text type="caption" weight="medium" numberOfLines={1} appearance="secondaryText">
           {networkLabel}
         </Text>
       </View>
       {columns.map(({ label, flex }) => (
         <Text
           key={label}
-          type="sectionHeading"
+          type="caption"
+          weight="medium"
           numberOfLines={1}
           appearance="secondaryText"
           style={{ flex, textAlign: 'center' }}

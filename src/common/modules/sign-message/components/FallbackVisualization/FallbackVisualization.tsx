@@ -312,7 +312,7 @@ const FallbackVisualization: FC<{
                 ]}
               >
                 <Text
-                  type="sectionHeading"
+                  type="label"
                   weight={isActive ? 'semiBold' : undefined}
                   color={isActive ? theme.secondaryAccent400 : theme.secondaryText}
                 >

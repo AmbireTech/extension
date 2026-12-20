@@ -43,7 +43,8 @@ const DeFiPositionAssetsHeader: FC<Props> = ({ columns }) => {
             minWidth: 0,
             textAlign: index === columns.length - 1 ? 'right' : 'left'
           }}
-          type="sectionHeading"
+          type="caption"
+          weight="medium"
           appearance="tertiaryText"
           numberOfLines={1}
           ellipsizeMode="tail"

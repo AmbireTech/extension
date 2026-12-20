@@ -313,7 +313,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
               { borderTopWidth: 1, borderTopColor: theme.separator }
             ]}
           >
-            <Text type="sectionHeading" appearance="secondaryText" style={spacings.mbMi}>
+            <Text type="caption" weight="medium" appearance="secondaryText" style={spacings.mbMi}>
               {t('Not activated yet')}
             </Text>
             <Text type="caption" appearance="tertiaryText" numberOfLines={2}>
