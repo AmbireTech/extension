@@ -90,15 +90,15 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
         <Text style={{ ...spacings.mbTy, textAlign: 'center' }}>
           <Trans i18nKey="errorBoundaryHeading">
             Please share it with{' '}
-            <TouchableOpacity
+            <Text
+              type="label"
+              color={theme.linkText}
               onPress={() =>
                 openInTab({ url: 'https://help.ambire.com/en', shouldCloseCurrentWindow: true })
               }
             >
-              <Text type="label" color={theme.linkText}>
-                our support team
-              </Text>
-            </TouchableOpacity>{' '}
+              our support team
+            </Text>{' '}
             for faster assistance.
           </Trans>
         </Text>

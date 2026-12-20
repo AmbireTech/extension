@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { ColorValue, StyleSheet, Text as RNText, TextProps, TextStyle } from 'react-native'
+import { ColorValue, StyleSheet, Text as RNText, TextProps, TextStyle, View } from 'react-native'
 
 import { isAndroid } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
@@ -41,6 +41,13 @@ const TYPE_STYLES = Object.fromEntries(
 ) as Record<TextType, TextStyle>
 
 const LEFT_ALIGN_STYLE: TextStyle = { textAlign: 'left' }
+
+/**
+ * Whether a title or description prop is a `View`, to render it as it is rather than in a `Text`:
+ * a view inside a `Text` sits on the text's baseline on iOS, which lifts it above the line
+ */
+export const isViewElement = (node: React.ReactNode) =>
+  React.isValidElement(node) && node.type === View
 
 const Text: React.FC<Props> = ({
   type = 'body',

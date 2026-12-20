@@ -5,7 +5,7 @@ import { SvgProps } from 'react-native-svg'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import Button from '@common/components/Button'
 import SheetHeroIcon from '@common/components/SheetHeroIcon'
-import Text from '@common/components/Text'
+import Text, { isViewElement } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -58,9 +58,13 @@ const DualChoiceModal: FC<Props> = ({
         </SheetHeaderRow>
       )}
       {!!Icon && <SheetHeroIcon Icon={Icon} />}
-      <Text appearance="secondaryText" style={!!Icon && text.center}>
-        {description}
-      </Text>
+      {isViewElement(description) ? (
+        description
+      ) : (
+        <Text appearance="secondaryText" style={!!Icon && text.center}>
+          {description}
+        </Text>
+      )}
       <View style={[styles.sheetButtonsContainer, buttonsContainerStyle]}>
         {!!secondaryButtonText && !!onSecondaryButtonPress && (
           <Button

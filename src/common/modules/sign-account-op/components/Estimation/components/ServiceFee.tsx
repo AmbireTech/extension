@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { FeePaymentOption } from '@ambire-common/libs/estimate/interfaces'
 import InfoIcon from '@common/assets/svg/InfoIcon'
@@ -48,16 +48,16 @@ const ServiceFee = ({
                 {t(
                   `The selected bridge provider demands an additional service fee, paid out in ${paidByNativeValue.token?.symbol || 'Unknown token'}. `
                 )}
-                <Pressable
+                <Text
+                  weight="medium"
+                  appearance="primaryAccent"
                   onPress={() => {
                     // eslint-disable-next-line @typescript-eslint/no-floating-promises
                     openInTab({ url: 'https://help.ambire.com/en/articles/13752133-bridge-fees' })
                   }}
                 >
-                  <Text weight="medium" appearance="primaryAccent">
-                    {t('Learn more')}
-                  </Text>
-                </Pressable>
+                  {t('Learn more')}
+                </Text>
               </Text>
             )}
           </View>

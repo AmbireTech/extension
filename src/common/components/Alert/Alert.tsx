@@ -15,7 +15,7 @@ import spacings, { ICON_TEXT_GAP } from '@common/styles/spacings'
 import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-import Text, { TEXT_TYPES, TextWeight } from '../Text'
+import Text, { isViewElement, TEXT_TYPES, TextWeight } from '../Text'
 
 type AlertType = 'error' | 'warning' | 'success' | 'info'
 
@@ -139,7 +139,8 @@ const Alert = ({
     />
   )
 
-  const titleContent = !!title && <AlertText weight="medium">{title}</AlertText>
+  const titleContent =
+    !!title && (isViewElement(title) ? title : <AlertText weight="medium">{title}</AlertText>)
   const textContent = !!text && (typeof text === 'string' ? <AlertText>{text}</AlertText> : text)
   const textBelowTitle = !!titleContent && !!textContent && (
     <View style={spacings.mtMi}>{textContent}</View>

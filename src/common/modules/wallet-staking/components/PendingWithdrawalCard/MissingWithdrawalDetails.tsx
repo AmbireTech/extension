@@ -3,7 +3,6 @@ import { View } from 'react-native'
 
 import WithdrawIcon from '@common/assets/svg/WithdrawIcon'
 import Button from '@common/components/Button'
-import HoverablePressable from '@common/components/HoverablePressable'
 import Input from '@common/components/Input'
 import SupportLink from '@common/components/SupportLink'
 import Text from '@common/components/Text'
@@ -101,14 +100,13 @@ const MissingWithdrawalDetails = ({
         {!isWithdrawalsLookupEnabled && (
           <Text appearance="secondaryText" style={styles.missingDetailsLookupText}>
             {t('…or ')}
-            <HoverablePressable onPress={onEnableWithdrawalsLookup}>
-              <Text
-                type="label"
-                color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
-              >
-                {t('enable lookup')}
-              </Text>
-            </HoverablePressable>
+            <Text
+              type="label"
+              color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
+              onPress={onEnableWithdrawalsLookup}
+            >
+              {t('enable lookup')}
+            </Text>
             {t(' via the Ambire API')}
           </Text>
         )}

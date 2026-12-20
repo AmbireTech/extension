@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Animated, Keyboard, TouchableOpacity, View } from 'react-native'
+import { Animated, Keyboard, View } from 'react-native'
 
 import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import BottomSheet from '@common/components/BottomSheet'
@@ -122,16 +122,21 @@ const KeyStoreSetupScreen = () => {
               testID="keystore-setup-checkbox"
               value={agreedWithTerms}
               onValueChange={setAgreedWithTerms}
+              // Nested texts only: Checkbox wraps the label in a Text, and a View inside a Text
+              // sits on the text's baseline on iOS, which lifts the row above the circle's centre
               label={
-                <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                  <Text>I agree to the </Text>
-                  <TouchableOpacity testID="terms-of-service-btn" onPress={() => openTermsModal()}>
-                    <Text color={theme.linkText} style={{ textDecorationLine: 'underline' }}>
-                      Terms of Service
-                    </Text>
-                  </TouchableOpacity>
-                  <Text>.</Text>
-                </View>
+                <>
+                  I agree to the{' '}
+                  <Text
+                    testID="terms-of-service-btn"
+                    onPress={() => openTermsModal()}
+                    color={theme.linkText}
+                    style={{ textDecorationLine: 'underline' }}
+                  >
+                    Terms of Service
+                  </Text>
+                  .
+                </>
               }
             />
           </View>

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { SelectedAccountPortfolio } from '@ambire-common/interfaces/selectedAccount'
@@ -79,8 +79,10 @@ const GasTankInfoModal = ({
             <Text appearance="secondaryText">
               {t(
                 'You can top up and use your Gas Tank balance to pay for future transactions on any Ambire-supported network, benefiting from lower fees and the convenience of unified fee management.'
-              )}
-              <Pressable
+              )}{' '}
+              <Text
+                weight="medium"
+                appearance="primaryAccent"
                 onPress={async () => {
                   try {
                     await openInTab({
@@ -91,10 +93,8 @@ const GasTankInfoModal = ({
                   }
                 }}
               >
-                <Text weight="medium" style={[spacings.mlTy]} appearance="primaryAccent">
-                  {t('Learn more')}
-                </Text>
-              </Pressable>
+                {t('Learn more')}
+              </Text>
             </Text>
           </View>
         }

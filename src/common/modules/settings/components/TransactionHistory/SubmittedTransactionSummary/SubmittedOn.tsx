@@ -31,17 +31,11 @@ const SubmittedOn = ({ timestamp, iconSize = 32, chainId, numberOfLines = 2 }: P
         numberOfLines === 1 && flexbox.alignCenter
       ]}
     >
-      <Text
-        type="label"
-        appearance="secondaryText"
-        style={{
-          display: 'flex',
-          ...flexbox.alignCenter,
-          ...flexbox.directionRow,
-          ...spacings.mbMi
-        }}
-      >
-        {t('Submitted ')}
+      {/* A row, not a Text: the badge is a view, which sits on the text's baseline inside a Text on iOS */}
+      <View style={[flexbox.alignCenter, flexbox.directionRow, spacings.mbMi]}>
+        <Text type="label" appearance="secondaryText">
+          {t('Submitted ')}
+        </Text>
 
         <NetworkBadge
           chainId={chainId}
@@ -63,7 +57,7 @@ const SubmittedOn = ({ timestamp, iconSize = 32, chainId, numberOfLines = 2 }: P
             return networkName
           }}
         />
-      </Text>
+      </View>
 
       {date.toString() !== 'Invalid Date' && (
         <Text appearance="secondaryText" style={spacings.mrTy}>

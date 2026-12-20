@@ -1,5 +1,4 @@
 import React from 'react'
-import { TouchableOpacity } from 'react-native'
 
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -13,22 +12,22 @@ interface Props {
   label?: string
 }
 
-/** Opens the help centre in a tab. Meant to be rendered inline, inside a sentence. */
+/**
+ * Opens the help centre in a tab. Meant to be rendered inline, inside a sentence. A pressable Text,
+ * not a Text in a pressable: a view inside a Text sits on the text's baseline on iOS, above the line
+ */
 const SupportLink = ({ label }: Props) => {
   const { t } = useTranslation()
   const { theme, themeType } = useTheme()
 
   return (
-    <TouchableOpacity
+    <Text
+      type="label"
+      color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
       onPress={() => openInTab({ url: SUPPORT_URL, shouldCloseCurrentWindow: true })}
     >
-      <Text
-        type="label"
-        color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
-      >
-        {label || t('contact Support')}
-      </Text>
-    </TouchableOpacity>
+      {label || t('contact Support')}
+    </Text>
   )
 }
 
