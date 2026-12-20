@@ -5,6 +5,8 @@ import Text from '@common/components/Text'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
+import { NAME_COLUMN_FLEX } from './NetworkStatusRow'
+
 /** The statuses table header, with columns sized like the rows. */
 const NetworkStatusesHeader: FC<{
   networkLabel: string
@@ -14,7 +16,7 @@ const NetworkStatusesHeader: FC<{
     // The sheet's fixed header already sets it apart from the rows, with its own gap
     // 16 in, like the rows, so the columns line up
     <View style={[flexbox.directionRow, spacings.ph]}>
-      <View style={{ flex: 1.75 }}>
+      <View style={{ flex: NAME_COLUMN_FLEX }}>
         <Text type="caption" weight="medium" numberOfLines={1} appearance="secondaryText">
           {networkLabel}
         </Text>

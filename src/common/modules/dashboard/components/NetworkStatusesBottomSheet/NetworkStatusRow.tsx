@@ -33,11 +33,17 @@ const LastUpdatedAtElapsed: FC<{ lastUpdatedAt?: number }> = ({ lastUpdatedAt })
   if (!lastUpdatedAt) return null
 
   return (
-    <Text type="rowSubtitle" appearance="secondaryText">
+    <Text type="caption" appearance="secondaryText" numberOfLines={1}>
       {elapsed}
     </Text>
   )
 }
+
+/** The share of the row the network's name takes. Wider on a phone, so a name fits next to the times */
+export const NAME_COLUMN_FLEX = isMobile ? 2.75 : 1.75
+/** The share of the row the total time takes, the same in the header */
+export const TOTAL_TIME_COLUMN_FLEX = isMobile ? 1 : 1.5
+const NETWORK_ICON_SIZE = isMobile ? 24 : 32
 
 /** A pill in a network's row. `label`, when given, replaces the time. */
 export const Cell: FC<{
@@ -55,7 +61,7 @@ export const Cell: FC<{
         ...spacings.pvMi,
         // 22 tall: the badge's 14 line plus 4 above and below
         borderRadius: getPillRadius(22),
-        minWidth: isMobile ? 52 : 60,
+        minWidth: isMobile ? 44 : 60,
         alignItems: 'center'
       }}
     >
@@ -118,10 +124,19 @@ export const NetworkStatusRowShell: FC<{
       ]}
     >
       {/* Network data */}
-      <View style={[{ flex: 1.75 }, flexbox.directionRow, flexbox.alignCenter]}>
-        <NetworkIcon id={networkKey} size={32} scale={0.7} style={spacings.mrSm} />
-        <View>
-          <Text type="rowTitle">{name}</Text>
+      <View style={[{ flex: NAME_COLUMN_FLEX }, flexbox.directionRow, flexbox.alignCenter]}>
+        <NetworkIcon
+          id={networkKey}
+          size={NETWORK_ICON_SIZE}
+          scale={0.7}
+          style={isMobile ? spacings.mrTy : spacings.mrSm}
+        />
+        {/* A dev-only table, so it's denser than the app: names 14, the rest 12 or smaller. The
+          column shrinks, so a long name ends in "…" instead of running into the times */}
+        <View style={{ flexShrink: 1, minWidth: 0 }}>
+          <Text type="label" numberOfLines={1}>
+            {name}
+          </Text>
           <LastUpdatedAtElapsed lastUpdatedAt={lastUpdatedAt} />
         </View>
       </View>
@@ -164,7 +179,7 @@ const NetworkStatusRow: FC<{
             backgroundColor="transparent"
             time={totalTime}
             color={theme.secondaryText}
-            style={isMobile ? {} : { flex: 1.5 }}
+            style={{ flex: TOTAL_TIME_COLUMN_FLEX }}
           />
           <Cell
             backgroundColor={discoveryStyle.backgroundColor}
