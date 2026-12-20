@@ -58,7 +58,9 @@ const NetworkOption = ({
     >
       <View style={flexbox.directionRow}>
         <NetworkIcon id={network.chainId.toString()} size={20} />
-        <Text style={[spacings.mlSm, spacings.mrTy]}>{network.name}</Text>
+        <Text type="label" style={[spacings.mlSm, spacings.mrTy]}>
+          {network.name}
+        </Text>
       </View>
       {isSelectedNetwork && (
         <CheckCircleIcon width={16} height={16} color={theme.successDecorative} />

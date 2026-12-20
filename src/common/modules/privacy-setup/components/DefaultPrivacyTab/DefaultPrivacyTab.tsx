@@ -69,7 +69,7 @@ const DefaultPrivacyTab = () => {
             </Badge>
           )}
         </View>
-        <Text type="caption" appearance="secondaryText">
+        <Text type="rowSubtitle" appearance="secondaryText">
           {t(
             "All features are on, today's and new ones, for the best experience. In return, several services get some of your data."
           )}

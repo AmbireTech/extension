@@ -212,7 +212,7 @@ const RemoveAccount: FC<Props> = ({ account, onCancel, onRemoved, onExportPress 
           <Text type="rowTitle" numberOfLines={1}>
             {account.preferences.label}
           </Text>
-          <Text type="caption" appearance="secondaryText">
+          <Text type="rowSubtitle" appearance="secondaryText">
             {shortenAddress(account.addr, 13)}
           </Text>
         </View>

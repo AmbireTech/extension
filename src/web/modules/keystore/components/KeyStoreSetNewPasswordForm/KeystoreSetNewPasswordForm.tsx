@@ -55,7 +55,7 @@ const KeystoreSetNewPasswordForm = () => {
         <View style={[flexbox.alignCenter, spacings.mbXl]}>
           <ShieldLockIcon />
         </View>
-        <Text type="heading" style={spacings.mbTy}>
+        <Text type="title" style={spacings.mbTy}>
           {t('Your email is confirmed!')}
         </Text>
         <Text appearance="secondaryText" style={spacings.mbSm}>

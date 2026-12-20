@@ -97,7 +97,7 @@ const EmailForm = () => {
         <View style={[flexbox.alignCenter, spacings.mbXl]}>
           <ShieldLockIcon />
         </View>
-        <Text type="heading" style={spacings.mbTy}>
+        <Text type="title" style={spacings.mbTy}>
           {t("We don't store your extension password.")}
         </Text>
         <Text appearance="secondaryText" style={spacings.mbSm}>

@@ -237,7 +237,7 @@ const AccountSmartSettingsScreen = () => {
           />
         ) : (
           <>
-            <Text type="heading" style={spacings.mbTy}>
+            <Text type="sectionHeading" appearance="secondaryText" style={spacings.mbTy}>
               {t('Networks')}
             </Text>
             <Text appearance="secondaryText" style={spacings.mb}>

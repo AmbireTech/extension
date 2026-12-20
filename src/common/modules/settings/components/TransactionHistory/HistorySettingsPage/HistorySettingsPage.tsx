@@ -311,13 +311,19 @@ const HistorySettingsPage: FC<Props> = ({
             !!activityState?.signedMessages?.[sessionId]?.result.items?.length && (
               <View style={[flexbox.directionRow, spacings.phSm, spacings.mbTy]}>
                 <View style={flexbox.flex1}>
-                  <Text>{t('Apps')}</Text>
+                  <Text type="sectionHeading" appearance="secondaryText">
+                    {t('Apps')}
+                  </Text>
                 </View>
                 <View style={flexbox.flex1}>
-                  <Text>{t('Submitted on')}</Text>
+                  <Text type="sectionHeading" appearance="secondaryText">
+                    {t('Submitted on')}
+                  </Text>
                 </View>
                 <View style={flexbox.flex1}>
-                  <Text>{t('Sign type')}</Text>
+                  <Text type="sectionHeading" appearance="secondaryText">
+                    {t('Sign type')}
+                  </Text>
                 </View>
                 <View style={{ width: 15, height: 1 }} />
               </View>

@@ -76,7 +76,7 @@ const BackupUnlockStep = ({
     <View style={flexbox.flex1}>
       <View style={[flexbox.alignCenter, spacings.mbXl]}>
         <EditPenIcon width={32} height={32} color={theme.secondaryText} style={spacings.mb} />
-        <Text type="heading" style={[text.center, spacings.mbTy]}>
+        <Text type="title" style={[text.center, spacings.mbTy]}>
           {t('Prepare to write down your recovery phrase')}
         </Text>
         <Text appearance="secondaryText" style={text.center}>

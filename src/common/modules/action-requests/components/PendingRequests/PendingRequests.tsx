@@ -172,7 +172,7 @@ const RequestCard = React.memo(function RequestCard({
             accessibilityRole="button"
             accessibilityLabel={t('Open {{requestTitle}}', { requestTitle: title })}
           >
-            <Text type="button" appearance="linkText">
+            <Text type="label" appearance="linkText">
               {t('Open')}
             </Text>
           </HoverablePressable>

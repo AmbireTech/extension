@@ -160,7 +160,7 @@ const MaxPrivacyTab = () => {
               </Text>
             </View>
           </View>
-          <Text type="caption" appearance="secondaryText" style={spacings.mbSm}>
+          <Text type="rowSubtitle" appearance="secondaryText" style={spacings.mbSm}>
             {stillShared.description}
           </Text>
           <Button

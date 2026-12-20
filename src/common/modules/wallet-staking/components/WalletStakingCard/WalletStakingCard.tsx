@@ -78,7 +78,7 @@ const WalletStakingCard = () => {
               </View>
               <View>
                 <Text
-                  type="rowSubtitle"
+                  type="caption"
                   appearance="tertiaryText"
                   numberOfLines={1}
                   style={[text.left, spacings.mrTy]}

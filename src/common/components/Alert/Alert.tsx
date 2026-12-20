@@ -139,7 +139,7 @@ const Alert = ({
     />
   )
 
-  const titleContent = !!title && <AlertText weight="semiBold">{title}</AlertText>
+  const titleContent = !!title && <AlertText weight="medium">{title}</AlertText>
   const textContent = !!text && (typeof text === 'string' ? <AlertText>{text}</AlertText> : text)
   const textBelowTitle = !!titleContent && !!textContent && (
     <View style={spacings.mtMi}>{textContent}</View>

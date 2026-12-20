@@ -69,7 +69,9 @@ const AccountPreferences = ({
       >
         <View style={flexbox.directionRow}>
           <SettingsIcon width={20} height={20} />
-          <Text style={spacings.mlTy}>{t('Manage accounts')}</Text>
+          <Text type="label" style={spacings.mlTy}>
+            {t('Manage accounts')}
+          </Text>
         </View>
         <ChevronDownIcon
           width={16}
@@ -119,7 +121,9 @@ const AccountPreferences = ({
           }}
         >
           <CheckCircleIcon width={20} height={20} color={theme.iconPrimary} />
-          <Text style={spacings.mlTy}>{t('Connect current address')}</Text>
+          <Text type="label" style={spacings.mlTy}>
+            {t('Connect current address')}
+          </Text>
         </AnimatedPressable>
       )}
     </>

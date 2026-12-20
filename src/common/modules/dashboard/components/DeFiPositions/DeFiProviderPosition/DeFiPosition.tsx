@@ -137,7 +137,7 @@ const DeFiPosition: FC<Props> = ({
             { minWidth: 0, flexShrink: 1 }
           ]}
         >
-          <Text type="rowTitle" style={{ flexShrink: 0 }}>
+          <Text type="label" style={{ flexShrink: 0 }}>
             {name}
           </Text>
           {!!positionIndex && (

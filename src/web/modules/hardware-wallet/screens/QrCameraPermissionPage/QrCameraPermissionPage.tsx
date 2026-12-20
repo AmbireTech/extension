@@ -99,7 +99,7 @@ const QrCameraPermissionPage = () => {
           }
         ]}
       >
-        <Text type="title" appearance="primaryText" style={[spacings.mb]}>
+        <Text type="hero" appearance="primaryText" style={[spacings.mb]}>
           {title}
         </Text>
 

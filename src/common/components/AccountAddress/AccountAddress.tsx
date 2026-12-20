@@ -34,7 +34,7 @@ interface Props extends Omit<ReturnType<typeof useReverseLookup>, 'updatedAt' | 
     differingFrom?: string
   }
   withCopy?: boolean
-  /** The text type of the name and the address. Defaults to `caption` */
+  /** The text type of the name and the address. Defaults to `rowSubtitle`, a row's second line */
   textType?: TextType
   containerStyle?: ViewStyle
   withReceive?: boolean
@@ -85,7 +85,7 @@ const AccountAddress: FC<Props> = ({
   plainAddressMaxLength = 42,
   addressHighlight,
   withCopy = true,
-  textType = 'caption',
+  textType = 'rowSubtitle',
   containerStyle = {},
   withReceive = false,
   withWrap = false,

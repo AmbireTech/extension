@@ -56,7 +56,7 @@ const KeyStoreSetNewPasswordCompleted = () => {
         />
         <ShieldLockIcon />
       </View>
-      <Text type="heading" style={[spacings.mtLg, spacings.mb, text.center]}>
+      <Text type="hero" style={[spacings.mtLg, spacings.mb, text.center]}>
         {t('Your new extension password is set!')}
       </Text>
       {!isPinned ? (

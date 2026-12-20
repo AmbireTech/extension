@@ -57,7 +57,7 @@ const AppData = ({ dapp }: { dapp: Dapp }) => {
       <DappIcon dapp={dapp} />
       <View style={[flexbox.flex1, spacings.mlSm]}>
         <Text
-          type="rowTitle"
+          type="label"
           numberOfLines={1}
           dataSet={
             dapp.name.length <= MAX_APP_NAME_LENGTH

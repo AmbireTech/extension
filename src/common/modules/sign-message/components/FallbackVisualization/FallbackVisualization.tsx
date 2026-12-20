@@ -470,12 +470,12 @@ const FallbackVisualization: FC<{
             </View>
           ))}
         {content.kind === 'authorization-7702' && (
-          <Text selectable type="caption" appearance="secondaryText" style={spacings.mb}>
+          <Text selectable appearance="secondaryText" style={spacings.mb}>
             {getMessageAsText(content.message as Hex)}
           </Text>
         )}
         {(content.kind === 'message' || content.kind === 'siwe') && (
-          <Text selectable type="caption" appearance="secondaryText" style={spacings.mb}>
+          <Text selectable appearance="secondaryText" style={spacings.mb}>
             {getMessageAsText(content.message as Hex) || t('(Empty message)')}
           </Text>
         )}

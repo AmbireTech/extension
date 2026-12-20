@@ -228,7 +228,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
               <Text type="rowTitle" style={spacings.mbMi}>
                 {toggleCopy.title}
               </Text>
-              <Text type="caption" appearance="secondaryText" style={spacings.mbSm}>
+              <Text type="rowSubtitle" appearance="secondaryText" style={spacings.mbSm}>
                 {toggleCopy.description}
               </Text>
               <Button

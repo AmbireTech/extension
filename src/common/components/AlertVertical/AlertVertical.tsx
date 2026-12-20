@@ -106,8 +106,8 @@ const AlertVertical = ({
       {!!title && (
         <Text
           selectable
+          type="label"
           appearance={`${type}Text`}
-          weight="semiBold"
           style={[!!text && spacings.mbMi, { textAlign: 'center' }]}
         >
           {title}

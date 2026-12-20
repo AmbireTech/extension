@@ -230,7 +230,9 @@ const MevProtectionSetupSheet = ({
       </View>
       <View style={flexbox.flex1}>
         <Text type="rowTitle">{title}</Text>
-        <Text appearance="secondaryText">{description}</Text>
+        <Text type="rowSubtitle" appearance="secondaryText">
+          {description}
+        </Text>
       </View>
     </View>
   )
@@ -402,7 +404,7 @@ const MevProtectionSetupSheet = ({
                   onPress={() => handleOpenPersonalUrlSetup(flashbots.personalUrlSetupUrl!)}
                   style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtTy]}
                 >
-                  <Text type="caption" color={theme.linkText}>
+                  <Text type="label" color={theme.linkText}>
                     {t('Create a personal Flashbots address')}
                   </Text>
                   <OpenIcon width={12} height={12} color={theme.linkText} style={spacings.mlMi} />

@@ -49,7 +49,7 @@ const Account: FC<Props> = ({ addr, creation, preferences, style, safeCreation }
         <Text type="rowTitle" numberOfLines={1}>
           {label}
         </Text>
-        <AccountAddress {...reverseLookup} address={addr} textType="rowSubtitle" withCopy={false} />
+        <AccountAddress {...reverseLookup} address={addr} withCopy={false} />
       </View>
     </View>
   )

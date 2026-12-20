@@ -201,7 +201,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
               ? t('Private key')
               : [deviceName, storedKey?.meta?.deviceModel].filter(Boolean).join(' · ')}
           </Text>
-          <Text type="caption" appearance="secondaryText">
+          <Text type="rowSubtitle" appearance="secondaryText">
             {shortenAddress(keyToRemove.addr, 13)}
           </Text>
         </View>
@@ -240,7 +240,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
                   <Text type="rowTitle" numberOfLines={1}>
                     {account.preferences.label}
                   </Text>
-                  <Text type="caption" appearance="secondaryText">
+                  <Text type="rowSubtitle" appearance="secondaryText">
                     {shortenAddress(account.addr, 10)}
                   </Text>
                 </View>

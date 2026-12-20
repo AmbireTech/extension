@@ -194,7 +194,7 @@ export function GlobalTooltip() {
           {!!title && (
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
               <InfoIcon width={18} height={18} color={theme.infoDecorative} />
-              <Text weight="semiBold" style={[flexbox.flex1, spacings.mlTy]}>
+              <Text type="label" style={[flexbox.flex1, spacings.mlTy]}>
                 {title}
               </Text>
               {closeButton}

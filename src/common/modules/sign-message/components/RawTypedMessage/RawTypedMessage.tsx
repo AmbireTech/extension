@@ -23,10 +23,10 @@ const RawTypedMessage = ({ text, addressesStatus, style }: Props) => {
   }, [text, addressesStatus])
 
   return (
-    <Text selectable type="caption" appearance="secondaryText" style={style}>
+    <Text selectable appearance="secondaryText" style={style}>
       {parts.map((part) =>
         part.isFlagged ? (
-          <Text key={part.offset} type="caption" appearance="errorText">
+          <Text key={part.offset} appearance="errorText">
             {part.text}
           </Text>
         ) : (

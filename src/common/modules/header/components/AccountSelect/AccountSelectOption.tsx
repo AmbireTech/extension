@@ -102,12 +102,7 @@ const AccountSelectOption = ({
         <Text type="rowTitle" numberOfLines={1}>
           {account.preferences.label}
         </Text>
-        <AccountAddress
-          {...reverseLookup}
-          address={account.addr}
-          textType="rowSubtitle"
-          withCopy={false}
-        />
+        <AccountAddress {...reverseLookup} address={account.addr} withCopy={false} />
       </View>
       {isSelected && (
         <Badge type="selected" text={selectedBadgeText ?? t('Selected')} style={spacings.mlTy} />

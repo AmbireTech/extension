@@ -16,15 +16,21 @@ const AssetListHeader = ({ assetLabel = 'Token' }: Props) => {
   return (
     <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvMi]}>
       <View style={{ flex: 1.25, ...spacings.plSm }}>
-        <Text appearance="secondaryText">{t(assetLabel)}</Text>
+        <Text type="sectionHeading" appearance="secondaryText">
+          {t(assetLabel)}
+        </Text>
       </View>
       <View style={{ flex: 1.5 }}>
-        <Text appearance="secondaryText">{t('Network')}</Text>
+        <Text type="sectionHeading" appearance="secondaryText">
+          {t('Network')}
+        </Text>
       </View>
       <View
         style={{ flex: 0.4, ...flexbox.directionRow, ...flexbox.alignCenter, ...spacings.prSm }}
       >
-        <Text appearance="secondaryText">{t('Manage')}</Text>
+        <Text type="sectionHeading" appearance="secondaryText">
+          {t('Manage')}
+        </Text>
       </View>
     </View>
   )
