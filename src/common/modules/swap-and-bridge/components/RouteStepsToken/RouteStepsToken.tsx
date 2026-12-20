@@ -79,8 +79,7 @@ export const RouteStepsTokenAmount: React.FC<RouteStepsTokenAmountProps> = ({
       ]}
     >
       <Text
-        fontSize={isMobile ? 12 : 14}
-        weight="medium"
+        type="label"
         style={styles.text}
         numberOfLines={isMobile ? 1 : undefined}
         dataSet={
@@ -97,10 +96,9 @@ export const RouteStepsTokenAmount: React.FC<RouteStepsTokenAmountProps> = ({
       </Text>
       {!!amountInUsd && (
         <Text
+          type="caption"
           style={styles.text}
-          fontSize={12}
           appearance="secondaryText"
-          weight="medium"
           numberOfLines={isMobile ? 1 : undefined}
         >
           {formatDecimals(amountInUsd, 'price')}

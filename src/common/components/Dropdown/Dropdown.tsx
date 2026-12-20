@@ -208,13 +208,7 @@ const Dropdown: FC<Props> = ({
             <View style={styles.iconSlot}>
               <Icon width={MENU_ICON_SIZE} height={MENU_ICON_SIZE} color={color} />
             </View>
-            <Text
-              fontSize={17}
-              shouldScale={false}
-              color={color}
-              numberOfLines={1}
-              style={styles.itemLabel}
-            >
+            <Text color={color} numberOfLines={1} style={styles.itemLabel}>
               {item.label}
             </Text>
           </View>

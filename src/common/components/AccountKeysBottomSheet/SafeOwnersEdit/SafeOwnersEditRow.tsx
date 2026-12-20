@@ -56,7 +56,7 @@ const SafeOwnersEditRow = ({
             testID={`safe-owners-edit-undo-remove-${owner.address}`}
             style={spacings.phTy}
           >
-            <Text fontSize={14} weight="semiBold" appearance="primaryAccent">
+            <Text type="label" appearance="primaryAccent">
               {t('Undo')}
             </Text>
           </HoverablePressable>

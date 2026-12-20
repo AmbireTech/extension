@@ -44,12 +44,10 @@ const SwapAndBridgeFeeCardContent = () => {
   return (
     <>
       <View style={[styles.card, spacings.phSm, spacings.pvSm, spacings.mb]}>
-        <Text appearance="primaryText" fontSize={16} weight="semiBold">
+        <Text type="rowTitle" appearance="primaryText">
           {t('Reduce your swap & bridge fees')}
         </Text>
-        <Text appearance="secondaryText" fontSize={14}>
-          {t('Stake $WALLET and pay as little as 0%')}
-        </Text>
+        <Text appearance="secondaryText">{t('Stake $WALLET and pay as little as 0%')}</Text>
         <View
           style={[
             flexbox.directionRow,

@@ -52,13 +52,13 @@ const DualChoiceModal: FC<Props> = ({
     <View style={style}>
       {!hideHeader && (
         <SheetHeaderRow style={spacings.mbSm}>
-          <Text weight="semiBold" fontSize={18} style={text.center}>
+          <Text type="title" style={text.center}>
             {title}
           </Text>
         </SheetHeaderRow>
       )}
       {!!Icon && <SheetHeroIcon Icon={Icon} />}
-      <Text appearance="secondaryText" fontSize={14} style={!!Icon && text.center}>
+      <Text appearance="secondaryText" style={!!Icon && text.center}>
         {description}
       </Text>
       <View style={[styles.sheetButtonsContainer, buttonsContainerStyle]}>

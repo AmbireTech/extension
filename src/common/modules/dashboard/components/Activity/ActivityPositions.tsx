@@ -166,8 +166,7 @@ const ActivityPositions: FC<Props> = ({ openTab, sessionId, initTab, network }) 
                             />
                           )}
                           <Text
-                            fontSize={12}
-                            weight="semiBold"
+                            type="badge"
                             style={{ position: 'absolute' }}
                             appearance={`${banner.type as BannerType}Text`}
                           >
@@ -195,12 +194,7 @@ const ActivityPositions: FC<Props> = ({ openTab, sessionId, initTab, network }) 
         return (
           <View style={styles.noPositionsWrapper}>
             <InfoIcon width={32} height={32} color={theme.infoText} style={spacings.mtSm} />
-            <Text
-              testID="no-transaction-history-text"
-              fontSize={16}
-              weight="medium"
-              style={styles.noPositions}
-            >
+            <Text type="rowTitle" testID="no-transaction-history-text" style={styles.noPositions}>
               {!accountExplorerLink &&
                 t(
                   `Ambire doesn't retrieve transactions made${isWeb ? '\n' : ''} before installing the ${isMobile ? 'app' : 'extension'}.`
@@ -211,9 +205,8 @@ const ActivityPositions: FC<Props> = ({ openTab, sessionId, initTab, network }) 
                     `Ambire doesn't retrieve transactions made${isWeb ? '\n' : ''} before installing the ${isMobile ? 'app' : 'extension'}, but you can ${isWeb ? '\n' : ''}check your address on `
                   )}
                   <Text
-                    weight="medium"
+                    type="rowTitle"
                     color={theme.linkText}
-                    fontSize={16}
                     style={{ textDecorationLine: 'underline' }}
                     onPress={() =>
                       openInTab({

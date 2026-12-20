@@ -30,20 +30,19 @@ const Header: FC = () => {
     >
       {/* In a native sheet the header row adds the X and spaces the title itself */}
       <SheetHeaderRow style={spacings.mbTy}>
-        <Text fontSize={20} weight="medium" color={theme.primaryText}>
+        <Text type="title" color={theme.primaryText}>
           {t('Portfolio errors')}
         </Text>
       </SheetHeaderRow>
       <View
         style={[flexbox.directionRow, flexbox.alignCenter, isMobile && flexbox.justifySpaceBetween]}
       >
-        <Text fontSize={12} weight="medium" appearance="secondaryText" style={spacings.mrSm}>
+        <Text type="caption" appearance="secondaryText" style={spacings.mrSm}>
           {t('Frequent issues?')}
         </Text>
         <Pressable onPress={openHelpCenter}>
           <Text
-            fontSize={12}
-            weight="medium"
+            type="caption"
             color={theme.linkText}
             style={{
               textDecorationColor: theme.linkText,

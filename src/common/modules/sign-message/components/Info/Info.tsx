@@ -6,7 +6,6 @@ import HumanizerAddress from '@common/components/HumanizerAddress'
 import RequestingDappInfo from '@common/components/RequestingDappInfo'
 import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
-import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING, SPACING_SM } from '@common/styles/spacings'
 
@@ -20,7 +19,6 @@ const Info: FC<Props> = () => {
   const { t } = useTranslation()
   const { styles } = useTheme(getStyles)
   const { dapp, messageToSign } = useController('SignMessageController').state
-  const { responsiveSizeMultiplier } = useResponsiveActionWindow()
 
   return (
     <View>
@@ -45,17 +43,13 @@ const Info: FC<Props> = () => {
             }}
           >
             <HumanizerAddress
-              fontSize={16 * responsiveSizeMultiplier}
+              type="rowTitle"
               style={{ maxWidth: '100%' }}
               address={messageToSign.content.domain.verifyingContract}
               chainId={messageToSign.chainId}
               actionsMode="inline"
             />
-            <Text
-              fontSize={14 * responsiveSizeMultiplier}
-              appearance="secondaryText"
-              style={spacings.mlMi}
-            >
+            <Text appearance="secondaryText" style={spacings.mlMi}>
               {t('Will verify this signature')}
             </Text>
           </View>

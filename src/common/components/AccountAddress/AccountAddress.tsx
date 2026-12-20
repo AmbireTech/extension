@@ -10,7 +10,7 @@ import PlainAddressWithCopy from '@common/components/AccountAddress/PlainAddress
 import DomainBadge from '@common/components/Avatar/DomainBadge'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import IconButton, { IconButtonSize, IconButtonSurface } from '@common/components/IconButton'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useNavigation from '@common/hooks/useNavigation'
@@ -34,7 +34,8 @@ interface Props extends Omit<ReturnType<typeof useReverseLookup>, 'updatedAt' | 
     differingFrom?: string
   }
   withCopy?: boolean
-  fontSize?: number
+  /** The text type of the name and the address. Defaults to `caption` */
+  textType?: TextType
   containerStyle?: ViewStyle
   withReceive?: boolean
   withWrap?: boolean
@@ -84,7 +85,7 @@ const AccountAddress: FC<Props> = ({
   plainAddressMaxLength = 42,
   addressHighlight,
   withCopy = true,
-  fontSize = 12,
+  textType = 'caption',
   containerStyle = {},
   withReceive = false,
   withWrap = false,
@@ -158,7 +159,7 @@ const AccountAddress: FC<Props> = ({
                 color={isEnsOlderThanOneDay ? theme.iconPrimary : undefined}
               />
               <Text
-                fontSize={fontSize}
+                type={textType}
                 weight="semiBold"
                 appearance={isEnsOlderThanOneDay ? 'secondaryText' : 'primaryAccent'}
                 numberOfLines={1}
@@ -172,7 +173,7 @@ const AccountAddress: FC<Props> = ({
               </Text>
             </>
           ) : effectiveIsLoading ? (
-            <Text fontSize={12} appearance="secondaryText">
+            <Text type="caption" appearance="secondaryText">
               {t('Resolving domain...')}
             </Text>
           ) : showNoEnsData ? (
@@ -193,7 +194,7 @@ const AccountAddress: FC<Props> = ({
               <PlainAddressWithCopy
                 maxLength={getWithCopyMaxLength()}
                 address={address}
-                fontSize={fontSize}
+                textType={textType}
                 withWrap={withWrap}
                 highlight={addressHighlight}
                 searchToHighlight={searchToHighlight}
@@ -210,7 +211,7 @@ const AccountAddress: FC<Props> = ({
                 // trailing ellipsis on top of that and hide the suffix. On a narrow view
                 // the resolved name next to it gives way instead.
                 style={{ ...spacings.mlMi, ...(isNarrowWebLayout ? { flexShrink: 0 } : {}) }}
-                fontSize={fontSize}
+                textType={textType}
                 withWrap={withWrap}
                 highlight={addressHighlight}
                 searchToHighlight={searchToHighlight}
@@ -225,7 +226,7 @@ const AccountAddress: FC<Props> = ({
             maxLength={plainAddressMaxLength}
             address={address}
             hideParentheses
-            fontSize={fontSize}
+            textType={textType}
             withWrap={withWrap}
             highlight={addressHighlight}
             searchToHighlight={searchToHighlight}
@@ -239,7 +240,7 @@ const AccountAddress: FC<Props> = ({
             maxLength={plainAddressMaxLength}
             address={address}
             hideParentheses
-            fontSize={fontSize}
+            textType={textType}
             withWrap={withWrap}
             highlight={addressHighlight}
             searchToHighlight={searchToHighlight}

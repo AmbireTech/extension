@@ -46,7 +46,7 @@ const NearIdenticalAddressSuggestion = ({ suggestedAddress, setAddress }: Props)
           testID="send-form-use-near-identical-address-button"
           {...bindAnim}
         >
-          <Text fontSize={12} weight="medium" color={theme.primaryAccent}>
+          <Text type="label" color={theme.primaryAccent}>
             {t('Use {{address}}', {
               address: isValidAddress(suggestedAddress)
                 ? shortenAddress(suggestedAddress, 17, 6)

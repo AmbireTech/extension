@@ -72,18 +72,18 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: Props) => {
   if (signingStatus === 'unavailable') {
     return (
       <View style={common.fullWidth}>
-        <Text fontSize={16} weight="medium" style={[text.center, spacings.mbLg]}>
+        <Text type="rowTitle" style={[text.center, spacings.mbLg]}>
           {t("Ambire can't connect to your Lattice1.")}
         </Text>
         {/* Laid out like the Ledger connect sheet: the steps, then the illustration */}
         <View style={flexbox.alignSelfCenter}>
-          <Text weight="regular" fontSize={14} style={spacings.mbTy}>
+          <Text style={spacings.mbTy}>
             {t('1. Turn on your Lattice1 and enter its PIN to unlock it.')}
           </Text>
-          <Text weight="regular" fontSize={14} style={spacings.mbTy}>
+          <Text style={spacings.mbTy}>
             {t('2. Connect it to the internet (Wi-Fi).')}
           </Text>
-          <Text weight="regular" fontSize={14}>
+          <Text>
             {t('3. If it shows another screen, go back to its home screen.')}
           </Text>
         </View>
@@ -101,7 +101,7 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: Props) => {
   return (
     <View style={common.fullWidth}>
       {illustration}
-      <Text fontSize={16} weight="medium" style={[text.center, spacings.mbXl]}>
+      <Text type="rowTitle" style={[text.center, spacings.mbXl]}>
         {t('Connect your Lattice1 to Ambire to sign.')}
       </Text>
       {/* Once connected, signing goes on by itself */}

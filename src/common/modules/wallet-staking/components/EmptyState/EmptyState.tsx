@@ -24,7 +24,7 @@ const EmptyState = ({ onBuyWalletPress }: Props) => {
       <View style={styles.emptyIcon}>
         <InfoIcon width={64} height={64} color={theme.infoText} />
       </View>
-      <Text fontSize={16} style={styles.emptyText}>
+      <Text style={styles.emptyText}>
         {t('You don’t have any $WALLET or stkWALLET tokens in your portfolio.')}
       </Text>
       <GlassView borderRadius={BUY_WALLET_WRAPPER_RADIUS} cssStyle={{ overflow: 'hidden' }}>

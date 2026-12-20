@@ -44,7 +44,7 @@ const useLatticeContinueToAccounts = () => {
   const renderConnected = useCallback(
     ({ isBusy, switchToAnotherLattice }: LatticePairing): LatticeStepParts => ({
       content: (
-        <Text fontSize={14} weight="medium" style={spacings.mbXl}>
+        <Text style={spacings.mbXl}>
           {t('Your Lattice1 is connected.')}
         </Text>
       ),

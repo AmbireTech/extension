@@ -20,7 +20,6 @@ const ICON_TILE_STYLE = {
   borderRadius: getIconTileRadius(ICON_TILE_SIZE),
   ...flexbox.center
 }
-const SUBTITLE_STYLE = { lineHeight: 18 }
 
 interface Props {
   icon: ReactNode
@@ -68,7 +67,7 @@ const GroupedToggleRow = ({
         (!!subtitle || !!badge) && (
           <>
             {!!subtitle && (
-              <Text fontSize={14} appearance="secondaryText" style={SUBTITLE_STYLE}>
+              <Text type="rowSubtitle" appearance="secondaryText">
                 {subtitle}
               </Text>
             )}

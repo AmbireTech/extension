@@ -50,12 +50,10 @@ const LatticeConnectScreen = () => {
               Its wording is the one the signing window shows when the Lattice1 can't be reached */}
           {step === 'credentials' && (
             <>
-              <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+              <Text style={spacings.mbSm}>
                 {t('1. Turn on your Lattice1 and enter its PIN to unlock it.')}
               </Text>
-              <Text weight="medium" style={spacings.mbXl} fontSize={14}>
-                {t('2. Connect it to the internet (Wi-Fi).')}
-              </Text>
+              <Text style={spacings.mbXl}>{t('2. Connect it to the internet (Wi-Fi).')}</Text>
             </>
           )}
           {content}

@@ -95,7 +95,7 @@ const Failed: FC<FailedProps> = ({
               }}
               {...bindAnim}
             >
-              <Text fontSize={12} weight="medium" color={theme.primaryAccent} style={spacings.mrTy}>
+              <Text type="label" color={theme.primaryAccent} style={spacings.mrTy}>
                 {t('Retry')}
               </Text>
               <RetryIcon color={theme.primaryAccent} />

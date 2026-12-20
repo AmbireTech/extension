@@ -86,7 +86,7 @@ const ChangeKeystorePassword: React.FC<Props> = ({
     <>
       <View style={{ maxWidth: 440 }}>
         {!!title && (
-          <Text weight="medium" fontSize={20} style={[spacings.mtTy, spacings.mb2Xl]}>
+          <Text type="title" style={[spacings.mtTy, spacings.mb2Xl]}>
             {title}
           </Text>
         )}
@@ -181,7 +181,7 @@ const ChangeKeystorePassword: React.FC<Props> = ({
         the sheet is only as tall as what is in it, so this is the whole of the breathing room */}
         <View style={[flexbox.flex1, flexbox.center, spacings.mbLg]}>
           <ShieldLockIcon style={[flexbox.alignSelfCenter, spacings.mbXl]} />
-          <Text fontSize={16} style={text.center} appearance="secondaryText">
+          <Text style={text.center} appearance="secondaryText">
             {successText}
           </Text>
         </View>

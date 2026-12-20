@@ -13,9 +13,6 @@ import type { LatticePendingPairing } from '@common/modules/hardware-wallets/con
 import { LatticeStepParts } from './latticeStepLayout'
 import usePairingCodeSecondsLeft from './usePairingCodeSecondsLeft'
 
-// The input shows its info label at 10px, too small for the time left, which the user must notice
-const CODE_STATUS_STYLE = { fontSize: 12 }
-
 type Params = {
   /** The pairing waiting for a code, or null when the code step isn't shown */
   pendingPairing: LatticePendingPairing | null
@@ -75,7 +72,7 @@ const useLatticePairingCodeForm = ({
 
   const content = (
     <View>
-      <Text fontSize={14} weight="medium" style={spacings.mbLg}>
+      <Text style={spacings.mbLg}>
         {isReconnect
           ? t(
               'Your Lattice1 is no longer connected to Ambire. Enter the code shown on your Lattice1 to connect it again.'
@@ -94,7 +91,6 @@ const useLatticePairingCodeForm = ({
         autoCorrect={false}
         maxLength={PAIRING_CODE_LENGTH}
         info={codeStatus ?? undefined}
-        bottomLabelStyle={CODE_STATUS_STYLE}
         testID="lattice-pairing-code"
       />
     </View>

@@ -52,17 +52,14 @@ const RecoveryPhraseWords = ({ words }: { words: string[] }) => {
             }}
           >
             <Text
-              fontSize={12}
+              type="caption"
               appearance="tertiaryText"
-              weight="medium"
               style={{ lineHeight: isMobile ? 16 : 11 }}
             >
               {index + 1}.
             </Text>
           </View>
-          <Text fontSize={14} weight="medium" style={{ lineHeight: 19 }}>
-            {word}
-          </Text>
+          <Text>{word}</Text>
           {/* Drawn as views rather than the cell's own borderRight/borderBottom, because */}
           {/* per side border widths were leaking onto the next step as stray grey lines */}
           {(index + 1) % COLUMNS !== 0 && (

@@ -99,10 +99,9 @@ const Modals: FC<ModalsProps> = ({
               <DualChoiceWarningModal.Text
                 style={{ ...text.center, ...spacings.mbLg }}
                 text={t('Please wait...')}
-                weight="medium"
               />
               <DualChoiceWarningModal.Text
-                style={{ ...text.center, fontSize: 14, ...spacings.mb }}
+                style={{ ...text.center, ...spacings.mb }}
                 text={t('(Reason: paymaster is taking longer than expected)')}
               />
             </DualChoiceWarningModal.ContentWrapper>

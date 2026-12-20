@@ -148,9 +148,7 @@ const TrendingTokenDetailsScreen = () => {
       </Header.Wrapper>
       {!token || !displayToken || !formatted ? (
         <View style={[flexbox.flex1, flexbox.center, spacings.ph]}>
-          <Text fontSize={16} appearance="secondaryText">
-            {t('Trending token not found.')}
-          </Text>
+          <Text appearance="secondaryText">{t('Trending token not found.')}</Text>
         </View>
       ) : (
         <ScrollableWrapper
@@ -199,7 +197,7 @@ const TrendingTokenDetailsScreen = () => {
               coingeckoAnimStyle
             ]}
           >
-            <Text fontSize={14} weight="medium" appearance="secondaryText">
+            <Text type="label" appearance="secondaryText">
               {t('CoinGecko')}
             </Text>
             <View
@@ -211,13 +209,7 @@ const TrendingTokenDetailsScreen = () => {
                 spacings.mlXl
               ]}
             >
-              <Text
-                fontSize={14}
-                weight="medium"
-                appearance="secondaryText"
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
+              <Text type="label" appearance="secondaryText" numberOfLines={1} ellipsizeMode="tail">
                 {token.id}
               </Text>
               <View style={spacings.mlTy}>
@@ -239,9 +231,7 @@ const TrendingTokenDetailsScreen = () => {
                   }
                 ]}
               >
-                <Text fontSize={14} weight="regular" appearance="secondaryText">
-                  {token.description}
-                </Text>
+                <Text appearance="secondaryText">{token.description}</Text>
               </View>
             </>
           )}

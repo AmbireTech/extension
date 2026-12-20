@@ -41,9 +41,7 @@ const PriorityOption = ({
     >
       {({ hovered }: any) => (
         <View style={[styles.option, hovered && styles.optionHovered]}>
-          <Text fontSize={14} weight="medium">
-            {text}
-          </Text>
+          <Text>{text}</Text>
           {isSelected && <CheckIcon width={20} height={20} color={theme.primaryAccent} />}
         </View>
       )}
@@ -133,7 +131,7 @@ const SettingsModal: React.FC<Props> = ({ handleToggleSettingsMenu, settingModal
               }
             ]}
           >
-            <Text fontSize={14} weight="medium" appearance="secondaryText" style={styles.title}>
+            <Text type="sectionHeading" appearance="secondaryText" style={styles.title}>
               {t('Route priority')}
             </Text>
             <PriorityOption

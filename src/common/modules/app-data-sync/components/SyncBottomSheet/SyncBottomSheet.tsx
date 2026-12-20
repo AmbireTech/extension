@@ -64,8 +64,7 @@ const Device = ({ icon: Icon, label }: { icon: React.FC<SvgProps>; label: string
         ]}
       >
         <Text
-          fontSize={12}
-          weight="medium"
+          type="caption"
           appearance="secondaryText"
           numberOfLines={1}
           style={{ lineHeight: LABEL_LINE_HEIGHT, textAlign: 'center' }}

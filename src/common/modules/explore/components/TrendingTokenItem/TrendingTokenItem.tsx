@@ -73,20 +73,25 @@ const TrendingTokenItem = ({ token }: Props) => {
         />
       </View>
       <View style={flexbox.flex1}>
-        <Text fontSize={16} weight="semiBold" appearance="primaryText" numberOfLines={1}>
+        <Text type="rowTitle" appearance="primaryText" numberOfLines={1}>
           {token.symbol.toUpperCase()}
         </Text>
-        <Text fontSize={12} weight="number_medium" appearance="secondaryText" numberOfLines={1}>
+        <Text
+          type="rowSubtitle"
+          weight="number_medium"
+          appearance="secondaryText"
+          numberOfLines={1}
+        >
           {token.name}
         </Text>
       </View>
       <View style={[flexbox.alignEnd, { marginLeft: SPACING_SM }]}>
-        <Text fontSize={16} weight="number_bold" appearance="primaryText">
+        <Text type="rowTitle" weight="number_bold" appearance="primaryText">
           {formatDecimals(token.priceUSD, 'price')}
         </Text>
         {typeof token.priceChange24hUSD === 'number' && (
           <Text
-            fontSize={12}
+            type="rowSubtitle"
             weight="number_medium"
             appearance={token.priceChange24hUSD >= 0 ? 'successText' : 'errorText'}
           >

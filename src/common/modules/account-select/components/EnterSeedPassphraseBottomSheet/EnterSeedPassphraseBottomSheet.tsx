@@ -102,7 +102,7 @@ const EnterSeedPassphraseBottomSheet = ({
         />
       }
     >
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
+      <Text appearance="secondaryText" style={spacings.mb}>
         {description ?? t('To add accounts from this recovery phrase, enter its passphrase.')}
       </Text>
       <View
@@ -116,13 +116,13 @@ const EnterSeedPassphraseBottomSheet = ({
         ]}
       >
         <View style={[flexbox.flex1, flexbox.alignStart]}>
-          <Text fontSize={14} weight="semiBold" numberOfLines={1} style={spacings.mbMi}>
+          <Text type="rowTitle" numberOfLines={1} style={spacings.mbMi}>
             {seed.label}
           </Text>
           <PassphraseBadge passphraseLabel={seed.passphraseLabel} />
         </View>
         {accountsCount !== undefined && (
-          <Text fontSize={12} appearance="secondaryText" style={spacings.mlSm}>
+          <Text type="caption" appearance="secondaryText" style={spacings.mlSm}>
             {t('{{count}} account{{s}}', {
               count: accountsCount,
               s: accountsCount === 1 ? '' : 's'

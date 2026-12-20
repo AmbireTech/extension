@@ -64,7 +64,7 @@ const CompactMessagePreview = ({ request, humanizedMessage, style }: Props) => {
   if (request.kind === 'message') {
     return (
       <View style={style}>
-        <Text selectable fontSize={12} appearance="secondaryText">
+        <Text type="caption" selectable appearance="secondaryText">
           {plainTextMessage}
         </Text>
       </View>
@@ -96,7 +96,7 @@ const CompactMessagePreview = ({ request, humanizedMessage, style }: Props) => {
         data={visualization}
         chainId={request.meta.chainId}
         sizeMultiplierSize={0.5}
-        textSize={12}
+        textType="caption"
         imageSize={12}
         hasPadding={false}
         mode={isDetailedLayout ? 'description' : 'summary'}

@@ -21,13 +21,12 @@ interface Props {
   title: string
   titleAccessory?: React.ReactNode
   description: string
-  /** Overrides the default description size (12 on mobile or below the title, 14 on web) */
-  descriptionFontSize?: number
+  /** Overrides the description's size, which is the row subtitle's by default */
   forceDescriptionOnMobile?: boolean
   /**
    * Puts the title accessory and the description on their own rows under the title, in one column
-   * that stops before the control, so the text never runs under it. With a smaller title (14) and
-   * description (12), as for the many options of the privacy setup
+   * that stops before the control, so the text never runs under it, as for the many options of
+   * the privacy setup
    */
   isDescriptionBelow?: boolean
   testID?: string
@@ -49,7 +48,6 @@ const ControlOption: FC<Props> = ({
   title,
   titleAccessory,
   description,
-  descriptionFontSize,
   forceDescriptionOnMobile,
   isDescriptionBelow,
   readMoreLink,
@@ -83,22 +81,18 @@ const ControlOption: FC<Props> = ({
   const iconElement = isWeb && !!renderIcon && (
     <View style={{ minWidth: 24, ...flexbox.center }}>{renderIcon}</View>
   )
-  const titleTextElement = (
-    <Text fontSize={isDescriptionBelow ? 14 : 16} weight="medium">
-      {title}
-    </Text>
-  )
+  const titleTextElement = <Text type="rowTitle">{title}</Text>
   const descriptionElement = isDescriptionShown && (
     <Text
+      type="rowSubtitle"
       appearance="secondaryText"
-      fontSize={descriptionFontSize ?? (isMobile || isDescriptionBelow ? 12 : 14)}
       style={(isMobile || isDescriptionBelow) && spacings.ptMi}
     >
       {description}
       {!!readMoreLink && ' '}
       {!!readMoreLink && (
         <Text
-          fontSize={isMobile ? 12 : 14}
+          type="rowSubtitle"
           color={theme.linkText}
           style={{ textDecorationLine: 'underline' }}
           onPress={openReadMoreLink}

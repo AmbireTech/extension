@@ -42,11 +42,11 @@ const SummaryHeader = ({
           withRightSpacing
         />
       ) : (
-        <StatusBadge status={getPresentationalStatus(submittedAccountOp)} textSize={12} />
+        <StatusBadge status={getPresentationalStatus(submittedAccountOp)} />
       )}
       <View style={styles.headerMeta}>
         <Text
-          fontSize={12}
+          type="caption"
           appearance="secondaryText"
           numberOfLines={1}
           style={styles.headerMetaText}

@@ -13,6 +13,7 @@ import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
+
 import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
@@ -35,7 +36,7 @@ const selectVisibleUserRequests = (state: AllControllersMappingType['RequestsCon
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
 // `Text` resets the line height whenever it gets a custom font size
-const UPDATE_AVAILABLE_SUBTITLE_STYLE = { ...spacings.mtMi, lineHeight: 18 }
+const UPDATE_AVAILABLE_SUBTITLE_STYLE = spacings.mtMi
 
 const DashboardBanner = ({
   banner
@@ -85,11 +86,7 @@ const DashboardBanner = ({
   const subtitle = useMemo(() => {
     if (isUpdateAvailable && text) {
       return (
-        <Text
-          fontSize={isMobile ? 12 : 14}
-          appearance="secondaryText"
-          style={UPDATE_AVAILABLE_SUBTITLE_STYLE}
-        >
+        <Text type="rowSubtitle" appearance="secondaryText" style={UPDATE_AVAILABLE_SUBTITLE_STYLE}>
           {text}
         </Text>
       )
@@ -98,16 +95,15 @@ const DashboardBanner = ({
     if (!isPendingAccountOp || !meta?.chainId) return null
 
     const networkName = networks.find(({ chainId }) => chainId === meta.chainId)?.name
-    const fontSize = isMobile ? 12 : 14
 
     return (
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-        <Text fontSize={fontSize} appearance="secondaryText">
+        <Text type="rowSubtitle" appearance="secondaryText">
           {t('On')}
         </Text>
         <NetworkIcon id={meta.chainId.toString()} size={18} style={spacings.mhMi} />
         {!!networkName && (
-          <Text fontSize={fontSize} appearance="secondaryText">
+          <Text type="rowSubtitle" appearance="secondaryText">
             {networkName}
           </Text>
         )}

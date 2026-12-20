@@ -18,7 +18,7 @@ const Recipient: React.FC<Props> = (props) => {
 
   return (
     <ItemPanel style={{ ...spacings.pbTy, ...spacings.mbTy }}>
-      <Text appearance="secondaryText" fontSize={14} weight="medium" style={[spacings.mbSm]}>
+      <Text type="label" appearance="secondaryText" style={[spacings.mbSm]}>
         {t('Add recipient')}
       </Text>
       <AddressSelect {...props} bottomSheetTitle={t('Add recipient')} />

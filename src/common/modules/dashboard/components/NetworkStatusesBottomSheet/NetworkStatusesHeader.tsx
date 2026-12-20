@@ -2,7 +2,6 @@ import React, { FC } from 'react'
 import { View } from 'react-native'
 
 import Text from '@common/components/Text'
-import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -16,21 +15,15 @@ const NetworkStatusesHeader: FC<{
     // 16 in, like the rows, so the columns line up
     <View style={[flexbox.directionRow, spacings.ph]}>
       <View style={{ flex: 1.75 }}>
-        <Text
-          fontSize={isMobile ? 10 : 12}
-          numberOfLines={1}
-          weight="semiBold"
-          appearance="secondaryText"
-        >
+        <Text type="sectionHeading" numberOfLines={1} appearance="secondaryText">
           {networkLabel}
         </Text>
       </View>
       {columns.map(({ label, flex }) => (
         <Text
           key={label}
-          fontSize={isMobile ? 10 : 12}
+          type="sectionHeading"
           numberOfLines={1}
-          weight="semiBold"
           appearance="secondaryText"
           style={{ flex, textAlign: 'center' }}
         >

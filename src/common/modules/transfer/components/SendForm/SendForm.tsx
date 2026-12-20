@@ -210,11 +210,9 @@ const SendForm = ({
           },
           label: (
             <View style={flexbox.flex1}>
-              <Text fontSize={16} weight="medium">
-                {symbol}
-              </Text>
+              <Text type="rowTitle">{symbol}</Text>
               {!!networkName && (
-                <Text fontSize={12} appearance="secondaryText" style={spacings.mt0}>
+                <Text type="rowSubtitle" appearance="secondaryText" style={spacings.mt0}>
                   {'on ' + networkName}
                 </Text>
               )}

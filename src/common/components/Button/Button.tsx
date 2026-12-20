@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react'
-import { Animated, ColorValue, PressableProps, TextStyle, ViewStyle } from 'react-native'
+import { Animated, ColorValue, PressableProps, ViewStyle } from 'react-native'
 
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import { isWeb } from '@common/config/env'
@@ -270,14 +270,6 @@ const Button = ({
     forceHoveredStyle
   })
 
-  const buttonTextStylesSizes: { [key in ButtonSizes]: TextStyle } = {
-    large: styles.buttonTextStylesSizeLarge,
-    regular: styles.buttonTextStylesSizeRegular,
-    smaller: styles.buttonTextStylesSizeSmaller,
-    small: styles.buttonTextStylesSizeSmall,
-    tiny: styles.buttonTextStylesSizeTiny
-  }
-
   const [childrenScaleBind, childrenScaleAnimationStyle] = useCustomHover({
     property: 'scaleX',
     values: { from: 1, to: 1.1 }
@@ -422,7 +414,6 @@ const Button = ({
             style={[
               styles.buttonText,
               !!textUnderline && styles.buttonTextUnderline,
-              buttonTextStylesSizes[size],
               { ...buttonTextAnimatedStyle },
               !!accentColor && { color: accentColor },
               textStyle

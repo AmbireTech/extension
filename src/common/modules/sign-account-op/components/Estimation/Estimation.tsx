@@ -38,7 +38,6 @@ import { RenderSelectedOptionParams, SelectValue } from '@common/components/Sele
 import Text from '@common/components/Text'
 import TitleAndIcon from '@common/components/TitleAndIcon'
 import { isWeb } from '@common/config/env'
-import useCompactLayout from '@common/hooks/useCompactLayout'
 import useCallSignAccountOpMethod, {
   getSignAccountOpType
 } from '@common/hooks/useCallSignAccountOpMethod'
@@ -94,7 +93,6 @@ const FeeSpeedLabel = ({
   payValue?: SelectValue
 }) => {
   const { t } = useTranslation()
-  const { isCompactLayout } = useCompactLayout()
 
   return (
     <View
@@ -106,15 +104,13 @@ const FeeSpeedLabel = ({
       ]}
       testID={SPEED_TEST_IDS[speed.type]}
     >
-      {/* Matches the selected value's size where the select is boxed (mobile, narrow web) */}
-      <Text fontSize={isCompactLayout ? 14 : 12} style={spacings.mrMi}>
+      {/* The same size as the selected value */}
+      <Text style={spacings.mrMi}>
         {t(getFeeSpeedLabelText(speed))}
       </Text>
       <Text
-        fontSize={!isFeeTokenPriceUnavailable ? 14 : 12}
         style={spacings.mlMi}
         numberOfLines={1}
-        weight={!isFeeTokenPriceUnavailable ? 'regular' : 'medium'}
         appearance="secondaryText"
       >
         {!isFeeTokenPriceUnavailable
@@ -798,8 +794,7 @@ const Estimation = ({
               />
             )}
             <Text
-              fontSize={14}
-              weight="medium"
+              type="label"
               numberOfLines={1}
               testID={
                 isCustomFeeSpeedSelected
@@ -970,8 +965,7 @@ const Estimation = ({
         ]}
       >
         <Text
-          fontSize={16}
-          weight="semiBold"
+          type="rowTitle"
           numberOfLines={1}
           style={[flexbox.flex1, spacings.plTy]}
         >
@@ -1058,7 +1052,7 @@ const Estimation = ({
             flexbox.justifySpaceBetween
           ]}
         >
-          <Text fontSize={12} appearance="warningText" style={spacings.mr}>
+          <Text type="caption" appearance="warningText" style={spacings.mr}>
             {t(v1warning.title)}
           </Text>
         </View>

@@ -127,17 +127,17 @@ const GasTankModal = ({ modalRef, handleClose, portfolio, account }: Props) => {
       <ModalHeader title={t('Gas Tank')} handleClose={handleClose} />
       {isGasTankEnabled || !canUseGasTank ? (
         <View style={[flexbox.alignStart, spacings.mbLg]}>
-          <Text fontSize={16} weight="medium" style={[spacings.mbTy]}>
+          <Text style={[spacings.mbTy]}>
             {t('Use Gas Tank to cover gas fees across most chains.')}
             {!canUseGasTank && (
-              <Text appearance="warningText" fontSize={16} weight="medium">
+              <Text appearance="warningText">
                 {'\n'}
                 {disabledReason}
               </Text>
             )}
           </Text>
           <Pressable onPress={handleLearnMorePress}>
-            <Text color={theme.tertiaryText} weight="medium" underline>
+            <Text type="label" color={theme.tertiaryText} underline>
               {t('Learn more >')}
             </Text>
           </Pressable>
@@ -191,10 +191,8 @@ const GasTankModal = ({ modalRef, handleClose, portfolio, account }: Props) => {
               withNetworkIcon={false}
             />
             <View style={spacings.ml}>
-              <Text fontSize={14} appearance="secondaryText">
-                {t('Balance')}
-              </Text>
-              <Text fontSize={20} weight="number_bold" testID="gas-tank-balance">
+              <Text appearance="secondaryText">{t('Balance')}</Text>
+              <Text type="bigNumber" weight="number_bold" testID="gas-tank-balance">
                 {canUseGasTank ? `${balanceFormatted} ${token?.symbol || ''}` : '-'}
               </Text>
             </View>

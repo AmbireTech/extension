@@ -51,7 +51,7 @@ const InternalLogsScreen = () => {
       <HeaderWithTitle />
 
       <View style={[spacings.ph, spacings.ptSm]}>
-        <Text appearance="secondaryText" fontSize={12} style={spacings.mbSm}>
+        <Text type="caption" appearance="secondaryText" style={spacings.mbSm}>
           {t(
             'Toggle per-controller debug logging at runtime. Output is written to the service-worker console (Inspect the background service worker in chrome://extensions), not shown here. Toggles persist across restarts.'
           )}
@@ -90,7 +90,7 @@ const InternalLogsScreen = () => {
         ))}
 
         {!filtered.length && (
-          <Text appearance="secondaryText" fontSize={14} style={spacings.ptSm}>
+          <Text appearance="secondaryText" style={spacings.ptSm}>
             {t('No controllers match "{{query}}".', { query })}
           </Text>
         )}

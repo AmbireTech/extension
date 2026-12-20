@@ -73,8 +73,7 @@ const AmountAdjustmentIndicator = ({ info, tokenUsdPrice }: Props) => {
     >
       <InfoIcon width={12} height={12} color={theme.tertiaryText} />
       <Text
-        fontSize={12}
-        weight="medium"
+        type="caption"
         appearance="tertiaryText"
         numberOfLines={1}
         style={[spacings.mlMi, styles.text]}

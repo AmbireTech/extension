@@ -13,7 +13,7 @@ import Avatar from '@common/components/Avatar'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import TokenIcon from '@common/components/TokenIcon'
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
@@ -148,13 +148,13 @@ const PayOption = ({
       <View style={[flexbox.flex1, spacings.mlTy, spacings.mrTy]}>
         {disabledReason && !isPaidByAnotherAccount ? (
           <View>
-            <Text weight="semiBold" fontSize={14} numberOfLines={1}>
+            <Text type="label" numberOfLines={1}>
               {formattedFee}
             </Text>
             {/* One text, so the reason follows the amount and wraps onto a second line, uncut */}
-            <Text fontSize={12}>
+            <Text type="caption">
               {hasUsdAmount && `${formattedTokenAmount} `}
-              <Text fontSize={isMobile ? 10 : 12} appearance={disabledTextAppearance}>
+              <Text type="caption" appearance={disabledTextAppearance}>
                 {disabledReason}
               </Text>
             </Text>
@@ -165,11 +165,11 @@ const PayOption = ({
               {/* An option that can't pay shows only what it lacks, so its cost in USD is left out */}
               {disabledReason ? (
                 <>
-                  <Text weight="semiBold" fontSize={14} numberOfLines={1} style={spacings.mrTy}>
+                  <Text type="label" numberOfLines={1} style={spacings.mrTy}>
                     {formattedTokenAmount}
                   </Text>
                   <Text
-                    fontSize={isMobile ? 10 : 12}
+                    type="caption"
                     numberOfLines={1}
                     appearance={disabledTextAppearance}
                     style={{ flexShrink: 1 }}
@@ -180,8 +180,7 @@ const PayOption = ({
               ) : (
                 <>
                   <Text
-                    weight="semiBold"
-                    fontSize={14}
+                    type="label"
                     numberOfLines={1}
                     appearance={shouldHighlightExtremeGasFee ? 'warningText' : 'primaryText'}
                   >
@@ -189,9 +188,8 @@ const PayOption = ({
                   </Text>
                   {isPaidByAnotherAccount && hasUsdAmount && (
                     <Text
+                      type="caption"
                       appearance={shouldHighlightExtremeGasFee ? 'warningText' : 'secondaryText'}
-                      weight="medium"
-                      fontSize={12}
                       numberOfLines={1}
                       style={[spacings.mlTy, { flexShrink: 1 }]}
                     >
@@ -203,7 +201,7 @@ const PayOption = ({
               {/* Note: Under discussion */}
               {/* {showWalletBalanceBadge && (
                 <View style={styles.walletBalanceBadge}>
-                  <Text fontSize={10} weight="medium" appearance="infoText">
+                  <Text type="badge" appearance="infoText">
                     {t('in account')}
                   </Text>
                 </View>
@@ -212,8 +210,7 @@ const PayOption = ({
             {isPaidByAnotherAccount ? (
               // Only a long account name is cut, "Paid by" and the address always stay whole
               <View style={[flexbox.directionRow, flexbox.alignCenter, { gap: SPACING_MI }]}>
-                <Text
-                  fontSize={12}
+                <Text type="caption"
                   appearance="secondaryText"
                   numberOfLines={1}
                   style={{ flexShrink: 0 }}
@@ -228,7 +225,7 @@ const PayOption = ({
                   displayTypeBadge={false}
                 />
                 <Text
-                  fontSize={12}
+                  type="caption"
                   weight="semiBold"
                   numberOfLines={1}
                   style={{ flexShrink: 1, minWidth: 0 }}
@@ -236,8 +233,7 @@ const PayOption = ({
                   {paidByAccountLabel || shortenAddress(feeOption.paidBy, 13)}
                 </Text>
                 {!!paidByAccountLabel && (
-                  <Text
-                    fontSize={12}
+                  <Text type="caption"
                     appearance="secondaryText"
                     numberOfLines={1}
                     style={{ flexShrink: 0 }}
@@ -249,9 +245,8 @@ const PayOption = ({
             ) : (
               hasUsdAmount && (
                 <Text
+                  type="caption"
                   appearance={shouldHighlightExtremeGasFee ? 'warningText' : 'secondaryText'}
-                  weight="medium"
-                  fontSize={12}
                   numberOfLines={1}
                 >
                   {formattedTokenAmount}

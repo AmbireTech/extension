@@ -58,7 +58,7 @@ const EditableAccountName = ({
 
   const nameText = (
     <Text
-      fontSize={16}
+      type="rowTitle"
       appearance={name ? 'primaryText' : 'secondaryText'}
       numberOfLines={1}
       style={{ flexShrink: 1 }}

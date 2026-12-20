@@ -98,11 +98,7 @@ const PinPrompt: React.FC<Props> = ({ error, onSubmit, onCancel }) => {
 
   return (
     <View style={spacings.pbLg}>
-      <Text
-        fontSize={14}
-        appearance="secondaryText"
-        style={[spacings.mbLg, { textAlign: 'center' }]}
-      >
+      <Text appearance="secondaryText" style={[spacings.mbLg, { textAlign: 'center' }]}>
         {t('Your PIN unlocks the card for this one operation only. It is never saved.')}
       </Text>
 
@@ -116,7 +112,11 @@ const PinPrompt: React.FC<Props> = ({ error, onSubmit, onCancel }) => {
       </View>
 
       {!!error && (
-        <Text fontSize={12} appearance="errorText" style={[spacings.mbLg, { textAlign: 'center' }]}>
+        <Text
+          type="caption"
+          appearance="errorText"
+          style={[spacings.mbLg, { textAlign: 'center' }]}
+        >
           {error}
         </Text>
       )}

@@ -122,8 +122,8 @@ const SafeAccountTabs: FC<Props> = ({
               ]}
             >
               <Text
-                fontSize={14}
-                weight={isActive ? 'semiBold' : 'medium'}
+                type="sectionHeading"
+                weight={isActive ? 'semiBold' : undefined}
                 color={isActive ? theme.secondaryAccent400 : theme.secondaryText}
                 numberOfLines={1}
                 style={isSegmented ? { flexShrink: 1, textAlign: 'center' } : { flexShrink: 1 }}

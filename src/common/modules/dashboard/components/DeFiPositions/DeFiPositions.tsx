@@ -205,12 +205,7 @@ const DeFiPositions: FC<Props> = ({ openTab, initTab, sessionId, dashboardNetwor
       if (item === 'empty') {
         return (
           <>
-            <Text
-              testID="no-protocols-text"
-              fontSize={16}
-              weight="medium"
-              style={styles.noPositions}
-            >
+            <Text type="rowTitle" testID="no-protocols-text" style={styles.noPositions}>
               {!searchValue && !dashboardNetworkFilterName && t('No known protocols detected.')}
               {!searchValue &&
                 dashboardNetworkFilterName &&
@@ -224,12 +219,11 @@ const DeFiPositions: FC<Props> = ({ openTab, initTab, sessionId, dashboardNetwor
             </Text>
             {/* With auto discovery off, the alert below explains the missing protocols instead */}
             {isAutoDiscoveryEnabled && (
-              <Text testID="suggest-protocol-text" fontSize={14} style={styles.noPositions}>
+              <Text testID="suggest-protocol-text" style={styles.noPositions}>
                 {t('To suggest a protocol integration, ')}
                 <Text
                   testID="open-ticket-link"
-                  fontSize={14}
-                  weight="medium"
+                  type="label"
                   appearance="primaryAccent"
                   color={theme.linkText}
                   style={{ textDecorationLine: 'underline' }}

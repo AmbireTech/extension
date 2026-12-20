@@ -49,7 +49,11 @@ const StateButton = ({ text, testID, icon, index, isActive, onPress }: StateButt
       {...bindAnim}
     >
       {icon}
-      <Text style={[styles.text, isActive && styles.activeText]} fontSize={14}>
+      <Text
+        type="sectionHeading"
+        weight={isActive ? 'semiBold' : undefined}
+        style={[styles.text, isActive && styles.activeText]}
+      >
         {t(text)}
       </Text>
     </AnimatedPressable>

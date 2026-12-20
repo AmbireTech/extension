@@ -54,12 +54,7 @@ const SectionHeader = ({ icon, title, onPress, actionIcon, actionLabel, onAction
         ]}
       >
         {icon}
-        <Text
-          weight="semiBold"
-          fontSize={16}
-          appearance="primaryText"
-          style={{ marginLeft: SPACING_TY }}
-        >
+        <Text type="sectionHeading" appearance="primaryText" style={{ marginLeft: SPACING_TY }}>
           {title}
         </Text>
 

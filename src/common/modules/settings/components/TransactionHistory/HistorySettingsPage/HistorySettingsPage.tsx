@@ -77,11 +77,7 @@ const HistorySettingsPage: FC<Props> = ({
   const ALL_NETWORKS_OPTION = useMemo(
     () => ({
       value: 'all',
-      label: (
-        <Text weight="medium" fontSize={14}>
-          All networks
-        </Text>
-      ),
+      label: <Text>All networks</Text>,
       icon: (
         <View
           style={[
@@ -135,11 +131,7 @@ const HistorySettingsPage: FC<Props> = ({
       ALL_NETWORKS_OPTION,
       ...networks.map((n) => ({
         value: n.name,
-        label: (
-          <Text weight="medium" fontSize={14}>
-            {n.name}
-          </Text>
-        ),
+        label: <Text>{n.name}</Text>,
         icon: <NetworkIcon key={n.chainId.toString()} id={n.chainId.toString()} />
       }))
     ],
@@ -319,13 +311,13 @@ const HistorySettingsPage: FC<Props> = ({
             !!activityState?.signedMessages?.[sessionId]?.result.items?.length && (
               <View style={[flexbox.directionRow, spacings.phSm, spacings.mbTy]}>
                 <View style={flexbox.flex1}>
-                  <Text fontSize={14}>{t('Apps')}</Text>
+                  <Text>{t('Apps')}</Text>
                 </View>
                 <View style={flexbox.flex1}>
-                  <Text fontSize={14}>{t('Submitted on')}</Text>
+                  <Text>{t('Submitted on')}</Text>
                 </View>
                 <View style={flexbox.flex1}>
-                  <Text fontSize={14}>{t('Sign type')}</Text>
+                  <Text>{t('Sign type')}</Text>
                 </View>
                 <View style={{ width: 15, height: 1 }} />
               </View>

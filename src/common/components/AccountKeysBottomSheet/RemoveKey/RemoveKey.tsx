@@ -196,12 +196,12 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
       >
         <AccountKeyIcon type={keyToRemove.type} iconSize={24} color={theme.iconPrimary as string} />
         <View style={spacings.mlSm}>
-          <Text fontSize={14} weight="medium">
+          <Text type="rowTitle">
             {isPrivateKey
               ? t('Private key')
               : [deviceName, storedKey?.meta?.deviceModel].filter(Boolean).join(' · ')}
           </Text>
-          <Text fontSize={14} appearance="secondaryText">
+          <Text type="caption" appearance="secondaryText">
             {shortenAddress(keyToRemove.addr, 13)}
           </Text>
         </View>
@@ -209,7 +209,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
 
       {!!affectedAccounts.length && (
         <View style={spacings.mbLg}>
-          <Text fontSize={14} weight="medium" appearance="secondaryText" style={spacings.mbTy}>
+          <Text type="sectionHeading" appearance="secondaryText" style={spacings.mbTy}>
             {affectedAccounts.length === 1
               ? t('Will be removed from 1 account')
               : t('Will be removed from {{count}} accounts', { count: affectedAccounts.length })}
@@ -237,10 +237,10 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
                   typeBadgeRingColor={theme.secondaryBackground}
                 />
                 <View style={flexbox.flex1}>
-                  <Text fontSize={14} weight="medium" numberOfLines={1}>
+                  <Text type="rowTitle" numberOfLines={1}>
                     {account.preferences.label}
                   </Text>
-                  <Text fontSize={12} appearance="secondaryText">
+                  <Text type="caption" appearance="secondaryText">
                     {shortenAddress(account.addr, 10)}
                   </Text>
                 </View>

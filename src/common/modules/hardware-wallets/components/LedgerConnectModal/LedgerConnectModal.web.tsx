@@ -107,10 +107,10 @@ const LedgerConnectModal = ({
     >
       <ModalHeader title={t('Connect Ledger')} handleClose={handleClose} />
       <View style={[flexbox.alignSelfCenter, spacings.mbSm]}>
-        <Text weight="regular" style={spacings.mbTy} fontSize={14}>
+        <Text style={spacings.mbTy}>
           {t('1. Plug in your Ledger via cable and enter a PIN to unlock it.')}
         </Text>
-        <Text weight="regular" fontSize={14} style={{ marginBottom: 40 }}>
+        <Text style={{ marginBottom: 40 }}>
           {t('2. Open the Ethereum app.')}
         </Text>
       </View>
@@ -121,24 +121,23 @@ const LedgerConnectModal = ({
         <ArrowRightIcon style={spacings.mrLg} />
         <AmbireDeviceIcon />
       </View>
-      <Text weight="regular" style={[spacings.mbLg, text.center]} fontSize={14}>
+      <Text style={[spacings.mbLg, text.center]}>
         {displayOptionToAuthorize ? (
           t('If not previously granted, Ambire will ask for permission to connect to a HID device.')
         ) : (
           <Trans>
-            <Text weight="regular" fontSize={14}>
+            <Text>
               If it still doesn&apos;t work after completing these steps,{' '}
             </Text>
             <Text
               weight="semiBold"
-              fontSize={14}
               underline
               color={theme.infoDecorative}
               onPress={handleOnLedgerReauthorize}
             >
               try re-authorizing Ambire to connect
             </Text>
-            <Text weight="regular" fontSize={14}>
+            <Text>
               .
             </Text>
           </Trans>

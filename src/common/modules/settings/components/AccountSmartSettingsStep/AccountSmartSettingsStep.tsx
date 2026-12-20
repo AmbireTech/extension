@@ -37,11 +37,9 @@ const AccountSmartSettingsStep = ({ number, title, description, isCompleted, chi
         </View>
       )}
       <View style={[flexbox.flex1, spacings.mhTy]}>
-        <Text fontSize={14} weight="medium">
-          {title}
-        </Text>
+        <Text type="rowTitle">{title}</Text>
         {!!description && (
-          <Text fontSize={12} appearance="secondaryText">
+          <Text type="rowSubtitle" appearance="secondaryText">
             {description}
           </Text>
         )}

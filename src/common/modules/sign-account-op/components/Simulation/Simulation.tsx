@@ -348,8 +348,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
                   <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
                     <WarningIcon width={16} height={16} color={theme.warningDecorative} />
                     <Text
-                      fontSize={14}
-                      weight="semiBold"
+                      type="sectionHeading"
                       color={theme.warningText}
                       numberOfLines={1}
                       style={[spacings.mlMi, flexbox.flex1]}
@@ -359,8 +358,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
                   </View>
                 ) : (
                   <Text
-                    fontSize={14}
-                    weight="semiBold"
+                    type="sectionHeading"
                     appearance="secondaryText"
                     numberOfLines={1}
                   >
@@ -412,8 +410,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
               {isBalanceDecreaseShownOnAssetsOut && (
                 <View style={styles.simulationWarningFooter}>
                   <InfoIcon width={14} height={14} color={theme.warningText} />
-                  <Text
-                    fontSize={12}
+                  <Text type="caption"
                     color={theme.warningText}
                     style={[spacings.mlTy, flexbox.flex1]}
                   >
@@ -448,8 +445,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
                       color={assetsInWarning.borderColor}
                     />
                     <Text
-                      fontSize={14}
-                      weight="semiBold"
+                      type="sectionHeading"
                       color={assetsInWarning.textColor}
                       numberOfLines={1}
                       style={[spacings.mlMi, flexbox.flex1]}
@@ -459,8 +455,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
                   </View>
                 ) : (
                   <Text
-                    fontSize={14}
-                    weight="semiBold"
+                    type="sectionHeading"
                     appearance="secondaryText"
                     numberOfLines={1}
                   >
@@ -513,8 +508,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
               {!!assetsInWarning && (
                 <View style={styles.simulationWarningFooter}>
                   <InfoIcon width={14} height={14} color={assetsInWarning.textColor} />
-                  <Text
-                    fontSize={12}
+                  <Text type="caption"
                     color={assetsInWarning.textColor}
                     style={[spacings.mlTy, flexbox.flex1]}
                   >
@@ -543,7 +537,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
       {simulationView === 'no-changes' && (
         <View style={styles.simulationContainer}>
           <View style={styles.simulationContainerHeader}>
-            <Text fontSize={14} weight="semiBold" appearance="secondaryText" numberOfLines={1}>
+            <Text type="sectionHeading" appearance="secondaryText" numberOfLines={1}>
               {t('Assets in/out')}
             </Text>
             <TenderlySimulation />
@@ -560,7 +554,6 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
             <Text
               color={theme.successDecorative}
               style={[spacings.mlSm, flexbox.flex1]}
-              fontSize={isMobile ? 14 : 16}
               appearance="secondaryText"
             >
               {t('No token balance changes detected')}

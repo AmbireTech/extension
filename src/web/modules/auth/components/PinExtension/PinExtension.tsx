@@ -27,17 +27,13 @@ const PinExtension = () => {
       <Image source={AmbireIcon as any} style={{ width: 80, height: 80 }} />
       {!isPinned ? (
         <View style={spacings.ph}>
-          <Text fontSize={16} weight="semiBold" style={spacings.mbMi}>
+          <Text type="rowTitle" style={spacings.mbMi}>
             {t('Pin the Ambire extension')}
           </Text>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <Text appearance="secondaryText" weight="medium">
-              {t('click')}
-            </Text>
+            <Text appearance="secondaryText">{t('click')}</Text>
             <ExtensionsIcon style={spacings.phTy} width={21} height={21} />
-            <Text appearance="secondaryText" weight="medium">
-              {t('and then')}
-            </Text>
+            <Text appearance="secondaryText">{t('and then')}</Text>
             {engine === 'gecko' ? (
               <SettingsIcon style={{ marginHorizontal: 6 }} />
             ) : (
@@ -47,7 +43,7 @@ const PinExtension = () => {
         </View>
       ) : (
         <View style={spacings.ph}>
-          <Text fontSize={16} weight="medium" appearance="secondaryText">
+          <Text type="rowTitle" appearance="secondaryText">
             {t('Open Ambire from your browser toolbar.')}
           </Text>
         </View>

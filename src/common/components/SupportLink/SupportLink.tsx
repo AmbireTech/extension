@@ -11,11 +11,10 @@ const SUPPORT_URL = 'https://help.ambire.com/en'
 
 interface Props {
   label?: string
-  fontSize?: number
 }
 
 /** Opens the help centre in a tab. Meant to be rendered inline, inside a sentence. */
-const SupportLink = ({ label, fontSize = 14 }: Props) => {
+const SupportLink = ({ label }: Props) => {
   const { t } = useTranslation()
   const { theme, themeType } = useTheme()
 
@@ -24,8 +23,7 @@ const SupportLink = ({ label, fontSize = 14 }: Props) => {
       onPress={() => openInTab({ url: SUPPORT_URL, shouldCloseCurrentWindow: true })}
     >
       <Text
-        fontSize={fontSize}
-        weight="medium"
+        type="label"
         color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
       >
         {label || t('contact Support')}

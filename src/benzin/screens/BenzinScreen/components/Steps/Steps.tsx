@@ -94,17 +94,12 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
           >
             <StarsIcon width={14} height={14} />
             {feePaidWith.isSponsored ? (
-              <Text style={spacings.mlTy} appearance="primaryAccent" weight="medium" fontSize={12}>
+              <Text type="caption" style={spacings.mlTy} appearance="primaryAccent">
                 Sponsored
               </Text>
             ) : (
               <>
-                <Text
-                  style={spacings.mlTy}
-                  appearance="primaryAccent"
-                  weight="medium"
-                  fontSize={12}
-                >
+                <Text type="caption" style={spacings.mlTy} appearance="primaryAccent">
                   Paid with {feePaidWith.amount}
                 </Text>
                 <TokenIcon
@@ -117,12 +112,7 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                   height={18}
                   withNetworkIcon={false}
                 />
-                <Text
-                  style={spacings.mlMi}
-                  appearance="primaryAccent"
-                  weight="medium"
-                  fontSize={12}
-                >
+                <Text type="caption" style={spacings.mlMi} appearance="primaryAccent">
                   {feePaidWith.symbol}
                   {feeUsdValueLabel ? ` (${feeUsdValueLabel})` : null}
                 </Text>
@@ -193,7 +183,7 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
           }
         ]}
       >
-        <Text fontSize={14} weight="semiBold" appearance="secondaryText">
+        <Text type="sectionHeading" appearance="secondaryText">
           {title}
         </Text>
       </View>
@@ -288,7 +278,7 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
               stepsState.userOp.callData === '' &&
               !stepsState.extensionAccOp &&
               stepsState.finalizedStatus?.status !== 'fetching' && (
-                <Text appearance="errorText" fontSize={14}>
+                <Text appearance="errorText">
                   Could not decode calldata. Open the explorer for a better summarization
                 </Text>
               )
@@ -318,7 +308,7 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                 ]}
               >
                 <Spinner style={{ width: 18, height: 18 }} />
-                <Text style={spacings.mlSm} fontSize={14} appearance="secondaryText">
+                <Text style={spacings.mlSm} appearance="secondaryText">
                   Loading balance changes
                 </Text>
               </View>
@@ -334,7 +324,7 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                   }
                 ]}
               >
-                <Text fontSize={14} appearance="secondaryText">
+                <Text appearance="secondaryText">
                   Failed to load balance changes. The transaction itself went through - open it in
                   the explorer to see the details.
                 </Text>
@@ -377,9 +367,7 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                   }
                 ]}
               >
-                <Text fontSize={14} appearance="secondaryText">
-                  No balance changes detected
-                </Text>
+                <Text appearance="secondaryText">No balance changes detected</Text>
               </View>
             )}
           </View>

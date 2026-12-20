@@ -46,7 +46,7 @@ const TitleAndIcon = ({
       <View style={spacings.mrTy}>
         <Icon width={24} height={24} color={theme[`${type}Text`]} />
       </View>
-      <CommonText appearance={`${type}Text`} weight="semiBold">
+      <CommonText type="title" appearance={`${type}Text`}>
         {title}
       </CommonText>
     </View>
@@ -57,12 +57,7 @@ const Text = ({ text, type, ...rest }: { text: string; type?: Type } & Omit<Prop
   const { theme } = useTheme()
 
   return (
-    <CommonText
-      fontSize={16}
-      color={theme[`${type || 'secondary'}Text`]}
-      style={spacings.mb3Xl}
-      {...rest}
-    >
+    <CommonText color={theme[`${type || 'secondary'}Text`]} style={spacings.mb3Xl} {...rest}>
       {text}
     </CommonText>
   )

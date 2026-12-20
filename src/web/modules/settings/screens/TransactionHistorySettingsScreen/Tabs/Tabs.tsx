@@ -48,6 +48,8 @@ const Tabs = ({
             style={[styles.tab, isSelected ? styles.selectedTab : {}]}
           >
             <Text
+              type="sectionHeading"
+              weight={isSelected ? 'semiBold' : undefined}
               style={[
                 spacings.phSm,
                 {
@@ -65,7 +67,6 @@ const Tabs = ({
                       : 'transparent'
                 }
               ]}
-              fontSize={16}
               appearance={isSelected ? 'primaryAccent' : 'secondaryText'}
             >
               {tab.label}

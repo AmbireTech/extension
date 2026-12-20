@@ -91,12 +91,7 @@ const GasTankInfoModal = ({
                   }
                 }}
               >
-                <Text
-                  style={[spacings.mlTy]}
-                  appearance="primaryAccent"
-                  weight="medium"
-                  fontSize={16}
-                >
+                <Text type="rowTitle" style={[spacings.mlTy]} appearance="primaryAccent">
                   {t('Learn more')}
                 </Text>
               </Pressable>

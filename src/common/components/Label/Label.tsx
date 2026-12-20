@@ -24,8 +24,6 @@ type Props = {
   children?: React.ReactNode
 }
 
-/** A warning or note in place, on the item it is about: an icon next to text, in one size */
-const LABEL_FONT_SIZE = 14
 // 16 next to text, like the rest of the icons that sit next to text
 const LABEL_ICON_SIZE = 16
 
@@ -86,12 +84,7 @@ const Label = ({
           style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifyCenter, flexbox.wrap]}
         >
           {textParts.map((part) => (
-            <Text
-              key={part.key}
-              fontSize={LABEL_FONT_SIZE}
-              weight="regular"
-              style={[textStyle, { textAlign: 'center' }]}
-            >
+            <Text key={part.key} style={[textStyle, { textAlign: 'center' }]}>
               {`${part.value} `}
             </Text>
           ))}
@@ -114,7 +107,7 @@ const Label = ({
         <View style={spacings.mrTy}>{icon}</View>
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap, flexbox.flex1]}>
           {textParts.map((part) => (
-            <Text key={part.key} fontSize={LABEL_FONT_SIZE} weight="regular" style={textStyle}>
+            <Text key={part.key} style={textStyle}>
               {`${part.value} `}
             </Text>
           ))}
@@ -134,13 +127,7 @@ const Label = ({
       ]}
     >
       <View style={spacings.mrTy}>{icon}</View>
-      <Text
-        fontSize={LABEL_FONT_SIZE}
-        weight="regular"
-        style={[textStyle, isMobile ? { flexShrink: 1 } : undefined]}
-      >
-        {text}
-      </Text>
+      <Text style={[textStyle, isMobile ? { flexShrink: 1 } : undefined]}>{text}</Text>
     </View>
   )
 }

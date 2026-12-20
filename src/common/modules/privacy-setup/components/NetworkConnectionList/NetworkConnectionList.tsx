@@ -52,10 +52,10 @@ const NetworkConnectionRow: FC<{
     >
       <NetworkIcon id={network.chainId.toString()} name={network.name} size={32} />
       <View style={[flexbox.flex1, spacings.mhTy]}>
-        <Text fontSize={14} weight="medium" numberOfLines={1}>
+        <Text type="rowTitle" numberOfLines={1}>
           {network.name}
         </Text>
-        <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+        <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
           {connectionLabel}
         </Text>
       </View>
@@ -103,7 +103,7 @@ const NetworkConnectionList = () => {
 
   return (
     <View>
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mbSm}>
+      <Text appearance="secondaryText" style={spacings.mbSm}>
         {t(
           'By default, each network uses the Ambire RPC proxy. It passes your requests on to RPC providers.'
         )}
@@ -114,7 +114,7 @@ const NetworkConnectionList = () => {
       />
       {!!disabledNetworks.length && (
         <>
-          <Text fontSize={14} weight="medium" style={[spacings.mtLg, spacings.mbTy]}>
+          <Text type="sectionHeading" style={[spacings.mtLg, spacings.mbTy]}>
             {t('Disabled networks')}
           </Text>
           <MemoizedNetworkConnectionGroup
@@ -123,7 +123,7 @@ const NetworkConnectionList = () => {
           />
         </>
       )}
-      <Text fontSize={12} appearance="secondaryText" style={spacings.mtSm}>
+      <Text type="caption" appearance="secondaryText" style={spacings.mtSm}>
         {t(
           'Whoever runs an RPC sees your IP address, your accounts, balances and the transactions you send on that network.'
         )}

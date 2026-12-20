@@ -29,7 +29,7 @@ const BenzinErrorComponent = ({ error }: { error: Error }) => {
       error={error}
       title={t('Could not show your transaction progress')}
       description={
-        <Text fontSize={14} style={text.center}>
+        <Text style={text.center}>
           {t('Reload the page or ')}
           <SupportLink label={t('contact support')} />
           {t(' if the problem persists.')}

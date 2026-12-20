@@ -76,10 +76,10 @@ const BackupUnlockStep = ({
     <View style={flexbox.flex1}>
       <View style={[flexbox.alignCenter, spacings.mbXl]}>
         <EditPenIcon width={32} height={32} color={theme.secondaryText} style={spacings.mb} />
-        <Text weight="semiBold" fontSize={16} style={[text.center, spacings.mbTy]}>
+        <Text type="heading" style={[text.center, spacings.mbTy]}>
           {t('Prepare to write down your recovery phrase')}
         </Text>
-        <Text fontSize={14} appearance="secondaryText" style={text.center}>
+        <Text appearance="secondaryText" style={text.center}>
           {t('Your recovery phrase is private. Keep it safe and never share it.')}
         </Text>
       </View>

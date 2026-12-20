@@ -137,10 +137,10 @@ const FeeInfoBottomSheet = ({
       {!!feeExemptionExplanation && <SheetHeaderRow />}
       {feeExemptionExplanation ? (
         <View style={[styles.feeExemption, spacings.ph, spacings.pvSm, spacings.mtSm]}>
-          <Text appearance="successText" fontSize={14} weight="semiBold">
+          <Text type="rowTitle" appearance="successText">
             {t('No fee for this operation')}
           </Text>
-          <Text appearance="secondaryText" fontSize={14} style={spacings.mtMi}>
+          <Text appearance="secondaryText" style={spacings.mtMi}>
             {feeExemptionExplanation}
           </Text>
         </View>
@@ -148,11 +148,7 @@ const FeeInfoBottomSheet = ({
         <>
           <SheetHeaderRow style={spacings.mbTy}>
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-              <PanelTitle
-                title={t('Stake $WALLET, pay less in fees')}
-                size={18}
-                style={text.center}
-              />
+              <PanelTitle title={t('Stake $WALLET, pay less in fees')} style={text.center} />
             </View>
           </SheetHeaderRow>
           <View
@@ -165,10 +161,10 @@ const FeeInfoBottomSheet = ({
               spacings.mbMi
             ]}
           >
-            <Text appearance="secondaryText" fontSize={12} weight="semiBold">
+            <Text type="sectionHeading" appearance="secondaryText">
               {t('Total $stkWALLET held')}
             </Text>
-            <Text appearance="secondaryText" fontSize={12} weight="semiBold" style={spacings.mlSm}>
+            <Text type="sectionHeading" appearance="secondaryText" style={spacings.mlSm}>
               {t('Swap & Bridge fee')}
             </Text>
           </View>
@@ -204,11 +200,9 @@ const FeeInfoBottomSheet = ({
                       ]}
                     >
                       <View style={[flexbox.flex1, styles.tierDetails]}>
-                        <Text fontSize={isMaximum ? 18 : 17} weight="medium">
-                          {tier.heldLabel}
-                        </Text>
+                        <Text type="rowTitle">{tier.heldLabel}</Text>
                         {!!approximateUsdValue && (
-                          <Text appearance="secondaryText" fontSize={12}>
+                          <Text type="caption" appearance="secondaryText">
                             {approximateUsdValue}
                           </Text>
                         )}
@@ -226,8 +220,7 @@ const FeeInfoBottomSheet = ({
                           </View>
                         )}
                         <Text
-                          fontSize={isMaximum ? 24 : 18}
-                          weight="medium"
+                          type={isMaximum ? 'title' : 'rowTitle'}
                           appearance={isMaximum ? 'successText' : 'primaryText'}
                         >
                           {tier.feeLabel}
@@ -243,8 +236,8 @@ const FeeInfoBottomSheet = ({
           </View>
 
           <Text
+            type="caption"
             appearance="secondaryText"
-            fontSize={11}
             style={[styles.centeredText, spacings.mtSm]}
           >
             {t('100% of accrued fees are used for $WALLET buybacks.')}
@@ -263,7 +256,6 @@ const FeeInfoBottomSheet = ({
                 onPress={handleStakePress}
                 hasBottomSpacing={false}
                 style={isWeb ? styles.stakeButton : undefined}
-                textStyle={styles.actionButtonText}
                 testID="swap-and-bridge-stake-wallet-button"
               />
             </FooterGlassView>

@@ -104,19 +104,17 @@ const BroadcasterRowComponent = ({
           <Icon width={LOGO_SIZE} height={LOGO_SIZE} />
         </View>
         <View style={flexbox.flex1}>
-          <Text fontSize={16} weight="medium">
-            {name}
-          </Text>
-          <Text fontSize={12} weight="medium" style={spacings.mtMi}>
-            <Text fontSize={12} weight="medium" appearance={anonymity.appearance}>
+          <Text type="rowTitle">{name}</Text>
+          <Text type="rowSubtitle" style={spacings.mtMi}>
+            <Text type="rowSubtitle" appearance={anonymity.appearance}>
               {t(anonymity.text)}
             </Text>
-            <Text fontSize={12} weight="medium" appearance="secondaryText">
+            <Text type="rowSubtitle" appearance="secondaryText">
               {` · ${t(fee)}`}
             </Text>
           </Text>
           {!!disabledReason && (
-            <Text fontSize={12} appearance="tertiaryText">
+            <Text type="caption" appearance="tertiaryText">
               {disabledReason}
             </Text>
           )}
@@ -223,7 +221,7 @@ const PrivacyPoolsBroadcasterBottomSheet = ({
       HeaderComponent={headerComponent}
       style={SHEET_STYLE}
     >
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mbTy}>
+      <Text appearance="secondaryText" style={spacings.mbTy}>
         {t('Choose who sends your private transfer.')}
       </Text>
       {BROADCASTER_OPTIONS.map((option) => (

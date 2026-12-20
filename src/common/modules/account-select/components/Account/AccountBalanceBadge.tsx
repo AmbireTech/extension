@@ -68,7 +68,7 @@ const BalanceBadge = ({
       {isLoading ? (
         // The currency stays, the spinner takes the amount's place, both in the text's color
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-          <Text fontSize={12} weight="semiBold" color={theme.primaryText}>
+          <Text type="badge" color={theme.primaryText}>
             $
           </Text>
           <Spinner
@@ -78,8 +78,7 @@ const BalanceBadge = ({
         </View>
       ) : (
         <Text
-          fontSize={12}
-          weight="semiBold"
+          type="badge"
           color={isPartial ? theme.warningDecorative2 : theme.primaryText}
         >
           {formatDecimals(balance, 'value')}

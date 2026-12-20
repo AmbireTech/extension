@@ -4,6 +4,7 @@ import { CollectionResult, TokenResult } from '@ambire-common/libs/portfolio'
 import { resolveAssetInfo } from '@ambire-common/services/assetInfo'
 import useBenzinNetworksContext from '@benzin/hooks/useBenzinNetworksContext'
 import SkeletonLoader from '@common/components/SkeletonLoader'
+import { TextType } from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useToast from '@common/hooks/useToast'
@@ -19,7 +20,7 @@ interface Props {
   address: string
   value: bigint
   sizeMultiplierSize?: number
-  textSize?: number
+  textType?: TextType
   chainId: bigint
   tokenMarginRight?: number
   tokenIconContainerSize?: number
@@ -40,7 +41,7 @@ const selectNetworks = (state: AllControllersMappingType['NetworksController']) 
 const TokenOrNft: FC<Props> = ({
   value,
   address,
-  textSize = 16,
+  textType = 'rowTitle',
   chainId,
   sizeMultiplierSize = 1,
   tokenMarginRight,
@@ -158,14 +159,14 @@ const TokenOrNft: FC<Props> = ({
               : `${fallbackName} #${value}`
           }
           marginRight={marginRight}
-          fontSize={textSize}
+          type={textType}
           chainId={chainId}
         />
       )
     else
       return (
         <Token
-          textSize={textSize}
+          textType={textType}
           network={network ?? undefined}
           address={address}
           amount={value}
@@ -186,7 +187,7 @@ const TokenOrNft: FC<Props> = ({
         networks={networks}
         tokenId={value}
         nftInfo={assetInfo.nftInfo}
-        textSize={textSize}
+        textType={textType}
         iconSize={tokenIconContainerSize}
         iconPosition={nftIconPosition}
         hideSendNft
@@ -195,7 +196,7 @@ const TokenOrNft: FC<Props> = ({
 
   return (
     <Token
-      textSize={textSize}
+      textType={textType}
       network={network ?? undefined}
       address={address}
       amount={value}

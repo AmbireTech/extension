@@ -9,7 +9,7 @@ import Blockies from '@common/components/Avatar/Blockies'
 import Badge from '@common/components/Badge'
 import GlassView from '@common/components/GlassView'
 import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAvatar'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import TokenIcon from '@common/components/TokenIcon'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
@@ -50,11 +50,11 @@ const SEND_ICON_SIZE = 16
 
 interface AccountChipProps {
   type: 'private' | 'public'
-  fontSize?: number
+  textType?: TextType
 }
 
 /** An account as a pill: its avatar and whether it's private or public */
-export const PrivacyPoolsGuideAccountChip = ({ type, fontSize = 16 }: AccountChipProps) => {
+export const PrivacyPoolsGuideAccountChip = ({ type, textType = 'rowTitle' }: AccountChipProps) => {
   const { t } = useTranslation()
   const isPrivate = type === 'private'
 
@@ -74,8 +74,7 @@ export const PrivacyPoolsGuideAccountChip = ({ type, fontSize = 16 }: AccountChi
         />
       )}
       <Text
-        fontSize={fontSize}
-        weight="semiBold"
+        type={textType}
         appearance={isPrivate ? 'primaryText' : 'secondaryText'}
         numberOfLines={1}
       >
@@ -129,9 +128,7 @@ const SendConnector = () => {
         />
       </Svg>
       <GlassView borderRadius={glassRadii.sendButton} cssStyle={glassCssStyles.sendButton}>
-        <Text fontSize={12} weight="medium">
-          {t('Send')}
-        </Text>
+        <Text type="label">{t('Send')}</Text>
         <SendIcon width={SEND_ICON_SIZE} height={SEND_ICON_SIZE} color={theme.primaryText} />
       </GlassView>
     </View>
@@ -182,17 +179,15 @@ export const PrivacyPoolsGuideVerifyingToken = () => {
               networkSize={18}
             />
             <View>
-              <Text fontSize={18} weight="semiBold">
-                ETH
-              </Text>
-              <Text fontSize={14} weight="number_medium" appearance="secondaryText">
+              <Text type="heading">ETH</Text>
+              <Text weight="number_medium" appearance="secondaryText">
                 0.1
               </Text>
             </View>
           </View>
           <Badge type="info" text={t('being verified')} style={styles.verifyingBadge} />
         </View>
-        <Text fontSize={18} weight="number_bold">
+        <Text type="heading" weight="number_bold">
           $500
         </Text>
       </GlassView>

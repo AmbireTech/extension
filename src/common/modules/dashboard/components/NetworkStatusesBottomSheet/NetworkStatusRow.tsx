@@ -33,7 +33,7 @@ const LastUpdatedAtElapsed: FC<{ lastUpdatedAt?: number }> = ({ lastUpdatedAt })
   if (!lastUpdatedAt) return null
 
   return (
-    <Text fontSize={10} appearance="secondaryText">
+    <Text type="rowSubtitle" appearance="secondaryText">
       {elapsed}
     </Text>
   )
@@ -59,7 +59,7 @@ export const Cell: FC<{
         alignItems: 'center'
       }}
     >
-      <Text fontSize={isMobile ? 10 : 12} weight="medium" style={{ color: color }}>
+      <Text type="badge" style={{ color: color }}>
         {label ?? (time ? formatResultTime(time) : 'Skipped')}
       </Text>
     </View>
@@ -121,9 +121,7 @@ export const NetworkStatusRowShell: FC<{
       <View style={[{ flex: 1.75 }, flexbox.directionRow, flexbox.alignCenter]}>
         <NetworkIcon id={networkKey} size={32} scale={0.7} style={spacings.mrSm} />
         <View>
-          <Text fontSize={14} weight="medium">
-            {name}
-          </Text>
+          <Text type="rowTitle">{name}</Text>
           <LastUpdatedAtElapsed lastUpdatedAt={lastUpdatedAt} />
         </View>
       </View>
@@ -185,7 +183,7 @@ const NetworkStatusRow: FC<{
           />
         </>
       ) : (
-        <Text fontSize={12} appearance="secondaryText" style={{ flex: 4, textAlign: 'center' }}>
+        <Text type="caption" appearance="secondaryText" style={{ flex: 4, textAlign: 'center' }}>
           No data
         </Text>
       )}

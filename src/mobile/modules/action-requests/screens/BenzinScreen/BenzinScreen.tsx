@@ -122,7 +122,7 @@ const BenzinScreen = () => {
       ]}
     >
       <View style={{ width: HEADER_BUTTON_SIZE }} />
-      <Text fontSize={18} weight="medium" style={[flexbox.flex1, text.center]}>
+      <Text type="title" style={[flexbox.flex1, text.center]}>
         {t('Transaction progress')}
       </Text>
       <HeaderButton type="close" onPress={resolveAction} testID="benzin-close-button" />

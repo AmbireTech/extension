@@ -228,7 +228,7 @@ const PrivacyPoolsSendScreen = () => {
     () => ({
       value: isReadingTokens ? 'loading' : 'noTokens',
       label: (
-        <Text fontSize={14} appearance="secondaryText" style={spacings.plTy}>
+        <Text appearance="secondaryText" style={spacings.plTy}>
           {isReadingTokens ? t('Loading tokens...') : t('No tokens found')}
         </Text>
       ),
@@ -352,7 +352,7 @@ const PrivacyPoolsSendScreen = () => {
               // Styled as the error message it is nested in
               amount: (
                 <Text
-                  fontSize={12}
+                  type="caption"
                   appearance="errorText"
                   dataSet={createGlobalTooltipDataSet({
                     id: 'privacy-pools-send-max-amount',

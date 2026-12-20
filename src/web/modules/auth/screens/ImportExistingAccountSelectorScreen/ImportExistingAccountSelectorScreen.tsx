@@ -301,7 +301,7 @@ const ImportExistingAccountSelectorScreen = () => {
                 color={iconColor || theme.iconPrimary}
               />
             </View>
-            <Text style={spacings.mlSm} fontSize={16} weight="medium">
+            <Text type="rowTitle" style={spacings.mlSm}>
               {t(title)}
             </Text>
           </View>
@@ -352,7 +352,7 @@ const ImportExistingAccountSelectorScreen = () => {
                 ]}
                 {...bindAnim}
               >
-                <Text appearance="tertiaryText" style={spacings.mrMi} fontSize={14} weight="medium">
+                <Text type="label" appearance="tertiaryText" style={spacings.mrMi}>
                   {t(showMore ? 'Less' : 'More')}
                 </Text>
                 <Animated.View

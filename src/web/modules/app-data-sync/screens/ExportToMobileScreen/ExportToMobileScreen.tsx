@@ -158,7 +158,7 @@ const ExportToMobileScreen = () => {
               ]}
             >
               <PanelBackButton onPress={handleBackButtonPress} />
-              <PanelTitle title={t('1. Download Ambire mobile')} size={16} />
+              <PanelTitle title={t('1. Download Ambire mobile')} textType="rowTitle" />
               <View style={{ width: HEADER_BUTTON_SIZE }} />
             </View>
             {/* Labels only - the store listings are not live yet */}
@@ -195,7 +195,7 @@ const ExportToMobileScreen = () => {
                 { height: TITLE_ROW_HEIGHT }
               ]}
             >
-              <PanelTitle title={t('2. Scan with Ambire mobile')} size={16} />
+              <PanelTitle title={t('2. Scan with Ambire mobile')} textType="rowTitle" />
             </View>
             <View
               style={[flexbox.justifyCenter, spacings.mbTy, { minHeight: SECOND_ROW_MIN_HEIGHT }]}
@@ -217,14 +217,9 @@ const ExportToMobileScreen = () => {
             >
               {qrCbor ? (
                 <>
-                  <Text
-                    fontSize={14}
-                    appearance="secondaryText"
-                    style={[spacings.mbTy, text.center]}
-                  >
+                  <Text appearance="secondaryText" style={[spacings.mbTy, text.center]}>
                     {selectionSummary}{' '}
                     <Text
-                      fontSize={14}
                       weight="medium"
                       underline
                       onPress={openSelectSheet as any}
@@ -276,12 +271,7 @@ const ExportToMobileScreen = () => {
                   would paint over the icon without a wrapper of its own to lift it */}
                   <View style={[flexbox.center, spacings.phXl, { zIndex: 1 }]}>
                     <ShieldInvisibilityIcon color={theme.neutral200} width={44} height={50} />
-                    <Text
-                      fontSize={14}
-                      weight="medium"
-                      color={theme.neutral200}
-                      style={[spacings.mtSm, text.center]}
-                    >
+                    <Text color={theme.neutral200} style={[spacings.mtSm, text.center]}>
                       {isPreparing
                         ? t('Preparing the QR codes...')
                         : t('Click to select what to export and show the QR codes')}

@@ -5,7 +5,6 @@ import Button from '@common/components/Button'
 import ExpandableCard from '@common/components/ExpandableCard'
 import RequestingDappInfo from '@common/components/RequestingDappInfo'
 import Text from '@common/components/Text'
-import { isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import { REQUEST_FOOTER_LAYOUT_STYLE } from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
@@ -70,10 +69,7 @@ const DecryptRequestScreen = () => {
                 <View style={flexbox.flex1}>
                   {decryptedMessage ? (
                     <>
-                      <Text
-                        weight="semiBold"
-                        style={[isWeb && { lineHeight: 12 }, spacings.mtTy, spacings.mbLg]}
-                      >
+                      <Text type="label" style={[spacings.mtTy, spacings.mbLg]}>
                         {t('Decrypted message')}
                       </Text>
                       <Text selectable>{decryptedMessage}</Text>
@@ -88,11 +84,7 @@ const DecryptRequestScreen = () => {
                           spacings.mb
                         ]}
                       >
-                        <Text
-                          weight="semiBold"
-                          appearance="infoText"
-                          style={[isWeb && { lineHeight: 12 }]}
-                        >
+                        <Text type="label" appearance="infoText">
                           {t('Encrypted message')}
                         </Text>
                         <Button

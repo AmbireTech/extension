@@ -84,7 +84,7 @@ const EditApprovalAmountInput = memo(
           value={draftAmount}
           onChangeText={onChange}
           onBlur={onBlur}
-          fontSize={16}
+          textType="rowTitle"
           backgroundColor={backgroundColor}
           textAlign="right"
           // A narrow view matches the height of the other inputs

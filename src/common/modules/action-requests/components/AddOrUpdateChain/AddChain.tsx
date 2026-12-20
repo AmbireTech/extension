@@ -65,8 +65,7 @@ const AddChain = ({
   return (
     <>
       <Text
-        weight="medium"
-        fontSize={20 * responsiveSizeMultiplier}
+        type="title"
         style={{
           marginBottom: SPACING
         }}
@@ -97,14 +96,10 @@ const AddChain = ({
             />
 
             <View style={flexbox.flex1}>
-              <Text fontSize={20 * responsiveSizeMultiplier} weight="semiBold">
+              <Text type="rowTitle">
                 {existingNetwork.name}
               </Text>
-              <Text
-                fontSize={16 * responsiveSizeMultiplier}
-                appearance="secondaryText"
-                weight="medium"
-                numberOfLines={2}
+              <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={2}
               >
                 {t("found in Ambire Wallet but it's disabled. Do you wish to enable it?")}
               </Text>
@@ -114,8 +109,6 @@ const AddChain = ({
       </View>
       {!existingNetwork && (
         <Text
-          fontSize={14 * responsiveSizeMultiplier}
-          weight="medium"
           appearance="secondaryText"
           style={{
             marginBottom: SPACING

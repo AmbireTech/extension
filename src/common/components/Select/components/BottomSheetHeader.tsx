@@ -26,9 +26,7 @@ const BottomSheetHeader: FC<Props> = ({ label, toggleMenu }) => {
         { backgroundColor: theme.secondaryBackground }
       ]}
     >
-      <Text fontSize={20} weight="medium">
-        {label}
-      </Text>
+      <Text type="title">{label}</Text>
       <HeaderButton type="close" onPress={toggleMenu} />
     </View>
   )

@@ -250,7 +250,7 @@ const KeyStoreUnlockScreen = () => {
               </Toggle>
             </View>
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-              <Text fontSize={20} weight="semiBold" color="#fff" appearance="primaryText">
+              <Text type="hero" color="#fff" appearance="primaryText">
                 {t('Welcome Back')}
               </Text>
               <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
@@ -258,7 +258,7 @@ const KeyStoreUnlockScreen = () => {
             <View style={{ width: SWITCH_WIDTH, height: SWITCH_HEIGHT }} />
           </View>
           <AmbireLogoTile color="#fff" style={spacings.mbXl} />
-          <Text weight="medium" color="#B9BFC9" style={text.center}>
+          <Text color="#B9BFC9" style={text.center}>
             {t('Easy and secure self-custody for the\nEthereum ecosystem')}
           </Text>
         </View>
@@ -305,12 +305,7 @@ const KeyStoreUnlockScreen = () => {
           <>
             {isNarrowWebLayout && <View style={flexbox.flex1} />}
             {!!isPasswordUnlockRequired && (
-              <Text
-                fontSize={12}
-                weight="medium"
-                appearance="secondaryText"
-                style={[text.center, spacings.mbSm]}
-              >
+              <Text type="caption" appearance="secondaryText" style={[text.center, spacings.mbSm]}>
                 {t(
                   'Enter your password to finish a security update. Biometric unlock will be available right after.'
                 )}
@@ -393,7 +388,7 @@ const KeyStoreUnlockScreen = () => {
                 }
                 hitSlop={FOOTER_BUTTON_HIT_SLOP}
               >
-                <Text weight="medium" appearance="secondaryText" fontSize={14} underline>
+                <Text type="label" appearance="secondaryText" underline>
                   {t('Forgot extension password?')}
                 </Text>
               </TouchableOpacity>

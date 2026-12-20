@@ -34,14 +34,10 @@ const WebviewDevServerErrorInner = ({ devUrl, isDevServerReachable }: Props) => 
         { backgroundColor: theme.pageBackground, zIndex: 100, elevation: 100 }
       ]}
     >
-      <Text fontSize={20} weight="semiBold" style={[spacings.mbSm, { textAlign: 'center' }]}>
+      <Text type="title" style={[spacings.mbSm, { textAlign: 'center' }]}>
         The webview worker cannot start
       </Text>
-      <Text
-        fontSize={14}
-        appearance="secondaryText"
-        style={[spacings.mbLg, { textAlign: 'center' }]}
-      >
+      <Text appearance="secondaryText" style={[spacings.mbLg, { textAlign: 'center' }]}>
         The app cannot reach the webview dev server, so no controller can boot.
       </Text>
       <View
@@ -53,20 +49,16 @@ const WebviewDevServerErrorInner = ({ devUrl, isDevServerReachable }: Props) => 
           { backgroundColor: theme.primaryBackground }
         ]}
       >
-        <Text fontSize={14} weight="mono_regular" selectable>
+        <Text weight="mono_regular" selectable>
           yarn dev:webview
         </Text>
       </View>
-      <Text
-        fontSize={14}
-        appearance="tertiaryText"
-        style={[spacings.mbTy, { textAlign: 'center' }]}
-      >
+      <Text appearance="tertiaryText" style={[spacings.mbTy, { textAlign: 'center' }]}>
         {isDevServerReachable
           ? 'Dev server is up, waiting for the worker to boot...'
           : 'Run it in a second terminal and reload the app.'}
       </Text>
-      <Text fontSize={12} appearance="tertiaryText" style={{ textAlign: 'center' }}>
+      <Text type="caption" appearance="tertiaryText" style={{ textAlign: 'center' }}>
         Expected at {devUrl}. On a physical device WEBVIEW_DEV_HOST in .env must be the LAN IP of
         the machine running the dev server.
       </Text>

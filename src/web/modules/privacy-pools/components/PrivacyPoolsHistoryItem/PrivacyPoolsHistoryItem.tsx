@@ -101,11 +101,11 @@ const PrivacyPoolsHistoryItem: FC<Props> = ({ entry, style }) => {
           {entry.status === 'pending' ? (
             <Badge type="warning" weight="medium" text={t('Being verified')} withRightSpacing />
           ) : (
-            <StatusBadge status={AccountOpStatus.Success} textSize={12} />
+            <StatusBadge status={AccountOpStatus.Success} />
           )}
           <View style={styles.headerMeta}>
             <Text
-              fontSize={12}
+              type="caption"
               appearance="secondaryText"
               numberOfLines={1}
               style={styles.headerMetaText}
@@ -129,12 +129,10 @@ const PrivacyPoolsHistoryItem: FC<Props> = ({ entry, style }) => {
                 interaction={{ id: entry.id, name: '', iconType: ICON_TYPES[entry.type] }}
               />
               <View>
-                <Text fontSize={14} weight="semiBold">
-                  {t(TITLES[entry.type])}
-                </Text>
+                <Text type="rowTitle">{t(TITLES[entry.type])}</Text>
                 {!!entry.counterpartyAddr && (
                   <View style={[flexbox.alignCenter, flexbox.directionRow]}>
-                    <Text fontSize={12} appearance="secondaryText">
+                    <Text type="caption" appearance="secondaryText">
                       {isIncoming ? t('from ') : t('to ')}
                     </Text>
                     {/* Named from this device only: a lookup would ask the network about the
@@ -150,8 +148,7 @@ const PrivacyPoolsHistoryItem: FC<Props> = ({ entry, style }) => {
           </View>
           <View style={[styles.balanceChangesRightColumn, styles.balanceChangeRow]}>
             <Text
-              fontSize={12}
-              weight="medium"
+              type="caption"
               appearance={isIncoming ? 'successText' : 'errorText'}
               style={{ cursor: 'pointer' }}
               dataSet={createGlobalTooltipDataSet({
@@ -161,7 +158,7 @@ const PrivacyPoolsHistoryItem: FC<Props> = ({ entry, style }) => {
             >
               {`${isIncoming ? '+' : '-'}${formatDecimals(parseFloat(fullAmount), 'amount')}`}
             </Text>
-            <Text fontSize={12} weight="medium" appearance="secondaryText" style={spacings.mlTy}>
+            <Text type="caption" appearance="secondaryText" style={spacings.mlTy}>
               {symbol}
             </Text>
             <View style={spacings.mlTy}>

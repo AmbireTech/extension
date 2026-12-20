@@ -31,9 +31,7 @@ const SettingsPageHeader: FC<Props> = ({ title, children, style }) => {
         style
       ]}
     >
-      <Text fontSize={20} weight="medium">
-        {t(title)}
-      </Text>
+      <Text type="title">{t(title)}</Text>
       {children}
     </View>
   )

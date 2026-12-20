@@ -9,8 +9,7 @@ import {
 } from 'react-native'
 
 import NumberInput from '@common/components/NumberInput'
-import Text from '@common/components/Text'
-import { FONT_FAMILIES } from '@common/hooks/useFonts'
+import Text, { getTextTypeStyle } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -24,7 +23,7 @@ const AmountInput = ({
   onChangeText,
   disabled,
   inputTestId,
-  fontSize = 24,
+  textType = 'bigNumber',
   inputWrapperStyle,
   backgroundColor,
   ...rest
@@ -34,7 +33,8 @@ const AmountInput = ({
   const inputRef = useRef<TextInput>(null)
 
   const hasCustomLayout = !!(rest.leftIcon || inputWrapperStyle)
-  const fontStyle = { fontFamily: FONT_FAMILIES.MEDIUM, fontSize }
+  const { fontFamily, fontSize } = getTextTypeStyle(textType)
+  const fontStyle = { fontFamily, fontSize }
 
   const focusInput = useCallback(() => inputRef.current?.focus(), [])
   const setInputRef = useCallback((r: TextInput | null) => {
@@ -79,8 +79,7 @@ const AmountInput = ({
       </View>
       {type === 'fiat' && (
         <Text
-          fontSize={fontSize}
-          weight="medium"
+          type={textType}
           appearance="secondaryText"
           style={styles.fiatSign}
           testID={inputTestId && `${inputTestId}-dollar-sign`}

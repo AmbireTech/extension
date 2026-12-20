@@ -63,19 +63,19 @@ const MissingWithdrawalDetails = ({
       <View style={styles.pendingWithdrawalIcon}>
         <WithdrawIcon width={54} height={54} color={theme.errorText} />
       </View>
-      <Text fontSize={18} weight="semiBold" style={styles.pendingWithdrawalText}>
+      <Text type="heading" style={styles.pendingWithdrawalText}>
         {t('We couldn’t find your withdrawal details')}
       </Text>
       {isWithdrawalsLookupEnabled ? (
-        <Text fontSize={14} appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
+        <Text appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
           {t(
             'Your $WALLET is locked for a withdrawal, but we can’t load the details of it. Enter the transaction ID of your unstake to find the details. If this doesn’t help, please '
           )}
-          <SupportLink fontSize={14} />
+          <SupportLink />
           {t(' and we will help.')}
         </Text>
       ) : (
-        <Text fontSize={14} appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
+        <Text appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
           {t(
             'You turned off pending withdrawal detection in the privacy settings, so enter the transaction ID of your unstake to find the details.'
           )}
@@ -99,12 +99,11 @@ const MissingWithdrawalDetails = ({
           hasBottomSpacing={false}
         />
         {!isWithdrawalsLookupEnabled && (
-          <Text fontSize={14} appearance="secondaryText" style={styles.missingDetailsLookupText}>
+          <Text appearance="secondaryText" style={styles.missingDetailsLookupText}>
             {t('…or ')}
             <HoverablePressable onPress={onEnableWithdrawalsLookup}>
               <Text
-                fontSize={14}
-                weight="medium"
+                type="label"
                 color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
               >
                 {t('enable lookup')}

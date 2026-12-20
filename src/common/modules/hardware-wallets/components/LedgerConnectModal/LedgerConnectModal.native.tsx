@@ -124,10 +124,10 @@ const LedgerConnectModal = ({
         height={72}
       />
 
-      <Text weight="regular" style={spacings.mbTy} fontSize={14}>
+      <Text style={spacings.mbTy}>
         {t('1. Turn on your Ledger and unlock it with your PIN.')}
       </Text>
-      <Text weight="regular" style={spacings.mbLg} fontSize={14}>
+      <Text style={spacings.mbLg}>
         {stepTwoText}
       </Text>
 
@@ -152,14 +152,14 @@ const LedgerConnectModal = ({
       {isConnecting ? (
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifyCenter]}>
           <Spinner style={{ width: 18, height: 18 }} />
-          <Text style={spacings.mlSm} fontSize={14} appearance="secondaryText">
+          <Text style={spacings.mlSm} appearance="secondaryText">
             {t('Connecting to your Ledger')}
           </Text>
         </View>
       ) : (
         <View>
           {devices.length > 0 && (
-            <Text style={spacings.mbLg} fontSize={14} appearance="secondaryText">
+            <Text style={spacings.mbLg} appearance="secondaryText">
               {t('Select your Ledger:')}
             </Text>
           )}
@@ -182,14 +182,14 @@ const LedgerConnectModal = ({
               ]}
             >
               <Spinner style={{ width: 18, height: 18 }} />
-              <Text style={spacings.mlSm} fontSize={14} appearance="secondaryText">
+              <Text style={spacings.mlSm} appearance="secondaryText">
                 {t('Searching for Ledger devices')}
               </Text>
             </View>
           )}
           {!isScanning && devices.length === 0 && (
             <View style={[flexbox.alignCenter, spacings.pvLg]}>
-              <Text fontSize={14} appearance="secondaryText">
+              <Text appearance="secondaryText">
                 {t('No devices were found')}
               </Text>
             </View>

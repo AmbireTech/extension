@@ -162,11 +162,7 @@ const NetworkDetails = ({
             ]}
           >
             {!!titleIcon && <View style={spacings.mrMi}>{titleIcon}</View>}
-            <Text
-              fontSize={14 * responsiveSizeMultiplier}
-              appearance="tertiaryText"
-              numberOfLines={1}
-            >
+            <Text appearance="tertiaryText" numberOfLines={1}>
               {title}
             </Text>
           </View>
@@ -190,10 +186,9 @@ const NetworkDetails = ({
             )}
             {typeof value === 'string' ? (
               <Text
-                fontSize={14 * responsiveSizeMultiplier}
+                type="label"
                 appearance={value === 'Invalid Chain ID' ? 'errorText' : 'secondaryText'}
                 numberOfLines={1}
-                weight="medium"
                 selectable
               >
                 {value}
@@ -224,12 +219,7 @@ const NetworkDetails = ({
         ]}
         onPress={() => setShowAllRpcUrls((p) => !p)}
       >
-        <Text
-          style={spacings.mrMi}
-          fontSize={12 * responsiveSizeMultiplier}
-          color={theme.linkText}
-          underline
-        >
+        <Text type="caption" style={spacings.mrMi} color={theme.linkText} underline>
           {!showAllRpcUrls &&
             t('show {{number}} more', {
               number: sortedRpcUrls.length - 1
@@ -243,7 +233,7 @@ const NetworkDetails = ({
         {!showAllRpcUrls && <ChevronDownIcon color={theme.linkText} />}
       </Pressable>
     ) : null
-  }, [sortedRpcUrls.length, type, responsiveSizeMultiplier, theme.linkText, showAllRpcUrls, t])
+  }, [sortedRpcUrls.length, type, theme.linkText, showAllRpcUrls, t])
 
   const renderRpcUrlsItem = useCallback(() => {
     return (
@@ -257,7 +247,6 @@ const NetworkDetails = ({
       >
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
           <Text
-            fontSize={(type === 'horizontal' ? 14 : 16) * responsiveSizeMultiplier}
             appearance="tertiaryText"
             style={{
               marginRight: SPACING
@@ -270,22 +259,15 @@ const NetworkDetails = ({
         </View>
         <View style={[flexbox.flex1, type === 'horizontal' && flexbox.alignEnd]}>
           {!showAllRpcUrls ? (
-            <Text
-              fontSize={14 * responsiveSizeMultiplier}
-              appearance="secondaryText"
-              numberOfLines={1}
-              weight="medium"
-              selectable
-            >
+            <Text type="label" appearance="secondaryText" numberOfLines={1} selectable>
               {sortedRpcUrls[0]}
             </Text>
           ) : (
             sortedRpcUrls.map((rpcUrl: string, i) => (
               <Text
                 key={rpcUrl}
-                fontSize={14 * responsiveSizeMultiplier}
+                type={i === 0 ? 'label' : 'body'}
                 appearance={i === 0 ? 'secondaryText' : 'tertiaryText'}
-                weight={i === 0 ? 'medium' : 'regular'}
                 numberOfLines={1}
                 style={i !== sortedRpcUrls.length - 1 && spacings.mbMi}
                 selectable
@@ -298,7 +280,7 @@ const NetworkDetails = ({
         </View>
       </View>
     )
-  }, [type, responsiveSizeMultiplier, t, sortedRpcUrls, showMoreRpcUrlsButton, showAllRpcUrls])
+  }, [type, t, sortedRpcUrls, showMoreRpcUrlsButton, showAllRpcUrls])
 
   const colibriVerificationIcon = useMemo(
     () => (
@@ -347,8 +329,7 @@ const NetworkDetails = ({
           ]}
         >
           <Text
-            fontSize={18 * responsiveSizeMultiplier}
-            weight="medium"
+            type="heading"
             style={[
               flexbox.flex1,
               {
@@ -403,7 +384,6 @@ const NetworkDetails = ({
                 chainId={networkData.chainId}
                 networkName={networkData.name}
                 mevProtectionRpcUrl={networkData.mevProtectionRpcUrl}
-                fontSize={14 * responsiveSizeMultiplier}
               />
             )}
           {(isAmbireNext || isDev) &&

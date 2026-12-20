@@ -138,7 +138,7 @@ const RouteItem: FC<Props> = ({ routeItem, index, routeItemsLength, isNarrowWebL
                       }
                     ]}
                   >
-                    <Text fontSize={9} weight="semiBold" color={BADGE_TEXT}>
+                    <Text type="badge" color={BADGE_TEXT}>
                       {routeItem.badge}
                     </Text>
                   </View>
@@ -160,18 +160,13 @@ const RouteItem: FC<Props> = ({ routeItem, index, routeItemsLength, isNarrowWebL
                   }
                 ]}
               >
-                <Text fontSize={10} weight="semiBold" color={BADGE_TEXT}>
+                <Text type="badge" color={BADGE_TEXT}>
                   {t('New')}
                 </Text>
               </View>
             )}
           </View>
-          <Text
-            color="#F2F4F7"
-            weight="medium"
-            fontSize={12}
-            style={routeItem.disabled && { opacity: 0.4 }}
-          >
+          <Text type="caption" color="#F2F4F7" style={routeItem.disabled && { opacity: 0.4 }}>
             {routeItem.label}
           </Text>
         </>

@@ -5,7 +5,7 @@ import { Keyboard, Pressable, View, ViewStyle } from 'react-native'
 import { isSafeRejectionCall } from '@ambire-common/libs/accountOp/accountOp'
 import NetworkIcon from '@common/components/NetworkIcon'
 import NumberInput from '@common/components/NumberInput'
-import Text from '@common/components/Text'
+import Text, { TEXT_TYPES } from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
@@ -251,11 +251,11 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
               }
             ]}
           >
-            <Text fontSize={14} appearance="secondaryText">
+            <Text appearance="secondaryText">
               {nonceConflict.kind === 'taken'
                 ? t('A pending transaction already uses this nonce.')
                 : t('Latest free pending nonce is lower.')}{' '}
-              <Text fontSize={14} appearance="linkText" underline>
+              <Text appearance="linkText" underline>
                 {t('You can use nonce {{nextNonce}}', {
                   nextNonce: nonceConflict.nextNonce.toString()
                 })}
@@ -289,7 +289,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           inputStyle={[spacings.phTy as ViewStyle, { height: 30 }]}
           nativeInputStyle={{
             color: theme.primaryText,
-            fontSize: hasNetworkLayout ? 16 : 14,
+            fontSize: TEXT_TYPES.body.fontSize,
             textAlign: 'center'
           }}
           // A grey field inside the white card
@@ -330,14 +330,13 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           }
         ]}
       >
-        <Text fontSize={14} appearance="secondaryText">
+        <Text appearance="secondaryText">
           {t('Nonce')}
         </Text>
         <View style={[flexbox.flex1, spacings.mlTy]}>{nonceInput}</View>
       </View>
       {canEdit && !!validationMessage && (
-        <Text
-          fontSize={10}
+        <Text type="caption"
           appearance="errorText"
           numberOfLines={1}
           style={{ position: 'absolute', top: 42, right: 0, textAlign: 'right' }}
@@ -370,15 +369,13 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
     >
       {/* 12 on both sides of the line */}
       <View style={[flexbox.flex1, spacings.prSm]}>
-        <Text fontSize={12} appearance="secondaryText">
+        <Text type="caption" appearance="secondaryText">
           {t('Network')}
         </Text>
         {/* Same height as the nonce input so both values are centered with one another */}
         <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtMi, { height: 32 }]}>
           <NetworkIcon id={signAccountOpState.accountOp.chainId.toString()} size={20} scale={1} />
-          <Text
-            fontSize={16}
-            weight="medium"
+          <Text type="rowTitle"
             numberOfLines={1}
             style={[spacings.mlSm, { flexShrink: 1 }]}
           >
@@ -396,15 +393,14 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
         }}
       />
       <View style={[flexbox.flex1, spacings.plSm, { position: 'relative' }]}>
-        <Text fontSize={12} appearance="secondaryText">
+        <Text type="caption" appearance="secondaryText">
           {t('Nonce')}
         </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtMi, { width: '100%' }]}>
           {nonceInput}
         </View>
         {canEdit && !!validationMessage && (
-          <Text
-            fontSize={10}
+          <Text type="caption"
             appearance="errorText"
             numberOfLines={1}
             style={{

@@ -57,9 +57,8 @@ const AppData = ({ dapp }: { dapp: Dapp }) => {
       <DappIcon dapp={dapp} />
       <View style={[flexbox.flex1, spacings.mlSm]}>
         <Text
-          weight="medium"
+          type="rowTitle"
           numberOfLines={1}
-          fontSize={14}
           dataSet={
             dapp.name.length <= MAX_APP_NAME_LENGTH
               ? undefined
@@ -73,7 +72,7 @@ const AppData = ({ dapp }: { dapp: Dapp }) => {
             ? `${dapp.name.slice(0, MAX_APP_NAME_LENGTH)}...`
             : dapp.name}
         </Text>
-        <Text fontSize={12} appearance="tertiaryText">
+        <Text type="caption" appearance="tertiaryText">
           {hostname}
         </Text>
       </View>
@@ -306,14 +305,10 @@ const ManageApp = ({
                       { borderRadius: MENU_ITEM_RADIUS }
                     ]}
                   >
-                    <Text fontSize={14} weight="medium" appearance="tertiaryText">
-                      Connect Wallet
-                    </Text>
+                    <Text appearance="tertiaryText">Connect Wallet</Text>
                     <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                       <Avatar pfp={account.preferences.pfp} address={account.addr} size={20} />
-                      <Text fontSize={12} weight="medium">
-                        {shortenAddress(account.addr, 13)}
-                      </Text>
+                      <Text type="caption">{shortenAddress(account.addr, 13)}</Text>
                     </View>
                   </View>
                 )}

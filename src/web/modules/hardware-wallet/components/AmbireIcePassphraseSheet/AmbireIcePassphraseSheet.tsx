@@ -84,16 +84,14 @@ const AmbireIcePassphraseSheet = () => {
       onClosed={onClosed}
     >
       <SheetHeaderRow style={spacings.mbMd}>
-        <Text fontSize={20} weight="medium">
-          {t('Enter passphrase')}
-        </Text>
+        <Text type="title">{t('Enter passphrase')}</Text>
       </SheetHeaderRow>
-      <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+      <Text style={spacings.mbSm}>
         {t(
           'Your Ambire Ice has passphrase protection on. Each passphrase opens a separate wallet. Leave it empty to open your standard wallet.'
         )}
       </Text>
-      <Text weight="medium" style={spacings.mbXl} fontSize={14}>
+      <Text style={spacings.mbXl}>
         {t(
           'Passphrases are case-sensitive and not saved. You enter yours each time you connect the device.'
         )}

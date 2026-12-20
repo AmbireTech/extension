@@ -38,11 +38,7 @@ const FullScreenMessage = ({ title, description, children, actions, logo }: Prop
         ]}
       >
         {logo ?? <AmbireLogoHorizontal width={124} height={43} style={spacings.mbXl} />}
-        <Text
-          fontSize={20}
-          weight="medium"
-          style={[text.center, spacings.mbSm, { maxWidth: CONTENT_MAX_WIDTH }]}
-        >
+        <Text type="hero" style={[text.center, spacings.mbSm, { maxWidth: CONTENT_MAX_WIDTH }]}>
           {title}
         </Text>
         <View

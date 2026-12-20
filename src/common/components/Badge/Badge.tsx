@@ -154,8 +154,8 @@ const Badge = ({
       {isIconLeading && icons}
       {!!text && (
         <Text
-          weight={weight || (type === 'selected' ? 'semiBold' : 'medium')}
-          fontSize={12}
+          type="badge"
+          weight={weight}
           color={color}
           style={[
             isIconLeading ? hasIcon && spacings.mlMi : (hasIcon || type === 'new') && spacings.mrMi,

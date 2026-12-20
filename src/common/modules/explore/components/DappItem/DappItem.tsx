@@ -10,7 +10,7 @@ import TwitterLogo from '@common/assets/svg/TwitterLogo'
 import Badge from '@common/components/Badge'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import ManifestImage from '@common/components/ManifestImage'
-import Text from '@common/components/Text'
+import Text, { TEXT_TYPES } from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
@@ -175,7 +175,7 @@ const DappItem = (dapp: DappItemProps) => {
                     delayShow: 250,
                     border: `1px solid ${theme.successDecorative as string}`,
                     style: {
-                      fontSize: 12,
+                      fontSize: TEXT_TYPES.caption.fontSize,
                       backgroundColor: theme.successBackground as string,
                       padding: SPACING_TY,
                       color: theme.successDecorative as string
@@ -200,11 +200,10 @@ const DappItem = (dapp: DappItemProps) => {
               <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbMi]}>
                 <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
                   <Text
-                    weight="semiBold"
-                    fontSize={14}
+                    type="rowTitle"
                     appearance="primaryText"
                     numberOfLines={1}
-                    style={[text.left, spacings.mrTy, { lineHeight: 20, flexShrink: 1 }]}
+                    style={[text.left, spacings.mrTy, { flexShrink: 1 }]}
                   >
                     {name}
                   </Text>
@@ -251,7 +250,7 @@ const DappItem = (dapp: DappItemProps) => {
                         }
                       ]}
                     >
-                      <Text fontSize={12} weight="semiBold" appearance="secondaryText">
+                      <Text type="badge" appearance="secondaryText">
                         {formatTVL(tvl)}
                       </Text>
                     </View>
@@ -324,8 +323,7 @@ const DappItem = (dapp: DappItemProps) => {
                 )}
               </View>
               <Text
-                weight="medium"
-                fontSize={10}
+                type="rowSubtitle"
                 appearance="tertiaryText"
                 numberOfLines={1}
                 style={[text.left, spacings.mrTy]}
@@ -336,7 +334,7 @@ const DappItem = (dapp: DappItemProps) => {
           </View>
 
           <Text
-            fontSize={12}
+            type="caption"
             appearance="secondaryText"
             numberOfLines={isInSettings ? undefined : 1}
           >

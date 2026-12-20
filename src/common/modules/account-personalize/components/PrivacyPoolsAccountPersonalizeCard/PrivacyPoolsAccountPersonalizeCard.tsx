@@ -10,8 +10,6 @@ import getStyles from '@common/modules/account-personalize/components/AccountPer
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
-const NAME_TEXT_PROPS = { weight: 'medium' } as const
-
 type Props = {
   name: string
   /** Where the account comes from, shown where an address would be - it has none */
@@ -37,7 +35,7 @@ const PrivacyPoolsAccountPersonalizeCard = ({
 
   const sourceLine = useMemo(
     () => (
-      <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+      <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
         {sourceText}
       </Text>
     ),
@@ -53,7 +51,6 @@ const PrivacyPoolsAccountPersonalizeCard = ({
           name={name}
           onSave={onSaveName}
           testID="edit-name-field-0"
-          textProps={NAME_TEXT_PROPS}
           disabled={disableEdit}
           subtitle={sourceLine}
         />

@@ -45,7 +45,7 @@ const LockAmbireControlOption = () => {
     >
       <Button
         testID="lock-extension-button"
-        textStyle={{ fontSize: 12, marginTop: 2 }}
+        textStyle={{ marginTop: 2 }}
         hasBottomSpacing={false}
         style={{ width: 92, height: 40 }}
         childrenPosition="left"

@@ -99,10 +99,15 @@ const AccountSelectOption = ({
         />
       </View>
       <View style={[flexbox.flex1, { minWidth: 0 }, isHidden && { opacity: HIDDEN_OPACITY }]}>
-        <Text fontSize={16} weight="medium" numberOfLines={1}>
+        <Text type="rowTitle" numberOfLines={1}>
           {account.preferences.label}
         </Text>
-        <AccountAddress {...reverseLookup} address={account.addr} fontSize={12} withCopy={false} />
+        <AccountAddress
+          {...reverseLookup}
+          address={account.addr}
+          textType="rowSubtitle"
+          withCopy={false}
+        />
       </View>
       {isSelected && (
         <Badge type="selected" text={selectedBadgeText ?? t('Selected')} style={spacings.mlTy} />
@@ -169,7 +174,7 @@ const AccountSelectOption = ({
                 ]}
               >
                 <VisibilityToggleIcon width={16} height={16} color={theme.iconPrimary} />
-                <Text fontSize={14} weight="medium" appearance="secondaryText">
+                <Text type="label" appearance="secondaryText">
                   {isHidden ? t('Show') : t('Hide')}
                 </Text>
               </View>

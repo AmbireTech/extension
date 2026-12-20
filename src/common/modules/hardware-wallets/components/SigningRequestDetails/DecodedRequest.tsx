@@ -39,7 +39,7 @@ const DecodedCallBody = React.memo(function DecodedCallBody({
 
   if (isEmptyCallData(call.data)) {
     return (
-      <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
+      <Text type="caption" appearance="secondaryText" style={spacings.mtMi}>
         {t('No data: this call only sends value.')}
       </Text>
     )
@@ -47,7 +47,7 @@ const DecodedCallBody = React.memo(function DecodedCallBody({
 
   if (decodedCall === undefined) {
     return (
-      <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
+      <Text type="caption" appearance="secondaryText" style={spacings.mtMi}>
         {t('Decoding…')}
       </Text>
     )
@@ -56,7 +56,7 @@ const DecodedCallBody = React.memo(function DecodedCallBody({
   if (!decodedCall) {
     return (
       <>
-        <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
+        <Text type="caption" appearance="secondaryText" style={spacings.mtMi}>
           {t("Ambire doesn't know the function of this call, so it can't decode it.")}
         </Text>
         <MonoText>{`data: ${call.data}`}</MonoText>
@@ -97,7 +97,7 @@ const CallCard = React.memo(function CallCard({
     <View style={spacings.mbTy}>
       <MonoBox>
         {!!title && (
-          <Text fontSize={12} weight="medium" appearance="secondaryText" style={spacings.mbMi}>
+          <Text type="sectionHeading" appearance="secondaryText" style={spacings.mbMi}>
             {title}
           </Text>
         )}
@@ -156,7 +156,7 @@ const DecodedRequest = ({ requestCalls, humanization }: Props) => {
   return (
     <>
       <SectionHeader title={t('Decoded data')} />
-      <Text fontSize={12} appearance="secondaryText" style={spacings.mbTy}>
+      <Text type="caption" appearance="secondaryText" style={spacings.mbTy}>
         {t(
           'Decoded by Ambire with the function signatures it knows. What you sign is the data above.'
         )}
@@ -174,7 +174,7 @@ const DecodedRequest = ({ requestCalls, humanization }: Props) => {
         ))
       ) : (
         <>
-          <Text fontSize={14} weight="semiBold" style={spacings.mbTy}>
+          <Text type="sectionHeading" style={spacings.mbTy}>
             {requestCalls.isBatch
               ? t('Transactions in the batch ({{count}})', { count: requestCalls.calls.length })
               : t('Transaction')}
@@ -194,7 +194,7 @@ const DecodedRequest = ({ requestCalls, humanization }: Props) => {
             />
           ))}
           {!!requestCalls.batchError && (
-            <Text fontSize={12} appearance="warningText">
+            <Text type="caption" appearance="warningText">
               {t(requestCalls.batchError)}
             </Text>
           )}

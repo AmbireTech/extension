@@ -7,7 +7,7 @@ import GasTankIcon from '@common/assets/svg/GasTankIcon'
 import RewardsIcon from '@common/assets/svg/RewardsIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import ManifestImage from '@common/components/ManifestImage'
-import Text from '@common/components/Text'
+import Text, { TEXT_TYPES } from '@common/components/Text'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
@@ -106,7 +106,7 @@ const NetworkIcon = ({
           paddingLeft: SPACING_TY,
           paddingTop: SPACING_MI,
           paddingBottom: SPACING_MI,
-          fontSize: 12
+          fontSize: TEXT_TYPES.caption.fontSize
         },
         hidden: !network || !withTooltip
       })}

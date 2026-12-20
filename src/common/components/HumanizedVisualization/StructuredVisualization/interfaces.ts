@@ -1,6 +1,6 @@
 import { HumanizerStructuredVisualization } from '@ambire-common/libs/humanizer/interfaces'
 
-import type { TextWeight } from '@common/components/Text'
+import type { TextType, TextWeight } from '@common/components/Text'
 
 export type EditApprovalCallInfo = {
   setter: (arg: string, token: string, tokenChainId: bigint, closeModal: () => void) => void
@@ -12,14 +12,15 @@ export type EditApprovalCallInfo = {
 export interface StructuredAddressProps {
   address: string
   chainId: bigint
-  textSize: number
+  textType: TextType
 }
 
 export interface StructuredVisualizationProps {
   item: HumanizerStructuredVisualization
   chainId: bigint
   sizeMultiplierSize: number
-  textSize: number
+  /** The text type of the values and the parts */
+  textType: TextType
   mode?: 'summary' | 'description'
   editApprovalCallInfo?: EditApprovalCallInfo
   hideNestedRows?: boolean
@@ -33,10 +34,10 @@ export interface StructuredVisualizationProps {
    */
   transactionSummarySection?: 'all' | 'title' | 'rows'
   showDescriptionTitle?: boolean
-  /** The size of the title of the detailed layout. Defaults to `textSize`. */
-  titleTextSize?: number
-  /** The size of the row labels of the detailed layout. Defaults to `textSize`. */
-  labelTextSize?: number
+  /** The text type of the title of the detailed layout. Defaults to `textType`. */
+  titleTextType?: TextType
+  /** The text type of the row labels of the detailed layout. Defaults to `textType`. */
+  labelTextType?: TextType
   /** The weight of the row labels of the detailed layout. */
   labelWeight?: TextWeight
   /**

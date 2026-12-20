@@ -11,7 +11,6 @@ import { getUiType } from '@common/utils/uiType'
 
 interface Props {
   timestamp: SubmittedAccountOp['timestamp']
-  fontSize?: number
   iconSize?: number
   chainId: bigint
   numberOfLines?: 1 | 2
@@ -19,13 +18,7 @@ interface Props {
 
 const { isPopup } = getUiType()
 
-const SubmittedOn = ({
-  timestamp,
-  fontSize = 14,
-  iconSize = 32,
-  chainId,
-  numberOfLines = 2
-}: Props) => {
+const SubmittedOn = ({ timestamp, iconSize = 32, chainId, numberOfLines = 2 }: Props) => {
   const { t } = useTranslation()
   const date = new Date(timestamp)
 
@@ -39,9 +32,8 @@ const SubmittedOn = ({
       ]}
     >
       <Text
-        fontSize={fontSize}
+        type="label"
         appearance="secondaryText"
-        weight="semiBold"
         style={{
           display: 'flex',
           ...flexbox.alignCenter,
@@ -54,8 +46,6 @@ const SubmittedOn = ({
         <NetworkBadge
           chainId={chainId}
           withOnPrefix
-          fontSize={fontSize}
-          weight="semiBold"
           style={{
             ...spacings.pv0,
             ...spacings.pl0,
@@ -76,7 +66,7 @@ const SubmittedOn = ({
       </Text>
 
       {date.toString() !== 'Invalid Date' && (
-        <Text fontSize={fontSize} appearance="secondaryText" style={spacings.mrTy}>
+        <Text appearance="secondaryText" style={spacings.mrTy}>
           {`${date.toLocaleDateString()} (${date.toLocaleTimeString()})`}
         </Text>
       )}

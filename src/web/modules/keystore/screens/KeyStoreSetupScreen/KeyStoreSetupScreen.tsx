@@ -88,7 +88,7 @@ const KeyStoreSetupScreen = () => {
           step={2}
           totalSteps={2}
         >
-          <Text weight="medium" appearance="secondaryText" style={spacings.mbXl}>
+          <Text appearance="secondaryText" style={spacings.mbXl}>
             {t('Used to access your local wallet and encrypt your data.')}
           </Text>
 
@@ -121,16 +121,9 @@ const KeyStoreSetupScreen = () => {
               style={[spacings.mtXl, spacings.mbTy]}
               label={
                 <Trans>
-                  <Text fontSize={14} weight="medium">
-                    I agree to the{' '}
-                  </Text>
+                  <Text>I agree to the </Text>
                   <TouchableOpacity testID="terms-of-service-btn" onPress={() => openTermsModal()}>
-                    <Text
-                      fontSize={14}
-                      weight="medium"
-                      color={theme.linkText}
-                      style={{ textDecorationLine: 'underline' }}
-                    >
+                    <Text color={theme.linkText} style={{ textDecorationLine: 'underline' }}>
                       Terms of Service
                     </Text>
                   </TouchableOpacity>
@@ -151,7 +144,7 @@ const KeyStoreSetupScreen = () => {
         <SheetHeaderRow />
         <View style={[flexbox.alignCenter, flexbox.justifyCenter]}>
           <AmbireLogoTile withText={false} style={spacings.mbLg} />
-          <Text fontSize={32} weight="regular" style={[{ textAlign: 'center' }, spacings.mbXl]}>
+          <Text type="title" style={[{ textAlign: 'center' }, spacings.mbXl]}>
             {t('Terms Of Service')}
           </Text>
         </View>

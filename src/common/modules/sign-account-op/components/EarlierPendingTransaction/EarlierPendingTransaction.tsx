@@ -456,7 +456,7 @@ const EarlierPendingTransaction = ({
           handleClose={handleClose}
           style={spacings.mbSm}
         />
-        <Text appearance="secondaryText" fontSize={14} style={isMobile ? text.center : undefined}>
+        <Text appearance="secondaryText" style={isMobile ? text.center : undefined}>
           {t(
             'Sent earlier and not confirmed yet. The transaction you are signing now can only go through after it.'
           )}
@@ -467,7 +467,6 @@ const EarlierPendingTransaction = ({
             <FooterActionLink
               label={t('View in explorer')}
               onPress={handleOpenExplorer}
-              textSize={12}
               iconSize={14}
               Icon={OpenIcon}
             />
@@ -487,13 +486,13 @@ const EarlierPendingTransaction = ({
         <View style={styles.transactionCard}>
           {!isOwnPendingAccountOp && (
             <View style={styles.transactionCardSender}>
-              <Text appearance="secondaryText" fontSize={12} style={spacings.mrMi}>
+              <Text type="caption" appearance="secondaryText" style={spacings.mrMi}>
                 {t('Sent from')}
               </Text>
               <HumanizerAddress
                 address={pendingAccountOp.accountAddr}
                 chainId={pendingAccountOp.chainId}
-                fontSize={12}
+                type="caption"
                 numberOfLines={1}
                 hideActions
               />
@@ -539,7 +538,7 @@ const EarlierPendingTransaction = ({
             </View>
           </View>
         </View>
-        <Text appearance="secondaryText" fontSize={12} style={spacings.mtSm}>
+        <Text type="caption" appearance="secondaryText" style={spacings.mtSm}>
           {replacementDescription}
         </Text>
       </>

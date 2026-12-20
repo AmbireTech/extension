@@ -2,7 +2,7 @@ import React, { ReactNode } from 'react'
 import { TextStyle, View, ViewProps, ViewStyle } from 'react-native'
 
 import HeaderButton, { HEADER_BUTTON_SIZE } from '@common/components/HeaderButton'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import spacings, { CARD_PADDING, SPACING_TY } from '@common/styles/spacings'
@@ -46,20 +46,15 @@ const PanelBackButton = ({
 
 const PanelTitle = ({
   title,
-  size,
+  textType = 'title',
   style
 }: {
   title: string | ReactNode
-  size?: number
+  textType?: TextType
   style?: TextStyle
 }) => {
   return (
-    <Text
-      fontSize={size || 20}
-      weight="medium"
-      numberOfLines={1}
-      style={[text.center, flexbox.flex1, style]}
-    >
+    <Text type={textType} numberOfLines={1} style={[text.center, flexbox.flex1, style]}>
       {title}
     </Text>
   )
@@ -81,7 +76,7 @@ const Panel: React.FC<PanelProps> = ({
   ...rest
 }) => {
   const { styles, theme } = useTheme(getStyles)
-  const { maxWidthSize, minHeightSize } = useWindowSize()
+  const { minHeightSize } = useWindowSize()
 
   const renderProgress = () => (
     <View style={[flexbox.directionRow, { position: 'absolute', top: 0, width: '100%' }]}>
@@ -154,13 +149,7 @@ const Panel: React.FC<PanelProps> = ({
   return (
     <View ref={panelRef} style={[styles.container, PANEL_PADDING_STYLE, style]} {...rest}>
       {!!title && (
-        <Text
-          fontSize={maxWidthSize('xl') ? 20 : 18}
-          weight="medium"
-          appearance="primaryText"
-          style={spacings.mb}
-          numberOfLines={1}
-        >
+        <Text type="title" appearance="primaryText" style={spacings.mb} numberOfLines={1}>
           {title}
         </Text>
       )}

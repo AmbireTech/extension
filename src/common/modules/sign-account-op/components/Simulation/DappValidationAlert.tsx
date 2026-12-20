@@ -15,7 +15,7 @@ const DappValidationAlert = ({ text }: Props) => {
       type="warning"
       customIcon={() => <WarningFilledIcon width={48} height={44} />}
       text={
-        <Text appearance="warningText" weight="semiBold" style={textStyles.center}>
+        <Text type="rowTitle" appearance="warningText" style={textStyles.center}>
           {text}
         </Text>
       }

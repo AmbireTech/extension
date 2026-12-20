@@ -1,7 +1,7 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
+import { getTextTypeStyle } from '@common/components/Text'
 import { isWeb } from '@common/config/env'
-import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import { DISABLED_OPACITY, getPillRadius } from '@common/styles/utils/common'
@@ -25,12 +25,6 @@ interface Style {
   buttonContainerStylesSizeSmall: ViewStyle
   buttonContainerStylesSizeTiny: ViewStyle
 
-  buttonTextStylesSizeLarge: TextStyle
-  buttonTextStylesSizeRegular: TextStyle
-  buttonTextStylesSizeSmaller: TextStyle
-  buttonTextStylesSizeSmall: TextStyle
-  buttonTextStylesSizeTiny: TextStyle
-
   disabled: ViewStyle
 }
 
@@ -52,8 +46,9 @@ const getStyles = (theme: ThemeProps) =>
       ...(isWeb ? { willChange: 'opacity' } : {})
     },
 
+    // Every button size has the same label
     buttonText: {
-      fontFamily: FONT_FAMILIES.MEDIUM,
+      ...getTextTypeStyle('button'),
       ...text.center
     },
 
@@ -105,26 +100,6 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.pvMi,
       ...spacings.phSm,
       ...spacings.mbTy
-    },
-
-    // Button text sizes (regular/small)
-    buttonTextStylesSizeRegular: {
-      fontSize: 14
-    },
-    buttonTextStylesSizeLarge: {
-      fontSize: 14
-    },
-    buttonTextStylesSizeSmaller: {
-      fontSize: 14
-    },
-    buttonTextStylesSizeSmall: {
-      fontSize: 14,
-      // On iOS no visual difference, but on Android, it vertically centers better
-      lineHeight: 19
-    },
-    buttonTextStylesSizeTiny: {
-      fontSize: 12,
-      lineHeight: 19
     },
 
     // Default button disabled styles

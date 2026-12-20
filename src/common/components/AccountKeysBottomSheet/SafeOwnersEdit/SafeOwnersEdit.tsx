@@ -186,11 +186,7 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
       {/* The networks of the group this screen edits, as in the owners list */}
       <SafeOwnerGroupHeader
         group={group}
-        rightContent={
-          <Text fontSize={16} weight="semiBold">
-            {t('Edit owners')}
-          </Text>
-        }
+        rightContent={<Text type="rowTitle">{t('Edit owners')}</Text>}
         style={spacings.mtSm}
       />
 
@@ -257,12 +253,12 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
           <View style={styles.addOwnerIcon}>
             <PlusIcon width={18} height={18} color={theme.primary} />
           </View>
-          <Text fontSize={14} weight="semiBold" appearance="primaryAccent" style={spacings.mlSm}>
+          <Text type="rowTitle" appearance="primaryAccent" style={spacings.mlSm}>
             {t('Add owner')}
           </Text>
         </HoverablePressable>
       </View>
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mtTy}>
+      <Text appearance="secondaryText" style={spacings.mtTy}>
         {t('Owners can be your own accounts, a hardware wallet, or someone you trust.')}
       </Text>
 
@@ -287,10 +283,8 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
           <View style={styles.card}>
             <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}>
               <View style={[flexbox.flex1, spacings.mrSm]}>
-                <Text fontSize={14} weight="semiBold">
-                  {t('Apply to whole group')}
-                </Text>
-                <Text fontSize={12} appearance="secondaryText">
+                <Text type="rowTitle">{t('Apply to whole group')}</Text>
+                <Text type="rowSubtitle" appearance="secondaryText">
                   {wholeGroupDescription}
                 </Text>
               </View>
@@ -312,7 +306,7 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
               ))}
           </View>
           {!isWholeGroup && leftOutNetworksCount > 0 && chainIdsToChange.length > 0 && (
-            <Text fontSize={14} appearance="secondaryText" style={spacings.mtTy}>
+            <Text appearance="secondaryText" style={spacings.mtTy}>
               {t(
                 'The networks you leave out keep their current owners and will show as a separate group.'
               )}

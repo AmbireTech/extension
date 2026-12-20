@@ -7,13 +7,13 @@ import getInputStyles, {
   INPUT_BORDER_WIDTH,
   INPUT_WRAPPER_HEIGHT
 } from '@common/components/Input/styles'
-import Text from '@common/components/Text'
+import Text, { TEXT_TYPES } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING } from '@common/styles/spacings'
 import common, { getPillRadius } from '@common/styles/utils/common'
 
-const INPUT_FONT_SIZE = 14
-const INPUT_LINE_HEIGHT = 20
+const INPUT_FONT_SIZE = TEXT_TYPES.body.fontSize
+const INPUT_LINE_HEIGHT = TEXT_TYPES.body.lineHeight
 const INPUT_VERTICAL_PADDING =
   (INPUT_WRAPPER_HEIGHT - INPUT_LINE_HEIGHT - INPUT_BORDER_WIDTH * 2) / 2
 
@@ -73,7 +73,7 @@ const ExtremeSwapConfirmationField: FC<Props> = ({
 
   return (
     <View style={spacings.mtLg}>
-      <Text fontSize={14} weight="medium" appearance="errorText" style={spacings.mbTy}>
+      <Text type="label" appearance="errorText" style={spacings.mbTy}>
         {t('Type "{{phrase}}" to proceed:', { phrase: expectedConfirmationPhrase })}
       </Text>
       <input

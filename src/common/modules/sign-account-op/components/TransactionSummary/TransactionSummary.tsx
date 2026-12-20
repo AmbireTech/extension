@@ -24,15 +24,15 @@ import ExpandableCard from '@common/components/ExpandableCard'
 import HumanizedVisualization, {
   getIntentText,
   getVisibleRowsExcludingIntentFields,
-  MOBILE_VISUALIZATION_TEXT_SIZE,
+  MOBILE_VISUALIZATION_TEXT_TYPE,
   shouldUseDetailedLayout
 } from '@common/components/HumanizedVisualization'
 import HumanizerAddress from '@common/components/HumanizerAddress'
 import IconButton from '@common/components/IconButton'
 import Label from '@common/components/Label'
 import ManifestImage from '@common/components/ManifestImage'
-import Text from '@common/components/Text'
-import { isMobile, isWeb } from '@common/config/env'
+import Text, { TextType } from '@common/components/Text'
+import { isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
@@ -101,7 +101,7 @@ const DataArgs = ({
   } as any
   if (!decodedArgs.length)
     return (
-      <Text selectable fontSize={12} style={breakableStyle}>
+      <Text type="caption" selectable style={breakableStyle}>
         {'Empty list'}
       </Text>
     )
@@ -114,30 +114,30 @@ const DataArgs = ({
       >
         {Array.isArray(arg.val) ? (
           <View>
-            <Text selectable fontSize={12} style={breakableStyle}>
+            <Text type="caption" selectable style={breakableStyle}>
               {`${arg.key}: [`}
             </Text>
             <DataArgs decodedArgs={arg.val} indent={indent + 1} key={`${key}-${index}`} />
-            <Text selectable fontSize={12} style={breakableStyle}>
+            <Text type="caption" selectable style={breakableStyle}>
               {`]`}
             </Text>
           </View>
         ) : typeof arg.val === 'object' ? (
           <View>
-            <Text selectable fontSize={12} style={breakableStyle}>
+            <Text type="caption" selectable style={breakableStyle}>
               {`${arg.key}: function call `}
-              <Text selectable fontSize={12} style={[breakableStyle, { fontWeight: '900' }]}>
+              <Text type="caption" selectable style={[breakableStyle, { fontWeight: '900' }]}>
                 {arg.val.signature}
               </Text>
             </Text>
-            <Text selectable fontSize={12} style={breakableStyle}>
+            <Text type="caption" selectable style={breakableStyle}>
               {`Selector: ${arg.val.selector}`}
             </Text>
 
             <DataArgs decodedArgs={arg.val.args} indent={indent + 1} key={`${key}-${index}`} />
           </View>
         ) : (
-          <Text selectable fontSize={12} style={breakableStyle}>
+          <Text type="caption" selectable style={breakableStyle}>
             {arg.key}: {arg.val.toString()}
           </Text>
         )}
@@ -163,7 +163,7 @@ const TransactionSummary = ({
   hideDeleteIcon,
   hasCallFailed
 }: Props) => {
-  const textSize = 16 * sizeMultiplier[size]
+  const textType: TextType = 'body'
   const imageSize = 32 * sizeMultiplier[size]
   const { dispatch: requestsDispatch } = useController('RequestsController')
   const { state: signAccountOpState, dispatch: signAccountOpDispatch } =
@@ -278,7 +278,7 @@ const TransactionSummary = ({
               <HumanizerAddress
                 address={warning.address}
                 chainId={chainId}
-                fontSize={textSize}
+                type={textType}
                 actionsMode="inline"
                 shouldWrapInlineActions={false}
                 hideLogo
@@ -288,7 +288,7 @@ const TransactionSummary = ({
         </Label>
       )
     })
-  }, [type, call.warnings, size, chainId, textSize])
+  }, [type, call.warnings, size, chainId, textType])
 
   const innerEditApproval = useCallback(
     (newAmount: string, token: string, tokenChainId: bigint, closeEditApprovals: () => void) => {
@@ -661,8 +661,7 @@ const TransactionSummary = ({
           )}
           {!!detailedTitle && (
             <Text
-              fontSize={MOBILE_VISUALIZATION_TEXT_SIZE}
-              weight="semiBold"
+              type="rowTitle"
               color={theme.secondaryAccent400}
               numberOfLines={1}
               style={{ flexShrink: 1 }}
@@ -686,7 +685,7 @@ const TransactionSummary = ({
       <HumanizedVisualization
         data={visualizationWithRows}
         sizeMultiplierSize={sizeMultiplier[size]}
-        textSize={MOBILE_VISUALIZATION_TEXT_SIZE}
+        textType={MOBILE_VISUALIZATION_TEXT_TYPE}
         imageSize={24 * sizeMultiplier[size]}
         chainId={chainId}
         type={type}
@@ -722,7 +721,7 @@ const TransactionSummary = ({
       <HumanizedVisualization
         data={visualizationData}
         sizeMultiplierSize={sizeMultiplier[size]}
-        textSize={isMobile ? 14 : textSize}
+        textType={textType}
         imageSize={imageSize}
         chainId={chainId}
         type={type}
@@ -743,7 +742,7 @@ const TransactionSummary = ({
     visualizationWithRows,
     imageSize,
     size,
-    textSize,
+    textType,
     type
   ])
 
@@ -846,8 +845,7 @@ const TransactionSummary = ({
                         />
                       )}
                       <Text
-                        fontSize={textSize + 2}
-                        weight="semiBold"
+                        type="rowTitle"
                         color={theme.secondaryAccent400}
                         numberOfLines={1}
                         style={{ flexShrink: 1 }}
@@ -871,7 +869,7 @@ const TransactionSummary = ({
                 <HumanizedVisualization
                   data={visualizationWithRows}
                   sizeMultiplierSize={sizeMultiplier[size]}
-                  textSize={Math.max(textSize - 1, 12)}
+                  textType={textType}
                   imageSize={imageSize}
                   chainId={chainId}
                   type={type}
@@ -884,7 +882,7 @@ const TransactionSummary = ({
               <HumanizedVisualization
                 data={callVisualization}
                 sizeMultiplierSize={sizeMultiplier[size]}
-                textSize={textSize}
+                textType={textType}
                 imageSize={imageSize}
                 chainId={chainId}
                 type={type}
@@ -906,10 +904,10 @@ const TransactionSummary = ({
               />
             )
           ) : (
-            <FallbackVisualization call={call} textSize={textSize} hasPadding={enableExpand} />
+            <FallbackVisualization call={call} textType={textType} hasPadding={enableExpand} />
           )}
           {hasCallFailed && (
-            <Text fontSize={12} appearance="errorText" weight="semiBold">
+            <Text type="badge" appearance="errorText">
               {t('Failed')}
             </Text>
           )}
@@ -955,8 +953,8 @@ const TransactionSummary = ({
                     }}
                   >
                     <Text
-                      fontSize={14 * sizeMultiplier[size]}
-                      weight={isActive ? 'semiBold' : 'medium'}
+                      type="sectionHeading"
+                      weight={isActive ? 'semiBold' : undefined}
                       color={isActive ? theme.secondaryAccent400 : theme.secondaryText}
                     >
                       {label}
@@ -970,11 +968,11 @@ const TransactionSummary = ({
             <ExpandedContent call={call} styles={styles} />
           ) : decodedCall ? (
             <View style={styles.bodyText}>
-              <Text selectable style={{ color: theme.secondaryText }} fontSize={12}>
+              <Text type="caption" selectable style={{ color: theme.secondaryText }}>
                 {t('Function to call: ')}
                 {decodedCall.signature}
               </Text>
-              <Text style={{ color: theme.secondaryText }} fontSize={12}>
+              <Text type="caption" style={{ color: theme.secondaryText }}>
                 {t('Decoded function arguments:')}
               </Text>
               <DataArgs decodedArgs={decodedCall.args} key="" />
@@ -998,7 +996,7 @@ const TransactionSummary = ({
             <HumanizedVisualization
               data={visualizationWithRows}
               sizeMultiplierSize={sizeMultiplier[size]}
-              textSize={textSize}
+              textType={textType}
               imageSize={imageSize}
               chainId={chainId}
               type={type}

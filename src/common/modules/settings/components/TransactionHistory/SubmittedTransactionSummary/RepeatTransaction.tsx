@@ -11,19 +11,11 @@ type Props = {
   accountAddr: string
   chainId: bigint
   rawCalls: SubmittedAccountOp['calls']
-  textSize: number
   iconSize: number
   text?: string
 }
 
-const RepeatTransaction: FC<Props> = ({
-  text,
-  accountAddr,
-  chainId,
-  rawCalls,
-  textSize,
-  iconSize
-}) => {
+const RepeatTransaction: FC<Props> = ({ text, accountAddr, chainId, rawCalls, iconSize }) => {
   const { t } = useTranslation()
   const { dispatch: requestsDispatch } = useController('RequestsController')
 
@@ -53,7 +45,6 @@ const RepeatTransaction: FC<Props> = ({
     <FooterActionLink
       label={text || t('Repeat Transaction')}
       onPress={handleRepeatTransaction}
-      textSize={textSize}
       iconSize={iconSize}
       Icon={RefreshIcon}
     />

@@ -174,15 +174,11 @@ const PQ1ConnectScreen = () => {
           onBackButtonPress={goToPrevRoute}
           title={t('Connect PQ1 (post-quantum)')}
         >
-          <Text weight="medium" style={spacings.mbSm} fontSize={14}>
-            {t('1. Plug your PQ1 in via USB.')}
-          </Text>
-          <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+          <Text style={spacings.mbSm}>{t('1. Plug your PQ1 in via USB.')}</Text>
+          <Text style={spacings.mbSm}>
             {t('2. Press Connect below — your browser will ask you to pick the device.')}
           </Text>
-          <Text weight="medium" style={spacings.mbXl} fontSize={14}>
-            {t('3. Enter your PIN on the PQ1 when prompted.')}
-          </Text>
+          <Text style={spacings.mbXl}>{t('3. Enter your PIN on the PQ1 when prompted.')}</Text>
 
           {pq1Accounts.length === 0 ? (
             <Button
@@ -193,7 +189,7 @@ const PQ1ConnectScreen = () => {
             />
           ) : (
             <>
-              <Text style={spacings.mbSm} fontSize={14} appearance="secondaryText">
+              <Text style={spacings.mbSm} appearance="secondaryText">
                 {t('Select PQ1 accounts to import:')}
               </Text>
               <ScrollView style={ACCOUNT_LIST_STYLE}>

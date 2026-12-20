@@ -189,10 +189,10 @@ const QrReaderScreen = () => {
           </View>
         ) : (
           <View style={[flexbox.flex1, flexbox.center, spacings.phLg]}>
-            <Text fontSize={24} weight="semiBold" style={spacings.mbSm}>
+            <Text type="hero" style={spacings.mbSm}>
               {t('Scan QR code')}
             </Text>
-            <Text fontSize={16} color={theme.secondaryText} style={{ textAlign: 'center' }}>
+            <Text color={theme.secondaryText} style={{ textAlign: 'center' }}>
               {t(
                 'To scan a QR code, camera access needs to be enabled. Would you like to open Settings now?'
               )}
@@ -217,9 +217,7 @@ const QrReaderScreen = () => {
         }
       >
         <SheetHeaderRow>
-          <Text fontSize={18} weight="semiBold">
-            {t('Enter QR code data')}
-          </Text>
+          <Text type="title">{t('Enter QR code data')}</Text>
         </SheetHeaderRow>
         <Input
           value={manualValue}

@@ -52,10 +52,10 @@ const FeeValue = React.memo(({ fee, token }: FeeValueProps) => {
         />
       )}
       <View style={spacings.mlTy}>
-        <Text fontSize={14} weight="semiBold">
+        <Text type="rowTitle">
           {formatDecimals(Number(fee.amountFormatted), 'amount')} {token.symbol}
         </Text>
-        <Text appearance="secondaryText" fontSize={12} weight="medium" testID="fee-amount-usd">
+        <Text type="rowSubtitle" appearance="secondaryText" testID="fee-amount-usd">
           {formatDecimals(Number(fee.amountUsd), 'value')}
         </Text>
       </View>
@@ -108,7 +108,7 @@ const GasFeeUpdatedModal = ({ signAccountOpState, onAccept, onCancel }: Props) =
         <View style={flexbox.alignCenter}>
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
             <Text
-              fontSize={16}
+              type="label"
               appearance="secondaryText"
               style={[flexbox.flex1, { minWidth: 100 }]}
             >
@@ -116,7 +116,7 @@ const GasFeeUpdatedModal = ({ signAccountOpState, onAccept, onCancel }: Props) =
             </Text>
             <View style={styles.arrowColumn} />
             <Text
-              fontSize={16}
+              type="label"
               appearance="secondaryText"
               style={[flexbox.flex1, { minWidth: 100 }]}
             >

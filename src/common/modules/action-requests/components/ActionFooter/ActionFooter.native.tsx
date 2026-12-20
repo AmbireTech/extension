@@ -148,7 +148,7 @@ const ActionFooter = ({
               <View pointerEvents="none" style={RESOLVE_TEXT_MEASURE_STYLE}>
                 <Text
                   onTextLayout={handleResolveTextLayout}
-                  style={[buttonStyles.buttonText, buttonStyles.buttonTextStylesSizeLarge]}
+                  style={buttonStyles.buttonText}
                 >
                   {resolveButtonText}
                 </Text>

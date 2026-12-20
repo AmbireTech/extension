@@ -152,7 +152,7 @@ const Input = ({
     <View style={[styles.inputContainer, containerStyle]}>
       {!!label && (
         <View style={[flexbox.directionRow, flexbox.alignCenter, styles.label]}>
-          <Text appearance="secondaryText" fontSize={14} weight="medium">
+          <Text type="label" appearance="secondaryText">
             {label}
           </Text>
           {!!tooltip && (
@@ -219,7 +219,7 @@ const Input = ({
               {...bindAnim}
             >
               {typeof button === 'string' || button instanceof String ? (
-                <Text weight="medium">{button}</Text>
+                <Text type="label">{button}</Text>
               ) : (
                 button
               )}
@@ -233,9 +233,8 @@ const Input = ({
       >
         {!!error && (
           <Text
+            type="caption"
             style={[styles.bottomLabel, bottomLabelStyle]}
-            weight="medium"
-            fontSize={14}
             appearance={errorType === 'warning' ? 'warningText' : 'errorText'}
           >
             {error}
@@ -244,9 +243,8 @@ const Input = ({
 
         {!!isValid && !!validLabel && !error && (
           <Text
+            type="caption"
             style={[styles.bottomLabel, bottomLabelStyle]}
-            weight="medium"
-            fontSize={14}
             appearance={validLabelAppearance || 'successText'}
           >
             {validLabel}
@@ -255,10 +253,9 @@ const Input = ({
 
         {!!info && (
           <Text
-            weight="medium"
+            type="caption"
             appearance="secondaryText"
             style={[styles.bottomLabel, bottomLabelStyle]}
-            fontSize={14}
           >
             {info}
           </Text>
@@ -270,9 +267,8 @@ const Input = ({
         )}
         {!!preventJumpOnValidationChange && !error && !isValid && !info && !customBottomLabel && (
           <Text
+            type="caption"
             style={[styles.bottomLabel, bottomLabelStyle]}
-            weight="medium"
-            fontSize={14}
             // Purposefully render a space to keep the input height consistent
           >
             {' '}

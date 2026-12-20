@@ -33,25 +33,25 @@ const ExpandedContent = ({ call }: Props) => {
       }
     >
       {call.to && (
-        <Text selectable fontSize={12} style={styles.bodyText}>
-          <Text fontSize={12} style={styles.bodyText}>
+        <Text type="caption" selectable style={styles.bodyText}>
+          <Text type="caption" style={styles.bodyText}>
             {t('Interacting with (to): ')}
           </Text>
           {call.to}
         </Text>
       )}
-      <Text selectable fontSize={12} style={styles.bodyText}>
-        <Text fontSize={12} style={styles.bodyText}>
+      <Text type="caption" selectable style={styles.bodyText}>
+        <Text type="caption" style={styles.bodyText}>
           {t('Value to be sent (value): ')}
         </Text>
         {formatUnits(call.value || '0x0', 18)}
       </Text>
 
-      <Text selectable fontSize={12} style={styles.bodyText}>
-        <Text fontSize={12} style={styles.bodyText}>
+      <Text type="caption" selectable style={styles.bodyText}>
+        <Text type="caption" style={styles.bodyText}>
           {t('Data: ')}
         </Text>
-        <Text fontSize={12} style={styles.bodyText}>
+        <Text type="caption" style={styles.bodyText}>
           {call.data}
         </Text>
       </Text>

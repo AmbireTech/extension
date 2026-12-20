@@ -44,7 +44,7 @@ const SharedDetail = ({ text }: { text: string }) => {
   return (
     <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtTy]}>
       <View style={[styles.dot, spacings.mrSm, { backgroundColor: theme.secondaryText }]} />
-      <Text fontSize={14} appearance="secondaryText" style={flexbox.flex1}>
+      <Text appearance="secondaryText" style={flexbox.flex1}>
         {text}
       </Text>
     </View>
@@ -68,7 +68,7 @@ const NeverSharedNotice = ({ text }: { text: string }) => {
       ]}
     >
       <LockIcon width={20} height={20} color={theme.primaryText} />
-      <Text fontSize={14} weight="semiBold" style={[spacings.mlSm, flexbox.flex1]}>
+      <Text type="label" style={[spacings.mlSm, flexbox.flex1]}>
         {text}
       </Text>
     </View>
@@ -196,8 +196,7 @@ const NotificationsSettingsScreen = () => {
           <>
             <LiveActivitiesOffNotice />
             <Text
-              fontSize={14}
-              weight="medium"
+              type="sectionHeading"
               appearance="secondaryText"
               style={[areLiveActivitiesTurnedOff ? spacings.mt : spacings.mtLg, spacings.mbSm]}
             >
@@ -239,8 +238,7 @@ const NotificationsSettingsScreen = () => {
               disabled={!settings.useAmbireServers}
             />
             <Text
-              fontSize={14}
-              weight="medium"
+              type="sectionHeading"
               appearance="secondaryText"
               style={[spacings.mtLg, spacings.mbSm]}
             >
@@ -254,9 +252,7 @@ const NotificationsSettingsScreen = () => {
             >
               {settings.useAmbireServers && (
                 <>
-                  <Text fontSize={14} weight="semiBold">
-                    {t('What Ambire gets')}
-                  </Text>
+                  <Text type="sectionHeading">{t('What Ambire gets')}</Text>
                   <SharedDetail text={t('A code to reach this phone')} />
                   <SharedDetail text={t('Your phone type, app version and language')} />
                   <SharedDetail

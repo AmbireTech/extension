@@ -149,13 +149,13 @@ const KeyStoreUnlockScreen = () => {
                 height < 700 ? spacings.mbXl : spacings.mb3Xl
               ]}
             >
-              <Text fontSize={20} weight="semiBold" color="#fff" appearance="primaryText">
+              <Text type="hero" color="#fff" appearance="primaryText">
                 {t('Welcome Back')}
               </Text>
               <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
             </View>
             <AmbireLogoTile color="#fff" style={spacings.mbXl} />
-            <Text weight="medium" color="#B9BFC9" style={text.center}>
+            <Text color="#B9BFC9" style={text.center}>
               {t('Easy and secure self-custody for the\nEthereum ecosystem')}
             </Text>
           </View>
@@ -165,12 +165,7 @@ const KeyStoreUnlockScreen = () => {
         {unlockMethod === 'password' && (
           <>
             {!!isPasswordUnlockRequired && (
-              <Text
-                fontSize={14}
-                weight="medium"
-                appearance="secondaryText"
-                style={[text.center, spacings.mbSm]}
-              >
+              <Text type="caption" appearance="secondaryText" style={[text.center, spacings.mbSm]}>
                 {t(
                   'Enter your password to finish a security update. Biometric unlock will be available right after.'
                 )}

@@ -95,7 +95,6 @@ const useParsedMessageRows = (
             <HumanizerAddress
               chainId={BigInt(chainId)}
               address={valueAsString}
-              fontSize={14 * responsiveSizeMultiplier}
               weight={withRegularParsedText ? 'regular' : undefined}
               actionsMode="inline"
               verification={addressesStatus?.[valueAsString.toLowerCase()]}
@@ -106,11 +105,7 @@ const useParsedMessageRows = (
         else if (isInfiniteAmount)
           componentToReturn = (
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-              <Text
-                fontSize={16 * responsiveSizeMultiplier}
-                weight={withRegularParsedText ? 'regular' : 'semiBold'}
-                style={[spacings.mrTy]}
-              >
+              <Text weight={withRegularParsedText ? undefined : 'medium'} style={[spacings.mrTy]}>
                 {t('Infinite amount')}
               </Text>
               <WarningFilledIcon
@@ -317,8 +312,8 @@ const FallbackVisualization: FC<{
                 ]}
               >
                 <Text
-                  fontSize={14 * responsiveSizeMultiplier}
-                  weight={isActive ? 'semiBold' : 'medium'}
+                  type="sectionHeading"
+                  weight={isActive ? 'semiBold' : undefined}
                   color={isActive ? theme.secondaryAccent400 : theme.secondaryText}
                 >
                   {label}
@@ -355,7 +350,6 @@ const FallbackVisualization: FC<{
         {isTypedMessage && (rawOnly || activeTab === 'raw') && (
           <RawTypedMessage
             text={stringify(content, { pretty: true })}
-            responsiveSizeMultiplier={responsiveSizeMultiplier}
             addressesStatus={addressesStatus}
             style={styles.rawText}
           />
@@ -368,7 +362,7 @@ const FallbackVisualization: FC<{
               data={visualizationWithRows}
               chainId={chainId}
               sizeMultiplierSize={responsiveSizeMultiplier}
-              textSize={14}
+              textType="body"
               hasPadding={false}
               mode="description"
             />
@@ -418,8 +412,7 @@ const FallbackVisualization: FC<{
                   >
                     <Text
                       selectable
-                      weight={withRegularParsedText ? 'regular' : 'semiBold'}
-                      fontSize={14 * responsiveSizeMultiplier}
+                      type={withRegularParsedText ? 'body' : 'label'}
                       appearance="secondaryText"
                       style={[
                         styles.parsedLabel,
@@ -449,8 +442,7 @@ const FallbackVisualization: FC<{
                         <>
                           <Text
                             selectable
-                            weight={withRegularParsedText ? 'regular' : 'medium'}
-                            fontSize={14 * responsiveSizeMultiplier}
+                            weight={withRegularParsedText ? undefined : 'medium'}
                             appearance="primaryText"
                             style={[
                               styles.parsedValueText,
@@ -478,24 +470,12 @@ const FallbackVisualization: FC<{
             </View>
           ))}
         {content.kind === 'authorization-7702' && (
-          <Text
-            selectable
-            weight="regular"
-            fontSize={(maxWidthSize('xl') ? 14 : 12) * responsiveSizeMultiplier}
-            appearance="secondaryText"
-            style={spacings.mb}
-          >
+          <Text selectable type="caption" appearance="secondaryText" style={spacings.mb}>
             {getMessageAsText(content.message as Hex)}
           </Text>
         )}
         {(content.kind === 'message' || content.kind === 'siwe') && (
-          <Text
-            selectable
-            weight="regular"
-            fontSize={(maxWidthSize('xl') ? 14 : 12) * responsiveSizeMultiplier}
-            appearance="secondaryText"
-            style={spacings.mb}
-          >
+          <Text selectable type="caption" appearance="secondaryText" style={spacings.mb}>
             {getMessageAsText(content.message as Hex) || t('(Empty message)')}
           </Text>
         )}

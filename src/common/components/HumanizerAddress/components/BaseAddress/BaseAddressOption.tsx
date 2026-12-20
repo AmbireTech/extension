@@ -59,13 +59,11 @@ const BaseAddressOption: FC<Props> = ({
           {renderIcon()}
         </View>
         <View style={spacings.mlTy}>
-          <Text weight="medium" fontSize={12}>
-            {title}
-          </Text>
+          <Text>{title}</Text>
           {!!text && (
             <Text
+              type="caption"
               appearance="secondaryText"
-              fontSize={10}
               weight={isAddress ? 'mono_regular' : undefined}
             >
               {text}

@@ -101,10 +101,10 @@ const DappsSkeletonLoader = () => {
             ]}
           >
             <FailedToConnectIcon style={spacings.mbLg} />
-            <Text fontSize={16} weight="semiBold" style={text.center}>
+            <Text type="heading" style={text.center}>
               {t('Failed to fetch the app list.')}
             </Text>
-            <Text fontSize={14} appearance="secondaryText" style={[text.center, spacings.mbLg]}>
+            <Text appearance="secondaryText" style={[text.center, spacings.mbLg]}>
               {t('Check your connection and try again.')}
             </Text>
             <Button

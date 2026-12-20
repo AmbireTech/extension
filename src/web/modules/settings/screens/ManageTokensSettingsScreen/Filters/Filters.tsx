@@ -33,11 +33,7 @@ type Props = {
 
 const ALL_NETWORKS_OPTION = {
   value: 'all',
-  label: (
-    <Text weight="medium" fontSize={14}>
-      All networks
-    </Text>
-  ),
+  label: <Text>All networks</Text>,
   icon: (
     <View style={spacings.phMi}>
       <NetworksIcon width={24} height={24} />
@@ -64,11 +60,7 @@ const Filters: FC<Props> = ({
       ALL_NETWORKS_OPTION,
       ...networks.map((n) => ({
         value: n.name,
-        label: (
-          <Text weight="medium" fontSize={14}>
-            {n.name}
-          </Text>
-        ),
+        label: <Text>{n.name}</Text>,
         icon: <NetworkIcon key={n.chainId.toString()} id={n.chainId.toString()} />
       }))
     ],
@@ -117,7 +109,6 @@ const Filters: FC<Props> = ({
           childrenPosition="left"
           size="smaller"
           style={[spacings.phSm, { height: 40 }]}
-          textStyle={{ fontSize: 12 }}
           text={t(copy.addButton)}
           onPress={openAddAssetBottomSheet}
           disabled={isAddDisabled}

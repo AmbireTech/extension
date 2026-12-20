@@ -5,7 +5,7 @@ import useNetworksContext from '@benzin/hooks/useBenzinNetworksContext'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import NetworkIcon from '@common/components/NetworkIcon'
 import SkeletonLoader from '@common/components/SkeletonLoader'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import spacings from '@common/styles/spacings'
@@ -19,12 +19,12 @@ const CHAIN_ICON_SIZE = isMobile ? 24 : 32
 interface Props {
   chainId: bigint
   marginRight?: number
-  textSize?: number
+  textType?: TextType
 }
 
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
 
-const ChainVisualization: FC<Props> = ({ chainId, marginRight, textSize }) => {
+const ChainVisualization: FC<Props> = ({ chainId, marginRight, textType }) => {
   const { benzinNetworks, loadingBenzinNetworks = [] } = useNetworksContext()
   const { state: networks } = useController('NetworksController', selectNetworks)
   const actualNetworks = networks ?? benzinNetworks
@@ -45,13 +45,13 @@ const ChainVisualization: FC<Props> = ({ chainId, marginRight, textSize }) => {
             benzinNetwork={destinationNetwork}
             size={CHAIN_ICON_SIZE}
           />
-          <Text onPress={handleLink} weight="semiBold" fontSize={textSize} style={spacings.mlMi}>
+          <Text onPress={handleLink} type={textType} weight="semiBold" style={spacings.mlMi}>
             {destinationNetwork.name}
           </Text>
         </>
       )}
       {!destinationNetwork && !isNetworkLoading && (
-        <Text onPress={handleLink} weight="semiBold" fontSize={textSize}>
+        <Text onPress={handleLink} type={textType} weight="semiBold">
           {`Chain with id ${chainId}`}
         </Text>
       )}

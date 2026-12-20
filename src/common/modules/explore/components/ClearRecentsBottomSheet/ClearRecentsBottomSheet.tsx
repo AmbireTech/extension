@@ -39,11 +39,11 @@ const ClearRecentsBottomSheet = forwardRef<ClearRecentsBottomSheetHandle>((_, re
       type={isWeb ? 'modal' : undefined}
     >
       <SheetHeaderRow style={spacings.mbSm}>
-        <Text weight="semiBold" fontSize={18} style={text.center}>
+        <Text type="title" style={text.center}>
           {t('Clear recent apps?')}
         </Text>
       </SheetHeaderRow>
-      <Text appearance="secondaryText" fontSize={14} style={spacings.mb}>
+      <Text appearance="secondaryText" style={spacings.mb}>
         {t(
           'This removes all apps from your Recent list. Your favorites and connections are not affected.'
         )}

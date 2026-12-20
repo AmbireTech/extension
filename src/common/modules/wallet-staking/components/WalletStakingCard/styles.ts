@@ -1,4 +1,4 @@
-import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from 'react-native'
+import { ImageStyle, StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
@@ -12,7 +12,6 @@ interface Styles {
   cardContent: ViewStyle
   cardHeader: ViewStyle
   cardTitleWrapper: ViewStyle
-  cardDescription: TextStyle
   walletStakingIconWrapper: ViewStyle
   walletStakingIcon: ImageStyle
 }
@@ -51,9 +50,6 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.justifySpaceBetween,
       ...flexbox.flex1,
       minWidth: 0
-    },
-    cardDescription: {
-      lineHeight: 18
     },
     walletStakingIconWrapper: {
       ...flexbox.center,

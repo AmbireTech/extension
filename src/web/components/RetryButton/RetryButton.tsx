@@ -96,12 +96,7 @@ const RetryButton: FC<Props> = ({ onPress, label, disabled, isLarge }) => {
       disabled={disabled}
       {...mergedBindAnim}
     >
-      <Text
-        fontSize={isMobile ? 14 : 12}
-        weight="medium"
-        color={theme.primaryAccent}
-        style={spacings.mrMi}
-      >
+      <Text type="label" color={theme.primaryAccent} style={spacings.mrMi}>
         {buttonLabel}
       </Text>
       <Animated.View style={{ transform: [{ rotateZ: rotateInterpolate }] }}>

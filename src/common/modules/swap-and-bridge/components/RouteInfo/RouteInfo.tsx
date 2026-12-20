@@ -142,12 +142,7 @@ const RouteInfo: FC<Props> = ({
         ]}
       >
         {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
-        <Text
-          fontSize={isMobile ? 14 : 12}
-          weight="medium"
-          appearance="warningText"
-          style={isMobile ? {} : spacings.mlMi}
-        >
+        <Text appearance="warningText" style={isMobile ? {} : spacings.mlMi}>
           {t('All providers disabled.')}{' '}
         </Text>
         <HoverablePressable
@@ -156,8 +151,7 @@ const RouteInfo: FC<Props> = ({
           testID="enable-all-swap-providers-button"
         >
           <Text
-            fontSize={isMobile ? 14 : 12}
-            weight="medium"
+            type="label"
             color={theme.warningText}
             style={{
               textDecorationColor: theme.warningText,
@@ -183,10 +177,10 @@ const RouteInfo: FC<Props> = ({
       >
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap, FEE_STYLE]}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <Text appearance="secondaryText" fontSize={12} weight="medium">
+            <Text type="caption" appearance="secondaryText">
               {t('Ambire fee')}
             </Text>
-            <Text appearance="primaryAccent" fontSize={12} weight="semiBold" style={spacings.mlMi}>
+            <Text type="caption" appearance="primaryAccent" style={spacings.mlMi}>
               {`${displayedFeePercent}%`}
             </Text>
           </View>
@@ -210,7 +204,7 @@ const RouteInfo: FC<Props> = ({
         {shouldShowSelectRoute && (
           <View style={[flexbox.directionRow, flexbox.alignCenter, ROUTE_STYLE]}>
             {quote?.selectedRoute?.serviceTime ? (
-              <Text appearance="tertiaryText" fontSize={12} weight="medium">
+              <Text type="caption" appearance="tertiaryText">
                 {t('Time: {{time}}', {
                   time: getIsBridgeRoute(quote.selectedRoute)
                     ? `~ ${formatTime(quote.selectedRoute.serviceTime)}`
@@ -232,8 +226,6 @@ const RouteInfo: FC<Props> = ({
         >
           {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
           <Text
-            fontSize={isMobile ? 14 : 12}
-            weight="medium"
             appearance="warningText"
             style={{ ...(isMobile ? {} : spacings.mlMi), flexShrink: 1 }}
           >
@@ -263,17 +255,14 @@ const RouteInfo: FC<Props> = ({
                   isMobile ? {} : spacings.mlMi
                 ]}
               >
-                <Text fontSize={isMobile ? 14 : 12} weight="medium" appearance="warningText">
-                  {t('No routes found.')}{' '}
-                </Text>
+                <Text appearance="warningText">{t('No routes found.')} </Text>
                 <HoverablePressable
                   accessibilityRole="button"
                   onPress={openProviderSettingsModal}
                   testID="enable-swap-providers-button"
                 >
                   <Text
-                    fontSize={isMobile ? 14 : 12}
-                    weight="medium"
+                    type="label"
                     color={theme.warningText}
                     style={{
                       textDecorationColor: theme.warningText,
@@ -286,8 +275,6 @@ const RouteInfo: FC<Props> = ({
               </View>
             ) : (
               <Text
-                fontSize={isMobile ? 14 : 12}
-                weight="medium"
                 appearance="warningText"
                 style={{ ...(isMobile ? {} : spacings.mlMi), flexShrink: 1 }}
               >
@@ -313,8 +300,6 @@ const RouteInfo: FC<Props> = ({
               <View style={[flexbox.directionRow, { flexShrink: 1 }, spacings.mrTy]}>
                 {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
                 <Text
-                  fontSize={isMobile ? 14 : 12}
-                  weight="medium"
                   appearance="warningText"
                   style={[isMobile ? {} : spacings.mlMi, { flexShrink: 1 }]}
                 >
@@ -324,8 +309,7 @@ const RouteInfo: FC<Props> = ({
                         count: quote?.routes.length
                       })}{' '}
                   <Text
-                    fontSize={isMobile ? 14 : 12}
-                    weight="medium"
+                    type="label"
                     color={theme.warningText}
                     onPress={openRoutesModal as any}
                     style={{
@@ -355,8 +339,6 @@ const RouteInfo: FC<Props> = ({
               <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                 {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
                 <Text
-                  fontSize={isMobile ? 14 : 12}
-                  weight="medium"
                   appearance="warningText"
                   style={{ ...(isMobile ? {} : spacings.mlMi), flexShrink: 1 }}
                 >
@@ -370,7 +352,7 @@ const RouteInfo: FC<Props> = ({
                 />
                 <Tooltip id="error-info-icon" clickable>
                   <View>
-                    <Text fontSize={12} appearance="secondaryText" style={spacings.mbMi}>
+                    <Text type="caption" appearance="secondaryText" style={spacings.mbMi}>
                       {quote && quote.selectedRoute && quote.selectedRoute.disabled
                         ? quote.selectedRoute.disabledReason
                         : signAccountOpController?.estimation.error?.message}

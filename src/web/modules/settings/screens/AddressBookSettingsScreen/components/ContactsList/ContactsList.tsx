@@ -92,7 +92,6 @@ const ContactsList = () => {
             text={t('Add a contact')}
             type="primary"
             size="smaller"
-            textStyle={{ fontSize: 12 }}
             style={[spacings.phSm, { height: 40 }, !isHeaderRow && { width: '100%' }]}
             hasBottomSpacing={false}
             onPress={openAddContactForm as any}
@@ -113,7 +112,6 @@ const ContactsList = () => {
               >
                 <AddressBookContact
                   style={CONTACT_ROW_STYLE}
-                  fontSize={16}
                   testID={`name-${contact.name.toLowerCase().replace(/\s+/g, '-')}`}
                   name={contact.name}
                   address={contact.address}
@@ -147,14 +145,14 @@ const ContactsList = () => {
         ) : null}
         {!contacts.length ? (
           <>
-            <Text fontSize={14}>{t('Your Address Book is empty.')}</Text>
-            <Text fontSize={14} style={spacings.mbXl}>
+            <Text>{t('Your Address Book is empty.')}</Text>
+            <Text style={spacings.mbXl}>
               {t('Why not add addresses you often interact with to your Address Book?')}
             </Text>
           </>
         ) : null}
         {!filteredContacts.length ? (
-          <Text fontSize={14}>{t('No accounts found in your Address Book.')}</Text>
+          <Text>{t('No accounts found in your Address Book.')}</Text>
         ) : null}
       </ScrollableWrapper>
       <AddContactFormModal

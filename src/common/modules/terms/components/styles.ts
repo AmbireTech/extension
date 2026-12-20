@@ -1,5 +1,6 @@
 import { StyleSheet, TextStyle } from 'react-native'
 
+import { getTextTypeStyle } from '@common/components/Text'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import spacings from '@common/styles/spacings'
 
@@ -11,9 +12,7 @@ interface Styles {
 const styles = StyleSheet.create<Styles>({
   text: {
     ...spacings.mb,
-    fontSize: 14,
-    fontFamily: FONT_FAMILIES.REGULAR,
-    lineHeight: 21
+    ...getTextTypeStyle('body')
   },
   bold: {
     fontFamily: FONT_FAMILIES.SEMI_BOLD

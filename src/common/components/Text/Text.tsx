@@ -2,28 +2,12 @@ import React, { useContext } from 'react'
 import { ColorValue, StyleSheet, Text as RNText, TextProps, TextStyle } from 'react-native'
 
 import { isAndroid } from '@common/config/env'
-import {
-  FONT_FAMILIES,
-  GEIST_MONO_FONT_FAMILIES,
-  ROBOTO_FONT_FAMILIES
-} from '@common/hooks/useFonts'
 import useTheme from '@common/hooks/useTheme'
 import { SheetHeaderTitleContext } from '@common/components/BottomSheet/SheetHeaderRow/SheetHeaderTitleContext'
 
-import styles, { TEXT_SCALE } from './styles'
+import styles, { TEXT_TYPES, TEXT_WEIGHTS, TextType, TextWeight } from './styles'
 
-type TextTypes = 'regular' | 'small' | 'caption' | 'info'
-export type TextWeight =
-  | 'light'
-  | 'regular'
-  | 'medium'
-  | 'semiBold'
-  | 'number_light'
-  | 'number_regular'
-  | 'number_medium'
-  | 'number_bold'
-  | 'number_black'
-  | 'mono_regular'
+export type { TextType, TextWeight }
 export type TextAppearance =
   | 'primaryAccent'
   | 'primaryText'
@@ -37,52 +21,40 @@ export type TextAppearance =
 
 export interface Props extends TextProps {
   underline?: boolean
-  type?: TextTypes
+  /** The role of the text, which sets its size, line height and weight */
+  type?: TextType
+  /** Overrides the type's weight. Only for what the type can't say, like the picked tab */
   weight?: TextWeight
   appearance?: TextAppearance
+  /** Overrides the type's size. Avoid it: every size comes from a type */
   fontSize?: number
   color?: ColorValue | false
-  shouldScale?: boolean
   dataSet?: { [key: string]: string }
 }
 
-const textStyles: { [key in TextTypes]: TextStyle } = {
-  regular: styles.textRegular,
-  small: styles.textSmall,
-  caption: styles.textCaption,
-  info: styles.textInfo
-}
-
-const textWeights: { [key in TextWeight]: string } = {
-  light: FONT_FAMILIES.LIGHT,
-  regular: FONT_FAMILIES.REGULAR,
-  medium: FONT_FAMILIES.MEDIUM,
-  semiBold: FONT_FAMILIES.SEMI_BOLD,
-  number_light: ROBOTO_FONT_FAMILIES.LIGHT,
-  number_regular: ROBOTO_FONT_FAMILIES.REGULAR,
-  number_medium: ROBOTO_FONT_FAMILIES.MEDIUM,
-  number_bold: ROBOTO_FONT_FAMILIES.BOLD,
-  number_black: ROBOTO_FONT_FAMILIES.BLACK,
-  mono_regular: GEIST_MONO_FONT_FAMILIES.REGULAR
-}
+/** Built once per type, so a text doesn't allocate its size style on every render */
+const TYPE_STYLES = Object.fromEntries(
+  Object.entries(TEXT_TYPES).map(([type, { fontSize, lineHeight }]) => [
+    type,
+    { fontSize, lineHeight, letterSpacing: 0 }
+  ])
+) as Record<TextType, TextStyle>
 
 const LEFT_ALIGN_STYLE: TextStyle = { textAlign: 'left' }
 
 const Text: React.FC<Props> = ({
-  type = 'regular',
-  weight = 'regular',
+  type = 'body',
+  weight,
   appearance = 'primaryText',
   children,
   underline,
-  fontSize: _fontSize,
+  fontSize,
   color,
   style = {},
-  shouldScale = false,
   numberOfLines,
   onTextLayout,
   ...rest
 }) => {
-  const fontSize = _fontSize ? (shouldScale ? _fontSize + TEXT_SCALE : _fontSize) : _fontSize
   const { theme } = useTheme()
 
   // Every appearance names the theme colour it uses, so the colour is read straight off
@@ -104,9 +76,9 @@ const Text: React.FC<Props> = ({
     <RNText
       style={StyleSheet.flatten([
         { color: theme.primaryText },
-        textStyles[type],
+        TYPE_STYLES[type],
         {
-          fontFamily: textWeights[weight],
+          fontFamily: TEXT_WEIGHTS[weight ?? TEXT_TYPES[type].weight],
           ...(isAndroid ? { includeFontPadding: false } : {})
         },
         !!underline && styles.underline,

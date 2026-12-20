@@ -89,10 +89,8 @@ const MevProtectionCard = ({
           color={isOn ? theme.primaryAccent : theme.secondaryText}
         />
         <View style={[flexbox.flex1, spacings.mlSm, spacings.mrSm]}>
-          <Text fontSize={14} weight="medium">
-            {t('MEV protection')}
-          </Text>
-          <Text fontSize={12} appearance="secondaryText">
+          <Text type="rowTitle">{t('MEV protection')}</Text>
+          <Text type="rowSubtitle" appearance="secondaryText">
             {t('Stops bots from jumping ahead of your swaps and giving you a worse price.')}
           </Text>
         </View>
@@ -117,10 +115,8 @@ const MevProtectionCard = ({
             {!!service && <MevProtectionServiceIcon serviceId={service.id} size={20} />}
           </View>
           <View style={[flexbox.flex1, spacings.mlSm, spacings.mrSm]}>
-            <Text fontSize={14} weight="medium">
-              {service?.name ?? t('Your own address')}
-            </Text>
-            <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+            <Text type="rowTitle">{service?.name ?? t('Your own address')}</Text>
+            <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
               {getMevProtectionUrlHost(mevProtectionRpcUrl)}
             </Text>
           </View>

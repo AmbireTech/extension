@@ -28,7 +28,6 @@ const MevProtectionWaitingNotice = ({ next, total }: Props) => {
     <View style={[flexbox.alignCenter, flexbox.justifyCenter, spacings.ptLg]}>
       <Spinner style={SPINNER_STYLE} />
       <Text
-        fontSize={14}
         appearance="secondaryText"
         style={[text.center, spacings.mtSm]}
         testID="mev-protection-waiting-for-confirmation"

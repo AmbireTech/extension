@@ -35,10 +35,7 @@ const ICON_MAP = {
   info: InfoIcon
 }
 
-/** The notice's sizes, from the design: an icon over a bold title and the text, all centred */
-const TITLE_FONT_SIZE = 16
-const TEXT_FONT_SIZE = 14
-const TEXT_LINE_HEIGHT = 18
+/** The notice's icon size, from the design: an icon over a bold title and the text, all centred body text */
 const ICON_SIZE = 24
 
 interface AlertVerticalTextProps extends TextProps {
@@ -47,20 +44,19 @@ interface AlertVerticalTextProps extends TextProps {
   weight?: TextWeight
 }
 
-/** Text in the notice's size and in its type's colour, for content its `text` can't hold */
+/** Body text in the notice's type's colour, for content its `text` can't hold */
 const AlertVerticalText: React.FC<AlertVerticalTextProps> = ({
   children,
   type = 'info',
-  weight = 'regular',
+  weight,
   style,
   ...rest
 }) => {
   return (
     <Text
       selectable
-      fontSize={TEXT_FONT_SIZE}
       weight={weight}
-      style={[{ lineHeight: TEXT_LINE_HEIGHT, textAlign: 'center' }, style]}
+      style={[{ textAlign: 'center' }, style]}
       appearance={`${type}Text`}
       {...rest}
     >
@@ -111,7 +107,6 @@ const AlertVertical = ({
         <Text
           selectable
           appearance={`${type}Text`}
-          fontSize={TITLE_FONT_SIZE}
           weight="semiBold"
           style={[!!text && spacings.mbMi, { textAlign: 'center' }]}
         >

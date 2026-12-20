@@ -84,22 +84,12 @@ const Card: React.FC<Props> = ({
           </View>
         )}
         {!!title && (
-          <Text
-            weight="medium"
-            style={[spacings.mb, textStyles.center]}
-            fontSize={20}
-            {...titleProps}
-          >
+          <Text type="title" style={[spacings.mb, textStyles.center]} {...titleProps}>
             {t(title)}
           </Text>
         )}
         {!!text && (
-          <Text
-            style={[spacings.mb, flexbox.flex1]}
-            fontSize={14}
-            appearance="secondaryText"
-            {...textProps}
-          >
+          <Text style={[spacings.mb, flexbox.flex1]} appearance="secondaryText" {...textProps}>
             <Trans>{text}</Trans>
           </Text>
         )}

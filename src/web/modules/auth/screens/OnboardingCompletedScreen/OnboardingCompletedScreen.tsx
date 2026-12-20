@@ -63,19 +63,18 @@ const OnboardingCompletedScreen = () => {
                 <AmbireLogoTile />
               </View>
               <Text
+                type="hero"
                 style={[spacings.mtXl, spacings.mb, text.center]}
-                weight="semiBold"
-                fontSize={20}
                 testID="wallet-ready-to-use-text"
               >
                 {t('Ambire Wallet is ready to use')}
               </Text>
               {!isPinned ? (
-                <Text appearance="secondaryText" weight="medium" style={[text.center]}>
+                <Text appearance="secondaryText" style={[text.center]}>
                   {t('Pin the Ambire Extension to your toolbar for easy access.')}
                 </Text>
               ) : (
-                <Text appearance="secondaryText" weight="medium" style={[text.center]}>
+                <Text appearance="secondaryText" style={[text.center]}>
                   {t('You can access your accounts from the dashboard via the extension icon.')}
                 </Text>
               )}

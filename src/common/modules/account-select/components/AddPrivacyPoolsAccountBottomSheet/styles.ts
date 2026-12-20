@@ -1,4 +1,4 @@
-import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
+import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
@@ -9,7 +9,6 @@ interface Style {
   seedRow: ViewStyle
   seedRowWithAccount: ViewStyle
   addButton: ViewStyle
-  addButtonText: TextStyle
   footer: ViewStyle
   footerDivider: ViewStyle
 }
@@ -34,9 +33,6 @@ const getStyles = (theme: ThemeProps) =>
     // The default outline border matches the row background, so it would not show
     addButton: {
       borderColor: theme.primaryText
-    },
-    addButtonText: {
-      fontSize: 16
     },
     footer: {
       ...spacings.pbTy,

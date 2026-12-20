@@ -18,12 +18,7 @@ export const MonoText = React.memo(function MonoText({
   style?: StyleProp<TextStyle>
 }) {
   return (
-    <Text
-      selectable
-      fontSize={12}
-      weight="mono_regular"
-      style={[{ lineHeight: 18 }, wrapAnywhereStyle, style]}
-    >
+    <Text type="caption" selectable weight="mono_regular" style={[wrapAnywhereStyle, style]}>
       {children}
     </Text>
   )
@@ -65,7 +60,7 @@ export const SectionHeader = React.memo(function SectionHeader({
         spacings.mbTy
       ]}
     >
-      <Text fontSize={14} weight="semiBold" style={[flexbox.flex1, spacings.mrSm]}>
+      <Text type="sectionHeading" style={[flexbox.flex1, spacings.mrSm]}>
         {title}
       </Text>
       {!!copyText && <CopyText text={copyText} iconSize={16} iconColor={theme.secondaryText} />}

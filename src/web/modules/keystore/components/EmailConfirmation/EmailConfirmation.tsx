@@ -21,16 +21,16 @@ const EmailConfirmation: FC<Props> = ({ email }) => {
   return (
     <View style={flexbox.alignCenter}>
       <SheetHeaderRow style={spacings.mbLg}>
-        <Text fontSize={20} weight="medium" style={text.center}>
+        <Text type="title" style={text.center}>
           {t('Email confirmation required')}
         </Text>
       </SheetHeaderRow>
       <EmailAnimation width={120} height={120} style={{ marginBottom: SPACING_LG }} />
-      <Text fontSize={16} appearance="secondaryText" style={[text.center, spacings.mbXl]}>
+      <Text appearance="secondaryText" style={[text.center, spacings.mbXl]}>
         {t('We sent an email to {{email}}, please check your inbox and click Verify.', { email })}
       </Text>
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-        <Text fontSize={14} appearance="primaryAccent" style={[text.center, spacings.mrTy]}>
+        <Text appearance="primaryAccent" style={[text.center, spacings.mrTy]}>
           {t('Waiting for email confirmation')}
         </Text>
         <Spinner style={{ width: 16, height: 16 }} />

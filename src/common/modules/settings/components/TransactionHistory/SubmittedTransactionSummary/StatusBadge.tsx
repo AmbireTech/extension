@@ -7,9 +7,9 @@ import Badge from '@common/components/Badge'
 import Text from '@common/components/Text'
 import spacings from '@common/styles/spacings'
 
-type Props = { status?: AccountOpStatus; textSize: number }
+type Props = { status?: AccountOpStatus }
 
-const StatusBadge: FC<Props> = ({ status, textSize }) => {
+const StatusBadge: FC<Props> = ({ status }) => {
   const { t } = useTranslation()
 
   switch (status) {
@@ -25,7 +25,7 @@ const StatusBadge: FC<Props> = ({ status, textSize }) => {
     case AccountOpStatus.BroadcastButStuck:
       return (
         <View style={spacings.mrTy}>
-          <Text fontSize={textSize} appearance="errorText" weight="semiBold">
+          <Text type="badge" appearance="errorText">
             {t('Not found')}
           </Text>
         </View>
@@ -34,7 +34,7 @@ const StatusBadge: FC<Props> = ({ status, textSize }) => {
     case AccountOpStatus.UnknownButPastNonce:
       return (
         <View style={spacings.mrTy}>
-          <Text fontSize={textSize} appearance="errorText" weight="semiBold">
+          <Text type="badge" appearance="errorText">
             {t('Replaced by fee (RBF)')}
           </Text>
         </View>
@@ -43,7 +43,7 @@ const StatusBadge: FC<Props> = ({ status, textSize }) => {
     case AccountOpStatus.Rejected:
       return (
         <View style={spacings.mrTy}>
-          <Text fontSize={textSize} appearance="errorText" weight="semiBold">
+          <Text type="badge" appearance="errorText">
             {t('Failed to send')}
           </Text>
         </View>

@@ -86,11 +86,7 @@ const ManageApp = ({
       sortNetworksByBalance(networks, balancePerNetwork).map((n) => ({
         value: n.chainId.toString(),
         extraSearchProps: { name: n.name },
-        label: (
-          <Text weight="medium" fontSize={14} numberOfLines={1}>
-            {n.name}
-          </Text>
-        ),
+        label: <Text numberOfLines={1}>{n.name}</Text>,
         icon: <NetworkIcon size={24} id={n.chainId.toString()} />
       })),
     [networks, balancePerNetwork]
@@ -130,7 +126,7 @@ const ManageApp = ({
         style={style}
       >
         <SheetHeaderRow>
-          <Text weight="semiBold" fontSize={18} style={{ textAlign: 'center' }}>
+          <Text type="title" style={{ textAlign: 'center' }}>
             {t('Manage app')}
           </Text>
         </SheetHeaderRow>
@@ -150,12 +146,7 @@ const ManageApp = ({
 
         {!!connectedAccount && (
           <View style={spacings.mbSm}>
-            <Text
-              fontSize={14}
-              weight="medium"
-              appearance="secondaryText"
-              style={SECTION_LABEL_STYLE}
-            >
+            <Text type="label" appearance="secondaryText" style={SECTION_LABEL_STYLE}>
               {t('Account')}
             </Text>
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -197,12 +188,7 @@ const ManageApp = ({
 
         {dapp.blacklisted === 'SUSPICIOUS_HOSTING' && (
           <View style={spacings.mbSm}>
-            <Text
-              fontSize={14}
-              weight="medium"
-              appearance="secondaryText"
-              style={SECTION_LABEL_STYLE}
-            >
+            <Text type="label" appearance="secondaryText" style={SECTION_LABEL_STYLE}>
               {t('Suspicious app hosting')}
             </Text>
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -215,7 +201,7 @@ const ManageApp = ({
                   { backgroundColor: theme.secondaryBackground }
                 ]}
               >
-                <Text fontSize={14} appearance="secondaryText">
+                <Text appearance="secondaryText">
                   {t(
                     'Shared hosting, commonly used for phishing. Trust this app and we stop warning you.'
                   )}

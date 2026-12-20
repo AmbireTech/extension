@@ -22,9 +22,15 @@ const PassphraseBadge = ({ passphraseLabel, style }: Props) => {
   return (
     <Badge type="primaryAccent" isIconLeading style={style} testId="passphrase-badge">
       <LockIcon width={12} height={12} color={theme.primaryAccent} />
-      <Text fontSize={12} color={theme.primaryAccent} style={spacings.mlMi} numberOfLines={1}>
+      <Text
+        type="badge"
+        weight="regular"
+        color={theme.primaryAccent}
+        style={spacings.mlMi}
+        numberOfLines={1}
+      >
         {t('with')}{' '}
-        <Text fontSize={12} weight="medium" color={theme.primaryAccent}>
+        <Text type="badge" color={theme.primaryAccent}>
           {passphraseLabel
             ? t('Passphrase {{passphraseLabel}}', { passphraseLabel })
             : t('Passphrase')}

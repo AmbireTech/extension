@@ -61,13 +61,13 @@ const TrezorConnectScreen = () => {
       >
         <TrezorBadgeIcon style={{ alignSelf: 'center', marginBottom: 32 }} width={96} height={96} />
 
-        <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+        <Text style={spacings.mbSm}>
           {t('1. Make sure the Trezor Suite app is installed on this device.')}
         </Text>
-        <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+        <Text style={spacings.mbSm}>
           {t('2. Connect your Trezor to the device and unlock it.')}
         </Text>
-        <Text weight="medium" style={spacings.mbXl} fontSize={14}>
+        <Text style={spacings.mbXl}>
           {t('3. Approve the request in Trezor Suite, then return to Ambire.')}
         </Text>
 
@@ -82,7 +82,7 @@ const TrezorConnectScreen = () => {
         {isLoading && (
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
             <Spinner style={{ width: 18, height: 18 }} />
-            <Text style={spacings.mlSm} fontSize={14} appearance="secondaryText">
+            <Text style={spacings.mlSm} appearance="secondaryText">
               {t('Opening Trezor Suite…')}
             </Text>
           </View>

@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { TextStyle, View } from 'react-native'
 
 import { AUTO_LOGIN_DURATION_OPTIONS } from '@ambire-common/consts/autoLogin'
 import { QrRequest } from '@ambire-common/interfaces/keystore'
@@ -15,7 +15,6 @@ import Select from '@common/components/Select'
 import Text from '@common/components/Text'
 import Tooltip from '@common/components/Tooltip'
 import { isMobile, isWeb } from '@common/config/env'
-import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import useTheme from '@common/hooks/useTheme'
@@ -47,17 +46,10 @@ interface Props {
   handleQrSigningFlowOnBackPressed: () => void
 }
 
-const Label = ({
-  children,
-  responsiveSizeMultiplier
-}: {
-  children: React.ReactNode
-  responsiveSizeMultiplier: number
-}) => {
+const Label = ({ children }: { children: React.ReactNode }) => {
   return (
     <Text
-      weight="medium"
-      fontSize={14 * responsiveSizeMultiplier}
+      type="label"
       appearance="primaryText"
       // Only the web layout puts the label and the value on one row, where the value is the one
       // that has to give way
@@ -71,34 +63,26 @@ const Label = ({
 const Value = ({
   children,
   tooltipId = '',
-  responsiveSizeMultiplier,
   withWrap = false,
   breakWords = true
 }: {
   children: React.ReactNode
   tooltipId?: string
-  responsiveSizeMultiplier: number
   withWrap?: boolean
   // Forces breaks mid-word (e.g. a hex address), unwanted for plain text that already
   // has spaces to wrap on
   breakWords?: boolean
 }) => {
-  const fontSize = isMobile ? 12 : 14 * responsiveSizeMultiplier
-
   return (
     <Text
       appearance="secondaryText"
-      fontSize={fontSize}
       dataSet={{ tooltipId }}
       numberOfLines={withWrap ? undefined : 1}
       style={[
         isWeb && { flexShrink: 1, minWidth: 0 },
         withWrap && {
-          // Custom fontSize clears Text's default lineHeight; without an explicit value the
-          // wrapped lines overlap
-          lineHeight: Math.ceil(fontSize * 1.5),
           // web-only style, needed because a hex address has no word boundaries
-          ...(breakWords && { wordBreak: 'break-all' as const })
+          ...(breakWords && ({ wordBreak: 'break-all' } as TextStyle))
         }
       ]}
     >
@@ -145,7 +129,6 @@ const SignInWithEthereum = ({
   handleQrSigningFlowOnRejectPressed,
   handleQrSigningFlowOnBackPressed
 }: Props) => {
-  const { isNarrowWebLayout } = useCompactLayout()
   const { t } = useTranslation()
   const { state: signMessageState, dispatch: signMessageDispatch } =
     useController('SignMessageController')
@@ -261,12 +244,7 @@ const SignInWithEthereum = ({
         ]}
       >
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-          <Text
-            weight="medium"
-            // In a narrow view the same size as the titles of the other request screens
-            fontSize={isMobile ? 20 : (isNarrowWebLayout ? 20 : 24) * responsiveSizeMultiplier}
-            style={spacings.mrSm}
-          >
+          <Text type="title" style={spacings.mrSm}>
             {t('Sign-in request')}
           </Text>
         </View>
@@ -316,9 +294,8 @@ const SignInWithEthereum = ({
                 marginBottom: SPACING_SM
               }}
             >
-              <Label responsiveSizeMultiplier={responsiveSizeMultiplier}>{t('Message')}</Label>
+              <Label>{t('Message')}</Label>
               <Value
-                responsiveSizeMultiplier={responsiveSizeMultiplier}
                 // The full statement must stay readable, so it wraps onto multiple lines
                 // instead of being cut off at the end
                 withWrap
@@ -329,11 +306,11 @@ const SignInWithEthereum = ({
             </View>
             {rows.map((row) => (
               <Row key={row.label}>
-                <Label responsiveSizeMultiplier={responsiveSizeMultiplier}>{t(row.label)}</Label>
+                <Label>{t(row.label)}</Label>
                 {row.label === 'Resources' && Array.isArray(row.value) && (
                   <View style={isWeb && flexbox.alignEnd}>
                     {row.value.map((resource: string) => (
-                      <Value responsiveSizeMultiplier={responsiveSizeMultiplier} key={resource}>
+                      <Value key={resource}>
                         {resource}
                       </Value>
                     ))}
@@ -341,7 +318,7 @@ const SignInWithEthereum = ({
                 )}
                 {row.label === 'Nonce' && typeof row.value === 'string' && (
                   <>
-                    <Value responsiveSizeMultiplier={responsiveSizeMultiplier} tooltipId="nonce">
+                    <Value tooltipId="nonce">
                       {row.value.length > 45 ? `${row.value.slice(0, 45)}...` : row.value}
                     </Value>
                     <Tooltip
@@ -359,14 +336,14 @@ const SignInWithEthereum = ({
                 {row.label === 'Account' && typeof row.value === 'string' && (
                   <>
                     {/* Truncated in the middle so both ends stay visible; the full address is in the tooltip */}
-                    <Value responsiveSizeMultiplier={responsiveSizeMultiplier} tooltipId="account">
+                    <Value tooltipId="account">
                       {shortenAddress(row.value, 18)}
                     </Value>
                     <Tooltip content={row.value} id="account" />
                   </>
                 )}
                 {row.label !== 'Resources' && row.label !== 'Nonce' && row.label !== 'Account' && (
-                  <Value responsiveSizeMultiplier={responsiveSizeMultiplier}>{row.value}</Value>
+                  <Value>{row.value}</Value>
                 )}
               </Row>
             ))}
@@ -408,7 +385,6 @@ const SignInWithEthereum = ({
                 />
 
                 <Text
-                  fontSize={14 * responsiveSizeMultiplier}
                   appearance="secondaryText"
                   style={[spacings.mlSm, spacings.mrSm, isWeb && { flexShrink: 1 }]}
                 >

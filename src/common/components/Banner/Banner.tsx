@@ -18,7 +18,6 @@ import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
 
-const ACCENT_TITLE_LINE_HEIGHT = 20
 // The X of the round close button, scaled from the header's 13px in 40 to the banner's 30
 const CLOSE_ICON_SIZE = 10
 
@@ -41,7 +40,6 @@ export interface Props {
   CustomIcon?: React.FC<any> | null
   style?: ViewStyle
   contentContainerStyle?: ViewStyle
-  titleFontSize?: number
   singleRow?: boolean
   // renders the banner in the brand accent instead of the color of its `type`
   isAccent?: boolean
@@ -61,7 +59,6 @@ const Banner = React.memo(
     text,
     children,
     CustomIcon,
-    titleFontSize,
     singleRow,
     isAccent,
     buttonText,
@@ -122,14 +119,10 @@ const Banner = React.memo(
             />
             <View style={[flexbox.flex1, spacings.mlSm]}>
               <Text
-                fontSize={titleFontSize || (isMobile ? 14 : 16)}
-                weight={isAccent ? 'semiBold' : 'medium'}
+                type="rowTitle"
+                weight={isAccent ? 'semiBold' : undefined}
                 numberOfLines={singleRow ? 1 : undefined}
-                style={[
-                  !singleRow && isMobile && { marginTop: 2 },
-                  // `Text` resets the line height whenever it gets a custom font size
-                  isAccent && { lineHeight: ACCENT_TITLE_LINE_HEIGHT }
-                ]}
+                style={!singleRow && isMobile && { marginTop: 2 }}
               >
                 {title}
               </Text>
@@ -181,12 +174,7 @@ const Banner = React.memo(
         {hasContentBelowTitle && (
           <View style={[isWeb && flexbox.wrap, { width: '100%' }]}>
             {!!text && (
-              <Text
-                fontSize={isMobile ? 12 : 14}
-                weight="regular"
-                appearance="secondaryText"
-                style={hasActions ? spacings.mbSm : undefined}
-              >
+              <Text appearance="secondaryText" style={hasActions ? spacings.mbSm : undefined}>
                 {text}
               </Text>
             )}

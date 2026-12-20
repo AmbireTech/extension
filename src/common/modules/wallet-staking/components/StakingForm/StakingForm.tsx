@@ -60,7 +60,7 @@ const StakingForm = ({ form }: Props) => {
 
       {shouldShowPendingWithdrawalLoader ? (
         <View style={styles.loadingState}>
-          <Text fontSize={24}>{t('Loading...')}</Text>
+          <Text type="title">{t('Loading...')}</Text>
           <Spinner style={SPINNER_STYLE} />
         </View>
       ) : (

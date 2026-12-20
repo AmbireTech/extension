@@ -17,7 +17,7 @@ const TradePair: FC<{ baseSymbol: string; quoteSymbol: string }> = ({
   baseSymbol,
   quoteSymbol
 }) => (
-  <Text fontSize={14} weight="medium" appearance="secondaryText" style={spacings.mrTy}>
+  <Text type="label" appearance="secondaryText" style={spacings.mrTy}>
     {baseSymbol}/{quoteSymbol}
   </Text>
 )
@@ -50,7 +50,7 @@ const SidePill: FC<{ side: string; isLong: boolean }> = ({ side, isLong }) => {
           backgroundColor: color
         }}
       />
-      <Text fontSize={12} weight="medium" color={color}>
+      <Text type="badge" color={color}>
         {side}
       </Text>
     </View>
@@ -72,7 +72,7 @@ const LeverageChip: FC<{ value: string }> = ({ value }) => {
         }
       ]}
     >
-      <Text fontSize={12} weight="medium" appearance="secondaryText">
+      <Text type="badge" appearance="secondaryText">
         {value}
       </Text>
     </View>
@@ -89,10 +89,10 @@ const PnlReadout: FC<{ label: string; value: string; isPositive: boolean }> = ({
 
   return (
     <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-      <Text fontSize={11} appearance="secondaryText" style={spacings.mrMi}>
+      <Text type="badge" appearance="secondaryText" style={spacings.mrMi}>
         {label}
       </Text>
-      <Text fontSize={14} weight="semiBold" color={color} style={spacings.mlMi}>
+      <Text type="label" color={color} style={spacings.mlMi}>
         {value}
       </Text>
     </View>

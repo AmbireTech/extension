@@ -64,9 +64,8 @@ const ModalHeader: FC<Props> = ({
       >
         {!!title && (
           <Text
+            type="title"
             testID={headerTestID}
-            fontSize={18}
-            weight="medium"
             style={{ width: '100%', textAlign: titlePosition === 'left' ? 'left' : 'center' }}
           >
             {title}
@@ -104,8 +103,7 @@ const ModalHeader: FC<Props> = ({
             >
               <Text
                 testID={headerTestID}
-                fontSize={isMobile ? 18 : 20}
-                weight="medium"
+                type="title"
                 numberOfLines={1}
                 ellipsizeMode="tail"
                 style={{

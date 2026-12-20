@@ -45,7 +45,7 @@ const RejectOption = ({
       accessibilityRole="button"
       testID={testID}
     >
-      <Text fontSize={14} weight="medium" style={flexbox.flex1}>
+      <Text type="rowTitle" style={flexbox.flex1}>
         {text}
       </Text>
       <ChevronRightIcon color={theme.secondaryText} />
@@ -134,11 +134,11 @@ const RejectRequestButton = ({
     return (
       <View style={spacings.mbLg}>
         <SheetHeaderRow style={spacings.mbMi}>
-          <Text fontSize={18} weight="semiBold" style={textStyles.center}>
+          <Text type="title" style={textStyles.center}>
             {optionsTitle}
           </Text>
         </SheetHeaderRow>
-        <Text fontSize={14} appearance="secondaryText" style={styles.sheetSubtitle}>
+        <Text appearance="secondaryText" style={styles.sheetSubtitle}>
           {subtitle}
         </Text>
       </View>

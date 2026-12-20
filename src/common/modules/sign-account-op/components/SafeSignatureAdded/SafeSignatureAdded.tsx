@@ -138,10 +138,10 @@ const SafeSignatureAdded: FC<Props> = ({ signedCount, threshold, closesAt, onExi
     >
       <Animated.View style={[flexbox.alignCenter, spacings.ph, animatedStyle]}>
         <SuccessAnimation />
-        <Text fontSize={20} weight="medium" style={[spacings.mbTy, text.center]}>
+        <Text type="title" style={[spacings.mbTy, text.center]}>
           {t('Signature added')}
         </Text>
-        <Text fontSize={14} weight="medium" appearance="secondaryText" style={text.center}>
+        <Text appearance="secondaryText" style={text.center}>
           {t(
             '{{signedCount}} of {{threshold}} signatures added. Once the rest are added, the transaction can be sent.',
             { signedCount, threshold }

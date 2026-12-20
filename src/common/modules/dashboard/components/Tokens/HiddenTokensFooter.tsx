@@ -43,7 +43,7 @@ const HiddenTokensFooter = ({ hiddenTokensCount, isNetworkFiltered }: Props) => 
           ]}
           onPress={goToManageTokens}
         >
-          <Text appearance="secondaryText" fontSize={12}>
+          <Text type="caption" appearance="secondaryText">
             {t('You have {{count}} hidden {{tokensLabel}}', {
               count: hiddenTokensCount,
               tokensLabel: hiddenTokensCount > 1 ? t('tokens') : t('token')

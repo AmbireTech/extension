@@ -175,7 +175,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
           network ? (
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
               <NetworkIcon id={network.chainId.toString()} name={network.name} size={24} />
-              <Text fontSize={18} weight="medium" style={spacings.mlSm}>
+              <Text type="title" style={spacings.mlSm}>
                 {network.name}
               </Text>
             </View>
@@ -220,15 +220,15 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
     >
       {!!network && (
         <View>
-          <Text fontSize={14} appearance="secondaryText" style={spacings.mbLg}>
+          <Text appearance="secondaryText" style={spacings.mbLg}>
             {t('Pick the RPC your wallet uses on {{name}}.', { name: network.name })}
           </Text>
           {network.chainId !== ETHEREUM_CHAIN_ID && !!toggleCopy && (
             <ItemPanel style={{ ...spacings.mbLg, backgroundColor: theme.secondaryBackground }}>
-              <Text fontSize={14} weight="medium" style={spacings.mbMi}>
+              <Text type="rowTitle" style={spacings.mbMi}>
                 {toggleCopy.title}
               </Text>
-              <Text fontSize={12} appearance="secondaryText" style={spacings.mbSm}>
+              <Text type="caption" appearance="secondaryText" style={spacings.mbSm}>
                 {toggleCopy.description}
               </Text>
               <Button
@@ -245,7 +245,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
             style={isRpcSectionDisabled && { opacity: 0.5 }}
             pointerEvents={isRpcSectionDisabled ? 'none' : 'auto'}
           >
-            <Text fontSize={14} weight="medium" style={spacings.mbTy}>
+            <Text type="label" style={spacings.mbTy}>
               {t('RPC addresses')}
             </Text>
             <Input
@@ -258,7 +258,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
               disabled={isRpcSectionDisabled}
               error={newRpcUrlError}
               button={
-                <Text fontSize={14} weight="medium" color={theme.onAccent}>
+                <Text type="button" color={theme.onAccent}>
                   {isAddingRpcUrl ? t('Checking...') : t('Add')}
                 </Text>
               }
@@ -274,7 +274,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
               containerStyle={spacings.mbTy}
               testID="network-rpc-url-input"
             />
-            <Text fontSize={12} appearance="secondaryText" style={[spacings.ph, spacings.mbTy]}>
+            <Text type="caption" appearance="secondaryText" style={[spacings.ph, spacings.mbTy]}>
               {t('The selected one is used first.')}
             </Text>
             {/* The rows pad themselves, 16 on the sides and 12 above and below */}
@@ -302,7 +302,7 @@ const NetworkRpcBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, chainId 
                 />
               ))}
             </ItemPanel>
-            <Text fontSize={12} appearance="secondaryText" style={[spacings.ph, spacings.mbLg]}>
+            <Text type="caption" appearance="secondaryText" style={[spacings.ph, spacings.mbLg]}>
               {t(
                 'Whoever runs the selected RPC sees your IP address, your accounts, balances and the transactions you send on {{name}}.',
                 { name: network.name }

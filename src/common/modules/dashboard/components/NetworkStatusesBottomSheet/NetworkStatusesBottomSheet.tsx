@@ -136,9 +136,7 @@ const NetworkStatusesBottomSheet = ({ sheetRef, closeBottomSheet }: Props) => {
       HeaderComponent={tableHeader}
     >
       <SheetHeaderRow style={spacings.mbLg}>
-        <Text fontSize={20} weight="semiBold">
-          {t('Network Statuses')}
-        </Text>
+        <Text type="title">{t('Network Statuses')}</Text>
       </SheetHeaderRow>
       {tableRows}
     </BottomSheet>

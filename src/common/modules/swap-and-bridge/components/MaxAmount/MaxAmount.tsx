@@ -51,10 +51,9 @@ const MaxAmount = ({
         />
         <Text
           testID="max-available-amount"
+          type="caption"
           numberOfLines={1}
-          fontSize={12}
           style={spacings.mlMi}
-          weight="medium"
           appearance="tertiaryText"
           ellipsizeMode="tail"
           color={simulationFailed ? theme.warningDecorative : theme.tertiaryText}

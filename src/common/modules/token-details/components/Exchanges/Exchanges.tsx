@@ -58,7 +58,7 @@ const Exchanges: FC<Props> = ({ exchanges }) => {
         ]}
         onPress={() => open()}
       >
-        <Text fontSize={14} weight="medium" appearance="secondaryText">
+        <Text type="label" appearance="secondaryText">
           {t('Supported exchanges')}
         </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>

@@ -76,7 +76,7 @@ const SigningKeySelect = ({
             }
           ]}
         >
-          <Text style={styles.title} fontSize={14} weight="medium" appearance="secondaryText">
+          <Text style={styles.title} type="sectionHeading" appearance="secondaryText">
             {type === 'signing' ? t('Select a signing key') : t('Select a fee payer key')}
           </Text>
           <View>

@@ -140,13 +140,13 @@ const QrSigningFlowScreen = ({
       ) : null}
       {!request && !isWaitingForPreviousTxn ? (
         <View style={[flexbox.alignCenter, spacings.ptXl, spacings.pbLg]}>
-          <Text weight="medium" fontSize={18} style={[flexbox.center, spacings.mbSm]}>
+          <Text type="heading" style={[flexbox.center, spacings.mbSm]}>
             {t('Unable to start QR signing')}
           </Text>
-          <Text fontSize={12} appearance="secondaryText" style={[flexbox.center]}>
+          <Text appearance="secondaryText" style={[flexbox.center]}>
             {t('The QR signing request is missing or invalid.')}
           </Text>
-          <Text fontSize={12} appearance="secondaryText" style={[flexbox.center, spacings.mbLg]}>
+          <Text appearance="secondaryText" style={[flexbox.center, spacings.mbLg]}>
             {t('Please close this window and try again.')}
           </Text>
           <FooterGlassView size="sm" absolute={false} style={spacings.pt}>

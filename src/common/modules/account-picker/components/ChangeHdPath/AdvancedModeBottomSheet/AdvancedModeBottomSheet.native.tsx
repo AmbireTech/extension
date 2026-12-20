@@ -90,12 +90,12 @@ const CustomHDPathBottomSheet: FC<Props> = ({
       }
     >
       <SheetHeaderRow style={spacings.mbXl}>
-        <Text fontSize={20} weight="medium" style={text.center}>
+        <Text type="title" style={text.center}>
           {t('Custom HD path')}
         </Text>
       </SheetHeaderRow>
 
-      <Text fontSize={16} weight="medium" style={spacings.mbSm}>
+      <Text type="label" style={spacings.mbSm}>
         {t('Select HD path')}
       </Text>
 
@@ -128,7 +128,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
             <View style={[styles.radioOuter, isActive && styles.radioOuterActive]}>
               <View style={[styles.radioInner, isActive && styles.radioInnerActive]} />
             </View>
-            <Text fontSize={14} weight="medium">
+            <Text type="rowTitle">
               {option.label}
             </Text>
           </Pressable>
@@ -151,7 +151,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
               accessibilityElementsHidden={!isActive}
               importantForAccessibility={isActive ? 'auto' : 'no-hide-descendants'}
             >
-              <Text fontSize={14} appearance="secondaryText">
+              <Text type="caption" appearance="secondaryText">
                 {option.description}
               </Text>
             </View>
@@ -159,7 +159,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
         })}
       </View>
       <View>
-        <Text fontSize={16} weight="medium" style={[spacings.mbTy]}>
+        <Text type="label" style={[spacings.mbTy]}>
           {t('Enter a page number to jump to')}:
         </Text>
 

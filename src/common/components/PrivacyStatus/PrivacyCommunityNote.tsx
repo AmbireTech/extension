@@ -18,8 +18,8 @@ const PrivacyCommunityNote: FC<Props> = ({ style }) => {
   return (
     <View style={[flexbox.directionRow, flexbox.alignStart, style]}>
       <PrivacyPoolsLogo width={16} height={16} style={spacings.mrTy} />
-      <Text fontSize={12} appearance="secondaryText" style={flexbox.flex1}>
-        <Text fontSize={12} weight="medium" appearance="secondaryText">
+      <Text type="caption" appearance="secondaryText" style={flexbox.flex1}>
+        <Text type="caption" weight="medium" appearance="secondaryText">
           {t('Privacy is a community effort.')}
         </Text>{' '}
         {t(

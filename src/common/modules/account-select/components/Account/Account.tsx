@@ -42,7 +42,6 @@ import getStyles, { ACCOUNT_AVATAR_SIZE, ACCOUNT_SELECT_ACCOUNT_HEIGHT } from '.
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-const NAME_TEXT_PROPS = { weight: 'medium' } as const
 /** The chain icons in the Safe badge, smaller than in the account picker to fit in a badge */
 const SAFE_CHAIN_ICON_SIZE = 14
 const SAFE_CHAIN_ICON_OVERLAP = 5
@@ -374,13 +373,8 @@ const Account = ({
   const label =
     !withSettings || options.withOptionsButton ? (
       // A read-only label needs no row around it, and this screen mounts one of
-      // these per account. Settings rows keep the size of the name they rename
-      <Text
-        fontSize={withSettings ? 16 : 14}
-        weight="medium"
-        numberOfLines={1}
-        style={styles.label}
-      >
+      // these per account
+      <Text type="rowTitle" numberOfLines={1} style={styles.label}>
         {account.preferences.label}
       </Text>
     ) : (
@@ -389,7 +383,6 @@ const Account = ({
           account={account}
           name={account.preferences.label}
           onSave={onSave}
-          textProps={NAME_TEXT_PROPS}
           buttonSurface={buttonSurface}
         />
       </View>
@@ -404,7 +397,7 @@ const Account = ({
         {...reverseLookup}
         containerStyle={spacings.pb0}
         address={addr}
-        fontSize={hasLabel ? undefined : 14}
+        textType={hasLabel ? 'rowSubtitle' : 'rowTitle'}
         plainAddressMaxLength={maxAccountAddrLength}
         // On web the copy button fits next to the address, unlike on mobile, where it
         // sits next to the account to keep the touch targets apart
@@ -450,7 +443,7 @@ const Account = ({
               paddingRight: SPACING_MI
             }}
           >
-            <Text fontSize={12} weight="medium" color={theme.secondaryAccent400} numberOfLines={1}>
+            <Text type="badge" color={theme.secondaryAccent400} numberOfLines={1}>
               {t('Safe active on')}
             </Text>
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>

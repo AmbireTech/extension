@@ -115,7 +115,7 @@ const TokenExchanges: FC<Props> = ({ chainId, address, exchangesInfo, isUnverifi
         </View>
       ))}
       {!!hiddenExchangesCount && (
-        <Text fontSize={12} weight="medium" appearance="secondaryText" style={spacings.mlMi}>
+        <Text type="caption" appearance="secondaryText" style={spacings.mlMi}>
           {`+${hiddenExchangesCount}`}
         </Text>
       )}

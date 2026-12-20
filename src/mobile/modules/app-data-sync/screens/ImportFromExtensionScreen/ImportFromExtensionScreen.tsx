@@ -126,12 +126,10 @@ const ImportFromExtensionScreen = () => {
         ),
         content: (
           <>
-            <Text fontSize={14} weight="medium" appearance="secondaryText">
+            <Text appearance="secondaryText">
               {t('1. Find "Sync with mobile" in the Accounts section on the Ambire extension.')}
             </Text>
-            <Text fontSize={14} weight="medium" appearance="secondaryText">
-              {t('2. Click on "Export to mobile".')}
-            </Text>
+            <Text appearance="secondaryText">{t('2. Click on "Export to mobile".')}</Text>
           </>
         )
       },
@@ -145,7 +143,7 @@ const ImportFromExtensionScreen = () => {
           />
         ),
         content: (
-          <Text fontSize={14} weight="medium" appearance="secondaryText">
+          <Text appearance="secondaryText">
             {t(
               'Scan the QR codes with this device to sync the accounts. Hold your phone still until the process is complete.'
             )}
@@ -353,12 +351,7 @@ const ImportFromExtensionScreen = () => {
       >
         {isScanning ? (
           <>
-            <Text
-              fontSize={14}
-              weight="medium"
-              appearance="secondaryText"
-              style={[text.center, spacings.mbLg]}
-            >
+            <Text appearance="secondaryText" style={[text.center, spacings.mbLg]}>
               {t('Scan the QR codes generated on your Ambire extension.')}
             </Text>
             {/* The same framing as the QR hardware wallet scanner */}

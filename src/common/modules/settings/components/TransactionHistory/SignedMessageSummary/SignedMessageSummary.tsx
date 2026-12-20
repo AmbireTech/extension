@@ -87,8 +87,7 @@ const SignedMessageSummary = ({ signedMessage, style }: Props) => {
                 />
               )}
             <Text
-              fontSize={16}
-              weight="semiBold"
+              type="rowTitle"
               numberOfLines={2}
               dataSet={createGlobalTooltipDataSet({
                 id: dAppNameTooltipId,
@@ -100,7 +99,7 @@ const SignedMessageSummary = ({ signedMessage, style }: Props) => {
           </View>
           <View style={flexbox.flex1}>
             {new Date(signedMessage.timestamp).toString() !== 'Invalid Date' && (
-              <Text fontSize={14} appearance="secondaryText">
+              <Text appearance="secondaryText">
                 {`${new Date(signedMessage.timestamp).toLocaleDateString()} (${new Date(
                   signedMessage.timestamp
                 ).toLocaleTimeString()})`}
@@ -108,7 +107,7 @@ const SignedMessageSummary = ({ signedMessage, style }: Props) => {
             )}
           </View>
           <View style={flexbox.flex1}>
-            <Text fontSize={14} appearance="secondaryText">
+            <Text appearance="secondaryText">
               {signedMessage.content.kind === 'message' && 'Message'}
               {signedMessage.content.kind === 'typedMessage' && 'Typed Data'}
               {signedMessage.content.kind === 'authorization-7702' && 'EIP-7702'}

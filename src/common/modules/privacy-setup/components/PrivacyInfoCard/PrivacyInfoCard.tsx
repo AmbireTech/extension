@@ -31,12 +31,7 @@ const PrivacyInfoCard: FC<Props> = ({ title, items, children, style }) => {
 
   return (
     <View style={style}>
-      <Text
-        fontSize={12}
-        weight="medium"
-        appearance="secondaryText"
-        style={[spacings.ph, spacings.mbTy]}
-      >
+      <Text type="sectionHeading" appearance="secondaryText" style={[spacings.ph, spacings.mbTy]}>
         {title}
       </Text>
       {/* The rows pad themselves, 12 above and below each */}
@@ -56,10 +51,8 @@ const PrivacyInfoCard: FC<Props> = ({ title, items, children, style }) => {
           >
             <PrivacyItemIconTile type={icon} style={spacings.mrSm} />
             <View style={flexbox.flex1}>
-              <Text fontSize={14} weight="medium">
-                {itemTitle}
-              </Text>
-              <Text fontSize={12} appearance="secondaryText">
+              <Text type="rowTitle">{itemTitle}</Text>
+              <Text type="rowSubtitle" appearance="secondaryText">
                 {description}
               </Text>
             </View>

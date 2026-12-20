@@ -41,7 +41,7 @@ const TitleAndIcon = ({
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         <Icon width={20} height={20} color={theme.secondaryText} />
-        <Text fontSize={14} appearance="secondaryText" weight="medium" style={spacings.mlMi}>
+        <Text type="sectionHeading" appearance="secondaryText" style={spacings.mlMi}>
           {title}
         </Text>
       </View>

@@ -76,21 +76,20 @@ const PrivacyCoverCard: FC<Props> = ({ stage, cover, severity, style }) => {
         <PrivacyCoverShield cover={cover} youColor={youColor} />
         <View style={[flexbox.flex1, spacings.mlSm]}>
           <View style={[flexbox.directionRow, { alignItems: 'baseline' }]}>
-            <Text fontSize={28} weight="number_bold" color={numberColor}>
+            <Text type="bigNumber" weight="number_bold" color={numberColor}>
               {cover}
             </Text>
-            <Text fontSize={14} weight="semiBold" style={spacings.mlTy}>
+            <Text type="rowTitle" style={spacings.mlTy}>
               {cover === 1 ? t('deposit covers you') : t('deposits cover you')}
             </Text>
           </View>
-          <Text fontSize={12} appearance="secondaryText">
+          <Text type="caption" appearance="secondaryText">
             {t(COVER_EXPLANATIONS[stage])}
           </Text>
         </View>
         {/* In the corner, so it takes no row of its own */}
         <Text
-          fontSize={10}
-          weight="semiBold"
+          type="badge"
           appearance="tertiaryText"
           style={[
             text.uppercase,

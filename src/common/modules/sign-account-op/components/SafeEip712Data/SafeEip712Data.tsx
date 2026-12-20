@@ -99,7 +99,7 @@ const SafeEip712Data: FC<Props> = ({
       <View style={styles.container}>
         {withTitle && (
           <View style={styles.header}>
-            <Text fontSize={14} weight="medium" appearance="secondaryText" numberOfLines={1}>
+            <Text type="sectionHeading" appearance="secondaryText" numberOfLines={1}>
               {t('Hashes and JSON')}
             </Text>
           </View>
@@ -121,8 +121,8 @@ const SafeEip712Data: FC<Props> = ({
                   ]}
                 >
                   <Text
-                    fontSize={14}
-                    weight={isActive ? 'semiBold' : 'medium'}
+                    type="sectionHeading"
+                    weight={isActive ? 'semiBold' : undefined}
                     color={isActive ? theme.secondaryAccent400 : theme.secondaryText}
                   >
                     {label}
@@ -136,8 +136,7 @@ const SafeEip712Data: FC<Props> = ({
           <View style={styles.rows}>
             {rows.map(([label, value]) => (
               <View key={label} style={styles.row}>
-                <Text
-                  fontSize={12}
+                <Text type="caption"
                   appearance="secondaryText"
                   numberOfLines={1}
                   style={styles.label}
@@ -145,9 +144,8 @@ const SafeEip712Data: FC<Props> = ({
                   {t(label)}
                 </Text>
                 <View style={styles.rowRight}>
-                  <Text
+                  <Text type="caption"
                     selectable
-                    fontSize={12}
                     weight="mono_regular"
                     appearance="primaryText"
                     numberOfLines={1}

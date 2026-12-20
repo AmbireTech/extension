@@ -111,7 +111,7 @@ const LatticePairingSteps = ({
         content: (
           <View style={[flexbox.alignCenter, spacings.pvXl]}>
             <Spinner />
-            <Text fontSize={14} appearance="secondaryText" style={spacings.mtSm}>
+            <Text appearance="secondaryText" style={spacings.mtSm}>
               {t('Connecting to your Lattice1...')}
             </Text>
           </View>

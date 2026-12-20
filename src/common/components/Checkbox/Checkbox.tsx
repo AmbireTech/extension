@@ -110,7 +110,7 @@ const Checkbox = ({
       {/* Shrinks rather than grows, so a card sized to its content still shows the text */}
       <View style={styles.cardLabel}>
         {label ? (
-          <Text shouldScale={false} fontSize={14} weight="medium" {...labelProps}>
+          <Text type="label" {...labelProps}>
             {label}
           </Text>
         ) : (

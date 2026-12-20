@@ -45,7 +45,7 @@ const GetStartedScreen = () => {
           each centered in its half */}
           <View style={[flexbox.flex1, flexbox.justifyCenter, flexbox.alignCenter, spacings.phLg]}>
             <AmbireLogoTile />
-            <Text style={[spacings.mtLg, text.center]} weight="medium" appearance="secondaryText">
+            <Text style={[spacings.mtLg, text.center]} appearance="secondaryText">
               {t('The Web3 wallet that makes self-custody easy and secure.')}
             </Text>
           </View>

@@ -214,7 +214,7 @@ const Tabs: React.FC<Props> = ({ openTab, setOpenTab, handleChangeQuery, tabs })
                   />
                 )}
                 <Text
-                  fontSize={10}
+                  type="badge"
                   color={badgeTextAppearance}
                   style={{ marginTop: 2, lineHeight: 12 }}
                 >
@@ -232,7 +232,7 @@ const Tabs: React.FC<Props> = ({ openTab, setOpenTab, handleChangeQuery, tabs })
                 ]}
               >
                 <Text
-                  fontSize={10}
+                  type="badge"
                   color={theme.primaryAccent}
                   // Same nudge as the badge above: the font sits the digits above the center
                   style={[{ lineHeight: 12 }, isMobile && { marginTop: 2 }]}

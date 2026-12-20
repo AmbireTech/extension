@@ -47,7 +47,7 @@ const SafeAccountRow = ({
   const footer = useMemo(
     () => (
       <View style={styles.deployedOnContainer}>
-        <Text appearance="secondaryText" fontSize={12}>
+        <Text type="caption" appearance="secondaryText">
           {t('Active on:')}
         </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>

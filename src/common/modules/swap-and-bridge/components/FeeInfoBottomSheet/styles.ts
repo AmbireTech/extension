@@ -1,5 +1,6 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
+import { getTextTypeStyle } from '@common/components/Text'
 import { ThemeProps } from '@common/styles/themeConfig'
 import { BORDER_RADIUS_CARD, BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 
@@ -13,7 +14,7 @@ interface Styles {
   currentTierBadge: ViewStyle
   currentTierBadgeText: TextStyle
   stakeButton: ViewStyle
-  actionButtonText: TextStyle
+
   feeExemption: ViewStyle
 }
 
@@ -45,8 +46,8 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.neutral800
     },
     currentTierBadgeText: {
-      color: theme.primaryBackground,
-      fontSize: 11
+      ...getTextTypeStyle('badge'),
+      color: theme.primaryBackground
     },
     stakeButton: {
       width: 'auto',
@@ -54,9 +55,7 @@ const getStyles = (theme: ThemeProps) =>
       paddingRight: 24,
       height: 52
     },
-    actionButtonText: {
-      fontSize: 16
-    },
+
     feeExemption: {
       borderRadius: BORDER_RADIUS_NOTICE,
       backgroundColor: theme.successBackground,
