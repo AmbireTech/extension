@@ -3,6 +3,7 @@ import { View } from 'react-native'
 
 import type { Account } from '@ambire-common/interfaces/account'
 import BottomSheet from '@common/components/BottomSheet'
+import IS_SHEET_HEADER_FLOATING from '@common/components/BottomSheet/isSheetHeaderFloating'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import Button from '@common/components/Button'
 import Checkbox from '@common/components/Checkbox'
@@ -154,17 +155,20 @@ const SelectDataToSyncSheet = ({
       closeBottomSheet={closeBottomSheet}
       style={SHEET_STYLE}
       HeaderComponent={
-        <View style={{ backgroundColor: theme.primaryBackground }}>
+        // A floating header is frosted across the sheet and pads itself, so it gets no fill or line
+        <View style={!IS_SHEET_HEADER_FLOATING && { backgroundColor: theme.primaryBackground }}>
           <ModalHeader handleClose={closeBottomSheet} title={t('Select to export')} />
           <Checkbox
             value={areAllSelected}
             onValueChange={onToggleAll}
             label={t('Select all')}
-            style={spacings.mbSm}
+            style={IS_SHEET_HEADER_FLOATING ? spacings.mb0 : spacings.mbSm}
           />
           {/* A background view instead of a border, as per-side borders can leak onto
           the next screen on native */}
-          <View style={{ height: 1, backgroundColor: theme.primaryBorder }} />
+          {!IS_SHEET_HEADER_FLOATING && (
+            <View style={{ height: 1, backgroundColor: theme.primaryBorder }} />
+          )}
         </View>
       }
       flatListProps={flatListProps}

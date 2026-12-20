@@ -2,14 +2,11 @@ import React, { useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 
 import { isExtensionOverlayView } from '@ambire-common/interfaces/ui'
-import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
-import EditAccountIcon from '@common/assets/svg/EditAccountIcon'
-import RemoveAccountIcon from '@common/assets/svg/RemoveAccountIcon'
 import Button from '@common/components/Button'
 import DotsLoadingAnimation from '@common/components/DotsLoadingAnimation'
 import Panel from '@common/components/Panel'
 import SuccessAnimation from '@common/components/SuccessAnimation'
-import Text, { getTextTypeStyle } from '@common/components/Text'
+import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import { selectIsPinned } from '@common/controllers/wallet-state/selectors'
 import useController from '@common/hooks/useController'
@@ -41,8 +38,6 @@ export const CARD_WIDTH = 400
 
 // As tall as the header's back button (28), also while the button is hidden
 const HEADER_STYLE = { minHeight: 28 }
-// 12 with its own line height: the 22 tall line of a bigger label sinks 12px text and cuts it off on iOS
-const ADD_MORE_TEXT_STYLE = getTextTypeStyle('caption', 'semiBold')
 // Renders nothing unless the account being named is the Safe from Safe create
 const SAFE_CREATE_SUMMARY = <SafeCreateSummary />
 
@@ -73,7 +68,7 @@ const AccountPersonalizeScreen = () => {
     handleSavePrivacyPoolsAccountName,
     title,
     proceedText,
-    removalOnlyText,
+    introText,
     removalNote,
     noAccountsText,
     addMoreText
@@ -219,15 +214,14 @@ const AccountPersonalizeScreen = () => {
             </View>
           ) : (
             <>
-              <View
-                testID="personalize-accounts-header"
-                style={[flexbox.alignCenter, spacings.mbXl]}
-              >
-                {isRemovalOnly ? <RemoveAccountIcon /> : <EditAccountIcon />}
-              </View>
-              {!!removalOnlyText && (
-                <Text appearance="secondaryText" style={[text.center, spacings.mbXl]}>
-                  {removalOnlyText}
+              {!!introText && (
+                <Text
+                  testID="personalize-accounts-header"
+                  fontSize={14}
+                  appearance="secondaryText"
+                  style={[spacings.phTy, spacings.mbSm]}
+                >
+                  {introText}
                 </Text>
               )}
               {privacyPoolsAccount ? (
@@ -273,15 +267,10 @@ const AccountPersonalizeScreen = () => {
                   // this flow arrived from (hardware wallets)
                   onPress={() => goToNextRoute(WEB_ROUTES.accountPicker, FORWARD_NAVIGATION_STATE)}
                   disabled={isAdding}
-                  style={[spacings.phMi, spacings.mtSm]}
-                  size="smaller"
-                  // The long label fits the narrowest phones only at 12px
-                  textStyle={ADD_MORE_TEXT_STYLE}
+                  style={spacings.mtSm}
+                  size="large"
                   hasBottomSpacing={false}
-                  childrenPosition="left"
-                >
-                  <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
-                </Button>
+                />
               )}
             </>
           )}
