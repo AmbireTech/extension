@@ -75,7 +75,10 @@ export class AuthPage extends BasePage {
     await this.setExtensionPassword()
     // assertion on Dashboard after login
     await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
-    await this.compareText(selectors.getStarted.addMoreAccountsButton, 'Add more accounts')
+    await this.compareText(
+      selectors.getStarted.addMoreAccountsButton,
+      'Add more from this recovery phrase'
+    )
     await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
     await this.compareText(
@@ -133,7 +136,10 @@ export class AuthPage extends BasePage {
     await this.setExtensionPassword()
     await this.personalizeAccountName('Name 1')
     // assertion on Dashboard after login
-    await this.compareText(selectors.getStarted.addMoreAccountsButton, 'Add more accounts')
+    await this.compareText(
+      selectors.getStarted.addMoreAccountsButton,
+      'Add more from this recovery phrase'
+    )
 
     await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
