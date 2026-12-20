@@ -33,7 +33,7 @@ export type TextType =
   | 'heading'
   /** 16/22 medium: row and card titles (iOS Body) */
   | 'rowTitle'
-  /** 16/22 semibold: the labels of 50 tall buttons (iOS Headline). Shorter buttons use `label` or `caption` in semibold */
+  /** 14/20 semibold: button labels, 16 looked bigger than iOS's next to Poppins. The 32 tall button uses `caption` in semibold */
   | 'button'
   /** 14/20 regular: body text, descriptions, notices and the text in fields (iOS Subheadline) */
   | 'body'
@@ -58,7 +58,7 @@ export const TEXT_TYPES: Record<
   title: { fontSize: 20, lineHeight: 26, weight: 'semiBold' },
   heading: { fontSize: 18, lineHeight: 24, weight: 'semiBold' },
   rowTitle: { fontSize: 16, lineHeight: 22, weight: 'medium' },
-  button: { fontSize: 16, lineHeight: 22, weight: 'semiBold' },
+  button: { fontSize: 14, lineHeight: 20, weight: 'semiBold' },
   body: { fontSize: 14, lineHeight: 20, weight: 'regular' },
   rowSubtitle: { fontSize: 14, lineHeight: 18, weight: 'regular' },
   label: { fontSize: 14, lineHeight: 20, weight: 'medium' },

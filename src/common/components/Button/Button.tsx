@@ -248,8 +248,6 @@ const Button = ({
   }
 
   const textStylesSizes: { [key in ButtonSizes]?: TextStyle } = {
-    smaller: styles.buttonTextSizeSmall,
-    small: styles.buttonTextSizeSmall,
     tiny: styles.buttonTextSizeTiny
   }
 

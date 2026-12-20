@@ -13,7 +13,6 @@ export const BUTTON_HEIGHT = 50
 interface Style {
   buttonContainer: ViewStyle
   buttonText: TextStyle
-  buttonTextSizeSmall: TextStyle
   buttonTextSizeTiny: TextStyle
   buttonTextUnderline: TextStyle
 
@@ -48,13 +47,11 @@ const getStyles = (theme: ThemeProps) =>
       ...(isWeb ? { willChange: 'opacity' } : {})
     },
 
-    // The label shrinks with the button, like iOS's small and mini controls: 16 on the 50 tall
-    // buttons, 14 on the 40 and 36 tall ones, 12 on the 32 tall one
+    // 14 on the 50, 40 and 36 tall buttons, 12 on the 32 tall one (like iOS's mini controls)
     buttonText: {
       ...getTextTypeStyle('button'),
       ...text.center
     },
-    buttonTextSizeSmall: getTextTypeStyle('label', 'semiBold'),
     buttonTextSizeTiny: getTextTypeStyle('caption', 'semiBold'),
 
     buttonTextUnderline: {
