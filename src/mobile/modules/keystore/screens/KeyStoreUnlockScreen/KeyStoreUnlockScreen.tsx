@@ -149,7 +149,7 @@ const KeyStoreUnlockScreen = () => {
                 height < 700 ? spacings.mbXl : spacings.mb3Xl
               ]}
             >
-              <Text type="hero" color="#fff" appearance="primaryText">
+              <Text type="title" color="#fff" appearance="primaryText">
                 {t('Welcome Back')}
               </Text>
               <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />

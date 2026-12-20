@@ -29,7 +29,7 @@ const PendingWithdrawalCard = ({ amount, timeLeft, isReady }: Props) => {
           <Text type="heading" style={styles.pendingWithdrawalText}>
             {t('Ready to withdraw')}
           </Text>
-          <Text type="bigNumber" style={styles.pendingWithdrawalText}>
+          <Text type="hero" style={styles.pendingWithdrawalText}>
             {amount} $WALLET
           </Text>
         </>
@@ -41,7 +41,7 @@ const PendingWithdrawalCard = ({ amount, timeLeft, isReady }: Props) => {
           <Text type="rowTitle" style={styles.pendingWithdrawalText}>
             {t('will be available in')}
           </Text>
-          <Text type="bigNumber" style={styles.pendingWithdrawalText}>
+          <Text type="hero" style={styles.pendingWithdrawalText}>
             {timeLeft}
           </Text>
         </>

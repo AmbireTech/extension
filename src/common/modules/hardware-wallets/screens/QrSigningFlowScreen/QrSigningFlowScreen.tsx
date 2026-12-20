@@ -140,7 +140,7 @@ const QrSigningFlowScreen = ({
       ) : null}
       {!request && !isWaitingForPreviousTxn ? (
         <View style={[flexbox.alignCenter, spacings.ptXl, spacings.pbLg]}>
-          <Text type="hero" style={[flexbox.center, spacings.mbSm]}>
+          <Text type="heading" style={[flexbox.center, spacings.mbSm]}>
             {t('Unable to start QR signing')}
           </Text>
           <Text appearance="secondaryText" style={[flexbox.center]}>

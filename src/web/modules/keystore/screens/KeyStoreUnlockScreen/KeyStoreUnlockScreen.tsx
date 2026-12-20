@@ -250,7 +250,7 @@ const KeyStoreUnlockScreen = () => {
               </Toggle>
             </View>
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-              <Text type="hero" color="#fff" appearance="primaryText">
+              <Text type="title" color="#fff" appearance="primaryText">
                 {t('Welcome Back')}
               </Text>
               <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
