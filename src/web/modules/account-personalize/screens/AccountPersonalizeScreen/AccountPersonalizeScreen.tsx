@@ -217,7 +217,7 @@ const AccountPersonalizeScreen = () => {
               {!!introText && (
                 <Text
                   testID="personalize-accounts-header"
-                  fontSize={14}
+                  type="body"
                   appearance="secondaryText"
                   style={[spacings.phTy, spacings.mbSm]}
                 >
