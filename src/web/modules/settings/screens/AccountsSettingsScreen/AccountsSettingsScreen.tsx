@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 
 import { Account as AccountInterface } from '@ambire-common/interfaces/account'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import DragIndicatorIcon from '@common/assets/svg/DragIndicatorIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountKeysBottomSheet from '@common/components/AccountKeysBottomSheet'
@@ -35,7 +35,7 @@ import AddPrivacyPoolsAccountBottomSheet from '@common/modules/account-select/co
 import SyncBottomSheet from '@common/modules/app-data-sync/components/SyncBottomSheet'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import PrivacyPoolsAccountRow from '@web/modules/privacy-pools/components/PrivacyPoolsAccountRow'
@@ -304,7 +304,7 @@ const AccountsSettingsScreen = () => {
           spacings.mbTy,
           // As wide as the hidden drag handle, so the content stays in place
           isPrivacyPoolsFiltered && { paddingLeft: DRAG_HANDLE_WIDTH },
-          { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_PRIMARY }
+          { backgroundColor: theme.primaryBackground, borderRadius: BORDER_RADIUS_CARD }
         ]}
       >
         {!isPrivacyPoolsFiltered && (
@@ -315,12 +315,12 @@ const AccountsSettingsScreen = () => {
             account={privacyPoolsAccount}
             onRemove={setPrivacyPoolsAccountToRemove}
             withRename
-            containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
+            containerStyle={spacings.mb0}
           />
         </View>
       </View>
     ),
-    [isPrivacyPoolsFiltered, theme.secondaryBackground]
+    [isPrivacyPoolsFiltered, theme.primaryBackground]
   )
   // Adapts the draggable row renderer to the plain list shown while searching
   const renderPrivacyPoolsSearchResult = useCallback(
@@ -347,8 +347,8 @@ const AccountsSettingsScreen = () => {
             // As wide as the hidden drag handle, so the content stays in place
             isFiltered && { paddingLeft: DRAG_HANDLE_WIDTH },
             {
-              backgroundColor: theme.secondaryBackground,
-              borderRadius: BORDER_RADIUS_PRIMARY
+              backgroundColor: theme.primaryBackground,
+              borderRadius: BORDER_RADIUS_CARD
             }
           ]}
         >
@@ -361,9 +361,9 @@ const AccountsSettingsScreen = () => {
               maxAccountAddrLength={shortenAccountAddr()}
               options={accountOptions}
               inverseInteractionColors
+              isOnPage
               isSelectable={false}
-              containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
-              withReceive
+              containerStyle={spacings.mb0}
               onExtraHeightChange={onAccountExtraHeightChange}
               searchToHighlight={debouncedSearch}
             />
@@ -372,7 +372,7 @@ const AccountsSettingsScreen = () => {
       )
     },
     [
-      theme.secondaryBackground,
+      theme.primaryBackground,
       shortenAccountAddr,
       accountOptions,
       onAccountExtraHeightChange,
@@ -417,7 +417,7 @@ const AccountsSettingsScreen = () => {
             <Button
               testID="button-sync-with-mobile"
               text={t('Sync with mobile')}
-              type="tertiary"
+              type="secondary"
               size="smaller"
               textStyle={{ fontSize: 12 }}
               style={[spacings.phSm, spacings.mrSm, { height: 40 }, !isHeaderRow && flexbox.flex1]}
@@ -426,7 +426,7 @@ const AccountsSettingsScreen = () => {
               submitOnEnter={false}
               childrenPosition="left"
             >
-              <SyncIcon color={theme.primaryText} width={20} height={20} style={spacings.mrMi} />
+              <SyncIcon color={theme.primaryText} width={20} height={20} />
             </Button>
             <Button
               testID="add-account-modal"
@@ -441,12 +441,7 @@ const AccountsSettingsScreen = () => {
               submitOnEnter={false}
               childrenPosition="left"
             >
-              <AddCircularIcon
-                color={theme.onAccent}
-                width={20}
-                height={20}
-                style={spacings.mrMi}
-              />
+              <PlusCircleIcon color={theme.onAccent} width={20} height={20} />
             </Button>
           </View>
         </>

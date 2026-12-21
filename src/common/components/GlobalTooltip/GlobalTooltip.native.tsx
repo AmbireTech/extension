@@ -20,7 +20,7 @@ import { TooltipAnchor, tooltipManager } from '@common/components/Tooltip/Toolti
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY, POPOVER_BACKDROP_OPACITY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_PLAIN_CARD, POPOVER_BACKDROP_OPACITY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { Portal } from '@gorhom/portal'
 
@@ -73,8 +73,8 @@ const getPlacement = (
   const left = Math.min(Math.max(SPACING, anchorCenterX - width / 2), frame.width - SPACING - width)
   // The pointer stays clear of the rounded corners
   const arrowLeft = Math.min(
-    Math.max(BORDER_RADIUS_PRIMARY, anchorCenterX - left - ARROW_SIZE / 2),
-    width - BORDER_RADIUS_PRIMARY - ARROW_SIZE
+    Math.max(BORDER_RADIUS_PLAIN_CARD, anchorCenterX - left - ARROW_SIZE / 2),
+    width - BORDER_RADIUS_PLAIN_CARD - ARROW_SIZE
   )
   const isBelow = anchor.y + anchor.height / 2 < frame.height / 2
 
@@ -150,12 +150,7 @@ export function GlobalTooltip() {
       accessibilityLabel={t('Close')}
       style={spacings.mlTy}
     >
-      <CloseIcon
-        width={CLOSE_BUTTON_SIZE}
-        height={CLOSE_BUTTON_SIZE}
-        strokeWidth="2"
-        color={theme.iconPrimary}
-      />
+      <CloseIcon width={CLOSE_BUTTON_SIZE} height={CLOSE_BUTTON_SIZE} color={theme.iconPrimary} />
     </HoverablePressable>
   )
 
@@ -190,7 +185,7 @@ export function GlobalTooltip() {
             surfaceStyle,
             {
               maxHeight,
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: BORDER_RADIUS_PLAIN_CARD,
               paddingVertical: SPACING_SM,
               paddingHorizontal: SPACING_SM + 2
             }

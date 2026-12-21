@@ -18,7 +18,7 @@ const getStyles = (theme: ThemeProps) =>
     container: {
       ...flexbox.flex1,
       ...spacings.ptSm,
-      backgroundColor: theme.primaryBackground
+      backgroundColor: theme.pageBackground
     },
     // Laid under the pager, which slides over the part of the overview that collapses
     overviewOverlay: {
@@ -26,7 +26,7 @@ const getStyles = (theme: ThemeProps) =>
       top: 0,
       left: 0,
       right: 0,
-      backgroundColor: theme.primaryBackground
+      backgroundColor: theme.pageBackground
     }
   })
 

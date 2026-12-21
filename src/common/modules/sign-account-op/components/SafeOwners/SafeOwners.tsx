@@ -21,7 +21,7 @@ import useToast from '@common/hooks/useToast'
 import SafeApiDisabledAlert from '@common/modules/auth/components/SafeApiDisabledAlert'
 import SigningKeySelect from '@common/modules/sign-message/components/SignKeySelect'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 
@@ -68,18 +68,17 @@ const SafeOwnerAddress = React.memo(function SafeOwnerAddress({
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.phSm,
-        spacings.pvTy,
+        spacings.ph,
         {
           width: '100%',
           minWidth: 0,
           height: OWNER_ROW_HEIGHT,
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: getPillRadius(OWNER_ROW_HEIGHT),
           backgroundColor: theme.primaryBackground
         }
       ]}
     >
-      <View style={spacings.mrTy}>
+      <View style={spacings.mrSm}>
         {type === 'smart' ? (
           <WalletIcon width={20} height={20} color={theme.iconTertiary} />
         ) : (
@@ -100,7 +99,7 @@ const SafeOwnerAddress = React.memo(function SafeOwnerAddress({
         <HumanizerAddress
           address={address}
           chainId={chainId}
-          fontSize={15}
+          fontSize={16}
           numberOfLines={1}
           hideActions
           actionsMode="inline"
@@ -113,7 +112,7 @@ const SafeOwnerAddress = React.memo(function SafeOwnerAddress({
         onPress={handleCopy}
         style={[
           copyIconAnimStyle,
-          spacings.mlMi,
+          spacings.mlTy,
           { flexShrink: 0 },
           isWeb && { cursor: 'pointer' }
         ]}
@@ -134,6 +133,7 @@ const SafeOwners = ({
   onSign,
   onSignAndClose,
   isSignLoading,
+  isSignDisabled = false,
   signingKeyAddr,
   chainId,
   signed = [],
@@ -149,6 +149,8 @@ const SafeOwners = ({
   onSign?: (signingKeyAddr: Key['addr'], _chosenSigningKeyType: Key['type']) => void
   onSignAndClose?: (signingKeyAddr: Key['addr'], _chosenSigningKeyType: Key['type']) => void
   isSignLoading: boolean
+  /** Shows the owners, but none of them can sign */
+  isSignDisabled?: boolean
   signingKeyAddr: string | null
   chainId: string
   signed: string[]
@@ -280,13 +282,13 @@ const SafeOwners = ({
   const handleChooseKey = useCallback(
     (keyAddr: Key['addr'], keyType: Key['type']) => {
       setOwnerAddrToChooseKeyFor(null)
-      // Sync may have been turned off while the key was being chosen
-      if (isSigningBlockedBySyncOff) return
+      // Signing may have been disabled or sync turned off while the key was being chosen
+      if (isSignDisabled || isSigningBlockedBySyncOff) return
 
       const sign = signAndCloseOwnerAddr === keyAddr && onSignAndClose ? onSignAndClose : onSign
       sign?.(keyAddr, keyType)
     },
-    [signAndCloseOwnerAddr, onSign, onSignAndClose, isSigningBlockedBySyncOff]
+    [signAndCloseOwnerAddr, onSign, onSignAndClose, isSignDisabled, isSigningBlockedBySyncOff]
   )
 
   return (
@@ -317,7 +319,7 @@ const SafeOwners = ({
             shouldSignAndClose={signAndCloseOwnerAddr === o.addr && !!onSignAndClose}
             style={[i === owners.length - 1 ? spacings.mb0 : spacings.mbTy, { width: '100%' }]}
             onSign={getOwnerSignHandler(o)}
-            isSignDisabled={isSigningBlockedBySyncOff}
+            isSignDisabled={isSignDisabled || isSigningBlockedBySyncOff}
             isSignLoading={
               o.isSmartAccount
                 ? // until the user goes back, or the sent approval is confirmed or fails

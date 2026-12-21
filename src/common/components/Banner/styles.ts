@@ -1,39 +1,25 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
-import { isMobile } from '@common/config/env'
-import spacings from '@common/styles/spacings'
-import commonStyles from '@common/styles/utils/common'
-import flexbox from '@common/styles/utils/flexbox'
-
-// As tall as the banner's buttons, so the close button lines up with them
-const CLOSE_BUTTON_SIZE = 30
+import spacings, { SPACING_SM } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 
 interface Style {
   container: ViewStyle
-  closeButton: ViewStyle
-  closeButtonTint: ViewStyle
 }
+
+/** Height of the buttons and the close circle in a banner */
+export const BANNER_CONTROL_HEIGHT = 30
+/** The same on every side, so the buttons and the close circle in the corners are concentric */
+export const BANNER_PADDING = SPACING_SM
+/** The 30 controls' 15 plus the padding around them */
+export const BANNER_RADIUS = getPillRadius(BANNER_CONTROL_HEIGHT) + BANNER_PADDING
 
 const getStyles = () =>
   StyleSheet.create<Style>({
     container: {
-      ...(isMobile ? spacings.phTy : spacings.phSm),
-      ...(isMobile ? spacings.pbTy : spacings.pbSm),
-      ...spacings.ptTy,
+      padding: BANNER_PADDING,
       ...spacings.mbTy,
-      ...commonStyles.borderRadiusPrimary
-    },
-    // The circle of the header buttons, smaller, and filled by `closeButtonTint`
-    closeButton: {
-      ...flexbox.center,
-      width: CLOSE_BUTTON_SIZE,
-      height: CLOSE_BUTTON_SIZE,
-      borderRadius: CLOSE_BUTTON_SIZE / 2,
-      overflow: 'hidden'
-    },
-    // Takes the banner's colour, faded so the X stays readable on it
-    closeButtonTint: {
-      opacity: 0.15
+      borderRadius: BANNER_RADIUS
     }
   })
 

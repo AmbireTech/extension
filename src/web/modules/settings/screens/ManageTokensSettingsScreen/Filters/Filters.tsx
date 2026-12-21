@@ -2,7 +2,7 @@ import React, { FC, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import NetworksIcon from '@common/assets/svg/NetworksIcon'
 import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
@@ -12,7 +12,6 @@ import Select from '@common/components/Select'
 import { SelectValue } from '@common/components/Select/types'
 import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import { AssetTab } from '@common/modules/settings/components/AssetTabs'
 import { ASSET_COPY } from '@common/modules/settings/constants/assetCopy'
 import spacings from '@common/styles/spacings'
@@ -34,7 +33,11 @@ type Props = {
 
 const ALL_NETWORKS_OPTION = {
   value: 'all',
-  label: <Text weight="medium">All networks</Text>,
+  label: (
+    <Text weight="medium" fontSize={14}>
+      All networks
+    </Text>
+  ),
   icon: (
     <View style={spacings.phMi}>
       <NetworksIcon width={24} height={24} />
@@ -54,7 +57,6 @@ const Filters: FC<Props> = ({
   const { state: selectedType } = useController('SelectedAccountController', selectSelectedType)
   // Adding checks the asset against an address, which a Privacy Pools account doesn't have
   const isAddDisabled = selectedType === 'privacyPools'
-  const { theme } = useTheme()
   const isNftsTab = activeTab === 'nfts'
   const copy = ASSET_COPY[isNftsTab ? 'ERC721' : 'ERC20']
   const networksOptions: SelectValue[] = useMemo(
@@ -62,7 +64,11 @@ const Filters: FC<Props> = ({
       ALL_NETWORKS_OPTION,
       ...networks.map((n) => ({
         value: n.name,
-        label: <Text weight="medium">{n.name}</Text>,
+        label: (
+          <Text weight="medium" fontSize={14}>
+            {n.name}
+          </Text>
+        ),
         icon: <NetworkIcon key={n.chainId.toString()} id={n.chainId.toString()} />
       }))
     ],
@@ -71,11 +77,13 @@ const Filters: FC<Props> = ({
 
   return (
     <View
-      style={[flexbox.directionRow, flexbox.alignEnd, flexbox.justifySpaceBetween, spacings.mbMd]}
+      style={[flexbox.directionRow, flexbox.alignEnd, flexbox.justifySpaceBetween, spacings.mb]}
     >
-      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+      <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
         <Search
           containerStyle={{
+            // Takes the room the select and the button leave, so the row fits the settings card
+            ...flexbox.flex1,
             minWidth: 280,
             ...spacings.mrTy
           }}
@@ -90,7 +98,6 @@ const Filters: FC<Props> = ({
               ? networksOptions.filter((opt) => opt.value === networkFilter)[0]
               : ALL_NETWORKS_OPTION
           }
-          selectStyle={{ backgroundColor: theme.secondaryBackground }}
           setValue={setNetworkFilterValue}
           containerStyle={{ width: 260, marginBottom: 0, ...spacings.mrTy }}
         />
@@ -116,7 +123,7 @@ const Filters: FC<Props> = ({
           disabled={isAddDisabled}
           hasBottomSpacing={false}
         >
-          <AddCircularIcon width={20} height={20} style={spacings.mrMi} />
+          <PlusCircleIcon width={20} height={20} />
         </Button>
       </View>
     </View>

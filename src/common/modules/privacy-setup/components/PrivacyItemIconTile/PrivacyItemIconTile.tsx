@@ -1,9 +1,10 @@
 import React, { FC } from 'react'
 import { View, ViewStyle } from 'react-native'
 
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import PrivacyItemIcon, { PrivacyItemIconType } from '@common/assets/svg/PrivacyItemIcon'
 import useTheme from '@common/hooks/useTheme'
+import { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The icons of the privacy rows, plus `ambire`: the Ambire logo, which is a tile itself */
@@ -23,7 +24,7 @@ const PrivacyItemIconTile: FC<Props> = ({ type, style }) => {
   if (type === 'ambire') {
     return (
       <View style={style}>
-        <AmbireLogoWithBackgroundAndLogotype width={TILE_SIZE} withText={false} />
+        <AmbireLogoTile width={TILE_SIZE} withText={false} />
       </View>
     )
   }
@@ -35,8 +36,8 @@ const PrivacyItemIconTile: FC<Props> = ({ type, style }) => {
         {
           width: TILE_SIZE,
           height: TILE_SIZE,
-          borderRadius: 10,
-          backgroundColor: theme.primaryBackground
+          borderRadius: getIconTileRadius(TILE_SIZE),
+          backgroundColor: theme.fill
         },
         style
       ]}

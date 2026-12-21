@@ -8,9 +8,9 @@ import { Key } from '@ambire-common/interfaces/keystore'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import ImportArrowIcon from '@common/assets/svg/ImportArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ImportIcon from '@common/assets/svg/ImportIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import AccountKeyIcon from '@common/components/AccountKeyIcon'
 import AccountKeyDetails from '@common/components/AccountKeysBottomSheet/AccountKeyDetails'
@@ -18,7 +18,7 @@ import Badge from '@common/components/Badge'
 import BottomSheet from '@common/components/BottomSheet'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import Dropdown from '@common/components/Dropdown'
+import Dropdown, { DropdownItem, MENU_ICONS } from '@common/components/Dropdown'
 import ExportKey from '@common/components/ExportKey'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import NetworkIcon from '@common/components/NetworkIcon'
@@ -30,7 +30,7 @@ import useHover, { AnimatedPressable, useCustomHover } from '@common/hooks/useHo
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { getKeyDeviceName } from '@common/utils/keys'
@@ -146,7 +146,7 @@ const AccountKey: React.FC<Props> = ({
   const [bindCopyIconAnim, copyIconAnimStyle] = useHover({
     preset: 'opacityInverted'
   })
-  const fontSize = isPopup ? 13 : 16
+  const fontSize = isPopup ? 14 : 16
   const isKeyAmbireV1 = addr === AMBIRE_V1_QUICK_ACC_MANAGER
   const canExportOrImportKey = showExportImport && !isKeyAmbireV1
   const [isShowingDetails, setIsShowingDetails] = useState<boolean>(false)
@@ -157,7 +157,7 @@ const AccountKey: React.FC<Props> = ({
   const accountRowContainerStyle = useMemo(
     () => ({
       ...spacings.mb0,
-      borderRadius: containerStyle?.borderRadius ?? BORDER_RADIUS_PRIMARY
+      borderRadius: containerStyle?.borderRadius ?? BORDER_RADIUS_CARD
     }),
     [containerStyle?.borderRadius]
   )
@@ -200,17 +200,18 @@ const AccountKey: React.FC<Props> = ({
   // sends the user here for
   const menuItems = useMemo(() => {
     const isSafeOwner = !!account.safeCreation
-    const items: { label: string; value: string; style?: { color: string } }[] = []
+    const items: DropdownItem[] = []
     if (canExportKey && !isSafeOwner)
-      items.push({ label: t('Export key'), value: MENU_VALUES.export })
+      items.push({ label: t('Export key'), value: MENU_VALUES.export, icon: MENU_ICONS.export })
     if (onRemoveKeyPress && (!isSafeOwner || !isSupported))
       items.push({
         label: t('Remove key'),
         value: MENU_VALUES.remove,
-        style: { color: theme.errorDecorative as string }
+        icon: MENU_ICONS.remove,
+        isDestructive: true
       })
     return items
-  }, [account.safeCreation, canExportKey, isSupported, onRemoveKeyPress, t, theme.errorDecorative])
+  }, [account.safeCreation, canExportKey, isSupported, onRemoveKeyPress, t])
 
   const handleMenuSelect = useCallback(
     ({ value }: { value: string }) => {
@@ -247,7 +248,7 @@ const AccountKey: React.FC<Props> = ({
       {...bindKeyDetailsAnim}
     >
       <Animated.View style={keyDetailsAnimStyles}>
-        {isShowingDetails ? <UpArrowIcon /> : <DownArrowIcon />}
+        {isShowingDetails ? <ChevronUpIcon /> : <ChevronDownIcon />}
       </Animated.View>
     </AnimatedPressable>
   )
@@ -261,11 +262,11 @@ const AccountKey: React.FC<Props> = ({
           {!!menuItems.length && (
             <View>
               <Dropdown
+                buttonSurface="filled"
                 data={menuItems}
                 externalPosition={menuPosition}
                 setExternalPosition={setMenuPosition}
                 onSelect={handleMenuSelect}
-                kebabIconProps={{ width: 24, height: 24 }}
                 testID={`key-options-${addr}-${type}`}
               />
             </View>
@@ -284,12 +285,7 @@ const AccountKey: React.FC<Props> = ({
             style={{ height: 32 }}
             hasBottomSpacing={false}
           >
-            <ImportArrowIcon
-              style={spacings.mlTy}
-              color={theme.primaryAccent}
-              width={16}
-              height={16}
-            />
+            <ImportIcon color={theme.primaryAccent} width={16} height={16} />
           </Button>
         </View>
       )}
@@ -342,7 +338,7 @@ const AccountKey: React.FC<Props> = ({
       style={[
         {
           backgroundColor: theme.secondaryBackground,
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: BORDER_RADIUS_CARD,
           ...containerStyle
         },
         isLast ? spacings.mb0 : spacings.mbTy
@@ -375,8 +371,8 @@ const AccountKey: React.FC<Props> = ({
       ) : (
         <View
           style={[
-            spacings.phSm,
-            spacings.pvTy,
+            spacings.ph,
+            spacings.pvSm,
             flexbox.directionRow,
             flexbox.justifySpaceBetween,
             flexbox.alignCenter,
@@ -449,7 +445,7 @@ const AccountKey: React.FC<Props> = ({
           style={[
             flexbox.directionRow,
             flexbox.alignCenter,
-            spacings.phSm,
+            spacings.ph,
             spacings.mbTy,
             { marginTop: -SPACING_MI }
           ]}
@@ -463,7 +459,7 @@ const AccountKey: React.FC<Props> = ({
         </View>
       )}
       {!!isKeyAmbireV1 && (
-        <View style={[spacings.phSm, spacings.mbTy]}>
+        <View style={[spacings.ph, spacings.mbTy]}>
           <Text appearance="secondaryText" weight="medium" fontSize={14} numberOfLines={2}>
             {t('(Email signers cannot be imported in Ambire v2)')}
           </Text>

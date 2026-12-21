@@ -2,8 +2,8 @@ import React from 'react'
 import { Controller } from 'react-hook-form'
 import { View } from 'react-native'
 
-import SafeIcon, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import SafeLogo, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeLogo'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import Alert from '@common/components/Alert'
 import Button from '@common/components/Button'
 import Input from '@common/components/Input'
@@ -42,11 +42,10 @@ const SafeImportScreen = () => {
   const { theme } = useTheme()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
           title={t('Import Safe address')}
@@ -68,7 +67,6 @@ const SafeImportScreen = () => {
                     onChangeText={onChange}
                     value={value}
                     isValid={!handleValidation(value) && !!value.length}
-                    inputWrapperStyle={{ borderColor: theme.primaryBorder }}
                     error={value.length ? errors?.safeAddress?.message : ''}
                     autoCorrect={false}
                     onSubmitEditing={handleFormSubmit}
@@ -87,7 +85,7 @@ const SafeImportScreen = () => {
                   {safe && safeInfo && safe === safeInfo.address && (
                     <View style={[flexbox.directionRow, flexbox.justifySpaceBetween]}>
                       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                        <SafeIcon
+                        <SafeLogo
                           width={20 * SAFE_ICON_INLINE_SCALE}
                           height={20 * SAFE_ICON_INLINE_SCALE}
                         />
@@ -108,7 +106,7 @@ const SafeImportScreen = () => {
 
                   {isSafeImported && (
                     <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mt]}>
-                      <SuccessIcon color={theme.successDecorative} width={20} height={20} />
+                      <CheckCircleIcon color={theme.successDecorative} width={20} height={20} />
                       <Text appearance="successText" style={spacings.mlTy}>
                         {t('Safe already imported')}
                       </Text>

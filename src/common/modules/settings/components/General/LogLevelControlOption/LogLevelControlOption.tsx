@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import DevIcon from '@common/assets/svg/DevIcon/DevIcon'
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import useController from '@common/hooks/useController'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
 import useTheme from '@common/hooks/useTheme'
@@ -38,7 +38,7 @@ const LogLevelControlOption = () => {
       description={t(SETTINGS_ITEMS.logLevel.description)}
       renderIcon={<DevIcon />}
     >
-      <FatToggle isOn={logLevel === LOG_LEVELS.DEV} onToggle={handleToggleLogLevel} />
+      <Toggle isOn={logLevel === LOG_LEVELS.DEV} onToggle={handleToggleLogLevel} />
     </ControlOption>
   )
 }

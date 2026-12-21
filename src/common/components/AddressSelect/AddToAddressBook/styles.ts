@@ -2,13 +2,15 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
   addressBookButton: ViewStyle
   confirmAddressWrapper: ViewStyle
 }
+
+const ADDRESS_BOOK_BUTTON_HEIGHT = isMobile ? 40 : 32
 
 const getStyles = () =>
   StyleSheet.create<Style>({
@@ -22,8 +24,8 @@ const getStyles = () =>
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
       ...(isMobile && flexbox.justifyCenter),
-      height: isMobile ? 40 : 32,
-      borderRadius: isMobile ? BORDER_RADIUS_PRIMARY : 64
+      height: ADDRESS_BOOK_BUTTON_HEIGHT,
+      borderRadius: getPillRadius(ADDRESS_BOOK_BUTTON_HEIGHT)
     }
   })
 

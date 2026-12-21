@@ -2,7 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -15,19 +15,19 @@ interface Style {
 const getStyles = (theme: ThemeProps) => {
   return StyleSheet.create<Style>({
     container: {
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.primaryBackground
     },
     // Overridden when type === 'onboarding'
     onboardingContainer: {
-      ...common.borderRadiusSecondary,
-      backgroundColor: theme.primaryBackground,
+      borderRadius: BORDER_RADIUS_CARD,
+      backgroundColor: theme.pageBackground,
       ...common.shadowTertiary,
       shadowColor: theme.neutral400,
       ...flexbox.alignSelfCenter,
       minHeight: 486,
       overflow: 'hidden',
-      ...spacings.mbMd,
+      ...spacings.mb,
       borderWidth: 1,
       borderColor: theme.neutral100
     },

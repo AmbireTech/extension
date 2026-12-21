@@ -1,22 +1,15 @@
-import ErrorIcon from '@common/assets/svg/ErrorIcon'
-import InfoIcon from '@common/assets/svg/InfoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
-import WarningIcon from '@common/assets/svg/WarningIcon'
+import CheckIcon from '@common/assets/svg/CheckIcon'
+import ExclamationIcon from '@common/assets/svg/ExclamationIcon'
+import InfoMarkIcon from '@common/assets/svg/InfoMarkIcon'
 
 import { ParsedTextLink } from './types'
 
-export const TOAST_CLOSE_BACKGROUND_COLOR = {
-  success: '#0186491A',
-  error: '#EA01291A',
-  warning: '#CA7E041A',
-  info: '#6000FF1A'
-}
-
+/** The mark in a toast's circle: the same "!" for errors and warnings, as the circle's colour tells them apart */
 export const ICON_MAP = {
-  error: ErrorIcon,
-  warning: WarningIcon,
-  success: SuccessIcon,
-  info: InfoIcon
+  error: ExclamationIcon,
+  warning: ExclamationIcon,
+  success: CheckIcon,
+  info: InfoMarkIcon
 }
 
 const DOMAIN_WHITELIST = ['ambire.com']

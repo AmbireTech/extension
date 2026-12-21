@@ -1,8 +1,8 @@
 import type { ViewStyle } from 'react-native'
 import { StyleSheet } from 'react-native'
 
-import spacings from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { ThemeProps } from '@common/styles/themeConfig'
@@ -20,9 +20,11 @@ const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Styles>({
     // Same look as a single CompactHumanizedCalls item, extended to hold the actions
     transactionCard: {
-      borderRadius: 8,
+      // Concentric with the 36 small buttons 8 in from its bottom corners (18 + 8)
+      borderRadius: getPillRadius(36) + SPACING_TY,
       overflow: 'hidden',
-      backgroundColor: hexToRgba(theme.primaryBackground, 0.75)
+      // A card inside the sheet, so grey
+      backgroundColor: theme.secondaryBackground
     },
     transactionCardSender: {
       ...flexbox.directionRow,
@@ -37,7 +39,7 @@ const getStyles = (theme: ThemeProps) =>
     transactionCardDivider: {
       height: 1,
       ...spacings.mhTy,
-      backgroundColor: theme.primaryBorder
+      backgroundColor: theme.separator
     },
     transactionCardActions: {
       ...spacings.phTy,

@@ -5,7 +5,7 @@ import { View } from 'react-native'
 import { DappWebsiteContentUpdate } from '@ambire-common/interfaces/dapp'
 import { BlacklistedStatus } from '@ambire-common/interfaces/phishing'
 import { Impersonation } from '@ambire-common/libs/dapps/impersonation'
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import Badge from '@common/components/Badge'
@@ -127,8 +127,8 @@ const DAppConnectBody: FC<{
   const spacingsStyle = useMemo(() => {
     return {
       paddingHorizontal: (isMobile ? SPACING_SM : SPACING) * responsiveSizeMultiplier,
-      paddingTop: SPACING * responsiveSizeMultiplier,
-      paddingBottom: SPACING * responsiveSizeMultiplier
+      paddingTop: SPACING,
+      paddingBottom: SPACING
     }
   }, [responsiveSizeMultiplier])
 
@@ -138,7 +138,7 @@ const DAppConnectBody: FC<{
         style={[
           styles.securityChecksContainer,
           {
-            marginBottom: SPACING * responsiveSizeMultiplier
+            marginBottom: SPACING
           },
           isBlacklisted && { borderColor: theme.errorDecorative },
           hasWarning && {
@@ -162,7 +162,7 @@ const DAppConnectBody: FC<{
           )}
           {isVerified && isInAppCatalog && (
             <Badge type="success" text={t('Passed')} testId="dapp-security-check-passed">
-              <CheckIcon width={12} height={12} style={{ marginLeft: SPACING_MI }} />
+              <CheckCircleIcon width={12} height={12} style={{ marginLeft: SPACING_MI }} />
             </Badge>
           )}
           {/* Not on a scam list, but not a known app either - shown as neutral, not as a success */}

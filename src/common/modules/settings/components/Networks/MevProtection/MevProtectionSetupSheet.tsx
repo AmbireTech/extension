@@ -25,7 +25,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
@@ -202,8 +202,7 @@ const MevProtectionSetupSheet = ({
             {
               height: 4,
               borderRadius: 2,
-              backgroundColor:
-                indicatorStep <= step ? theme.primaryAccent : theme.tertiaryBackground
+              backgroundColor: indicatorStep <= step ? theme.primaryAccent : theme.fill
             }
           ]}
         />
@@ -225,7 +224,7 @@ const MevProtectionSetupSheet = ({
           }
         ]}
       >
-        <Text fontSize={13} weight="semiBold" color={theme.primaryAccent}>
+        <Text fontSize={14} weight="semiBold" color={theme.primaryAccent}>
           {index}
         </Text>
       </View>
@@ -233,7 +232,7 @@ const MevProtectionSetupSheet = ({
         <Text fontSize={14} weight="medium">
           {title}
         </Text>
-        <Text fontSize={13} appearance="secondaryText">
+        <Text fontSize={14} appearance="secondaryText">
           {description}
         </Text>
       </View>
@@ -242,7 +241,7 @@ const MevProtectionSetupSheet = ({
 
   const renderStepOne = () => (
     <>
-      <Text fontSize={13} appearance="secondaryText" style={spacings.mbMd}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
         {t(
           'Bots watch transactions while they wait to be confirmed. They can push in front of your swap and leave you with a worse price. This is called MEV (Maximal Extractable Value). MEV protection keeps your transaction out of their sight until it is confirmed.'
         )}
@@ -267,16 +266,15 @@ const MevProtectionSetupSheet = ({
       <View
         style={[
           flexbox.directionRow,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
           spacings.mtTy,
-          common.borderRadiusPrimary,
-          { backgroundColor: theme.warningBackground }
+          { borderRadius: BORDER_RADIUS_NOTICE, backgroundColor: theme.warningBackground }
         ]}
       >
         <WarningIcon width={18} height={18} color={theme.warningDecorative} />
-        <Text fontSize={13} appearance="secondaryText" style={[spacings.mlTy, flexbox.flex1]}>
-          <Text fontSize={13} weight="medium">
+        <Text fontSize={14} appearance="secondaryText" style={[spacings.mlSm, flexbox.flex1]}>
+          <Text fontSize={14} weight="medium">
             {t("Things it doesn't change. ")}
           </Text>
           {t(
@@ -306,14 +304,15 @@ const MevProtectionSetupSheet = ({
         onPress={() => handleSelectOption(option)}
         style={[
           flexbox.directionRow,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
           spacings.mbSm,
-          common.borderRadiusPrimary,
           {
+            borderRadius: BORDER_RADIUS_CARD,
             borderWidth: 1.5,
-            borderColor: isSelected ? theme.primaryAccent : theme.secondaryBorder,
-            backgroundColor: theme.primaryBackground
+            borderColor: isSelected ? theme.primaryAccent : 'transparent',
+            // A card inside the sheet, so grey
+            backgroundColor: theme.secondaryBackground
           }
         ]}
         testID={`mev-protection-option-${option}`}
@@ -367,7 +366,7 @@ const MevProtectionSetupSheet = ({
 
   const renderStepTwo = () => (
     <>
-      <Text fontSize={13} appearance="secondaryText" style={spacings.mbMd}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
         {services.length
           ? t('These services are free. You can change this at any time.')
           : t(
@@ -401,7 +400,6 @@ const MevProtectionSetupSheet = ({
                 onChangeText={handleCustomUrlChange}
                 // A Flashbots example would fail its check where Flashbots doesn't run
                 placeholder={flashbots ? 'https://rpc.flashbots.net/fast?refund=…' : 'https://…'}
-                backgroundColor={theme.secondaryBackground}
                 containerStyle={{ ...spacings.mtTy, ...spacings.mb0 }}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -422,7 +420,7 @@ const MevProtectionSetupSheet = ({
           ) : undefined
       })}
       {!!checkFailure && (
-        <Text fontSize={13} color={theme.errorText} style={spacings.mtTy}>
+        <Text fontSize={14} color={theme.errorText} style={spacings.mtTy}>
           {t(CHECK_FAILURE_MESSAGES[checkFailure], { networkName })}
         </Text>
       )}
@@ -442,7 +440,7 @@ const MevProtectionSetupSheet = ({
       {step === 1 ? (
         <>
           <Button
-            type="outline"
+            type="secondary"
             text={t('Not now')}
             onPress={close}
             hasBottomSpacing={false}
@@ -460,7 +458,7 @@ const MevProtectionSetupSheet = ({
       ) : (
         <>
           <Button
-            type="outline"
+            type="secondary"
             text={t('Back')}
             onPress={() => setStep(1)}
             // A check that ends after going back would still turn protection on
@@ -493,7 +491,7 @@ const MevProtectionSetupSheet = ({
       autoOpen
       style={isCompactLayout ? undefined : WIDE_MODAL_STYLE}
     >
-      <SheetHeaderRow style={spacings.mbMd}>
+      <SheetHeaderRow style={spacings.mb}>
         <Text fontSize={20} weight="medium">
           {step === 1 ? t('How MEV protection works') : t('Choose a protection service')}
         </Text>

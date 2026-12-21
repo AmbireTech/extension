@@ -1,14 +1,16 @@
 import React, { FC, useCallback } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { canPriceNetwork } from '@ambire-common/libs/tokenPrices/canPriceNetwork'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import KebabMenuIcon from '@common/assets/svg/KebabMenuIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
+import IconButton from '@common/components/IconButton'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
-import { isMobile } from '@common/config/env'
+import { isMobile, isWeb } from '@common/config/env'
+import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, DURATIONS, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -33,6 +35,7 @@ const selectNetworks = (state: AllControllersMappingType['NetworksController']) 
 
 const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomSheet, onPress }) => {
   const { theme, styles } = useTheme(getStyles)
+  const { t } = useTranslation()
   const [bindAnim, animStyle, isHovered, triggerHovered] = useCustomHover({
     property: 'backgroundColor',
     values: {
@@ -81,6 +84,9 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
     networkName = 'Gas Tank'
   }
 
+  // The row turns grey on hover, which only the web has
+  const rowButtonSurface = isWeb ? 'changing' : 'white'
+
   const handleOnPress = useCallback(() => {
     onPress(chainId)
   }, [chainId, onPress])
@@ -100,7 +106,7 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
       <View style={[flexbox.alignCenter, flexbox.directionRow]}>
         <NetworkIcon size={28} id={chainId.toString()} />
         <Text
-          style={spacings.mlTy}
+          style={spacings.mlSm}
           appearance={dashboardNetworkFilter === chainId ? 'primaryText' : 'secondaryText'}
           weight="medium"
         >
@@ -108,6 +114,8 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
         </Text>
         {/* A Privacy Pools account has no address to show in an explorer */}
         {!isPrivacyPoolsAccount && (
+          // A bare icon next to the name, as a circle around it looks out of place there.
+          // Shown on hover and on the selected network only
           <AnimatedPressable
             // Bind the parent animation so its hover state doesn't get lost
             // when hovering over the explorer icon
@@ -126,9 +134,10 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
             ]}
           >
             {({ hovered }: any) => (
+              // 20 draws the redrawn icon as big as the old one at 24
               <OpenIcon
-                width={24}
-                height={24}
+                width={20}
+                height={20}
                 color={hovered ? theme.primaryText : theme.iconPrimary}
                 style={isBlockExplorerMissing && { opacity: 0.4 }}
               />
@@ -144,19 +153,14 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
           {isBalanceUnknown ? '$-' : formatDecimals(networkBalance, 'value')}
         </Text>
         {!isInternalNetwork && !isMobile && (
-          <Pressable
+          <IconButton
+            surface={rowButtonSurface}
             onHoverIn={triggerHovered}
             onPress={() => openSettingsBottomSheet(chainId)}
+            accessibilityLabel={t('Network settings')}
             style={spacings.mlTy}
-          >
-            {({ hovered }: any) => (
-              <KebabMenuIcon
-                width={28}
-                height={28}
-                color={hovered ? theme.primaryText : theme.iconPrimary}
-              />
-            )}
-          </Pressable>
+            icon={<KebabMenuIcon width={20} height={20} color={theme.secondaryText} />}
+          />
         )}
       </View>
     </AnimatedPressable>

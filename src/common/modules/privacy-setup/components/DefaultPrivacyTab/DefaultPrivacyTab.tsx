@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
-import CheckIcon2 from '@common/assets/svg/CheckIcon2'
+import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
 import Badge from '@common/components/Badge'
 import ItemPanel from '@common/components/ItemPanel'
 import Text from '@common/components/Text'
@@ -65,11 +65,11 @@ const DefaultPrivacyTab = () => {
           </Text>
           {privacyMode === 'default' && (
             <Badge text={t('On')} type="success" isIconLeading>
-              <CheckIcon2 width={14} height={14} color={theme.successDecorative} />
+              <CheckCircleFilledIcon width={14} height={14} color={theme.successDecorative} />
             </Badge>
           )}
         </View>
-        <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
+        <Text fontSize={12} appearance="secondaryText">
           {t(
             "All features are on, today's and new ones, for the best experience. In return, several services get some of your data."
           )}

@@ -6,8 +6,8 @@ import { StyleSheet, View } from 'react-native'
 import { HD_PATH_TEMPLATE_TYPE } from '@ambire-common/consts/derivation'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
-import InvisibilityIcon from '@common/assets/svg/InvisibilityIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
 import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
@@ -15,12 +15,12 @@ import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import Checkbox from '@common/components/Checkbox'
+import IconButton from '@common/components/IconButton'
 import { PanelTitle } from '@common/components/Panel/Panel'
 import PassphraseBadge from '@common/components/PassphraseBadge'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
-import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import usePrivacyPoolsAccounts from '@common/hooks/usePrivacyPoolsAccounts'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
@@ -29,7 +29,6 @@ import eventBus from '@common/services/event/eventBus'
 import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -37,6 +36,9 @@ import { setStringAsync } from '@common/utils/clipboard'
 
 import EditRecoveryPhraseNameBottomSheet from './EditRecoveryPhraseNameBottomSheet'
 import getStyles from './styles'
+
+// The buttons are small on web and full height on mobile
+const BUTTON_ICON_SIZE = isWeb ? 16 : 20
 
 const DUMMY_SEED = 'dummy seed phrase canyon pigeon meadow orbit lunch erupt promote silver casino'
 
@@ -72,7 +74,6 @@ const ManageRecoveryPhrase = ({
   const blurTargetRef = useRef<View>(null)
   const { t } = useTranslation()
   const { accounts: privacyPoolsAccounts } = usePrivacyPoolsAccounts()
-  const [bindEditAnim, editAnimStyle] = useHover({ preset: 'opacityInverted' })
   const [isEditNameSheetMounted, setIsEditNameSheetMounted] = useState(false)
   // The prop is a snapshot taken when the phrase was opened, so a rename shows only through state
   const savedSeed = useMemo(
@@ -194,16 +195,14 @@ const ManageRecoveryPhrase = ({
             <Text fontSize={16} weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
               {label}
             </Text>
-            <AnimatedPressable
+            <IconButton
+              size="small"
               onPress={openEditNameSheet}
-              style={[spacings.mlTy, editAnimStyle]}
-              {...bindEditAnim}
-              accessibilityRole="button"
               accessibilityLabel={t('Edit name')}
               testID="edit-recovery-phrase-name-button"
-            >
-              <EditPenIcon color={theme.iconPrimary} width={20} height={20} />
-            </AnimatedPressable>
+              style={spacings.mlTy}
+              icon={<EditPenIcon width={16} height={16} color={theme.secondaryText} />}
+            />
           </View>
           {!!savedSeed?.withPassphrase && (
             <PassphraseBadge passphraseLabel={savedSeed.passphraseLabel} style={spacings.mtMi} />
@@ -215,7 +214,8 @@ const ManageRecoveryPhrase = ({
             // so a BlurView overlay is rendered below instead
             isWeb && isBlurred && (isSeedRevealed ? styles.notBlurred : styles.blurred),
             {
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              // Multi-line text, so it takes the radius of a text area
+              borderRadius: 20,
               overflow: 'hidden'
             }
           ]}
@@ -224,13 +224,10 @@ const ManageRecoveryPhrase = ({
           <BlurTargetView
             ref={blurTargetRef}
             style={[
-              spacings.pvMd,
-              spacings.phMd,
+              spacings.pv,
+              spacings.ph,
               {
-                backgroundColor:
-                  themeType === THEME_TYPES.DARK
-                    ? theme.tertiaryBackground
-                    : theme.secondaryBackground
+                backgroundColor: theme.secondaryBackground
               }
             ]}
           >
@@ -270,9 +267,6 @@ const ManageRecoveryPhrase = ({
         {isSeedRevealed && !!savedSeed?.isPassphraseNeeded && (
           <Alert
             type="info"
-            isTypeLabelHidden
-            titleWeight="semiBold"
-            size="sm"
             title={t('Passphrase not saved')}
             text={t(
               'To restore these accounts anywhere, you need these words and your passphrase.'
@@ -307,7 +301,7 @@ const ManageRecoveryPhrase = ({
               // @ts-expect-error react-native-web supports `cursor`, but it's missing from React Native StyleProp<ViewStyle> types
               style={isWeb && { cursor: isSeedRevealed ? 'pointer' : 'default' }}
             >
-              <CopyIcon style={spacings.mlTy} width={18} />
+              <CopyIcon width={BUTTON_ICON_SIZE} height={BUTTON_ICON_SIZE} />
             </Button>
           </View>
           {isMobile && <View style={{ width: isSeedRevealed ? SPACING_SM : 0 }} />}
@@ -322,9 +316,9 @@ const ManageRecoveryPhrase = ({
               text={visibilityButtonText}
             >
               {blurred ? (
-                <VisibilityIcon style={spacings.mlTy} width={18} />
+                <EyeIcon width={BUTTON_ICON_SIZE} height={BUTTON_ICON_SIZE} />
               ) : (
-                <InvisibilityIcon style={spacings.mlTy} width={18} />
+                <EyeSlashIcon width={BUTTON_ICON_SIZE} height={BUTTON_ICON_SIZE} />
               )}
             </Button>
           </View>
@@ -358,9 +352,6 @@ const ManageRecoveryPhrase = ({
           {hasPrivacyPoolsAccount && (
             <Alert
               type="error"
-              isTypeLabelHidden
-              titleWeight="semiBold"
-              size="md"
               title={t('This recovery phrase has a Privacy Pools account.')}
               text={t(
                 'Removing the phrase also removes that account. Whatever it holds can then only be recovered by importing the phrase again, so make sure it is written down.'
@@ -370,16 +361,13 @@ const ManageRecoveryPhrase = ({
           )}
           <Alert
             type="warning"
-            isTypeLabelHidden
-            titleWeight="semiBold"
-            size="md"
             title={t('Deleting the recovery phrase will not remove any accounts imported from it.')}
             style={spacings.mbLg}
           />
           <Checkbox
             value={deleteSeedIsConfirmed}
             onValueChange={() => setDeleteSeedIsConfirmed(!deleteSeedIsConfirmed)}
-            uncheckedBorderColor={theme.secondaryText}
+            isDestructive
             label={
               isMobile
                 ? t('I acknowledge {{label}} will no longer be available as a backup in the app', {
@@ -390,10 +378,6 @@ const ManageRecoveryPhrase = ({
                     { label }
                   )
             }
-            labelProps={{
-              style: { color: theme.secondaryText, fontSize: 14 },
-              weight: 'medium'
-            }}
           />
           <View style={flexbox.alignCenter}>
             <Button

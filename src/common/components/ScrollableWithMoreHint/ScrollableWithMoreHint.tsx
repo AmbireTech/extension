@@ -10,14 +10,14 @@ import {
   ViewStyle
 } from 'react-native'
 
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import HoverablePressable from '@common/components/HoverablePressable'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import common, { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** How much hidden content (px) it takes to show the hint, so a rounding gap doesn't */
@@ -126,7 +126,8 @@ const ScrollableWithMoreHint = ({
               spacings.phSm,
               spacings.pvTy,
               { marginBottom: hintBottom },
-              common.borderRadiusPrimary,
+              // A pill: 12px text (about 16 tall) + 2 × 8 padding
+              { borderRadius: getPillRadius(16 + SPACING_TY * 2) },
               common.shadowSecondary,
               { backgroundColor: theme.primaryBackground }
             ]}
@@ -135,7 +136,7 @@ const ScrollableWithMoreHint = ({
             <Text fontSize={12} weight="medium" style={spacings.mrTy}>
               {hintText}
             </Text>
-            <DownArrowIcon width={12} height={6} color={theme.primaryText} />
+            <ChevronDownIcon color={theme.primaryText} />
           </HoverablePressable>
         </View>
       )}

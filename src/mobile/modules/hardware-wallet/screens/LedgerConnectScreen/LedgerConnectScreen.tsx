@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 
 import { normalizeLedgerMessage } from '@ambire-common/libs/ledger/ledger'
-import LedgerLetterIconFilled from '@common/assets/svg/LedgerLetterIconFilled'
-import Banner from '@common/components/Banner'
+import LedgerLetterFilledIcon from '@common/assets/svg/LedgerLetterFilledIcon'
+import Alert from '@common/components/Alert'
 import Button from '@common/components/Button'
 import MultistateToggleButton from '@common/components/MultistateToggleButton'
 import Spinner from '@common/components/Spinner'
@@ -12,7 +12,6 @@ import { isAndroid } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import { useScreenFocusStore } from '@common/contexts/screenFocusContext'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks/useAccountPickerHardwareInit'
@@ -32,7 +31,6 @@ import ledgerTransportService from '@mobile/services/ledger/ledgerTransportServi
 const LedgerConnectScreen = () => {
   const { t } = useTranslation()
   const { addToast } = useToast()
-  const { theme } = useTheme()
   const { goToPrevRoute } = useOnboardingNavigation()
   const initAccountPicker = useAccountPickerHardwareInit()
   const screenFocus = useScreenFocusStore()
@@ -140,7 +138,7 @@ const LedgerConnectScreen = () => {
         title={t('Connect Ledger')}
         withScroll
       >
-        <LedgerLetterIconFilled
+        <LedgerLetterFilledIcon
           style={{ alignSelf: 'center', marginBottom: 32 }}
           width={96}
           height={96}
@@ -171,10 +169,10 @@ const LedgerConnectScreen = () => {
         )}
 
         {!isUsbTab && bluetoothOn === false && (
-          <Banner
+          <Alert
             type="error"
             style={spacings.mbLg}
-            title={t('Bluetooth is turned off. Please enable it to continue.')}
+            text={t('Bluetooth is turned off. Please enable it to continue.')}
           />
         )}
 
@@ -200,7 +198,6 @@ const LedgerConnectScreen = () => {
                 type="secondary"
                 text={device.name}
                 onPress={() => handleSelectDevice(device)}
-                style={{ backgroundColor: theme.neutral400 }}
               />
             ))}
             {isScanning && (

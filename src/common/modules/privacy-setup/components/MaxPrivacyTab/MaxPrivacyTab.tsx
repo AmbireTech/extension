@@ -7,7 +7,6 @@ import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
-import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
@@ -80,15 +79,6 @@ const MaxPrivacyTab = () => {
     )
   }, [mevProtectionRpcUrl])
 
-  // A secondary button is the color of this card on mobile, so it gets the one it has on web
-  const rpcButtonStyle = useMemo(
-    () => ({
-      ...flexbox.alignSelfStart,
-      ...(isMobile ? { backgroundColor: theme.primaryBackground } : {})
-    }),
-    [theme.primaryBackground]
-  )
-
   const stoppedFeatures = useMemo<PrivacyInfoItem[]>(
     () => [
       {
@@ -160,10 +150,10 @@ const MaxPrivacyTab = () => {
         style={spacings.mbLg}
       />
       <PrivacyInfoCard title={t('Still shared')}>
-        <View style={spacings.pvTy}>
+        <View style={spacings.pvSm}>
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
             <NetworkIcon id={ETHEREUM_CHAIN_ID.toString()} name="Ethereum" size={28} />
-            <View style={[flexbox.flex1, spacings.mlTy]}>
+            <View style={[flexbox.flex1, spacings.mlSm]}>
               <Text fontSize={14} weight="medium">
                 Ethereum
               </Text>
@@ -181,14 +171,14 @@ const MaxPrivacyTab = () => {
             text={stillShared.buttonText}
             onPress={openRpcSheet}
             hasBottomSpacing={false}
-            style={rpcButtonStyle}
+            style={flexbox.alignSelfStart}
             testID="max-privacy-own-rpc-btn"
           />
         </View>
         {!!mevProtectionServiceName && (
           <>
-            <View style={{ height: 1, backgroundColor: theme.secondaryBorder }} />
-            <View style={spacings.pvTy}>
+            <View style={{ height: 1, backgroundColor: theme.separator }} />
+            <View style={spacings.pvSm}>
               <Text fontSize={14} weight="medium">
                 {t('MEV protection')}
               </Text>

@@ -4,13 +4,10 @@ import { View, ViewStyle } from 'react-native'
 import { PrivacyPoolsBroadcaster } from '@ambire-common/interfaces/privacyPools'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import useTheme from '@common/hooks/useTheme'
-import { sizeMultiplier } from '@common/modules/sign-account-op/components/TransactionSummary/sizeMultiplier'
-import { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { SPACING, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-/** The summary's size in the sheet, which the spacing below is scaled by. */
-const SUMMARY_SIZE_MULTIPLIER = sizeMultiplier.md
 const SUMMARY_BORDER_WIDTH = 1
 /** As tall as the summary's title and its rows, so the sheet does not move once it is proved. */
 const TITLE_HEIGHT = 24
@@ -53,13 +50,14 @@ const PrivacyPoolsSendSummarySkeleton: FC<Props> = ({ broadcaster, style }) => {
   return (
     <View
       style={[
-        common.borderRadiusPrimary,
         {
+          borderRadius: BORDER_RADIUS_CARD,
           backgroundColor: theme.secondaryBackground,
           borderWidth: SUMMARY_BORDER_WIDTH,
           borderColor: theme.secondaryBorder,
-          paddingHorizontal: SPACING_SM,
-          paddingVertical: SPACING_SM * SUMMARY_SIZE_MULTIPLIER
+          // The summary's own padding, which doesn't scale with its text
+          paddingHorizontal: SPACING,
+          paddingVertical: SPACING_SM
         },
         style
       ]}
@@ -68,18 +66,19 @@ const PrivacyPoolsSendSummarySkeleton: FC<Props> = ({ broadcaster, style }) => {
         <SkeletonLoader
           width={TITLE_BAR_WIDTH}
           height={TITLE_BAR_HEIGHT}
-          appearance="tertiaryBackground"
+          borderRadius={getPillRadius(TITLE_BAR_HEIGHT)}
+          appearance="fill"
         />
       </View>
-      <View style={{ marginTop: SPACING_TY * SUMMARY_SIZE_MULTIPLIER }}>
+      <View style={{ marginTop: SPACING_TY }}>
         {ROWS[broadcaster].map(({ label, labelWidth, hasSeparatorBefore }) => (
           <React.Fragment key={label}>
             {hasSeparatorBefore && (
               <View
                 style={{
                   height: 1,
-                  backgroundColor: theme.secondaryBorder,
-                  marginTop: SPACING_SM * SUMMARY_SIZE_MULTIPLIER
+                  backgroundColor: theme.separator,
+                  marginTop: SPACING_SM
                 }}
               />
             )}
@@ -88,18 +87,20 @@ const PrivacyPoolsSendSummarySkeleton: FC<Props> = ({ broadcaster, style }) => {
                 flexbox.directionRow,
                 flexbox.alignCenter,
                 flexbox.justifySpaceBetween,
-                { height: ROW_HEIGHT, marginTop: SPACING_SM * SUMMARY_SIZE_MULTIPLIER }
+                { height: ROW_HEIGHT, marginTop: SPACING_SM }
               ]}
             >
               <SkeletonLoader
                 width={labelWidth}
                 height={BAR_HEIGHT}
-                appearance="tertiaryBackground"
+                borderRadius={getPillRadius(BAR_HEIGHT)}
+                appearance="fill"
               />
               <SkeletonLoader
                 width={VALUE_BAR_WIDTH}
                 height={BAR_HEIGHT}
-                appearance="tertiaryBackground"
+                borderRadius={getPillRadius(BAR_HEIGHT)}
+                appearance="fill"
               />
             </View>
           </React.Fragment>

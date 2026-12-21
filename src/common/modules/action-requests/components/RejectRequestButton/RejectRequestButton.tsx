@@ -2,8 +2,8 @@ import React, { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 
 import { DAPP_SILENCE_DURATION } from '@ambire-common/consts/safeguards/dappRequestSpam'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
@@ -48,7 +48,7 @@ const RejectOption = ({
       <Text fontSize={14} weight="medium" style={flexbox.flex1}>
         {text}
       </Text>
-      <RightArrowIcon color={theme.secondaryText} />
+      <ChevronRightIcon color={theme.secondaryText} />
     </HoverablePressable>
   )
 }
@@ -154,14 +154,13 @@ const RejectRequestButton = ({
         childrenPosition="right"
         {...buttonProps}
       >
-        {hasOptions ? <DownArrowIcon width={12} height={7} style={spacings.mlTy} /> : null}
+        {hasOptions ? <ChevronDownIcon /> : null}
       </Button>
       {!!hasOptions && (
         <BottomSheet
           id="reject-request-options"
           sheetRef={sheetRef}
           closeBottomSheet={handleClose}
-          backgroundColor="secondaryBackground"
           HeaderComponent={sheetHeader}
         >
           <View style={[styles.options, !isNarrowWebLayout && spacings.mbSm]}>

@@ -4,9 +4,9 @@ import { View } from 'react-native'
 
 import { AddressState, AddressStateOptional } from '@ambire-common/interfaces/domains'
 import { Validation } from '@ambire-common/services/validations'
-import CloseIcon from '@common/assets/svg/CloseIcon'
+import DeleteIcon from '@common/assets/svg/DeleteIcon'
 import AddressSelect from '@common/components/AddressSelect'
-import HoverablePressable from '@common/components/HoverablePressable'
+import IconButton from '@common/components/IconButton'
 import { INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
 import { useTranslation } from '@common/config/localization'
 import useAddressInput from '@common/hooks/useAddressInput'
@@ -27,8 +27,6 @@ interface Props {
   /** The owners entered in the other fields, left out of the list so they can't be picked twice */
   hiddenAddresses: string[]
 }
-
-const REMOVE_BUTTON_SIZE = 32
 
 /**
  * The field of one of the owners on the Safe create screen (web and mobile): the same select
@@ -85,7 +83,8 @@ const SafeCreateOwnerField: FC<Props> = ({
       rules={{ validate: (value) => !value.trim() || RHFValidate() }}
       name={`owners.${index}.fieldValue`}
       render={({ field: { onChange, value } }) => (
-        <View style={[spacings.ptTy, flexbox.directionRow, flexbox.alignStart]}>
+        // The card pads above the first field
+        <View style={[index > 0 && spacings.ptTy, flexbox.directionRow, flexbox.alignStart]}>
           <View style={flexbox.flex1}>
             <AddressSelect
               address={value}
@@ -104,23 +103,12 @@ const SafeCreateOwnerField: FC<Props> = ({
             />
           </View>
           <View style={[flexbox.justifyCenter, spacings.mlTy, { height: INPUT_WRAPPER_HEIGHT }]}>
-            <HoverablePressable
+            <IconButton
               testID={`safe-create-remove-owner-field-${index}`}
               accessibilityLabel={t('Remove owner')}
               onPress={handleRemove}
-              style={[
-                flexbox.center,
-                {
-                  width: REMOVE_BUTTON_SIZE,
-                  height: REMOVE_BUTTON_SIZE,
-                  borderRadius: REMOVE_BUTTON_SIZE / 2,
-                  // Sits on a card, so it's a shade lighter than it to stay visible
-                  backgroundColor: theme.hoverBackground
-                }
-              ]}
-            >
-              <CloseIcon width={12} height={12} color={theme.iconPrimary} />
-            </HoverablePressable>
+              icon={<DeleteIcon width={20} height={20} color={theme.secondaryText} />}
+            />
           </View>
         </View>
       )}

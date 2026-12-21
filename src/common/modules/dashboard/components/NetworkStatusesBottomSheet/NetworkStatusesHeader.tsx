@@ -13,14 +13,14 @@ const NetworkStatusesHeader: FC<{
 }> = ({ networkLabel, columns }) => {
   return (
     // The sheet's fixed header already sets it apart from the rows, with its own gap
-    <View style={flexbox.directionRow}>
+    // 16 in, like the rows, so the columns line up
+    <View style={[flexbox.directionRow, spacings.ph]}>
       <View style={{ flex: 1.75 }}>
         <Text
           fontSize={isMobile ? 10 : 12}
           numberOfLines={1}
           weight="semiBold"
           appearance="secondaryText"
-          style={spacings.plTy}
         >
           {networkLabel}
         </Text>

@@ -147,7 +147,9 @@ const ModalHeader: FC<Props> = ({
           height: '100%',
           justifyContent: 'center',
           alignItems: titlePosition === 'left' ? 'flex-start' : 'center',
-          pointerEvents: 'none'
+          pointerEvents: 'none',
+          // Off the buttons on both sides by 8, which keeps a centered title in the middle
+          paddingHorizontal: withSideContainers ? HEADER_BUTTON_SIZE + SPACING_TY : 0
         }}
       >
         <Header.Title testID={headerTestID}>{title}</Header.Title>

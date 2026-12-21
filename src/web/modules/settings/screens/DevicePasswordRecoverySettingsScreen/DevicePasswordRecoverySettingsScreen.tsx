@@ -4,7 +4,7 @@ import { View } from 'react-native'
 
 import { EmailVaultState } from '@ambire-common/controllers/emailVault/emailVault'
 import { isEmail } from '@ambire-common/services/validations'
-import DisabledPasswordRecovery from '@common/assets/svg/DisabledPasswordRecovery'
+import PasswordRecoverySlashIcon from '@common/assets/svg/PasswordRecoverySlashIcon'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
@@ -18,7 +18,6 @@ import { useTranslation } from '@common/config/localization'
 import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
-import useTheme from '@common/hooks/useTheme'
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import { selectIsEmailVaultEnabled } from '@common/selectors/featureFlags'
 import spacings, { SPACING_XL } from '@common/styles/spacings'
@@ -39,7 +38,6 @@ const DevicePasswordRecoverySettingsScreen = () => {
   const { t } = useTranslation()
   const { setCurrentSettingsPage } = useContext(SettingsRoutesContext)
   const { navigate } = useNavigation()
-  const { theme } = useTheme()
   const { canEnableBiometrics } = useBiometricsAvailability()
   // Same conditions under which the Biometrics unlock option is offered in Settings → General
   const shouldSuggestBiometrics =
@@ -163,13 +161,8 @@ const DevicePasswordRecoverySettingsScreen = () => {
             {!keystoreState.hasPasswordSecret && (
               <Alert
                 type="warning"
-                isTypeLabelHidden
                 style={spacings.mbXl}
-                title={
-                  <Text appearance="warningText" weight="semiBold">
-                    {t('Set extension password')}
-                  </Text>
-                }
+                title={t('Set extension password')}
                 text={t(
                   'Before enabling extension password recovery via email, you need to first set a password for your device.'
                 )}
@@ -190,7 +183,6 @@ const DevicePasswordRecoverySettingsScreen = () => {
                   onBlur={onBlur}
                   placeholder={t('E-mail')}
                   onChangeText={onChange}
-                  inputWrapperStyle={{ backgroundColor: theme.tertiaryBackground }}
                   onSubmitEditing={handleDisablePress}
                   value={value}
                   autoFocus={isWeb}
@@ -221,20 +213,16 @@ const DevicePasswordRecoverySettingsScreen = () => {
             />
             <Alert
               type="warning"
-              isTypeLabelHidden
               style={spacings.mtXl}
               title={t('Email recovery will be deprecated soon')}
-              titleWeight="semiBold"
               text={t(
                 "Email-based password recovery for this device is being phased out. To avoid losing access, we recommend disabling it now and switching to biometric unlock - a more private, self-sovereign alternative that doesn't rely on Ambire infrastructure.\n\nDisable email recovery before it's removed."
               )}
             />
             <Alert
               type="info"
-              isTypeLabelHidden
               style={spacings.mtXl}
               title={t('How it works')}
-              titleWeight="semiBold"
               text={t(
                 "This is a recovery mechanism for your local extension password via email. \nPlease note that it doesn't upload any keys, and it is not an account recovery mechanism. \nIt is just an alternative way of unlocking your extension on this device in case you forget your password."
               )}
@@ -266,7 +254,7 @@ const DevicePasswordRecoverySettingsScreen = () => {
         <SheetHeaderRow style={spacings.mbXl}>
           <PanelTitle title={t('Email recovery is off')} style={text.center} />
         </SheetHeaderRow>
-        <DisabledPasswordRecovery style={[flexbox.alignSelfCenter, spacings.mbXl]} />
+        <PasswordRecoverySlashIcon style={[flexbox.alignSelfCenter, spacings.mbXl]} />
         <Text fontSize={16} style={[spacings.mbXl, text.center]} appearance="secondaryText">
           {t('You can no longer reset your extension password by email on this device.')}
           {shouldSuggestBiometrics &&

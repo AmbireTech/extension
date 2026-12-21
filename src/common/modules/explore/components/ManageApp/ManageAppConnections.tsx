@@ -5,7 +5,7 @@ import { View } from 'react-native'
 import { getSessionConnectionSource, Session } from '@ambire-common/classes/session'
 import { ConnectionSource, Dapp } from '@ambire-common/interfaces/dapp'
 import AmbireLogo from '@common/assets/svg/AmbireLogo'
-import WalletConnectIcon from '@common/assets/svg/WalletConnectIcon'
+import WalletConnectLogo from '@common/assets/svg/WalletConnectLogo'
 import Button from '@common/components/Button'
 import Text, { TextAppearance } from '@common/components/Text'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -16,8 +16,8 @@ import type {
   WcSessionDetails,
   WcSessionStatus
 } from '@common/modules/explore/hooks/useWcSessionsDetails/types'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { FIELD_LABEL_GAP, SPACING_SM } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import formatDateTime from '@common/utils/formatDateTime'
 import formatTime from '@common/utils/formatTime'
@@ -74,15 +74,15 @@ const ConnectionCard = ({
   return (
     <View
       style={[
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_CARD },
         spacings.ph,
-        spacings.pvTy,
+        spacings.pvSm,
         { backgroundColor: theme.secondaryBackground }
       ]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         {isWalletConnect ? (
-          <WalletConnectIcon width={22} height={22} />
+          <WalletConnectLogo width={22} height={22} />
         ) : (
           // Square like its other uses: the artwork overflows its viewBox and a tight box clips it
           <AmbireLogo width={22} height={22} />
@@ -252,7 +252,13 @@ const ManageAppConnections = ({ dapp, onDisconnectSource, onDisconnectWcSession 
 
   return (
     <View style={spacings.mbSm}>
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mbMi}>
+      <Text
+        fontSize={14}
+        weight="medium"
+        appearance="secondaryText"
+        // The label of a field, like the Chain select's: 16 in and 6 above the field
+        style={[spacings.ph, { marginBottom: FIELD_LABEL_GAP }]}
+      >
         {t(connectionsCount > 1 ? 'Connections' : 'Connection')}
       </Text>
       <View style={{ rowGap: SPACING_SM }}>

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
 import PrivacyItemIcon from '@common/assets/svg/PrivacyItemIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import ControlOption from '@common/components/ControlOption'
 import Text from '@common/components/Text'
@@ -48,7 +48,7 @@ const NameServicesControlOption = () => {
           <Text fontSize={14} appearance="secondaryText" style={spacings.mrSm}>
             {summary}
           </Text>
-          <RightArrowIcon />
+          <ChevronRightIcon />
         </View>
       </ControlOption>
       <NameServicesBottomSheet sheetRef={sheetRef} closeBottomSheet={closeSheet} />

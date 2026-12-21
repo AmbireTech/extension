@@ -10,7 +10,7 @@ import { SwapProviderSettings } from '@common/modules/swap-and-bridge/components
 import SettingsSearchHighlight from '@common/modules/settings/components/SettingsSearchHighlight'
 import useSettingsSearchTarget from '@common/modules/settings/hooks/useSettingsSearchTarget'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 
@@ -26,8 +26,7 @@ const SwapProviderControlOption = () => {
         spacings.mbTy,
         spacings.ph,
         spacings.pvSm,
-        common.borderRadiusPrimary,
-        { backgroundColor: theme.secondaryBackground }
+        { borderRadius: BORDER_RADIUS_CARD, backgroundColor: theme.primaryBackground }
       ]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>

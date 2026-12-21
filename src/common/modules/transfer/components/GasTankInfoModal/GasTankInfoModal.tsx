@@ -62,7 +62,7 @@ const GasTankInfoModal = ({
       id={id}
       sheetRef={sheetRef}
       closeBottomSheet={closeBottomSheet}
-      style={{ overflow: 'hidden', maxWidth: 496, ...spacings.ph0, ...spacings.pv0 }}
+      style={{ overflow: 'hidden', maxWidth: 496 }}
       type="modal"
     >
       <DualChoiceModal

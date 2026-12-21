@@ -10,9 +10,9 @@ import { useLocation } from 'react-router-native'
 import { Dapp } from '@ambire-common/interfaces/dapp'
 import { getDappIdFromUrl } from '@ambire-common/libs/dapps/helpers'
 import { isValidHostname, isValidURL } from '@ambire-common/services/validations'
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import GlobeIcon from '@common/assets/svg/GlobeIcon'
-import GoogleIcon from '@common/assets/svg/GoogleIcon'
+import GoogleLogo from '@common/assets/svg/GoogleLogo'
 import Banner from '@common/components/Banner'
 import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
@@ -839,7 +839,7 @@ const DappWebViewScreen = () => {
                 }
               ]}
             >
-              <GoogleIcon />
+              <GoogleLogo />
             </View>
             <Text weight="medium" appearance="secondaryText" style={flexbox.flex1}>
               Search Google for "{item.query}"
@@ -1281,7 +1281,7 @@ const DappWebViewScreen = () => {
         }
       >
         {!!visibleUserRequests.length && !currentUserRequest && (
-          <View style={spacings.phSm}>
+          <View style={spacings.ph}>
             <Banner
               type="info"
               singleRow
@@ -1289,12 +1289,7 @@ const DappWebViewScreen = () => {
                 visibleUserRequests.length === 1 ? 'request' : 'requests'
               }.`}
               CustomIcon={() => (
-                <AmbireLogoWithBackgroundAndLogotype
-                  withText={false}
-                  style={spacings.mrTy}
-                  width={30}
-                  height={30}
-                />
+                <AmbireLogoTile withText={false} style={spacings.mrSm} width={30} height={30} />
               )}
               buttonText="Open"
               onPress={handleOpenPendingRequests}

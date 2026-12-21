@@ -48,7 +48,7 @@ const PendingTransactions: FC<Props> = ({
   )
 
   return (
-    <View style={isCompactLayout ? spacings.mbSm : spacings.mbMd}>
+    <View style={isCompactLayout ? spacings.mbSm : spacings.mb}>
       {!!visibleBanners && !!visibleBanners.length && (
         <View style={spacings.mbTy}>
           {visibleBanners.map((banner) => (

@@ -69,7 +69,7 @@ const TokenDetailsScreen = () => {
 
   return (
     <LayoutWrapper>
-      <Header.Wrapper containerStyle={spacings.pbMd}>
+      <Header.Wrapper containerStyle={spacings.pb}>
         <Header.BackButton />
         <Header.Logo />
       </Header.Wrapper>
@@ -77,7 +77,7 @@ const TokenDetailsScreen = () => {
         // The bottom padding is because of the footer, to make sure the content is not hidden behind it.
         contentContainerStyle={[
           flexbox.flex1,
-          spacings.phSm,
+          spacings.ph,
           // In a narrow view the footer sits under the content, so no space has to be reserved for it.
           // Otherwise reserve the footer's height, its bottom offset (SPACING_SM) and a visible gap above it.
           !isNarrowWebLayout && {
@@ -129,7 +129,7 @@ const TokenDetailsScreen = () => {
         style={
           isNarrowWebLayout
             ? {
-                backgroundColor: theme.primaryBackground,
+                backgroundColor: theme.pageBackground,
                 justifyContent: 'flex-end'
               }
             : undefined

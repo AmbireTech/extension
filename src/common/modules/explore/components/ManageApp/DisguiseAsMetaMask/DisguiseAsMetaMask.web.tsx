@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import MetamaskIcon from '@common/assets/svg/Metamask/MetamaskIcon'
+import MetamaskLogo from '@common/assets/svg/MetamaskLogo'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import Toggle from '@common/components/Toggle'
+import { getMenuItemHoverValues, MENU_ITEM_RADIUS } from '@common/components/Dropdown/styles'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useDisguiseAsMetaMask from '@common/modules/explore/hooks/useDisguiseAsMetaMask'
@@ -22,10 +23,7 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
 
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: {
-      from: theme.secondaryBackground,
-      to: theme.primaryBackground
-    }
+    values: getMenuItemHoverValues(theme)
   })
 
   return (
@@ -36,14 +34,14 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
         flexbox.alignCenter,
         flexbox.justifySpaceBetween,
         spacings.phTy,
-        spacings.pvTy,
+        spacings.pvSm,
         animStyle,
-        { borderRadius: 8 }
+        { borderRadius: MENU_ITEM_RADIUS }
       ]}
       onPress={() => toggle(!isOn)}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mrSm]}>
-        <MetamaskIcon width={20} height={20} />
+        <MetamaskLogo width={20} height={20} />
         <Text weight="medium" fontSize={14} style={spacings.mlTy}>
           {t('Show as MetaMask')}
         </Text>
@@ -65,7 +63,6 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
         onToggle={toggle}
         disabled={isUpdating}
         stopPropagation
-        trackStyle={spacings.mr0}
       />
     </AnimatedPressable>
   )

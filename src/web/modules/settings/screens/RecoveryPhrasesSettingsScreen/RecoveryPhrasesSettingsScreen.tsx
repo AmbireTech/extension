@@ -72,17 +72,16 @@ const RecoveryPhraseSettingsScreen = () => {
     return (
       <Panel
         testID={`recovery-phrase-row-${item.id}`}
-        spacingsSize="small"
         style={{
           marginBottom: index < seedsSortedByBackupStatus.length - 1 ? SPACING_TY : 0,
-          backgroundColor: theme.secondaryBackground
+          backgroundColor: theme.primaryBackground
         }}
       >
         <View
           style={[
             flexbox.directionRow,
             flexbox.alignCenter,
-            !!associatedAccounts.length && spacings.mbMd
+            !!associatedAccounts.length && spacings.mb
           ]}
         >
           <View style={[flexbox.flex1, flexbox.alignStart, spacings.mrSm]}>
@@ -102,7 +101,7 @@ const RecoveryPhraseSettingsScreen = () => {
             hasBottomSpacing={false}
             onPress={() => setRecoveryPhraseToManage(item)}
           >
-            <SettingsIcon width={20} height={20} style={spacings.mrMi} color={theme.primaryText} />
+            <SettingsIcon width={16} height={16} color={theme.primaryText} />
           </Button>
         </View>
         {associatedAccounts.map((a, accIdx) => {
@@ -127,7 +126,7 @@ const RecoveryPhraseSettingsScreen = () => {
             fontSize={14}
             weight="medium"
             appearance="secondaryText"
-            style={[spacings.mvMd, text.center]}
+            style={[spacings.mv, text.center]}
           >
             {item.id === 'legacy-saved-seed' &&
             statuses.associateAccountKeysWithLegacySavedSeedMigration !== 'INITIAL'

@@ -43,7 +43,7 @@ import GasTankInfoModal from '@common/modules/transfer/components/GasTankInfoMod
 import SendForm from '@common/modules/transfer/components/SendForm/SendForm'
 import usePrivacyPoolsDepositFee from '@common/modules/transfer/hooks/usePrivacyPoolsDepositFee'
 import getTransferBuildRequest from '@common/modules/transfer/utils/getTransferBuildRequest'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 import { getVisibleNftTokenId } from '@common/utils/nft'
@@ -669,7 +669,14 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
                 isTopUp ? { maxWidth: '100%', width: '100%' } : {}
               ]}
             >
-              <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbSm]}>
+              <View
+                style={[
+                  flexbox.directionRow,
+                  flexbox.alignCenter,
+                  spacings.mbSm,
+                  { columnGap: SPACING_TY }
+                ]}
+              >
                 <PanelBackButton onPress={handleGoBackPress} />
                 <PanelTitle title={isTopUp ? t('Top up Gas Tank') : t('Send')} />
                 <View style={{ width: 40 }} />
@@ -712,24 +719,19 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
                           }
                         }}
                       >
-                        <Text appearance="warningText" underline>
+                        <Alert.Text weight="semiBold" underline>
                           {t('Learn more')}
-                        </Text>
+                        </Alert.Text>
                       </Pressable>
                       .
                     </Trans>
                   }
-                  isTypeLabelHidden
                 />
               </View>
             )}
             {isTopUp && canUseGasTank && (
               <View style={spacings.ptLg}>
-                <Alert
-                  type="warning"
-                  title={t('Gas Tank deposits cannot be withdrawn')}
-                  isTypeLabelHidden
-                />
+                <Alert type="warning" title={t('Gas Tank deposits cannot be withdrawn')} />
               </View>
             )}
           </View>

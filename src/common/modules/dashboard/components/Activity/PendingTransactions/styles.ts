@@ -1,8 +1,13 @@
 import type { TextStyle, ViewStyle } from 'react-native'
 import { StyleSheet } from 'react-native'
 
-import { SPACING_MD, SPACING_SM } from '@common/styles/spacings'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import { SPACING, SPACING_MD, SPACING_SM } from '@common/styles/spacings'
+import {
+  BORDER_RADIUS_CARD,
+  getConcentricRadius,
+  getPillRadius,
+  hexToRgba
+} from '@common/styles/utils/common'
 
 import type { ThemeProps } from '@common/styles/themeConfig'
 
@@ -29,8 +34,6 @@ interface Styles {
   futureNoncePill: ViewStyle
   readyPill: ViewStyle
   canSignPill: ViewStyle
-  nonceNavigationButton: ViewStyle
-  nonceNavigationButtonDisabled: ViewStyle
 }
 
 const getStyles = (theme: ThemeProps) =>
@@ -38,7 +41,7 @@ const getStyles = (theme: ThemeProps) =>
     pendingHeader: {
       minHeight: 42,
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder
+      borderBottomColor: theme.separator
     },
     fetchButton: {
       height: 34,
@@ -46,19 +49,19 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.accentTint
     },
     fetchButtonLoading: {
-      backgroundColor: theme.tertiaryBackground
+      backgroundColor: theme.fill
     },
     // Hidden overflow, so that the header gets clipped by the rounded corners
     chainWrapper: {
       borderWidth: 1,
       borderColor: theme.accentBorder,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       overflow: 'hidden',
-      ...common.borderRadiusPrimary
+      borderRadius: BORDER_RADIUS_CARD
     },
     chainHeader: {
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder,
+      borderBottomColor: theme.separator,
       backgroundColor: theme.hoverBackground
     },
     animatedContentWrapper: {
@@ -78,20 +81,20 @@ const getStyles = (theme: ThemeProps) =>
       paddingHorizontal: SPACING_SM
     },
     bundleCard: {
-      backgroundColor: theme.primaryBackground,
+      backgroundColor: theme.secondaryBackground,
       // The more specific paddings, because the frame of the humanized calls sets them too
       paddingHorizontal: SPACING_SM,
       paddingVertical: SPACING_SM,
-      ...common.borderRadiusPrimary
+      borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, SPACING_SM)
     },
     bundleFooter: {
       marginTop: SPACING_SM
     },
-    // Sits under an OR divider, below the bundles of the nonce. The paddings are not on the
-    // spacing scale. The bottom one is the 10 of the row plus the 12 bottom padding of the box.
+    // Sits under an OR divider, below the bundles of the nonce. The bottom padding is the 12 of
+    // the row plus the 12 bottom padding of the box.
     cancellationRow: {
-      paddingTop: 10,
-      paddingBottom: 22,
+      paddingTop: SPACING_SM,
+      paddingBottom: SPACING_SM * 2,
       paddingHorizontal: SPACING_SM
     },
     // The 12px button text, the same as the one of the Open button
@@ -105,13 +108,13 @@ const getStyles = (theme: ThemeProps) =>
     },
     divider: {
       height: 1,
-      backgroundColor: theme.secondaryBorder
+      backgroundColor: theme.separator
     },
     // The margins are measured to the label, which is as tall as the row, and the line is
     // laid through the middle of it
     orDivider: {
       height: 21,
-      marginVertical: SPACING_MD
+      marginVertical: SPACING
     },
     orDividerLine: {
       position: 'absolute',
@@ -130,40 +133,33 @@ const getStyles = (theme: ThemeProps) =>
     },
     // Hides the part of the line behind the label
     orDividerText: {
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     currentNoncePill: {
       height: 24,
-      borderRadius: 8,
+      borderRadius: getPillRadius(24),
       borderWidth: 1,
       borderColor: hexToRgba(theme.primaryAccent, 0.16),
       backgroundColor: theme.accentTint
     },
     futureNoncePill: {
       height: 24,
-      borderRadius: 8,
+      borderRadius: getPillRadius(24),
       backgroundColor: theme.warningBackground
     },
     readyPill: {
       height: 20,
-      borderRadius: 6,
+      borderRadius: getPillRadius(20),
       borderWidth: 1,
       borderColor: hexToRgba(theme.successDecorative, 0.5),
       backgroundColor: theme.successBackground
     },
     canSignPill: {
       height: 20,
-      borderRadius: 6,
+      borderRadius: getPillRadius(20),
       borderWidth: 1,
       borderColor: hexToRgba(theme.primaryAccent, 0.4),
       backgroundColor: theme.accentTint
-    },
-    nonceNavigationButton: {
-      width: 24,
-      height: 24
-    },
-    nonceNavigationButtonDisabled: {
-      opacity: 0.4
     }
   })
 

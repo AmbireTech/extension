@@ -7,7 +7,6 @@ import Panel from '@common/components/Panel'
 import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
-import AmbireSmartAccountsDisabledModal from '@common/modules/account-picker/components/AmbireSmartAccountsDisabledModal'
 import AccountsOnPageList from '@common/modules/account-picker/components/AccountsOnPageList'
 import ChangeHdPath from '@common/modules/account-picker/components/ChangeHdPath'
 import useAccountPicker from '@common/modules/account-picker/hooks/useAccountPicker/useAccountPicker'
@@ -37,16 +36,15 @@ const AccountPickerScreen = () => {
   const { goToPrevRoute } = useOnboardingNavigation()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground} width="lg">
+    <TabLayoutContainer backgroundColor={theme.brandBackground} width="lg">
       <TabLayoutWrapperMainContent contentContainerStyle={spacings.pb2Xl}>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           panelWidth={800}
           innerStyle={{ ...spacings.phSm }}
           style={{ maxHeight: 900, height: '100%' }}
         >
-          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbMd]}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mb]}>
             <PanelBackButton onPress={goToPrevRoute} style={spacings.mr} />
             <PanelTitle
               title={setTitle(accountPickerState.type, accountPickerState.subType)}
@@ -74,7 +72,6 @@ const AccountPickerScreen = () => {
           </AccountsOnPageList>
         </Panel>
       </TabLayoutWrapperMainContent>
-      <AmbireSmartAccountsDisabledModal />
     </TabLayoutContainer>
   )
 }

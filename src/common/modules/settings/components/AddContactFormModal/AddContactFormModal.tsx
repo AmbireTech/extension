@@ -5,7 +5,7 @@ import { View } from 'react-native'
 
 import { AddressStateOptional } from '@ambire-common/interfaces/domains'
 import { getAddressFromAddressState } from '@ambire-common/utils/domains'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import AddressInput from '@common/components/AddressInput'
 import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
@@ -157,7 +157,6 @@ const AddContactFormModal = ({ id, sheetRef, closeBottomSheet }: Props) => {
             onBlur={onBlur}
             error={errors.name?.message}
             isValid={!!name && !errors.name}
-            backgroundColor={theme.secondaryBackground}
             containerStyle={{ width: '100%', ...spacings.mb }}
           />
         )}
@@ -191,7 +190,6 @@ const AddContactFormModal = ({ id, sheetRef, closeBottomSheet }: Props) => {
               isRecipientDomainResolving={addressState.isDomainResolving}
               containerStyle={{ ...spacings.mbLg, width: '100%' }}
               onSubmitEditing={submitForm}
-              backgroundColor={theme.secondaryBackground}
             />
           </View>
         )}
@@ -225,7 +223,7 @@ const AddContactFormModal = ({ id, sheetRef, closeBottomSheet }: Props) => {
             disabled={!isValid || isSubmitting}
             style={{ flexGrow: 1, ...spacings.phSm }}
           >
-            <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
+            <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
           </Button>
         </View>
       </View>

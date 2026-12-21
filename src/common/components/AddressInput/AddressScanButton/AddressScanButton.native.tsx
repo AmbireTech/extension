@@ -1,6 +1,6 @@
 import { useCameraPermissions } from 'expo-camera'
 import React, { useCallback, useRef } from 'react'
-import { Linking, Pressable, View } from 'react-native'
+import { Linking, View } from 'react-native'
 
 import { validateAddress } from '@ambire-common/services/validations'
 import ScanIcon from '@common/assets/svg/ScanIcon'
@@ -9,21 +9,23 @@ import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
+import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
-import CameraScanner from '@mobile/components/CameraScanner'
+import CameraScanner, { CORNER_RADIUS, SCAN_FRAME_SIZE } from '@mobile/components/CameraScanner'
 
 import { AddressScanButtonProps } from './AddressScanButton'
 
 // Matches MOBILE_QR_SIZE in QrSignRequestScreen so the scan surface is the same
 // square size as the sign-request QR code.
 const CAMERA_SIZE = 284
+// Concentric with the scan frame's corners, which sit the 2 the camera is bigger by in from its edges
+const CAMERA_RADIUS = CORNER_RADIUS + (CAMERA_SIZE - SCAN_FRAME_SIZE) / 2
 
 // Extracts a plain address from a scanned QR value. Supports raw addresses and
 // EIP-681 URIs (e.g. `ethereum:0xabc...@1?value=1`), stripping the scheme, the
@@ -45,7 +47,7 @@ const parseScannedAddress = (raw: string): string => {
   return value.slice(0, cutAt).trim()
 }
 
-const AddressScanButton = ({ onScanned }: AddressScanButtonProps) => {
+const AddressScanButton = ({ onScanned, surface, style }: AddressScanButtonProps) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const { addToast } = useToast()
@@ -92,9 +94,14 @@ const AddressScanButton = ({ onScanned }: AddressScanButtonProps) => {
 
   return (
     <>
-      <Pressable onPress={handleOpen} hitSlop={12} style={spacings.mlTy}>
-        <ScanIcon width={22} height={22} color={theme.secondaryText} />
-      </Pressable>
+      <IconButton
+        size="small"
+        surface={surface}
+        onPress={handleOpen}
+        accessibilityLabel={t('Scan address')}
+        style={style ?? spacings.mlTy}
+        icon={<ScanIcon width={16} height={16} color={theme.secondaryText} />}
+      />
       <BottomSheet
         id="recipient-address-scan"
         sheetRef={sheetRef}
@@ -112,7 +119,7 @@ const AddressScanButton = ({ onScanned }: AddressScanButtonProps) => {
             {permissionGranted ? (
               <View
                 style={[
-                  { borderRadius: BORDER_RADIUS_PRIMARY + 6 },
+                  { borderRadius: CAMERA_RADIUS },
                   { width: CAMERA_SIZE, height: CAMERA_SIZE, overflow: 'hidden' }
                 ]}
               >

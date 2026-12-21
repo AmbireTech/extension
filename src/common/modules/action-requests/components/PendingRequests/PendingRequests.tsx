@@ -4,11 +4,11 @@ import { StyleProp, View, ViewStyle } from 'react-native'
 import { getAccountOpNonce } from '@ambire-common/libs/accountOp/accountOp'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import ClockIcon from '@common/assets/svg/ClockIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import ManifestFallbackIcon from '@common/assets/svg/ManifestFallbackIcon'
-import SafeIcon from '@common/assets/svg/SafeIcon'
+import SafeLogo from '@common/assets/svg/SafeLogo'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import HoverablePressable from '@common/components/HoverablePressable'
@@ -77,17 +77,16 @@ const RequestIcon = React.memo(function RequestIcon({
   const { t } = useTranslation()
   const { icon } = useMemo(() => getRequestDappInfo(request, t), [request, t])
 
-  if (getIsSafeRequest(request)) return <SafeIcon width={size} height={size} />
+  if (getIsSafeRequest(request)) return <SafeLogo width={size} height={size} />
 
   if (getIsAmbireWalletRequest(request)) {
-    return <AmbireLogoWithBackgroundAndLogotype width={size} withText={false} />
+    return <AmbireLogoTile width={size} withText={false} />
   }
 
   return (
     <ManifestImage
       uri={icon}
       size={size}
-      isRound
       fallback={() => <ManifestFallbackIcon width={size} height={size} />}
     />
   )
@@ -369,7 +368,6 @@ const PendingRequests = ({ style }: Props) => {
         onOpen={handleSheetOpen}
         onClosed={handleSheetClosed}
         type={isCompactLayout ? 'bottom-sheet' : 'modal'}
-        backgroundColor="secondaryBackground"
         HeaderComponent={sheetHeader}
       >
         {visibleUserRequests.map((request, index) => (

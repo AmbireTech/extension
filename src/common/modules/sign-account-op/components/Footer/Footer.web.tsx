@@ -45,7 +45,6 @@ const Footer = ({
   shouldRejectOnchain,
   isRejectDisabled,
   holdToProceedButtonType = 'primary',
-  signButtonType = 'primary',
   onClose
 }: Props) => {
   const { t } = useTranslation()
@@ -129,13 +128,7 @@ const Footer = ({
       {shouldHoldToProceed && (
         <HoldToProceedButton
           text={holdToProceedButtonText}
-          buttonType={
-            signButtonType === 'dangerFilled'
-              ? 'dangerFilled'
-              : signButtonType === 'warning'
-                ? 'warning'
-                : holdToProceedButtonType
-          }
+          buttonType={holdToProceedButtonType}
           disabled={isSignDisabled}
           onHoldComplete={onSign}
           testID="proceed-btn"
@@ -146,7 +139,6 @@ const Footer = ({
       {!shouldHoldToProceed && (
         <ButtonWithLoader
           testID="transaction-button-sign"
-          type={signButtonType}
           disabled={isSignDisabled}
           isLoading={isSignLoading}
           text={isSignLoading ? inProgressButtonText : buttonText}

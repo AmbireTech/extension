@@ -8,7 +8,7 @@ import { SwapAndBridgeActiveRoute } from '@ambire-common/interfaces/swapAndBridg
 import { getIsBridgeRoute, getLink } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Text from '@common/components/Text'
 import TrackProgressWrapper from '@common/components/TrackProgress'
 import Completed from '@common/components/TrackProgress/ByStatus/Completed'
@@ -23,7 +23,7 @@ import useTheme from '@common/hooks/useTheme'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import useTrackAccountOp from '@common/modules/sign-account-op/hooks/OneClick/useTrackAccountOp'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import formatTime from '@common/utils/formatTime'
@@ -206,8 +206,8 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                   wrapperStyle={{
                     width: 160,
                     height: 112,
-                    backgroundColor: theme.secondaryBackground,
-                    borderRadius: BORDER_RADIUS_PRIMARY,
+                    backgroundColor: theme.primaryBackground,
+                    borderRadius: BORDER_RADIUS_CARD,
                     ...flexbox.center
                   }}
                 />
@@ -216,10 +216,11 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                 >
                   <View
                     style={{
-                      borderRadius: 100,
-                      backgroundColor: theme.secondaryBackground,
+                      borderRadius: 18,
+                      backgroundColor: theme.primaryBackground,
                       borderWidth: 4,
-                      borderColor: theme.secondaryBorder,
+                      // The page colour, so it looks cut out of the two cards
+                      borderColor: theme.pageBackground,
                       ...flexbox.alignCenter,
                       ...flexbox.justifyCenter,
                       width: 36,
@@ -228,7 +229,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                       zIndex: 100
                     }}
                   >
-                    <RightArrowIcon color={theme.iconTertiary} />
+                    <ChevronRightIcon color={theme.iconTertiary} />
                   </View>
                 </View>
                 <RouteStepsToken
@@ -248,8 +249,8 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                   wrapperStyle={{
                     width: 160,
                     height: 112,
-                    backgroundColor: theme.secondaryBackground,
-                    borderRadius: BORDER_RADIUS_PRIMARY,
+                    backgroundColor: theme.primaryBackground,
+                    borderRadius: BORDER_RADIUS_CARD,
                     ...flexbox.center
                   }}
                 />

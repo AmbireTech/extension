@@ -1,13 +1,16 @@
 import React, { ReactNode } from 'react'
-import { ColorValue, TouchableOpacity, View, ViewProps } from 'react-native'
+import { TouchableOpacity, View, ViewProps } from 'react-native'
 
-import CheckIcon2 from '@common/assets/svg/CheckIcon2'
+import CheckIcon from '@common/assets/svg/CheckIcon'
 import Text, { Props as TextProps } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
-import flexboxStyles from '@common/styles/utils/flexbox'
+import { DISABLED_OPACITY, hexToRgba } from '@common/styles/utils/common'
 
-import styles from './styles'
+import styles, { CHECKBOX_CHECK_SIZE } from './styles'
+
+// Grows the 24 circle towards a 44 tap target
+const HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 }
 
 interface Props {
   label?: ReactNode
@@ -16,9 +19,8 @@ interface Props {
   value: boolean
   children?: any
   style?: ViewProps['style']
-  checkboxWrapperStyle?: ViewProps['style']
-  uncheckedBorderColor?: ColorValue
-  checkedColor?: ColorValue
+  /** For an acknowledgement before something that can't be undone: red when checked */
+  isDestructive?: boolean
   isDisabled?: boolean
   testID?: string
 }
@@ -30,9 +32,7 @@ const Checkbox = ({
   onValueChange,
   value,
   style,
-  checkboxWrapperStyle,
-  uncheckedBorderColor,
-  checkedColor,
+  isDestructive,
   isDisabled,
   testID = 'checkbox'
 }: Props) => {
@@ -44,52 +44,80 @@ const Checkbox = ({
     playHaptic('selection')
   }
 
-  return (
-    <View style={[styles.container, style, isDisabled && { opacity: 0.6 }]}>
-      <View style={[styles.checkboxWrapper, checkboxWrapperStyle]}>
+  const checkedFill = isDestructive ? theme.errorFill : theme.primaryAccent
+  // White on the red fill in both themes, like a filled destructive button
+  const checkColor = isDestructive ? theme.onStatusFill : theme.onAccent
+  const circleStyle = [
+    styles.checkbox,
+    value
+      ? { borderColor: checkedFill, backgroundColor: checkedFill }
+      : { borderColor: theme.tertiaryBorder }
+  ]
+  const check = !!value && (
+    <CheckIcon width={CHECKBOX_CHECK_SIZE} height={CHECKBOX_CHECK_SIZE} color={checkColor} />
+  )
+  const accessibility = {
+    accessibilityRole: 'checkbox' as const,
+    accessibilityState: { checked: value, disabled: isDisabled }
+  }
+  const disabledStyle = isDisabled && { opacity: DISABLED_OPACITY }
+
+  // Without text, the circle stands on its own, e.g. at the start of a list row
+  if (!label && !children) {
+    return (
+      <View style={[styles.container, style, disabledStyle]}>
         <TouchableOpacity
-          style={[
-            styles.webCheckbox,
-            {
-              borderColor: value
-                ? checkedColor || theme.successDecorative
-                : uncheckedBorderColor || theme.tertiaryBorder
-            },
-            !!value && { backgroundColor: checkedColor || theme.successDecorative }
-          ]}
+          style={[circleStyle, styles.bareCheckbox]}
           testID={testID}
           onPress={onChange}
           activeOpacity={0.6}
           disabled={isDisabled}
+          hitSlop={HIT_SLOP}
+          {...accessibility}
         >
-          {!!value && (
-            <CheckIcon2
-              color={checkedColor || theme.successDecorative}
-              checkColor={theme.neutral100}
-            />
-          )}
+          {check}
         </TouchableOpacity>
       </View>
-      {/* Without a label or children this would be an empty `flex: 1` view, taking up
-      all the space next to the checkbox and pushing whatever follows it out of view */}
-      {(!!label || !!children) && (
-        <View style={flexboxStyles.flex1}>
-          {label ? (
-            <Text
-              shouldScale={false}
-              onPress={onChange}
-              appearance="secondaryText"
-              fontSize={12}
-              {...labelProps}
-            >
-              {label}
-            </Text>
-          ) : (
-            children
-          )}
-        </View>
-      )}
-    </View>
+    )
+  }
+
+  const getCardColors = () => {
+    if (!value)
+      return { backgroundColor: theme.primaryBackground, borderColor: theme.primaryBorder }
+    if (isDestructive) {
+      return {
+        backgroundColor: theme.errorBackground,
+        borderColor: hexToRgba(String(theme.errorDecorative), 0.4)
+      }
+    }
+
+    return { backgroundColor: theme.accentTint, borderColor: theme.accentBorder }
+  }
+
+  // With text, the whole card is the tap target
+  return (
+    <TouchableOpacity
+      style={[styles.container, styles.card, getCardColors(), style, disabledStyle]}
+      onPress={onChange}
+      activeOpacity={0.6}
+      disabled={isDisabled}
+      {...accessibility}
+    >
+      {/* The test id stays on the circle, so a test's tap never lands on a link in the label */}
+      <View style={[circleStyle, styles.cardCheckbox]} testID={testID}>
+        {check}
+      </View>
+      {/* Shrinks rather than grows, so a card sized to its content still shows the text */}
+      <View style={styles.cardLabel}>
+        {label ? (
+          <Text shouldScale={false} fontSize={14} weight="medium" {...labelProps}>
+            {label}
+          </Text>
+        ) : (
+          children
+        )}
+      </View>
+    </TouchableOpacity>
   )
 }
 

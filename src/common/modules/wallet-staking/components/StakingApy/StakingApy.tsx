@@ -53,7 +53,7 @@ const StakingApy = () => {
   return (
     <DetailRow label={t('APY')}>
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-        <Text fontSize={13} appearance="secondaryText">
+        <Text fontSize={14} appearance="secondaryText">
           {t('2% (variable rate)')}
         </Text>
         <InfoIcon

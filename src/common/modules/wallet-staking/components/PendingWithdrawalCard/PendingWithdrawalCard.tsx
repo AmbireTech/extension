@@ -46,7 +46,7 @@ const PendingWithdrawalCard = ({ amount, timeLeft, isReady }: Props) => {
           </Text>
         </>
       )}
-      <Text fontSize={13} appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
+      <Text fontSize={14} appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
         {isReady
           ? t('Your $WALLET is ready. Withdraw it before starting another unstake.')
           : t('You can withdraw and unstake more as soon as the locking period has ended.')}

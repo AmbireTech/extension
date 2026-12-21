@@ -1,17 +1,20 @@
 import React, { useCallback } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { Banner, MarketingBannerTypes } from '@ambire-common/interfaces/banner'
 import CloseIcon from '@common/assets/svg/CloseIcon'
+import { BANNER_PADDING, BANNER_RADIUS } from '@common/components/Banner/styles'
+import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
+import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY, hexToRgba } from '@common/styles/utils/common'
+import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 import { getUiType } from '@common/utils/uiType'
@@ -35,6 +38,7 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
   const { isPopup } = getUiType()
   const { dispatch: bannerDispatch } = useController('BannerController')
   const { dispatch: surveyDispatch } = useController('SurveyController')
+  const { t } = useTranslation()
   const { theme } = useTheme()
   const { text, title, type: bannerType = 'updates', actions, emoji: backendEmoji } = banner
   const emoji = backendEmoji || TYPE_EMOJI_MAP[bannerType as MarketingBannerTypes] || FALLBACK_EMOJI
@@ -49,8 +53,8 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
     values: [
       {
         property: 'backgroundColor',
-        from: theme.secondaryBackground,
-        to: theme.tertiaryBackground
+        from: theme.primaryBackground,
+        to: theme.secondaryBackground
       },
       {
         property: 'borderColor',
@@ -86,10 +90,9 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
   return (
     <AnimatedPressable
       style={[
-        spacings.phTy,
-        spacings.pvTy,
+        // Spaced like the notification banners, with the close circle concentric in the corner
+        { padding: BANNER_PADDING, borderRadius: BANNER_RADIUS, borderWidth: 1 },
         flexbox.directionRow,
-        { borderRadius: BORDER_RADIUS_PRIMARY, borderWidth: 1 },
         spacings.mbTy,
         animStyle,
         { alignItems: 'center' }
@@ -104,8 +107,7 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
           {
             width: emojiSize,
             height: emojiSize
-          },
-          spacings.plTy
+          }
         ]}
       >
         <Text
@@ -117,19 +119,18 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
           {emoji}
         </Text>
       </View>
-      <View style={[spacings.ml, flexbox.flex1]}>
+      <View style={[spacings.mlSm, flexbox.flex1]}>
         <View style={[flexbox.directionRow, flexbox.justifySpaceBetween]}>
           <Text weight="medium" style={{ flexShrink: 1 }}>
             {title}
           </Text>
-          <Pressable
+          <IconButton
+            size="small"
             onPress={dismissBanner}
-            hitSlop={8}
-            style={{ width: 24, height: 24, ...flexbox.center }}
+            accessibilityLabel={t('Close')}
             testID="banner-button-reject"
-          >
-            <CloseIcon color={theme.iconPrimary} strokeWidth="2" width={12} height={12} />
-          </Pressable>
+            icon={<CloseIcon color={theme.secondaryText} width={10} height={10} />}
+          />
         </View>
         <Text appearance="secondaryText" fontSize={14} style={spacings.mrLg}>
           {text}

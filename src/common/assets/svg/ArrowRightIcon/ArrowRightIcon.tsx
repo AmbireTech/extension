@@ -1,37 +1,25 @@
 import React from 'react'
-import { ColorValue } from 'react-native'
-import Svg, { G, Path, Rect, SvgProps } from 'react-native-svg'
+import Svg, { Path, SvgProps } from 'react-native-svg'
 
-const ArrowRightIcon: React.FC<
-  SvgProps & {
-    containerColor?: ColorValue
-  }
-> = ({ width = 32, height = 32, color, containerColor, ...props }) => {
+import { ARROW_RIGHT_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+import useTheme from '@common/hooks/useTheme'
+
+interface Props extends Omit<SvgProps, 'strokeWidth'> {}
+
+const ArrowRightIcon: React.FC<Props> = ({ color, width = 26.849, height = 23.001, ...props }) => {
+  const { theme } = useTheme()
   return (
-    <Svg width={32} height={32} viewBox="0 0 32 32" {...props}>
-      <G transform="translate(-1225 976) rotate(-90)">
-        <Rect
-          width={width}
-          height={height}
-          rx={16}
-          transform="translate(944 1225)"
-          fill={containerColor || '#fff'}
-        />
-        <G transform="translate(970 1231) rotate(90)">
-          <Rect width={20} height={20} transform="translate(20 0) rotate(90)" fill="none" />
-          <G transform="translate(4.358 4.07)">
-            <Path
-              d="M4,0,0,4M0,4,4,8M0,4H10.037"
-              transform="translate(10.679 9.93) rotate(180)"
-              fill="none"
-              stroke={color || '#000'}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-            />
-          </G>
-        </G>
-      </G>
+    // The arrow of the design's icon set, on its 24 grid cropped to the arrow
+    <Svg width={width} height={height} viewBox="4 5 16 14" {...props}>
+      <Path
+        d={ARROW_RIGHT_PATH}
+        fill="none"
+        stroke={color || theme.iconPrimary}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        // The 16 wide view box is cut from the 24 grid
+        strokeWidth={getGlyphStrokeWidth(24, (Number(width) * 24) / 16)}
+      />
     </Svg>
   )
 }

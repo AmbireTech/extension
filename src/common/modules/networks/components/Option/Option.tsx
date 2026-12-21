@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { Animated, View } from 'react-native'
 
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
@@ -102,7 +102,7 @@ const Option = ({
           left: animStyle.left
         }}
       >
-        <RightArrowIcon />
+        <ChevronRightIcon />
       </Animated.View>
     </AnimatedPressable>
   )

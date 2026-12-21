@@ -12,6 +12,7 @@ import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
+import { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { openInTab } from '@common/utils/links/links'
@@ -71,7 +72,7 @@ const HorizontalDappItem = ({
           {
             width: HORIZONTAL_ITEM_ICON_SIZE,
             height: HORIZONTAL_ITEM_ICON_SIZE,
-            borderRadius: HORIZONTAL_ITEM_ICON_SIZE / 2,
+            borderRadius: getIconTileRadius(HORIZONTAL_ITEM_ICON_SIZE),
             backgroundColor: theme.secondaryBackground
           }
         ]}
@@ -99,7 +100,7 @@ const HorizontalDappItem = ({
         size={HORIZONTAL_ITEM_ICON_SIZE}
         fallback={fallback}
         containerStyle={{
-          borderRadius: HORIZONTAL_ITEM_ICON_SIZE / 2,
+          borderRadius: getIconTileRadius(HORIZONTAL_ITEM_ICON_SIZE),
           overflow: 'hidden',
           backgroundColor: theme.secondaryBackground
         }}

@@ -4,7 +4,7 @@ import tokens from 'constants/tokens'
 import { getAddress } from 'ethers'
 import { test } from 'fixtures/pageObjects'
 
-import { expect } from '@playwright/test'
+import { expect, Page } from '@playwright/test'
 
 import { runBatchTransferFlow, runSimpleTransferFlow } from '../../flows/transferFlow'
 
@@ -45,6 +45,17 @@ test.describe('transfer', { tag: '@transfer' }, () => {
 
   // The sharedState spec sends these two for real
   test('should send a transaction and pay with the current account gas tank', async ({ pages }) => {
+    const { dashboard } = pages
+
+    await test.step('DeFi tab shows no update before the transfer', async () => {
+      await dashboard.openLoadedDashboard()
+      await dashboard.openDefiTab()
+      await expect(
+        dashboard.defiPendingUpdateBanner,
+        'the DeFi update banner before any transaction'
+      ).toHaveCount(0)
+    })
+
     await runSimpleTransferFlow({
       pages,
       sendToken: tokens.usdc.optimism,
@@ -53,7 +64,15 @@ test.describe('transfer', { tag: '@transfer' }, () => {
       payWithGasTank: true,
       message: 'Transfer done!',
       assertNoInitialTx: true,
-      broadcast: 'mocked'
+      broadcast: 'mocked',
+      onConfirmed: () =>
+        test.step('DeFi tab shows that it updates after the transfer', async () => {
+          await dashboard.openDefiTab()
+          await expect(
+            dashboard.defiPendingUpdateBanner,
+            'the DeFi update banner after the transfer confirmed'
+          ).toBeVisible()
+        })
     })
 
     await test.step('Settings > Transaction history lists the transaction only on its network', async () => {
@@ -178,6 +197,7 @@ test.describe('transfer', { tag: '@transfer' }, () => {
     const sendToken = tokens.usdc.optimism
     const newContactName = 'First Address'
     const newContactAddress = SA_ADDRESS
+    let signScreen: Page
 
     await test.step('start send transfer', async () => {
       await pages.transfer.navigateToTransfer()
@@ -197,8 +217,19 @@ test.describe('transfer', { tag: '@transfer' }, () => {
 
     await test.step('sign screen shows the contact name as the recipient', async () => {
       await pages.transfer.addToBatch()
-      const signScreen = await pages.transfer.openBatchSignScreen()
+      signScreen = await pages.transfer.openBatchSignScreen()
       await pages.transfer.expectSignScreenRecipientName(signScreen, newContactName)
+    })
+
+    await test.step('a rejected batch leaves no amount awaiting signature on the dashboard', async () => {
+      const awaitingSignatureMark = pages.dashboard.awaitingSignatureMark(sendToken)
+      await expect(awaitingSignatureMark).toBeVisible()
+
+      await pages.dappRequest.rejectRequest(signScreen, selectors.transactionButtonReject)
+      await expect(
+        awaitingSignatureMark,
+        'the amount of the rejected batch on the dashboard'
+      ).toHaveCount(0)
     })
   })
 })

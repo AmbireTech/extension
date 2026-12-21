@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { LayoutChangeEvent, View } from 'react-native'
 import { useSearchParams } from 'react-router-dom'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
@@ -132,7 +132,7 @@ const NetworksScreen = () => {
     <LayoutWrapper>
       <HeaderWithTitle displayBackButtonIn="always" />
       {/* In a narrow view the footer pads its own bottom edge */}
-      <View style={[flexbox.flex1, spacings.pv, spacings.phSm, isNarrowWebLayout && spacings.pb0]}>
+      <View style={[flexbox.flex1, spacings.pv, spacings.ph, isNarrowWebLayout && spacings.pb0]}>
         <Search control={control} autoFocus containerStyle={spacings.mbSm} />
         <NetworkBottomSheet
           chainId={settingsChainId}
@@ -175,7 +175,7 @@ const NetworksScreen = () => {
             childrenPosition="left"
             onPress={handleOpenAddNetworkBottomSheet}
           >
-            <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrMi} />
+            <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
           </Button>
         </FooterGlassView>
       </View>

@@ -2,7 +2,7 @@ import React, { useCallback } from 'react'
 
 import WalletIcon from '@common/assets/svg/WalletIcon'
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import spacings from '@common/styles/spacings'
@@ -39,7 +39,7 @@ const BorrowedFundsControlOption = () => {
       description={t(SETTINGS_ITEMS.borrowedFunds.description)}
       renderIcon={<WalletIcon />}
     >
-      <FatToggle
+      <Toggle
         isOn={shouldSubtractBorrowedFunds}
         onToggle={toggle}
         testID="borrowed-funds-setting-toggle"

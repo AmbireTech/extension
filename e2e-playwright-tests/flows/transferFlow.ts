@@ -1,14 +1,17 @@
 import selectors from 'constants/selectors'
-import tokens from 'constants/tokens'
 import { SpeculosDevice } from 'libs/speculos-device/device'
 
 import { expect, test } from '@playwright/test'
+
+import { networks as appNetworks } from '../../src/ambire-common/src/consts/networks'
+import { DEFAULT_SEND_AMOUNT } from '../pages/transferPage'
 
 import type Token from 'interfaces/token'
 import type { PageManager } from 'pages/utils/page_instances'
 import type { BroadcastMode } from 'utils/broadcastMock'
 
 const SIGN_SCREEN_READY_TIMEOUT_MS = 30000
+const BATCH_TRANSFERS_COUNT = 2
 
 export async function runSimpleTransferFlow({
   pages,
@@ -22,7 +25,8 @@ export async function runSimpleTransferFlow({
   expectFirstTimeRecipient = false,
   holdProceedButton,
   ledgerSimulatorControls = undefined,
-  broadcast = 'mocked'
+  broadcast = 'mocked',
+  onConfirmed
 }: {
   pages: PageManager
   sendToken: Token
@@ -37,6 +41,8 @@ export async function runSimpleTransferFlow({
   holdProceedButton?: boolean
   ledgerSimulatorControls?: SpeculosDevice
   broadcast?: BroadcastMode
+  /** Runs right after the confirmation, for checks that a later automatic update would hide */
+  onConfirmed?: (broadcastMode: BroadcastMode) => Promise<void>
 }) {
   if (assertNoInitialTx) {
     await test.step('assert no transaction on Activity tab', async () => {
@@ -74,6 +80,8 @@ export async function runSimpleTransferFlow({
       broadcast
     }))
 
+  await onConfirmed?.(broadcastMode)
+
   await test.step('assert new transaction on Activity tab', async () => {
     await pages.transfer.checkSendTransactionOnActivityTab()
   })
@@ -87,17 +95,13 @@ export async function runSimpleTransferFlow({
 
     const viewTransactionTab = await pages.basePage.handleNewPage(viewTransactionLink)
 
-    if (sendToken == tokens.usdc.optimism) {
-      expect(viewTransactionTab.url()).toContain('optimistic.etherscan.io')
-      // TODO: add assertions on optimism exploreer
-    } else {
-      expect(viewTransactionTab.url()).toContain('explorer.ambire.com')
-
-      await pages.transfer.checkRecepientTransactionOnExplorer({
-        newPage: viewTransactionTab,
-        recepientAddress: recipientAddress
-      })
-    }
+    // The app opens the block explorer of the token's network. Only the URL is checked, as
+    // explorers can show a bot check instead of the transaction
+    const network = appNetworks.find(({ chainId }) => chainId.toString() === sendToken.chainId)
+    expect(network, `No network for chain ${sendToken.chainId}`).toBeTruthy()
+    const openedUrl = new URL(viewTransactionTab.url())
+    expect(openedUrl.host).toBe(new URL(network!.explorerUrl).host)
+    expect(openedUrl.pathname).toMatch(/^\/tx\/0x[0-9a-f]{64}$/i)
   })
 }
 
@@ -141,6 +145,11 @@ export async function runBatchTransferFlow({
   await test.step('go to dashboard, open AccountOp screen and sign', async () => {
     const actionWindow = await pages.transfer.openBatchSignScreen()
 
+    await expect(
+      pages.dashboard.awaitingSignatureMark(sendToken),
+      'the dashboard shows the sum of both transfers'
+    ).toHaveText(`-${Number(DEFAULT_SEND_AMOUNT) * BATCH_TRANSFERS_COUNT} awaiting signature`)
+
     // A brand-new recipient address makes the app show a warning banner on this screen, which
     // turns the sign button into a hold-to-sign button (testID `proceed-btn`, see Footer.web.tsx)
     // instead of the regular one-click button (testID `transaction-button-sign`). Whether the app
@@ -179,7 +188,7 @@ export async function runBatchTransferFlow({
     await pages.transfer.checkRecepientTransactionOnExplorer({
       newPage: actionWindow,
       recepientAddress: recipientAddress,
-      options: { expectedTransactionsCount: 2 }
+      options: { expectedTransactionsCount: BATCH_TRANSFERS_COUNT }
     })
   })
 

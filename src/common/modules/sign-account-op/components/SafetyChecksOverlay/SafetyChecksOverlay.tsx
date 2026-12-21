@@ -3,7 +3,7 @@ import React, { FC, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import SecurityIcon from '@common/assets/svg/SecurityIcon'
+import ShieldCheckFilledIcon from '@common/assets/svg/ShieldCheckFilledIcon'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import spacings from '@common/styles/spacings'
@@ -63,7 +63,7 @@ const SafetyChecksOverlay: FC<Props> = ({ shouldBeVisible }) => {
       <View style={flexbox.center}>
         <Spinner style={styles.spinner} />
         <View style={styles.iconContainer}>
-          <SecurityIcon width={51.2} height={64} />
+          <ShieldCheckFilledIcon width={51.2} height={64} />
         </View>
       </View>
     </BlurView>

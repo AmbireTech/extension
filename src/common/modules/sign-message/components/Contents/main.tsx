@@ -29,7 +29,7 @@ import StructuredTypedMessageContent from '@common/modules/sign-message/componen
 import MessageContentLayout from '@common/modules/sign-message/components/Contents/MessageContentLayout'
 import FallbackVisualization from '@common/modules/sign-message/components/FallbackVisualization'
 import Info from '@common/modules/sign-message/components/Info'
-import spacings, { SPACING_LG, SPACING_MD, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_LG, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { MessageContentLayoutProps } from './MessageContentLayout'
@@ -191,7 +191,7 @@ const Main = ({
     >
       {isNarrowWebLayout ? (
         // Like on mobile - the network next to the title and the message type below them
-        <View style={{ marginBottom: SPACING_MD * responsiveSizeMultiplier }}>
+        <View style={{ marginBottom: SPACING }}>
           <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
             {/* Same size as the titles of the other request screens */}
             <Text weight="medium" fontSize={20 * responsiveSizeMultiplier} style={spacings.mrSm}>
@@ -212,7 +212,7 @@ const Main = ({
             flexbox.alignCenter,
             flexbox.justifySpaceBetween,
             {
-              marginBottom: SPACING_MD * responsiveSizeMultiplier
+              marginBottom: SPACING
             }
           ]}
         >
@@ -266,14 +266,13 @@ const Main = ({
       <View style={styles.container}>
         <View
           style={{
-            marginBottom: SPACING_LG * responsiveSizeMultiplier
+            marginBottom: SPACING_LG
           }}
         >
           <Info />
           {shouldDisplayEIP1271Warning && (
             <Alert
               type="error"
-              size="sm"
               style={spacings.mt}
               title="This app has been flagged to not support Smart Account signatures."
               text="If you encounter issues, please use an EOA account and contact the app to resolve this."
@@ -300,8 +299,8 @@ const Main = ({
             }
             isInitiallyExpanded={!visualizeHumanized && !isHumanizing}
             style={{
-              marginBottom: SPACING_TY * responsiveSizeMultiplier,
-              backgroundColor: theme.secondaryBackground,
+              marginBottom: SPACING_TY,
+              backgroundColor: theme.primaryBackground,
               // The compact layout would otherwise stretch the expanded card to the footer
               flexGrow: 0,
               ...(humanizedMessage?.warnings?.length ? styles.warningContainer : {})
@@ -318,6 +317,7 @@ const Main = ({
                   responsiveSizeMultiplier={responsiveSizeMultiplier}
                   messageContent={signMessageState.messageToSign?.content}
                   warnings={humanizedMessage?.warnings}
+                  addressesStatus={signMessageState.addressesStatus}
                 />
               ) : visualizeHumanized &&
                 // @TODO: Duplicate check. For some reason ts throws an error if we don't do this
@@ -333,7 +333,7 @@ const Main = ({
                 <>
                   <View
                     style={{
-                      marginRight: SPACING_TY * responsiveSizeMultiplier
+                      marginRight: SPACING_TY
                     }}
                   >
                     <WarningIcon
@@ -365,6 +365,7 @@ const Main = ({
                   hasReachedBottom={!!hasReachedBottom}
                   messageToSign={signMessageState.messageToSign}
                   humanizedMessage={humanizedMessage}
+                  addressesStatus={signMessageState.addressesStatus}
                   responsiveSizeMultiplier={responsiveSizeMultiplier}
                   withScrollDownArrow={!isMobile}
                   disableScroll={isMobile}
@@ -381,11 +382,10 @@ const Main = ({
               humanizedMessage?.warnings?.map((warning) => {
                 return (
                   <Label
-                    size="md"
                     key={warning.content}
                     text={warning.content}
                     type="warning"
-                    style={spacings.mlMd}
+                    style={spacings.ml}
                   />
                 )
               })}

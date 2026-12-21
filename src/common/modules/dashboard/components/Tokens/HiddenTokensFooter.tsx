@@ -1,13 +1,14 @@
 import React, { useCallback } from 'react'
 import { Pressable, View } from 'react-native'
 
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -31,12 +32,13 @@ const HiddenTokensFooter = ({ hiddenTokensCount, isNetworkFiltered }: Props) => 
             flexbox.alignCenter,
             flexbox.justifySpaceBetween,
             spacings.pvMi,
-            spacings.phTy,
-            spacings.mhTy,
+            // Its text on the column of the token icons above it
+            spacings.phSm,
             spacings.mbLg,
             {
-              borderRadius: 4,
-              backgroundColor: theme.secondaryBackground
+              // About 24 tall: the 12px text's line plus 4 above and below
+              borderRadius: getPillRadius(24),
+              backgroundColor: theme.fill
             }
           ]}
           onPress={goToManageTokens}
@@ -48,7 +50,7 @@ const HiddenTokensFooter = ({ hiddenTokensCount, isNetworkFiltered }: Props) => 
             })}{' '}
             {isNetworkFiltered && t('on this network')}
           </Text>
-          <RightArrowIcon height={12} color={theme.secondaryText as string} />
+          <ChevronRightIcon color={theme.secondaryText as string} />
         </Pressable>
       )}
     </View>

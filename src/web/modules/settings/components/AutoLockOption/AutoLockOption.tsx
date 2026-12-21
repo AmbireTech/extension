@@ -1,7 +1,7 @@
 import React, { FC, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import Text from '@common/components/Text'
 import { AUTO_LOCK_TIMES, getAutoLockLabel } from '@common/controllers/auto-lock'
 import useController from '@common/hooks/useController'
@@ -9,7 +9,7 @@ import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -29,8 +29,8 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     values: {
-      from: theme.secondaryBackground,
-      to: theme.tertiaryBackground
+      from: theme.primaryBackground,
+      to: theme.secondaryBackground
     }
   })
 
@@ -50,17 +50,17 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.phSm,
+        spacings.ph,
         spacings.mbSm,
         {
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: getPillRadius(50),
           height: 50,
           borderWidth: 1,
-          borderColor: theme.secondaryBorder
+          borderColor: theme.cardBorder
         },
         animStyle,
         isSelected && {
-          backgroundColor: theme.tertiaryBackground
+          backgroundColor: theme.accentTint
         }
       ]}
       {...bindAnim}
@@ -68,7 +68,7 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
       <Text fontSize={16} weight="medium" numberOfLines={1} style={[flexbox.flex1, spacings.mrSm]}>
         {getAutoLockLabel(time)}
       </Text>
-      {!!isSelected && <CheckIcon />}
+      {!!isSelected && <CheckCircleIcon width={20} height={20} />}
     </AnimatedPressable>
   )
 }

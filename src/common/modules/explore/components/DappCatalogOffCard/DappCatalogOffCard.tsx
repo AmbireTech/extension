@@ -9,7 +9,7 @@ import useTheme from '@common/hooks/useTheme'
 import useDappCatalogSetting from '@common/modules/explore/hooks/useDappCatalogSetting'
 import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -31,7 +31,7 @@ const DappCatalogOffCard = () => {
         spacings.ph,
         spacings.mbSm,
         flexbox.alignCenter,
-        { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_PRIMARY }
+        { backgroundColor: theme.primaryBackground, borderRadius: BORDER_RADIUS_CARD }
       ]}
       testID="dapp-catalog-off-card"
     >

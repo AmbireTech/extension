@@ -1,9 +1,9 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
 import { isMobile } from '@common/config/env'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { BUTTONS_ROW_GAP } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -12,7 +12,6 @@ interface Style {
   headerMeta: ViewStyle
   headerMetaText: ViewStyle
   networkIcon: ViewStyle
-  sheetHeader: ViewStyle
   sheetScrollContent: ViewStyle
   modalSection: ViewStyle
   modalConfirmedRow: ViewStyle
@@ -39,9 +38,9 @@ interface Style {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
-      ...common.borderRadiusPrimary,
-      backgroundColor: theme.secondaryBackground,
-      borderColor: theme.secondaryBackground
+      borderRadius: BORDER_RADIUS_CARD,
+      backgroundColor: theme.primaryBackground,
+      borderColor: theme.primaryBackground
     },
     header: {
       ...flexbox.directionRow,
@@ -61,10 +60,6 @@ const getStyles = (theme: ThemeProps) =>
     },
     networkIcon: {
       flexShrink: 0
-    },
-    sheetHeader: {
-      ...spacings.phSm,
-      ...spacings.ptSm
     },
     sheetScrollContent: {
       ...spacings.pbSm
@@ -127,7 +122,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     modalSimulationContainer: {
       borderWidth: 1,
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       borderColor: theme.primaryBorder,
       overflow: 'hidden',
       ...flexbox.flex1
@@ -145,14 +140,16 @@ const getStyles = (theme: ThemeProps) =>
       borderTopColor: theme.primaryBorder,
       borderTopWidth: 1,
       backgroundColor: theme.primaryBackground,
-      ...(isMobile ? spacings.phSm : spacings.phLg),
-      ...(isMobile ? spacings.ptSm : spacings.pvMd)
+      // Its sides take the sheet's padding, which the sheet leaves to it, from the components
+      ...(isMobile ? spacings.ptSm : spacings.pv)
     },
     footerButtonsRow: {
       ...flexbox.directionRow,
       ...flexbox.justifySpaceBetween,
       ...flexbox.alignCenter,
-      ...(isMobile ? { columnGap: SPACING_SM, ...spacings.mbSm } : {})
+      // Keeps the buttons apart when their labels fill the row
+      columnGap: BUTTONS_ROW_GAP,
+      ...(isMobile ? spacings.mbSm : {})
     },
     footerRightButtonsGroup: {
       ...flexbox.directionRow,

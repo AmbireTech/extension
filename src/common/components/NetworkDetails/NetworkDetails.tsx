@@ -7,11 +7,11 @@ import { Image, ImageSourcePropType, Pressable, View, ViewStyle } from 'react-na
 import { isMevProtectionSupported } from '@ambire-common/libs/mevProtection/mevProtection'
 import { isColibriProviderAvailable } from '@ambire-common/libs/networks/colibri'
 import colibriLogo from '@common/assets/images/colibri-logo.png'
-import CheckIcon from '@common/assets/svg/CheckIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import Button from '@common/components/Button'
 import Dialog from '@common/components/Dialog'
@@ -26,7 +26,7 @@ import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import NetworkForm from '@common/modules/settings/components/Networks/NetworkForm'
 import MevProtectionToggle from '@common/modules/settings/components/Networks/MevProtection/MevProtectionToggle'
-import spacings, { SPACING, SPACING_MD, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import spacings, { BUTTONS_ROW_GAP, SPACING, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
@@ -146,10 +146,7 @@ const NetworkDetails = ({
             type === 'horizontal' && flexbox.directionRow,
             type === 'horizontal' && flexbox.alignCenter,
             !!withBottomSpacing && {
-              marginBottom:
-                type === 'vertical'
-                  ? SPACING_SM * responsiveSizeMultiplier
-                  : SPACING_MD * responsiveSizeMultiplier
+              marginBottom: type === 'vertical' ? SPACING_SM : SPACING
             }
           ]}
         >
@@ -159,7 +156,7 @@ const NetworkDetails = ({
               flexbox.alignCenter,
               type === 'horizontal'
                 ? {
-                    marginRight: SPACING * responsiveSizeMultiplier
+                    marginRight: SPACING
                   }
                 : {}
             ]}
@@ -242,12 +239,8 @@ const NetworkDetails = ({
               number: sortedRpcUrls.length - 1
             })}
         </Text>
-        {!!showAllRpcUrls && (
-          <UpArrowIcon width={12} height={6} color={theme.linkText} strokeWidth="1.7" />
-        )}
-        {!showAllRpcUrls && (
-          <DownArrowIcon width={12} height={6} color={theme.linkText} strokeWidth="1.7" />
-        )}
+        {!!showAllRpcUrls && <ChevronUpIcon color={theme.linkText} />}
+        {!showAllRpcUrls && <ChevronDownIcon color={theme.linkText} />}
       </Pressable>
     ) : null
   }, [sortedRpcUrls.length, type, responsiveSizeMultiplier, theme.linkText, showAllRpcUrls, t])
@@ -258,7 +251,7 @@ const NetworkDetails = ({
         style={[
           type === 'horizontal' && flexbox.directionRow,
           {
-            marginBottom: (type === 'vertical' ? SPACING_SM : SPACING_MD) * responsiveSizeMultiplier
+            marginBottom: type === 'vertical' ? SPACING_SM : SPACING
           }
         ]}
       >
@@ -267,7 +260,7 @@ const NetworkDetails = ({
             fontSize={(type === 'horizontal' ? 14 : 16) * responsiveSizeMultiplier}
             appearance="tertiaryText"
             style={{
-              marginRight: SPACING * responsiveSizeMultiplier
+              marginRight: SPACING
             }}
             numberOfLines={1}
           >
@@ -325,7 +318,7 @@ const NetworkDetails = ({
     const iconSize = 20 * responsiveSizeMultiplier
 
     return networkData?.isColibriEnabled ? (
-      <CheckIcon width={iconSize} height={iconSize} />
+      <CheckCircleIcon width={iconSize} height={iconSize} />
     ) : (
       <ErrorIcon color={theme.errorDecorative} width={iconSize} height={iconSize} />
     )
@@ -337,10 +330,10 @@ const NetworkDetails = ({
         style={[
           styles.container,
           {
-            paddingHorizontal: isMobile ? SPACING : SPACING_MD * responsiveSizeMultiplier,
-            paddingVertical: isMobile ? SPACING : SPACING_MD * responsiveSizeMultiplier
+            paddingHorizontal: SPACING,
+            paddingVertical: SPACING
           },
-          shouldDisplayEditButton ? { paddingTop: SPACING_SM * responsiveSizeMultiplier } : {},
+          shouldDisplayEditButton ? { paddingTop: SPACING_SM } : {},
           style
         ]}
       >
@@ -349,8 +342,7 @@ const NetworkDetails = ({
             flexbox.directionRow,
             flexbox.alignCenter,
             {
-              marginBottom:
-                (type === 'vertical' ? SPACING_SM : SPACING_MD) * responsiveSizeMultiplier
+              marginBottom: type === 'vertical' ? SPACING_SM : SPACING
             }
           ]}
         >
@@ -360,7 +352,7 @@ const NetworkDetails = ({
             style={[
               flexbox.flex1,
               {
-                marginRight: SPACING_TY * responsiveSizeMultiplier
+                marginRight: SPACING_TY
               }
             ]}
             numberOfLines={1}
@@ -372,7 +364,7 @@ const NetworkDetails = ({
               style={[
                 { maxHeight: 40 * responsiveSizeMultiplier },
                 !!shouldDisplayDisableButton && {
-                  marginRight: SPACING_TY * responsiveSizeMultiplier
+                  marginRight: SPACING_TY
                 }
               ]}
               text={t('Edit')}
@@ -382,7 +374,7 @@ const NetworkDetails = ({
               hasBottomSpacing={false}
               childrenPosition="left"
             >
-              <EditPenIcon width={20} height={20} color={theme.primaryText} style={spacings.mrMi} />
+              <EditPenIcon width={20} height={20} color={theme.primaryText} />
             </Button>
           )}
           {!!shouldDisplayDisableButton && isWeb && (
@@ -429,31 +421,24 @@ const NetworkDetails = ({
             )}
         </View>
         {isMobile && (
-          <View style={[flexbox.directionRow, spacings.ptSm, { columnGap: SPACING_SM }]}>
+          <View style={[flexbox.directionRow, spacings.ptSm, { columnGap: BUTTONS_ROW_GAP }]}>
             {!!shouldDisplayEditButton && (
               <View style={flexbox.flex1}>
                 <Button
                   text={t('Edit')}
                   type="secondary"
-                  size="smaller"
+                  size="regular"
                   onPress={openBottomSheet as any}
                   hasBottomSpacing={false}
                   childrenPosition="left"
-                  style={{ height: 44, backgroundColor: theme.neutral400 }}
                 >
-                  <EditPenIcon
-                    width={20}
-                    height={20}
-                    color={theme.primaryText}
-                    style={spacings.mrMi}
-                  />
+                  <EditPenIcon width={20} height={20} color={theme.primaryText} />
                 </Button>
               </View>
             )}
             {!!shouldDisplayDisableButton && (
               <View style={flexbox.flex1}>
                 <Button
-                  style={{ height: 44 }}
                   disabled={statuses.updateNetwork !== 'INITIAL'}
                   text={!networkData?.disabled ? t('Disable') : t('Enable')}
                   testID="disable-network-btn" // @TODO

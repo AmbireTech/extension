@@ -2,8 +2,8 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { View, ViewStyle } from 'react-native'
 
 import BadgeWithPreset from '@common/components/BadgeWithPreset'
-import Dropdown from '@common/components/Dropdown'
-import EditableAccountName from '@common/components/EditableAccountName'
+import Dropdown, { DropdownItem, MENU_ICONS } from '@common/components/Dropdown'
+import EditAccountNameBottomSheet from '@common/components/EditAccountNameBottomSheet'
 import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAvatar'
 import PrivacyPoolsAccountIdentity from '@common/components/PrivacyPoolsAccountIdentity'
 import Text from '@common/components/Text'
@@ -22,8 +22,6 @@ import flexbox from '@common/styles/utils/flexbox'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const selectMainStatuses = (state: AllControllersMappingType['MainController']) => state.statuses
-// The same as the name of a regular account row with settings
-const NAME_TEXT_PROPS = { weight: 'medium' } as const
 
 type Props = {
   account: PrivacyPoolsAccountDisplay
@@ -32,11 +30,12 @@ type Props = {
   onSelect?: (seedId: string) => void
   /** Adds a "Remove account" option to the row's menu. */
   onRemove?: (account: PrivacyPoolsAccountDisplay) => void
-  /** Shows a pencil next to the name, which renames the account - like `withSettings` of `Account` */
+  /** Adds a "Rename" option to the row's menu - like the menu of a settings `Account` row */
   withRename?: boolean
   containerStyle?: ViewStyle
 }
 
+const RENAME_OPTION_VALUE = 'rename'
 const REMOVE_OPTION_VALUE = 'remove'
 
 /**
@@ -61,7 +60,7 @@ const PrivacyPoolsAccountRow = ({
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     // The same as the regular account
-    values: { from: theme.secondaryBackground, to: theme.hoverBackground }
+    values: { from: theme.primaryBackground, to: theme.hoverBackground }
   })
 
   // The same as the selected regular account
@@ -71,6 +70,9 @@ const PrivacyPoolsAccountRow = ({
   )
 
   const [dropdownPosition, setDropdownPosition] = useState({ x: 0, y: 0 })
+  // Mounted only while open, as a list renders one row per account
+  const [isRenameSheetMounted, setIsRenameSheetMounted] = useState(false)
+  const unmountRenameSheet = useCallback(() => setIsRenameSheetMounted(false), [])
 
   // The account has no address of its own, so its recovery phrase tells it apart
   const sourceText = t('From {{seedLabel}}', { seedLabel: account.sourceLabel })
@@ -103,18 +105,27 @@ const PrivacyPoolsAccountRow = ({
   }, [account.seedId, isSelected, mainDispatch, onSelect])
 
   const menuOptions = useMemo(
-    () => [
-      {
-        label: t('Remove account'),
-        value: REMOVE_OPTION_VALUE,
-        style: { color: theme.errorDecorative }
-      }
+    (): DropdownItem[] => [
+      ...(withRename
+        ? [{ label: t('Rename'), value: RENAME_OPTION_VALUE, icon: MENU_ICONS.rename }]
+        : []),
+      ...(onRemove
+        ? [
+            {
+              label: t('Remove account'),
+              value: REMOVE_OPTION_VALUE,
+              icon: MENU_ICONS.remove,
+              isDestructive: true
+            }
+          ]
+        : [])
     ],
-    [t, theme.errorDecorative]
+    [onRemove, t, withRename]
   )
 
   const handleMenuSelect = useCallback(
     (item: { value: string }) => {
+      if (item.value === RENAME_OPTION_VALUE) setIsRenameSheetMounted(true)
       if (item.value === REMOVE_OPTION_VALUE) onRemove?.(account)
     },
     [account, onRemove]
@@ -139,37 +150,41 @@ const PrivacyPoolsAccountRow = ({
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <PrivacyPoolsAccountAvatar size={ACCOUNT_AVATAR_SIZE} style={spacings.mrTy} />
           <View style={[flexbox.flex1, flexbox.justifyCenter]}>
-            {withRename ? (
-              <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mrTy]}>
-                <EditableAccountName
-                  identity={identity}
-                  name={account.label}
-                  onSave={handleSaveName}
-                  textProps={NAME_TEXT_PROPS}
-                  testID={`privacy-pools-account-name-${account.seedId}`}
-                />
-              </View>
-            ) : (
-              <Text fontSize={14} weight="medium" numberOfLines={1} style={styles.label}>
-                {account.label}
-              </Text>
-            )}
+            {/* Renamed from the menu, so the name shows no pencil of its own */}
+            <Text
+              fontSize={withRename ? 16 : 14}
+              weight="medium"
+              numberOfLines={1}
+              style={styles.label}
+            >
+              {account.label}
+            </Text>
             <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
               {sourceText}
             </Text>
           </View>
-          {!!onRemove && (
+          {menuOptions.length > 0 && (
             <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
               <Dropdown
+                // Grey on the white row, white on the accent tint of the selected one
+                buttonSurface={isSelected ? 'filled' : 'white'}
                 data={menuOptions}
                 externalPosition={dropdownPosition}
                 setExternalPosition={setDropdownPosition}
                 onSelect={handleMenuSelect}
-                kebabIconProps={{ width: 28, height: 28 }}
               />
             </View>
           )}
         </View>
+        {isRenameSheetMounted && (
+          <EditAccountNameBottomSheet
+            identity={identity}
+            currentName={account.label}
+            onSave={handleSaveName}
+            onClosed={unmountRenameSheet}
+            testID={`privacy-pools-account-name-${account.seedId}`}
+          />
+        )}
         <View style={styles.separator} />
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <BadgeWithPreset preset="privacy-pools" withRightSpacing={false} />

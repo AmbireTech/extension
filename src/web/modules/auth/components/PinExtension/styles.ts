@@ -3,7 +3,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -23,7 +23,7 @@ const getStyles = (theme: ThemeProps) =>
       shadowColor: '#2D314D3D',
       shadowOffset: { width: 0, height: 6 },
       shadowRadius: 12,
-      ...common.borderRadiusSecondary,
+      borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.primaryBackground
     }
   })

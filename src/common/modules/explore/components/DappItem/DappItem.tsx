@@ -6,7 +6,7 @@ import { Dapp } from '@ambire-common/interfaces/dapp'
 import ConnectedIcon from '@common/assets/svg/ConnectedIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import StarIcon from '@common/assets/svg/StarIcon'
-import TwitterIcon from '@common/assets/svg/TwitterIcon'
+import TwitterLogo from '@common/assets/svg/TwitterLogo'
 import Badge from '@common/components/Badge'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import ManifestImage from '@common/components/ManifestImage'
@@ -20,7 +20,7 @@ import useTheme from '@common/hooks/useTheme'
 import TrustedIcon from '@common/modules/action-requests/components/DAppConnect/TrustedIcon'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import { getIconTileRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { openInTab } from '@common/utils/links/links'
@@ -80,7 +80,9 @@ const DappItem = (dapp: DappItemProps) => {
   const getCardBackground = (hovered: boolean) => {
     if (blacklisted === 'BLACKLISTED') return theme.errorBackground
     if (isSuspiciousHosting) return theme.warningBackground
-    return hovered ? theme.tertiaryBackground : theme.secondaryBackground
+    // In the manage sheet it is a card inside a sheet, which is grey, and it can't be pressed
+    if (isInSettings) return theme.secondaryBackground
+    return hovered ? theme.secondaryBackground : theme.primaryBackground
   }
 
   const [bindAnim, animStyle, isCardHovered] = useCustomHover({
@@ -129,7 +131,8 @@ const DappItem = (dapp: DappItemProps) => {
     <View testID="dapp-wrapper" style={styles.dappItemWrapper}>
       <Container {...(containerProps as any)}>
         <AnimatedPressable
-          style={[styles.container, animStyle]}
+          // In the Manage app sheet it's a card among cards, so its content sits 16 in like theirs
+          style={[styles.container, !!isInSettings && spacings.ph, animStyle]}
           onPress={() => {
             if (onPressOverride) {
               onPressOverride()
@@ -186,7 +189,10 @@ const DappItem = (dapp: DappItemProps) => {
                 uri={shownIcon}
                 size={40}
                 fallback={fallbackIcon}
-                containerStyle={{ backgroundColor: theme.primaryBackground, borderRadius: 8 }}
+                containerStyle={{
+                  backgroundColor: theme.fill,
+                  borderRadius: getIconTileRadius(40)
+                }}
                 iconScale={1}
               />
             </View>
@@ -260,7 +266,7 @@ const DappItem = (dapp: DappItemProps) => {
                       {...bindXIconAnimation}
                       onPress={() => openInTab({ url: `https://x.com/${twitter}` })}
                     >
-                      <TwitterIcon width={20} height={20} />
+                      <TwitterLogo width={20} height={20} />
                     </AnimatedPressable>
                   )}
                   {!isInSettings && (

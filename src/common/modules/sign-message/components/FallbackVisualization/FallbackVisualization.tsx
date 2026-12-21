@@ -27,6 +27,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import AnimatedDownArrow from '@common/modules/account-picker/components/AccountsOnPageList/AnimatedDownArrow'
+import RawTypedMessage from '@common/modules/sign-message/components/RawTypedMessage'
 import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getMessageAsText, simplifyTypedMessage } from '@common/utils/messageToString'
@@ -72,7 +73,8 @@ const useParsedMessageRows = (
   chainId: bigint,
   responsiveSizeMultiplier: number,
   t: (key: string) => string,
-  withRegularParsedText: boolean
+  withRegularParsedText: boolean,
+  addressesStatus?: ISignMessageController['addressesStatus']
 ): ParsedMessageRow[] => {
   return useMemo(() => {
     if (!message) return []
@@ -96,6 +98,7 @@ const useParsedMessageRows = (
               fontSize={14 * responsiveSizeMultiplier}
               weight={withRegularParsedText ? 'regular' : undefined}
               actionsMode="inline"
+              verification={addressesStatus?.[valueAsString.toLowerCase()]}
             />
           )
         else if (isProbablyADateWIthinRange)
@@ -123,7 +126,7 @@ const useParsedMessageRows = (
           componentToReturn
         }
       })
-  }, [message, chainId, responsiveSizeMultiplier, t, withRegularParsedText])
+  }, [message, chainId, responsiveSizeMultiplier, t, withRegularParsedText, addressesStatus])
 }
 
 type ActiveTab = 'parsed' | 'raw'
@@ -131,6 +134,8 @@ type ActiveTab = 'parsed' | 'raw'
 const FallbackVisualization: FC<{
   messageToSign: ISignMessageController['messageToSign']
   humanizedMessage?: IrMessage
+  /** The scam check result of each address in the message. The flagged ones are shown in red */
+  addressesStatus?: ISignMessageController['addressesStatus']
   setHasReachedBottom: (hasReachedBottom: boolean) => void
   hasReachedBottom: boolean
   responsiveSizeMultiplier?: number
@@ -155,6 +160,7 @@ const FallbackVisualization: FC<{
 }> = ({
   messageToSign,
   humanizedMessage,
+  addressesStatus,
   setHasReachedBottom,
   hasReachedBottom,
   responsiveSizeMultiplier = 1,
@@ -205,7 +211,8 @@ const FallbackVisualization: FC<{
     chainId,
     responsiveSizeMultiplier,
     t,
-    withRegularParsedText
+    withRegularParsedText,
+    addressesStatus
   )
   const integerFieldNames = useMemo(
     () =>
@@ -346,15 +353,12 @@ const FallbackVisualization: FC<{
           : {})}
       >
         {isTypedMessage && (rawOnly || activeTab === 'raw') && (
-          <Text
-            selectable
-            weight="regular"
-            fontSize={(maxWidthSize('xl') ? 14 : 12) * responsiveSizeMultiplier}
-            appearance="secondaryText"
+          <RawTypedMessage
+            text={stringify(content, { pretty: true })}
+            responsiveSizeMultiplier={responsiveSizeMultiplier}
+            addressesStatus={addressesStatus}
             style={styles.rawText}
-          >
-            {stringify(content, { pretty: true })}
-          </Text>
+          />
         )}
         {isTypedMessage &&
           !rawOnly &&
@@ -408,10 +412,7 @@ const FallbackVisualization: FC<{
                         flexWrap: 'nowrap'
                       },
                       {
-                        marginBottom:
-                          i.isArrayItem && isHexString(String(i.value))
-                            ? SPACING_TY * responsiveSizeMultiplier
-                            : 0
+                        marginBottom: i.isArrayItem && isHexString(String(i.value)) ? SPACING_TY : 0
                       }
                     ]}
                   >
@@ -425,7 +426,7 @@ const FallbackVisualization: FC<{
                         withTwoColumnDataRow && { minWidth: 0 },
                         withStackedParsedRows && { flex: 0, minWidth: 0, width: '100%' },
                         {
-                          marginLeft: Math.max(i.n - 1, 0) * SPACING_SM * responsiveSizeMultiplier
+                          marginLeft: Math.max(i.n - 1, 0) * SPACING_SM
                         }
                       ]}
                     >

@@ -9,6 +9,7 @@ import ManifestImage from '@common/components/ManifestImage'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getExchangesWithData } from '@common/utils/exchanges'
 
@@ -98,7 +99,7 @@ const TokenExchanges: FC<Props> = ({ chainId, address, exchangesInfo, isUnverifi
             ...flexbox.center,
             width: LOGO_SIZE,
             height: LOGO_SIZE,
-            borderRadius: LOGO_SIZE / 2,
+            borderRadius: getIconTileRadius(LOGO_SIZE),
             backgroundColor: theme.primaryBackground,
             marginLeft: index === 0 ? 0 : -LOGO_OVERLAP,
             // Keeps the leftmost logos on top of the ones that follow them
@@ -108,7 +109,6 @@ const TokenExchanges: FC<Props> = ({ chainId, address, exchangesInfo, isUnverifi
           <ManifestImage
             uri={exchange.image}
             size={LOGO_SIZE - 2}
-            isRound
             fallback={renderFallbackIcon}
             containerStyle={{ backgroundColor: 'transparent' }}
           />

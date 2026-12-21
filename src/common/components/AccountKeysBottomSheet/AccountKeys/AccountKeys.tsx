@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { FC, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, View } from 'react-native'
 
@@ -14,7 +14,9 @@ import AccountKey, {
 } from '@common/components/AccountKey/AccountKey'
 import RemoveKey from '@common/components/AccountKeysBottomSheet/RemoveKey'
 import SafeOwnerGroups from '@common/components/AccountKeysBottomSheet/SafeOwnerGroups'
-import SafeOwnersEdit from '@common/components/AccountKeysBottomSheet/SafeOwnersEdit'
+// Lazy on web/extension, static on mobile - see `lazySafeOwnersEdit.web.ts`. Its sheet stays
+// eager so the sheet ref is mounted and openable on tap.
+import SafeOwnersEdit from '@common/components/AccountKeysBottomSheet/SafeOwnersEdit/lazySafeOwnersEdit'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
@@ -485,7 +487,6 @@ const AccountKeys: FC<Props> = ({
           text={t(
             'The listed keys are based on historical data from the blockchain and may no longer be signers of this account.'
           )}
-          size="sm"
           type="info"
         />
       )}
@@ -534,11 +535,13 @@ const AccountKeys: FC<Props> = ({
         onClosed={handleSafeOwnersEditClosed}
       >
         {!!safeOwnerGroupToEdit && (
-          <SafeOwnersEdit
-            account={account}
-            group={safeOwnerGroupToEdit}
-            onClose={closeSafeOwnersEdit}
-          />
+          <Suspense fallback={<SkeletonLoader width="100%" height={240} />}>
+            <SafeOwnersEdit
+              account={account}
+              group={safeOwnerGroupToEdit}
+              onClose={closeSafeOwnersEdit}
+            />
+          </Suspense>
         )}
       </BottomSheet>
     </View>

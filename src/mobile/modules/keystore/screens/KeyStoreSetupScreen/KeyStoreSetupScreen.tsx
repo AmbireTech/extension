@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Animated, Keyboard, TouchableOpacity, View } from 'react-native'
 
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import BottomSheet from '@common/components/BottomSheet'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Checkbox from '@common/components/Checkbox'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useBiometrics from '@common/hooks/useBiometrics'
@@ -110,11 +110,9 @@ const KeyStoreSetupScreen = () => {
               ]}
             >
               <Text appearance="secondaryText">{t('Enable biometrics')}</Text>
-              <FatToggle
+              <Toggle
                 isOn={biometricsEnabled}
                 onToggle={() => setBiometricsEnabled(!biometricsEnabled)}
-                width={44}
-                height={22}
                 style={spacings.mr0}
               />
             </View>
@@ -126,12 +124,12 @@ const KeyStoreSetupScreen = () => {
               onValueChange={setAgreedWithTerms}
               label={
                 <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                  <Text fontSize={12} appearance="secondaryText">
+                  <Text fontSize={14} weight="medium">
                     I agree to the{' '}
                   </Text>
                   <TouchableOpacity testID="terms-of-service-btn" onPress={() => openTermsModal()}>
                     <Text
-                      fontSize={12}
+                      fontSize={14}
                       weight="medium"
                       color={theme.linkText}
                       style={{ textDecorationLine: 'underline' }}
@@ -139,7 +137,9 @@ const KeyStoreSetupScreen = () => {
                       Terms of Service
                     </Text>
                   </TouchableOpacity>
-                  <Text>.</Text>
+                  <Text fontSize={14} weight="medium">
+                    .
+                  </Text>
                 </View>
               }
             />
@@ -149,7 +149,7 @@ const KeyStoreSetupScreen = () => {
       <BottomSheet id="terms-modal" closeBottomSheet={closeTermsModal} sheetRef={termsModalRef}>
         <SheetHeaderRow />
         <View style={[flexbox.alignCenter, flexbox.justifyCenter]}>
-          <AmbireLogoWithBackgroundAndLogotype withText={false} style={spacings.mbLg} />
+          <AmbireLogoTile withText={false} style={spacings.mbLg} />
           <Text fontSize={32} weight="regular" style={[{ textAlign: 'center' }, spacings.mbXl]}>
             {t('Terms Of Service')}
           </Text>

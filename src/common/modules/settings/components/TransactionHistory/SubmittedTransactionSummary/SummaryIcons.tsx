@@ -5,7 +5,7 @@ import walletStakingIcon from '@common/assets/images/WalletStakingIcon.png'
 import ActivityReceiveIcon from '@common/assets/svg/ActivityReceiveIcon'
 import AmbireLogo from '@common/assets/svg/AmbireLogo'
 import GasTankIcon from '@common/assets/svg/GasTankIcon'
-import SafeIcon, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeIcon'
+import SafeLogo, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeLogo'
 import SendIcon from '@common/assets/svg/SendIcon'
 import SwapIcon from '@common/assets/svg/SwapIcon'
 import ManifestImage from '@common/components/ManifestImage'
@@ -13,7 +13,7 @@ import TokenIcon from '@common/components/TokenIcon'
 import useTheme from '@common/hooks/useTheme'
 import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { getIconTileRadius } from '@common/styles/utils/common'
 import { checkIfImageExists } from '@common/utils/checkIfImageExists'
 
 import type { DappInteraction, DisplayBalanceChange } from './types'
@@ -29,15 +29,20 @@ export const stylesForIcons = {
     height: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    ...common.borderRadiusPrimary,
+    // A circle for the action glyphs (Send, Swap, Receive), see `appIconShape` for apps
+    borderRadius: 12,
     ...spacings.mrTy
+  },
+  appIconShape: {
+    borderRadius: getIconTileRadius(24)
   },
   balanceIconWrapper: {
     width: 16,
     height: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    ...common.borderRadiusPrimary
+    // In place of a token icon, so round like one
+    borderRadius: 8
   },
   arrowDownIcon: {
     transform: [{ rotate: '90deg' }]
@@ -122,15 +127,27 @@ export const DappInteractionIcon = ({ interaction }: { interaction: DappInteract
     const safeIconSize = 20 * SAFE_ICON_INLINE_SCALE
 
     return (
-      <View style={[stylesForIcons.dappIconWrapper, { backgroundColor: theme.neutral200 }]}>
-        <SafeIcon width={safeIconSize} height={safeIconSize} />
+      <View
+        style={[
+          stylesForIcons.dappIconWrapper,
+          stylesForIcons.appIconShape,
+          { backgroundColor: theme.neutral200 }
+        ]}
+      >
+        <SafeLogo width={safeIconSize} height={safeIconSize} />
       </View>
     )
   }
 
   if (interaction.iconType === 'ambire') {
     return (
-      <View style={[stylesForIcons.dappIconWrapper, { backgroundColor: theme.neutral200 }]}>
+      <View
+        style={[
+          stylesForIcons.dappIconWrapper,
+          stylesForIcons.appIconShape,
+          { backgroundColor: theme.neutral200 }
+        ]}
+      >
         <AmbireLogo width={16} height={16} color={theme.tertiaryText} />
       </View>
     )
@@ -138,7 +155,13 @@ export const DappInteractionIcon = ({ interaction }: { interaction: DappInteract
 
   if (interaction.iconType === 'walletStaking') {
     return (
-      <View style={[stylesForIcons.dappIconWrapper, { overflow: 'hidden' }]}>
+      <View
+        style={[
+          stylesForIcons.dappIconWrapper,
+          stylesForIcons.appIconShape,
+          { overflow: 'hidden' }
+        ]}
+      >
         <Image
           source={walletStakingIcon as ImageSourcePropType}
           resizeMode="contain"
@@ -167,8 +190,14 @@ export const DappInteractionIcon = ({ interaction }: { interaction: DappInteract
   if (!iconUrl || !hasIcon) return null
 
   return (
-    <View style={[stylesForIcons.dappIconWrapper, { backgroundColor: theme.neutral200 }]}>
-      <ManifestImage uri={iconUrl} size={20} isRound imageStyle={stylesForIcons.manifestImage} />
+    <View
+      style={[
+        stylesForIcons.dappIconWrapper,
+        stylesForIcons.appIconShape,
+        { backgroundColor: theme.neutral200 }
+      ]}
+    >
+      <ManifestImage uri={iconUrl} size={20} imageStyle={stylesForIcons.manifestImage} />
     </View>
   )
 }

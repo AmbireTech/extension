@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import { Account } from '@ambire-common/interfaces/account'
 import { Hex } from '@ambire-common/interfaces/hex'
 import { SafeOwnerGroup } from '@ambire-common/libs/safe/ownerChanges'
-import AddIcon from '@common/assets/svg/AddIcon'
+import PlusIcon from '@common/assets/svg/PlusIcon'
 import Alert from '@common/components/Alert'
 import SafeOwnerGroupHeader from '@common/components/AccountKeysBottomSheet/SafeOwnerGroupHeader'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
@@ -206,10 +206,8 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
       {!!unfinishedChangeChainIds.length && (
         <Alert
           type="warning"
-          isTypeLabelHidden
           style={spacings.mtSm}
           title={t("An owner change isn't finished yet")}
-          titleWeight="semiBold"
           text={getUnfinishedChangeText({
             t,
             networkNames: unfinishedChangeNetworkNames,
@@ -257,7 +255,7 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
           ]}
         >
           <View style={styles.addOwnerIcon}>
-            <AddIcon width={18} height={18} color={theme.primary} />
+            <PlusIcon width={18} height={18} color={theme.primary} />
           </View>
           <Text fontSize={14} weight="semiBold" appearance="primaryAccent" style={spacings.mlSm}>
             {t('Add owner')}
@@ -278,6 +276,8 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
         onIncrease={handleIncreaseRequiredConfirmations}
         previous={{ requiredConfirmations: group.threshold, ownersCount: group.owners.length }}
         testIDPrefix="safe-owners-edit"
+        // A card inside the sheet, so grey rather than the page's white
+        style={{ backgroundColor: theme.secondaryBackground }}
       />
 
       {/* A group of one network has nothing to choose, its network is in the header */}
@@ -324,10 +324,8 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
       {willLoseAllSigners && (
         <Alert
           type="warning"
-          isTypeLabelHidden
           style={spacings.mtLg}
           title={t("You won't be able to use this Safe account here")}
-          titleWeight="semiBold"
           text={t(
             "None of these owners can sign in this wallet. Once the change goes through, you won't be able to send anything from this Safe account here."
           )}
@@ -337,7 +335,6 @@ const SafeOwnersEdit = ({ account, group, onClose }: Props) => {
       {willNeedOtherOwners && (
         <Alert
           type="info"
-          isTypeLabelHidden
           style={spacings.mtLg}
           text={t(
             "Once the change goes through, other owners will need to approve what you send from this Safe account, as you can't sign for enough owners here."

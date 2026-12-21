@@ -83,6 +83,11 @@ type MainControllerAccountPickerInitAmbireIceAction = {
   type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_AMBIRE_ICE'
   params?: { requestId?: string }
 }
+type AmbireIcePassphraseAnswerAction = {
+  type: 'AMBIRE_ICE_PASSPHRASE_ANSWER'
+  // null when the user cancelled
+  params: { answer: { passphrase: string } | { onDevice: true } | null }
+}
 type MainControllerAccountPickerInitOneKeyAction = {
   type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_ONEKEY'
   params: { preferredDeviceId?: string; requestId?: string }
@@ -302,6 +307,7 @@ export type Action =
   | MainControllerAccountPickerInitLatticeAction
   | MainControllerAccountPickerInitTrezorAction
   | MainControllerAccountPickerInitAmbireIceAction
+  | AmbireIcePassphraseAnswerAction
   | MainControllerAccountPickerInitOneKeyAction
   | MainControllerAccountPickerInitLedgerAction
   | HandshakeAction

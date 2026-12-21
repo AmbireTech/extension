@@ -31,20 +31,26 @@ const PrivacyInfoCard: FC<Props> = ({ title, items, children, style }) => {
 
   return (
     <View style={style}>
-      <Text fontSize={12} weight="medium" appearance="secondaryText" style={spacings.mbTy}>
+      <Text
+        fontSize={12}
+        weight="medium"
+        appearance="secondaryText"
+        style={[spacings.ph, spacings.mbTy]}
+      >
         {title}
       </Text>
-      <ItemPanel style={spacings.pvTy}>
+      {/* The rows pad themselves, 12 above and below each */}
+      <ItemPanel style={spacings.pv0}>
         {items?.map(({ id, icon, title: itemTitle, description }, index) => (
           <View
             key={id}
             style={[
               flexbox.directionRow,
               flexbox.alignStart,
-              spacings.pvTy,
+              spacings.pvSm,
               index !== items.length - 1 && {
                 borderBottomWidth: 1,
-                borderBottomColor: theme.secondaryBorder
+                borderBottomColor: theme.separator
               }
             ]}
           >
@@ -53,7 +59,7 @@ const PrivacyInfoCard: FC<Props> = ({ title, items, children, style }) => {
               <Text fontSize={14} weight="medium">
                 {itemTitle}
               </Text>
-              <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
+              <Text fontSize={12} appearance="secondaryText">
                 {description}
               </Text>
             </View>

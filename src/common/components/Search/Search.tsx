@@ -4,9 +4,12 @@ import { View, ViewStyle } from 'react-native'
 
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import SearchIcon from '@common/assets/svg/SearchIcon'
+import IconButton, { ICON_BUTTON_SIZES } from '@common/components/IconButton'
 import Input, { InputProps } from '@common/components/Input'
+import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 
 interface Props extends InputProps {
   placeholder?: string
@@ -20,13 +23,15 @@ interface Props extends InputProps {
   onSearchCleared?: () => void
 }
 
+const CLEAR_BUTTON_SLOT = { width: ICON_BUTTON_SIZES.small, height: ICON_BUTTON_SIZES.small }
+
 const Search = ({
   placeholder = 'Search...',
   style,
   control,
   containerStyle = {},
   inputWrapperStyle = {},
-  height = 40,
+  height = 44,
   hasLeftIcon = true,
   onSearchCleared,
   withClearButton = true,
@@ -34,8 +39,7 @@ const Search = ({
   ...rest
 }: Props) => {
   const { theme } = useTheme()
-  // Scale the clear search icon size based on the height of the search input
-  const clearSearchIconSize = Math.min(Math.floor(height / 2.5), 12)
+  const { t } = useTranslation()
 
   return (
     <Controller
@@ -47,43 +51,43 @@ const Search = ({
           leftIcon={hasLeftIcon ? () => <SearchIcon color={theme.secondaryText} /> : leftIcon}
           placeholder={placeholder}
           style={style}
-          leftIconStyle={spacings.plSm}
+          leftIconStyle={spacings.pl}
           inputStyle={{
             ...spacings.plTy,
             height: '100%'
           }}
+          // A filled grey pill, like the iOS search field
+          borderless
           inputWrapperStyle={[
-            { height, borderRadius: height + 2, backgroundColor: theme.tertiaryBackground },
+            { height, borderRadius: getPillRadius(height), backgroundColor: theme.fill },
             inputWrapperStyle
           ]}
-          placeholderTextColor={theme.secondaryText}
           onBlur={onBlur}
           onChangeText={onChange}
-          nativeInputStyle={{ fontSize: height >= 36 ? 16 : 14 }}
+          nativeInputStyle={{ fontSize: 14 }}
           value={value}
-          button={
+          childrenBeforeButtons={
             withClearButton && (
-              // A trick to prevent layout shift when the clear search icon appears
+              // Holds its place while empty, so the text doesn't move when the X appears
+              // Concentric with the bar's round end: as far from its edge as from its top
               <View
-                style={{
-                  width: clearSearchIconSize,
-                  height: clearSearchIconSize
-                }}
+                style={[CLEAR_BUTTON_SLOT, { marginRight: (height - ICON_BUTTON_SIZES.small) / 2 }]}
               >
-                {!!value && <CloseIcon width={clearSearchIconSize} height={clearSearchIconSize} />}
+                {!!value && (
+                  <IconButton
+                    size="small"
+                    surface="filled"
+                    onPress={() => {
+                      onChange('')
+                      if (onSearchCleared) onSearchCleared()
+                    }}
+                    accessibilityLabel={t('Clear search')}
+                    icon={<CloseIcon width={8} height={8} color={theme.secondaryText} />}
+                  />
+                )}
               </View>
             )
           }
-          buttonStyle={{
-            ...spacings.pv0,
-            ...spacings.ph0,
-            ...spacings.mrSm
-          }}
-          onButtonPress={() => {
-            if (!value) return
-            onChange('')
-            if (onSearchCleared) onSearchCleared()
-          }}
           testID="search-input"
           {...rest}
         />

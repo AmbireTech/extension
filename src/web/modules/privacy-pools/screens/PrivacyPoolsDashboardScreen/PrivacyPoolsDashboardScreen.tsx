@@ -3,7 +3,7 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { LayoutChangeEvent, View } from 'react-native'
 
 import { getPrivacyPoolsChainConfig } from '@ambire-common/consts/privacyPools'
-import Banner from '@common/components/Banner'
+import Alert from '@common/components/Alert'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import LayoutWrapper from '@common/components/LayoutWrapper'
 import { useTranslation } from '@common/config/localization'
@@ -124,9 +124,11 @@ const PrivacyPoolsDashboardScreen = () => {
         <RecoveryPhraseBackupBanner />
         {/* A first read takes a while. Locking skips queued networks, hence "keep unlocked". */}
         {!!firstSyncNetworkNames.length && (
-          <Banner
+          <Alert
             type="info"
             title={t('First sync')}
+            // The 8 every dashboard banner keeps below it, so the tabs sit as far from it
+            style={spacings.mbTy}
             text={t(
               'Reading {{networks}} for the first time. This happens once and usually takes under a minute. Keep the wallet unlocked - you can use your other accounts meanwhile.',
               { networks: firstSyncNetworkNames.join(', ') }

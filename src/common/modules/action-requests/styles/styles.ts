@@ -2,8 +2,9 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import { isMobile } from '@common/config/env'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+import { SPACING_SM } from '@common/styles/spacings'
 
 interface Style {
   dappInfoContainer: ViewStyle
@@ -27,12 +28,11 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       width: 1,
       maxWidth: 1,
       flex: 1,
-      marginHorizontal: 10
+      marginHorizontal: SPACING_SM
     },
     boxWrapper: {
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: BORDER_RADIUS_CARD,
       overflow: 'hidden',
-      ...common.borderRadiusPrimary,
       backgroundColor: theme.secondaryBackground,
       minHeight: 200
     }

@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import AddressBookIcon from '@common/assets/svg/AddressBookIcon'
 import WalletIcon from '@common/assets/svg/WalletIcon'
 import AddressBookContact from '@common/components/AddressBookContact'
@@ -18,9 +18,12 @@ import useWindowSize from '@common/hooks/useWindowSize'
 import AddContactFormModal from '@common/modules/settings/components/AddContactFormModal'
 import useContactsSearch from '@common/modules/settings/hooks/useContactsSearch'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import SettingsPageHeader from '@web/modules/settings/components/SettingsPageHeader'
+
+/** A contact's row: 16 in and 12 above and below, filling its card */
+const CONTACT_ROW_STYLE = { ...spacings.ph, ...spacings.pvSm, borderRadius: BORDER_RADIUS_CARD }
 
 export const ContactWrapper = ({ children }: { children: React.ReactNode }) => {
   const { theme } = useTheme()
@@ -28,11 +31,11 @@ export const ContactWrapper = ({ children }: { children: React.ReactNode }) => {
   return (
     <View
       style={{
-        ...spacings.phMi,
-        ...spacings.pvMi,
+        // The contact row fills the card and pads itself, see `CONTACT_ROW_STYLE`
         ...spacings.mbTy,
-        backgroundColor: theme.secondaryBackground,
-        borderRadius: BORDER_RADIUS_PRIMARY
+        overflow: 'hidden',
+        backgroundColor: theme.primaryBackground,
+        borderRadius: BORDER_RADIUS_CARD
       }}
     >
       {children}
@@ -96,25 +99,21 @@ const ContactsList = () => {
             submitOnEnter={false}
             childrenPosition="left"
           >
-            <AddCircularIcon color={theme.onAccent} width={20} height={20} style={spacings.mrMi} />
+            <PlusCircleIcon color={theme.onAccent} width={20} height={20} />
           </Button>
         </>
       </SettingsPageHeader>
       <ScrollableWrapper style={flexbox.flex1}>
         {walletAccountsSourcedContacts.length > 0 ? (
           <View style={spacings.mb2Xl}>
-            <TitleAndIcon
-              title={t('My wallets')}
-              icon={WalletIcon}
-              style={{ ...spacings.pl0, ...spacings.mbSm }}
-            />
+            <TitleAndIcon title={t('My wallets')} icon={WalletIcon} />
             {walletAccountsSourcedContacts.map((contact) => (
               <ContactWrapper
                 key={`${contact.address}-${!contact.isWalletAccount ? 'wallet' : 'address'}`}
               >
                 <AddressBookContact
+                  style={CONTACT_ROW_STYLE}
                   fontSize={16}
-                  height={24}
                   testID={`name-${contact.name.toLowerCase().replace(/\s+/g, '-')}`}
                   name={contact.name}
                   address={contact.address}
@@ -128,16 +127,13 @@ const ContactsList = () => {
         ) : null}
         {manuallyAddedContacts.length > 0 ? (
           <>
-            <TitleAndIcon
-              title={t('Contacts')}
-              icon={AddressBookIcon}
-              style={{ ...spacings.pl0, ...spacings.mbSm }}
-            />
+            <TitleAndIcon title={t('Contacts')} icon={AddressBookIcon} />
             {manuallyAddedContacts.map((contact) => (
               <ContactWrapper
                 key={`${contact.address}-${!contact.isWalletAccount ? 'wallet' : 'address'}`}
               >
                 <AddressBookContact
+                  style={CONTACT_ROW_STYLE}
                   testID="contact-name-text"
                   name={contact.name}
                   address={contact.address}

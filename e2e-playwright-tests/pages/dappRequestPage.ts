@@ -1,6 +1,6 @@
 import selectors from 'constants/selectors'
 
-import { Page } from '@playwright/test'
+import { expect, Locator, Page } from '@playwright/test'
 
 import { clickButtonThatClosesWindow, REQUEST_WINDOW_CLOSE_TIMEOUT } from '../utils/requestWindow'
 import { BasePage } from './basePage'
@@ -20,6 +20,48 @@ export class DappRequestPage extends BasePage {
   /** The approve button of a request screen with the standard footer, such as add network or add token. */
   resolveButton(requestWindow: Page) {
     return requestWindow.getByTestId(selectors.actionRequestResolveButton)
+  }
+
+  /** The mark of the fee speed select while a fee that the user typed is in use. */
+  customFeeMark(signScreen: Page) {
+    return signScreen
+      .getByTestId(selectors.transaction.feeSpeedSelectDropdown)
+      .getByTestId(selectors.transaction.feeSpeedCustom)
+  }
+
+  /** Opens the sheet for a custom fee and returns the sheet, its max fee field and its Save button. */
+  async openCustomFeeSheet(signScreen: Page) {
+    await signScreen.getByTestId(selectors.transaction.advancedOptionsButton).click()
+    const sheet = signScreen.getByTestId(selectors.bottomSheet)
+
+    return {
+      sheet,
+      maxFeeField: sheet.getByTestId(selectors.transaction.customGasMaxFeeInput),
+      saveButton: signScreen.getByTestId(selectors.transaction.saveCustomGasButton)
+    }
+  }
+
+  /** Signs the transaction on a sign screen with a mocked broadcast, and closes the window. */
+  async signAndClose(signScreen: Page) {
+    await this.signTransaction({
+      signPage: signScreen,
+      signButton: this.transactionClickButton(signScreen),
+      successLocator: signScreen.getByTestId(selectors.transaction.explorer.txnSignedStep)
+    })
+    await signScreen.close()
+  }
+
+  /** Opens the approval editor of this call card and saves the new amount. */
+  async editApprovalAmount(requestWindow: Page, callCard: Locator, amount: string) {
+    const amountInput = requestWindow.getByTestId(selectors.editApprovalAmountInput)
+    const saveButton = requestWindow.getByTestId(selectors.editApprovalSaveButton)
+
+    await callCard.getByTestId(selectors.editApprovalButton).click()
+    // The field shows 0 until the token loads, and then the current amount replaces what was typed
+    await expect(amountInput, 'The editor should load the current amount').not.toHaveValue('0')
+    await amountInput.fill(amount)
+    await saveButton.click()
+    await expect(saveButton).toBeHidden()
   }
 
   /**

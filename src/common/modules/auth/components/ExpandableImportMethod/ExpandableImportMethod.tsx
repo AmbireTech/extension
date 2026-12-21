@@ -2,16 +2,16 @@ import React from 'react'
 import { ColorValue, View } from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_LG } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The width and height every import method icon is centered in, so the labels align */
@@ -23,7 +23,7 @@ export type ImportMethod = {
   onPress: () => void
   icon: React.FC<SvgProps>
   /**
-   * Icons that fill their whole box (like SafeIcon) must be drawn smaller than the slot
+   * Icons that fill their whole box (like SafeLogo) must be drawn smaller than the slot
    * to match the ones that draw a circle inset in it. The slot keeps the labels aligned.
    */
   iconSize?: number
@@ -66,7 +66,7 @@ const NestedImportMethod = React.memo(
     const { t } = useTranslation()
     const [bindHover, hoverStyle] = useCustomHover({
       property: 'backgroundColor',
-      values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+      values: { from: theme.primaryBackground, to: theme.secondaryBackground }
     })
     // Drawn as small as the slot, keeping the size difference between icons
     const nestedIconSize =
@@ -90,7 +90,7 @@ const NestedImportMethod = React.memo(
               height: NESTED_IMPORT_METHOD_HEIGHT,
               // Starts at the indent, like the list dividers of a settings screen
               borderTopWidth: 1,
-              borderTopColor: theme.secondaryBorder
+              borderTopColor: theme.separator
             }
           ]}
         >
@@ -101,11 +101,11 @@ const NestedImportMethod = React.memo(
               iconColor={iconColor}
               slotSize={NESTED_IMPORT_METHOD_ICON_SLOT_SIZE}
             />
-            <Text style={spacings.mlTy} fontSize={14} weight="medium">
+            <Text style={spacings.mlSm} fontSize={14} weight="medium">
               {t(title)}
             </Text>
           </View>
-          <RightArrowIcon color={theme.iconPrimary} />
+          <ChevronRightIcon color={theme.iconPrimary} />
         </View>
       </AnimatedPressable>
     )
@@ -138,7 +138,7 @@ const ExpandableImportMethod = ({
   const { t } = useTranslation()
   const [bindHover, hoverStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
   })
 
   return (
@@ -147,8 +147,8 @@ const ExpandableImportMethod = ({
         spacings.mbSm,
         {
           // The same as the import method buttons, open or not, so it reads as one of them
-          backgroundColor: theme.secondaryBackground,
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          backgroundColor: theme.primaryBackground,
+          borderRadius: getPillRadius(BUTTON_HEIGHT),
           overflow: 'hidden'
         }
       ]}
@@ -160,7 +160,7 @@ const ExpandableImportMethod = ({
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
-          spacings.phSm,
+          spacings.ph,
           // Keeps the expandable section the same height as the regular size buttons
           { height: BUTTON_HEIGHT },
           hoverStyle
@@ -174,9 +174,9 @@ const ExpandableImportMethod = ({
           </Text>
         </View>
         {isExpanded ? (
-          <UpArrowIcon color={theme.iconPrimary} />
+          <ChevronUpIcon color={theme.iconPrimary} />
         ) : (
-          <DownArrowIcon color={theme.iconPrimary} />
+          <ChevronDownIcon color={theme.iconPrimary} />
         )}
       </AnimatedPressable>
       {isExpanded && options.map((option) => <NestedImportMethod key={option.title} {...option} />)}

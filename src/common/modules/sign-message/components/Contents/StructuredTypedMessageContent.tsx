@@ -15,7 +15,7 @@ import Label from '@common/components/Label'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
-import useWindowSize from '@common/hooks/useWindowSize'
+import RawTypedMessage from '@common/modules/sign-message/components/RawTypedMessage'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import getStyles from './styles'
@@ -28,6 +28,7 @@ type Props = {
   responsiveSizeMultiplier: number
   messageContent?: NonNullable<ISignMessageController['messageToSign']>['content']
   warnings?: HumanizerWarning[]
+  addressesStatus?: ISignMessageController['addressesStatus']
 }
 
 const StructuredTypedMessageContent = ({
@@ -35,11 +36,11 @@ const StructuredTypedMessageContent = ({
   chainId,
   responsiveSizeMultiplier,
   messageContent,
-  warnings
+  warnings,
+  addressesStatus
 }: Props) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
-  const { maxWidthSize } = useWindowSize()
   const [activeTab, setActiveTab] = useState<ActiveTab>('parsed')
   const title = getIntentText(data)
   const rawMessageContent = useMemo(
@@ -71,7 +72,6 @@ const StructuredTypedMessageContent = ({
         <View style={[spacings.mbLg, flexbox.alignCenter, isMobile && flexbox.justifyCenter]}>
           {warnings.map((warning) => (
             <Label
-              size="md"
               key={`${warning.content}-${warning.address || ''}`}
               text={warning.content}
               type="warning"
@@ -152,15 +152,12 @@ const StructuredTypedMessageContent = ({
               shouldStopPropagation
             />
           </View>
-          <Text
-            selectable
-            weight="regular"
-            fontSize={(maxWidthSize('xl') ? 14 : 12) * responsiveSizeMultiplier}
-            appearance="secondaryText"
+          <RawTypedMessage
+            text={rawMessageContent}
+            responsiveSizeMultiplier={responsiveSizeMultiplier}
+            addressesStatus={addressesStatus}
             style={styles.typedMessageRawText}
-          >
-            {rawMessageContent}
-          </Text>
+          />
         </View>
       )}
     </View>

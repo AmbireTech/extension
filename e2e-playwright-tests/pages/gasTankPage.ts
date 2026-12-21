@@ -13,6 +13,8 @@ const MINIMAL_TOP_UP_USD = '0.00001'
 
 export class GasTankPage extends BasePage {
   async getCurrentBalance() {
+    // The Gas Tank is the first row of the Tokens tab, so it is hidden while another tab is open
+    await this.click(selectors.dashboard.tokensTabButton)
     const amountText = await this.page.getByTestId(selectors.dashboardGasTankBalance).innerText()
 
     return parseUsdAmount(amountText)

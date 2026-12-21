@@ -4,9 +4,8 @@ import { View } from 'react-native'
 
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import Avatar from '@common/components/Avatar'
-import { getHeaderIconStrokeWidth } from '@common/components/HeaderButton/constants'
 import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAvatar'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import Text from '@common/components/Text'
@@ -18,13 +17,13 @@ import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import usePrivacyPoolsAccounts from '@common/hooks/usePrivacyPoolsAccounts'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
-import spacings from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import spacings, { ICON_TEXT_GAP } from '@common/styles/spacings'
+import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { parseHexColor } from '@common/utils/recolorLottie'
 
-import getStyles from './styles'
+import getStyles, { ACCOUNT_PILL_AVATAR_SIZE, ACCOUNT_PILL_HEIGHT } from './styles'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -108,8 +107,9 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
         overflow: 'hidden',
         // Takes all the width its row leaves
         flex: 1,
-        borderTopRightRadius: 50,
-        borderBottomRightRadius: 50
+        // Clips the account pill, so it takes its corners
+        borderTopRightRadius: getPillRadius(ACCOUNT_PILL_HEIGHT),
+        borderBottomRightRadius: getPillRadius(ACCOUNT_PILL_HEIGHT)
       }}
     >
       <AnimatedPressable
@@ -122,10 +122,7 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
             ...(isNarrowWebLayout ? { minWidth: 0 } : {}),
             ...(isWeb && !onPress ? { cursor: 'auto' } : {})
           },
-          {
-            borderWidth: 1,
-            borderColor: '#FFFFFF1F'
-          }
+          { borderColor: '#FFFFFF1F' }
         ]}
         onPress={onPress}
       >
@@ -134,7 +131,7 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
             <Avatar
               pfp={account.preferences.pfp}
               address={account.addr}
-              size={32}
+              size={ACCOUNT_PILL_AVATAR_SIZE}
               smartAccountType={smartAccountType}
               typeBadgeRingColor={getButtonColorOver(
                 backgroundBehindColor ?? String(theme.primaryBackground)
@@ -142,10 +139,19 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
             />
           )}
           {isStoreReady && !account && (
-            <PrivacyPoolsAccountAvatar size={32} style={spacings.mrTy} />
+            <PrivacyPoolsAccountAvatar
+              size={ACCOUNT_PILL_AVATAR_SIZE}
+              style={{ marginRight: ICON_TEXT_GAP }}
+            />
           )}
+          {/* Spaced like the avatar, so the name doesn't move when the avatar replaces it */}
           {!isStoreReady && (
-            <SkeletonLoader width={32} height={32} borderRadius={16} style={spacings.mrTy} />
+            <SkeletonLoader
+              width={ACCOUNT_PILL_AVATAR_SIZE}
+              height={ACCOUNT_PILL_AVATAR_SIZE}
+              borderRadius={ACCOUNT_PILL_AVATAR_SIZE / 2}
+              style={{ marginRight: ICON_TEXT_GAP }}
+            />
           )}
           {/* The name and the address on two rows. They take the button's free width, which pushes
             the ⌄ to its end. */}
@@ -183,11 +189,8 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
           </View>
 
           {!!withArrowDownIcon && (
-            <DownArrowIcon
+            <ChevronDownIcon
               style={[spacings.mlMi, { marginRight: 2, flexShrink: 0 }]}
-              width={12}
-              height={7}
-              strokeWidth={String(getHeaderIconStrokeWidth(14.879, 12))}
               color="#E3E6EB"
             />
           )}

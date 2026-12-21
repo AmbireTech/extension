@@ -274,8 +274,9 @@ const AddTokenBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
             flexbox.directionRow,
             flexbox.justifySpaceBetween,
             flexbox.alignCenter,
-            spacings.phTy,
-            spacings.pvTy
+            // On the 16 line of the fields' text
+            spacings.ph,
+            spacings.pvSm
           ]}
         >
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -288,7 +289,7 @@ const AddTokenBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
               chainId={network?.chainId}
               address={address}
             />
-            <Text testID="custom-token-name" fontSize={16} style={spacings.mlTy} weight="semiBold">
+            <Text testID="custom-token-name" fontSize={16} style={spacings.mlSm} weight="semiBold">
               {temporaryToken?.symbol || portfolioToken?.symbol}
             </Text>
           </View>
@@ -303,19 +304,12 @@ const AddTokenBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
       {address && tokenValidation && tokenValidation?.error?.message ? (
         <Alert
           type={tokenValidation.error.type === 'network' ? 'warning' : 'error'}
-          isTypeLabelHidden
           title={tokenValidation.error.message}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
 
       {address && showAlreadyInPortfolioMessage ? (
-        <Alert
-          type="warning"
-          isTypeLabelHidden
-          title={t('This token is already handled in your wallet')}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
-        />
+        <Alert type="warning" title={t('This token is already handled in your wallet')} />
       ) : null}
 
       {isLoading || (isAdditionalHintRequested && !temporaryToken && !tokenValidation?.error) ? (

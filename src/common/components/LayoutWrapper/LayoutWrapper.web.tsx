@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import { SPACING, SPACING_2XL, SPACING_MD } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_TAB_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 
@@ -42,7 +42,8 @@ const LayoutWrapper: FC<LayoutWrapperProps> = ({ children, backgroundStyle = {},
         flexbox.flex1,
         flexbox.alignCenter,
         { paddingTop: paddingTop },
-        { backgroundColor: theme.secondaryBackground },
+        // The browser tab around the card is the flat brand background, like onboarding
+        { backgroundColor: theme.brandBackground },
         backgroundStyle
       ]}
     >
@@ -51,8 +52,8 @@ const LayoutWrapper: FC<LayoutWrapperProps> = ({ children, backgroundStyle = {},
           maxWidth: fillsWindow ? '100%' : 600,
           width: '100%',
           height: fillsWindow ? '100%' : 600,
-          backgroundColor: theme.primaryBackground,
-          borderRadius: fillsWindow ? 0 : BORDER_RADIUS_PRIMARY,
+          backgroundColor: theme.pageBackground,
+          borderRadius: fillsWindow ? 0 : BORDER_RADIUS_TAB_CARD,
           overflow: 'hidden',
           shadowColor: theme.neutral400,
           shadowOffset: { width: 0, height: 12 },

@@ -42,6 +42,7 @@ const SectionedSelect = ({
     menuPosition,
     renderOption: props.renderOption,
     closeMenuOnSelect: props.closeMenuOnSelect,
+    hasRoundIcon: props.hasRoundIcon,
     isMenuOpen: controlledIsMenuOpen,
     setIsMenuOpen,
     listRef: externalListRef

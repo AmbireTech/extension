@@ -13,8 +13,7 @@ export type Props = {
   holdToProceedButtonText: string
   shouldRejectOnchain: boolean
   isRejectDisabled: boolean
-  holdToProceedButtonType?: 'dangerFilled' | 'warning' | 'primary'
-  signButtonType?: 'dangerFilled' | 'warning' | 'primary'
+  holdToProceedButtonType?: 'dangerFilled' | 'primary'
   /**
    * When set, there's nothing left to sign (e.g. the transaction being sped up was already
    * processed), so the footer shows only a Close button that calls it

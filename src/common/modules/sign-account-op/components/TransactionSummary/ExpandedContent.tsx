@@ -13,12 +13,10 @@ import getStyles from './styles'
 
 interface Props {
   call: IrCall
-  size: 'sm' | 'md' | 'lg'
-  sizeMultiplier: Record<'sm' | 'md' | 'lg', number>
   styles: Record<string, any>
 }
 
-const ExpandedContent = ({ call, size, sizeMultiplier }: Props) => {
+const ExpandedContent = ({ call }: Props) => {
   const { t } = useTranslation()
   const { styles } = useTheme(getStyles)
 
@@ -29,8 +27,8 @@ const ExpandedContent = ({ call, size, sizeMultiplier }: Props) => {
         isMobile
           ? undefined
           : {
-              paddingHorizontal: SPACING_SM * sizeMultiplier[size],
-              paddingVertical: SPACING_TY * sizeMultiplier[size]
+              paddingHorizontal: SPACING_SM,
+              paddingVertical: SPACING_TY
             }
       }
     >

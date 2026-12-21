@@ -10,10 +10,12 @@ import useToast from '@common/hooks/useToast'
 import { SettingsItemId } from '@common/modules/settings/constants/settingsItems'
 import SettingsSearchHighlight from '@common/modules/settings/components/SettingsSearchHighlight'
 import useSettingsSearchTarget from '@common/modules/settings/hooks/useSettingsSearchTarget'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { ICON_TEXT_GAP, ROW_MIN_HEIGHT } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
+
+const ICON_GAP_STYLE = { marginLeft: ICON_TEXT_GAP }
 
 interface Props {
   title: string
@@ -64,7 +66,7 @@ const ControlOption: FC<Props> = ({
   const { t } = useTranslation()
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground },
+    values: { from: theme.primaryBackground, to: theme.secondaryBackground },
     duration: 200
   })
   const { targetRef, isHighlighted, endHighlight } = useSettingsSearchTarget(settingsItemId)
@@ -113,16 +115,17 @@ const ControlOption: FC<Props> = ({
       style={[
         isWeb && (isDescriptionBelow ? spacings.pvSm : spacings.pv),
         isMobile && !!forceDescriptionOnMobile && spacings.pvSm,
-        isMobile && !forceDescriptionOnMobile && { height: 66 },
+        // A row's height grows with its content, from the 52 of one line
+        isMobile && !forceDescriptionOnMobile && [spacings.pvSm, { minHeight: ROW_MIN_HEIGHT }],
         spacings.ph,
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_CARD },
         !isDescriptionBelow && [
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.justifySpaceBetween
         ],
         {
-          backgroundColor: theme.secondaryBackground
+          backgroundColor: theme.primaryBackground
         },
         onPress ? animStyle : {},
         style
@@ -135,7 +138,7 @@ const ControlOption: FC<Props> = ({
         // The accessory and the description start under the title, not under the icon
         <View style={[flexbox.directionRow, flexbox.alignStart]}>
           {iconElement}
-          <View style={[!!iconElement && spacings.mlTy, flexbox.flex1]}>
+          <View style={[!!iconElement && ICON_GAP_STYLE, flexbox.flex1]}>
             <View style={[flexbox.directionRow, flexbox.alignStart]}>
               <View style={[flexbox.flex1, spacings.prSm]}>
                 {titleTextElement}
@@ -150,9 +153,7 @@ const ControlOption: FC<Props> = ({
             </View>
             {!!subOptions && (
               <View style={[flexbox.directionRow, spacings.mtSm]}>
-                <View
-                  style={{ width: 2, borderRadius: 1, backgroundColor: theme.secondaryBorder }}
-                />
+                <View style={{ width: 2, borderRadius: 1, backgroundColor: theme.separator }} />
                 <View style={[flexbox.flex1, spacings.plSm]}>{subOptions}</View>
               </View>
             )}
@@ -162,7 +163,7 @@ const ControlOption: FC<Props> = ({
         <>
           <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.pr]}>
             {iconElement}
-            <View style={[!!iconElement && spacings.ml, flexbox.flex1]}>
+            <View style={[!!iconElement && ICON_GAP_STYLE, flexbox.flex1]}>
               <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
                 {titleTextElement}
                 {titleAccessory}

@@ -13,7 +13,7 @@ import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
@@ -43,7 +43,7 @@ const AboutSettingsScreen = () => {
   return (
     <>
       <SettingsPageHeader title="About Ambire Wallet" style={flexbox.justifyStart}>
-        <Badge size="md" type="info" text={`v${APP_VERSION}`} style={spacings.ml} />
+        <Badge type="info" text={`v${APP_VERSION}`} style={spacings.ml} />
       </SettingsPageHeader>
       <ControlOption
         style={spacings.mbTy}
@@ -80,7 +80,8 @@ const AboutSettingsScreen = () => {
               flexbox.alignCenter,
               spacings.ph,
               spacings.pvTy,
-              common.borderRadiusPrimary,
+              // The 32 logo + 8 above and below
+              { borderRadius: getPillRadius(48) },
               spacings.mr2Xl
             ]}
             key={url}

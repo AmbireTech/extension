@@ -7,9 +7,9 @@ import { View } from 'react-native'
 import { Dapp, TrendingToken } from '@ambire-common/interfaces/dapp'
 import { isValidHostname, isValidURL } from '@ambire-common/services/validations'
 import GlobeIcon from '@common/assets/svg/GlobeIcon'
-import GoogleIcon from '@common/assets/svg/GoogleIcon'
+import GoogleLogo from '@common/assets/svg/GoogleLogo'
 import ScanIcon from '@common/assets/svg/ScanIcon'
-import HeaderButton, { getHeaderIconStrokeWidth } from '@common/components/HeaderButton'
+import HeaderButton from '@common/components/HeaderButton'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
@@ -145,7 +145,7 @@ const ExploreScreen = () => {
                 spacings.mrSm,
                 flexbox.center,
                 {
-                  backgroundColor: theme.secondaryBackground,
+                  backgroundColor: theme.primaryBackground,
                   borderRadius: 50,
                   width: 40,
                   height: 40
@@ -175,14 +175,14 @@ const ExploreScreen = () => {
                 spacings.mrSm,
                 flexbox.center,
                 {
-                  backgroundColor: theme.secondaryBackground,
+                  backgroundColor: theme.primaryBackground,
                   borderRadius: 50,
                   width: 40,
                   height: 40
                 }
               ]}
             >
-              <GoogleIcon />
+              <GoogleLogo />
             </View>
             <Text weight="medium" appearance="secondaryText" style={flexbox.flex1}>
               {t('Search Google for "{{query}}"', { query: item.query })}
@@ -193,7 +193,7 @@ const ExploreScreen = () => {
       if (item.type === 'trendingToken') return <TrendingTokenItem token={item.token} />
       return <DappItem {...item.dapp} />
     },
-    [t, theme.secondaryBackground, handleNavigateToUrl]
+    [t, theme.primaryBackground, handleNavigateToUrl]
   )
 
   // Wrap each section's data into renderable items. "apps" and "trending" stay vertical (one item
@@ -272,14 +272,7 @@ const ExploreScreen = () => {
         onBackButtonPress={() => navigate(ROUTES.dashboard)}
         rightIcon={
           <HeaderButton
-            icon={
-              <ScanIcon
-                width={24}
-                height={24}
-                strokeWidth={getHeaderIconStrokeWidth(24, 24)}
-                color={theme.primaryText}
-              />
-            }
+            icon={<ScanIcon width={24} height={24} color={theme.primaryText} />}
             accessibilityLabel={t('Scan QR code')}
             onPress={handleQrPress}
           />

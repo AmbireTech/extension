@@ -12,8 +12,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { Dapp } from '@ambire-common/interfaces/dapp'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import AccountDataDetailed from '@common/components/AccountDataDetailed'
 import Button from '@common/components/Button'
 import HoverablePressable from '@common/components/HoverablePressable'
@@ -29,8 +29,8 @@ import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useLatestCallback from '@common/hooks/useLatestCallback'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import spacings, { BUTTONS_ROW_GAP, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import AccountSelectOption, { ACCOUNT_SELECT_OPTION_HEIGHT } from './AccountSelectOption'
@@ -338,30 +338,30 @@ const AccountSelect = ({ dappToConnect, dappToManage, isOpen, setIsOpen }: Props
     return (
       <View
         style={[
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
           spacings.mbSm,
           {
             // Pulled up a bit towards the sheet title, which has a large gap below it
             marginTop: -SPACING_TY,
-            borderRadius: BORDER_RADIUS_PRIMARY,
+            borderRadius: BORDER_RADIUS_NOTICE,
             backgroundColor: theme.secondaryBackground
           }
         ]}
       >
-        <Text fontSize={13} appearance="secondaryText" style={{ lineHeight: 20 }}>
+        <Text fontSize={14} appearance="secondaryText" style={{ lineHeight: 20 }}>
           {/* Names the account like its badge does */}
           {dappToManage?.isConnected ? (
             <Trans
               i18nKey="You can change the connected account or limit which accounts <bold>{{appName}}</bold> can see."
               values={{ appName: dapp.name }}
-              components={{ bold: <Text fontSize={13} weight="semiBold" /> }}
+              components={{ bold: <Text fontSize={14} weight="semiBold" /> }}
             />
           ) : (
             <Trans
               i18nKey="You can change the selected account or limit which accounts <bold>{{appName}}</bold> can see."
               values={{ appName: dapp.name }}
-              components={{ bold: <Text fontSize={13} weight="semiBold" /> }}
+              components={{ bold: <Text fontSize={14} weight="semiBold" /> }}
             />
           )}
         </Text>
@@ -402,7 +402,7 @@ const AccountSelect = ({ dappToConnect, dappToManage, isOpen, setIsOpen }: Props
           )}
           {/* With the 8 above it, from the footer or the pinned header, the gap is 12 like other footers */}
           {isDirty && (
-            <View style={[flexbox.directionRow, spacings.ptMi, { columnGap: SPACING_SM }]}>
+            <View style={[flexbox.directionRow, spacings.ptMi, { columnGap: BUTTONS_ROW_GAP }]}>
               <Button
                 // Managing saves right away, while connecting only applies on Connect
                 text={dappToManage ? t('Save') : t('Done')}
@@ -434,7 +434,7 @@ const AccountSelect = ({ dappToConnect, dappToManage, isOpen, setIsOpen }: Props
 
   const renderSelectedOption = useCallback(
     ({ toggleMenu, isMenuOpen, selectRef }: RenderSelectedOptionParams) => {
-      const ArrowIcon = isMenuOpen ? UpArrowIcon : DownArrowIcon
+      const ArrowIcon = isMenuOpen ? ChevronUpIcon : ChevronDownIcon
 
       return (
         <HoverablePressable
@@ -454,8 +454,9 @@ const AccountSelect = ({ dappToConnect, dappToManage, isOpen, setIsOpen }: Props
                   {
                     width: 32,
                     height: 32,
-                    borderRadius: 8,
-                    backgroundColor: theme.primaryBackground
+                    borderRadius: 16,
+                    // Grey on the white request header card and on grey cards alike
+                    backgroundColor: theme.fill
                   }
                 ]}
               >

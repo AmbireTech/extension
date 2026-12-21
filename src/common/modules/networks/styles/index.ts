@@ -3,7 +3,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 import { isMobile } from '@common/config/env'
 import spacings, { SPACING_MI, SPACING_SM, SPACING_TY, SPACING_XL } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -21,7 +21,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.phSm,
       ...spacings.pvSm,
       marginBottom: isMobile ? 0 : SPACING_MI / 2,
-      borderRadius: BORDER_RADIUS_PRIMARY
+      borderRadius: BORDER_RADIUS_CARD
     },
     noKebabNetwork: {
       paddingRight: isMobile ? SPACING_SM : SPACING_XL + SPACING_TY

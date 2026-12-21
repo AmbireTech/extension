@@ -42,11 +42,10 @@ const SafeImportByOwnerScreen = () => {
   const { theme } = useTheme()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
           title={t('Import Safe by owner')}
@@ -72,9 +71,6 @@ const SafeImportByOwnerScreen = () => {
                     // The onboarding panel is too narrow to fit a full address
                     withShortenedAddresses
                     includeSelectedAccount
-                    // The parent has the same color as the default input background, so use the focused
-                    // input color to keep the input visible and the same before and after focus
-                    inputBackgroundColor={theme.tertiaryBackground}
                     // Nothing can be searched until the user turns sync back on
                     disabled={!isSafeApiEnabled}
                   />
@@ -129,10 +125,8 @@ const SafeImportByOwnerScreen = () => {
                 <View style={spacings.mvTy}>
                   <Alert
                     type="warning"
-                    title={t("Don't add accounts you don't recognize")}
+                    text={t("Don't add accounts you don't recognize")}
                     style={{ maxWidth: '100%' }}
-                    titleWeight="light"
-                    size="sm"
                   />
                 </View>
               )}

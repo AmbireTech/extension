@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
 
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
@@ -63,7 +63,12 @@ const SpeedUpStatus = ({ sentAt, isCompleted, isCancel }: Props) => {
         testID="speed-up-status-completed"
         style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtMi]}
       >
-        <CheckIcon width={14} height={14} color={theme.successDecorative} style={spacings.mrMi} />
+        <CheckCircleIcon
+          width={14}
+          height={14}
+          color={theme.successDecorative}
+          style={spacings.mrTy}
+        />
         <Text fontSize={12} appearance="successText" numberOfLines={1}>
           {isCancel
             ? t('Completed · it can no longer be canceled')

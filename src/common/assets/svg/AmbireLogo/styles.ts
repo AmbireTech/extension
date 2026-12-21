@@ -12,7 +12,9 @@ const getStyles = (theme: ThemeProps) => {
     wrapper: {
       width: 96,
       height: 96,
-      borderRadius: 16,
+      // The Ambire logo tile: the iOS continuous corner at 22.37% of the size
+      borderRadius: 96 * 0.2237,
+      borderCurve: 'continuous',
       backgroundColor: theme.secondaryBackground,
       ...flexbox.alignCenter,
       ...flexbox.justifyCenter

@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 
 import CloseIcon from '@common/assets/svg/CloseIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
+import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { DISABLED_OPACITY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from '../styles'
@@ -25,6 +27,7 @@ type SelectedMenuOptionProps = Pick<
   | 'hoveredSelectStyle'
   | 'selectBorderWrapperStyle'
   | 'size'
+  | 'hasRoundIcon'
 > & {
   isMenuOpen: boolean
   selectRef: React.RefObject<View>
@@ -43,7 +46,8 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
   selectStyle,
   hoveredSelectStyle,
   selectBorderWrapperStyle,
-  size
+  size,
+  hasRoundIcon
 }) => {
   const { t } = useTranslation()
   const { theme, styles, themeType } = useTheme(getStyles)
@@ -62,7 +66,7 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
       style={[
         styles.selectBorderWrapper,
         // @ts-ignore
-        disabled && { opacity: 0.6, cursor: 'default' },
+        disabled && { opacity: DISABLED_OPACITY, cursor: 'default' },
         selectBorderWrapperStyle
       ]}
       onPress={onPressWrapped}
@@ -73,6 +77,11 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
           style={[
             styles.select,
             size && styles[`${size}Select`],
+            // An open full select is outlined like a focused text field
+            isMenuOpen && size === 'md' && { borderColor: theme.primaryAccent },
+            // A round icon sits as far from the field's round end as from its top, like the
+            // recipient's avatar. The chevron stays as far in as a field's text
+            (!!value?.icon || hasRoundIcon) && size === 'md' && { paddingLeft: SPACING_TY },
             selectStyle,
             (hovered || isMenuOpen) && hoveredSelectStyle
           ]}
@@ -86,13 +95,16 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
             )}
           </View>
           {withClearButton ? (
-            <Pressable onPress={() => !!clearValue && clearValue()}>
-              <CloseIcon width={12} height={12} strokeWidth="1.75" />
-            </Pressable>
+            <IconButton
+              size="small"
+              onPress={() => !!clearValue && clearValue()}
+              accessibilityLabel={t('Clear')}
+              icon={<CloseIcon width={8} height={8} color={theme.secondaryText} />}
+            />
           ) : (
             <>
-              {!!isMenuOpen && <UpArrowIcon />}
-              {!isMenuOpen && <DownArrowIcon />}
+              {!!isMenuOpen && <ChevronUpIcon />}
+              {!isMenuOpen && <ChevronDownIcon />}
             </>
           )}
         </View>

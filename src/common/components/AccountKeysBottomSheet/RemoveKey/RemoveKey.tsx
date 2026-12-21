@@ -21,8 +21,8 @@ import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { ACCOUNT_AVATAR_SIZE } from '@common/modules/account-select/components/Account/styles'
 import { playHaptic } from '@common/services/haptics'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import joinNames from '@common/utils/joinNames'
@@ -187,10 +187,10 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
         style={[
           flexbox.directionRow,
           flexbox.alignCenter,
-          spacings.phSm,
+          spacings.ph,
           spacings.pvSm,
           spacings.mbLg,
-          common.borderRadiusPrimary,
+          { borderRadius: BORDER_RADIUS_CARD },
           { backgroundColor: theme.secondaryBackground }
         ]}
       >
@@ -201,7 +201,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
               ? t('Private key')
               : [deviceName, storedKey?.meta?.deviceModel].filter(Boolean).join(' · ')}
           </Text>
-          <Text fontSize={13} appearance="secondaryText">
+          <Text fontSize={14} appearance="secondaryText">
             {shortenAddress(keyToRemove.addr, 13)}
           </Text>
         </View>
@@ -209,7 +209,7 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
 
       {!!affectedAccounts.length && (
         <View style={spacings.mbLg}>
-          <Text fontSize={13} weight="medium" appearance="secondaryText" style={spacings.mbTy}>
+          <Text fontSize={14} weight="medium" appearance="secondaryText" style={spacings.mbTy}>
             {affectedAccounts.length === 1
               ? t('Will be removed from 1 account')
               : t('Will be removed from {{count}} accounts', { count: affectedAccounts.length })}
@@ -219,11 +219,10 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
             <View
               key={account.addr}
               style={[
-                spacings.plSm,
-                spacings.prTy,
-                spacings.pvTy,
+                { padding: SPACING_SM },
                 spacings.mbTy,
-                common.borderRadiusPrimary,
+                // Like the account cards: 12 around the 36 avatar, concentric with it
+                { borderRadius: getPillRadius(ACCOUNT_AVATAR_SIZE) + SPACING_SM },
                 { backgroundColor: theme.secondaryBackground }
               ]}
             >
@@ -249,18 +248,13 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
               {(becomesViewOnly || !!keysLeft) && (
                 <>
                   {/* A view rather than a border, as per-side borders can leave stray lines on native */}
-                  <View
-                    style={[spacings.mvTy, { height: 1, backgroundColor: theme.secondaryBorder }]}
-                  />
+                  <View style={[spacings.mvSm, { height: 1, backgroundColor: theme.separator }]} />
                   <View style={flexbox.directionRow}>
                     {becomesViewOnly ? (
                       <Badge type="warning" text={t('Will become view-only after removal')} />
                     ) : (
                       <Badge
                         type="default"
-                        // Stands out from the card in either theme, like the balance badge on the
-                        // account select screen
-                        style={{ backgroundColor: theme.primaryBackground }}
                         text={
                           account.safeCreation
                             ? keysLeft === 1
@@ -283,31 +277,23 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
       {isLostWithoutBackup ? (
         <Alert
           type="error"
-          size="sm"
           style={spacings.mbLg}
           title={
             viewOnlyNames
               ? t("Without a backup, you'll lose access to {{names}}.", { names: viewOnlyNames })
               : t("Without a backup, you won't be able to add this key again.")
           }
-        >
-          <Button
-            type="secondary"
-            size="small"
-            text={t('Export key')}
-            onPress={onExportPress}
-            hasBottomSpacing={false}
-            style={[spacings.mtSm, { alignSelf: 'flex-start', height: 32 }]}
-          >
-            <ExportIcon style={spacings.mlTy} color={theme.primaryAccent} width={16} height={16} />
-          </Button>
-        </Alert>
+          buttonProps={{
+            text: t('Export key'),
+            onPress: onExportPress,
+            children: <ExportIcon width={16} height={16} />
+          }}
+        />
       ) : (
         <>
           {!!viewOnlyNames && (
             <Alert
               type="warning"
-              size="sm"
               style={spacings.mbSm}
               title={t('{{names}} will become view-only.', { names: viewOnlyNames })}
               text={t(
@@ -317,17 +303,14 @@ const RemoveKey: FC<Props> = ({ keyToRemove, onCancel, onRemoved, onExportPress 
           )}
           <Alert
             type="info"
-            size="sm"
             style={spacings.mbLg}
             title={
-              <Text fontSize={13} weight="semiBold" appearance="primaryText">
-                {isPrivateKey
-                  ? t('You can import this key again from your saved recovery phrase.')
-                  : t(
-                      'The key stays on your {{device}} device. You can import it again at any time.',
-                      { device: deviceName }
-                    )}
-              </Text>
+              isPrivateKey
+                ? t('You can import this key again from your saved recovery phrase.')
+                : t(
+                    'The key stays on your {{device}} device. You can import it again at any time.',
+                    { device: deviceName }
+                  )
             }
           />
         </>

@@ -1,13 +1,14 @@
 import React, { FC } from 'react'
 import { Animated, ViewStyle } from 'react-native'
 
-import SafeIcon from '@common/assets/svg/SafeIcon'
+import SafeLogo from '@common/assets/svg/SafeLogo'
 import BADGE_PRESETS from '@common/components/BadgeWithPreset/presets'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import { SPACING_MI } from '@common/styles/spacings'
+import flexbox from '@common/styles/utils/flexbox'
 import { THEME_TYPES } from '@common/styles/themeConfig'
 
 /** About as tall as the smart account badge's label with its padding, for each avatar size */
@@ -44,6 +45,10 @@ const TypeBadge: FC<Props> = ({
     ringColor ??
     (themeType === THEME_TYPES.DARK ? theme.secondaryBackground : theme.primaryBackground)
 
+  const safeIconSize = SAFE_BADGE_ICON_SIZES[size === 'big' ? 'big' : 'small']
+  // The icon and the 2px ring on each side
+  const badgeSize = safeIconSize + 4
+
   if (smartAccountType === 'Ambire') {
     return (
       <Animated.View
@@ -56,11 +61,13 @@ const TypeBadge: FC<Props> = ({
           position: 'absolute',
           left: -SPACING_MI,
           top: -SPACING_MI,
-          paddingHorizontal: 3,
-          paddingVertical: 2,
+          // The same circle as the Safe badge, with the letters centered in it
+          minWidth: badgeSize,
+          height: badgeSize,
+          ...flexbox.center,
           backgroundColor: theme.successDecorative,
           zIndex: 2,
-          borderRadius: 50,
+          borderRadius: badgeSize / 2,
           borderWidth: 2,
           borderColor: badgeRingColor
         }}
@@ -78,8 +85,6 @@ const TypeBadge: FC<Props> = ({
     )
   }
 
-  const safeIconSize = SAFE_BADGE_ICON_SIZES[size === 'big' ? 'big' : 'small']
-
   return (
     <Animated.View
       dataSet={createGlobalTooltipDataSet({
@@ -95,7 +100,7 @@ const TypeBadge: FC<Props> = ({
         left: -SPACING_MI,
         top: -SPACING_MI,
         zIndex: 2,
-        borderRadius: 50,
+        borderRadius: badgeSize / 2,
         borderWidth: 2,
         borderColor: badgeRingColor,
         // Filled like the ring, so the avatar does not show through where the edge of the
@@ -104,7 +109,7 @@ const TypeBadge: FC<Props> = ({
       }}
     >
       {/* The icon is a green disc of its own, so it needs no background around it */}
-      <SafeIcon width={safeIconSize} height={safeIconSize} />
+      <SafeLogo width={safeIconSize} height={safeIconSize} />
     </Animated.View>
   )
 }

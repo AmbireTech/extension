@@ -1,12 +1,21 @@
-import { baParams, SA_ADDRESS } from 'constants/env'
+import { BA_ADDRESS, SA_ADDRESS, saParams } from 'constants/env'
 import mainConstants from 'constants/mainConstants'
 import tokens from 'constants/tokens'
+import { formatUnits, parseUnits } from 'ethers'
 import { test } from 'fixtures/pageObjects'
+
+import { expect } from '@playwright/test'
 
 import { runAddManualNetworkFlow, runChainlistFlow } from '../../flows/networkManagementFlow'
 import { runSwapBatchFlow, runSwapFlow, runSwapProceedFlow } from '../../flows/swapAndBridgeFlow'
 import { runBatchTransferFlow, runSimpleTransferFlow } from '../../flows/transferFlow'
+import { DEFAULT_SEND_AMOUNT } from '../../pages/transferPage'
 import { PageManager } from '../../pages/utils/page_instances'
+
+const USDC_DECIMALS = 6
+
+/** The test wallet that holds both accounts, with the Basic Account selected. */
+const bothAccountsParams = { ...saParams, envSelectedAccount: BA_ADDRESS }
 
 let sharedPages: PageManager
 
@@ -20,7 +29,7 @@ test.describe('sharedState', { tag: ['@sharedState', '@tx', '@txBasicAccount'] }
   test.describe.configure({ mode: 'default' })
 
   test.beforeAll(async ({ pages }) => {
-    await pages.initWithStorage(baParams)
+    await pages.initWithStorage(bothAccountsParams)
     sharedPages = pages
   })
 
@@ -32,14 +41,66 @@ test.describe('sharedState', { tag: ['@sharedState', '@tx', '@txBasicAccount'] }
     })
 
     test('should send a transaction and pay with the current account gas tank', async () => {
+      const { dashboard } = sharedPages
+      // On Base a node can report the block of the transaction and still return the old balances
+      const sendToken = tokens.usdc.base!
+      let senderBalance: string
+      let recipientBalance: string
+
+      await test.step('read the balances of both accounts', async () => {
+        await dashboard.selectAccount(SA_ADDRESS)
+        await dashboard.openLoadedDashboard()
+        recipientBalance = await dashboard.getExactTokenBalance(sendToken)
+
+        await dashboard.selectAccount(BA_ADDRESS)
+        await dashboard.openLoadedDashboard()
+        senderBalance = await dashboard.getExactTokenBalance(sendToken)
+      })
+
       await runSimpleTransferFlow({
         pages: sharedPages,
-        sendToken: tokens.usdc.optimism,
+        sendToken,
         recipientAddress: SA_ADDRESS,
         feeToken: tokens.usdc.ethereum,
         payWithGasTank: true,
         message: 'Transfer done!',
-        broadcast: 'real'
+        broadcast: 'real',
+        onConfirmed: async (broadcastMode) => {
+          // A mocked transaction is not on any chain, so it changes no balance
+          const balanceStep = broadcastMode === 'mocked' ? test.step.skip : test.step
+
+          await balanceStep('the sender has the new balance', async () => {
+            const expectedBalance = formatUnits(
+              parseUnits(senderBalance, USDC_DECIMALS) -
+                parseUnits(DEFAULT_SEND_AMOUNT, USDC_DECIMALS),
+              USDC_DECIMALS
+            )
+
+            await dashboard.openLoadedDashboard()
+            await expect(
+              dashboard.confirmingMark(sendToken),
+              'the sent amount is no longer confirming'
+            ).toHaveCount(0)
+            await expect
+              .poll(() => dashboard.getExactTokenBalance(sendToken), {
+                message: `the sender's USDC on Base after it sent ${DEFAULT_SEND_AMOUNT} of ${senderBalance}`
+              })
+              .toBe(expectedBalance)
+          })
+
+          await balanceStep('the recipient has a new balance', async () => {
+            await dashboard.selectAccount(SA_ADDRESS)
+            // Other tests move the funds of this account at the same time, so the exact balance is
+            // not known
+            await expect
+              .poll(() => dashboard.getExactTokenBalance(sendToken), {
+                message: "the recipient's USDC on Base after the transfer"
+              })
+              .not.toBe(recipientBalance)
+
+            await dashboard.selectAccount(BA_ADDRESS)
+          })
+        }
       })
     })
 

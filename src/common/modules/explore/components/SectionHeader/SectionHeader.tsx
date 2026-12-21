@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
-import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
+import IconButton, { ICON_BUTTON_SIZES } from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -15,12 +15,14 @@ type Props = {
   onPress: () => void
   // Icon-button revealed on hover (e.g. clear recents, disconnect connected apps)
   actionIcon?: React.ReactNode
+  actionLabel?: string
   onActionPress?: () => void
 }
 
-const SectionHeader = ({ icon, title, onPress, actionIcon, onActionPress }: Props) => {
+const SectionHeader = ({ icon, title, onPress, actionIcon, actionLabel, onActionPress }: Props) => {
   const { theme } = useTheme()
   const [isHovered, setIsHovered] = useState(false)
+  const hasAction = !!actionIcon && !!actionLabel && !!onActionPress
   const [bindAnim, animStyle] = useCustomHover({
     property: 'opacity',
     values: { from: 1, to: 0.7 }
@@ -42,7 +44,14 @@ const SectionHeader = ({ icon, title, onPress, actionIcon, onActionPress }: Prop
       <AnimatedPressable
         {...bindAnim}
         onPress={onPress}
-        style={[flexbox.directionRow, flexbox.alignCenter, animStyle, flexbox.flex1]}
+        style={[
+          flexbox.directionRow,
+          flexbox.alignCenter,
+          animStyle,
+          flexbox.flex1,
+          // As tall as the action button, so the header keeps its height when hover reveals it
+          hasAction && { minHeight: ICON_BUTTON_SIZES.large }
+        ]}
       >
         {icon}
         <Text
@@ -54,12 +63,10 @@ const SectionHeader = ({ icon, title, onPress, actionIcon, onActionPress }: Prop
           {title}
         </Text>
 
-        <RightArrowIcon style={spacings.mlSm} />
+        <ChevronRightIcon style={spacings.mlSm} />
       </AnimatedPressable>
-      {actionIcon && onActionPress && isHovered && (
-        <Pressable onPress={onActionPress} hitSlop={8}>
-          {actionIcon}
-        </Pressable>
+      {hasAction && isHovered && (
+        <IconButton icon={actionIcon} accessibilityLabel={actionLabel} onPress={onActionPress} />
       )}
     </View>
   )

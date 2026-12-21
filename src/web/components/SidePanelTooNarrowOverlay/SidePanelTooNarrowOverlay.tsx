@@ -55,7 +55,7 @@ const SidePanelTooNarrowOverlay = () => {
 
   return (
     <SidePanelEmptyState
-      style={[StyleSheet.absoluteFill, { zIndex: 1000, backgroundColor: theme.primaryBackground }]}
+      style={[StyleSheet.absoluteFill, { zIndex: 1000, backgroundColor: theme.pageBackground }]}
       icon={
         <SidePanelOpenIcon
           width={48}

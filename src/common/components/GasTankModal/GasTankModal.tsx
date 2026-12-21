@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { SelectedAccountPortfolio } from '@ambire-common/interfaces/selectedAccount'
-import TopUpIcon from '@common/assets/svg/TopUpIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
@@ -145,7 +145,6 @@ const GasTankModal = ({ modalRef, handleClose, portfolio, account }: Props) => {
       ) : (
         <Alert
           type="info"
-          size="sm"
           title={t('Enable the gas tank right now!')}
           text={enableGasTankText}
           style={spacings.mbSm}
@@ -213,7 +212,7 @@ const GasTankModal = ({ modalRef, handleClose, portfolio, account }: Props) => {
             onPress={() => navigate('top-up-gas-tank')}
             childrenPosition="left"
           >
-            <TopUpIcon color={theme.onAccent} width={24} height={24} style={spacings.mrMi} />
+            <PlusCircleIcon color={theme.onAccent} width={20} height={20} />
           </Button>
         </FooterGlassView>
       )}

@@ -5,16 +5,17 @@ import { Pressable } from 'react-native'
 import { getCoinGeckoTokenApiUrl, getCoinGeckoTokenUrl } from '@ambire-common/consts/coingecko'
 import { Network } from '@ambire-common/interfaces/network'
 import { CustomToken } from '@ambire-common/libs/portfolio/customToken'
-import CoingeckoIcon from '@common/assets/svg/CoingeckoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CoingeckoLogo from '@common/assets/svg/CoingeckoLogo'
+import CheckIcon from '@common/assets/svg/CheckIcon'
+import Badge from '@common/components/Badge'
 import Spinner from '@common/components/Spinner'
-import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
-import spacings from '@common/styles/spacings'
 import { openInTab } from '@common/utils/links'
 
-import getStyles from './styles'
+// The badge's own icon size, and the gap between its two icons
+const BADGE_ICON_SIZE = 12
+const BADGE_ICON_GAP = 2
 
 type Props = {
   text: string
@@ -24,7 +25,6 @@ type Props = {
 }
 
 const CoingeckoConfirmedBadge = ({ text, address, network, containerStyle }: Props) => {
-  const { styles } = useTheme(getStyles)
   const { addToast } = useToast()
   const { theme } = useTheme()
   const { t } = useTranslation()
@@ -65,12 +65,11 @@ const CoingeckoConfirmedBadge = ({ text, address, network, containerStyle }: Pro
   if (!coinGeckoTokenSlug) return null
 
   return (
-    <Pressable style={[styles.container, containerStyle]} onPress={onCoingeckoBadgePress}>
-      <Text weight="medium" fontSize={10} color={theme.successText} style={spacings.mrMi}>
-        {text}
-      </Text>
-      <SuccessIcon color={theme.successDecorative} width={20} height={20} withCirc={false} />
-      <CoingeckoIcon width={20} height={20} />
+    <Pressable style={containerStyle} onPress={onCoingeckoBadgePress}>
+      <Badge type="success" text={text} style={{ columnGap: BADGE_ICON_GAP }}>
+        <CheckIcon color={theme.successText} width={BADGE_ICON_SIZE} height={BADGE_ICON_SIZE} />
+        <CoingeckoLogo width={BADGE_ICON_SIZE} height={BADGE_ICON_SIZE} />
+      </Badge>
     </Pressable>
   )
 }

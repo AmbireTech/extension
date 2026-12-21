@@ -13,7 +13,7 @@ const getStyles = () =>
     // lift the footer buttons higher than the Swap & Bridge ones
     screenContent: {
       ...flexbox.flex1,
-      ...spacings.phSm
+      ...spacings.ph
     }
   })
 

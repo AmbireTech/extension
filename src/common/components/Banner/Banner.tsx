@@ -1,14 +1,13 @@
 import React, { useMemo } from 'react'
-import { StyleSheet, View, ViewStyle } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 
 import { BannerType } from '@ambire-common/interfaces/banner'
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
-import { getHeaderIconStrokeWidth } from '@common/components/HeaderButton/constants'
-import HoverablePressable from '@common/components/HoverablePressable'
+import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -28,7 +27,7 @@ const ICON_MAP: {
 } = {
   error: ErrorIcon,
   warning: WarningIcon,
-  success: SuccessIcon,
+  success: CheckCircleIcon,
   info: InfoIcon
 }
 
@@ -51,6 +50,7 @@ export interface Props {
   onCloseIconPress?: () => void
   dismissButtonText?: string
   onDismissButtonPress?: () => void
+  testID?: string
 }
 
 const Banner = React.memo(
@@ -69,7 +69,8 @@ const Banner = React.memo(
     onCloseIconPress,
     onDismissButtonPress,
     dismissButtonText,
-    onPress
+    onPress,
+    testID
   }: Props) => {
     const { t } = useTranslation()
     const { styles, theme } = useTheme(getStyles)
@@ -77,8 +78,6 @@ const Banner = React.memo(
     const hasDismissAction = !!dismissButtonText && !!onDismissButtonPress
     const hasActions = hasPrimaryAction || hasDismissAction
     const accentColor = isAccent ? theme.primaryAccent : undefined
-    // The colour the banner's buttons take, so the close button matches them
-    const bannerColor = accentColor || theme[`${type}Text`]
     const hasContentBelowTitle = !singleRow && (!!text || hasActions)
 
     const Icon = useMemo(() => {
@@ -89,6 +88,7 @@ const Banner = React.memo(
 
     return (
       <View
+        testID={testID}
         style={[
           styles.container,
           flexbox.alignStart,
@@ -120,7 +120,7 @@ const Banner = React.memo(
               height={isMobile ? 22 : 24}
               color={accentColor || theme[`${type}Text`]}
             />
-            <View style={[flexbox.flex1, isAccent ? spacings.mlSm : spacings.mlMi]}>
+            <View style={[flexbox.flex1, spacings.mlSm]}>
               <Text
                 fontSize={titleFontSize || (isMobile ? 14 : 16)}
                 weight={isAccent ? 'semiBold' : 'medium'}
@@ -160,36 +160,21 @@ const Banner = React.memo(
             </BannerButton>
           )}
           {!!onCloseIconPress && (
-            <HoverablePressable
+            <IconButton
+              surface="filled"
+              size="small"
               onPress={onCloseIconPress}
-              hitSlop={8}
-              accessibilityRole="button"
               accessibilityLabel={t('Close')}
               testID="banner-button-reject"
-            >
-              <View
-                style={[
-                  styles.closeButton,
-                  // Clear of a button on the same row, so a tap meant for one doesn't hit the other
-                  singleRow && hasActions ? spacings.mlSm : spacings.mlTy
-                ]}
-              >
-                {/* A tint of the banner's own colour, as there is no lighter token for it */}
-                <View
-                  style={[
-                    StyleSheet.absoluteFill,
-                    styles.closeButtonTint,
-                    { backgroundColor: bannerColor }
-                  ]}
-                />
+              style={spacings.mlTy}
+              icon={
                 <CloseIcon
                   width={CLOSE_ICON_SIZE}
                   height={CLOSE_ICON_SIZE}
-                  strokeWidth={String(getHeaderIconStrokeWidth(14.121, CLOSE_ICON_SIZE))}
-                  color={bannerColor}
+                  color={theme.secondaryText}
                 />
-              </View>
-            </HoverablePressable>
+              }
+            />
           )}
         </View>
 

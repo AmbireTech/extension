@@ -4,10 +4,8 @@ import { View } from 'react-native'
 
 import { AddNetworkRequestParams, Network, NetworkFeature } from '@ambire-common/interfaces/network'
 import { UserRequest } from '@ambire-common/interfaces/userRequest'
-import ArrowRightIcon from '@common/assets/svg/ArrowRightIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ArrowRightCircleFilledIcon from '@common/assets/svg/ArrowRightCircleFilledIcon'
 import Alert from '@common/components/Alert'
-import Banner from '@common/components/Banner'
 import NetworkAvailableFeatures from '@common/components/NetworkAvailableFeatures'
 import RequestingDappInfo from '@common/components/RequestingDappInfo'
 import Text from '@common/components/Text'
@@ -15,7 +13,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useDappInfo from '@common/hooks/useDappInfo'
 import useResponsiveActionWindow from '@common/hooks/useResponsiveActionWindow'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING, SPACING_MD, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import RpcCard from './RpcCard'
@@ -56,7 +54,7 @@ const UpdateChain = ({
         <Text
           weight="medium"
           fontSize={20 * responsiveSizeMultiplier}
-          style={{ marginBottom: SPACING_MD * responsiveSizeMultiplier }}
+          style={{ marginBottom: SPACING }}
         >
           {t('Update network')}
         </Text>
@@ -70,8 +68,8 @@ const UpdateChain = ({
           weight="medium"
           appearance="secondaryText"
           style={{
-            marginTop: SPACING_MD * responsiveSizeMultiplier,
-            marginBottom: SPACING * responsiveSizeMultiplier
+            marginTop: SPACING,
+            marginBottom: SPACING
           }}
         >
           {t('This site is requesting to update your default RPC')}
@@ -85,8 +83,8 @@ const UpdateChain = ({
               isTwoColumnLayout ? flexbox.directionRow : flexbox.flex1,
               isTwoColumnLayout && flexbox.justifySpaceBetween,
               {
-                marginBottom: SPACING_SM * responsiveSizeMultiplier,
-                paddingBottom: SPACING_TY * responsiveSizeMultiplier
+                marginBottom: SPACING_SM,
+                paddingBottom: SPACING_TY
               }
             ]}
           >
@@ -105,26 +103,23 @@ const UpdateChain = ({
               )}
             </RpcCard>
             {isCompactLayout ? (
-              <View
+              // The arrow of the wide layout, turned to point down at the card below
+              <ArrowRightCircleFilledIcon
                 style={{
-                  width: 32,
-                  height: 32,
-                  ...flexbox.center,
-                  backgroundColor: theme.secondaryBackground,
-                  borderRadius: 50,
                   ...spacings.mvSm,
-                  ...flexbox.alignSelfCenter
+                  ...flexbox.alignSelfCenter,
+                  transform: [{ rotate: '90deg' }]
                 }}
-              >
-                <DownArrowIcon color={theme.iconPrimary} />
-              </View>
+                containerColor={theme.secondaryBackground}
+                color={theme.iconPrimary}
+              />
             ) : (
-              <ArrowRightIcon
+              <ArrowRightCircleFilledIcon
                 style={{
                   // Align-self center, instead of aligning the parent, to avoid weird behaviour when the
                   // container is scrollable
                   alignSelf: 'center',
-                  marginHorizontal: SPACING_TY * responsiveSizeMultiplier
+                  marginHorizontal: SPACING_TY
                 }}
                 containerColor={theme.secondaryBackground}
                 color={theme.iconPrimary}
@@ -148,14 +143,13 @@ const UpdateChain = ({
           </View>
           <View
             style={{
-              marginBottom: SPACING * responsiveSizeMultiplier
+              marginBottom: SPACING
             }}
           >
-            <Banner
-              title={t(
+            <Alert
+              text={t(
                 'Make sure you trust this site and provider. You can change the RPC URL anytime in the network settings.'
               )}
-              titleFontSize={14}
               type="info"
             />
           </View>

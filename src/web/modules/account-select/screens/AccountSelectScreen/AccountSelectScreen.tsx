@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { LayoutChangeEvent, View } from 'react-native'
 
 import { Account as AccountType } from '@ambire-common/interfaces/account'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import FooterGlassView from '@common/components/FooterGlassView'
-import HeaderButton, { getHeaderIconStrokeWidth } from '@common/components/HeaderButton'
+import FooterGlassView, { FOOTER_GLASS_HEIGHT } from '@common/components/FooterGlassView'
+import HeaderButton from '@common/components/HeaderButton'
 import LayoutWrapper from '@common/components/LayoutWrapper'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
@@ -64,8 +64,6 @@ const extractTriggerAddAccountSheetParam = (search: string | undefined): boolean
 
 const ACCOUNT_OPTIONS = { markSelected: true }
 const privacyPoolsAccountKeyExtractor = (account: PrivacyPoolsAccountDisplay) => account.seedId
-/** Used until the footer has been measured */
-const FALLBACK_FOOTER_HEIGHT = 88
 
 const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
   state.account
@@ -116,7 +114,8 @@ const AccountSelectScreen = () => {
     // Under the list rather than over it, so the list needs no room for it
     if (isNarrowWebLayout) return 0
 
-    return footerHeight ? footerHeight + SPACING_SM : FALLBACK_FOOTER_HEIGHT
+    // Estimated as the footer it measures, so a list scrolled to its end doesn't move once it does
+    return (footerHeight || FOOTER_GLASS_HEIGHT) + SPACING_SM
   }
   const listBottomInset = getListBottomInset()
   const {
@@ -173,6 +172,7 @@ const AccountSelectScreen = () => {
           onSelect={onAccountSelect}
           account={acc}
           withSettings={false}
+          isOnPage
           options={ACCOUNT_OPTIONS}
           maxAccountAddrLength={32}
           onExtraHeightChange={onAccountExtraHeightChange}
@@ -247,7 +247,7 @@ const AccountSelectScreen = () => {
       childrenPosition="left"
       style={isNarrowWebLayout ? { width: '100%' } : flexbox.flex1}
     >
-      <AddCircularIcon width={24} height={24} color={theme.onAccent} style={spacings.mrTy} />
+      <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
     </Button>
   )
   const syncWithMobileButton = (
@@ -263,7 +263,7 @@ const AccountSelectScreen = () => {
       // rows. The primary action next to it takes whatever is left.
       style={isNarrowWebLayout ? { width: '100%' } : spacings.mr}
     >
-      <SyncIcon width={24} height={24} color={theme.primaryText} style={spacings.mrTy} />
+      <SyncIcon width={20} height={20} color={theme.primaryText} />
     </Button>
   )
 
@@ -271,19 +271,12 @@ const AccountSelectScreen = () => {
     <LayoutWrapper>
       <HeaderWithTitle>
         <HeaderButton
-          icon={
-            <SettingsIcon
-              width={22}
-              height={22}
-              strokeWidth={getHeaderIconStrokeWidth(28, 22)}
-              color={theme.primaryText}
-            />
-          }
+          icon={<SettingsIcon width={24} height={24} color={theme.primaryText} />}
           accessibilityLabel={t('Accounts settings')}
           onPress={() => navigate(WEB_ROUTES.accountsSettings)}
         />
       </HeaderWithTitle>
-      <View style={[spacings.pt, spacings.phSm, flexbox.flex1]} ref={accountsContainerRef}>
+      <View style={[spacings.pt, spacings.ph, flexbox.flex1]} ref={accountsContainerRef}>
         <Search autoFocus control={control} style={styles.searchBar} />
         {isPrivacyPoolsSupported && (
           <AccountsTabs activeTab={activeTab} onTabChange={setActiveTab} />

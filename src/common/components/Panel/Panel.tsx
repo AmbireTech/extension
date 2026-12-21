@@ -3,11 +3,9 @@ import { TextStyle, View, ViewProps, ViewStyle } from 'react-native'
 
 import HeaderButton, { HEADER_BUTTON_SIZE } from '@common/components/HeaderButton'
 import Text from '@common/components/Text'
-import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
-import { WindowSizes } from '@common/hooks/useWindowSize/types'
-import spacings, { SPACING_3XL, SPACING_LG, SPACING_SM, SPACING_XL } from '@common/styles/spacings'
+import spacings, { CARD_PADDING, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -16,7 +14,6 @@ import getStyles from './styles'
 export interface PanelProps extends ViewProps {
   type?: 'default' | 'onboarding'
   title?: string | ReactNode
-  spacingsSize?: 'small' | 'large'
   withBackButton?: boolean
   onBackButtonPress?: () => void
   step?: number
@@ -28,23 +25,8 @@ export interface PanelProps extends ViewProps {
   titleContainerStyle?: ViewStyle
 }
 
-export const getPanelPaddings = (
-  maxWidthSize: (size: WindowSizes) => boolean,
-  spacingsSize: 'small' | 'large' = 'large'
-) => {
-  return {
-    paddingHorizontal: isMobile
-      ? SPACING_SM
-      : maxWidthSize('xl') && spacingsSize === 'large'
-        ? SPACING_3XL
-        : SPACING_LG,
-    paddingVertical: isMobile
-      ? SPACING_SM
-      : maxWidthSize('xl') && spacingsSize === 'large'
-        ? SPACING_XL
-        : SPACING_LG
-  }
-}
+/** A card's padding, also the extension tab card's content margin */
+const PANEL_PADDING_STYLE = { padding: CARD_PADDING }
 
 const PanelBackButton = ({
   onPress,
@@ -88,7 +70,6 @@ const Panel: React.FC<PanelProps> = ({
   title,
   children,
   style,
-  spacingsSize = 'large',
   withBackButton,
   onBackButtonPress = () => {},
   step = 0,
@@ -111,7 +92,7 @@ const Panel: React.FC<PanelProps> = ({
             styles.progress,
             index > 0 ? spacings.mlMi : undefined,
             {
-              backgroundColor: index < step ? theme.successDecorative : theme.tertiaryBackground
+              backgroundColor: index < step ? theme.successDecorative : theme.fill
             }
           ]}
         />
@@ -139,7 +120,7 @@ const Panel: React.FC<PanelProps> = ({
         <View
           style={[
             styles.innerContainer,
-            getPanelPaddings(maxWidthSize, spacingsSize),
+            PANEL_PADDING_STYLE,
             {
               width: '100%',
               maxWidth: panelWidth,
@@ -154,7 +135,8 @@ const Panel: React.FC<PanelProps> = ({
               style={[
                 flexbox.directionRow,
                 flexbox.alignCenter,
-                spacings.mb2Xl,
+                spacings.mb,
+                { columnGap: SPACING_TY },
                 titleContainerStyle
               ]}
             >
@@ -170,17 +152,13 @@ const Panel: React.FC<PanelProps> = ({
   }
 
   return (
-    <View
-      ref={panelRef}
-      style={[styles.container, getPanelPaddings(maxWidthSize, spacingsSize), style]}
-      {...rest}
-    >
+    <View ref={panelRef} style={[styles.container, PANEL_PADDING_STYLE, style]} {...rest}>
       {!!title && (
         <Text
           fontSize={maxWidthSize('xl') ? 20 : 18}
           weight="medium"
           appearance="primaryText"
-          style={maxWidthSize('xl') ? spacings.mbXl : spacings.mbMd}
+          style={spacings.mb}
           numberOfLines={1}
         >
           {title}

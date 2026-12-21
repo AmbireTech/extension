@@ -8,7 +8,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 
-import getStyles from './styles'
+import getStyles, { BUY_WALLET_WRAPPER_RADIUS } from './styles'
 
 interface Props {
   onBuyWalletPress: () => void
@@ -27,7 +27,7 @@ const EmptyState = ({ onBuyWalletPress }: Props) => {
       <Text fontSize={16} style={styles.emptyText}>
         {t('You don’t have any $WALLET or stkWALLET tokens in your portfolio.')}
       </Text>
-      <GlassView borderRadius={32} cssStyle={{ overflow: 'hidden' }}>
+      <GlassView borderRadius={BUY_WALLET_WRAPPER_RADIUS} cssStyle={{ overflow: 'hidden' }}>
         <View style={styles.buyWalletWrapper}>
           <Button
             type="primary"

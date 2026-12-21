@@ -2,7 +2,7 @@ import React, { FC, useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
-import PendingToBeConfirmedIcon from '@common/assets/svg/PendingToBeConfirmedIcon'
+import ClockIcon from '@common/assets/svg/ClockIcon'
 import Text from '@common/components/Text'
 import TokenIcon from '@common/components/TokenIcon'
 import { useTranslation } from '@common/config/localization'
@@ -16,7 +16,7 @@ import getTokenItemStyles from '@common/modules/dashboard/components/Tokens/Toke
 import getAndFormatTokenDetails from '@common/modules/dashboard/helpers/getTokenDetails'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { privateValue } from '@common/utils/ui'
 import { PrivacyPoolsBalanceDisplay } from '@web/modules/privacy-pools/hooks/usePrivacyPools/usePrivacyPools'
@@ -68,7 +68,7 @@ const PrivacyPoolsTokenItem: FC<{ balance: PrivacyPoolsBalanceDisplay }> = ({ ba
   const textColor = isPending ? theme.infoText : theme.primaryText
 
   const containerStyle = useMemo(
-    () => [styles.container, { borderRadius: BORDER_RADIUS_PRIMARY }, animStyle],
+    () => [styles.container, { borderRadius: BORDER_RADIUS_CARD }, animStyle],
     [styles.container, animStyle]
   )
 
@@ -158,7 +158,7 @@ const PrivacyPoolsTokenItem: FC<{ balance: PrivacyPoolsBalanceDisplay }> = ({ ba
                 label="confirming"
                 backgroundColor={theme.infoBackground}
                 textColor={theme.infoText}
-                Icon={PendingToBeConfirmedIcon}
+                Icon={ClockIcon}
               />
             )}
             {!!pendingAmount && (

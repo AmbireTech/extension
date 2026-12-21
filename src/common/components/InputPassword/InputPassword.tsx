@@ -1,30 +1,37 @@
 import React, { useState } from 'react'
 
-import InvisibilityIcon from '@common/assets/svg/InvisibilityIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import EyeSlashIcon from '@common/assets/svg/EyeSlashIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
+import IconButton, { getFieldIconButtonSurface } from '@common/components/IconButton'
 import Input, { InputProps } from '@common/components/Input'
+import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
+import spacings from '@common/styles/spacings'
 
 interface Props extends InputProps {}
 
 const InputPassword: React.FC<Props> = ({ onChangeText, ...rest }) => {
   const { theme } = useTheme()
+  const { t } = useTranslation()
   const [secureTextEntry, setSecureTextEntry] = useState(true)
 
   const handleToggleSecureTextEntry = () => setSecureTextEntry(!secureTextEntry)
+  const VisibilityToggleIcon = secureTextEntry ? EyeIcon : EyeSlashIcon
 
   return (
     <Input
       secureTextEntry={secureTextEntry}
       autoCorrect={false}
-      button={
-        secureTextEntry ? (
-          <VisibilityIcon color={theme.secondaryText} />
-        ) : (
-          <InvisibilityIcon color={theme.secondaryText} />
-        )
+      childrenBeforeButtons={
+        <IconButton
+          size="small"
+          surface={getFieldIconButtonSurface(theme, rest.backgroundColor)}
+          onPress={handleToggleSecureTextEntry}
+          accessibilityLabel={secureTextEntry ? t('Show password') : t('Hide password')}
+          style={spacings.mrTy}
+          icon={<VisibilityToggleIcon width={16} height={16} color={theme.secondaryText} />}
+        />
       }
-      onButtonPress={handleToggleSecureTextEntry}
       onChangeText={onChangeText}
       {...rest}
     />

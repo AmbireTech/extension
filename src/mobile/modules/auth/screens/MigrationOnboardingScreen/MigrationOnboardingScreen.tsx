@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { Carousel, CarouselRef } from 'react-native-reanimated-carousel'
 
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -144,7 +144,7 @@ const MigrationOnboardingScreen = () => {
               weight="medium"
               appearance="primaryAccent"
               underline
-              style={spacings.mtMd}
+              style={spacings.mt}
               onPress={() => openInTab({ url: LEARN_MORE_URL })}
             >
               {t('Read more')} ›
@@ -223,11 +223,7 @@ const MigrationOnboardingScreen = () => {
               style={styles.heroBackground}
             />
             <View style={styles.heroContent}>
-              <AmbireLogoWithBackgroundAndLogotype
-                withText={false}
-                color="#fff"
-                style={spacings.mbSm}
-              />
+              <AmbireLogoTile withText={false} color="#fff" style={spacings.mbSm} />
               <Text
                 fontSize={28}
                 weight="semiBold"

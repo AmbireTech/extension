@@ -39,8 +39,8 @@ const WalletStakingCard = () => {
   const [bindAnimation, animatedStyle] = useCustomHover({
     property: 'backgroundColor',
     values: {
-      from: theme.secondaryBackground,
-      to: theme.tertiaryBackground
+      from: theme.primaryBackground,
+      to: theme.secondaryBackground
     }
   })
 

@@ -16,7 +16,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     gasTankIconWrapper: {
       backgroundColor: theme.accentTint,
-      borderRadius: 50,
+      borderRadius: 16,
       width: 32,
       height: 32,
       ...flexbox.center

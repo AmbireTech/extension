@@ -29,7 +29,7 @@ type Props = {
   onRecipientAddressUnknownAgree?: () => void
 }
 
-const { isRequestWindow, isSidePanel } = getUiType()
+const { isRequestWindow } = getUiType()
 
 const Buttons: FC<Props> = ({
   signAccountOpErrors,
@@ -152,7 +152,7 @@ const Buttons: FC<Props> = ({
         infoTooltip={startBatchingInfo}
         size="regular"
         disabled={startBatchingDisabled}
-        type={isSidePanel ? 'tertiary' : 'secondary'}
+        type="secondary"
         style={isCompactLayout ? { width: '100%' } : { minWidth: 160, ...spacings.phMd }}
         onPress={() => {
           if (isLocalStateOutOfSync) return

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View, ViewStyle } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
+import AmbireLogoMono from '@common/assets/svg/AmbireLogoMono'
 import DashboardIcon from '@common/assets/svg/DashboardIcon'
-import GlassView from '@common/components/GlassView'
+import HeaderButton from '@common/components/HeaderButton'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
 import useNavigation from '@common/hooks/useNavigation'
@@ -14,10 +14,10 @@ import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import SettingsLink from '@common/modules/settings/components/SettingsLink'
 import SettingsSearch from '@common/modules/settings/components/SettingsSearch'
 import useSettingsPages from '@common/modules/settings/hooks/useSettingsPages'
-import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
+import { getSettingsCardStyle } from '../../contexts/SettingsRoutesContext/styles'
 import getStyles from './styles'
 
 // Fills the rest of the sidebar, so the links below the search still scroll
@@ -45,44 +45,35 @@ const Sidebar = ({ activeLink }: { activeLink?: string }) => {
     }
   }, [isDashboardPreviousPage, isTransferPreviousPage, validBackRoute])
 
-  const glassViewStyle: ViewStyle & React.CSSProperties = {
-    flexDirection: 'column',
-    paddingLeft: SPACING_TY,
-    paddingBottom: SPACING_TY,
-    paddingRight: SPACING_TY,
-    height: '100%',
-    display: 'flex'
-  }
-
   return (
-    <View
-      style={{
-        ...spacings.pbLg,
-        ...spacings.mlTy,
-        ...spacings.mvTy,
-        height: '100%',
-        position: 'relative'
-      }}
-    >
-      <GlassView cssStyle={glassViewStyle} style={glassViewStyle}>
+    <View style={{ ...spacings.ml, height: '100%', position: 'relative' }}>
+      <View
+        style={[
+          getSettingsCardStyle(theme),
+          {
+            flexDirection: 'column',
+            paddingLeft: SPACING_TY,
+            paddingBottom: SPACING_TY,
+            paddingRight: SPACING_TY,
+            height: '100%'
+          }
+        ]}
+      >
         <View style={styles.settingsTitleWrapper}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <AmbireLogoSquare width={28} height={28} color={theme.neutral900} />
+            <AmbireLogoMono width={28} height={28} color={theme.neutral900} />
             <Text fontSize={20} style={spacings.mlMi} weight="semiBold">
               {t('Settings')}
             </Text>
           </View>
           {!!validBackRoute && (
-            <Pressable
-              style={{ width: BUTTON_HEIGHT, height: BUTTON_HEIGHT, ...flexbox.center }}
+            <HeaderButton
+              icon={<DashboardIcon width={24} height={24} color={theme.primaryText} />}
+              accessibilityLabel={t('Dashboard')}
               onPress={() => {
                 navigate(WEB_ROUTES.dashboard)
               }}
-            >
-              {({ hovered }: any) => (
-                <DashboardIcon color={hovered ? theme.primaryText : theme.iconPrimary} />
-              )}
-            </Pressable>
+            />
           )}
         </View>
         <SettingsSearch style={SETTINGS_SEARCH_STYLE}>
@@ -118,7 +109,7 @@ const Sidebar = ({ activeLink }: { activeLink?: string }) => {
             })}
           </ScrollableWrapper>
         </SettingsSearch>
-      </GlassView>
+      </View>
     </View>
   )
 }

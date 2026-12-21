@@ -569,6 +569,7 @@ const EarlierPendingTransaction = ({
       }
 
     return {
+      testID: 'replace-pending-transaction',
       text: t('Replace pending'),
       onPress: handleReplace,
       disabled: !!replacementInProgress
@@ -589,7 +590,6 @@ const EarlierPendingTransaction = ({
     <>
       <Alert
         type="info"
-        size="sm"
         title={alertTitle}
         text={alertText}
         buttonProps={isWaitingForReplacement ? undefined : alertButtonProps}
@@ -603,7 +603,6 @@ const EarlierPendingTransaction = ({
         onOpen={handleSheetOpen}
         onClosed={handleSheetClosed}
         type={isCompactLayout ? 'bottom-sheet' : 'modal'}
-        backgroundColor="secondaryBackground"
         HeaderComponent={sheetHeader}
       >
         {sheetContent}

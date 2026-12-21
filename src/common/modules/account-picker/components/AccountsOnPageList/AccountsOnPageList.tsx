@@ -50,6 +50,8 @@ type Props = {
 const DEFAULT_MAX_PAGES = 1000
 
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
+const selectIsMaxPrivacyOn = (state: AllControllersMappingType['FeatureFlagsController']) =>
+  state.maxPrivacy
 
 const AccountsOnPageList = ({
   state,
@@ -61,6 +63,7 @@ const AccountsOnPageList = ({
 }: Props) => {
   const { t } = useTranslation()
   const { state: allNetworks } = useController('NetworksController', selectNetworks)
+  const { state: isMaxPrivacyOn } = useController('FeatureFlagsController', selectIsMaxPrivacyOn)
   const { state: accountPickerState, dispatch: accountPickerDispatch } =
     useController('AccountPickerController')
   const [hasReachedBottom, setHasReachedBottom] = useState<null | boolean>(null)
@@ -167,6 +170,9 @@ const AccountsOnPageList = ({
             currentKeyType={state.type}
             onSelect={handleSelectAccount}
             onDeselect={handleDeselectAccount}
+            // Under max privacy, the names are not looked up: the rows of a page would send
+            // their addresses at the same time, which can link them together
+            nameLookupMode={isMaxPrivacyOn ? 'never' : 'whenStale'}
             displayTypeBadge={false}
             displayTypePill={getType(acc) === 'linked'}
             // Smart and linked accounts are listed only inside the smart accounts card
@@ -184,7 +190,14 @@ const AccountsOnPageList = ({
         )
       })
     },
-    [getType, state.selectedAccounts, state.type, handleSelectAccount, handleDeselectAccount]
+    [
+      getType,
+      state.selectedAccounts,
+      state.type,
+      handleSelectAccount,
+      handleDeselectAccount,
+      isMaxPrivacyOn
+    ]
   )
 
   const networkNamesWithAccountStateError = useMemo(() => {
@@ -283,7 +296,7 @@ const AccountsOnPageList = ({
             </View>
           ) : (
             <>
-              <View style={[!isMobile && spacings.phSm, isMobile ? spacings.pbMd : spacings.pbLg]}>
+              <View style={[!isMobile && spacings.phSm, isMobile ? spacings.pb : spacings.pbLg]}>
                 {Object.keys(slots).map((key, i) => {
                   return (
                     <View key={key}>
@@ -335,7 +348,6 @@ const AccountsOnPageList = ({
                         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                           <Badge
                             type="info"
-                            size="md"
                             withRightSpacing
                             text={`Linked Smart Account (found on page ${state.page})`}
                             tooltipText="Linked smart accounts are accounts that were not created with a given key originally, but this key was authorized for that given account on any supported network."
@@ -361,7 +373,6 @@ const AccountsOnPageList = ({
                     <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mb]}>
                       <Badge
                         type="info"
-                        size="md"
                         withRightSpacing
                         text={`Linked Smart Account (found on page ${state.page})`}
                         tooltipText={
@@ -392,8 +403,7 @@ const AccountsOnPageList = ({
                       text={accountPickerState.linkedAccountsError}
                       buttonProps={{
                         onPress: handleRetryFindingLinkedAccounts,
-                        text: t('Retry'),
-                        type: 'warning'
+                        text: t('Retry')
                       }}
                     />
                   )}
@@ -426,7 +436,7 @@ const AccountsOnPageList = ({
         <AnimatedDownArrow isVisible={shouldDisplayAnimatedDownArrow} />
       </View>
       {!isMobile && (
-        <View style={[flexbox.alignEnd, spacings.mbMd]}>
+        <View style={[flexbox.alignEnd, spacings.mb]}>
           {!isImportingFromPrivateKey && (
             <Pagination
               page={state.page}

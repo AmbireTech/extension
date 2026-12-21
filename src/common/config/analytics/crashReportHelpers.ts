@@ -63,21 +63,35 @@ type RedactedMethodAction = {
   }
 }
 
+/** An action whose params can hold a secret, reported by its type only */
+type RedactedAction = { type: Action['type'] }
+
+/** Actions whose params hold a secret, so a crash report keeps only their type */
+const ACTIONS_WITH_SECRET_PARAMS: Action['type'][] = [
+  // The passphrase typed for the Ambire Ice
+  'AMBIRE_ICE_PASSPHRASE_ANSWER'
+]
+
 /**
  * Gives the action in a form safe to attach to a crash report. A `method` action keeps only its
- * ctrlName and method, since its args can hold passwords. Every other action passes through as is,
- * so a new action with a secret in its params needs redacting here or a key name that
- * `SENSITIVE_KEY_SUBSTRINGS` in sentryDataScrubbing.ts catches.
+ * ctrlName and method, since its args can hold passwords, and an action in
+ * `ACTIONS_WITH_SECRET_PARAMS` keeps only its type. Every other action passes through as is,
+ * so a new action with a secret in its params needs adding to `ACTIONS_WITH_SECRET_PARAMS`
+ * (or a key name that `SENSITIVE_KEY_SUBSTRINGS` in sentryDataScrubbing.ts catches).
  */
 export const getReportableAction = (
   action: MethodAction | Action
-): RedactedMethodAction | Action =>
-  action.type === 'method'
-    ? {
-        type: action.type,
-        params: { ctrlName: action.params.ctrlName, method: action.params.method }
-      }
-    : action
+): RedactedMethodAction | RedactedAction | Action => {
+  if (action.type === 'method') {
+    return {
+      type: action.type,
+      params: { ctrlName: action.params.ctrlName, method: action.params.method }
+    }
+  }
+  if (ACTIONS_WITH_SECRET_PARAMS.includes(action.type)) return { type: action.type }
+
+  return action
+}
 
 /**
  * Whether a controller error should become a crash report. Gives false when the controller

@@ -4,9 +4,9 @@ import { Image, Pressable, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 
 import { isValidPassword } from '@ambire-common/services/validations'
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import LockIcon from '@common/assets/svg/LockIcon'
-import Button, { BUTTON_HEIGHT } from '@common/components/Button'
+import Button from '@common/components/Button'
 import InputPassword from '@common/components/InputPassword'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -22,7 +22,7 @@ import alert from '@common/services/alert'
 import eventBus from '@common/services/event/eventBus'
 import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import {
@@ -123,7 +123,7 @@ const KeyStoreUnlockScreen = () => {
           <View
             style={{
               height: '100%',
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: BORDER_RADIUS_CARD,
               overflow: 'hidden',
               ...flexbox.center
             }}
@@ -154,7 +154,7 @@ const KeyStoreUnlockScreen = () => {
               </Text>
               <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
             </View>
-            <AmbireLogoWithBackgroundAndLogotype color="#fff" style={spacings.mbXl} />
+            <AmbireLogoTile color="#fff" style={spacings.mbXl} />
             <Text weight="medium" color="#B9BFC9" style={text.center}>
               {t('Easy and secure self-custody for the\nEthereum ecosystem')}
             </Text>
@@ -185,11 +185,6 @@ const KeyStoreUnlockScreen = () => {
                   onBlur={onBlur}
                   placeholder={t('Enter your password')}
                   autoFocus
-                  inputStyle={{ height: BUTTON_HEIGHT - 2 }} // minus the 2px border
-                  inputWrapperStyle={{
-                    backgroundColor: theme.secondaryBackground,
-                    height: BUTTON_HEIGHT
-                  }}
                   onChangeText={(val: string) => {
                     onChange(val)
                     if (errorMessage) {
@@ -222,7 +217,7 @@ const KeyStoreUnlockScreen = () => {
             {!!hasKeystoreRecovery && (
               <Button
                 text={t('Forgot extension password?')}
-                type="ghost2"
+                type="ghost"
                 hasBottomSpacing={false}
                 onPress={() => alert('Coming soon!')}
                 style={spacings.mtSm}
@@ -241,12 +236,7 @@ const KeyStoreUnlockScreen = () => {
                 style={spacings.mtSm}
                 childrenPosition="left"
               >
-                <BiometricsIcon
-                  width={24}
-                  height={24}
-                  color={theme.primaryText}
-                  style={spacings.mrSm}
-                />
+                <BiometricsIcon width={20} height={20} color={theme.primaryText} />
               </Button>
             )}
           </>

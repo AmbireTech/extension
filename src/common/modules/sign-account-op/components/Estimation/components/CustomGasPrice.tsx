@@ -19,8 +19,8 @@ import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { getConcentricRadius, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import textStyles from '@common/styles/utils/text'
 import { getUiType } from '@common/utils/uiType'
@@ -50,6 +50,7 @@ type CustomGasPriceInputProps = {
   disabledReason?: string
   /** Blocks typing more decimals than this. When not set, any number of decimals can be typed */
   precision?: number
+  testID?: string
 }
 
 const CustomGasPriceInput = memo(
@@ -65,7 +66,8 @@ const CustomGasPriceInput = memo(
     autoFocus,
     disabled,
     disabledReason,
-    precision
+    precision,
+    testID
   }: CustomGasPriceInputProps) => {
     const { theme } = useTheme()
     const [draftAmount, setDraftAmount] = useState(initialAmount)
@@ -97,6 +99,7 @@ const CustomGasPriceInput = memo(
         onChangeText={onChange}
         onBlur={onBlur}
         precision={precision}
+        testID={testID}
         error={!disabled && (inputError || inputWarning)}
         errorType={inputError ? 'error' : 'warning'}
         info={disabled ? disabledReason : undefined}
@@ -112,7 +115,12 @@ const CustomGasPriceInput = memo(
                 spacings.mvTy,
                 spacings.mrTy,
                 flexbox.justifyCenter,
-                { borderRadius: 8, backgroundColor: theme.tertiaryBackground }
+                // 8 in from the field's pill corners
+                {
+                  borderRadius: getConcentricRadius(getPillRadius(48), SPACING_TY),
+                  // One step off the grey field
+                  backgroundColor: theme.fill
+                }
               ]}
             >
               <Text weight="medium">{unitLabel}</Text>
@@ -121,15 +129,15 @@ const CustomGasPriceInput = memo(
         }
         containerStyle={spacings.mbLg}
         inputWrapperStyle={[
-          common.borderRadiusPrimary,
           {
+            borderRadius: getPillRadius(48),
             minHeight: 48,
             borderWidth: 0
           }
         ]}
-        inputStyle={{ flex: 1, height: 46, ...spacings.phSm }}
+        inputStyle={{ flex: 1, height: 46, ...spacings.ph }}
         nativeInputStyle={{
-          fontSize: 16,
+          fontSize: 14,
           color: theme.primaryText
         }}
       />
@@ -387,12 +395,7 @@ const CustomGasPrice = ({
         </Text>
       )}
       {unavailableReason ? (
-        <Alert
-          type="info"
-          size="sm"
-          title={unavailableReason.title}
-          text={unavailableReason.text}
-        />
+        <Alert type="info" title={unavailableReason.title} text={unavailableReason.text} />
       ) : (
         <View>
           <CustomGasPriceInput
@@ -414,6 +417,7 @@ const CustomGasPrice = ({
             }}
             unitLabel="GWEI"
             autoFocus
+            testID="custom-gas-max-fee-input"
           />
           {!!is1559 && (
             <CustomGasPriceInput
@@ -496,6 +500,7 @@ const CustomGasPrice = ({
                   : { width: 100 }
             }
             size="regular"
+            testID="save-custom-gas-button"
           />
         </FooterGlassView>
       )}

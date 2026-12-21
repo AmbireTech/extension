@@ -1,7 +1,7 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
 import Panel from '@common/components/Panel'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
@@ -33,10 +33,9 @@ const LatticeConnectScreen = () => {
   const { isContinuing, continueToAccounts, renderConnected } = useLatticeContinueToAccounts()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
-          spacingsSize="small"
           type="onboarding"
           withBackButton
           onBackButtonPress={goToPrevRoute}
@@ -45,7 +44,7 @@ const LatticeConnectScreen = () => {
           {/* Left out of a narrow window (e.g. the side panel), to leave room for the steps */}
           {!isNarrowWebLayout && (
             <View style={[flexbox.alignCenter, spacings.mbXl]}>
-              <GridPlusIcon width={ICON_SIZE} height={ICON_SIZE} />
+              <GridPlusBadgeIcon width={ICON_SIZE} height={ICON_SIZE} />
             </View>
           )}
           <LatticePairingSteps

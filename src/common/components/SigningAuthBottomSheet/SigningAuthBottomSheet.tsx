@@ -13,7 +13,6 @@ import Text from '@common/components/Text'
 import { DEV_PREFILLED_PASSWORD, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
-import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import text from '@common/styles/utils/text'
 
@@ -58,7 +57,6 @@ const SigningAuthBottomSheet = ({
   onPasswordChange
 }: Props) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { isNarrowWebLayout } = useCompactLayout()
   const [password, setPassword] = useState(DEV_PREFILLED_PASSWORD)
   // Focusing while the sheet is still animating shifts the layout under it, so the field waits
@@ -134,7 +132,6 @@ const SigningAuthBottomSheet = ({
             error={errorMessage}
             onSubmitEditing={handleConfirmWithPassword}
             containerStyle={spacings.mbLg}
-            backgroundColor={theme.secondaryBackground}
           />
           <ButtonWithLoader
             testID="signing-auth-confirm-button"

@@ -12,7 +12,7 @@ import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation'
 import useToast from '@common/hooks/useToast'
 import { ROUTES } from '@common/modules/router/constants/common'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getAppInstanceId } from '@common/utils/analytics'
 import { Content, Wrapper } from '@web/components/TransactionsScreen'
@@ -232,12 +232,19 @@ const SurveyScreen = () => {
       <Content buttons={buttons}>
         <View>
           <ScrollableWrapper style={flexbox.flex1} contentContainerStyle={[flexbox.flex1]}>
-            <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbSm]}>
+            <View
+              style={[
+                flexbox.directionRow,
+                flexbox.alignCenter,
+                spacings.mbSm,
+                { columnGap: SPACING_TY }
+              ]}
+            >
               <PanelBackButton onPress={handleGoBackPress} />
               <PanelTitle title={'Survey'} />
               <View style={{ width: HEADER_BUTTON_SIZE }} />
             </View>
-            <View style={[spacings.mh2Xl, spacings.mtMd]}>
+            <View style={[spacings.mh2Xl, spacings.mt]}>
               <ProgressBar percentageDone={percentageDone} />
               <View style={[spacings.mtLg]}>
                 <SurveyInnerState

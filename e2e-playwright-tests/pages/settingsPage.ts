@@ -435,7 +435,7 @@ export class SettingsPage extends BasePage {
     await this.click(selectors.settings.unhideTokenButton)
     // assert snackbar
     const snackbarNotification = this.page.locator(
-      '//span[contains(text(),"Token is now visible.")]'
+      '//div[contains(text(),"Token is now visible.")]'
     )
     await expect(snackbarNotification).toContainText(
       'Token is now visible. You can hide it again from the dashboard.'

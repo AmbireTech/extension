@@ -1,9 +1,9 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
-import AmbireLogoWithBackgroundAndLogotype from '@common/assets/svg/AmbireLogoWithBackgroundAndLogotype'
-import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
+import PersonPlusIcon from '@common/assets/svg/PersonPlusIcon'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import Text from '@common/components/Text'
@@ -29,17 +29,17 @@ const GetStartedScreen = () => {
   const { handleAuthButtonPress, isCreatingNewAccount } = useGetStarted()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
-        <Panel spacingsSize="small" type="onboarding">
+        <Panel type="onboarding">
           <View style={[flexbox.flex1]}>
-            <View style={[flexbox.directionRow, flexbox.justifyEnd, spacings.mbMd]}>
+            <View style={[flexbox.directionRow, flexbox.justifyEnd, spacings.mb]}>
               <SetUpPrivacyButton />
             </View>
             {/* The space below the header is split evenly between the logo and the buttons,
             each centered in its half */}
             <View style={[flexbox.flex1, flexbox.justifyCenter, flexbox.alignCenter]}>
-              <AmbireLogoWithBackgroundAndLogotype />
+              <AmbireLogoTile />
               <Text style={[spacings.mtLg, text.center]} weight="medium" appearance="secondaryText">
                 {t('The Web3 wallet that makes self-custody easy and secure.')}
               </Text>
@@ -53,28 +53,18 @@ const GetStartedScreen = () => {
                 disabled={isCreatingNewAccount}
                 childrenPosition="left"
               >
-                <AddCircularIcon
-                  width={24}
-                  height={24}
-                  color={theme.onAccent}
-                  style={spacings.mrMi}
-                />
+                <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
               </Button>
               <Button
                 testID="import-existing-account-btn"
-                type="tertiary"
+                type="secondary"
                 text={t('Import existing account')}
                 onPress={() => handleAuthButtonPress('import-existing-account')}
                 disabled={isCreatingNewAccount}
                 childrenPosition="left"
                 hasBottomSpacing={false}
               >
-                <ImportAccountIcon
-                  width={24}
-                  height={24}
-                  color={theme.primaryText}
-                  style={spacings.mrMi}
-                />
+                <PersonPlusIcon width={20} height={20} color={theme.primaryText} />
               </Button>
             </View>
           </View>

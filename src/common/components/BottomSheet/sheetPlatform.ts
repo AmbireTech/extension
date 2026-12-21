@@ -66,7 +66,7 @@ export const useSheetPlatformProps = ({ isModal, modalTopOffset, style }: SheetP
       maxContentWidth: isModal ? modalMaxWidth : undefined,
       // A full height sheet stops below the app's header, as it did with Modalize, with a gap
       maxContentHeight: isModal ? undefined : height - modalTopOffset - SHEET_TOP_GAP,
-      // The corner radius the sheets had before
+      // Concentric with the 50 buttons at the bottom of a floating sheet
       cornerRadius: BORDER_RADIUS_SHEET,
       // The app's backdrop color, which carries its own opacity
       dimColor: theme.backdrop,

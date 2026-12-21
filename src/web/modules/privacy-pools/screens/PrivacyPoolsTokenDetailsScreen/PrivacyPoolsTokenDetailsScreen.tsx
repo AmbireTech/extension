@@ -112,7 +112,6 @@ const PrivacyPoolsTokenDetailsScreen = () => {
         tooltipText: canSend
           ? ''
           : t('Nothing is ready to send yet. Deposits can be sent once they are verified.'),
-        strokeWidth: 1.5,
         testID: 'privacy-pools-token-send'
       },
       {
@@ -121,7 +120,6 @@ const PrivacyPoolsTokenDetailsScreen = () => {
         icon: ExitIcon,
         // The color of an action that cannot be undone
         iconColor: theme.errorDecorative,
-        strokeWidth: 1.5,
         onPress: openRagequit,
         isDisabled: !canRagequit,
         tooltipText: canRagequit ? '' : t('All of it is verified, so use Send to move it.'),
@@ -135,7 +133,7 @@ const PrivacyPoolsTokenDetailsScreen = () => {
 
   return (
     <LayoutWrapper>
-      <Header.Wrapper containerStyle={spacings.pbMd}>
+      <Header.Wrapper containerStyle={spacings.pb}>
         <Header.BackButton />
         <Header.Logo />
       </Header.Wrapper>
@@ -143,7 +141,7 @@ const PrivacyPoolsTokenDetailsScreen = () => {
         // The bottom padding is because of the footer, to make sure the content is not hidden behind it.
         contentContainerStyle={[
           flexbox.flex1,
-          spacings.phSm,
+          spacings.ph,
           // In a narrow view the footer sits under the content, so no space has to be reserved for it
           !isNarrowWebLayout && {
             paddingBottom: footerHeight ? footerHeight + SPACING_SM * 2 : 124
@@ -183,7 +181,7 @@ const PrivacyPoolsTokenDetailsScreen = () => {
         fullWidth={isNarrowWebLayout}
         style={
           isNarrowWebLayout
-            ? { backgroundColor: theme.primaryBackground, justifyContent: 'flex-end' }
+            ? { backgroundColor: theme.pageBackground, justifyContent: 'flex-end' }
             : undefined
         }
         innerContainerStyle={

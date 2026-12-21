@@ -7,7 +7,7 @@ import { EstimationStatus } from '@ambire-common/controllers/estimation/types'
 import { SwapAndBridgeFormStatus } from '@ambire-common/libs/swapAndBridge/constants'
 import { getIsBridgeRoute } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
@@ -141,7 +141,7 @@ const RouteInfo: FC<Props> = ({
           spacings.mtSm
         ]}
       >
-        {isWeb && <WarningIcon strokeWidth={2} width={20} height={20} color={theme.warningText} />}
+        {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
         <Text
           fontSize={isMobile ? 14 : 12}
           weight="medium"
@@ -193,22 +193,17 @@ const RouteInfo: FC<Props> = ({
 
           <Button
             text={isFeeSuccess ? t('Tier details') : t('Reduce fee')}
-            type={isFeeSuccess ? 'success' : 'primary'}
+            type="outline"
             size="tiny"
             onPress={handleOpenFeeInfoBottomSheet}
             accessibilityLabel={isFeeSuccess ? t('Details') : t('Reduce fee')}
             testID="swap-and-bridge-fee-info-button"
             hasBottomSpacing={false}
             submitOnEnter={false}
-            style={[spacings.phTy, { height: 'auto', paddingTop: 2, paddingBottom: 2 }]}
+            style={spacings.phTy}
             childrenPosition="right"
           >
-            <RightArrowIcon
-              width={10}
-              height={10}
-              color={isFeeSuccess ? theme.primaryBackground : theme.onAccent}
-              style={spacings.mlMi}
-            />
+            <ChevronRightIcon />
           </Button>
         </View>
 
@@ -235,9 +230,7 @@ const RouteInfo: FC<Props> = ({
         <View
           style={[flexbox.directionRow, flexbox.alignCenter, { maxWidth: '100%' }, spacings.mtSm]}
         >
-          {isWeb && (
-            <WarningIcon strokeWidth={2} width={20} height={20} color={theme.warningText} />
-          )}
+          {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
           <Text
             fontSize={isMobile ? 14 : 12}
             weight="medium"
@@ -259,9 +252,7 @@ const RouteInfo: FC<Props> = ({
           ]}
         >
           <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.mrTy]}>
-            {isWeb && (
-              <WarningIcon strokeWidth={2} width={20} height={20} color={theme.warningText} />
-            )}
+            {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
             {disabledSwapProviderIds.length ? (
               <View
                 style={[
@@ -320,9 +311,7 @@ const RouteInfo: FC<Props> = ({
               ]}
             >
               <View style={[flexbox.directionRow, { flexShrink: 1 }, spacings.mrTy]}>
-                {isWeb && (
-                  <WarningIcon strokeWidth={2} width={20} height={20} color={theme.warningText} />
-                )}
+                {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
                 <Text
                   fontSize={isMobile ? 14 : 12}
                   weight="medium"
@@ -364,9 +353,7 @@ const RouteInfo: FC<Props> = ({
               ]}
             >
               <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                {isWeb && (
-                  <WarningIcon strokeWidth={2} width={20} height={20} color={theme.warningText} />
-                )}
+                {isWeb && <WarningIcon width={20} height={20} color={theme.warningText} />}
                 <Text
                   fontSize={isMobile ? 14 : 12}
                   weight="medium"
