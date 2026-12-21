@@ -1,4 +1,6 @@
-import { errors, expect, Locator, Page } from '@playwright/test'
+import mainConstants from 'constants/mainConstants'
+
+import { BrowserContext, errors, expect, Locator, Page } from '@playwright/test'
 
 import { HOLD_TO_SIGN_DURATION_MS, longPressButton } from '../pages/basePage'
 
@@ -8,6 +10,12 @@ export const REQUEST_WINDOW_CLOSE_TIMEOUT = 15000
 export const REQUEST_SCREEN_TIMEOUT = 30000
 // Longer than an approval takes to reach the app and close the window after a click
 const CLICK_APPROVAL_WINDOW_MS = 1000
+
+/** Every request window that is open now. The wallet should never show more than one. */
+export const getOpenRequestWindows = (context: BrowserContext) =>
+  context
+    .pages()
+    .filter((page) => !page.isClosed() && page.url().includes(mainConstants.urls.requestWindow))
 
 /**
  * Clicks a button that closes its own window, such as Connect, Sign or Reject in a request

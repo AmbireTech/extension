@@ -54,6 +54,30 @@ export const buildPermitRequest = () => [
   })
 ]
 
+/** The params of a `personal_sign` request for this text. */
+export const buildPlainMessageRequest = (text: string) => [hexlify(toUtf8Bytes(text)), BA_ADDRESS]
+
+export const NOTE_TYPES = { Note: [{ name: 'contents', type: 'string' }] }
+export const NOTE_DOMAIN = { name: 'E2E Note', version: '1', chainId: DAPP_REQUEST_CHAIN_ID }
+
+/** The params of an `eth_signTypedData_v4` request that shows this text and moves no funds. */
+export const buildNoteRequest = (contents: string) => [
+  BA_ADDRESS,
+  JSON.stringify({
+    types: {
+      EIP712Domain: [
+        { name: 'name', type: 'string' },
+        { name: 'version', type: 'string' },
+        { name: 'chainId', type: 'uint256' }
+      ],
+      ...NOTE_TYPES
+    },
+    domain: NOTE_DOMAIN,
+    primaryType: 'Note',
+    message: { contents }
+  })
+]
+
 /** A sign-in message as EIP-4361 defines it, for the app on `host`. */
 export const buildSiweRequest = (host: string, nonce: string) => {
   const message = [
