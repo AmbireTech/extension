@@ -102,6 +102,12 @@ jest.mock(
   { virtual: true }
 )
 
+// The Trezor Suite info sheet, which loads the app's crash reporting and storage
+jest.mock(
+  '@common/modules/hardware-wallets/components/TrezorSuiteInfoSheet/trezorSuiteInfoPrompt',
+  () => ({ ensureTrezorSuiteInfoSeen: jest.fn().mockResolvedValue(true) })
+)
+
 jest.mock('@common/hooks/useSigningAuth', () => ({
   __esModule: true,
   default: () => ({

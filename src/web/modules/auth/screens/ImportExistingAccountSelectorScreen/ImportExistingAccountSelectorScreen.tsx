@@ -32,7 +32,7 @@ import ExpandableImportMethod, {
   ImportMethod
 } from '@common/modules/auth/components/ExpandableImportMethod'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
-import { ensureTrezorSuiteInfoSeen } from '@common/modules/hardware-wallets/components/TrezorSuiteInfoSheet'
+import { ensureTrezorSuiteInfoSeen } from '@common/modules/hardware-wallets/components/TrezorSuiteInfoSheet/trezorSuiteInfoPrompt'
 import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks/useAccountPickerHardwareInit'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
