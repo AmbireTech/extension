@@ -26,11 +26,10 @@ const SafeCreateScreen = () => {
   }, [])
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={safeCreate.handleBackPress}
           title={safeCreate.title}

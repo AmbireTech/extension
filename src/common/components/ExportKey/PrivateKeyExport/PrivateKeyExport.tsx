@@ -14,7 +14,7 @@ import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 
@@ -73,7 +73,7 @@ const PrivateKeyExport: FC<Props> = ({ privateKey, blurred, setBlurred, openConf
           style={[
             blurred ? styles.blurred : styles.notBlurred,
             {
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: BORDER_RADIUS_CARD,
               overflow: 'hidden'
             }
           ]}
@@ -81,7 +81,7 @@ const PrivateKeyExport: FC<Props> = ({ privateKey, blurred, setBlurred, openConf
           {/* Fills the box, so the Android BlurView has the whole area to blur */}
           <BlurTargetView
             ref={blurTargetRef}
-            style={[spacings.pvMd, spacings.phMd, { backgroundColor: theme.secondaryBackground }]}
+            style={[spacings.pv, spacings.ph, { backgroundColor: theme.secondaryBackground }]}
           >
             <Text testID="private-key-value" fontSize={14} color={theme.secondaryText}>
               {/* Before the key is revealed, render a dummy hex so the blur (CSS filter on web,
@@ -161,7 +161,6 @@ const PrivateKeyExport: FC<Props> = ({ privateKey, blurred, setBlurred, openConf
         </View>
       </View>
       <Alert
-        size="sm"
         type="warning"
         title={t(
           'Warning: Never disclose this key. Anyone with your private key can steal any assets held in your account.'

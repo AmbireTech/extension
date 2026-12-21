@@ -8,7 +8,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import { useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { getUiType } from '@common/utils/uiType'
@@ -74,12 +74,12 @@ const TokenDetailsButton: FC<Props> = ({
 
     return styles.action
   }
-  // Side panel uses the tertiary (mobile-like) hover colors instead of the popup/tab secondary ones.
+  // Side panel uses the grey (mobile-like) colors instead of the popup/tab white ones.
   const [bindAnim, animStyle, isHovered] = useCustomHover({
     property: 'backgroundColor',
     values: {
       from: isWeb && !isSidePanel ? theme.primaryBackground : theme.secondaryBackground,
-      to: isWeb && !isSidePanel ? theme.secondaryBackground : theme.tertiaryBackground
+      to: isWeb && !isSidePanel ? theme.secondaryBackground : theme.hoverBackground
     }
   })
   const tooltipId = `tooltip-${id}`
@@ -112,7 +112,7 @@ const TokenDetailsButton: FC<Props> = ({
             spacings.mbTy,
             animStyle,
             {
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              borderRadius: getPillRadius(ICON_AREA_HEIGHT),
               width: '100%',
               height: ICON_AREA_HEIGHT,
               ...flexbox.center

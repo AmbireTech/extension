@@ -12,8 +12,8 @@ import { BasePage } from './basePage'
 const ACCOUNT_PICKER_ROW = 'div[data-testid^="add-account-"]'
 const SMART_ACCOUNTS_LOADING_TEXT = 'Loading smart accounts'
 const LINKED_ACCOUNTS_LOADING_TEXT = 'Looking for linked'
-// The selection toggle of an account row. The row's center can hold the copy button of the address
-const ACCOUNT_PICKER_ROW_TOGGLE = 'label[for^="add-account-toggle-"]'
+// The selection checkbox of an account row. The row's center can hold the copy button of the address
+const ACCOUNT_PICKER_ROW_CHECKBOX = '[data-testid^="account-picker-checkbox-"]'
 
 export class AuthPage extends BasePage {
   extensionURL: string
@@ -75,7 +75,10 @@ export class AuthPage extends BasePage {
     await this.setExtensionPassword()
     // assertion on Dashboard after login
     await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
-    await this.compareText(selectors.getStarted.addMoreAccountsButton, 'Add more accounts')
+    await this.compareText(
+      selectors.getStarted.addMoreAccountsButton,
+      'Add more from this recovery phrase'
+    )
     await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
     await this.compareText(
@@ -133,7 +136,10 @@ export class AuthPage extends BasePage {
     await this.setExtensionPassword()
     await this.personalizeAccountName('Name 1')
     // assertion on Dashboard after login
-    await this.compareText(selectors.getStarted.addMoreAccountsButton, 'Add more accounts')
+    await this.compareText(
+      selectors.getStarted.addMoreAccountsButton,
+      'Add more from this recovery phrase'
+    )
 
     await this.expectButtonEnabled(selectors.getStarted.saveAndContinueBtn)
     await this.click(selectors.getStarted.saveAndContinueBtn)
@@ -203,9 +209,9 @@ export class AuthPage extends BasePage {
     await expect(this.page.getByText(LINKED_ACCOUNTS_LOADING_TEXT)).toBeHidden()
   }
 
-  /** Selects the account of the given account picker row with its toggle. */
+  /** Selects the account of the given account picker row with its checkbox. */
   async selectAccountOnPicker(rowLocator: string): Promise<void> {
-    await this.page.locator(rowLocator).locator(ACCOUNT_PICKER_ROW_TOGGLE).click()
+    await this.page.locator(rowLocator).locator(ACCOUNT_PICKER_ROW_CHECKBOX).click()
   }
 
   async selectHDPath(path: string): Promise<void> {

@@ -9,7 +9,7 @@ import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -37,10 +37,15 @@ const DappsSkeletonLoader = () => {
   const isLoading = !isReady || !isReadyToDisplayDapps
 
   return (
-    <View style={[flexbox.flex1, spacings.phSm, spacings.pvSm]}>
+    <View style={[flexbox.flex1, spacings.ph, spacings.pvSm]}>
       {isLoading ? (
         <>
-          <SkeletonLoader width="100%" height={40} style={spacings.mbTy} />
+          <SkeletonLoader
+            width="100%"
+            height={40}
+            borderRadius={getPillRadius(40)}
+            style={spacings.mbTy}
+          />
           <View
             style={[
               flexbox.directionRow,
@@ -49,16 +54,41 @@ const DappsSkeletonLoader = () => {
               spacings.mb
             ]}
           >
-            <SkeletonLoader width="27%" height={32} />
-            <SkeletonLoader width="32%" height={32} />
-            <SkeletonLoader width="15%" height={32} />
-            <SkeletonLoader width="18%" height={32} />
+            <SkeletonLoader width="27%" height={32} borderRadius={getPillRadius(32)} />
+            <SkeletonLoader width="32%" height={32} borderRadius={getPillRadius(32)} />
+            <SkeletonLoader width="15%" height={32} borderRadius={getPillRadius(32)} />
+            <SkeletonLoader width="18%" height={32} borderRadius={getPillRadius(32)} />
           </View>
-          <SkeletonLoader width="100%" height={75} style={spacings.mbTy} />
-          <SkeletonLoader width="100%" height={75} style={spacings.mbTy} />
-          <SkeletonLoader width="100%" height={75} style={spacings.mbTy} />
-          <SkeletonLoader width="100%" height={75} style={spacings.mbTy} />
-          <SkeletonLoader width="100%" height={75} style={spacings.mbTy} />
+          <SkeletonLoader
+            width="100%"
+            height={75}
+            borderRadius={BORDER_RADIUS_CARD}
+            style={spacings.mbTy}
+          />
+          <SkeletonLoader
+            width="100%"
+            height={75}
+            borderRadius={BORDER_RADIUS_CARD}
+            style={spacings.mbTy}
+          />
+          <SkeletonLoader
+            width="100%"
+            height={75}
+            borderRadius={BORDER_RADIUS_CARD}
+            style={spacings.mbTy}
+          />
+          <SkeletonLoader
+            width="100%"
+            height={75}
+            borderRadius={BORDER_RADIUS_CARD}
+            style={spacings.mbTy}
+          />
+          <SkeletonLoader
+            width="100%"
+            height={75}
+            borderRadius={BORDER_RADIUS_CARD}
+            style={spacings.mbTy}
+          />
         </>
       ) : (
         <View style={[flexbox.flex1, flexbox.justifyCenter]}>
@@ -67,7 +97,7 @@ const DappsSkeletonLoader = () => {
               spacings.pv,
               spacings.ph,
               flexbox.alignCenter,
-              { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_PRIMARY }
+              { backgroundColor: theme.primaryBackground, borderRadius: BORDER_RADIUS_CARD }
             ]}
           >
             <FailedToConnectIcon style={spacings.mbLg} />
@@ -79,7 +109,7 @@ const DappsSkeletonLoader = () => {
             </Text>
             <Button
               text={t('Try again')}
-              type="warning"
+              type="secondary"
               onPress={() => {
                 dappsDispatch({
                   type: 'method',

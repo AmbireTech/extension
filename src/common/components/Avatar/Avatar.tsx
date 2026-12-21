@@ -5,7 +5,7 @@ import SkeletonLoader from '@common/components/SkeletonLoader'
 import { isBenzin, isLegends } from '@common/config/env'
 import { AvatarType } from '@common/controllers/wallet-state'
 import useController from '@common/hooks/useController'
-import spacings from '@common/styles/spacings'
+import { ICON_TEXT_GAP } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import Blockie from './Blockies/Blockies'
@@ -144,7 +144,8 @@ const Avatar: FC<Props> = ({
   return (
     <Animated.View
       style={[
-        spacings.prTy,
+        // The gap to the text next to it, as after every icon in a row
+        { paddingRight: ICON_TEXT_GAP },
         flexbox.alignCenter,
         flexbox.justifyCenter,
         style,

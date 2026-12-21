@@ -32,7 +32,7 @@ const TitleAndIcon = ({
         flexbox.alignCenter,
         flexbox.justifySpaceBetween,
         spacings.ptTy,
-        spacings.phSm,
+        spacings.ph,
         spacings.pbTy,
         { backgroundColor: theme.primaryBackground },
         style,

@@ -4,10 +4,8 @@ import { useSearchParams } from 'react-router-dom'
 
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
-import useWindowSize from '@common/hooks/useWindowSize'
 import { TabType } from '@common/modules/dashboard/components/TabsAndSearch/Tabs/Tab/Tab'
 import Tabs from '@common/modules/dashboard/components/TabsAndSearch/Tabs/Tabs'
-import spacings from '@common/styles/spacings'
 
 import getStyles from './styles'
 
@@ -22,10 +20,10 @@ interface Props {
 const TabsAndSearch: FC<Props> = ({ openTab, setOpenTab, sessionId, tabs }) => {
   const [, setSearchParams] = useSearchParams()
   const { styles } = useTheme(getStyles)
-  const { minWidthSize } = useWindowSize()
 
   return (
-    <View style={[styles.container, (isMobile || minWidthSize(480)) && spacings.ph]}>
+    // As wide as the overview card above it
+    <View style={styles.container}>
       <Tabs
         // Only the extension routes on the search params. On mobile the open tab lives
         // in state, and writing it would navigate the dashboard to a location that

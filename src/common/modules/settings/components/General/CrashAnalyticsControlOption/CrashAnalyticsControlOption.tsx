@@ -6,7 +6,7 @@ import CopyIcon from '@common/assets/svg/CopyIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import Badge from '@common/components/Badge'
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import HoverablePressable from '@common/components/HoverablePressable'
 import { crashAnalyticsUnavailableReason } from '@common/config/analytics/CrashAnalytics'
@@ -111,11 +111,7 @@ const CrashAnalyticsControlOption = () => {
       forceDescriptionOnMobile
       renderIcon={<PrivacyItemIconTile type="bug" />}
     >
-      <FatToggle
-        isOn={crashAnalyticsEnabled}
-        onToggle={handleToggleCrashAnalytics}
-        trackStyle={spacings.mr0}
-      />
+      <Toggle isOn={crashAnalyticsEnabled} onToggle={handleToggleCrashAnalytics} />
     </ControlOption>
   )
 }

@@ -79,12 +79,7 @@ const CompactHumanizedCalls = ({
             dapp={call.dapp}
           />
         ) : (
-          <FallbackVisualization
-            call={call}
-            sizeMultiplierSize={0.5}
-            textSize={textSize}
-            hasPadding={false}
-          />
+          <FallbackVisualization call={call} textSize={textSize} hasPadding={false} />
         )}
       </View>
     )

@@ -56,6 +56,14 @@ const LeanThemeProvider: React.FC<{
   useEffect(() => {
     if (!isWeb) return
 
+    // The keyboard focus ring of style.css: the action colour of the theme, with a line of the
+    // background inside it so it also shows on an accent fill
+    document.documentElement.style.setProperty('--focus-ring-color', theme.primaryAccent as string)
+    document.documentElement.style.setProperty(
+      '--focus-ring-inner-color',
+      theme.primaryBackground as string
+    )
+
     if (themeType === THEME_TYPES.DARK) {
       document.body.classList.add('dark-scrollbar')
       document.body.classList.remove('light-scrollbar')
@@ -63,7 +71,7 @@ const LeanThemeProvider: React.FC<{
       document.body.classList.add('light-scrollbar')
       document.body.classList.remove('dark-scrollbar')
     }
-  }, [themeType])
+  }, [theme.primaryAccent, theme.primaryBackground, themeType])
 
   const value = useMemo(
     () => ({

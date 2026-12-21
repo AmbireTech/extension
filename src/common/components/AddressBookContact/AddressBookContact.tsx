@@ -10,8 +10,8 @@ import useController from '@common/hooks/useController'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_MI } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD, getConcentricRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import ManageContact from './ManageContact'
@@ -109,7 +109,8 @@ const AddressBookContact: FC<Props> = ({
         flexbox.justifySpaceBetween,
         spacings.phTy,
         spacings.pvTy,
-        common.borderRadiusPrimary,
+        // A row 4 in from the contact's card
+        { borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, SPACING_MI) },
         style,
         onPress && animStyle
       ]}

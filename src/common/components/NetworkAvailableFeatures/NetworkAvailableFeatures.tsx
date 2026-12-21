@@ -23,13 +23,7 @@ import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { ROUTES } from '@common/modules/router/constants/common'
-import spacings, {
-  SPACING,
-  SPACING_LG,
-  SPACING_MD,
-  SPACING_SM,
-  SPACING_TY
-} from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_LG, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -219,7 +213,7 @@ const NetworkAvailableFeatures = ({
         fontSize={titleSize || 18 * responsiveSizeMultiplier}
         weight="medium"
         appearance="infoText"
-        style={[spacings.mbMd, titleStyle]}
+        style={[spacings.mb, titleStyle]}
       >
         {title || t('Available features')}
       </Text>
@@ -232,11 +226,11 @@ const NetworkAvailableFeatures = ({
                 style={[
                   flexbox.directionRow,
                   i !== features.length - 1 && {
-                    marginBottom: SPACING * responsiveSizeMultiplier
+                    marginBottom: SPACING
                   }
                 ]}
               >
-                <View style={[spacings.mrTy, feature.level === 'danger' && { marginTop: 3 }]}>
+                <View style={[spacings.mrSm, feature.level === 'danger' && { marginTop: 3 }]}>
                   {feature.level === 'initial' && (
                     <Text
                       fontSize={14 * responsiveSizeMultiplier}
@@ -265,7 +259,7 @@ const NetworkAvailableFeatures = ({
                     weight="medium"
                     appearance="secondaryText"
                     style={{
-                      marginRight: SPACING_TY * responsiveSizeMultiplier,
+                      marginRight: SPACING_TY,
                       overflow: 'visible'
                     }}
                     numberOfLines={3}
@@ -320,8 +314,8 @@ const NetworkAvailableFeatures = ({
             style={[
               flexbox.alignCenter,
               {
-                paddingVertical: SPACING_MD * responsiveSizeMultiplier,
-                paddingHorizontal: SPACING_LG * responsiveSizeMultiplier
+                paddingVertical: SPACING,
+                paddingHorizontal: SPACING_LG
               }
             ]}
           >
@@ -329,7 +323,7 @@ const NetworkAvailableFeatures = ({
               style={[
                 text.center,
                 {
-                  marginBottom: SPACING_SM * responsiveSizeMultiplier
+                  marginBottom: SPACING_SM
                 }
               ]}
               fontSize={14}

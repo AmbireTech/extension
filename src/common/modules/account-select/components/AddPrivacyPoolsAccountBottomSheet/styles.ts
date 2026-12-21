@@ -1,8 +1,8 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -24,7 +24,8 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.prTy,
       ...spacings.pvTy,
       ...spacings.mbTy,
-      ...common.borderRadiusPrimary,
+      // The small (36) Add button sits 8 in from the end, so the corners are concentric with it
+      borderRadius: getPillRadius(36) + SPACING_TY,
       backgroundColor: theme.secondaryBackground
     },
     seedRowWithAccount: {

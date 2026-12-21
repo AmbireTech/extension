@@ -6,8 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isMobile, isWeb } from '@common/config/env'
 import getCanCollapseOverview from '@common/modules/dashboard/helpers/getCanCollapseOverview'
 import { WEB_OVERVIEW_COLLAPSE_START_DISTANCE } from '@common/modules/dashboard/helpers/overviewCollapse'
-import spacings, { SPACING, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { SPACING, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import { DASHBOARD_EDGE_STYLE } from '@common/modules/dashboard/helpers/dashboardEdge'
 
 import { DashboardFloatingBarProps, useDashboardCarousel } from '../DashboardPagesCarousel/context'
 import { TabType } from '../TabsAndSearch/Tabs/Tab/Tab'
@@ -22,7 +23,7 @@ interface Props extends FlatListProps<any> {
 
 // Every page is a slide of the dashboard carousel, so they are all laid out next to each
 // other instead of only the open one being visible.
-const LIST_STYLE = [spacings.phSm, flexbox.flex1]
+const LIST_STYLE = [DASHBOARD_EDGE_STYLE, flexbox.flex1]
 
 // All four pages are rendered, so none may build more than a screenful up front.
 // Overrides the pages' own values, which assume being the only rendered list.

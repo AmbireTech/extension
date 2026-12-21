@@ -19,8 +19,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     footerContainer: {
       ...flexbox.flex1,
       maxHeight: 80,
-      ...spacings.phMd,
-      backgroundColor: theme.secondaryBackground,
+      ...spacings.ph,
+      backgroundColor: theme.pageBackground,
       shadowColor: themeType === THEME_TYPES.DARK ? '#00000052' : '#B8BDE080',
       shadowOffset: { width: 0, height: -2 },
       shadowRadius: 4,

@@ -8,6 +8,7 @@ import {
   View,
   ViewStyle
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import Button, { Props as ButtonProps } from '@common/components/Button'
 import getButtonStyles from '@common/components/Button/styles'
@@ -16,6 +17,7 @@ import HoldToProceedButton, {
 } from '@common/components/HoldToProceedButton'
 import useTheme from '@common/hooks/useTheme'
 import RejectRequestButton from '@common/modules/action-requests/components/RejectRequestButton'
+import getFeeFooterContainerStyle from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
 import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -62,6 +64,8 @@ type Props = {
    * e.g. signing a message, which may first open a warning
    */
   hasResolveHaptic?: boolean
+  /** Off when a screen draws the footer's card around it, with more than this footer in it */
+  hasCard?: boolean
   children?: React.ReactNode
 }
 
@@ -81,10 +85,12 @@ const ActionFooter = ({
   resolveNode,
   holdToProceed,
   hasResolveHaptic = true,
+  hasCard = true,
   children
 }: Props) => {
   const { t } = useTranslation()
-  const { styles: buttonStyles } = useTheme(getButtonStyles)
+  const { theme, styles: buttonStyles } = useTheme(getButtonStyles)
+  const { bottom } = useSafeAreaInsets()
   const [doesResolveTextWrap, setDoesResolveTextWrap] = useState(false)
 
   const handleOnResolve = useCallback(() => onResolve(), [onResolve])
@@ -116,7 +122,9 @@ const ActionFooter = ({
   ) : null
 
   return (
-    <View style={[spacings.ptSm, spacings.phSm]}>
+    <View
+      style={hasCard ? getFeeFooterContainerStyle(theme, bottom) : [spacings.ptSm, spacings.phSm]}
+    >
       {children}
       <View style={[flexbox.directionRow, { columnGap: SPACING_TY }]}>
         {!!onReject && (

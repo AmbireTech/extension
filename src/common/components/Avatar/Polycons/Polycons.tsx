@@ -2,8 +2,6 @@ import React, { memo } from 'react'
 import { View } from 'react-native'
 import Svg from 'react-native-svg'
 
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
-
 import { generateSeedEthereum, renderPolycon } from './utils'
 
 interface PolyconProps {
@@ -19,7 +17,7 @@ export const Polycons: React.FC<PolyconProps> = ({
   address,
   size = 32,
   isRound = true,
-  borderRadius = BORDER_RADIUS_PRIMARY,
+  borderRadius = size / 2,
   borderWidth = 0,
   borderColor
 }) => {

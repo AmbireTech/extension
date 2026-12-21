@@ -29,7 +29,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...flexbox.flex1,
       maxHeight: 80,
       ...spacings.ph3Xl,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.pageBackground,
       shadowColor: themeType === THEME_TYPES.DARK ? '#00000052' : '#B8BDE080',
       shadowOffset: { width: 0, height: -2 },
       shadowRadius: 4,

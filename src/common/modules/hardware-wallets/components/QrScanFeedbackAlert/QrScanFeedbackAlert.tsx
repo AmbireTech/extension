@@ -39,15 +39,7 @@ const QrScanFeedbackAlert = ({ progress, style }: Props) => {
     }
   }, [feedback, t])
 
-  return (
-    <Alert
-      type={isReading ? 'success' : 'info'}
-      size="sm"
-      title={title}
-      progress={fill}
-      style={style}
-    />
-  )
+  return <Alert type={isReading ? 'success' : 'info'} title={title} progress={fill} style={style} />
 }
 
 export default React.memo(QrScanFeedbackAlert)

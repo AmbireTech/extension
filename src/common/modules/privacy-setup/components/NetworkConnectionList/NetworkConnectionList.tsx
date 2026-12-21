@@ -47,7 +47,7 @@ const NetworkConnectionRow: FC<{
         flexbox.directionRow,
         flexbox.alignCenter,
         spacings.pvSm,
-        !isLast && { borderBottomWidth: 1, borderBottomColor: theme.secondaryBorder }
+        !isLast && { borderBottomWidth: 1, borderBottomColor: theme.separator }
       ]}
     >
       <NetworkIcon id={network.chainId.toString()} name={network.name} size={32} />

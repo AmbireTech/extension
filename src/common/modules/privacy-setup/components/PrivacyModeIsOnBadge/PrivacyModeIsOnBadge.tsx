@@ -2,10 +2,11 @@ import React, { FC } from 'react'
 import { View } from 'react-native'
 
 import CheckCircleFilledIcon from '@common/assets/svg/CheckCircleFilledIcon'
+import { BUTTON_HEIGHT } from '@common/components/Button'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -22,7 +23,8 @@ const PrivacyModeIsOnBadge: FC<Props> = ({ text }) => {
         flexbox.directionRow,
         flexbox.alignCenter,
         flexbox.justifyCenter,
-        common.borderRadiusPrimary,
+        // Shorter than the button it replaces, so the button's radius makes it a full pill
+        { borderRadius: getPillRadius(BUTTON_HEIGHT) },
         spacings.pvSm,
         spacings.phTy,
         { backgroundColor: theme.successBackground }

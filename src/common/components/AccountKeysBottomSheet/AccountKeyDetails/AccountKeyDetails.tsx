@@ -113,7 +113,7 @@ const AccountKeyDetails: FC<Props> = ({ details, safeAccount }) => {
   }, [isImported, type, details.meta, t, dedicatedToOneSA, addr])
 
   return (
-    <View style={[spacings.phSm, spacings.pvSm, spacings.mtMi]}>
+    <View style={[spacings.ph, spacings.pvSm, spacings.mtMi]}>
       {[...safeOwnerRows, ...metaDetails].map(({ key, value, tooltip, suffix }) => (
         <Row key={key} rowKey={key} value={value} tooltip={tooltip} suffix={suffix} />
       ))}

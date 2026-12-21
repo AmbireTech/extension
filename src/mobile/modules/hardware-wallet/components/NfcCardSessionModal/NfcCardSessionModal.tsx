@@ -90,7 +90,6 @@ const NfcCardSessionModal = () => {
         {step === 'communicating' && (
           <Alert
             type="info"
-            size="sm"
             style={spacings.mtSm}
             title={t('Moving the card away now cancels the operation.')}
           />

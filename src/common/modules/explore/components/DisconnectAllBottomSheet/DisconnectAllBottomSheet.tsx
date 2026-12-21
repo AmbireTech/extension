@@ -9,7 +9,7 @@ import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import useControllersMiddleware from '@common/hooks/useControllersMiddleware'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { BUTTONS_ROW_GAP } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -50,7 +50,7 @@ const DisconnectAllBottomSheet = forwardRef<DisconnectAllBottomSheetHandle>((_, 
           flexbox.directionRow,
           flexbox.justifySpaceBetween,
           spacings.ptLg,
-          { columnGap: SPACING_SM }
+          { columnGap: BUTTONS_ROW_GAP }
         ]}
       >
         <Button

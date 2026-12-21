@@ -215,7 +215,7 @@ const ExploreScreen = () => {
         <DappsSkeletonLoader />
       ) : (
         <View style={[flexbox.flex1]}>
-          <View style={spacings.phSm}>
+          <View style={spacings.ph}>
             <Search
               placeholder={t('Search apps, tokens or URLs')}
               control={control}
@@ -233,7 +233,7 @@ const ExploreScreen = () => {
               keyExtractor={(item: SearchResult) =>
                 item.kind === 'dapp' ? item.dapp.id : `trending-${item.token.id}`
               }
-              style={spacings.phSm}
+              style={spacings.ph}
               contentContainerStyle={spacings.pr0}
             />
           ) : (
@@ -244,7 +244,7 @@ const ExploreScreen = () => {
               renderSectionHeader={renderSectionHeader as any}
               keyExtractor={sectionKeyExtractor as any}
               stickySectionHeadersEnabled={false}
-              style={spacings.phSm}
+              style={spacings.ph}
               contentContainerStyle={spacings.pr0}
             />
           )}

@@ -60,7 +60,7 @@ const PrivacyPoolsAccountRow = ({
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     // The same as the regular account
-    values: { from: theme.secondaryBackground, to: theme.hoverBackground }
+    values: { from: theme.primaryBackground, to: theme.hoverBackground }
   })
 
   // The same as the selected regular account
@@ -166,7 +166,8 @@ const PrivacyPoolsAccountRow = ({
           {menuOptions.length > 0 && (
             <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
               <Dropdown
-                buttonSurface="filled"
+                // Grey on the white row, white on the accent tint of the selected one
+                buttonSurface={isSelected ? 'filled' : 'white'}
                 data={menuOptions}
                 externalPosition={dropdownPosition}
                 setExternalPosition={setDropdownPosition}

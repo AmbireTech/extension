@@ -87,7 +87,6 @@ const RequestIcon = React.memo(function RequestIcon({
     <ManifestImage
       uri={icon}
       size={size}
-      isRound
       fallback={() => <ManifestFallbackIcon width={size} height={size} />}
     />
   )
@@ -369,7 +368,6 @@ const PendingRequests = ({ style }: Props) => {
         onOpen={handleSheetOpen}
         onClosed={handleSheetClosed}
         type={isCompactLayout ? 'bottom-sheet' : 'modal'}
-        backgroundColor="secondaryBackground"
         HeaderComponent={sheetHeader}
       >
         {visibleUserRequests.map((request, index) => (

@@ -4,6 +4,7 @@ import { Image, Pressable, View } from 'react-native'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { DISABLED_OPACITY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from '../styles'
@@ -77,7 +78,8 @@ const MenuOption = React.memo(
     onHoverOut,
     disabled,
     size,
-    mode
+    mode,
+    hasRoundIcon
   }: {
     sectionIndex: number
     index: number
@@ -93,6 +95,7 @@ const MenuOption = React.memo(
     disabled?: boolean
     size: SelectProps['size']
     mode: SelectProps['mode']
+    hasRoundIcon?: SelectProps['hasRoundIcon']
   }) => {
     const { theme, styles } = useTheme(getStyles)
 
@@ -111,6 +114,8 @@ const MenuOption = React.memo(
         style={[
           styles.menuOption,
           size && styles[`${size}MenuOption`],
+          mode === 'select' && styles.dropdownMenuOption,
+          mode === 'select' && (!!item.icon || hasRoundIcon) && styles.menuOptionWithIcon,
           mode === 'bottomSheet' && styles.sheetMenuOption,
           !!height && { height },
           isSelected && {
@@ -121,7 +126,7 @@ const MenuOption = React.memo(
               backgroundColor: theme.secondaryBackground
             },
           // @ts-ignore
-          disabled && !item.keepEnabledLook && { opacity: 0.6, cursor: 'not-allowed' }
+          disabled && !item.keepEnabledLook && { opacity: DISABLED_OPACITY, cursor: 'not-allowed' }
         ]}
         onHoverIn={handleHoverIn}
         onHoverOut={onHoverOut}

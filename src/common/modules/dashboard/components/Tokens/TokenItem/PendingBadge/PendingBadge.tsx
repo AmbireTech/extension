@@ -6,6 +6,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexboxStyles from '@common/styles/utils/flexbox'
 
 const PendingBadge = ({
@@ -17,7 +18,8 @@ const PendingBadge = ({
   textColor,
   borderColor = 'transparent',
   hoverBorderColor,
-  onPress
+  onPress,
+  testID
 }: {
   amount: bigint
   amountFormatted: string
@@ -29,6 +31,7 @@ const PendingBadge = ({
   borderColor?: ColorValue
   hoverBorderColor?: ColorValue
   onPress?: () => void
+  testID?: string
 }) => {
   const { t } = useTranslation()
   const isInteractive = !!onPress
@@ -45,6 +48,7 @@ const PendingBadge = ({
     <AnimatedPressable
       onPress={onPress}
       disabled={!isInteractive}
+      testID={testID}
       style={[
         spacings.pvMi,
         spacings.plSm,
@@ -54,7 +58,7 @@ const PendingBadge = ({
         flexboxStyles.alignCenter,
         flexboxStyles.directionRow,
         {
-          borderRadius: 64,
+          borderRadius: getPillRadius(32),
           height: 32,
           backgroundColor,
           borderColor,

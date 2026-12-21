@@ -37,6 +37,11 @@ type Props = {
    * e.g. signing a message, which may first open a warning
    */
   hasResolveHaptic?: boolean
+  /**
+   * Mobile only: draws the request sheet's footer card. Off when a screen draws the card around
+   * it, with more than this footer in it
+   */
+  hasCard?: boolean
   children?: React.ReactNode
 }
 

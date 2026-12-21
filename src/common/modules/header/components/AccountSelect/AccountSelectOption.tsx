@@ -14,8 +14,8 @@ import { useTranslation } from '@common/config/localization'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import spacings, { BUTTON_ICON_GAP, SPACING_TY } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** Height of a row, including the gap below its card (the last row has none) - the list relies on it being fixed */
@@ -99,18 +99,13 @@ const AccountSelectOption = ({
         />
       </View>
       <View style={[flexbox.flex1, { minWidth: 0 }, isHidden && { opacity: HIDDEN_OPACITY }]}>
-        <Text fontSize={15} weight="medium" numberOfLines={1}>
+        <Text fontSize={16} weight="medium" numberOfLines={1}>
           {account.preferences.label}
         </Text>
         <AccountAddress {...reverseLookup} address={account.addr} fontSize={12} withCopy={false} />
       </View>
       {isSelected && (
-        <Badge
-          type="primaryAccent"
-          text={selectedBadgeText ?? t('Selected')}
-          // The card already has the accent background, so the badge stands out on the page one
-          style={{ ...spacings.mlTy, backgroundColor: theme.primaryBackground }}
-        />
+        <Badge type="selected" text={selectedBadgeText ?? t('Selected')} style={spacings.mlTy} />
       )}
     </>
   )
@@ -129,7 +124,7 @@ const AccountSelectOption = ({
           flexbox.alignCenter,
           {
             height: ACCOUNT_SELECT_OPTION_HEIGHT - CARD_GAP,
-            borderRadius: BORDER_RADIUS_PRIMARY,
+            borderRadius: BORDER_RADIUS_CARD,
             borderWidth: 1.5,
             borderColor: isSelected ? theme.primaryAccent : 'transparent',
             backgroundColor: cardBackgroundColor
@@ -167,14 +162,14 @@ const AccountSelectOption = ({
                   spacings.mlTy,
                   {
                     height: 36,
-                    columnGap: 6,
-                    borderRadius: 8,
+                    columnGap: BUTTON_ICON_GAP,
+                    borderRadius: getPillRadius(36),
                     backgroundColor: theme.primaryBackground
                   }
                 ]}
               >
                 <VisibilityToggleIcon width={16} height={16} color={theme.iconPrimary} />
-                <Text fontSize={13} weight="medium" appearance="secondaryText">
+                <Text fontSize={14} weight="medium" appearance="secondaryText">
                   {isHidden ? t('Show') : t('Hide')}
                 </Text>
               </View>

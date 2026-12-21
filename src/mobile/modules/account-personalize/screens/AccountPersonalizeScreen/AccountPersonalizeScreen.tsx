@@ -1,14 +1,10 @@
 import React, { useMemo } from 'react'
 import { View } from 'react-native'
 
-import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
-import EditAccountIcon from '@common/assets/svg/EditAccountIcon'
-import RemoveAccountIcon from '@common/assets/svg/RemoveAccountIcon'
 import Button from '@common/components/Button'
 import DotsLoadingAnimation from '@common/components/DotsLoadingAnimation'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
-import useTheme from '@common/hooks/useTheme'
 import AccountsLoadingAnimation from '@common/modules/account-personalize/components/AccountsLoadingAnimation'
 import PersonalizeAccountsList from '@common/modules/account-personalize/components/PersonalizeAccountsList'
 import PrivacyPoolsAccountPersonalizeCard from '@common/modules/account-personalize/components/PrivacyPoolsAccountPersonalizeCard'
@@ -31,7 +27,6 @@ const SAFE_CREATE_SUMMARY = <SafeCreateSummary />
 
 const AccountPersonalizeScreen = () => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { goToNextRoute, goToPrevRoute } = useOnboardingNavigation()
   const {
     control,
@@ -50,7 +45,7 @@ const AccountPersonalizeScreen = () => {
     handleSavePrivacyPoolsAccountName,
     title,
     proceedText,
-    removalOnlyText,
+    introText,
     removalNote,
     noAccountsText,
     addMoreText
@@ -82,19 +77,16 @@ const AccountPersonalizeScreen = () => {
             {!!addMoreText && (
               <Button
                 testID="add-more-accounts-btn"
-                type="outline"
+                type="secondary"
                 text={addMoreText}
                 // Adding more accounts is a step forward, even when the picker
                 // is the screen this flow arrived from (hardware wallets).
                 onPress={() => goToNextRoute(WEB_ROUTES.accountPicker, FORWARD_NAVIGATION_STATE)}
                 disabled={isAdding}
-                style={{ ...spacings.phMi, ...spacings.mtSm, height: 44 }}
-                size="tiny"
+                style={spacings.mtSm}
+                size="large"
                 hasBottomSpacing={false}
-                childrenPosition="left"
-              >
-                <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
-              </Button>
+              />
             )}
           </>
         )
@@ -119,12 +111,14 @@ const AccountPersonalizeScreen = () => {
           </View>
         ) : (
           <>
-            <View testID="personalize-accounts-header" style={[flexbox.alignCenter, spacings.mbXl]}>
-              {isRemovalOnly ? <RemoveAccountIcon /> : <EditAccountIcon />}
-            </View>
-            {!!removalOnlyText && (
-              <Text appearance="secondaryText" style={[text.center, spacings.mbXl]}>
-                {removalOnlyText}
+            {!!introText && (
+              <Text
+                testID="personalize-accounts-header"
+                fontSize={14}
+                appearance="secondaryText"
+                style={[spacings.phTy, spacings.mbSm]}
+              >
+                {introText}
               </Text>
             )}
             {privacyPoolsAccount ? (

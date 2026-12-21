@@ -22,8 +22,8 @@ const getBadgeTypes = (theme: ThemeProps) => ({
     backgroundColor: theme.infoBackground
   },
   default: {
-    color: theme.tertiaryText,
-    backgroundColor: theme.secondaryBackground
+    color: theme.secondaryText,
+    backgroundColor: theme.fill
   },
   outline: {
     color: theme.tertiaryText,
@@ -45,6 +45,11 @@ const getBadgeTypes = (theme: ThemeProps) => ({
     color: theme.primaryAccent,
     backgroundColor: theme.accentTint
   },
+  // On a selected row, which already has the accent tint
+  selected: {
+    color: theme.primaryAccent,
+    backgroundColor: theme.primaryBackground
+  },
   secondaryAccent: {
     color: theme.secondaryAccent400,
     backgroundColor: theme.secondaryAccent100
@@ -59,11 +64,8 @@ const getBadgeTypes = (theme: ThemeProps) => ({
   }
 })
 
-const SIZES = {
-  sm: 1,
-  md: 1.25,
-  lg: 1.5
-}
+// 12 in a 22 badge, like the rest of the icon sizes that come from their container
+const BADGE_ICON_SIZE = 12
 
 const Badge = ({
   text,
@@ -75,7 +77,6 @@ const Badge = ({
   style,
   nativeID,
   children,
-  size = 'sm',
   specialType,
   testId,
   isIconLeading = false,
@@ -85,7 +86,6 @@ const Badge = ({
   const badgeTypes = getBadgeTypes(theme)
   const { color, backgroundColor } = badgeTypes[type] || badgeTypes.default
   const tooltipId = nanoid(6)
-  const sizeMultiplier = SIZES[size]
 
   const hasInfoIcon = !!tooltipText && !isTooltipOnBadge
   const hasIcon = hasInfoIcon || !!children
@@ -101,8 +101,8 @@ const Badge = ({
           })}
           data-tooltip-id={tooltipId}
           color={color}
-          width={sizeMultiplier * 16}
-          height={sizeMultiplier * 16}
+          width={BADGE_ICON_SIZE}
+          height={BADGE_ICON_SIZE}
         />
       )}
       {!!tooltipText && specialType && specialType === 'metamask' && text === 'Metamask' && (
@@ -111,8 +111,8 @@ const Badge = ({
             id: tooltipId,
             content: tooltipText
           })}
-          width={sizeMultiplier * 14}
-          height={sizeMultiplier * 14}
+          width={BADGE_ICON_SIZE}
+          height={BADGE_ICON_SIZE}
         />
       )}
       {!!tooltipText && specialType === 'privacy-pools' && (
@@ -122,8 +122,8 @@ const Badge = ({
             content: tooltipText
           })}
           color={color}
-          width={sizeMultiplier * 16}
-          height={sizeMultiplier * 16}
+          width={BADGE_ICON_SIZE}
+          height={BADGE_ICON_SIZE}
         />
       )}
     </>
@@ -140,18 +140,12 @@ const Badge = ({
         flexbox.directionRow,
         flexbox.alignCenter,
         styles.badge,
-        {
-          height: sizeMultiplier * 20,
-          backgroundColor: backgroundColor
-        },
+        { backgroundColor },
         type === 'outline' && styles.outlineBadge,
         type === 'new' && styles.newBadge,
-        withRightSpacing && spacings.mrMd,
+        withRightSpacing && spacings.mrTy,
         // Less padding on the side of the icon, as it has room around it already
-        hasIcon &&
-          (isIconLeading
-            ? { paddingLeft: sizeMultiplier * SPACING_MI }
-            : { paddingRight: sizeMultiplier * 2 }),
+        hasIcon && (isIconLeading ? { paddingLeft: SPACING_MI } : { paddingRight: SPACING_MI }),
         style
       ]}
       nativeID={nativeID}
@@ -160,13 +154,11 @@ const Badge = ({
       {isIconLeading && icons}
       {!!text && (
         <Text
-          weight={weight || 'medium'}
+          weight={weight || (type === 'selected' ? 'semiBold' : 'medium')}
           fontSize={12}
           color={color}
           style={[
-            isIconLeading
-              ? hasIcon && spacings.mlMi
-              : (hasInfoIcon || type === 'new') && spacings.mrMi,
+            isIconLeading ? hasIcon && spacings.mlMi : (hasIcon || type === 'new') && spacings.mrMi,
             textStyle
           ]}
         >
@@ -174,11 +166,7 @@ const Badge = ({
         </Text>
       )}
       {type === 'new' && (
-        <StarsIcon
-          width={12 * sizeMultiplier}
-          height={12 * sizeMultiplier}
-          color={theme.neutral400}
-        />
+        <StarsIcon width={BADGE_ICON_SIZE} height={BADGE_ICON_SIZE} color={theme.neutral400} />
       )}
       {!isIconLeading && icons}
     </View>

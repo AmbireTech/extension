@@ -45,13 +45,14 @@ const selectors = {
   dashboard: {
     dashboardGasTankBalance: 'dashboard-gas-tank-balance',
     appsButton: 'dashboard-button-explore',
-    tokensTabButton: 'tokens-defi',
+    tokensTabButton: 'tab-tokens',
     noTokensText: 'no-tokens-text',
     tokenTitleText: '[data-testid^="token-balance-"]',
     nftTabButton: 'tab-nft',
     noCollectiblesText: 'no-collectibles-text',
     defiTabButton: 'tab-defi',
     noProtocolsText: 'no-protocols-text',
+    defiPendingUpdateBanner: 'defi-pending-update-banner',
     suggestProtocolText: 'suggest-protocol-text',
     openTicketLink: 'open-ticket-link',
     activityTabButton: 'tab-activity',
@@ -67,6 +68,9 @@ const selectors = {
     swapAndBridgeTransactionText: '//div[contains(text(),"Swap/Bridge")]', // TODO: change once we have id on FE
     activityTabConfirmedPill: '//div[contains(text(),"Confirmed")]',
     confirmedTransactionPill: '(//div[contains(text(),"Confirmed")])[2]', // TODO: chage once we have id on FE
+    activityTransactionDetails: 'activity-transaction-details-step',
+    speedUpPendingTransactionButton: 'speed-up-pending-transaction',
+    cancelPendingTransactionButton: 'cancel-pending-transaction',
     activityTransactionConfirmed: 'activity-confirmed-step',
     fuelGasTankTransactionPill: '//div[contains(text(),"Fuel gas tank with")]', // TODO: chage once we have id on FE,
     grantApprovalText: '//div[contains(text(),"Approve")]', // TODO: change once we have id on FE,
@@ -79,6 +83,12 @@ const selectors = {
     tokenBalance: '[data-testid^="token-balance"]',
     // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
     tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,
+    tokenBalanceDyn: (address: string, chainId: string) => `token-balance-${address}.${chainId}`,
+    // The amount that the transactions waiting for a signature move
+    tokenAwaitingSignature: (address: string, chainId: string) =>
+      `token-awaiting-signature-${address}.${chainId}`,
+    // The amount of a sent transaction that is not confirmed yet
+    tokenConfirming: (address: string, chainId: string) => `token-confirming-${address}.${chainId}`,
     // Renders only once every network of the portfolio has loaded
     tokensListFooter: 'tokens-list-footer',
     networkBase: '//div[text()="Base"]',
@@ -133,8 +143,8 @@ const selectors = {
       customNameTokenText: 'custom-token-name', // visible after entering valid address
       confirmedPillText: 'confirmed-pill-text',
       addTokenButton: 'add-token-button',
-      addedTokenSnackbar: '//span[contains(text(),"Added token")]',
-      tokenRemovedSnackbar: '//span[contains(text(),"Token removed")]',
+      addedTokenSnackbar: '//div[contains(text(),"Added token")]',
+      tokenRemovedSnackbar: '//div[contains(text(),"Token removed")]',
       removeCustomTokenButton: 'remove-button'
     }
   },
@@ -145,6 +155,12 @@ const selectors = {
     feeSpeedMedium: 'option-medium',
     feeSpeedFast: 'option-fast',
     feeSpeedApe: 'option-ape',
+    feeSpeedCustom: 'option-custom',
+    advancedOptionsButton: 'advanced-options-button',
+    customGasMaxFeeInput: 'custom-gas-max-fee-input',
+    saveCustomGasButton: 'save-custom-gas-button',
+    resetCustomGasButton: 'reset-custom-gas-button',
+    replacePendingButton: 'replace-pending-transaction',
     feeTokenInDollars: '//div[contains(text(), "<$") or contains(text(), "$")]',
     confirmingYourTransactionText: 'confirming-your',
     explorer: {
@@ -182,7 +198,7 @@ const selectors = {
     rejectButton: '//div[contains(text(),"Reject")]',
     autoLoginSwitch: 'label > input[type="checkbox"] ~ div',
     signRequestForEVMText: '//div[contains(text(), "SigTool for EVM")]',
-    deceptiveAppError: '//span[contains(text(),"Deceptive")]',
+    deceptiveAppError: '//div[contains(text(),"Deceptive")]',
     deceptiveAppErrorDescription: '//div[contains(text(),"The app")]',
     signInSiweButton: '//div[contains(text(),"Sign in")]',
     error: '#error',

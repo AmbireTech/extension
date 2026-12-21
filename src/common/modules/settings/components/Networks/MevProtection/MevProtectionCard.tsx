@@ -9,7 +9,7 @@ import Toggle from '@common/components/Toggle'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getMevProtectionUrlHost from './getMevProtectionUrlHost'
@@ -19,8 +19,6 @@ import MevProtectionServiceIcon from './MevProtectionServiceIcon'
 const ICON_WIDTH = 22
 /** The service's icon sits under the shield, so its name lines up with the title */
 const SERVICE_ICON_SLOT: ViewStyle = { width: ICON_WIDTH, alignItems: 'center' }
-/** The toggle's track keeps room for a label by default, which would push it off the edge */
-const TRACK_WITHOUT_LABEL_SPACE: ViewStyle = { marginRight: 0 }
 
 type Props = {
   chainId: bigint
@@ -76,11 +74,11 @@ const MevProtectionCard = ({
   return (
     <View
       style={[
-        spacings.phSm,
+        spacings.ph,
         spacings.pvSm,
         spacings.mb,
-        common.borderRadiusPrimary,
-        { backgroundColor: theme.secondaryBackground }
+        { borderRadius: BORDER_RADIUS_CARD },
+        { backgroundColor: theme.primaryBackground }
       ]}
       testID="mev-protection-card"
     >
@@ -102,7 +100,6 @@ const MevProtectionCard = ({
           isOn={isOn}
           onToggle={handleToggle}
           disabled={isSaving}
-          trackStyle={TRACK_WITHOUT_LABEL_SPACE}
           testID="mev-protection-toggle"
         />
       </View>
@@ -113,7 +110,7 @@ const MevProtectionCard = ({
             flexbox.alignCenter,
             spacings.mtSm,
             spacings.ptSm,
-            { borderTopWidth: 1, borderTopColor: theme.secondaryBorder }
+            { borderTopWidth: 1, borderTopColor: theme.separator }
           ]}
         >
           <View style={SERVICE_ICON_SLOT}>

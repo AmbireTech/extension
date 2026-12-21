@@ -196,6 +196,13 @@ const useAccountsList = ({
       })
 
   /**
+   * Whether the list opens on the selected account rather than at the top. Not only when it has an
+   * `initialScrollIndex`: that one is worked out from the window's height, so a list shorter than
+   * the window (on a phone, under the search) gets none even when the account is out of its view.
+   */
+  const opensOnSelectedAccount = !!flatlistRef && !hasSearched && selectedAccountIndex > 0
+
+  /**
    * The rows above the selected account are not rendered when the list opens, so they are
    * placed by the estimated height until they mount and report their own. Until the user
    * touches the list, it goes back to the selected account whenever they do. Capped by the
@@ -207,9 +214,7 @@ const useAccountsList = ({
   }, [])
 
   useLayoutEffect(() => {
-    // A list that opens at the top is already shown, so it is left there rather than moved
-    if (isUserInListRef.current || initialScrollIndex === undefined || selectedAccountIndex < 0)
-      return
+    if (isUserInListRef.current || !opensOnSelectedAccount) return
     if (!isListPositioned || !listHeight || !listContentHeight) return
 
     const { offset } = getItemLayout(filteredAccounts, selectedAccountIndex)
@@ -219,10 +224,10 @@ const useAccountsList = ({
     filteredAccounts,
     flatlistRef,
     getItemLayout,
-    initialScrollIndex,
     isListPositioned,
     listContentHeight,
     listHeight,
+    opensOnSelectedAccount,
     selectedAccountIndex
   ])
 
@@ -265,7 +270,7 @@ const useAccountsList = ({
     onListTouchStart,
     initialScrollIndex,
     // Nothing to hide when the list starts at the top, so it shows right away
-    shouldDisplayAccounts: initialScrollIndex === undefined || isListPositioned,
+    shouldDisplayAccounts: !opensOnSelectedAccount || isListPositioned,
     // Gated on the unfiltered accounts so an empty search result still renders the
     // list (and with it the empty state) instead of unmounting it
     isReadyToRender: !flatlistRef || accounts.length > 0

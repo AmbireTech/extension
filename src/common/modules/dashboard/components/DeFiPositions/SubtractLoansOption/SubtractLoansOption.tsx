@@ -32,8 +32,8 @@ const SubtractLoansOption: FC = () => {
     values: [
       {
         property: 'backgroundColor',
-        from: theme.secondaryBackground,
-        to: theme.tertiaryBackground
+        from: theme.primaryBackground,
+        to: theme.secondaryBackground
       },
       {
         property: 'borderColor',
@@ -67,7 +67,6 @@ const SubtractLoansOption: FC = () => {
         <Toggle
           isOn={shouldSubtractBorrowedFunds}
           onToggle={toggle}
-          trackStyle={styles.toggleTrack}
           testID="subtract-loans-toggle"
         />
       </View>

@@ -5,7 +5,7 @@ import AmbireLogoHorizontal from '@common/components/AmbireLogoHorizontal'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -25,17 +25,15 @@ const FullScreenMessage = ({ title, description, children, actions, logo }: Prop
   const { theme } = useTheme()
 
   return (
-    <View style={[flexbox.flex1, flexbox.center, { backgroundColor: theme.secondaryBackground }]}>
+    <View style={[flexbox.flex1, flexbox.center, { backgroundColor: theme.pageBackground }]}>
       <View
         style={[
           spacings.pvXl,
           spacings.ph2Xl,
           flexbox.alignCenter,
-          common.borderRadiusPrimary,
           {
-            backgroundColor: hexToRgba(theme.primaryBackground, 0.6),
-            borderColor: theme.secondaryBorder,
-            borderWidth: 1
+            borderRadius: BORDER_RADIUS_CARD,
+            backgroundColor: hexToRgba(theme.primaryBackground, 0.6)
           }
         ]}
       >

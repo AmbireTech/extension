@@ -39,13 +39,13 @@ const OverviewCollapseCover = () => {
     <View pointerEvents="none" style={{ height: OVERVIEW_COLLAPSE_COVER_HEIGHT }}>
       <View style={[flexbox.directionRow, flexbox.justifySpaceBetween, OVERVIEW_CARD_INSET_STYLE]}>
         <View style={CORNER_STYLE}>
-          <View style={getRingStyle('left', theme.primaryBackground)} />
+          <View style={getRingStyle('left', theme.pageBackground)} />
         </View>
         <View style={CORNER_STYLE}>
-          <View style={getRingStyle('right', theme.primaryBackground)} />
+          <View style={getRingStyle('right', theme.pageBackground)} />
         </View>
       </View>
-      <View style={{ height: CARD_GAP, backgroundColor: theme.primaryBackground }} />
+      <View style={{ height: CARD_GAP, backgroundColor: theme.pageBackground }} />
     </View>
   )
 }

@@ -6,7 +6,7 @@ import SkeletonLoader from '@common/components/SkeletonLoader'
 import { SkeletonLoaderProps } from '@common/components/SkeletonLoader/types'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
-import commonStyles from '@common/styles/utils/common'
+import commonStyles, { getIconTileRadius } from '@common/styles/utils/common'
 import flexboxStyles from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -109,8 +109,9 @@ const ManifestImage = ({
       style={[
         flexboxStyles.alignCenter,
         flexboxStyles.justifyCenter,
-        commonStyles.borderRadiusPrimary,
         commonStyles.hidden,
+        // An app's icon: a rounded square, never a circle
+        typeof size === 'number' && { borderRadius: getIconTileRadius(size) },
         !!isRound && { borderRadius: roundBorderRadius },
         { width: size, height: size },
         containerStyle

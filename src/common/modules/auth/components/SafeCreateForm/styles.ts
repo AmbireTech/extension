@@ -1,8 +1,9 @@
 import { StyleSheet, ViewStyle } from 'react-native'
 
-import spacings from '@common/styles/spacings'
+import { INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -16,11 +17,11 @@ const ADD_OWNER_ICON_SIZE = 32
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     card: {
-      ...common.borderRadiusPrimary,
+      // The first owner field sits in the top-left corner, 12 in, like the approvals stepper
+      borderRadius: getPillRadius(INPUT_WRAPPER_HEIGHT) + SPACING_SM,
       ...spacings.phSm,
-      borderWidth: 1,
-      borderColor: theme.secondaryBorder,
-      backgroundColor: theme.secondaryBackground
+      ...spacings.ptSm,
+      backgroundColor: theme.primaryBackground
     },
     addOwnerDisabled: {
       opacity: 0.4

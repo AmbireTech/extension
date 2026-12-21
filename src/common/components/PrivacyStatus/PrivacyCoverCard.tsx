@@ -5,7 +5,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING, SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY, hexToRgba } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -52,7 +52,7 @@ const PrivacyCoverCard: FC<Props> = ({ stage, cover, severity, style }) => {
       style={[
         {
           overflow: 'hidden',
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: BORDER_RADIUS_CARD,
           borderWidth: 1,
           borderColor: isUncovered
             ? hexToRgba(theme.warningDecorative, UNCOVERED_BORDER_OPACITY)
@@ -74,7 +74,7 @@ const PrivacyCoverCard: FC<Props> = ({ stage, cover, severity, style }) => {
         ]}
       >
         <PrivacyCoverShield cover={cover} youColor={youColor} />
-        <View style={[flexbox.flex1, spacings.mlMd]}>
+        <View style={[flexbox.flex1, spacings.mlSm]}>
           <View style={[flexbox.directionRow, { alignItems: 'baseline' }]}>
             <Text fontSize={28} weight="number_bold" color={numberColor}>
               {cover}

@@ -2,7 +2,7 @@ import React, { useCallback } from 'react'
 
 import BellIcon from '@common/assets/svg/BellIcon'
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
@@ -38,7 +38,7 @@ const NotificationsControlOption = () => {
       description={t(SETTINGS_ITEMS.browserNotifications.description)}
       renderIcon={<BellIcon />}
     >
-      <FatToggle
+      <Toggle
         isOn={areNotificationsEnabled}
         onToggle={toggle}
         testID="notifications-setting-toggle"

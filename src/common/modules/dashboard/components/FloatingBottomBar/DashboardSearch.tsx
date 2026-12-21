@@ -10,6 +10,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -57,7 +58,7 @@ const DashboardSearch: FC<Props> = ({ control, placeholder }) => {
         {
           overflow: 'visible',
           backgroundColor: isSearchFieldDisplayed ? theme.tertiaryBackground : 'transparent',
-          borderRadius: 50,
+          borderRadius: getPillRadius(40),
           width: animatedWidth
         }
       ]}
@@ -95,9 +96,8 @@ const DashboardSearch: FC<Props> = ({ control, placeholder }) => {
               style={{
                 width: 40,
                 height: 40,
-                backgroundColor: isSearchFieldDisplayed
-                  ? theme.tertiaryBackground
-                  : theme.primaryBackground,
+                // See-through grey, so the circle shows on the glass in both themes until the bar is redesigned
+                backgroundColor: isSearchFieldDisplayed ? theme.tertiaryBackground : theme.fill,
                 borderRadius: 20,
                 ...flexbox.center
               }}

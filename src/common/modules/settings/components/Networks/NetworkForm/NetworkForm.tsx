@@ -50,7 +50,7 @@ import {
 } from '@common/modules/settings/components/Networks/NetworkForm/helpers'
 import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import { playHaptic } from '@common/services/haptics'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import spacings, { BUTTONS_ROW_GAP, FIELD_LABEL_GAP } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { setStringAsync } from '@common/utils/clipboard'
@@ -764,7 +764,9 @@ const NetworkForm = ({
         isWeb && flexbox.alignEnd,
         // In a sheet's footer the footer spaces them from the form
         !footerHostName && !isMobile && spacings.ptXl,
-        !!footerHostName && spacings.ptSm
+        !!footerHostName && spacings.ptSm,
+        // The sheet leaves its side padding to the form, so the buttons keep the form's line
+        !!footerHostName && isWeb && spacings.ph
       ]}
     >
       {selectedChainId === 'add-custom-network' ? (
@@ -776,12 +778,12 @@ const NetworkForm = ({
           size="large"
         />
       ) : (
-        <View style={[flexbox.directionRow, isMobile && { columnGap: SPACING_SM }]}>
+        <View style={[flexbox.directionRow, isMobile && { columnGap: BUTTONS_ROW_GAP }]}>
           {!isInSheet && (
             <Button
               onPress={onCancel}
               text={t('Cancel')}
-              type="outline"
+              type="secondary"
               hasBottomSpacing={false}
               style={[
                 flexbox.flex1,
@@ -789,7 +791,7 @@ const NetworkForm = ({
                 isWeb && { width: 90 },
                 isMobile && { backgroundColor: theme.neutral100 }
               ]}
-              size="smaller"
+              size="regular"
             />
           )}
           <Button
@@ -798,7 +800,7 @@ const NetworkForm = ({
             disabled={!isSomethingUpdated || isSaveOrAddButtonDisabled}
             style={[isWeb && spacings.mlMi, flexbox.flex1, isWeb && { minWidth: 124 }]}
             hasBottomSpacing={false}
-            size="smaller"
+            size="regular"
           />
         </View>
       )}
@@ -817,14 +819,14 @@ const NetworkForm = ({
       <ModalHeader title={isAddingNetwork ? t('Add custom network') : t('Edit network')} />
       <View
         style={[
-          isWeb && spacings.phXl,
+          isWeb && spacings.ph,
           isWeb && spacings.pvXl,
           isWeb && spacings.ptLg,
           flexbox.flex1
         ]}
       >
         {isWeb && (
-          <Text fontSize={18} weight="medium" style={spacings.mbMd}>
+          <Text fontSize={18} weight="medium" style={spacings.mb}>
             {t('Network details')}
           </Text>
         )}
@@ -840,7 +842,6 @@ const NetworkForm = ({
                 control={control}
                 render={({ field: { onChange, onBlur, value, ref } }) => (
                   <Input
-                    backgroundColor={theme.secondaryBackground}
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
@@ -862,7 +863,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -879,7 +879,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -899,7 +898,6 @@ const NetworkForm = ({
                 render={({ field: { onChange, onBlur, value, ref } }) => (
                   <View style={[flexbox.directionRow, flexbox.alignStart]}>
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -915,7 +913,7 @@ const NetworkForm = ({
                             ? t('Adding...')
                             : t('Add')
                         }
-                        type="gray"
+                        type="secondary"
                         disabled={
                           !value.length ||
                           (!!errors.rpcUrl && errors.rpcUrl.message !== NO_RPC_URL_ERROR) ||
@@ -931,7 +929,13 @@ const NetworkForm = ({
                 name="rpcUrl"
               />
 
-              <Text appearance="secondaryText" fontSize={14} weight="regular" style={spacings.mbMi}>
+              {/* The label of a field, like the RPC URL field's above: 16 in and 6 above the list */}
+              <Text
+                appearance="secondaryText"
+                fontSize={14}
+                weight="medium"
+                style={[spacings.ph, { marginBottom: FIELD_LABEL_GAP }]}
+              >
                 {rpcUrls.length > 1 ? t('Select default RPC URL') : 'Default RPC URL'}
               </Text>
               {isWeb ? (
@@ -1010,17 +1014,13 @@ const NetworkForm = ({
                       onValueChange={onChange}
                       isDisabled={isMobile}
                     >
-                      <Pressable
-                        style={[flexbox.directionRow, flexbox.alignCenter]}
-                        onPress={() => onChange(!value)}
-                        disabled={isMobile}
-                      >
+                      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                         <Image
                           source={colibriLogo as ImageSourcePropType}
                           style={{ width: 22, height: 22, marginRight: 8 }}
                           resizeMode="contain"
                         />
-                        <Text appearance="secondaryText" fontSize={12} shouldScale={false}>
+                        <Text fontSize={14} weight="medium" shouldScale={false}>
                           {t('Enable Colibri for RPC verification')}
                         </Text>
                         {isMobile && (
@@ -1033,7 +1033,7 @@ const NetworkForm = ({
                             />
                           </View>
                         )}
-                      </Pressable>
+                      </View>
                     </Checkbox>
                   )}
                   name="isColibriEnabled"
@@ -1045,7 +1045,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <NumberInput
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value as any}
@@ -1062,7 +1061,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -1080,7 +1078,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <NumberInput
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value as any}
@@ -1097,7 +1094,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -1116,7 +1112,6 @@ const NetworkForm = ({
                   control={control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
-                      backgroundColor={theme.secondaryBackground}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}

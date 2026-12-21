@@ -145,7 +145,7 @@ const ExploreScreen = () => {
                 spacings.mrSm,
                 flexbox.center,
                 {
-                  backgroundColor: theme.secondaryBackground,
+                  backgroundColor: theme.primaryBackground,
                   borderRadius: 50,
                   width: 40,
                   height: 40
@@ -175,7 +175,7 @@ const ExploreScreen = () => {
                 spacings.mrSm,
                 flexbox.center,
                 {
-                  backgroundColor: theme.secondaryBackground,
+                  backgroundColor: theme.primaryBackground,
                   borderRadius: 50,
                   width: 40,
                   height: 40
@@ -193,7 +193,7 @@ const ExploreScreen = () => {
       if (item.type === 'trendingToken') return <TrendingTokenItem token={item.token} />
       return <DappItem {...item.dapp} />
     },
-    [t, theme.secondaryBackground, handleNavigateToUrl]
+    [t, theme.primaryBackground, handleNavigateToUrl]
   )
 
   // Wrap each section's data into renderable items. "apps" and "trending" stay vertical (one item

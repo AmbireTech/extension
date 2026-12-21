@@ -39,7 +39,7 @@ const getStyles = (theme: ThemeProps) =>
       width: DOT_SIZE,
       height: DOT_SIZE,
       borderRadius: DOT_SIZE / 2,
-      backgroundColor: theme.tertiaryBackground
+      backgroundColor: theme.fill
     },
     dotFilled: {
       backgroundColor: theme.primaryText

@@ -5,7 +5,7 @@ import LayoutWrapper from '@common/components/LayoutWrapper'
 import useTheme from '@common/hooks/useTheme'
 import TokensSkeleton from '@common/modules/dashboard/components/Tokens/TokensSkeleton'
 import getDashboardStyles from '@common/modules/dashboard/screens/styles'
-import spacings from '@common/styles/spacings'
+import { DASHBOARD_EDGE_STYLE } from '@common/modules/dashboard/helpers/dashboardEdge'
 import PrivacyPoolsOverview from '@web/modules/privacy-pools/components/PrivacyPoolsOverview'
 import commonWebStyles from '@web/styles/utils/common'
 
@@ -31,7 +31,7 @@ const PrivacyPoolsDashboardShell = () => {
           onSend={noop}
           onAbout={noop}
         />
-        <View style={[commonWebStyles.contentContainer, spacings.phSm, { paddingRight: 16 }]}>
+        <View style={[commonWebStyles.contentContainer, DASHBOARD_EDGE_STYLE]}>
           <TokensSkeleton />
         </View>
       </View>

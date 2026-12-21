@@ -343,12 +343,11 @@ const SmartAccountImportScreen = () => {
   }
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground} width="md">
+    <TabLayoutContainer backgroundColor={theme.brandBackground} width="md">
       <TabLayoutWrapperMainContent>
         <Panel
           title={t('Import JSON backup file')}
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
         >
@@ -385,7 +384,7 @@ const SmartAccountImportScreen = () => {
                     {t('or')}
                   </Text>
                   <Button
-                    type="outline"
+                    type="secondary"
                     size="tiny"
                     style={{ height: 40, ...spacings.phSm }}
                     text={t('Browse files')}
@@ -401,20 +400,19 @@ const SmartAccountImportScreen = () => {
               <Alert
                 title="Ambire v2 Smart Accounts only"
                 type="warning"
-                size="sm"
                 text={
                   <Trans>
-                    <Text fontSize={14} appearance="secondaryText">
+                    <Alert.Text>
                       You can import backups only for v2 Smart Accounts created in the Ambire
                       Extension. If you are looking to import v1 Smart Accounts from the web or
                       mobile wallet check{' '}
                       <TouchableOpacity onPress={handleGuideLinkPressed}>
-                        <Text color={theme.linkText} fontSize={14} weight="medium">
+                        <Alert.Text weight="semiBold" underline>
                           this guide
-                        </Text>
+                        </Alert.Text>
                       </TouchableOpacity>
                       .
-                    </Text>
+                    </Alert.Text>
                   </Trans>
                 }
               />

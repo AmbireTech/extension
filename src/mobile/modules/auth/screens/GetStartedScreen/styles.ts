@@ -16,7 +16,7 @@ const getStyles = (theme: ThemeProps) =>
       position: 'absolute',
       width: '100%',
       height: 1,
-      backgroundColor: theme.secondaryBorder
+      backgroundColor: theme.separator
     },
     showMoreOptionsButtonContainer: {
       backgroundColor: theme.secondaryBackground,
@@ -24,7 +24,7 @@ const getStyles = (theme: ThemeProps) =>
       justifyContent: 'center',
       ...spacings.pbTy,
       ...spacings.ptSm,
-      ...spacings.mbMd,
+      ...spacings.mb,
       width: '100%'
     },
     showMoreOptionsButton: {

@@ -161,7 +161,6 @@ const RejectRequestButton = ({
           id="reject-request-options"
           sheetRef={sheetRef}
           closeBottomSheet={handleClose}
-          backgroundColor="secondaryBackground"
           HeaderComponent={sheetHeader}
         >
           <View style={[styles.options, !isNarrowWebLayout && spacings.mbSm]}>

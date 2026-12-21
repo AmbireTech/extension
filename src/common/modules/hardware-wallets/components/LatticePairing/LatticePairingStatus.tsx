@@ -27,7 +27,7 @@ type Props = {
 const LatticePairingStatus = ({ error, isWaitingForLattice }: Props) => {
   const { t } = useTranslation()
 
-  if (error) return <Alert type="error" size="sm" title={t(error)} style={spacings.mbXl} />
+  if (error) return <Alert type="error" title={t(error)} style={spacings.mbXl} />
   if (!isWaitingForLattice) return null
 
   return (

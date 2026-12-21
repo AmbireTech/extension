@@ -402,6 +402,19 @@ export default function useAccountPersonalize() {
     return fields.length > 1 ? t('Personalize accounts') : t('Personalize account')
   }
 
+  // The line above the accounts. Removing says so first, as a long list of accounts to add would hide it
+  const getIntroText = () => {
+    if (isExistingSafeMode) return null
+    if (accountsToRemove.length)
+      return t('You deselected accounts you already have. They will be taken out of Ambire.')
+    if (privacyPoolsAccount || fields.length === 1)
+      return t('Give your account a name you’ll recognize. You can rename it later.')
+    if (fields.length)
+      return t('Give your accounts names you’ll recognize. You can rename them later.')
+
+    return null
+  }
+
   // Made by the flow rather than imported: a new recovery phrase, a Safe or a Privacy Pools account
   const isNewAccount =
     isFromNewSeed || (!!safeCreateDraft && !isExistingSafeMode) || !!privacyPoolsAccount
@@ -472,9 +485,7 @@ export default function useAccountPersonalize() {
     handleSavePrivacyPoolsAccountName: privacyPools.handleSaveName,
     title: getTitle(),
     proceedText: getProceedText(),
-    removalOnlyText: isRemovalOnly
-      ? t('You deselected accounts you already have. They will be taken out of Ambire.')
-      : null,
+    introText: getIntroText(),
     // Removing deletes nothing that can't be brought back, which the user should know
     removalNote:
       subType === 'seed'
@@ -497,9 +508,9 @@ export default function useAccountPersonalize() {
     // Only a recovery phrase or a hardware wallet has more accounts to pick from
     addMoreText:
       canAddMore && subType === 'seed'
-        ? t('Add more accounts from this recovery phrase')
+        ? t('Add more from this recovery phrase')
         : canAddMore && subType === 'hw'
-          ? t('Add more accounts from this hardware wallet')
+          ? t('Add more from this hardware wallet')
           : null
   }
 }
