@@ -222,7 +222,6 @@ const selectors = {
   backArrowButton: 'back-arrow-button',
   account: 'account',
   importMethodTrezor: 'import-method-trezor',
-  trezorConnectConfirmTerms: '@analytics/continue-button',
   buttonProceedSeedPhrase: 'button-proceed-seed-phrase',
   doNotSaveSeedBtn: 'do-not-save-seed-button',
   saveAsDefaultSeedBtn: 'save-seed-button',

@@ -85,6 +85,10 @@ lose funds, make the user sign something other than what the screen shows, or le
   transaction calls `holdMockedTransactions` and decides when each one confirms. The mock fails
   the test on any request that looks like a broadcast it does not know, so a mocked test cannot
   spend funds. Never let such a request through: teach the mock the new path.
+- **Trezor.** Trezor Connect 10 runs its calls in Trezor Suite, and Trezor Suite Web finds devices
+  only through WebUSB, so it can't reach the emulator. The Trezor test stands in for the Trezor
+  Suite desktop app on `127.0.0.1:21335` (`utils/trezorSuiteDesktopStub.ts`) and passes each call to
+  the TrezorConnect of the test process, which reaches the emulator through Trezor Bridge.
 - **Real funds.** `@tx` tests send real transactions on Base and Optimism from a few shared test
   accounts, and every run pays the fees. Keep them few: one real broadcast per account type and
   flow. Send funds to our own test accounts, and above `MAX_TEST_FEE_USD` the test switches to the
