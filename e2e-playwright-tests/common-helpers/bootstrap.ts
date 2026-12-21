@@ -312,11 +312,12 @@ export async function restartExtensionBackground({
   await cdpSession.send('Target.closeTarget', { targetId: serviceWorkerTarget.targetId })
   await cdpSession.detach()
 
-  // The tab reloads itself once its background is gone, and says why until the user closes it
+  // The tab reloads itself once its background is gone, and says why until the user closes it.
+  // A toast closes when it is pressed
   const restartToast = page
     .getByTestId(/^info-/)
     .filter({ hasText: 'Page was restarted because the browser put Ambire to sleep' })
-  await restartToast.getByTestId(selectors.transaction.toastCloseButton).click()
+  await restartToast.click()
   await expect(restartToast).toBeHidden()
   // Only a background that started again is locked, so this also proves the restart
   await unlockKeystore(page)

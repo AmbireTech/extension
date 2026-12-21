@@ -163,19 +163,18 @@ export class TransferPage extends BasePage {
     return this.page.getByTestId(selectors.contactNameText)
   }
 
-  /** Renames a contact in the Address Book, from its row */
+  /** Renames a contact in the Address Book, through the menu of its row */
   async renameContact(contactName: string, newContactName: string) {
     const contact = this.page
       .getByTestId(selectors.contactNameText)
       .filter({ hasText: contactName })
-    await contact.getByTestId(selectors.editContactNameButton).click()
-    // Only the contact being renamed has the field. Not looked up in `contact`, as the name is
-    // the field's value now, which a text filter doesn't see
-    const nameInput = this.page.getByTestId(selectors.contactNameInput)
-    await nameInput.fill(newContactName)
-    await nameInput.press('Enter')
+    await contact.getByTestId(selectors.contactOptionsButton).click()
+    await this.page.getByText('Rename', { exact: true }).filter({ visible: true }).click()
+    await this.page.getByTestId(selectors.contactNameInput).fill(newContactName)
+    await this.click(selectors.saveContactNameButton)
+    await this.waitForSheetsClosed()
 
-    await expect(this.page.getByText('Successfully renamed contact')).toBeVisible()
+    await expect(this.page.getByText('Contact name updated.')).toBeVisible()
   }
 
   /** Deletes a contact from the Address Book, through the menu of its row */
