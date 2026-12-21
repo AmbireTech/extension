@@ -13,7 +13,8 @@ function categorizeRequests(requests: string[]) {
   // Hosts shared by many unrelated projects (e.g. GitHub raw content), so only specific paths are allowed
   const thirdPartyUrlPrefixAllowlist = [
     // Token images of the swap & bridge token lists
-    'https://raw.githubusercontent.com/trustwallet/assets/'
+    'https://raw.githubusercontent.com/trustwallet/assets/',
+    'https://cdn.jsdelivr.net/gh/curvefi/curve-assets/'
   ]
   const thirdPartyHostsAllowList = [
     // Bundles
