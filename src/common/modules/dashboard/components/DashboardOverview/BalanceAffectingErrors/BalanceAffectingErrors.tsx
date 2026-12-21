@@ -61,6 +61,9 @@ const BalanceAffectingErrors: FC<Props> = ({
     )
   }, [balanceAffectingErrors.length, balanceAffectingErrorsSnapshot.length, isPortfolioAllReady])
 
+  // The sheet's X already closes it
+  const isCloseButtonHidden = areErrorsOutdatedAndPortfolioIsReady
+
   const onButtonPress = useCallback(() => {
     if (!areErrorsOutdatedAndPortfolioIsReady) {
       reloadAccount()
@@ -162,22 +165,28 @@ const BalanceAffectingErrors: FC<Props> = ({
           ListFooterComponent: (
             <View
               style={[
-                !areErrorsOutdatedAndPortfolioIsReady ? spacings.ptLg : spacings.ptMd,
+                !areErrorsOutdatedAndPortfolioIsReady ? spacings.ptLg : spacings.pt,
                 flexbox.alignCenter,
                 flexbox.justifySpaceBetween
               ]}
             >
               {areErrorsOutdatedAndPortfolioIsReady ? (
-                <Text fontSize={16} style={spacings.mbMd} appearance="secondaryText">
+                <Text
+                  fontSize={16}
+                  style={isCloseButtonHidden ? spacings.mb0 : spacings.mb}
+                  appearance="secondaryText"
+                >
                   {t('All errors have been resolved. Feel free to close this modal.')}
                 </Text>
               ) : null}
-              <Button
-                style={{ width: '100%' }}
-                hasBottomSpacing={false}
-                text={!areErrorsOutdatedAndPortfolioIsReady ? t('Reload account') : t('Close')}
-                onPress={onButtonPress}
-              />
+              {!isCloseButtonHidden && (
+                <Button
+                  style={{ width: '100%' }}
+                  hasBottomSpacing={false}
+                  text={!areErrorsOutdatedAndPortfolioIsReady ? t('Reload account') : t('Close')}
+                  onPress={onButtonPress}
+                />
+              )}
             </View>
           ),
           data: balanceAffectingErrorsSnapshot,

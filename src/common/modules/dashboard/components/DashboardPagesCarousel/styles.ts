@@ -28,11 +28,11 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.flex1
     },
     slider: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       ...WEB_MOVING_LAYER,
       // Clips the banners once they are scrolled past the top of the pages
       overflow: 'hidden',
-      backgroundColor: theme.primaryBackground
+      backgroundColor: theme.pageBackground
     },
     // Reaches above the pages, so it cannot be inside the slider, which clips them
     collapseCover: {
@@ -44,7 +44,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     // Moves the floating bar, which positions itself against the bottom of it
     floatingBar: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       ...WEB_MOVING_LAYER
     },
     header: {
@@ -53,7 +53,7 @@ const getStyles = (theme: ThemeProps) =>
       top: 0,
       left: 0,
       right: 0,
-      backgroundColor: theme.primaryBackground
+      backgroundColor: theme.pageBackground
     },
     pullSpinner: {
       position: 'absolute',

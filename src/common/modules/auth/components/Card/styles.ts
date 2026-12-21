@@ -1,8 +1,9 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import spacings from '@common/styles/spacings'
+import { BUTTON_HEIGHT } from '@common/components/Button'
+import spacings, { SPACING } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -18,15 +19,17 @@ const getStyles = (theme: ThemeProps) =>
     container: {
       width: 290,
       minHeight: 368,
-      backgroundColor: theme.secondaryBackground,
+      backgroundColor: theme.primaryBackground,
       ...flexbox.alignCenter,
-      ...common.borderRadiusPrimary,
+      // The full-width button sits 16 in from the bottom corners
+      borderRadius: getPillRadius(BUTTON_HEIGHT) + SPACING,
       ...spacings.ph,
       ...spacings.pb,
       ...spacings.ptLg
     },
+    // An outlined card on the page, apart from the filled ones
     secondaryContainer: {
-      backgroundColor: theme.primaryBackground
+      backgroundColor: theme.pageBackground
     },
     text: text.center,
     iconWrapper: {

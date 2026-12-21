@@ -2,10 +2,6 @@ import React, { FC } from 'react'
 import { useWindowDimensions, View } from 'react-native'
 
 import { EIP7702Auth } from '@ambire-common/consts/7702'
-import type {
-  BalanceChange,
-  NftBalanceChange
-} from '@ambire-common/libs/accountOp/submittedAccountOp'
 import { ZERO_ADDRESS } from '@ambire-common/services/socket/constants'
 import { StepsData } from '@benzin/screens/BenzinScreen/hooks/useSteps'
 import { ActiveStepType } from '@benzin/screens/BenzinScreen/interfaces/steps'
@@ -20,19 +16,24 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import PendingTokenSummary from '@common/modules/sign-account-op/components/PendingTokenSummary'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, BORDER_RADIUS_PLAIN_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import DelegationHumanization from '@web/components/DelegationHumanization'
 
 import Step from './components/Step'
 import {
   getFee,
+  getFeeUsdValueLabel,
   getFinalizedRows,
   getTimestamp,
   hasBalanceChangesSettled,
   shouldShowTxnProgress
 } from './utils/rows'
 
+import type {
+  BalanceChange,
+  NftBalanceChange
+} from '@ambire-common/libs/accountOp/submittedAccountOp'
 interface Props {
   activeStep: ActiveStepType
   txnId: string | null
@@ -54,6 +55,7 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
   const { blockData, finalizedStatus, feePaidWith, tokenPricesEnabled, from, originatedFrom } =
     stepsState
   const finalStepRows: any = getFinalizedRows(blockData, finalizedStatus)
+  const feeUsdValueLabel = feePaidWith ? getFeeUsdValueLabel(feePaidWith, tokenPricesEnabled) : null
   const balanceChanges: DisplayBalanceChange[] = [
     ...(stepsState.submittedAccountOp?.balanceChanges ?? stepsState.balanceChanges ?? []),
     ...(stepsState.submittedAccountOp?.nftBalanceChanges ?? stepsState.nftBalanceChanges ?? [])
@@ -86,18 +88,23 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
               spacings.pvMi,
               spacings.phSm,
               { backgroundColor: '#6000FF14', borderRadius: 20 },
-              // @ts-ignore value missing in the props, but it's available on web
+              // @ts-expect-error value missing in the props, but it's available on web
               { width: 'fit-content' }
             ]}
           >
             <StarsIcon width={14} height={14} />
             {feePaidWith.isSponsored ? (
-              <Text style={spacings.mlTy} appearance="primary" weight="medium" fontSize={12}>
+              <Text style={spacings.mlTy} appearance="primaryAccent" weight="medium" fontSize={12}>
                 Sponsored
               </Text>
             ) : (
               <>
-                <Text style={spacings.mlTy} appearance="primary" weight="medium" fontSize={12}>
+                <Text
+                  style={spacings.mlTy}
+                  appearance="primaryAccent"
+                  weight="medium"
+                  fontSize={12}
+                >
                   Paid with {feePaidWith.amount}
                 </Text>
                 <TokenIcon
@@ -110,9 +117,14 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                   height={18}
                   withNetworkIcon={false}
                 />
-                <Text style={spacings.mlMi} appearance="primary" weight="medium" fontSize={12}>
+                <Text
+                  style={spacings.mlMi}
+                  appearance="primaryAccent"
+                  weight="medium"
+                  fontSize={12}
+                >
                   {feePaidWith.symbol}
-                  {tokenPricesEnabled ? ` (${feePaidWith.usdValue})` : null}
+                  {feeUsdValueLabel ? ` (${feeUsdValueLabel})` : null}
                 </Text>
               </>
             )}
@@ -167,14 +179,15 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
           borderWidth: 1,
           borderColor: theme.primaryBorder,
           overflow: 'hidden',
-          ...common.borderRadiusPrimary
+          // A card whose rows run to its edges
+          borderRadius: BORDER_RADIUS_CARD
         }
       ]}
     >
       <View
         style={[
-          spacings.phSm,
-          spacings.pvTy,
+          spacings.ph,
+          spacings.pvSm,
           {
             backgroundColor: theme.secondaryBackground
           }
@@ -187,8 +200,8 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
       <View
         style={[
           flexbox.flex1,
-          spacings.phSm,
-          spacings.pvSm,
+          spacings.ph,
+          spacings.pv,
           {
             backgroundColor: theme.primaryBackground
           }
@@ -296,13 +309,11 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
                 style={[
                   flexbox.directionRow,
                   flexbox.alignCenter,
-                  spacings.phSm,
-                  spacings.pvSm,
+                  spacings.ph,
+                  spacings.pv,
                   {
                     backgroundColor: theme.secondaryBackground,
-                    borderWidth: 1,
-                    borderColor: theme.secondaryBorder,
-                    ...common.borderRadiusPrimary
+                    borderRadius: BORDER_RADIUS_PLAIN_CARD
                   }
                 ]}
               >
@@ -315,13 +326,11 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
             {hasBalanceChangesFailed && (
               <View
                 style={[
-                  spacings.phSm,
-                  spacings.pvSm,
+                  spacings.ph,
+                  spacings.pv,
                   {
                     backgroundColor: theme.secondaryBackground,
-                    borderWidth: 1,
-                    borderColor: theme.secondaryBorder,
-                    ...common.borderRadiusPrimary
+                    borderRadius: BORDER_RADIUS_PLAIN_CARD
                   }
                 ]}
               >
@@ -360,13 +369,11 @@ const Steps: FC<Props> = ({ activeStep, txnId, userOpHash, stepsState, summary, 
             {hasBalanceChangesLoaded && !assetsOut.length && !assetsIn.length && (
               <View
                 style={[
-                  spacings.phSm,
-                  spacings.pvSm,
+                  spacings.ph,
+                  spacings.pv,
                   {
                     backgroundColor: theme.secondaryBackground,
-                    borderWidth: 1,
-                    borderColor: theme.secondaryBorder,
-                    ...common.borderRadiusPrimary
+                    borderRadius: BORDER_RADIUS_PLAIN_CARD
                   }
                 ]}
               >

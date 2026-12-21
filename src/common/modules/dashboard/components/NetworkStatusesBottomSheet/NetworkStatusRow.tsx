@@ -6,8 +6,8 @@ import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { ROW_TWO_LINES_MIN_HEIGHT } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { formatResultTime, getCellStyle, getTimeAgo } from './helpers'
@@ -53,7 +53,8 @@ export const Cell: FC<{
         backgroundColor: backgroundColor,
         ...(isMobile ? spacings.phMi : spacings.phTy),
         ...spacings.pvMi,
-        ...common.borderRadiusSecondary,
+        // About 22 / 25 tall: the text's line plus 4 above and below
+        borderRadius: getPillRadius(isMobile ? 22 : 25),
         minWidth: isMobile ? 52 : 60,
         alignItems: 'center'
       }}
@@ -106,8 +107,10 @@ export const NetworkStatusRowShell: FC<{
         flexbox.directionRow,
         flexbox.alignCenter,
         spacings.mbTy,
-        spacings.pvTy,
-        common.borderRadiusPrimary,
+        // A two-line row: the header lines its columns up with the same 16
+        spacings.ph,
+        spacings.pvSm,
+        { minHeight: ROW_TWO_LINES_MIN_HEIGHT, borderRadius: BORDER_RADIUS_CARD },
         {
           backgroundColor: theme.secondaryBackground,
           opacity: isLoading ? pulseOpacityAnim : 1
@@ -116,12 +119,7 @@ export const NetworkStatusRowShell: FC<{
     >
       {/* Network data */}
       <View style={[{ flex: 1.75 }, flexbox.directionRow, flexbox.alignCenter]}>
-        <NetworkIcon
-          id={networkKey}
-          size={32}
-          scale={0.7}
-          style={{ ...spacings.mrMi, ...spacings.mlTy }}
-        />
+        <NetworkIcon id={networkKey} size={32} scale={0.7} style={spacings.mrSm} />
         <View>
           <Text fontSize={14} weight="medium">
             {name}

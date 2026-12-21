@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import { Dapp } from '@ambire-common/interfaces/dapp'
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import Text from '@common/components/Text'
+import { getMenuItemHoverValues, MENU_ITEM_RADIUS } from '@common/components/Dropdown/styles'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -38,18 +39,12 @@ const AccountPreferences = ({
 
   const [manageAccountsBindAnim, manageAccountsAnimStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: {
-      from: theme.secondaryBackground,
-      to: theme.primaryBackground
-    }
+    values: getMenuItemHoverValues(theme)
   })
 
   const [connectBindAnim, connectAnimStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: {
-      from: theme.secondaryBackground,
-      to: theme.primaryBackground
-    }
+    values: getMenuItemHoverValues(theme)
   })
 
   const showConnectCurrentAddress =
@@ -66,9 +61,9 @@ const AccountPreferences = ({
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
           spacings.phTy,
-          spacings.pvTy,
+          spacings.pvSm,
           manageAccountsAnimStyle,
-          { borderRadius: 8 }
+          { borderRadius: MENU_ITEM_RADIUS }
         ]}
         onPress={onManageAccountsPress}
       >
@@ -95,9 +90,9 @@ const AccountPreferences = ({
             flexbox.directionRow,
             flexbox.alignCenter,
             spacings.phTy,
-            spacings.pvTy,
+            spacings.pvSm,
             connectAnimStyle,
-            { borderRadius: 8 }
+            { borderRadius: MENU_ITEM_RADIUS }
           ]}
           onPress={() => {
             // Not possible
@@ -125,7 +120,7 @@ const AccountPreferences = ({
             if (closeMenu) closeMenu()
           }}
         >
-          <CheckIcon width={20} height={20} color={theme.iconPrimary} />
+          <CheckCircleIcon width={20} height={20} color={theme.iconPrimary} />
           <Text weight="medium" fontSize={14} style={spacings.mlTy}>
             {t('Connect current address')}
           </Text>

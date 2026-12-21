@@ -3,11 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import CopyIcon from '@common/assets/svg/CopyIcon'
-import DevIcon from '@common/assets/svg/DevIcon/DevIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import Badge from '@common/components/Badge'
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import HoverablePressable from '@common/components/HoverablePressable'
 import { crashAnalyticsUnavailableReason } from '@common/config/analytics/CrashAnalytics'
@@ -15,12 +14,14 @@ import { isMobile } from '@common/config/env'
 import { CRASH_ANALYTICS_UNAVAILABLE_REASON } from '@common/constants/crashAnalytics'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 const selectCrashAnalyticsEnabled = (state: AllControllersMappingType['WalletStateController']) =>
   state.crashAnalyticsEnabled
 const selectCrashReportId = (state: AllControllersMappingType['WalletStateController']) =>
@@ -76,17 +77,17 @@ const CrashAnalyticsControlOption = () => {
     if (!crashAnalyticsEnabled || !crashReportId) return null
 
     return (
-      <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
+      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         <HoverablePressable onPress={handleCopyCrashReportId}>
           <Badge text={t('Copy report ID')} type="primaryAccent">
-            <CopyIcon style={spacings.mlMi} width={14} height={14} color={theme.primaryAccent300} />
+            <CopyIcon style={spacings.mlMi} width={14} height={14} color={theme.primaryAccent} />
           </Badge>
         </HoverablePressable>
         <InfoIcon
           style={spacings.mlMi}
           width={16}
           height={16}
-          color={theme.primaryAccent300}
+          color={theme.primaryAccent}
           dataSet={createGlobalTooltipDataSet({
             id: 'crash-report-id-tooltip',
             content: t(
@@ -97,23 +98,20 @@ const CrashAnalyticsControlOption = () => {
         />
       </View>
     )
-  }, [crashAnalyticsEnabled, crashReportId, handleCopyCrashReportId, t, theme.primaryAccent300])
+  }, [crashAnalyticsEnabled, crashReportId, handleCopyCrashReportId, t, theme.primaryAccent])
 
   return (
     <ControlOption
       style={spacings.mbTy}
-      title={t('Crash analytics')}
+      settingsItemId="crashAnalytics"
+      title={t(SETTINGS_ITEMS.crashAnalytics.title)}
       titleAccessory={crashReportIdAccessory}
-      description={t(
-        'Help us fix issues faster with anonymous error reports, no personal identifiable info collected.'
-      )}
-      renderIcon={<DevIcon color={theme.iconPrimary} />}
+      description={t(SETTINGS_ITEMS.crashAnalytics.description)}
+      isDescriptionBelow
+      forceDescriptionOnMobile
+      renderIcon={<PrivacyItemIconTile type="bug" />}
     >
-      <FatToggle
-        isOn={crashAnalyticsEnabled}
-        onToggle={handleToggleCrashAnalytics}
-        trackStyle={spacings.mr0}
-      />
+      <Toggle isOn={crashAnalyticsEnabled} onToggle={handleToggleCrashAnalytics} />
     </ControlOption>
   )
 }

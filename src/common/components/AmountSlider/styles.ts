@@ -64,7 +64,7 @@ const getStyles = (theme: ThemeProps) =>
       top: centerOffset(MARK_SIZE),
       width: MARK_SIZE,
       height: MARK_SIZE,
-      borderRadius: 50,
+      borderRadius: MARK_SIZE / 2,
       backgroundColor: theme.secondaryBackground
     },
     percentage: {
@@ -81,14 +81,14 @@ const getStyles = (theme: ThemeProps) =>
       width: THUMB_SIZE,
       height: THUMB_SIZE,
       borderRadius: THUMB_SIZE / 2,
-      backgroundColor: theme.primaryAccent200,
+      backgroundColor: theme.accentTint,
       ...flexbox.center
     },
     thumbInner: {
       width: THUMB_SIZE - 6,
       height: THUMB_SIZE - 6,
-      borderRadius: THUMB_SIZE / 2,
-      backgroundColor: theme.primaryAccent300
+      borderRadius: (THUMB_SIZE - 6) / 2,
+      backgroundColor: theme.primaryAccent
     }
   })
 

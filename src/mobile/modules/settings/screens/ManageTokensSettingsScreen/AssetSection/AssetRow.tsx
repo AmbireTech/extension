@@ -15,8 +15,8 @@ import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useManageAsset from '@common/modules/settings/hooks/useManageAsset'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 const ICON_SIZE = 32
@@ -52,11 +52,12 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
         flexbox.directionRow,
         flexbox.alignCenter,
         flexbox.justifySpaceBetween,
-        common.borderRadiusPrimary,
+        // Grows around the 36 small button, 8 in from its edge
+        { borderRadius: getPillRadius(36) + SPACING_TY },
         spacings.phTy,
         spacings.pvTy,
         spacings.mbTy,
-        { backgroundColor: theme.secondaryBackground }
+        { backgroundColor: theme.primaryBackground }
       ]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.mrTy]}>
@@ -108,8 +109,7 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
         testID={isHidden ? 'unhide-button' : 'remove-button'}
         type="secondary"
         size="small"
-        // Stands out against the row's own background
-        style={{ width: 88, backgroundColor: theme.tertiaryBackground }}
+        style={{ width: 88 }}
         text={isHidden ? t('Unhide') : t('Remove')}
         onPress={isHidden ? toggleHideAsset : removeCustomAsset}
         hasBottomSpacing={false}

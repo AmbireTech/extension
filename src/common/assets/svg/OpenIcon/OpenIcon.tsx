@@ -1,23 +1,37 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
+import { ARROW_UP_RIGHT_PATH, getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
+
 import useTheme from '@common/hooks/useTheme'
 
-const OpenIcon: React.FC<SvgProps> = ({
+const OpenIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
   width = 20,
   height = 20,
   color,
-  strokeWidth = '1.5',
   ...rest
 }) => {
   const { theme } = useTheme()
+  const iconColor = color || theme.iconPrimary
+  const strokeWidth = getGlyphStrokeWidth(24, width)
+
   return (
-    <Svg width={width} height={height} viewBox="0 0 20 20" {...rest} fill="none">
+    <Svg width={width} height={height} viewBox="0 0 24 24" {...rest} fill="none">
       <Path
-        stroke={color || theme.iconPrimary}
+        strokeLinejoin="round"
+        stroke={iconColor}
         strokeLinecap="round"
         strokeWidth={strokeWidth}
-        d="M11.2 4H16m0 0v4.8M16 4l-6.4 6.4M8.8 4.8H6a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h7.2a2 2 0 0 0 2-2v-2.8"
+        d="M10 4.5H5.5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V14"
+      />
+      {/* The box's open corner */}
+      <Path
+        strokeLinejoin="round"
+        stroke={iconColor}
+        strokeLinecap="round"
+        strokeWidth={strokeWidth}
+        d={ARROW_UP_RIGHT_PATH}
+        transform="translate(4 -4)"
       />
     </Svg>
   )

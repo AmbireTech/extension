@@ -5,9 +5,11 @@ import { useForm, useWatch } from 'react-hook-form'
 import { getDefaultAccountPreferences } from '@ambire-common/libs/account/account'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useSafeApiSetting from '@common/hooks/useSafeApiSetting'
 import useToast from '@common/hooks/useToast'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
+import { playHaptic } from '@common/services/haptics'
 
 // sometimes safe addresses come like eth:address
 // so we split it, if it has a :, and then we validate
@@ -21,6 +23,7 @@ const getSplitAddress = (value: string) => {
 
 const useSafeImport = () => {
   const { dispatch: safeDispatch, state } = useController('SafeController')
+  const { isSafeApiEnabled } = useSafeApiSetting()
   const { state: accountsState } = useController('AccountsController')
   const { dispatchAndWait: accountPickerDispatchAndWait } = useController('AccountPickerController')
   const { statuses, importError, safeInfo } = state
@@ -45,7 +48,8 @@ const useSafeImport = () => {
   const [safe, setSafe] = useState<string | null>('')
 
   const submitSafe = useCallback(async () => {
-    if (!safe || !safeInfo || isLoading) return
+    // Also submitted with Enter, which skips the disabled button
+    if (!safe || !safeInfo || isLoading || !isSafeApiEnabled) return
 
     try {
       setIsLoading(true)
@@ -81,6 +85,7 @@ const useSafeImport = () => {
       setIsLoading(false)
     } catch (e: any) {
       setIsLoading(false)
+      playHaptic('error')
       addToast(
         t(
           `Import unsuccessful. We were unable to fetch the necessary data.${
@@ -101,7 +106,8 @@ const useSafeImport = () => {
     safeInfo,
     reset,
     isLoading,
-    accounts
+    accounts,
+    isSafeApiEnabled
   ])
 
   const handleFormSubmit = useCallback(() => {
@@ -127,12 +133,19 @@ const useSafeImport = () => {
       setSafe('')
       return
     }
+    // Searched once the user turns the Safe API back on
+    if (!isSafeApiEnabled) return
 
-    if (safeAddr !== safe) setSafe(getAddress(safeAddr))
-    if (safeAddr !== safe && safeAddr !== safeInfo?.address) {
-      safeDispatch({ type: 'method', params: { method: 'findSafe', args: [safeAddr] } })
+    // checksum before both storing and searching so the controller's importError.address
+    // matches `safe` - otherwise a lowercase input hides the error while disabling the button
+    const checksummedSafeAddr = getAddress(safeAddr)
+    if (checksummedSafeAddr === safe) return
+
+    setSafe(checksummedSafeAddr)
+    if (checksummedSafeAddr !== safeInfo?.address) {
+      safeDispatch({ type: 'method', params: { method: 'findSafe', args: [checksummedSafeAddr] } })
     }
-  }, [safeDispatch, safeAddressValue, safeInfo?.address, safe])
+  }, [safeDispatch, safeAddressValue, safeInfo?.address, safe, isSafeApiEnabled])
 
   // run on unmount
   useEffect(() => {
@@ -145,12 +158,7 @@ const useSafeImport = () => {
     return safe && safeInfo && accounts.find((a) => a.addr === safe && !!a.safeCreation)
   }, [safe, safeInfo, accounts])
 
-  const btnText = useMemo(() => {
-    if (isSafeImported) {
-      return isLoading ? 'Proceeding...' : 'Proceed'
-    }
-    return isLoading ? 'Importing...' : 'Import'
-  }, [isSafeImported, isLoading])
+  const btnText = isLoading ? 'Loading...' : 'Continue'
 
   return {
     control,
@@ -163,6 +171,7 @@ const useSafeImport = () => {
     isSafeImported,
     btnText,
     isLoading,
+    isSafeApiEnabled,
     handleValidation,
     handleFormSubmit,
     goToPrevRoute

@@ -2,7 +2,7 @@ import React, { Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Route, Routes, useLocation } from 'react-router-dom'
 
-import { isPrivacyPoolsEnabled } from '@common/config/env'
+import { isAmbireIceEnabled, isPrivacyPoolsSupported } from '@common/config/env'
 import TrendingTokensScreen from '@common/modules/explore/screens/TrendingTokensScreen'
 import NoConnectionScreen from '@common/modules/no-connection/screens/NoConnectionScreen'
 import AuthenticatedRoute from '@common/modules/router/components/AuthenticatedRoute'
@@ -77,12 +77,12 @@ const MainRoutes = () => {
           <Route element={<KeystoreUnlockedRoute />}>
             {/* Open during the first setup, but once set up, a locked wallet's settings stay locked */}
             <Route
-              path={WEB_ROUTES.networksConfiguration}
-              element={<SettingsGroupScreen pick={(m) => m.NetworksConfiguration} />}
+              path={WEB_ROUTES.privacySetup}
+              element={<SettingsGroupScreen pick={(m) => m.PrivacySetupScreen} />}
             />
             <Route
-              path={WEB_ROUTES.privacyOptOutsConfiguration}
-              element={<SettingsGroupScreen pick={(m) => m.PrivacyOptOutsConfiguration} />}
+              path={WEB_ROUTES.privacySetupNetworkConnection}
+              element={<SettingsGroupScreen pick={(m) => m.PrivacyNetworkConnectionScreen} />}
             />
             <Route
               path={WEB_ROUTES.getStarted}
@@ -117,10 +117,12 @@ const MainRoutes = () => {
               path={WEB_ROUTES.oneKeyConnect}
               element={<AuthGroupScreen pick={(m) => m.OneKeyConnectScreen} />}
             />
-            <Route
-              path={WEB_ROUTES.safeImport}
-              element={<AuthGroupScreen pick={(m) => m.SafeImportMethodScreen} />}
-            />
+            {isAmbireIceEnabled && (
+              <Route
+                path={WEB_ROUTES.ambireIceConnect}
+                element={<AuthGroupScreen pick={(m) => m.AmbireIceConnectScreen} />}
+              />
+            )}
             <Route
               path={WEB_ROUTES.safeImportAddress}
               element={<AuthGroupScreen pick={(m) => m.SafeImportScreen} />}
@@ -130,8 +132,20 @@ const MainRoutes = () => {
               element={<AuthGroupScreen pick={(m) => m.SafeImportByOwnerScreen} />}
             />
             <Route
+              path={WEB_ROUTES.safeCreate}
+              element={<AuthGroupScreen pick={(m) => m.SafeCreateScreen} />}
+            />
+            <Route
               path={WEB_ROUTES.qrConnect}
               element={<AuthGroupScreen pick={(m) => m.QrConnectScreen} />}
+            />
+            <Route
+              path={WEB_ROUTES.pq1Connect}
+              element={<AuthGroupScreen pick={(m) => m.PQ1ConnectScreen} />}
+            />
+            <Route
+              path={WEB_ROUTES.latticeConnect}
+              element={<AuthGroupScreen pick={(m) => m.LatticeConnectScreen} />}
             />
             <Route
               path={WEB_ROUTES.importPrivateKey}
@@ -224,6 +238,10 @@ const MainRoutes = () => {
                   element={<SettingsGroupScreen pick={(m) => m.OptOutsScreen} />}
                 />
                 <Route
+                  path={WEB_ROUTES.optOutsNetworkConnection}
+                  element={<SettingsGroupScreen pick={(m) => m.OptOutsNetworkConnectionScreen} />}
+                />
+                <Route
                   path={WEB_ROUTES.addressBook}
                   element={<SettingsGroupScreen pick={(m) => m.AddressBookSettingsScreen} />}
                 />
@@ -257,8 +275,8 @@ const MainRoutes = () => {
             </Route>
             <Route path={WEB_ROUTES.receive} element={<ReceiveScreen />} />
             <Route path={WEB_ROUTES.networks} element={<NetworksScreen />} />
-            {/* Unreachable where Privacy Pools are not released yet, even by a typed-in URL */}
-            {isPrivacyPoolsEnabled && (
+            {/* Unreachable where Privacy Pools are not supported, even by a typed-in URL */}
+            {isPrivacyPoolsSupported && (
               <>
                 <Route path={WEB_ROUTES.privacyPoolsSend} element={<PrivacyPoolsSendScreen />} />
                 <Route

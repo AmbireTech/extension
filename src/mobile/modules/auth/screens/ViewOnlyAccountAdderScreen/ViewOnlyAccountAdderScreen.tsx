@@ -1,14 +1,13 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import Button from '@common/components/Button'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import ViewOnlyAccountAdderAddressField from '@common/modules/auth/components/ViewOnlyAccountAdderAddressField'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import useViewOnlyAccountAdder from '@common/modules/auth/hooks/useViewOnlyAccountAdder'
-import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
@@ -74,7 +73,7 @@ const ViewOnlyAccountAdderScreen = () => {
               />
             ))}
             <Button
-              type="outline"
+              type="secondary"
               testID="add-one-more-address"
               disabled={isSubmitting}
               style={{ height: 40 }}
@@ -83,12 +82,7 @@ const ViewOnlyAccountAdderScreen = () => {
               childrenPosition="left"
               text={t('Add another address')}
             >
-              <AddCircularIcon
-                width={20}
-                height={20}
-                color={theme.primaryText}
-                style={spacings.mrMi}
-              />
+              <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
             </Button>
           </View>
         </View>

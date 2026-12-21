@@ -1,15 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlatList, ListRenderItemInfo, StyleSheet, View, ViewStyle } from 'react-native'
-import { useModalize } from 'react-native-modalize'
+import { FlatList, ListRenderItemInfo, StyleSheet, View } from 'react-native'
 
 import { HD_PATH_TEMPLATE_TYPE } from '@ambire-common/consts/derivation'
+import { getKeySeedId } from '@ambire-common/libs/keys/keys'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import BottomSheet from '@common/components/BottomSheet'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel/Panel'
+import PassphraseBadge from '@common/components/PassphraseBadge'
 import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
+import useGetSigningKeyAddrs from '@common/hooks/useGetSigningKeyAddrs'
 import useTheme from '@common/hooks/useTheme'
 import Account from '@common/modules/account-select/components/Account'
 import RecoveryPhraseNotBackedUpAlert from '@common/modules/recovery-phrase-backup/components/RecoveryPhraseNotBackedUpAlert'
@@ -34,8 +37,9 @@ const RecoveryPhrasesSettingsScreen = () => {
   const { state: statuses } = useController('StorageController', selectStatuses)
   const { state: accounts } = useController('AccountsController', selectAccounts)
   const { seeds, keys } = useController('KeystoreController').state
+  const getSigningKeyAddrs = useGetSigningKeyAddrs()
   const { notBackedUpSeedIds, seedsSortedByBackupStatus } = useRecoveryPhraseBackupStatus()
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const [recoveryPhraseToManage, setRecoveryPhraseToManage] = useState<{
     id: string
     label: string
@@ -44,11 +48,11 @@ const RecoveryPhrasesSettingsScreen = () => {
 
   const getAccountsForSeed = useCallback(
     (seedId: string) => {
-      const keysFromSeed = keys.filter((k) => k.meta.fromSeedId === seedId)
+      const keysFromSeed = keys.filter((k) => getKeySeedId(k) === seedId)
       const keysFromSeedAddr = keysFromSeed.map(({ addr }) => addr)
-      return accounts.filter((a) => a.associatedKeys.some((k) => keysFromSeedAddr.includes(k)))
+      return accounts.filter((a) => getSigningKeyAddrs(a).some((k) => keysFromSeedAddr.includes(k)))
     },
-    [keys, accounts]
+    [keys, accounts, getSigningKeyAddrs]
   )
 
   useEffect(() => {
@@ -65,10 +69,9 @@ const RecoveryPhrasesSettingsScreen = () => {
     return (
       <Panel
         testID={`recovery-phrase-row-${item.id}`}
-        spacingsSize="small"
         style={{
           marginBottom: index < seedsSortedByBackupStatus.length - 1 ? SPACING_TY : 0,
-          backgroundColor: theme.secondaryBackground
+          backgroundColor: theme.primaryBackground
         }}
       >
         <View
@@ -78,21 +81,24 @@ const RecoveryPhrasesSettingsScreen = () => {
             !!associatedAccounts.length && spacings.mbSm
           ]}
         >
-          <Text weight="medium" numberOfLines={1} style={flexbox.flex1}>
-            {item.label}
-          </Text>
+          <View style={[flexbox.flex1, flexbox.alignStart, spacings.mrSm]}>
+            <Text weight="medium" numberOfLines={1}>
+              {item.label}
+            </Text>
+            {item.withPassphrase && (
+              <PassphraseBadge passphraseLabel={item.passphraseLabel} style={spacings.mtMi} />
+            )}
+          </View>
           <Button
             testID={`manage-recovery-phrase-${item.id}`}
             size="small"
-            type="ghost"
+            type="secondary"
             childrenPosition="left"
             text={t('Manage')}
             hasBottomSpacing={false}
             onPress={() => setRecoveryPhraseToManage(item)}
-            style={spacings.ph0}
-            innerContainerStyle={() => spacings.ph0 as ViewStyle}
           >
-            <SettingsIcon width={20} height={20} style={spacings.mrMi} color={theme.primaryText} />
+            <SettingsIcon width={16} height={16} color={theme.primaryText} />
           </Button>
         </View>
         {associatedAccounts.map((a, accountIndex) => {
@@ -117,7 +123,7 @@ const RecoveryPhrasesSettingsScreen = () => {
             fontSize={14}
             weight="medium"
             appearance="secondaryText"
-            style={[spacings.mvMd, text.center]}
+            style={[spacings.mv, text.center]}
           >
             {item.id === 'legacy-saved-seed' &&
             statuses.associateAccountKeysWithLegacySavedSeedMigration !== 'INITIAL'

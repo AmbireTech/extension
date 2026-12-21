@@ -1,10 +1,14 @@
 import React, { useCallback } from 'react'
+import { StyleSheet } from 'react-native'
 
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
-import { hexToRgba } from '@common/styles/utils/common'
+import { DISABLED_OPACITY } from '@common/styles/utils/common'
 
+import getStyles, { SWITCH_ANIMATION_DURATION, SWITCH_KNOB_TRAVEL } from './styles'
 import { ToggleProps } from './Toggle'
+
+const TRANSITION = `${SWITCH_ANIMATION_DURATION}ms ease`
 
 const Toggle: React.FC<ToggleProps> = ({
   id,
@@ -12,14 +16,13 @@ const Toggle: React.FC<ToggleProps> = ({
   onToggle,
   label,
   labelProps,
-  toggleStyle,
-  trackStyle,
   children,
   disabled,
   stopPropagation,
+  style,
   testID
 }) => {
-  const { theme } = useTheme()
+  const { theme, styles } = useTheme(getStyles)
   const handleOnToggle: React.ChangeEventHandler<HTMLInputElement> = (e) => {
     onToggle(e.target.checked)
   }
@@ -36,16 +39,18 @@ const Toggle: React.FC<ToggleProps> = ({
       onClick={handleClick}
       data-testid={testID}
       style={{
-        alignItems: 'center',
+        ...(styles.container as React.CSSProperties),
         display: 'flex',
-        cursor: 'pointer',
-        flexShrink: 0,
-        opacity: disabled ? 0.4 : 1
+        cursor: disabled ? 'default' : 'pointer',
+        opacity: disabled ? DISABLED_OPACITY : 1,
+        // The caller's style, like on native, e.g. a margin
+        ...(StyleSheet.flatten(style) as React.CSSProperties)
       }}
     >
       <input
         style={{ display: 'none' }}
         type="checkbox"
+        role="switch"
         checked={isOn}
         id={id}
         onChange={handleOnToggle}
@@ -53,43 +58,29 @@ const Toggle: React.FC<ToggleProps> = ({
       />
       <div
         style={{
-          marginRight: '12px',
-          display: 'inline-block',
+          ...(styles.track as React.CSSProperties),
           position: 'relative',
-          width: '28px',
-          height: '12px',
-          borderRadius: '13px',
-          transition: 'border 0.2s',
-          background: hexToRgba(String(isOn ? theme.success400 : theme.neutral600)),
-          ...(trackStyle as React.CSSProperties)
+          transition: `background-color ${TRANSITION}`,
+          backgroundColor: String(isOn ? theme.switchOn : theme.switchOff)
         }}
       >
         <div
           style={{
-            content: '',
-            position: 'absolute',
-            boxSizing: 'border-box',
-            height: '16px',
-            top: '-2px',
-            width: '16px',
-            borderRadius: '13px',
-            transition: 'transform 0.2s',
-            background: String(theme.neutral300),
-            border: 'transparent',
-            transform: isOn ? 'translateX(12px)' : '',
-            boxShadow: '0px 2px 2px 0px #00000040',
+            ...(styles.knob as React.CSSProperties),
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            ...(toggleStyle as React.CSSProperties)
+            boxSizing: 'border-box',
+            transition: `transform ${TRANSITION}`,
+            transform: isOn ? `translateX(${SWITCH_KNOB_TRAVEL}px)` : undefined
           }}
         >
           {children}
         </div>
       </div>
-      <Text fontSize={12} weight="medium" {...labelProps}>
-        {label}
-      </Text>
+      {!!label && (
+        <Text style={styles.label} fontSize={12} weight="medium" {...labelProps}>
+          {label}
+        </Text>
+      )}
     </label>
   )
 }

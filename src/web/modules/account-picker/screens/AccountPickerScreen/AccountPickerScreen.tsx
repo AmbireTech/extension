@@ -2,13 +2,11 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
 import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
-import AmbireSmartAccountsDisabledModal from '@common/modules/account-picker/components/AmbireSmartAccountsDisabledModal'
 import AccountsOnPageList from '@common/modules/account-picker/components/AccountsOnPageList'
 import ChangeHdPath from '@common/modules/account-picker/components/ChangeHdPath'
 import useAccountPicker from '@common/modules/account-picker/hooks/useAccountPicker/useAccountPicker'
@@ -38,16 +36,15 @@ const AccountPickerScreen = () => {
   const { goToPrevRoute } = useOnboardingNavigation()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground} width="lg">
+    <TabLayoutContainer backgroundColor={theme.brandBackground} width="lg">
       <TabLayoutWrapperMainContent contentContainerStyle={spacings.pb2Xl}>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           panelWidth={800}
           innerStyle={{ ...spacings.phSm }}
           style={{ maxHeight: 900, height: '100%' }}
         >
-          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbMd]}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mb]}>
             <PanelBackButton onPress={goToPrevRoute} style={spacings.mr} />
             <PanelTitle
               title={setTitle(accountPickerState.type, accountPickerState.subType)}
@@ -70,23 +67,11 @@ const AccountPickerScreen = () => {
               size="large"
               disabled={isImportDisabled}
               style={flexbox.alignSelfCenter}
-              text={
-                isLoading
-                  ? t('Importing...')
-                  : !accountPickerState.selectedAccounts.length
-                    ? t('Continue')
-                    : t('Import accounts')
-              }
-              childrenPosition="left"
-            >
-              {!!accountPickerState.selectedAccounts.length && (
-                <ImportAccountIcon width={24} height={24} color="#fff" style={spacings.mrMi} />
-              )}
-            </Button>
+              text={isLoading ? t('Loading...') : t('Continue')}
+            />
           </AccountsOnPageList>
         </Panel>
       </TabLayoutWrapperMainContent>
-      <AmbireSmartAccountsDisabledModal />
     </TabLayoutContainer>
   )
 }

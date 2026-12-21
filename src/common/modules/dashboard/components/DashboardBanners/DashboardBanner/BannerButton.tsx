@@ -1,11 +1,12 @@
 import React, { FC, useMemo } from 'react'
 import { ColorValue, PressableProps, ViewStyle } from 'react-native'
 
+import { BANNER_CONTROL_HEIGHT } from '@common/components/Banner/styles'
 import Text from '@common/components/Text'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -30,8 +31,8 @@ const BannerButton: FC<Props> = ({
   const { theme } = useTheme()
   const [bindAnim, animStyle] = useHover({ preset: 'opacityInverted' })
   const color = accentColor || theme[`${colorType}Text`]
-  // The accent is a bright purple in both themes, so its text has to stay light in both
-  const primaryTextColor = accentColor ? theme.neutral200 : theme.neutral100
+  // Text on an accent fill reads onAccent: the dark theme's accent is light, so white would vanish
+  const primaryTextColor = accentColor ? theme.onAccent : theme.neutral100
 
   const typeStyle: ViewStyle = useMemo(() => {
     if (type === 'primary') {
@@ -54,8 +55,8 @@ const BannerButton: FC<Props> = ({
         {
           ...flexbox.center,
           ...spacings.phSm,
-          height: 30,
-          borderRadius: BORDER_RADIUS_PRIMARY
+          height: BANNER_CONTROL_HEIGHT,
+          borderRadius: getPillRadius(BANNER_CONTROL_HEIGHT)
         },
         animStyle,
         rest?.style as ViewStyle

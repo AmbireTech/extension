@@ -1,6 +1,5 @@
 import { memo, useCallback, useMemo, useState } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 import QRCode from 'react-native-qrcode-svg'
 
 import { APP_DATA_SYNC_UR_TYPE } from '@ambire-common/libs/appDataSync/appDataSync'
@@ -9,6 +8,8 @@ import AppStoreBadgeIcon from '@common/assets/svg/AppStoreBadgeIcon'
 import GooglePlayBadgeIcon from '@common/assets/svg/GooglePlayBadgeIcon'
 import ShieldInvisibilityIcon from '@common/assets/svg/ShieldInvisibilityIcon'
 import Alert from '@common/components/Alert'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
+import { HEADER_BUTTON_SIZE } from '@common/components/HeaderButton'
 import Panel from '@common/components/Panel'
 import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
 import Text from '@common/components/Text'
@@ -25,9 +26,9 @@ import {
 import useAppDataSyncExport from '@common/modules/app-data-sync/hooks/useAppDataSyncExport'
 import AnimatedQrCode from '@common/modules/hardware-wallets/components/AnimatedQrCode'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
-import spacings, { SPACING_SM, SPACING_XL } from '@common/styles/spacings'
+import spacings, { SPACING_SM, SPACING_TY, SPACING_XL } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { TabLayoutContainer, TabLayoutWrapperMainContent } from '@web/components/TabLayoutWrapper'
@@ -47,7 +48,7 @@ const CAPTION_ROW_HEIGHT = 32 + CAPTION_LINE_HEIGHT
 // The two steps keep the same vertical rhythm, so the titles and the row under them line
 // up. Both are the height of the taller side: the back button for the titles, a store
 // tile for the row under them.
-const TITLE_ROW_HEIGHT = 28
+const TITLE_ROW_HEIGHT = HEADER_BUTTON_SIZE
 const SECOND_ROW_MIN_HEIGHT = 52
 // Dummy value rendered behind the scrim before the accounts are picked, so the
 // placeholder hints at a QR code instead of showing a flat empty box.
@@ -75,7 +76,7 @@ const ExportToMobileScreen = () => {
     isPreparing,
     qrCbor
   } = useAppDataSyncExport()
-  const { ref: sheetRef, open: openSelectSheet, close: closeSelectSheet } = useModalize()
+  const { ref: sheetRef, open: openSelectSheet, close: closeSelectSheet } = useSheetRef()
   const [qrSize, setQrSize] = useState(0)
 
   // The QR code is square, so it takes the smaller of the two sides its container got. The
@@ -126,18 +127,18 @@ const ExportToMobileScreen = () => {
     [minHeightSize]
   )
 
-  // A filled tile rather than a border, which `secondaryBorder` makes invisible on the
-  // white card of the light theme
+  // A white tile rather than a border, which `secondaryBorder` makes invisible on the
+  // grey page of the light theme
   const storeBadgeStyle = {
     ...flexbox.flex1,
     ...flexbox.center,
     ...spacings.pvSm,
-    backgroundColor: theme.secondaryBackground,
-    borderRadius: BORDER_RADIUS_PRIMARY
+    backgroundColor: theme.primaryBackground,
+    borderRadius: BORDER_RADIUS_INNER_CARD
   }
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground} width="lg">
+    <TabLayoutContainer backgroundColor={theme.brandBackground} width="lg">
       <TabLayoutWrapperMainContent withScroll={false} contentContainerStyle={contentContainerStyle}>
         {/* The two steps are separate cards next to each other, so neither of them scrolls */}
         <View
@@ -147,18 +148,18 @@ const ExportToMobileScreen = () => {
             { columnGap: SPACING_XL, maxWidth: PANEL_WIDTH * 2 + SPACING_XL }
           ]}
         >
-          <Panel type="onboarding" spacingsSize="small" panelWidth={PANEL_WIDTH} style={panelStyle}>
+          <Panel type="onboarding" panelWidth={PANEL_WIDTH} style={panelStyle}>
             <View
               style={[
                 flexbox.directionRow,
                 flexbox.alignCenter,
                 spacings.mbLg,
-                { height: TITLE_ROW_HEIGHT }
+                { height: TITLE_ROW_HEIGHT, columnGap: SPACING_TY }
               ]}
             >
               <PanelBackButton onPress={handleBackButtonPress} />
-              <PanelTitle title={t('1. Download Ambire Wallet mobile')} size={16} />
-              <View style={{ width: 20 }} />
+              <PanelTitle title={t('1. Download Ambire mobile')} size={16} />
+              <View style={{ width: HEADER_BUTTON_SIZE }} />
             </View>
             {/* Labels only - the store listings are not live yet */}
             <View
@@ -183,7 +184,7 @@ const ExportToMobileScreen = () => {
             />
           </Panel>
 
-          <Panel type="onboarding" spacingsSize="small" panelWidth={PANEL_WIDTH} style={panelStyle}>
+          <Panel type="onboarding" panelWidth={PANEL_WIDTH} style={panelStyle}>
             {/* `PanelTitle` carries `flex: 1`, which stretches it down the whole card
             unless it sits in a row of its own */}
             <View
@@ -194,7 +195,7 @@ const ExportToMobileScreen = () => {
                 { height: TITLE_ROW_HEIGHT }
               ]}
             >
-              <PanelTitle title={t('2. Scan with Ambire Wallet mobile')} size={16} />
+              <PanelTitle title={t('2. Scan with Ambire mobile')} size={16} />
             </View>
             <View
               style={[flexbox.justifyCenter, spacings.mbTy, { minHeight: SECOND_ROW_MIN_HEIGHT }]}
@@ -202,8 +203,6 @@ const ExportToMobileScreen = () => {
               <Alert
                 testID="sync-qr-warning"
                 type="info"
-                size="sm"
-                style={spacings.pvTy}
                 title={t(
                   'Your QR code includes sensitive information. Do not share it with anyone.'
                 )}
@@ -229,7 +228,7 @@ const ExportToMobileScreen = () => {
                       weight="medium"
                       underline
                       onPress={openSelectSheet as any}
-                      color={theme.primary}
+                      color={theme.primaryAccent}
                     >
                       {t('Edit')}
                     </Text>{' '}
@@ -256,9 +255,9 @@ const ExportToMobileScreen = () => {
                       // Exactly the box the QR code it stands in for will take
                       width: qrSize,
                       height: qrSize,
-                      borderRadius: BORDER_RADIUS_PRIMARY,
+                      borderRadius: BORDER_RADIUS_INNER_CARD,
                       overflow: 'hidden',
-                      backgroundColor: theme.tertiaryBackground
+                      backgroundColor: theme.fill
                     }
                   ]}
                   {...bindQrPlaceholderAnim}

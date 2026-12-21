@@ -327,7 +327,6 @@ const AddNftBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
                   : undefined) ||
                 undefined
               }
-              backgroundColor={theme.secondaryBackground}
             />
           )}
         />
@@ -342,46 +341,37 @@ const AddNftBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
           collectibles={[BigInt(tokenId)]}
           priceIn={[]}
           networks={networks}
+          // A card inside the sheet, so grey rather than the page's white
+          style={{ backgroundColor: theme.secondaryBackground }}
         />
       ) : null}
 
       {isAlreadyAdded ? (
-        <Alert
-          type="warning"
-          isTypeLabelHidden
-          title={t('This NFT is already in your wallet')}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
-        />
+        <Alert type="warning" title={t('This NFT is already in your wallet')} />
       ) : null}
 
       {isHidden ? (
         <Alert
           type="warning"
-          isTypeLabelHidden
           title={t('This NFT is hidden. Unhide it from the Hidden NFTs list to see it again.')}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
 
       {!isAlreadyAdded && hasVerdict && !validation?.isValid ? (
         <Alert
           type={isCollectionCheckRetryable ? 'warning' : 'error'}
-          isTypeLabelHidden
           title={getRejectionMessage(validation?.error?.reason, t)}
           buttonProps={
             isCollectionCheckRetryable ? { text: t('Try again'), onPress: retryCheck } : undefined
           }
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
 
       {!isAlreadyAdded && validation?.isValid && isOwnershipCheckRetryable ? (
         <Alert
           type="warning"
-          isTypeLabelHidden
           title={getRejectionMessage('network-problem', t)}
           buttonProps={{ text: t('Try again'), onPress: retryCheck }}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
 
@@ -394,10 +384,8 @@ const AddNftBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
       {isMissingVerdict && hasCheckTimedOut ? (
         <Alert
           type="warning"
-          isTypeLabelHidden
           title={t("Couldn't check this NFT. Please make sure you're online.")}
           buttonProps={{ text: t('Try again'), onPress: retryCheck }}
-          style={{ ...spacings.phSm, ...spacings.pvSm }}
         />
       ) : null}
     </AddAssetBottomSheet>

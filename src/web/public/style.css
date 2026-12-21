@@ -21,37 +21,35 @@ body,
 
 /* Pre-paint background driven by the theme class set by rootTheme.js (a
    render-blocking <head> script). These colors match the app theme's
-   primaryBackground so there is no flash between the first paint and React
+   pageBackground so there is no flash between the first paint and React
    mounting. The prefers-color-scheme block below is only a fallback for the
    unlikely case rootTheme.js throws before adding the class. */
 html.theme-dark,
 html.theme-dark body,
 html.theme-dark #root {
-  background-color: #1b1d20;
+  background-color: #000000;
 }
 
 html.theme-light,
 html.theme-light body,
 html.theme-light #root {
-  background-color: #ffffff;
+  background-color: #f9fafb;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not(.theme-light):not(.theme-dark),
   html:not(.theme-light):not(.theme-dark) body,
   html:not(.theme-light):not(.theme-dark) #root {
-    background-color: #1b1d20;
+    background-color: #000000;
   }
 }
 
 .light-scrollbar {
-  --scroll-thumb-color: #6770b360;
-  --scroll-track-color: #dddff766;
+  --scroll-thumb-color: #00000059;
 }
 
 .dark-scrollbar {
-  --scroll-thumb-color: #ffffff1f;
-  --scroll-track-color: #202022;
+  --scroll-thumb-color: #ffffff59;
 }
 
 /* Sets specific size for the extension popup, otherwise, it shrinks to fit the content */
@@ -84,31 +82,60 @@ textarea {
   outline: none;
 }
 
+/* Where the keyboard focus is: a ring in the accent that follows the control's corners. Only
+   when moving with the keyboard, never after a click. Drawn inside the control, so no parent that
+   clips can cut it, with a line of the background inside it, so it also shows on an accent fill.
+   The colours are set by the theme. Fields show their focus with their own border, so no ring */
+:focus-visible {
+  outline: 2px solid var(--focus-ring-color, #2a1866);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px var(--focus-ring-inner-color, #ffffff);
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 /* The seed phrase input text is transparent and the colored words are rendered
    behind it, so the selection must be translucent to keep the words visible */
 textarea[data-seed-phrase-input='true']::selection {
   background-color: rgba(128, 128, 255, 0.35);
 }
 
+/* The browsers' scrollbars take no room: floatingScrollbar.ts draws a floating one instead, as on iOS */
 ::-webkit-scrollbar {
-  width: 4px;
+  display: none;
 }
 
-::-webkit-scrollbar-track {
-  background: var(--scroll-track-color);
-  border-radius: 13px;
+/* Firefox has no ::-webkit-scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: none;
+  }
 }
 
-::-webkit-scrollbar-thumb {
+.floating-scrollbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  border-radius: 2px;
   background: var(--scroll-thumb-color);
-  border-radius: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease-out;
 }
 
-/* The dashboard pages hide their scrollbars while the carousel moves between them, and show
-   them again once it settles on one. Transparent rather than removed, so nothing is laid out again */
-[data-pager-moving='true'] ::-webkit-scrollbar-track,
-[data-pager-moving='true'] ::-webkit-scrollbar-thumb {
-  background: transparent;
+.floating-scrollbar[data-visible='true'] {
+  opacity: 1;
+  transition: none;
+}
+
+/* The dashboard pages hide their scrollbars while the carousel moves between them */
+body:has([data-pager-moving='true']) .floating-scrollbar {
+  opacity: 0;
 }
 
 .button-icon g,

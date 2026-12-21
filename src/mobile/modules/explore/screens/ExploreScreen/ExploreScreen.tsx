@@ -2,13 +2,14 @@ import Fuse from 'fuse.js'
 import React, { useCallback, useEffect, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { Dapp, TrendingToken } from '@ambire-common/interfaces/dapp'
 import { isValidHostname, isValidURL } from '@ambire-common/services/validations'
 import GlobeIcon from '@common/assets/svg/GlobeIcon'
-import GoogleIcon from '@common/assets/svg/GoogleIcon'
+import GoogleLogo from '@common/assets/svg/GoogleLogo'
 import ScanIcon from '@common/assets/svg/ScanIcon'
+import HeaderButton from '@common/components/HeaderButton'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
@@ -18,18 +19,20 @@ import useDebounce from '@common/hooks/useDebounce'
 import { AnimatedPressable } from '@common/hooks/useHover'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
+import DappCatalogOffCard from '@common/modules/explore/components/DappCatalogOffCard'
 import DappItem from '@common/modules/explore/components/DappItem'
 import DappsSkeletonLoader from '@common/modules/explore/components/DappsSkeletonLoader'
 import HorizontalDappsRow from '@common/modules/explore/components/HorizontalDappsRow'
 import SectionHeader from '@common/modules/explore/components/SectionHeader'
 import TrendingTokenItem from '@common/modules/explore/components/TrendingTokenItem'
-import WalletStakingCard from '@common/modules/wallet-staking/components/WalletStakingCard'
 import { MAX_TRENDING_TOKENS_ON_EXPLORE } from '@common/modules/explore/constants/trending'
 import { filterTrendingTokensBySearch } from '@common/modules/explore/helpers/filterTrendingTokens'
+import useDappCatalogSetting from '@common/modules/explore/hooks/useDappCatalogSetting'
 import useExploreSections, {
   ExploreSection
 } from '@common/modules/explore/hooks/useExploreSections'
 import { ROUTES } from '@common/modules/router/constants/common'
+import WalletStakingCard from '@common/modules/wallet-staking/components/WalletStakingCard'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import {
@@ -48,6 +51,7 @@ type SectionItem =
   | { kind: 'row'; dapps: Dapp[] }
   | { kind: 'trendingToken'; token: TrendingToken }
   | { kind: 'walletStaking' }
+  | { kind: 'dappCatalogOff' }
 
 const ExploreScreen = () => {
   const { control, watch, setValue } = useForm({ defaultValues: { search: '' } })
@@ -61,6 +65,11 @@ const ExploreScreen = () => {
   const debouncedSearch = useDebounce({ value: search, delay: 350 })
 
   const sections = useExploreSections()
+  const { isDappCatalogEnabled } = useDappCatalogSetting()
+  // While the catalog is off, there may be no apps at all, and that's not a failed download
+  const isLoadingDapps = isDappCatalogEnabled
+    ? !state.isReadyToDisplayDapps || !state.dapps?.length
+    : !state.isReady
 
   const handleQrPress = useCallback(() => navigate(ROUTES.qrReader), [navigate])
 
@@ -136,7 +145,7 @@ const ExploreScreen = () => {
                 spacings.mrSm,
                 flexbox.center,
                 {
-                  backgroundColor: theme.secondaryBackground,
+                  backgroundColor: theme.primaryBackground,
                   borderRadius: 50,
                   width: 40,
                   height: 40
@@ -166,14 +175,14 @@ const ExploreScreen = () => {
                 spacings.mrSm,
                 flexbox.center,
                 {
-                  backgroundColor: theme.secondaryBackground,
+                  backgroundColor: theme.primaryBackground,
                   borderRadius: 50,
                   width: 40,
                   height: 40
                 }
               ]}
             >
-              <GoogleIcon />
+              <GoogleLogo />
             </View>
             <Text weight="medium" appearance="secondaryText" style={flexbox.flex1}>
               {t('Search Google for "{{query}}"', { query: item.query })}
@@ -184,7 +193,7 @@ const ExploreScreen = () => {
       if (item.type === 'trendingToken') return <TrendingTokenItem token={item.token} />
       return <DappItem {...item.dapp} />
     },
-    [t, theme.secondaryBackground, handleNavigateToUrl]
+    [t, theme.primaryBackground, handleNavigateToUrl]
   )
 
   // Wrap each section's data into renderable items. "apps" and "trending" stay vertical (one item
@@ -200,23 +209,21 @@ const ExploreScreen = () => {
               .map((token) => ({ kind: 'trendingToken' as const, token }))
           }
         }
-        return {
-          ...s,
-          // For horizontal sections we pass a single sentinel item; the carousel renders all dapps internally.
-          data:
-            s.type === 'apps'
-              ? [
-                  { kind: 'walletStaking' as const },
-                  ...s.data.map((d) => ({ kind: 'dapp' as const, dapp: d }))
-                ]
-              : [{ kind: 'row' as const, dapps: s.data }]
+        if (s.type === 'apps') {
+          const appItems: SectionItem[] = isDappCatalogEnabled
+            ? s.data.map((d) => ({ kind: 'dapp' as const, dapp: d }))
+            : [{ kind: 'dappCatalogOff' as const }]
+          return { ...s, data: [{ kind: 'walletStaking' as const }, ...appItems] }
         }
+        // For horizontal sections we pass a single sentinel item; the carousel renders all dapps internally.
+        return { ...s, data: [{ kind: 'row' as const, dapps: s.data }] }
       }),
-    [sections]
+    [sections, isDappCatalogEnabled]
   )
 
   const renderSectionItem = useCallback(({ item }: { item: SectionItem }) => {
     if (item.kind === 'walletStaking') return <WalletStakingCard />
+    if (item.kind === 'dappCatalogOff') return <DappCatalogOffCard />
     if (item.kind === 'row') return <HorizontalDappsRow data={item.dapps} />
     if (item.kind === 'trendingToken') return <TrendingTokenItem token={item.token} />
     return <DappItem {...item.dapp} />
@@ -247,6 +254,7 @@ const ExploreScreen = () => {
 
   const sectionKeyExtractor = useCallback((item: SectionItem, index: number) => {
     if (item.kind === 'walletStaking') return 'wallet-staking'
+    if (item.kind === 'dappCatalogOff') return 'dapp-catalog-off'
     if (item.kind === 'dapp') return item.dapp.id
     if (item.kind === 'trendingToken') return `trending-${item.token.id}`
     return `row-${index}`
@@ -263,13 +271,15 @@ const ExploreScreen = () => {
         title={t('Explore')}
         onBackButtonPress={() => navigate(ROUTES.dashboard)}
         rightIcon={
-          <Pressable onPress={handleQrPress}>
-            <ScanIcon width={24} height={24} />
-          </Pressable>
+          <HeaderButton
+            icon={<ScanIcon width={24} height={24} color={theme.primaryText} />}
+            accessibilityLabel={t('Scan QR code')}
+            onPress={handleQrPress}
+          />
         }
         withScroll={false}
       >
-        {!state.isReadyToDisplayDapps || !state.dapps?.length ? (
+        {isLoadingDapps ? (
           <DappsSkeletonLoader />
         ) : (
           <View style={flexbox.flex1}>

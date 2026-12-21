@@ -2,12 +2,21 @@ import React, { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import Button, { Props as ButtonProps } from '@common/components/Button'
+import Button, { BUTTON_HEIGHT, Props as ButtonProps } from '@common/components/Button'
 import GlassView from '@common/components/GlassView'
+import HoldToProceedButton, {
+  HoldToProceedButtonProps
+} from '@common/components/HoldToProceedButton'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import RejectRequestButton from '@common/modules/action-requests/components/RejectRequestButton'
 import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+
+import { ACTION_FOOTER_TEST_IDS } from './testIDs'
+
+// Concentric with the 50 buttons 16 in from its edges (25 + 16)
+const WIDE_FOOTER_RADIUS = getPillRadius(BUTTON_HEIGHT) + SPACING
 
 type Props = {
   onReject?: () => void
@@ -28,6 +37,11 @@ type Props = {
   rejectOptionText?: string
   /** Optional custom node to replace the default resolve button */
   resolveNode?: React.ReactNode
+  /**
+   * Replaces the resolve button with a hold-to-proceed one, so the request can't be approved by
+   * accident - e.g. when the scam checker flags the app behind it
+   */
+  holdToProceed?: Pick<HoldToProceedButtonProps, 'text' | 'completeText' | 'buttonType'>
   /** Optional content rendered above the footer buttons (e.g. view-only alert) */
   children?: React.ReactNode
 }
@@ -39,12 +53,13 @@ const ActionFooter = ({
   resolveButtonText,
   resolveDisabled = false,
   resolveType = 'primary',
-  rejectButtonTestID,
-  resolveButtonTestID,
+  rejectButtonTestID = ACTION_FOOTER_TEST_IDS.reject,
+  resolveButtonTestID = ACTION_FOOTER_TEST_IDS.resolve,
   withRejectOptions = false,
   rejectOptionsTitle = '',
   rejectOptionText = '',
   resolveNode,
+  holdToProceed,
   children
 }: Props) => {
   const { t } = useTranslation()
@@ -67,8 +82,25 @@ const ActionFooter = ({
     </View>
   ) : null
 
-  const resolveButton = resolveNode ? (
-    <View style={[flexbox.flex1, { minWidth: 0 }]}>{resolveNode}</View>
+  const holdToProceedButton = holdToProceed ? (
+    <HoldToProceedButton
+      testID={resolveButtonTestID}
+      style={isWideFooterLayout ? flexbox.alignSelfEnd : { width: '100%', alignSelf: 'stretch' }}
+      textStyle={{
+        whiteSpace: 'nowrap'
+      }}
+      size="large"
+      text={holdToProceed.text}
+      completeText={holdToProceed.completeText}
+      buttonType={holdToProceed.buttonType}
+      onHoldComplete={handleOnResolve}
+      disabled={resolveDisabled}
+    />
+  ) : null
+  const customResolveNode = resolveNode || holdToProceedButton
+
+  const resolveButton = customResolveNode ? (
+    <View style={[flexbox.flex1, { minWidth: 0 }]}>{customResolveNode}</View>
   ) : (
     <View style={[flexbox.flex1, { minWidth: 0 }]}>
       <Button
@@ -82,6 +114,9 @@ const ActionFooter = ({
       />
     </View>
   )
+
+  const wideLayoutResolveNode =
+    resolveNode || (holdToProceedButton && <View style={flexbox.flex1}>{holdToProceedButton}</View>)
 
   if (!isWideFooterLayout) {
     return (
@@ -98,7 +133,10 @@ const ActionFooter = ({
   return (
     <View style={[flexbox.alignCenter, spacings.pb]}>
       {children}
-      <GlassView borderRadius={28} cssStyle={{ flexDirection: 'column', padding: SPACING }}>
+      <GlassView
+        borderRadius={WIDE_FOOTER_RADIUS}
+        cssStyle={{ flexDirection: 'column', padding: SPACING }}
+      >
         <View style={[flexbox.directionRow]}>
           <View style={flexbox.flex1}>
             {!!onReject && (
@@ -118,7 +156,7 @@ const ActionFooter = ({
             )}
           </View>
           <View style={flexbox.flex1} />
-          {resolveNode || (
+          {wideLayoutResolveNode || (
             <View style={flexbox.flex1}>
               <Button
                 testID={resolveButtonTestID}

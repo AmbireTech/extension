@@ -1,4 +1,9 @@
-import { attachBalanceHint } from './analytics'
+// A test is not bundled into the UI, and only the real controller shows the state after a failed load
+// eslint-disable-next-line @typescript-eslint/no-restricted-imports
+import { FeatureFlagsController } from '@ambire-common/controllers/featureFlags/featureFlags'
+import type { IStorageController } from '@ambire-common/interfaces/storage'
+
+import { attachBalanceHint, isAmbireAnalyticsEnabled } from './analytics'
 
 const ADDR = '0x1234567890123456789012345678901234567890'
 const HINT = `panVal={"a":"${ADDR}","b":42}`
@@ -47,5 +52,47 @@ describe('attachBalanceHint', () => {
     expect(
       attachBalanceHint('https://cena.ambire.com/api/v3/simple/price?ids=eth#frag', ADDR, 42)
     ).toBe(`https://cena.ambire.com/api/v3/simple/price?ids=eth&${HINT}#frag`)
+  })
+})
+
+describe('isAmbireAnalyticsEnabled', () => {
+  const flags = (isOn: boolean, isReady = true) => ({
+    isReady,
+    isFeatureEnabled: () => isOn
+  })
+
+  it('is on once the flags are loaded and the user has not opted out', () => {
+    expect(isAmbireAnalyticsEnabled(flags(true))).toBe(true)
+  })
+
+  it('is off when the user opted out', () => {
+    expect(isAmbireAnalyticsEnabled(flags(false))).toBe(false)
+  })
+
+  // Before the stored choice loads, the flags hold the defaults (on), which would
+  // send the headers for a user who opted out
+  it('is off while the flags are still loading from storage', () => {
+    expect(isAmbireAnalyticsEnabled(flags(true, false))).toBe(false)
+  })
+
+  // A failed load clears `initialLoadPromise` but leaves `isReady` false, and the flags keep
+  // the defaults (on), so the headers must still not be sent
+  it('is off when the flags failed to load from storage', async () => {
+    const storage = {
+      get: async () => {
+        throw new Error('storage is unavailable')
+      },
+      set: async () => {}
+    } as unknown as IStorageController
+    const featureFlags = new FeatureFlagsController(storage)
+
+    await expect(featureFlags.initialLoadPromise).rejects.toThrow('storage is unavailable')
+
+    expect(featureFlags.initialLoadPromise).toBeUndefined()
+    expect(isAmbireAnalyticsEnabled(featureFlags)).toBe(false)
+  })
+
+  it('is off before the controllers exist', () => {
+    expect(isAmbireAnalyticsEnabled(undefined)).toBe(false)
   })
 })

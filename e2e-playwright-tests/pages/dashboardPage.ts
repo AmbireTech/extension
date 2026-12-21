@@ -2,13 +2,24 @@ import locators from 'constants/locators'
 import selectors from 'constants/selectors'
 import BootstrapContext from 'interfaces/bootstrapContext'
 import Tabs from 'interfaces/tabs'
-import Threshold, { ThresholdError } from 'interfaces/threshold'
+import Token from 'interfaces/token'
 
-import { expect } from '@playwright/test'
+import { expect, Page } from '@playwright/test'
 
-import { BasePage } from './basePage'
+import { BasePage, parseUsdAmount } from './basePage'
 
 const SELECT_ACCOUNT_TIMEOUT = 15000
+const PORTFOLIO_READY_TIMEOUT_MS = 60000
+const SHORT_ADDRESS_END_CHARS = 4
+
+const networkDropdownByTab: Record<Tabs, string> = {
+  tokens: selectors.dashboard.tokensNetworksDropdownButton,
+  collectibles: selectors.dashboard.nftNetworkDropdownButton,
+  defi: selectors.dashboard.defiNetworkDropdownButton,
+  activity: selectors.dashboard.activityNetworkDropdownButton
+}
+
+const tokenBalanceTestId = (token: Token) => `token-balance-${token.address}.${token.chainId}`
 
 export class DashboardPage extends BasePage {
   extensionURL: string
@@ -22,7 +33,10 @@ export class DashboardPage extends BasePage {
     await this.navigateToURL(`${this.extensionURL}/tab.html#/`)
   }
 
-  /** Selects the account through the account switcher and waits until the wallet has saved it. */
+  /**
+   * Selects the account through the account switcher and waits until the wallet has saved it and
+   * the dashboard shows it.
+   */
   async selectAccount(accountAddr: string) {
     await this.navigateToDashboard()
     await this.click(selectors.accountSelectBtn)
@@ -34,6 +48,62 @@ export class DashboardPage extends BasePage {
         timeout: SELECT_ACCOUNT_TIMEOUT
       })
       .toBe(accountAddr)
+    // The button shows a shortened address
+    await expect(this.page.getByTestId(selectors.accountSelectBtn)).toContainText(
+      accountAddr.slice(-SHORT_ADDRESS_END_CHARS)
+    )
+  }
+
+  /** The USD value of a token on the dashboard, or 0 when it has no row there, like with no balance or a collapsed dust amount. Throws when the row shows no price. */
+  async getTokenUsdValue(token: Token): Promise<number> {
+    const usdValue = this.page.getByTestId(
+      selectors.dashboard.tokenUsdValue(token.address, token.chainId)
+    )
+    if (!(await usdValue.count())) return 0
+
+    const usdValueText = await usdValue.innerText()
+    const usdAmount = parseUsdAmount(usdValueText)
+
+    if (!Number.isFinite(usdAmount)) {
+      throw new Error(`Could not read the USD value of ${token.symbol} (got "${usdValueText}")`)
+    }
+
+    return usdAmount
+  }
+
+  /**
+   * Opens the dashboard and returns the token worth more in USD as `fromToken`. A swap or a
+   * bridge from it moves the funds toward the other token, so over many runs they flow back and
+   * forth instead of running out. Token amounts cannot be compared, as the prices differ.
+   */
+  async orderTokensByUsdValue(
+    tokenA: Token,
+    tokenB: Token
+  ): Promise<{ fromToken: Token; toToken: Token }> {
+    await this.navigateToDashboard()
+    // A token row may be missing only because its network has not loaded yet, so each token waits
+    // for its own row, or for every network to load when it has none. One slow network that
+    // holds no token of the two doesn't hold the test back
+    const tokensListFooter = this.page.getByTestId(selectors.dashboard.tokensListFooter)
+    await Promise.all(
+      [tokenA, tokenB].map((token) =>
+        expect(
+          this.page
+            .getByTestId(selectors.dashboard.tokenUsdValue(token.address, token.chainId))
+            .or(tokensListFooter)
+            .first()
+        ).toBeAttached({ timeout: PORTFOLIO_READY_TIMEOUT_MS })
+      )
+    )
+
+    const [usdValueA, usdValueB] = await Promise.all([
+      this.getTokenUsdValue(tokenA),
+      this.getTokenUsdValue(tokenB)
+    ])
+
+    if (usdValueA >= usdValueB) return { fromToken: tokenA, toToken: tokenB }
+
+    return { fromToken: tokenB, toToken: tokenA }
   }
 
   // TODO: should be refactored
@@ -41,7 +111,7 @@ export class DashboardPage extends BasePage {
     await this.page.waitForSelector(locators.fullAmountDashboard)
     expect(this.page.url()).toContain('/dashboard')
     const amountText = await this.page.locator(locators.fullAmountDashboard).innerText()
-    const amountNumber = parseFloat(amountText.replace(/[^\d.]/g, ''))
+    const amountNumber = parseUsdAmount(amountText)
     expect(amountNumber).toBeGreaterThan(0)
   }
 
@@ -82,99 +152,81 @@ export class DashboardPage extends BasePage {
     }
   }
 
-  async getCurrentBalance() {
-    const amountText = await this.page.getByTestId(selectors.dashboardGasTankBalance).innerText()
-    const amountNumber = parseFloat(amountText.replace(/[^\d.]/g, ''))
-
-    return amountNumber
-  }
-
-  async #checkBalanceThresholds(params: { thresholds: Threshold[] }): Promise<{
-    errors: ThresholdError[]
-    warnings: ThresholdError[]
-  }> {
-    const { thresholds } = params
-
-    const errors: ThresholdError[] = []
-    const warnings: ThresholdError[] = []
-
-    // eslint-disable-next-line no-restricted-syntax
-    for (const [token, minBalance] of thresholds) {
-      let balance: number
-      let tokenName: string
-      let chainName: string
-
-      if (token === 'gas-token') {
-        // eslint-disable-next-line no-await-in-loop
-        balance = await this.getCurrentBalance()
-        tokenName = 'gas-token'
-        chainName = 'N/A'
-      } else {
-        // eslint-disable-next-line no-await-in-loop
-        balance = await this.getDashboardTokenBalance(token)
-        tokenName = token.symbol
-        chainName = token.chainName
-      }
-
-      const warnThreshold = minBalance * 1.5
-
-      if (balance < minBalance) {
-        errors.push({ tokenName, chainName, balance, minBalance })
-      } else if (balance < warnThreshold) {
-        warnings.push({ tokenName, chainName, balance, minBalance })
-      }
-    }
-
-    return { errors, warnings }
-  }
-
-  async checkBalances(params: { thresholds: Threshold[]; accountName: string }): Promise<void> {
-    const { thresholds, accountName } = params
-
-    const { errors, warnings } = await this.#checkBalanceThresholds({
-      thresholds
-    })
-
-    const formatTokens = (
-      items: { tokenName: string; chainName: string; balance: number; minBalance: number }[]
-    ) =>
-      items
-        .map(
-          (i) =>
-            `${i.tokenName} on ${i.chainName} (current: ${i.balance}, minimumRequired: ${i.minBalance})`
-        )
-        .join(', ')
-
-    let errorMessage: string | undefined
-    let warningMessage: string | undefined
-
-    if (warnings.length > 0) {
-      const warningTokens = formatTokens(warnings)
-      warningMessage = `💰 ${accountName} balance is getting low for: ${warningTokens}.`
-    }
-
-    if (errors.length > 0) {
-      const errorTokens = formatTokens(errors)
-      errorMessage = `${accountName} has insufficient balance for: ${errorTokens}.`
-    }
-
-    if (warningMessage) {
-      console.log(warningMessage)
-    }
-
-    if (errorMessage) {
-      throw new Error(errorMessage)
-    }
-
-    console.log(`✅ ${accountName} tokens and gas tank have sufficient balance.`)
-  }
-
   async checkNoTransactionOnActivityTab() {
     await this.click(selectors.dashboard.activityTabButton)
     await this.compareText(
       selectors.dashboard.noTransactionOnActivityTab,
       "Ambire doesn't retrieve transactions made before installing the extension, but you can check your address on etherscan.io."
     )
+  }
+
+  /** Opens the dashboard and waits until every network of the portfolio has loaded. */
+  async openLoadedDashboard() {
+    await this.navigateToDashboard()
+    await expect(
+      this.page.getByTestId(selectors.dashboard.tokensListFooter),
+      'the portfolio of every network has loaded'
+    ).toBeAttached({ timeout: PORTFOLIO_READY_TIMEOUT_MS })
+  }
+
+  /** The full balance of a token from its tooltip, as the row itself cuts the decimals. */
+  async getExactTokenBalance(token: Token): Promise<string> {
+    const tooltip = await this.page
+      .getByTestId(selectors.dashboard.tokenBalanceDyn(token.address, token.chainId))
+      .getAttribute('data-tooltip')
+    if (!tooltip) throw new Error(`The ${token.symbol} balance has no tooltip`)
+
+    return JSON.parse(tooltip).content
+  }
+
+  /** The mark on a token that shows how much of it the transactions waiting for a signature move. */
+  awaitingSignatureMark(token: Token) {
+    return this.page.getByTestId(
+      selectors.dashboard.tokenAwaitingSignature(token.address, token.chainId)
+    )
+  }
+
+  /** The banner that says the DeFi positions update after a transaction. */
+  get defiPendingUpdateBanner() {
+    return this.page.getByTestId(selectors.dashboard.defiPendingUpdateBanner)
+  }
+
+  async openDefiTab() {
+    await this.click(selectors.dashboard.defiTabButton)
+    await expect(this.page.getByTestId(selectors.dashboard.defiNetworkDropdownButton)).toBeVisible()
+  }
+
+  /** The mark on a token that shows how much of it a pending transaction moves. */
+  confirmingMark(token: Token) {
+    return this.page.getByTestId(selectors.dashboard.tokenConfirming(token.address, token.chainId))
+  }
+
+  /** Opens Activity and checks that its only transaction shows each of `texts`. */
+  async expectSingleActivityRow(...texts: string[]) {
+    await this.navigateToDashboard()
+    await this.click(selectors.dashboard.activityTabButton)
+    const row = this.page.getByTestId(selectors.settings.historyTransactionRow)
+
+    for (const text of texts) {
+      await expect(row.first(), `the Activity row shows "${text}"`).toContainText(text)
+    }
+    await expect(row, 'transactions in Activity').toHaveCount(1)
+  }
+
+  /** Opens the details of the only transaction in Activity, which has to be open already. */
+  async openActivityDetails() {
+    await this.page.getByTestId(selectors.settings.historyTransactionRow).click()
+    const details = this.page.getByTestId(selectors.dashboard.activityTransactionDetails)
+    await expect(details).toBeVisible()
+
+    return details
+  }
+
+  /** Presses Speed up or Cancel of the pending transaction in Activity. Returns the sign screen. */
+  async openReplacement(buttonTestId: string): Promise<Page> {
+    await this.openActivityDetails()
+
+    return this.handleNewPage(this.page.getByTestId(buttonTestId))
   }
 
   // TODO: use this method to check activity tab after POM refactor
@@ -193,24 +245,13 @@ export class DashboardPage extends BasePage {
 
     // enter search phrase
     await this.entertext(selectors.searchInput, 'SigTool')
-    await this.page.waitForTimeout(2000) // wait for search result
+    // wait for search result
+    await expect(this.page.getByTestId(selectors.sigtool.dappWrapper)).toHaveCount(1)
 
-    const wrapper = this.page.getByTestId(selectors.sigtool.dappWrapper)
     const button = this.page.getByTestId(selectors.sigtool.sigToolIconButton)
     const ethNetwork = this.page.locator(selectors.sigtool.sigToolNetworkEth)
     const baseNetwork = this.page.locator(selectors.sigtool.sigToolNetworkBase)
 
-    // define element box
-    const box = await wrapper.boundingBox()
-
-    // move mouse to the center of the elem
-    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await this.page.waitForTimeout(1000)
-    // move mouse outside of the element
-    await this.page.mouse.move(box.x + box.width + 50, box.y + box.height + 50)
-    await this.page.waitForTimeout(1000)
-    // return mouse to the center of the element
-    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await button.waitFor({ state: 'visible' })
     await button.waitFor({ state: 'attached' })
     await button.click()
@@ -226,23 +267,13 @@ export class DashboardPage extends BasePage {
 
     // enter search phrase
     await this.entertext(selectors.searchInput, 'SigTool')
-    await this.page.waitForTimeout(2000) // wait for search result
+    // wait for search result
+    await expect(this.page.getByTestId(selectors.sigtool.dappWrapper)).toHaveCount(1)
 
-    const wrapper = this.page.getByTestId(selectors.sigtool.dappWrapper)
     const button = this.page.getByTestId(selectors.sigtool.sigToolIconButton)
-    const disconnect = this.page.locator(selectors.sigtool.disconnectDapp)
+    // A sheet's hidden copy, which it measures its height with, has the same text
+    const disconnect = this.page.locator(selectors.sigtool.disconnectDapp).filter({ visible: true })
 
-    // define element box
-    const box = await wrapper.boundingBox()
-
-    // move mouse to the center of the elem
-    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await this.page.waitForTimeout(1000)
-    // move mouse outside of the element
-    await this.page.mouse.move(box.x + box.width + 50, box.y + box.height + 50)
-    await this.page.waitForTimeout(1000)
-    // return mouse to the center of the element
-    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await button.waitFor({ state: 'visible' })
     await button.waitFor({ state: 'attached' })
     await button.click()
@@ -252,14 +283,6 @@ export class DashboardPage extends BasePage {
   }
 
   async searchByNetworkOnTab(searchInput: string, tabName: Tabs) {
-    // map selectors by tab
-    const networkDropdownByTab: Record<Tabs, string> = {
-      tokens: selectors.dashboard.tokensNetworksDropdownButton,
-      collectibles: selectors.dashboard.nftNetworkDropdownButton,
-      defi: selectors.dashboard.defiNetworkDropdownButton,
-      activity: selectors.dashboard.activityNetworkDropdownButton
-    }
-
     // open networks pagek
     await this.click(networkDropdownByTab[tabName])
 
@@ -269,6 +292,40 @@ export class DashboardPage extends BasePage {
     // click on searched network
     const networkSelector = this.page.locator(`//div[text()="${searchInput}"]`)
     await networkSelector.click()
+  }
+
+  /** Selects "All networks" in the network filter and waits for the dashboard to open again. */
+  async clearNetworkFilterOnTab(tabName: Tabs) {
+    await this.click(networkDropdownByTab[tabName])
+    await this.click(selectors.dashboard.allNetworksOption)
+    await expect(
+      this.page.getByTestId(networkDropdownByTab[tabName]),
+      'The dashboard should open again after "All networks" is selected'
+    ).toBeVisible()
+  }
+
+  /** Fails unless every token shows in the token list of the dashboard. */
+  async expectTokensInList(tokenList: Token[]) {
+    await Promise.all(
+      tokenList.map((token) =>
+        expect(
+          this.page.getByTestId(tokenBalanceTestId(token)),
+          `${token.symbol} on ${token.chainName} should be in the token list`
+        ).toBeVisible()
+      )
+    )
+  }
+
+  /** Fails if any of the tokens shows in the token list of the dashboard. */
+  async expectTokensNotInList(tokenList: Token[]) {
+    await Promise.all(
+      tokenList.map((token) =>
+        expect(
+          this.page.getByTestId(tokenBalanceTestId(token)),
+          `${token.symbol} on ${token.chainName} should not be in the token list`
+        ).toBeHidden()
+      )
+    )
   }
 
   async searchByMagnifyingGlassIcon(searchInput: string) {

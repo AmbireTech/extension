@@ -8,8 +8,9 @@ import NetworkBadge from '@common/components/NetworkBadge'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import SafeNonce from '@common/modules/sign-account-op/components/SafeNonce'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { ActiveTab as SafeEip712ActiveTab } from '@common/modules/sign-account-op/components/SafeEip712Data'
@@ -52,9 +53,12 @@ const SafeAccountTabs: FC<Props> = ({
       TAB_IDS.map((id) => ({
         id,
         label: tabLabels[id],
-        onPress: () => onTabChange(id)
+        onPress: () => {
+          if (id !== activeTab) playHaptic('selection')
+          onTabChange(id)
+        }
       })),
-    [tabLabels, onTabChange]
+    [tabLabels, onTabChange, activeTab]
   )
 
   return (
@@ -69,7 +73,8 @@ const SafeAccountTabs: FC<Props> = ({
               {
                 borderWidth: 1,
                 borderColor: theme.primaryBorder,
-                borderRadius: BORDER_RADIUS_PRIMARY,
+                // A segmented control: the 40 tabs plus the 1px border above and below
+                borderRadius: getPillRadius(42),
                 overflow: 'hidden'
               }
             ]

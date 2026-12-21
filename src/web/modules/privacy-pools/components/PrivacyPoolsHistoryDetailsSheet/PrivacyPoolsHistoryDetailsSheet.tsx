@@ -13,13 +13,14 @@ import InfoIcon from '@common/assets/svg/InfoIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
+import { useBottomSheetSidePadding } from '@common/components/BottomSheet/BottomSheetContext'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
+import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import TokenIcon from '@common/components/TokenIcon'
-import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
@@ -29,16 +30,15 @@ import {
 } from '@common/modules/settings/components/TransactionHistory/SubmittedTransactionSummary/helpers'
 import InteractionAddress from '@common/modules/settings/components/TransactionHistory/SubmittedTransactionSummary/InteractionAddress'
 import getSummaryStyles from '@common/modules/settings/components/TransactionHistory/SubmittedTransactionSummary/styles'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
+import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { openInTab } from '@common/utils/links'
 import { getUiType } from '@common/utils/uiType'
-
-import type { Modalize } from 'react-native-modalize'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 interface Props {
-  sheetRef: React.RefObject<Modalize>
+  sheetRef: React.RefObject<SheetRef | null>
   closeBottomSheet: () => void
   entry: PrivacyPoolsHistoryEntry
   network: Network
@@ -53,7 +53,6 @@ const SHEET_STYLE = {
   paddingHorizontal: 0,
   overflow: 'hidden'
 } as const
-const SCROLL_WRAPPER_STYLE = isWeb ? { paddingLeft: SPACING_TY } : undefined
 
 const AMOUNT_LABELS: { [type in PrivacyPoolsHistoryEntryType]: string } = {
   deposit: 'Received',
@@ -75,6 +74,8 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
 }) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getSummaryStyles)
+  // The sheet leaves its side padding to the rows and the footer, whose border spans its width
+  const sidePadding = useBottomSheetSidePadding()
   const { addToast } = useToast()
 
   // A pool added before we list it: the raw amount rather than nothing, as in the balances
@@ -83,11 +84,10 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
   const fullAmount = formatUnits(entry.amount, asset?.decimals ?? 0)
   const isIncoming = entry.type === 'deposit'
   const submittedDate = useMemo(() => getFormattedSubmittedDate(entry.timestamp), [entry.timestamp])
-  const explorerUrl = network.explorerUrl?.endsWith('/')
-    ? network.explorerUrl.slice(0, -1)
-    : network.explorerUrl
   // Missing for an event this device synced before transaction hashes were kept
-  const explorerLink = entry.txnId && explorerUrl ? `${explorerUrl}/tx/${entry.txnId}` : null
+  const explorerLink = entry.txnId
+    ? getExplorerLink(network.explorerUrl, `tx/${entry.txnId}`)
+    : null
 
   const copy = useCallback(
     async (value: string) => {
@@ -112,42 +112,36 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
   }, [addToast, explorerLink, t])
 
   const headerComponent = useMemo(
-    () => (
-      <View style={styles.sheetHeader}>
-        <ModalHeader title={t('Activity information')} handleClose={closeBottomSheet} />
-      </View>
-    ),
-    [closeBottomSheet, styles.sheetHeader, t]
+    () => <ModalHeader title={t('Activity information')} handleClose={closeBottomSheet} />,
+    [closeBottomSheet, t]
   )
 
   const footerComponent = useMemo(() => {
     if (!explorerLink) return undefined
 
     return (
-      <View style={[styles.footer, spacings.ptXl]}>
+      <View style={[styles.footer, { paddingHorizontal: sidePadding }, spacings.ptXl]}>
         <Alert
           type="warning"
-          size="sm"
-          titleWeight="regular"
-          title={t(
+          text={t(
             'The explorer will see which transaction you open, which could link this activity to you.'
           )}
           style={spacings.mbSm}
         />
         <Button
           text={t('Open explorer')}
-          type="outline"
-          size="smaller"
+          type="secondary"
+          size="regular"
           onPress={openExplorer}
           hasBottomSpacing={false}
           style={styles.footerButton}
           childrenPosition="left"
         >
-          <OpenIcon style={spacings.mrMi} width={20} height={20} />
+          <OpenIcon width={20} height={20} />
         </Button>
       </View>
     )
-  }, [explorerLink, openExplorer, styles.footer, styles.footerButton, t])
+  }, [explorerLink, openExplorer, sidePadding, styles.footer, styles.footerButton, t])
 
   const scrollViewProps = useMemo(
     () => ({ contentContainerStyle: styles.sheetScrollContent }),
@@ -202,11 +196,9 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
       HeaderComponent={headerComponent}
       FooterComponent={footerComponent}
       scrollViewProps={scrollViewProps}
-      containerInnerWrapperStyles={SCROLL_WRAPPER_STYLE}
-      reserveScrollPadding
       style={SHEET_STYLE}
     >
-      <View style={spacings.phSm}>
+      <View style={{ paddingHorizontal: sidePadding }}>
         {renderRow(
           t(AMOUNT_LABELS[entry.type]),
           <>

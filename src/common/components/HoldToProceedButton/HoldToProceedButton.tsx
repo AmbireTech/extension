@@ -1,18 +1,22 @@
 import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, PanResponder, StyleProp, ViewStyle } from 'react-native'
 
-import Button, { Props as CommonButtonProps } from '@common/components/Button'
+import Button, { BUTTON_HEIGHT, Props as CommonButtonProps } from '@common/components/Button'
 import { isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { playHaptic } from '@common/services/haptics'
+import { getPillRadius } from '@common/styles/utils/common'
 
-type Props = Omit<CommonButtonProps, 'style' | 'children' | 'childrenPosition' | 'onPress'> & {
+export type Props = Omit<
+  CommonButtonProps,
+  'style' | 'children' | 'childrenPosition' | 'onPress'
+> & {
   style?: StyleProp<ViewStyle>
   onHoldComplete: () => void
   holdDuration?: number // in milliseconds
   holdText?: string
   completeText?: string
-  buttonType?: 'primary' | 'dangerFilled' | 'warning'
+  buttonType?: 'primary' | 'dangerFilled'
 }
 
 const HoldToProceedButton: FC<Props> = ({
@@ -40,9 +44,9 @@ const HoldToProceedButton: FC<Props> = ({
   const isCompletedRef = useRef(false)
 
   const progressColorMap = {
-    primary: theme.primaryAccent300,
-    dangerFilled: theme.error100,
-    warning: theme.warning100
+    // The held button already shows the accent, so the progress is drawn in its text colour
+    primary: theme.onAccent,
+    dangerFilled: theme.error100
   }
 
   const startHold = useCallback(() => {
@@ -62,6 +66,7 @@ const HoldToProceedButton: FC<Props> = ({
     holdStartTimeoutRef.current = setTimeout(() => {
       setIsHolding(true)
       isCurrentlyHoldingRef.current = true
+      playHaptic('tap')
 
       // Progress animation
       animationRef.current = Animated.timing(progressAnim, {
@@ -74,6 +79,7 @@ const HoldToProceedButton: FC<Props> = ({
         if (finished && isCurrentlyHoldingRef.current) {
           isCompletedRef.current = true
           setIsCompleted(true)
+          playHaptic('commit')
           // Add a small delay before calling completion handler
           holdTimeoutRef.current = setTimeout(() => {
             onHoldComplete()
@@ -198,7 +204,8 @@ const HoldToProceedButton: FC<Props> = ({
         {
           position: 'relative',
           overflow: 'hidden',
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          // Clips to the button's pill, the same radius `Button` uses for every size
+          borderRadius: getPillRadius(BUTTON_HEIGHT),
           transform: [{ scale: scaleAnim }]
         },
         style
@@ -241,7 +248,7 @@ const HoldToProceedButton: FC<Props> = ({
           height: '100%',
           width: progressWidth,
           backgroundColor: progressColor,
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: getPillRadius(BUTTON_HEIGHT),
           opacity: isHolding && !isCompleted ? 0.3 : 0,
           zIndex: 10
         }}

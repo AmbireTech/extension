@@ -7,6 +7,7 @@ import {
   AccountWithNetworkMeta,
   ImportStatus
 } from '@ambire-common/interfaces/account'
+import { ReverseLookupOptions } from '@ambire-common/interfaces/domains'
 import { Key } from '@ambire-common/interfaces/keystore'
 import { isAmbireV1LinkedAccount } from '@ambire-common/libs/account/account'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
@@ -14,7 +15,7 @@ import CopyIcon from '@common/assets/svg/CopyIcon'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
 import BadgeWithPreset from '@common/components/BadgeWithPreset'
-import FatToggle from '@common/components/FatToggle'
+import Checkbox from '@common/components/Checkbox'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Label from '@common/components/Label'
 import NetworkIcon from '@common/components/NetworkIcon'
@@ -26,9 +27,13 @@ import useReverseLookup from '@common/hooks/useReverseLookup'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import useWindowSize from '@common/hooks/useWindowSize'
-import spacings from '@common/styles/spacings'
-import { THEME_TYPES } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { playHaptic } from '@common/services/haptics'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
+import common, {
+  BORDER_RADIUS_CARD,
+  getConcentricRadius,
+  getPillRadius
+} from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 
@@ -52,6 +57,8 @@ const Account = ({
   shouldBeDisplayedAsNew = false,
   identityDisplayMode = 'responsive',
   selectOnRowPress = true,
+  isInBrandCard = false,
+  nameLookupMode = 'whenStale',
   footer
 }: {
   account: AccountWithNetworkMeta
@@ -74,13 +81,21 @@ const Account = ({
   shouldBeDisplayedAsNew?: boolean
   identityDisplayMode?: 'responsive' | 'compact'
   selectOnRowPress?: boolean
+  /** The row sits on a `brandBackground` group card, so it is drawn as a white card */
+  isInBrandCard?: boolean
+  /**
+   * When to look up the name (ENS, Namoshi) of the account. `never` shows only a name that is
+   * already known, without any request. Defaults to `whenStale`.
+   */
+  nameLookupMode?: ReverseLookupOptions['privacyUpdateMode']
   footer?: React.ReactNode
 }) => {
   const { isLoading: isDomainResolving, name: reverseLookupName } = useReverseLookup({
-    address: account.addr
+    address: account.addr,
+    privacyUpdateMode: nameLookupMode
   })
   const { t } = useTranslation()
-  const { styles, theme, themeType } = useTheme(getStyles)
+  const { styles, theme } = useTheme(getStyles)
   const { minWidthSize, maxWidthSize } = useWindowSize()
   const { addToast } = useToast()
   const isAccountImported = importStatus !== ImportStatus.NotImported
@@ -103,7 +118,9 @@ const Account = ({
     [account, onDeselect, onSelect]
   )
 
+  // Only the row press: the toggle inside it plays its own haptic and doesn't reach the row
   const handlePress = useCallback(() => {
+    playHaptic('selection')
     handleSelectionChange(!isSelected)
   }, [handleSelectionChange, isSelected])
 
@@ -167,11 +184,7 @@ const Account = ({
     [currentKeyType, getKeyTypeLabel, t]
   )
 
-  const backgroundColor = useMemo(() => {
-    if (identityDisplayMode === 'compact') return theme.secondaryBackground
-
-    return themeType === THEME_TYPES.DARK ? theme.neutral400 : theme.neutral200
-  }, [identityDisplayMode, theme, themeType])
+  const isMobileLinked = isMobile && type === 'linked'
 
   const handleCopyAddress = useCallback(() => {
     setStringAsync(account.addr)
@@ -186,35 +199,38 @@ const Account = ({
       style={[
         flexbox.alignCenter,
         withBottomSpacing ? spacings.mbTy : spacings.mb0,
-        common.borderRadiusPrimary,
+        // In the smart accounts card the rows sit 12 in plus its 1px border
+        {
+          borderRadius: isInBrandCard
+            ? getConcentricRadius(BORDER_RADIUS_CARD, SPACING_SM + 1)
+            : BORDER_RADIUS_CARD
+        },
         common.hidden,
         // @ts-expect-error react-native-web supports `cursor`, but it's missing from React Native StyleProp<ViewStyle> types
         isWeb && !selectOnRowPress && { cursor: 'default' },
-        { backgroundColor }
+        { backgroundColor: theme.primaryBackground }
       ]}
       onPress={isDisabled || !selectOnRowPress ? undefined : handlePress}
       testID={`add-account-${account.addr}`}
     >
-      <View
-        style={[
-          styles.container,
-          { backgroundColor: theme.secondaryBackground },
-          isMobile && type === 'linked' && { backgroundColor: theme.infoBackground }
-        ]}
-      >
-        <FatToggle
-          id={`add-account-toggle-${account.addr}`}
-          isOn={isSelected}
-          onToggle={handleSelectionChange}
-          disabled={isDisabled}
-          stopPropagation
-          style={flexbox.alignSelfStart}
-          width={44}
-          height={24}
+      <View style={[styles.container, { backgroundColor: theme.primaryBackground }]}>
+        <Checkbox
+          value={isSelected}
+          onValueChange={handleSelectionChange}
+          isDisabled={isDisabled}
+          // Not `add-account-…`: the row locators of the e2e tests count those
+          testID={`account-picker-checkbox-${account.addr}`}
+          style={[flexbox.alignSelfCenter, spacings.mb0]}
         />
 
         <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
-          <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
+          <View
+            style={
+              isMobileLinked
+                ? [flexbox.flex1, flexbox.justifyCenter, flexbox.alignStart]
+                : [flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]
+            }
+          >
             <View
               style={[
                 flexbox.directionRow,
@@ -238,7 +254,7 @@ const Account = ({
                   <Text
                     fontSize={identityFontSize}
                     weight="medium"
-                    appearance={isMobile && type === 'linked' ? 'infoText' : 'primaryText'}
+                    appearance="primaryText"
                     style={[spacings.mrTy, { flexShrink: 1, minWidth: 0 }]}
                     numberOfLines={1}
                     ellipsizeMode="tail"
@@ -267,7 +283,7 @@ const Account = ({
                     <Text
                       fontSize={identityFontSize}
                       weight="medium"
-                      appearance={isMobile && type === 'linked' ? 'infoText' : 'primaryText'}
+                      appearance="primaryText"
                       style={[spacings.mrTy, { flexShrink: 1, minWidth: 0 }]}
                       numberOfLines={1}
                       ellipsizeMode="tail"
@@ -283,7 +299,7 @@ const Account = ({
                   {!shouldShowOnlyResolvedName && (
                     <Text
                       fontSize={14}
-                      appearance={isMobile && type === 'linked' ? 'infoText' : 'secondaryText'}
+                      appearance="secondaryText"
                       style={spacings.mrMi}
                       weight="mono_regular"
                     >
@@ -307,13 +323,13 @@ const Account = ({
                   <BadgeWithPreset style={spacings.mrMi} preset="smart-account" />
                 )}
 
-                {isWeb && type === 'linked' && (
-                  <>
+                {type === 'linked' && (
+                  <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                     <BadgeWithPreset preset="linked" style={spacings.mrMi} />
                     {isAmbireV1LinkedAccount(account.creation?.factoryAddr) && (
                       <BadgeWithPreset preset="ambire-v1" style={spacings.mrMi} />
                     )}
-                  </>
+                  </View>
                 )}
               </>
             )}
@@ -356,8 +372,8 @@ const Account = ({
                   <SkeletonLoader
                     width={54}
                     height={20}
-                    borderRadius={6}
-                    appearance="tertiaryBackground"
+                    borderRadius={getPillRadius(20)}
+                    appearance="fill"
                   />
                 )}
               </View>
@@ -388,7 +404,6 @@ const Account = ({
             !!associatedKeysStats &&
             associatedKeysStats.imported < associatedKeysStats.total && (
               <Label
-                isTypeLabelHidden
                 customTextStyle={styles.label}
                 hasBottomSpacing={false}
                 text={t(
@@ -400,7 +415,6 @@ const Account = ({
             )}
           {importStatus === ImportStatus.ImportedWithDifferentKeys && (
             <Label
-              isTypeLabelHidden
               customTextStyle={styles.label}
               hasBottomSpacing={false}
               text={t(
@@ -412,7 +426,6 @@ const Account = ({
           )}
           {importStatus === ImportStatus.ImportedWithoutKey && (
             <Label
-              isTypeLabelHidden
               customTextStyle={styles.label}
               hasBottomSpacing={false}
               text={t('Already imported as view-only. Import now to be able to sign.')}

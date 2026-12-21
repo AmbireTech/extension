@@ -8,7 +8,6 @@ import TextArea from '@common/components/TextArea'
 import Completed from '@common/components/TrackProgress/ByStatus/Completed'
 import Failed from '@common/components/TrackProgress/ByStatus/Failed'
 import InProgress from '@common/components/TrackProgress/ByStatus/InProgress'
-import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MD } from '@common/styles/spacings'
 
 import RadioQuestions from './RadioQuestions'
@@ -29,7 +28,6 @@ const SurveyInnerState = ({
   setInputtedAnswer,
   errorMessage
 }: Props) => {
-  const { theme } = useTheme()
   const { t } = useTranslation()
 
   switch (surveyStatus) {
@@ -47,7 +45,7 @@ const SurveyInnerState = ({
               {currentQuestion.text}
             </Text>
             {currentQuestion.responseType === 'singleChoice' && currentQuestion.responseOptions ? (
-              <View style={[spacings.mtMd, spacings.mlLg]}>
+              <View style={[spacings.mt, spacings.mlLg]}>
                 <RadioQuestions
                   selectedResponseId={typeof inputtedAnswer === 'string' ? null : inputtedAnswer}
                   setSelectedResponseId={setInputtedAnswer}
@@ -62,8 +60,6 @@ const SurveyInnerState = ({
                 containerStyle={spacings.ptLg}
                 inputWrapperStyle={{
                   height: 200,
-                  borderColor: theme.neutral600,
-                  borderWidth: 1,
                   alignItems: 'baseline'
                 }}
                 multiline

@@ -1,8 +1,8 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react'
 import { LayoutChangeEvent, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import GasTankModal from '@common/components/GasTankModal'
 import { ControllersStateLoadedContext } from '@common/contexts/controllersStateLoadedContext'
 import { useIsScreenSettled } from '@common/contexts/screenFocusContext'
@@ -16,13 +16,14 @@ import DashboardShell from '@common/modules/dashboard/components/DashboardShell'
 import PendingActionWindowModal from '@common/modules/dashboard/components/PendingActionWindowModal'
 import useDashboardReload from '@common/modules/dashboard/hooks/useDashboardReload'
 import getStyles from '@common/modules/dashboard/screens/styles' // Keeping styles in common
-import { SPACING_MI, SPACING_SM, SPACING_XL } from '@common/styles/spacings'
+import { getTopContentGap } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
+import StatusBannerHaptics from '@mobile/modules/dashboard/components/StatusBannerHaptics'
 
 const DashboardScreen = () => {
   const { styles } = useTheme(getStyles)
-  const { ref: gasTankModalRef, open: openGasTankModal, close: closeGasTankModal } = useModalize()
+  const { ref: gasTankModalRef, open: openGasTankModal, close: closeGasTankModal } = useSheetRef()
   // The pager starts where the collapsed overview ends and slides over the part that
   // collapses, so a collapse never resizes or redraws anything. Both heights are static.
   const [overviewHeight, setOverviewHeight] = useState(0)
@@ -42,11 +43,7 @@ const DashboardScreen = () => {
 
   const { reloadAccount, isManuallyRefreshing } = useDashboardReload()
   const { top: safeTop } = useSafeAreaInsets()
-  // Devices with a notch/dynamic island already reserve a gap below it within the
-  // top inset, so the full top padding would make the space above the overview
-  // visibly larger than the horizontal one. Devices without a notch get no such
-  // gap, so there the padding is kept in full.
-  const overviewPaddingTop = safeTop > SPACING_XL ? SPACING_MI : SPACING_SM
+  const overviewPaddingTop = getTopContentGap(safeTop)
 
   const { areAllControllerStatesLoaded } = useContext(ControllersStateLoadedContext)
   const { dispatch } = useControllersMiddleware()
@@ -85,13 +82,13 @@ const DashboardScreen = () => {
                 account={account}
               />
               <PendingActionWindowModal />
+              <StatusBannerHaptics />
               {/* Rendered before the pager, which has to be drawn over it */}
               <View
                 style={[styles.overviewOverlay, { paddingTop: overviewPaddingTop }]}
                 onLayout={onOverviewLayout}
               >
                 <DashboardOverview
-                  openGasTankModal={openGasTankModal}
                   onCollapsibleHeightChange={setCollapsibleOverviewHeight}
                   overviewCollapse={overviewCollapse}
                 />
@@ -111,6 +108,7 @@ const DashboardScreen = () => {
                   refreshing={isManuallyRefreshing}
                   overviewHeight={collapsibleOverviewHeight}
                   onOverviewCollapseChange={setOverviewCollapse}
+                  openGasTankModal={openGasTankModal}
                 />
               </View>
             </>

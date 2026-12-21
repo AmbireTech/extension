@@ -66,7 +66,7 @@ const SendNft: FC<Props> = ({ nft, validation }) => {
                 #{nft.tokenId.toString()}
               </Text>
               {!!network && (
-                <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
+                <Text fontSize={12} appearance="secondaryText">
                   {t('on {{networkName}}', { networkName: network.name })}
                 </Text>
               )}

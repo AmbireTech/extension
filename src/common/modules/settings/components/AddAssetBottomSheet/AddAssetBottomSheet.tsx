@@ -15,7 +15,6 @@ import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -70,14 +69,17 @@ const AddAssetBottomSheet: FC<Props> = ({
   children
 }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { networks, isInitialized } = useController('NetworksController').state
 
   const networksOptions = useMemo(
     () =>
       networks.map((n) => ({
         value: n.name,
-        label: <Text weight="medium">{t(n.name)}</Text>,
+        label: (
+          <Text weight="medium" fontSize={14}>
+            {t(n.name)}
+          </Text>
+        ),
         icon: (
           <NetworkIcon
             key={n.chainId.toString()}
@@ -111,8 +113,8 @@ const AddAssetBottomSheet: FC<Props> = ({
             options={networksOptions}
             value={networksOptions.filter((opt) => opt.value === network.name)[0]}
             label={t('Choose network')}
-            containerStyle={spacings.mbMd}
-            selectStyle={{ backgroundColor: theme.secondaryBackground }}
+            bottomSheetTitle={t('Choose network')}
+            containerStyle={spacings.mb}
           />
           <Controller
             control={control}
@@ -127,7 +129,6 @@ const AddAssetBottomSheet: FC<Props> = ({
                 value={value}
                 containerStyle={spacings.mbSm}
                 error={addressError}
-                backgroundColor={theme.secondaryBackground}
               />
             )}
           />
@@ -154,7 +155,7 @@ const AddAssetBottomSheet: FC<Props> = ({
           <Text fontSize={16} weight="medium">
             {t('Preparing networks. Please wait...')}
           </Text>
-          <Text fontSize={16} style={spacings.mbMd} weight="medium">
+          <Text fontSize={16} style={spacings.mb} weight="medium">
             {t('If this takes too long, please try again later.')}
           </Text>
           <Spinner style={{ width: 24, height: 24 }} />

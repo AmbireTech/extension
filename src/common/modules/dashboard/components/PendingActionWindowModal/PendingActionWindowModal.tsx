@@ -1,12 +1,11 @@
 import React, { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useModalize } from 'react-native-modalize'
 
 import PendingActionWindowIcon from '@common/assets/svg/PendingActionWindowIcon'
 import BottomSheet from '@common/components/BottomSheet'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import DualChoiceModal from '@common/components/DualChoiceModal'
 import useController from '@common/hooks/useController'
-import spacings from '@common/styles/spacings'
 import { getUiType } from '@common/utils/uiType'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -19,7 +18,7 @@ const selectCurrentUserRequest = (state: AllControllersMappingType['RequestsCont
   state.currentUserRequest
 
 const PendingActionWindowModal = () => {
-  const { ref: sheetRef, close: closeBottomSheet } = useModalize()
+  const { ref: sheetRef, close: closeBottomSheet } = useSheetRef()
   const { t } = useTranslation()
   const { state: requestWindow, dispatch: requestsDispatch } = useController(
     'RequestsController',
@@ -42,20 +41,19 @@ const PendingActionWindowModal = () => {
   const title = useMemo(() => {
     if (!currentUserRequest) return null
 
-    if (currentUserRequest.kind === 'calls') return t('Finish your pending transaction(s)')
+    if (currentUserRequest.kind === 'calls') return t('Finish your transaction')
     if (
       currentUserRequest.kind === 'message' ||
       currentUserRequest.kind === 'typedMessage' ||
       currentUserRequest.kind === 'siwe' ||
       currentUserRequest.kind === 'authorization-7702'
     )
-      return t('Finish your pending message signature')
+      return t('Finish signing the message')
     if (currentUserRequest.kind === 'switchAccount') return t('Finish switching accounts')
 
-    if (currentUserRequest.kind === 'dappConnect') return t('Finish connecting to an app')
-    if (currentUserRequest.kind === 'walletAddEthereumChain')
-      return t('Finish adding a new network')
-    if (currentUserRequest.kind === 'walletWatchAsset') return t('Finish adding a new token')
+    if (currentUserRequest.kind === 'dappConnect') return t('Finish connecting the app')
+    if (currentUserRequest.kind === 'walletAddEthereumChain') return t('Finish adding the network')
+    if (currentUserRequest.kind === 'walletWatchAsset') return t('Finish adding the token')
 
     return null
   }, [currentUserRequest, t])
@@ -64,35 +62,23 @@ const PendingActionWindowModal = () => {
     if (!currentUserRequest) return null
 
     if (currentUserRequest.kind === 'calls')
-      return t(
-        'One or more transactions are waiting for you to sign them. Would you like to open the active window?'
-      )
+      return t('One or more transactions are waiting for you to sign them in another window.')
     if (
       currentUserRequest.kind === 'message' ||
       currentUserRequest.kind === 'typedMessage' ||
       currentUserRequest.kind === 'siwe' ||
       currentUserRequest.kind === 'authorization-7702'
     )
-      return t(
-        'There is a message waiting for you to sign it. Would you like to open the active window?'
-      )
+      return t('A message is waiting for you to sign it in another window.')
     if (currentUserRequest.kind === 'switchAccount')
-      return t(
-        'You started switching accounts and never finished. Would you like to open the active window?'
-      )
+      return t("You started switching accounts in another window and didn't finish.")
 
     if (currentUserRequest.kind === 'dappConnect')
-      return t(
-        'An app is waiting for you to connect to it. Would you like to open the active window?'
-      )
+      return t('An app is waiting for you to connect to it in another window.')
     if (currentUserRequest.kind === 'walletAddEthereumChain')
-      return t(
-        'You started adding a new network and never finished. Would you like to open the active window?'
-      )
+      return t("You started adding a network in another window and didn't finish.")
     if (currentUserRequest.kind === 'walletWatchAsset')
-      return t(
-        'You started adding a new token and never finished. Would you like to open the active window?'
-      )
+      return t("You started adding a token in another window and didn't finish.")
 
     return null
   }, [currentUserRequest, t])
@@ -110,7 +96,7 @@ const PendingActionWindowModal = () => {
         id="import-seed-phrase"
         sheetRef={sheetRef}
         closeBottomSheet={closeBottomSheet}
-        style={{ overflow: 'hidden', ...spacings.ph0, ...spacings.pv0 }}
+        style={{ overflow: 'hidden' }}
         type="modal"
         autoOpen
       >
@@ -118,9 +104,8 @@ const PendingActionWindowModal = () => {
           title={title}
           description={description}
           Icon={PendingActionWindowIcon}
-          primaryButtonText={t('Open Active Window')}
+          primaryButtonText={t('Open window')}
           onPrimaryButtonPress={onPrimaryButtonPress}
-          onCloseIconPress={closeBottomSheet}
         />
       </BottomSheet>
     )

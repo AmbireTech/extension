@@ -1,6 +1,6 @@
 import { ImageStyle, StyleSheet, ViewStyle } from 'react-native'
 
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -13,15 +13,15 @@ interface Style {
 const getStyles = () =>
   StyleSheet.create<Style>({
     backgroundImage: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       objectFit: 'cover'
     },
     container: {
       ...flexbox.alignCenter,
       ...(isWeb ? spacings.pb : {}),
       ...(isWeb ? spacings.ptXl : {}),
-      ...(isWeb ? spacings.phLg : spacings.phSm),
-      ...(isMobile ? spacings.plMd : {})
+      // The phone's 16 edge on both sides in the app, wider on the website
+      ...(isWeb ? spacings.phLg : spacings.ph)
     },
     content: {
       maxWidth: 620,

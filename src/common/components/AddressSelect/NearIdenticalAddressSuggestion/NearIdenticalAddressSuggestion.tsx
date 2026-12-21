@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react'
 import { View } from 'react-native'
 
+import { isValidAddress } from '@ambire-common/services/address'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import getAddToAddressBookStyles from '@common/components/AddressSelect/AddToAddressBook/styles'
 import Text from '@common/components/Text'
@@ -17,8 +18,8 @@ type Props = {
 }
 
 /**
- * Offers to replace a near-identical recipient (a likely typo) with the address the user
- * has sent to before.
+ * Offers to replace a near-identical recipient address or a misspelled domain (a likely typo)
+ * with the one the user has sent to before.
  */
 const NearIdenticalAddressSuggestion = ({ suggestedAddress, setAddress }: Props) => {
   const { t } = useTranslation()
@@ -40,13 +41,17 @@ const NearIdenticalAddressSuggestion = ({ suggestedAddress, setAddress }: Props)
       {/* On mobile the button spans the whole row */}
       <View style={isWeb ? flexbox.alignEnd : flexbox.flex1}>
         <AnimatedPressable
-          style={[styles.addressBookButton, { backgroundColor: theme.primaryAccent100 }, animStyle]}
+          style={[styles.addressBookButton, { backgroundColor: theme.accentTint }, animStyle]}
           onPress={handlePress}
           testID="send-form-use-near-identical-address-button"
           {...bindAnim}
         >
-          <Text fontSize={12} weight="medium" color={theme.primaryAccent300}>
-            {t('Use {{address}}', { address: shortenAddress(suggestedAddress, 17, 6) })}
+          <Text fontSize={12} weight="medium" color={theme.primaryAccent}>
+            {t('Use {{address}}', {
+              address: isValidAddress(suggestedAddress)
+                ? shortenAddress(suggestedAddress, 17, 6)
+                : suggestedAddress
+            })}
           </Text>
         </AnimatedPressable>
       </View>

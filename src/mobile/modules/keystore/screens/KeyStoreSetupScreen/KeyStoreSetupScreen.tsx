@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Animated, Keyboard, TouchableOpacity, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
-import AmbireLogo from '@common/assets/svg/AmbireLogo'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Checkbox from '@common/components/Checkbox'
-import DualChoiceModal from '@common/components/DualChoiceModal'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useBiometrics from '@common/hooks/useBiometrics'
@@ -18,7 +18,6 @@ import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNav
 import KeyStoreSetupForm from '@common/modules/keystore/components/KeyStoreSetupForm'
 import TermsComponent from '@common/modules/terms/components'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
@@ -31,7 +30,7 @@ const KeyStoreSetupScreen = () => {
   const { goToPrevRoute } = useOnboardingNavigation()
   const { theme } = useTheme()
   const [agreedWithTerms, setAgreedWithTerms] = useState(true)
-  const { ref: termsModalRef, open: openTermsModal, close: closeTermsModal } = useModalize()
+  const { ref: termsModalRef, open: openTermsModal, close: closeTermsModal } = useSheetRef()
   const animation = useRef(new Animated.Value(0)).current
 
   const { isLoading, saveBiometricsSecret } = useBiometrics()
@@ -111,11 +110,9 @@ const KeyStoreSetupScreen = () => {
               ]}
             >
               <Text appearance="secondaryText">{t('Enable biometrics')}</Text>
-              <FatToggle
+              <Toggle
                 isOn={biometricsEnabled}
                 onToggle={() => setBiometricsEnabled(!biometricsEnabled)}
-                width={44}
-                height={22}
                 style={spacings.mr0}
               />
             </View>
@@ -127,15 +124,22 @@ const KeyStoreSetupScreen = () => {
               onValueChange={setAgreedWithTerms}
               label={
                 <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                  <Text fontSize={12} appearance="secondaryText">
+                  <Text fontSize={14} weight="medium">
                     I agree to the{' '}
                   </Text>
                   <TouchableOpacity testID="terms-of-service-btn" onPress={() => openTermsModal()}>
-                    <Text fontSize={12} color={theme.linkText}>
+                    <Text
+                      fontSize={14}
+                      weight="medium"
+                      color={theme.linkText}
+                      style={{ textDecorationLine: 'underline' }}
+                    >
                       Terms of Service
                     </Text>
                   </TouchableOpacity>
-                  <Text>.</Text>
+                  <Text fontSize={14} weight="medium">
+                    .
+                  </Text>
                 </View>
               }
             />
@@ -143,20 +147,15 @@ const KeyStoreSetupScreen = () => {
         </KeyStoreSetupForm>
       </MobileLayoutWrapperMainContent>
       <BottomSheet id="terms-modal" closeBottomSheet={closeTermsModal} sheetRef={termsModalRef}>
+        <SheetHeaderRow />
         <View style={[flexbox.alignCenter, flexbox.justifyCenter]}>
-          <AmbireLogo style={[spacings.mbLg, flexbox.alignCenter]} width={185} height={92} />
+          <AmbireLogoTile withText={false} style={spacings.mbLg} />
           <Text fontSize={32} weight="regular" style={[{ textAlign: 'center' }, spacings.mbXl]}>
             {t('Terms Of Service')}
           </Text>
         </View>
-        <DualChoiceModal
-          hideHeader
-          description={<TermsComponent />}
-          primaryButtonText={t('Ok')}
-          onPrimaryButtonPress={closeTermsModal}
-          primaryButtonTestID="terms-accept-btn"
-          style={common.borderRadiusPrimary}
-        />
+        {/* No Ok button, the sheet's X closes it */}
+        <TermsComponent hasBottomSpacing={false} />
       </BottomSheet>
     </MobileLayoutContainer>
   )

@@ -32,7 +32,7 @@ const LearnMoreLink = () => {
         {t('Learn more about')}{' '}
       </Text>
       <AnimatedPressable onPress={handleOpenHelp}>
-        <Text fontSize={14} color={theme.primaryAccent200} underline>
+        <Text fontSize={14} color={theme.linkText} underline>
           {t('how staking works')}
         </Text>
       </AnimatedPressable>

@@ -45,6 +45,11 @@ export type CommonSelectProps = {
   label?: string | ReactNode
   bottomSheetTitle?: string
   size?: 'sm' | 'md'
+  /**
+   * The options start with a round icon or avatar drawn inside their `label`. The field and the
+   * menu rows then place it like an option's `icon`: as far from the round end as from the top
+   */
+  hasRoundIcon?: boolean
   mode?: 'select' | 'bottomSheet'
   menuPosition?: 'top' | 'bottom'
   containerStyle?: ViewStyle
@@ -123,8 +128,6 @@ export type SectionedSelectProps = CommonSelectProps &
     /** Controls the menu from outside, e.g. when it's opened from elsewhere than its trigger */
     isMenuOpen?: boolean
     setIsMenuOpen?: (isMenuOpen: boolean) => void
-    /** Keeps the rows off the scrollbar on web, like ScrollableWrapper does */
-    withScrollbarPadding?: boolean
     /** Gives access to the list, e.g. to scroll it from outside */
     listRef?: RefObject<SectionList<SelectValue> | null>
   }

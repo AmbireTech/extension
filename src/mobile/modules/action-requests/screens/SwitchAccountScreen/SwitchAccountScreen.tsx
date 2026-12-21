@@ -4,12 +4,12 @@ import { View } from 'react-native'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
+import { REQUEST_FOOTER_LAYOUT_STYLE } from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import DAppConnectHeader from '@common/modules/action-requests/components/DAppConnect/DAppConnectHeader'
 import getStyles from '@common/modules/action-requests/components/DAppConnect/styles'
 import SwitchAccountBody from '@common/modules/action-requests/components/SwitchAccount/SwitchAccountBody'
 import useSwitchAccount from '@common/modules/action-requests/hooks/useSwitchAccount'
-import spacings from '@common/styles/spacings'
 import {
   MobileLayoutContainer,
   MobileLayoutWrapperMainContent
@@ -34,7 +34,7 @@ const SwitchAccountScreen = () => {
     <MobileLayoutContainer
       withHorizontalPadding
       header={<ActionHeader />}
-      footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+      footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
       footer={
         <ActionFooter
           onReject={handleDenyButtonPress}
@@ -43,7 +43,6 @@ const SwitchAccountScreen = () => {
           resolveButtonShortText={isAuthorizing ? undefined : t('Switch')}
           resolveDisabled={isAuthorizing || isRequestBroken}
           rejectButtonText={t('Deny')}
-          resolveButtonTestID="switch-account-button"
         />
       }
     >

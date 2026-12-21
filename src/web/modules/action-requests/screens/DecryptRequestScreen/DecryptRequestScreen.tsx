@@ -5,10 +5,10 @@ import Button from '@common/components/Button'
 import ExpandableCard from '@common/components/ExpandableCard'
 import RequestingDappInfo from '@common/components/RequestingDappInfo'
 import Text from '@common/components/Text'
-import useTheme from '@common/hooks/useTheme'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
+import DappSafetyBanners from '@common/modules/action-requests/components/DappSafetyBanners'
 import useDecryptRequest from '@common/modules/action-requests/hooks/useDecryptRequest'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -16,7 +16,6 @@ import SmallNotificationWindowWrapper from '@web/components/SmallNotificationWin
 import { TabLayoutContainer, TabLayoutWrapperMainContent } from '@web/components/TabLayoutWrapper'
 
 const DecryptRequestScreen = () => {
-  const { theme } = useTheme()
   const {
     t,
     name,
@@ -28,7 +27,9 @@ const DecryptRequestScreen = () => {
     isDisabled,
     handleDecryptForPreview,
     handleDecrypt,
-    handleDeny
+    handleDeny,
+    dappSafetyBanners,
+    holdToProceed
   } = useDecryptRequest()
   const { isNarrowWebLayout } = useCompactLayout()
 
@@ -41,9 +42,9 @@ const DecryptRequestScreen = () => {
           <ActionFooter
             onReject={handleDeny}
             onResolve={handleDecrypt}
+            holdToProceed={holdToProceed}
             resolveButtonText={t('Decrypt')}
             resolveDisabled={isDisabled}
-            resolveButtonTestID="button-decrypt"
             resolveNode={actionFooterResolveNode}
           />
         )}
@@ -56,6 +57,7 @@ const DecryptRequestScreen = () => {
             icon={icon}
             intentText={t('wants you to decrypt a message')}
           />
+          <DappSafetyBanners banners={dappSafetyBanners} style={spacings.mtLg} />
 
           <View style={spacings.mtLg}>
             {errorNode || (
@@ -93,7 +95,6 @@ const DecryptRequestScreen = () => {
                             onPress={handleDecryptForPreview}
                             type="outline"
                             hasBottomSpacing={false}
-                            accentColor={theme.infoDecorative}
                             disabled={isDisabled}
                             size="small"
                           />
@@ -106,9 +107,6 @@ const DecryptRequestScreen = () => {
                     )}
                   </View>
                 }
-                style={{
-                  backgroundColor: theme.secondaryBackground
-                }}
               />
             )}
           </View>

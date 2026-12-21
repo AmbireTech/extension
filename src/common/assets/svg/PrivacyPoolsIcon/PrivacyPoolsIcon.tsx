@@ -1,21 +1,34 @@
 import React from 'react'
 import Svg, { G, Path, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth, SHIELD_PATH } from '@common/assets/svg/glyphs'
+
 import useTheme from '@common/hooks/useTheme'
 
+// The logo is drawn edge to edge, so it is scaled down to sit inside the shield
+const LOGO_SCALE = 0.914
+
 /** A shield with the Privacy Pools logo inside, the icon of the Privacy Pools accounts. */
-const PrivacyPoolsIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const PrivacyPoolsIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   const iconColor = color || theme.iconPrimary
 
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...rest}>
-      <G transform="translate(2.75 1.656)">
-        <Path
-          stroke={iconColor}
-          strokeLinecap="round"
-          d="M10.029 0.602918L17.2597 2.54729C17.6964 2.66474 18 3.06071 18 3.51298V11.3149C18 13.3128 17.0055 15.1796 15.3475 16.2943L9.80791 20.0184C9.47055 20.2452 9.02945 20.2452 8.69208 20.0184L3.15251 16.2943C1.49446 15.1796 0.5 13.3128 0.5 11.3149V3.51298C0.5 3.06071 0.803559 2.66474 1.24032 2.54729L8.47095 0.602918C8.98125 0.465694 9.51875 0.465694 10.029 0.602918Z"
-        />
+      <Path
+        d={SHIELD_PATH}
+        stroke={iconColor}
+        strokeWidth={getGlyphStrokeWidth(24, width)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* The logo, drawn on the old edge-to-edge shield's grid and centred in the shell */}
+      <G transform={`translate(3.775 2.54) scale(${LOGO_SCALE})`}>
         <Path
           fill={iconColor}
           d="M7.81527 4.66241C7.90084 4.70404 7.942 4.80245 7.91052 4.89062L6.97167 7.51562L7.94372 9.3111L5.30672 10.7226C5.26161 10.747 5.20755 10.7519 5.15828 10.7371C5.10904 10.7221 5.06765 10.6879 5.04448 10.6429L4.45816 9.49704C4.4278 9.43776 4.43187 9.36639 4.4693 9.3111L7.57283 4.72641C7.62573 4.64876 7.72959 4.62109 7.81527 4.66241Z"

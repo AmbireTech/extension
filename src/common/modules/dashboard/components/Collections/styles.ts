@@ -9,7 +9,7 @@ interface Style {
 }
 
 const styles = StyleSheet.create<Style>({
-  noCollectibles: { ...flexbox.flex1, textAlign: 'center', ...spacings.mtMd },
+  noCollectibles: { ...flexbox.flex1, textAlign: 'center', ...spacings.mt },
   imagesHint: { ...flexbox.justifyEnd, ...spacings.mbTy }
 })
 

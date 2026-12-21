@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useState } from 'react'
 import { LayoutChangeEvent, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import GasTankModal from '@common/components/GasTankModal'
 import LayoutWrapper from '@common/components/LayoutWrapper'
 import { ControllersStateLoadedContext } from '@common/contexts/controllersStateLoadedContext'
@@ -13,9 +13,9 @@ import type { OverviewCollapse } from '@common/modules/dashboard/components/Dash
 import DashboardShell from '@common/modules/dashboard/components/DashboardShell'
 import PendingActionWindowModal from '@common/modules/dashboard/components/PendingActionWindowModal'
 import getStyles from '@common/modules/dashboard/screens/styles'
+import useStartExploreDownloads from '@common/modules/explore/hooks/useStartExploreDownloads'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
-import MobileAppPromoBanner from '@web/modules/dashboard/components/MobileAppPromoBanner'
 import PrivacyPoolsDashboardShell from '@web/modules/privacy-pools/components/PrivacyPoolsDashboardShell'
 import PrivacyPoolsDashboardScreen from '@web/modules/privacy-pools/screens/PrivacyPoolsDashboardScreen'
 import commonWebStyles from '@web/styles/utils/common'
@@ -27,7 +27,7 @@ const selectSelectedType = (state: AllControllersMappingType['SelectedAccountCon
 
 const AccountDashboardScreen = () => {
   const { styles } = useTheme(getStyles)
-  const { ref: gasTankModalRef, open: openGasTankModal, close: closeGasTankModal } = useModalize()
+  const { ref: gasTankModalRef, open: openGasTankModal, close: closeGasTankModal } = useSheetRef()
   // The pager starts where the collapsed overview ends and slides over the part that
   // collapses, so a collapse never resizes or lays out anything. Both heights are static.
   const [overviewHeight, setOverviewHeight] = useState(0)
@@ -71,7 +71,6 @@ const AccountDashboardScreen = () => {
             {/* Rendered before the pager, which has to be drawn over it */}
             <View style={[styles.overviewOverlay, spacings.ptSm]} onLayout={onOverviewLayout}>
               <DashboardOverview
-                openGasTankModal={openGasTankModal}
                 onCollapsibleHeightChange={setCollapsibleOverviewHeight}
                 overviewCollapse={overviewCollapse}
               />
@@ -89,9 +88,9 @@ const AccountDashboardScreen = () => {
               <DashboardPages
                 overviewHeight={collapsibleOverviewHeight}
                 onOverviewCollapseChange={setOverviewCollapse}
+                openGasTankModal={openGasTankModal}
               />
             </View>
-            <MobileAppPromoBanner />
           </View>
         </>
       )}
@@ -103,6 +102,8 @@ const AccountDashboardScreen = () => {
 const DashboardScreen = () => {
   const { state: selectedType } = useController('SelectedAccountController', selectSelectedType)
   const { areAllControllerStatesLoaded } = useContext(ControllersStateLoadedContext)
+  // The dashboard comes after onboarding, where the user may opt out of the downloads of Explore
+  useStartExploreDownloads()
 
   if (selectedType !== 'privacyPools') return <AccountDashboardScreen />
 

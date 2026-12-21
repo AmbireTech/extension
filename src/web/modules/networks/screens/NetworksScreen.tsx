@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { LayoutChangeEvent, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 import { useSearchParams } from 'react-router-dom'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
 import LayoutWrapper from '@common/components/LayoutWrapper'
@@ -14,6 +14,7 @@ import Search from '@common/components/Search'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation/useNavigation.web'
+import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
 import AddNetworkBottomSheet from '@common/modules/networks/components/AddNetworkBottomSheet'
@@ -26,9 +27,11 @@ import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const NetworksScreen = () => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const { addToast } = useToast()
   const { isNarrowWebLayout } = useCompactLayout()
   // Reserves exactly as much scroll space as the floating footer occupies, so the last
@@ -53,12 +56,12 @@ const NetworksScreen = () => {
     ref: settingsBottomSheetRef,
     open: openSettingsBottomSheet,
     close: closeSettingsBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: addNetworkBottomSheetRef,
     open: openAddNetworkBottomSheet,
     close: closeAddNetworkBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const { control, watch } = useForm({ mode: 'all', defaultValues: { search: '' } })
   const search = watch('search')
 
@@ -106,7 +109,8 @@ const NetworksScreen = () => {
 
   const openBlockExplorer = useCallback(
     async (url?: string) => {
-      if (!url) {
+      const accountExplorerLink = getExplorerLink(url, `address/${account?.addr}`)
+      if (!accountExplorerLink) {
         addToast(NO_BLOCK_EXPLORER_AVAILABLE_TOOLTIP, {
           type: 'info'
         })
@@ -114,7 +118,7 @@ const NetworksScreen = () => {
       }
 
       try {
-        await openInTab({ url: `${url}/address/${account?.addr}` })
+        await openInTab({ url: accountExplorerLink })
       } catch {
         addToast(t('Failed to open block explorer in a new tab.'), {
           type: 'info'
@@ -128,7 +132,7 @@ const NetworksScreen = () => {
     <LayoutWrapper>
       <HeaderWithTitle displayBackButtonIn="always" />
       {/* In a narrow view the footer pads its own bottom edge */}
-      <View style={[flexbox.flex1, spacings.pv, spacings.phSm, isNarrowWebLayout && spacings.pb0]}>
+      <View style={[flexbox.flex1, spacings.pv, spacings.ph, isNarrowWebLayout && spacings.pb0]}>
         <Search control={control} autoFocus containerStyle={spacings.mbSm} />
         <NetworkBottomSheet
           chainId={settingsChainId}
@@ -165,13 +169,13 @@ const NetworksScreen = () => {
         >
           <Button
             text={t('Add new network')}
-            size={isNarrowWebLayout ? 'regular' : 'smaller'}
+            size="regular"
             hasBottomSpacing={false}
             style={isNarrowWebLayout ? { width: '100%' } : { minWidth: 174 }}
             childrenPosition="left"
             onPress={handleOpenAddNetworkBottomSheet}
           >
-            <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrMi} />
+            <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
           </Button>
         </FooterGlassView>
       </View>

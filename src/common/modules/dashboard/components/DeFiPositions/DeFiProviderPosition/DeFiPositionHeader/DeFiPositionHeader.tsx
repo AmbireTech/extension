@@ -3,7 +3,7 @@ import { Animated, View } from 'react-native'
 
 import { PositionsByProvider } from '@ambire-common/libs/defiPositions/types'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
@@ -27,7 +27,7 @@ import type { AllControllersMappingType } from '@common/constants/controllersMap
 type Props = Omit<PositionsByProvider, 'type' | 'positionInUSD' | 'positions' | 'source'> & {
   toggleExpanded: () => void
   isExpanded: boolean
-  positionInUSD?: string
+  formattedBalance?: string
   healthRate?: number | null
 }
 
@@ -55,7 +55,7 @@ const DeFiPositionHeader: FC<Props> = ({
   providerName,
   toggleExpanded,
   chainId,
-  positionInUSD,
+  formattedBalance,
   isExpanded,
   healthRate,
   iconUrl,
@@ -70,8 +70,8 @@ const DeFiPositionHeader: FC<Props> = ({
     values: [
       {
         property: 'backgroundColor',
-        from: theme.secondaryBackground,
-        to: theme.tertiaryBackground
+        from: theme.primaryBackground,
+        to: theme.secondaryBackground
       },
       {
         property: 'borderColor',
@@ -119,50 +119,30 @@ const DeFiPositionHeader: FC<Props> = ({
   const shouldStackHealthRateBadge = isMobile || (isWeb && isCompactLayout)
 
   return (
-    <AnimatedPressable
-      onPress={toggleExpanded}
-      style={[
-        styles.header,
-        animStyle,
-        !!isExpanded && styles.expandedHeader,
-        isExpanded && {
-          backgroundColor: theme.tertiaryBackground,
-          borderColor: theme.primaryBorder
-        }
-      ]}
-      {...bindAnim}
-    >
-      <View
-        style={[
-          styles.providerData,
-          shouldStackHealthRateBadge && { flex: 1, minWidth: 0, flexShrink: 1 }
-        ]}
-      >
+    <AnimatedPressable onPress={toggleExpanded} style={[styles.header, animStyle]} {...bindAnim}>
+      {/* Shrinks so a long provider name is truncated instead of pushing the value out */}
+      <View style={[styles.providerData, flexbox.flex1, { minWidth: 0 }]}>
         <ProtocolIcon iconUrl={iconUrl} providerName={providerName} chainId={chainId} />
-        <View style={shouldStackHealthRateBadge ? { flex: 1, minWidth: 0 } : undefined}>
-          <View
-            style={[
-              flexbox.directionRow,
-              flexbox.alignCenter,
-              shouldStackHealthRateBadge && { minWidth: 0 }
-            ]}
-          >
+        <View style={[{ flexShrink: 1, minWidth: 0 }, shouldStackHealthRateBadge && flexbox.flex1]}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, { minWidth: 0 }]}>
             <Text
               fontSize={isCompactLayout ? 14 : 16}
               weight="semiBold"
-              numberOfLines={shouldStackHealthRateBadge ? 1 : undefined}
-              ellipsizeMode={shouldStackHealthRateBadge ? 'tail' : undefined}
-              style={[spacings.mrMi, shouldStackHealthRateBadge && { flexShrink: 1, minWidth: 0 }]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={[spacings.mrMi, { flexShrink: 1, minWidth: 0 }]}
             >
               {providerName}
             </Text>
             {dappUrl && (
+              // A bare icon next to the name, as a circle around it looks out of place there.
+              // 12 draws the redrawn icon as big as the old one at 14
               <AnimatedPressable
                 onPress={openDAppUrl}
                 style={openIconAnimStyle}
                 {...bindOpenIconAnim}
               >
-                <OpenIcon width={14} height={14} color={theme.secondaryText} />
+                <OpenIcon width={12} height={12} color={theme.secondaryText} />
               </AnimatedPressable>
             )}
           </View>
@@ -171,12 +151,12 @@ const DeFiPositionHeader: FC<Props> = ({
           )}
         </View>
         {isWeb && !isCompactLayout && !!healthRate && (
-          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlLg]}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlSm]}>
             <Badge text={healthRateBadgeText} type={healthRateBadgeType} />
           </View>
         )}
       </View>
-      <View style={[styles.positionData, { flexShrink: 0 }]}>
+      <View style={[styles.positionData, spacings.mlSm, { flexShrink: 0 }]}>
         <Text
           fontSize={isCompactLayout ? 14 : 16}
           weight="semiBold"
@@ -184,10 +164,10 @@ const DeFiPositionHeader: FC<Props> = ({
           ellipsizeMode="tail"
           style={spacings.mrSm}
         >
-          {positionInUSD}
+          {formattedBalance}
         </Text>
         <Animated.View style={{ transform: [{ rotate: isExpanded ? '180deg' : '0deg' }] }}>
-          <DownArrowIcon color={theme.secondaryText} />
+          <ChevronDownIcon color={theme.secondaryText} />
         </Animated.View>
       </View>
     </AnimatedPressable>

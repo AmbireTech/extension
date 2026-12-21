@@ -1,12 +1,13 @@
 import HumanizedVisualization from './HumanizedVisualization'
-import Erc7730StructuredVisualization from './Erc7730/Erc7730StructuredVisualization'
+import StructuredVisualization from './StructuredVisualization/StructuredVisualization'
 
 export {
-  getErc7730IntentText,
-  getVisibleErc7730RowsExcludingIntentFields,
-  MOBILE_ERC7730_TEXT_SIZE,
-  shouldUseErc7730DetailedLayout
-} from './Erc7730/helpers'
+  getIntentText,
+  getVisibleRowsExcludingIntentFields,
+  hasVisualizationContent,
+  MOBILE_VISUALIZATION_TEXT_SIZE,
+  shouldUseDetailedLayout
+} from './StructuredVisualization/helpers'
 
-export { Erc7730StructuredVisualization }
+export { StructuredVisualization }
 export default HumanizedVisualization

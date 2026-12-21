@@ -1,19 +1,23 @@
 import React, { FC, useCallback } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
+import { canPriceNetwork } from '@ambire-common/libs/tokenPrices/canPriceNetwork'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import KebabMenuIcon from '@common/assets/svg/KebabMenuIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
+import IconButton from '@common/components/IconButton'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
-import { isMobile } from '@common/config/env'
+import { isMobile, isWeb } from '@common/config/env'
+import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, DURATIONS, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import { NO_BLOCK_EXPLORER_AVAILABLE_TOOLTIP } from '@common/modules/networks/components/NetworkBottomSheet'
 import useNetworksBalances from '@common/modules/networks/hooks/useNetworksBalances'
 import getStyles from '@common/modules/networks/styles'
+import { selectIsTokenPricesEnabled } from '@common/selectors/featureFlags'
 import spacings from '@common/styles/spacings'
 import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -31,6 +35,7 @@ const selectNetworks = (state: AllControllersMappingType['NetworksController']) 
 
 const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomSheet, onPress }) => {
   const { theme, styles } = useTheme(getStyles)
+  const { t } = useTranslation()
   const [bindAnim, animStyle, isHovered, triggerHovered] = useCustomHover({
     property: 'backgroundColor',
     values: {
@@ -39,6 +44,10 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
     }
   })
   const { state: networks } = useController('NetworksController', selectNetworks)
+  const { state: isTokenPricesEnabled } = useController(
+    'FeatureFlagsController',
+    selectIsTokenPricesEnabled
+  )
   const {
     state: { dashboardNetworkFilter }
   } = useController('SelectedAccountController')
@@ -62,6 +71,11 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
   }, [networkData, openBlockExplorer, isBlockExplorerMissing])
 
   const networkBalance = balancePerNetwork[chainId.toString()] || 0
+  // Unknown, rather than zero, when the network's tokens can't get a price from the source the
+  // user picked (e.g. World Chain). A balance that's there anyway (e.g. a DeFi position that
+  // comes with its value) is still shown.
+  const isBalanceUnknown =
+    !networkBalance && !!networkData && !canPriceNetwork(networkData, isTokenPricesEnabled)
   let networkName = networkData?.name
 
   if (chainId === 'rewards') {
@@ -69,6 +83,9 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
   } else if (chainId === 'gasTank') {
     networkName = 'Gas Tank'
   }
+
+  // The row turns grey on hover, which only the web has
+  const rowButtonSurface = isWeb ? 'changing' : 'white'
 
   const handleOnPress = useCallback(() => {
     onPress(chainId)
@@ -89,7 +106,7 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
       <View style={[flexbox.alignCenter, flexbox.directionRow]}>
         <NetworkIcon size={28} id={chainId.toString()} />
         <Text
-          style={spacings.mlTy}
+          style={spacings.mlSm}
           appearance={dashboardNetworkFilter === chainId ? 'primaryText' : 'secondaryText'}
           weight="medium"
         >
@@ -97,6 +114,8 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
         </Text>
         {/* A Privacy Pools account has no address to show in an explorer */}
         {!isPrivacyPoolsAccount && (
+          // A bare icon next to the name, as a circle around it looks out of place there.
+          // Shown on hover and on the selected network only
           <AnimatedPressable
             // Bind the parent animation so its hover state doesn't get lost
             // when hovering over the explorer icon
@@ -115,9 +134,10 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
             ]}
           >
             {({ hovered }: any) => (
+              // 20 draws the redrawn icon as big as the old one at 24
               <OpenIcon
-                width={24}
-                height={24}
+                width={20}
+                height={20}
                 color={hovered ? theme.primaryText : theme.iconPrimary}
                 style={isBlockExplorerMissing && { opacity: 0.4 }}
               />
@@ -130,22 +150,17 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
           weight="medium"
           appearance={dashboardNetworkFilter === chainId ? 'primaryText' : 'secondaryText'}
         >
-          {`${formatDecimals(networkBalance, 'value')}` || '$-'}
+          {isBalanceUnknown ? '$-' : formatDecimals(networkBalance, 'value')}
         </Text>
         {!isInternalNetwork && !isMobile && (
-          <Pressable
+          <IconButton
+            surface={rowButtonSurface}
             onHoverIn={triggerHovered}
             onPress={() => openSettingsBottomSheet(chainId)}
+            accessibilityLabel={t('Network settings')}
             style={spacings.mlTy}
-          >
-            {({ hovered }: any) => (
-              <KebabMenuIcon
-                width={28}
-                height={28}
-                color={hovered ? theme.primaryText : theme.iconPrimary}
-              />
-            )}
-          </Pressable>
+            icon={<KebabMenuIcon width={20} height={20} color={theme.secondaryText} />}
+          />
         )}
       </View>
     </AnimatedPressable>

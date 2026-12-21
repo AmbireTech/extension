@@ -89,6 +89,45 @@ module.exports = [
       ]
     }
   },
+  // Haptics go through `@common/services/haptics`, so every moment keeps one meaning
+  // and the user's "Haptic feedback" setting applies everywhere. Copying goes through
+  // `@common/utils/clipboard`, which plays the copy haptic.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/common/services/haptics/haptics.native.ts', 'src/common/utils/clipboard.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'expo-haptics',
+              message: 'Use `playHaptic` from `@common/services/haptics` instead.'
+            },
+            {
+              name: 'expo-clipboard',
+              message: 'Use `@common/utils/clipboard` instead.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  // Colours come from `theme` (useTheme), so they follow light/dark and the redesign palette
+  // changes in one place. A hard-coded hex never flips. Theme files and SVG assets are exempt.
+  {
+    files: ['src/{common,web,mobile}/**/*.{ts,tsx}'],
+    ignores: ['src/common/styles/themeConfig.ts', 'src/common/styles/theme/**', 'src/common/assets/svg/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'warn',
+        {
+          selector: 'Literal[value=/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
+          message: 'Use a colour from `theme` (useTheme) instead of a hex value.'
+        }
+      ]
+    }
+  },
   // After ambire-common spread so root rule overrides stay; disables formatting rules vs Prettier.
   require('eslint-config-prettier')
 ]

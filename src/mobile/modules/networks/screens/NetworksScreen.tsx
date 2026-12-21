@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 import { useSearchParams } from 'react-router-dom'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import FooterGlassView from '@common/components/FooterGlassView'
 import LayoutWrapper from '@common/components/LayoutWrapper'
@@ -13,6 +13,7 @@ import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import useController from '@common/hooks/useController'
 import useNavigation from '@common/hooks/useNavigation/useNavigation.web'
+import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
 import AddNetworkBottomSheet from '@common/modules/networks/components/AddNetworkBottomSheet'
@@ -22,12 +23,15 @@ import NetworkBottomSheet, {
 } from '@common/modules/networks/components/NetworkBottomSheet'
 import Networks from '@common/modules/networks/components/Networks'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const NetworksScreen = () => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const { addToast } = useToast()
 
   const { navigate } = useNavigation()
@@ -45,12 +49,12 @@ const NetworksScreen = () => {
     ref: settingsBottomSheetRef,
     open: openSettingsBottomSheet,
     close: closeSettingsBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: addNetworkBottomSheetRef,
     open: openAddNetworkBottomSheet,
     close: closeAddNetworkBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const { control, watch } = useForm({ mode: 'all', defaultValues: { search: '' } })
   const search = watch('search')
 
@@ -70,13 +74,14 @@ const NetworksScreen = () => {
 
   const handleChangeNetwork = useCallback(
     (chainId: bigint | string | null) => {
+      if (chainId !== dashboardNetworkFilter) playHaptic('selection')
       selectedAccountDispatch({
         type: 'method',
         params: { method: 'setDashboardNetworkFilter', args: [chainId] }
       })
       setChangedNetwork(chainId)
     },
-    [selectedAccountDispatch, setChangedNetwork]
+    [dashboardNetworkFilter, selectedAccountDispatch, setChangedNetwork]
   )
 
   const handleOpenSettingsBottomSheet = useCallback(
@@ -98,7 +103,8 @@ const NetworksScreen = () => {
 
   const openBlockExplorer = useCallback(
     async (url?: string) => {
-      if (!url) {
+      const accountExplorerLink = getExplorerLink(url, `address/${account?.addr}`)
+      if (!accountExplorerLink) {
         addToast(NO_BLOCK_EXPLORER_AVAILABLE_TOOLTIP, {
           type: 'info'
         })
@@ -106,7 +112,7 @@ const NetworksScreen = () => {
       }
 
       try {
-        await openInTab({ url: `${url}/address/${account?.addr}` })
+        await openInTab({ url: accountExplorerLink })
       } catch {
         addToast(t('Failed to open block explorer in a new tab.'), {
           type: 'info'
@@ -119,7 +125,7 @@ const NetworksScreen = () => {
   return (
     <LayoutWrapper>
       <HeaderWithTitle displayBackButtonIn="always" />
-      <View style={[flexbox.flex1, spacings.phSm]}>
+      <View style={[flexbox.flex1, spacings.ph]}>
         <Search control={control} containerStyle={spacings.mbSm} />
         <NetworkBottomSheet
           chainId={settingsChainId}
@@ -148,7 +154,7 @@ const NetworksScreen = () => {
             childrenPosition="left"
             onPress={handleOpenAddNetworkBottomSheet}
           >
-            <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrMi} />
+            <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
           </Button>
         </FooterGlassView>
       </View>

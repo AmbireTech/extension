@@ -59,6 +59,11 @@ export interface InputProps extends TextInputProps {
   customInputContent?: ReactNode
   renderConfirmAddress?: () => ReactNode
   preventJumpOnValidationChange?: boolean
+  /**
+   * Shown below the input while no error, valid label or info takes its place. The space below
+   * the input then keeps the height of one line, so swapping these does not move the layout.
+   */
+  customBottomLabel?: ReactNode
 }
 
 const Input = ({
@@ -72,6 +77,7 @@ const Input = ({
   isValid,
   validLabel,
   validLabelAppearance,
+  customBottomLabel,
   onBlur = () => {},
   onFocus = () => {},
   onButtonPress = () => {},
@@ -121,18 +127,20 @@ const Input = ({
 
   const hasButton = !!button
 
+  const errorStyle: ViewStyle =
+    errorType === 'warning'
+      ? { borderColor: theme.warningDecorative }
+      : { borderColor: theme.errorDecorative, backgroundColor: theme.errorBackground }
+
+  // A valid value or an info keeps the neutral outline: only the hint line under the field says so
   const inputWrapperStyles: ViewStyle[] = [
     styles.inputWrapper,
     {
       backgroundColor: backgroundColor || theme.primaryBackground,
-      borderColor: 'transparent'
+      borderColor: theme.fieldBorder
     },
-    isValid ? { borderColor: theme.successDecorative } : {},
-    isFocused
-      ? { backgroundColor: theme.tertiaryBackground, borderColor: theme.primaryBorder }
-      : {},
-    error ? { borderColor: theme.errorDecorative } : {},
-    info ? { borderColor: theme.warningText } : {},
+    isFocused ? { borderColor: theme.primaryAccent } : {},
+    error ? errorStyle : {},
     disabled ? styles.disabled : {},
     borderless ? { borderColor: 'transparent', borderWidth: 0 } : {},
     ...(Array.isArray(inputWrapperStyle) ? inputWrapperStyle : [inputWrapperStyle || {}])
@@ -144,7 +152,7 @@ const Input = ({
     <View style={[styles.inputContainer, containerStyle]}>
       {!!label && (
         <View style={[flexbox.directionRow, flexbox.alignCenter, styles.label]}>
-          <Text appearance="secondaryText" fontSize={14} weight="regular">
+          <Text appearance="secondaryText" fontSize={14} weight="medium">
             {label}
           </Text>
           {!!tooltip && (
@@ -166,19 +174,26 @@ const Input = ({
             {customInputContent}
             <TextInput
               key={textInputRemountKey}
-              placeholderTextColor={theme.secondaryText}
+              placeholderTextColor={theme.tertiaryText}
+              selectionColor={theme.primaryAccent}
               autoCapitalize="none"
               autoCorrect={false}
               autoComplete="off"
               editable={editable ?? !disabled}
+              // A disabled field takes no focus, which a read-only input on web otherwise does
+              focusable={!disabled}
               onBlur={handleOnBlur}
               onFocus={handleOnFocus}
               ref={setAutoFocusInputRef}
               autoFocus={nativeAutoFocus}
+              // Matches `Text`, which ignores the system's text size setting
+              allowFontScaling={false}
               {...rest}
               style={[
                 styles.nativeInput,
                 !!customInputContent && { position: 'absolute', zIndex: -1, opacity: 0 },
+                // Always set, as dropping the key once enabled resets the `pointerEvents` prop on native
+                { pointerEvents: disabled ? 'none' : (rest.pointerEvents ?? 'auto') },
                 nativeInputStyle
               ]}
             />
@@ -213,12 +228,14 @@ const Input = ({
         </View>
         {childrenBelowInput}
       </View>
-      <View style={styles.errorContainer}>
+      <View
+        style={[styles.errorContainer, !!customBottomLabel && styles.customBottomLabelContainer]}
+      >
         {!!error && (
           <Text
             style={[styles.bottomLabel, bottomLabelStyle]}
-            weight={isWeb ? 'regular' : undefined}
-            fontSize={10}
+            weight="medium"
+            fontSize={14}
             appearance={errorType === 'warning' ? 'warningText' : 'errorText'}
           >
             {error}
@@ -228,8 +245,8 @@ const Input = ({
         {!!isValid && !!validLabel && !error && (
           <Text
             style={[styles.bottomLabel, bottomLabelStyle]}
-            weight="regular"
-            fontSize={12}
+            weight="medium"
+            fontSize={14}
             appearance={validLabelAppearance || 'successText'}
           >
             {validLabel}
@@ -238,19 +255,24 @@ const Input = ({
 
         {!!info && (
           <Text
-            weight="regular"
+            weight="medium"
             appearance="secondaryText"
             style={[styles.bottomLabel, bottomLabelStyle]}
-            fontSize={10}
+            fontSize={14}
           >
             {info}
           </Text>
         )}
-        {!!preventJumpOnValidationChange && !error && !isValid && !info && (
+        {!!customBottomLabel && !error && !(isValid && validLabel) && !info && (
+          <View style={[styles.bottomLabel, bottomLabelStyle, flexbox.flex1]}>
+            {customBottomLabel}
+          </View>
+        )}
+        {!!preventJumpOnValidationChange && !error && !isValid && !info && !customBottomLabel && (
           <Text
             style={[styles.bottomLabel, bottomLabelStyle]}
-            weight="regular"
-            fontSize={10}
+            weight="medium"
+            fontSize={14}
             // Purposefully render a space to keep the input height consistent
           >
             {' '}

@@ -53,8 +53,7 @@ const useExtremeGasFeeWarning = (
     warningState,
     isActive: isWarningActive,
     isProceedDelayed,
-    remainingSeconds,
-    signButtonType: isWarningActive ? ('warning' as const) : ('primary' as const)
+    remainingSeconds
   }
 }
 

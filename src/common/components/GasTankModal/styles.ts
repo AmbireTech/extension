@@ -3,7 +3,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 import { isWeb } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Style = {
@@ -19,11 +19,10 @@ type Style = {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     containerInnerWrapper: {
-      ...(isWeb ? common.shadowSecondary : {}),
       maxHeight: isWeb ? 600 : 'auto'
     },
     content: {
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       width: '100%'
     },
     descriptionTextWrapper: {
@@ -32,14 +31,14 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.alignCenter,
       backgroundColor: theme.primaryBackground,
       borderWidth: 1,
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       ...spacings.pv,
       ...spacings.ph,
       ...spacings.mbXl
     },
     overlay: {
-      ...StyleSheet.absoluteFillObject,
-      backgroundColor: 'white',
+      ...StyleSheet.absoluteFill,
+      backgroundColor: theme.primaryBackground,
       opacity: 0.5,
       zIndex: 1
     },
@@ -52,11 +51,11 @@ const getStyles = (theme: ThemeProps) =>
     bulletWrapper: {
       maxWidth: isWeb ? 422 : 'auto',
       ...spacings.pvSm,
-      ...spacings.phSm,
-      ...spacings.mtMd,
+      ...spacings.ph,
+      ...spacings.mt,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       ...(isWeb ? common.shadowPrimary : {}),
       backgroundColor: theme.primaryBackground
     }

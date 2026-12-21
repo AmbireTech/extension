@@ -1,7 +1,7 @@
 import React, { FC, useCallback, useMemo, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import DashboardBalance, {
@@ -11,14 +11,13 @@ import DashboardHeader from '@common/modules/dashboard/components/DashboardHeade
 import Routes from '@common/modules/dashboard/components/Routes'
 import useBalanceAffectingErrors from '@common/modules/dashboard/hooks/useBalanceAffectingErrors'
 import useDashboardReload from '@common/modules/dashboard/hooks/useDashboardReload'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import { DASHBOARD_EDGE_STYLE } from '@common/modules/dashboard/helpers/dashboardEdge'
 import { isExtension } from '@web/constants/browserapi'
 
 import BalanceAffectingErrors from './BalanceAffectingErrors'
 import ColibriVerificationBadge from './ColibriVerificationBadge'
-import GasTankButton from './GasTankButton'
 import { OverviewBackdrop, OverviewBackdropContext } from './OverviewBackdropBlur'
 import { OverviewBackground } from './OverviewBackground'
 import OverviewCollapsible from './OverviewCollapsible'
@@ -27,10 +26,7 @@ import type { OverviewCollapse } from '../DashboardPagesCarousel/DashboardPagesC
 import RefreshIcon from './RefreshIcon'
 import getStyles from './styles'
 
-import type { IFeatureFlagsController } from '@ambire-common/interfaces/featureFlags'
-
 interface Props {
-  openGasTankModal?: () => void
   /** The overview is never resized: the pages slide over its collapsing part instead. */
   onCollapsibleHeightChange?: OverviewCollapsibleProps['onHeightChange']
   /** How far the pages have slid over the collapsing part. Moves the background. */
@@ -38,29 +34,27 @@ interface Props {
 }
 
 /** The card's inset from the sides. `OverviewCollapseCover` lines its corners up with it. */
-export const OVERVIEW_CARD_INSET_STYLE = spacings.phSm
+export const OVERVIEW_CARD_INSET_STYLE = DASHBOARD_EDGE_STYLE
 /** The gap below the card, which `OverviewCollapseCover` fills as the pages slide over it. */
 export const OVERVIEW_CARD_GAP = SPACING_TY
-/** The card's corner radius, which `OverviewCollapseCover` rounds the cut-off card by. */
-export const OVERVIEW_CARD_RADIUS = BORDER_RADIUS_PRIMARY
+/**
+ * The card's corner radius, which `OverviewCollapseCover` rounds the cut-off card by. The new
+ * design's dashboard header: the 44 account pill's 22 plus its 12 gap.
+ */
+export const OVERVIEW_CARD_RADIUS = 34
+/**
+ * The card's padding around the 44 header row, the same on every side: with it the card's corners
+ * are concentric with the row's pills, and collapsed to the row it is a 68 capsule.
+ */
+export const OVERVIEW_CARD_PADDING = SPACING_SM
 
-const selectTokenPricesEnabled = (state: IFeatureFlagsController) => state.flags?.tokenPrices
-
-const DashboardOverview: FC<Props> = ({
-  openGasTankModal,
-  onCollapsibleHeightChange,
-  overviewCollapse
-}) => {
+const DashboardOverview: FC<Props> = ({ onCollapsibleHeightChange, overviewCollapse }) => {
   const { theme } = useTheme(getStyles)
   const { state: isOffline } = useController('MainController', 'isOffline')
   const { account, portfolio } = useController('SelectedAccountController').state
   const { state: areNetworksFetchingFromRelayer } = useController(
     'NetworksController',
     'areNetworksFetchingFromRelayer'
-  )
-  const { state: isTokenPricesEnabled } = useController(
-    'FeatureFlagsController',
-    selectTokenPricesEnabled
   )
 
   const {
@@ -111,13 +105,12 @@ const DashboardOverview: FC<Props> = ({
       <View
         ref={cardRef}
         style={[
-          { borderRadius: OVERVIEW_CARD_RADIUS },
-          spacings.ptTy,
-          isWeb && spacings.phSm,
-          isMobile && spacings.phTy,
           {
+            borderRadius: OVERVIEW_CARD_RADIUS,
+            paddingTop: OVERVIEW_CARD_PADDING,
+            paddingHorizontal: OVERVIEW_CARD_PADDING,
             // The rest of the open padding is covered together with the content
-            paddingBottom: SPACING_TY,
+            paddingBottom: OVERVIEW_CARD_PADDING,
             overflow: 'hidden'
           }
         ]}
@@ -134,8 +127,6 @@ const DashboardOverview: FC<Props> = ({
                   flexbox.directionRow,
                   flexbox.alignCenter,
                   flexbox.justifyCenter,
-                  isWeb && spacings.mbMi,
-                  isMobile && spacings.mbTy,
                   { height: BALANCE_HEIGHT, width: '100%' }
                 ]}
                 onMouseEnter={() => setIsBalanceHovered(true)}
@@ -168,7 +159,6 @@ const DashboardOverview: FC<Props> = ({
                         : 'ready'
                     }
                     totalAmount={totalPortfolioAmount}
-                    isTokenPricesEnabled={isTokenPricesEnabled}
                     color={totalPortfolioAmountColor}
                     isPrivacyModeEnabled={isPrivacyModeEnabled}
                     onPress={togglePrivacyMode}
@@ -209,9 +199,6 @@ const DashboardOverview: FC<Props> = ({
                     <View style={{ width: 28, height: 28 }} />
                   ) /* Placeholder to keep balance centered on mobile */
                 }
-              </View>
-              <View style={[flexbox.directionRow, flexbox.justifyCenter, flexbox.alignCenter]}>
-                <GasTankButton onPress={() => openGasTankModal?.()} account={account} />
               </View>
             </View>
             <OverviewBackdropContext.Provider value={backdrop}>

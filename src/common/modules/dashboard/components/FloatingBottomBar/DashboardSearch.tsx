@@ -4,10 +4,13 @@ import { Animated, Pressable, TextInput, View } from 'react-native'
 
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import SearchIcon from '@common/assets/svg/SearchIcon'
+import IconButton from '@common/components/IconButton'
 import Input from '@common/components/Input'
 import Text from '@common/components/Text'
+import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -15,6 +18,7 @@ type Props = {
   placeholder?: string
 }
 const DashboardSearch: FC<Props> = ({ control, placeholder }) => {
+  const { t } = useTranslation()
   const { theme } = useTheme()
   const inputRef = useRef<TextInput | null>(null)
   const [isSearchFieldDisplayed, setIsSearchFieldDisplayed] = useState(false)
@@ -54,7 +58,7 @@ const DashboardSearch: FC<Props> = ({ control, placeholder }) => {
         {
           overflow: 'visible',
           backgroundColor: isSearchFieldDisplayed ? theme.tertiaryBackground : 'transparent',
-          borderRadius: 50,
+          borderRadius: getPillRadius(40),
           width: animatedWidth
         }
       ]}
@@ -92,9 +96,8 @@ const DashboardSearch: FC<Props> = ({ control, placeholder }) => {
               style={{
                 width: 40,
                 height: 40,
-                backgroundColor: isSearchFieldDisplayed
-                  ? theme.tertiaryBackground
-                  : theme.primaryBackground,
+                // See-through grey, so the circle shows on the glass in both themes until the bar is redesigned
+                backgroundColor: isSearchFieldDisplayed ? theme.tertiaryBackground : theme.fill,
                 borderRadius: 20,
                 ...flexbox.center
               }}
@@ -167,12 +170,13 @@ const DashboardSearch: FC<Props> = ({ control, placeholder }) => {
                   </Pressable>
                 )}
                 {isSearchFullyExpanded && (
-                  <Pressable
-                    style={{ width: 24, height: 24, ...flexbox.center }}
+                  <IconButton
+                    surface="filled"
+                    size="small"
                     onPress={handleClose}
-                  >
-                    <CloseIcon width={12} height={12} color={theme.iconPrimary} />
-                  </Pressable>
+                    accessibilityLabel={t('Close search')}
+                    icon={<CloseIcon width={8} height={8} color={theme.secondaryText} />}
+                  />
                 )}
               </View>
             )

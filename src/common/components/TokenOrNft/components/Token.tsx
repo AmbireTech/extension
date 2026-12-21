@@ -1,4 +1,4 @@
-import { formatUnits, MaxUint256, ZeroAddress } from 'ethers'
+import { formatUnits, ZeroAddress } from 'ethers'
 import { nanoid } from 'nanoid'
 import React, { FC, memo, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,7 @@ import { Linking, Pressable, View } from 'react-native'
 import { getCoinGeckoTokenUrl } from '@ambire-common/consts/coingecko'
 import { Network } from '@ambire-common/interfaces/network'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
+import { isUnlimitedAmount } from '@ambire-common/utils/numbers/isUnlimitedAmount'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import HumanizerAddress from '@common/components/HumanizerAddress'
@@ -16,9 +17,12 @@ import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 interface Props {
   amount: bigint
+  /** Shown in place of the amount, e.g. "Unlimited" for "Unlimited USDC" */
+  amountLabel?: string
   textSize?: number
   tokenInfo?: {
     decimals: number
@@ -35,6 +39,7 @@ interface Props {
 const InnerToken: FC<Props> = ({
   address,
   amount,
+  amountLabel,
   textSize = 16,
   tokenInfo,
   network,
@@ -48,26 +53,26 @@ const InnerToken: FC<Props> = ({
   const tokenIconSize = tokenIconContainerSize
     ? Math.max(tokenIconContainerSize - 4, 0)
     : 24 * sizeMultiplierSize
-  const canOpenExplorer =
-    !!network?.explorerUrl || (address === ZeroAddress && !!network?.nativeAssetId)
+  const explorerTargetUrl = useMemo(() => {
+    // Exception for native tokens, they don't have a block explorer URLs
+    if (address === ZeroAddress && network?.nativeAssetId)
+      return getCoinGeckoTokenUrl(network.nativeAssetId)
+
+    return getExplorerLink(network?.explorerUrl, `token/${address}`)
+  }, [network, address])
+  const canOpenExplorer = !!explorerTargetUrl
 
   const openExplorer = useCallback(async () => {
-    if (!network) return
+    if (!explorerTargetUrl) return
 
-    const targetUrl =
-      address === ZeroAddress && network?.nativeAssetId
-        ? // Exception for native tokens, they don't have a block explorer URLs
-          getCoinGeckoTokenUrl(network.nativeAssetId)
-        : `${network?.explorerUrl}/token/${address}`
+    await Linking.openURL(explorerTargetUrl)
+  }, [explorerTargetUrl])
 
-    await Linking.openURL(targetUrl)
-  }, [network, address])
-
-  const shouldDisplayUnlimitedAmount = useMemo(() => {
-    const isUnlimitedByPermit2 = amount.toString(16).toLowerCase() === 'f'.repeat(40)
-    const isMaxUint256 = amount === MaxUint256
-    return isUnlimitedByPermit2 || isMaxUint256
-  }, [amount])
+  // The largest uint256, or the largest uint160 that Permit2 uses for an unlimited approval
+  const shouldDisplayUnlimitedAmount = useMemo(
+    () => isUnlimitedAmount(amount) || isUnlimitedAmount(amount, 160),
+    [amount]
+  )
 
   const { formattedAmount, fullAmount } = useMemo(() => {
     if (tokenInfo?.decimals === undefined || amount === undefined) {
@@ -86,10 +91,19 @@ const InnerToken: FC<Props> = ({
   }, [amount, tokenInfo?.decimals])
 
   const shouldDisplayALotOf = useMemo(() => fullAmount >= 10_000_000_000, [fullAmount])
-  // "unlimited"/"a lot of" are much wider than a number, so downsize them on mobile
-  // to leave room for the token symbol next to them
+  // The label of the amount comes first: it is the text the descriptor chose, e.g. "Max" or "All".
+  // It is translated like the app's own words, but not read as a template (`$t(…)`, `{{…}}`)
+  const amountText = useMemo(() => {
+    if (amountLabel) return t(amountLabel, { skipInterpolation: true })
+    if (shouldDisplayUnlimitedAmount) return t('unlimited')
+    if (shouldDisplayALotOf) return t('a lot of')
+
+    return formattedAmount
+  }, [amountLabel, shouldDisplayUnlimitedAmount, shouldDisplayALotOf, formattedAmount, t])
+  // The label, "unlimited" and "a lot of" are much wider than a number, so downsize them on
+  // mobile to leave room for the token symbol next to them
   const amountTextSize =
-    isMobile && (shouldDisplayUnlimitedAmount || shouldDisplayALotOf)
+    isMobile && (!!amountLabel || shouldDisplayUnlimitedAmount || shouldDisplayALotOf)
       ? Math.max(textSize - 2, 10)
       : textSize
   const amountTooltipId = useMemo(
@@ -121,23 +135,21 @@ const InnerToken: FC<Props> = ({
             })}
             style={spacings.mrMi}
           >
-            {}
-            {shouldDisplayUnlimitedAmount
-              ? t('unlimited')
-              : shouldDisplayALotOf
-                ? t('a lot of')
-                : formattedAmount}
+            {amountText}
           </Text>
-          {!shouldDisplayUnlimitedAmount && !shouldDisplayALotOf && !tokenInfo?.decimals && (
-            <Text
-              fontSize={textSize}
-              weight="medium"
-              appearance="primaryText"
-              style={{ maxWidth: '100%', ...spacings.mrTy }}
-            >
-              {t('units of')}
-            </Text>
-          )}
+          {!amountLabel &&
+            !shouldDisplayUnlimitedAmount &&
+            !shouldDisplayALotOf &&
+            !tokenInfo?.decimals && (
+              <Text
+                fontSize={textSize}
+                weight="medium"
+                appearance="primaryText"
+                style={{ maxWidth: '100%', ...spacings.mrTy }}
+              >
+                {t('units of')}
+              </Text>
+            )}
         </Text>
       ) : null}
       <Pressable

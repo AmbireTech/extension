@@ -10,10 +10,11 @@ import shortenAddress from '@ambire-common/utils/shortenAddress'
 import DeleteIcon from '@common/assets/svg/DeleteIcon'
 import AddressInput from '@common/components/AddressInput'
 import Alert from '@common/components/Alert'
+import IconButton from '@common/components/IconButton'
 import { INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
 import useAddressInput from '@common/hooks/useAddressInput'
 import useController from '@common/hooks/useController'
-import useHover, { AnimatedPressable } from '@common/hooks/useHover'
+import useGetSigningKeyAddrs from '@common/hooks/useGetSigningKeyAddrs'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -47,11 +48,11 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
 }) => {
   const accountsState = useController('AccountsController').state
   const keystoreState = useController('KeystoreController').state
+  const getSigningKeyAddrs = useGetSigningKeyAddrs()
   const accounts = watch('accounts')
   const value = watch(`accounts.${index}`)
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const [bindRemoveAnim, removeAnimStyle] = useHover({ preset: 'opacityInverted' })
 
   const setAddressState = useCallback(
     (newState: AddressStateOptional) => {
@@ -70,7 +71,7 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
   // Check if the address being entered is already linked to existing keys
   // This helps inform users that the address will be added with full access instead of view-only
   const addressesInAssociatedKeys = useMemo(() => {
-    const currentAddress = value?.fieldValue?.toLowerCase()
+    const currentAddress = value && getAddressFromAddressState(value).toLowerCase()
     if (!currentAddress) return []
     // Already handled in another validation (account already imported)
     if (accountsState.accounts.find((account) => account.addr.toLowerCase() === currentAddress))
@@ -86,7 +87,7 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
         )
 
         // Check if this address is associated with the current account
-        const isAssociatedWithAccount = (account.associatedKeys || []).some(
+        const isAssociatedWithAccount = getSigningKeyAddrs(account).some(
           (key) => key?.toLowerCase() === currentAddress
         )
 
@@ -95,7 +96,7 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
       .map((account) => account.addr)
 
     return [...new Set(addressesWithSharedKey)]
-  }, [accountsState.accounts, keystoreState.keys, value?.fieldValue])
+  }, [accountsState.accounts, keystoreState.keys, value, getSigningKeyAddrs])
 
   const overwriteValidation: Validation | null = useMemo(() => {
     if (duplicateAccountsIndexes.includes(index))
@@ -153,7 +154,6 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
               value={value.fieldValue}
               autoFocus
               withDetails
-              backgroundColor={theme.secondaryBackground}
               disabled={isLoading}
               resolvedAddress={value.resolvedAddress}
               resolvedAddressType={value.resolvedAddressType}
@@ -161,18 +161,12 @@ const ViewOnlyAccountAdderAddressField: FC<Props> = ({
               onSubmitEditing={disabled ? undefined : handleSubmit}
             />
             {accounts.length > 1 && (
-              <AnimatedPressable
-                style={[
-                  removeAnimStyle,
-                  spacings.mlTy,
-                  flexbox.justifyCenter,
-                  { height: INPUT_WRAPPER_HEIGHT }
-                ]}
+              <IconButton
+                style={[spacings.mlTy, flexbox.justifyCenter, { height: INPUT_WRAPPER_HEIGHT }]}
                 onPress={() => remove(index)}
-                {...bindRemoveAnim}
-              >
-                <DeleteIcon width={24} height={24} />
-              </AnimatedPressable>
+                accessibilityLabel={t('Remove address')}
+                icon={<DeleteIcon width={20} height={20} color={theme.secondaryText} />}
+              />
             )}
           </View>
           {addressesInAssociatedKeys?.length > 0 &&

@@ -5,7 +5,7 @@ import DarkThemeIcon from '@common/assets/svg/DarkThemeIcon'
 import LightThemeIcon from '@common/assets/svg/LightThemeIcon'
 import SystemThemeIcon from '@common/assets/svg/SystemThemeIcon'
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import useBiometrics from '@common/hooks/useBiometrics'
 import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useController from '@common/hooks/useController'
@@ -13,6 +13,11 @@ import useExtraEntropy from '@common/hooks/useExtraEntropy'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
+import {
+  isSettingsItemVisible,
+  SETTINGS_ITEMS
+} from '@common/modules/settings/constants/settingsItems'
+import { getPlatformText } from '@common/modules/settings/constants/settingsPages'
 
 const BiometricsOption = () => {
   const { t } = useTranslation()
@@ -22,11 +27,11 @@ const BiometricsOption = () => {
   const { getExtraEntropy } = useExtraEntropy()
 
   const {
-    state: { hasBiometricsSecret, statuses },
+    state: { hasBiometricsSecret, hasPasswordSecret, statuses },
     dispatch: keystoreDispatch
   } = useController('KeystoreController')
 
-  if (!canEnableBiometrics) return null
+  if (!isSettingsItemVisible('biometrics', { hasPasswordSecret, canEnableBiometrics })) return null
 
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
@@ -58,8 +63,9 @@ const BiometricsOption = () => {
 
   return (
     <ControlOption
-      title={t('Biometrics unlock')}
-      description={t('Use biometrics to unlock your wallet.')}
+      settingsItemId="biometrics"
+      title={t(SETTINGS_ITEMS.biometrics.title)}
+      description={t(getPlatformText(SETTINGS_ITEMS.biometrics.description))}
       style={spacings.mbTy}
       renderIcon={
         selectedThemeType === THEME_TYPES.SYSTEM ? (
@@ -71,7 +77,7 @@ const BiometricsOption = () => {
         )
       }
     >
-      <FatToggle isOn={hasBiometricsSecret} onToggle={toggleBiometrics} style={spacings.mr0} />
+      <Toggle isOn={hasBiometricsSecret} onToggle={toggleBiometrics} style={spacings.mr0} />
     </ControlOption>
   )
 }

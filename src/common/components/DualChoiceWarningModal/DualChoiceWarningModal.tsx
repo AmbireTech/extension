@@ -3,12 +3,15 @@ import { TextStyle, View, ViewStyle } from 'react-native'
 
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
+import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import Button, { Props as ButtonProps } from '@common/components/Button'
 import { Props as DualChoiceModalProps } from '@common/components/DualChoiceModal/DualChoiceModal'
 import CommonText, { Props } from '@common/components/Text'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import GlassView from '../GlassView'
@@ -17,6 +20,8 @@ import getStyles from './styles'
 type Type = 'error' | 'warning' | 'info'
 
 const DEFAULT_TYPE = 'warning'
+const TITLE_STYLE: ViewStyle = { backgroundColor: 'transparent' }
+const NATIVE_SHEET_TITLE_STYLE: ViewStyle = { ...TITLE_STYLE, ...spacings.mb0 }
 
 const Wrapper: FC<{ children: React.ReactNode | React.ReactNode[] }> = ({ children }) => {
   const { styles } = useTheme(getStyles)
@@ -97,7 +102,8 @@ const ButtonWrapper = ({
 
   return (
     <View style={[flexbox.directionRow, flexbox.justifyCenter]}>
-      <GlassView borderRadius={28}>
+      {/* Concentric with the 40 tall buttons, 12 in from its edges */}
+      <GlassView borderRadius={getPillRadius(40) + SPACING_SM}>
         <View style={[styles.buttons, reverse && flexbox.directionRowReverse]}>{children}</View>
       </GlassView>
     </View>
@@ -127,13 +133,20 @@ const DualChoiceWarningModal = ({
   descriptionStyle?: TextStyle
   type?: Type
 }) => {
-  const { theme } = useTheme()
-  const { isCompactLayout, isNarrowWebLayout } = useCompactLayout()
+  const { isCompactLayout } = useCompactLayout()
+  const isInSheet = useIsInsideBottomSheet()
 
   return (
     <Wrapper>
       <ContentWrapper style={contentStyle}>
-        <TitleAndIcon type={type} title={title} style={{ backgroundColor: 'transparent' }} />
+        {/* In a sheet the header row adds the X and spaces the title itself */}
+        <SheetHeaderRow>
+          <TitleAndIcon
+            type={type}
+            title={title}
+            style={isInSheet ? NATIVE_SHEET_TITLE_STYLE : TITLE_STYLE}
+          />
+        </SheetHeaderRow>
         {!!description && (
           <Text
             testID="dual-choice-modal-title-text"
@@ -149,9 +162,9 @@ const DualChoiceWarningModal = ({
           testID="dual-choice-modal-primary-button"
           text={primaryButtonText}
           onPress={onPrimaryButtonPress}
-          type={type === 'error' ? 'dangerFilled' : type}
+          type={type === 'error' ? 'dangerFilled' : 'primary'}
           hasBottomSpacing={false}
-          size={isCompactLayout ? 'regular' : 'smaller'}
+          size="regular"
           style={isCompactLayout ? { flexGrow: 1 } : undefined}
           {...primaryButtonProps}
         />
@@ -159,12 +172,9 @@ const DualChoiceWarningModal = ({
           <Button
             text={secondaryButtonText}
             onPress={onSecondaryButtonPress}
-            // On web secondary is primaryBackground, which vanishes on the sheet - tertiary is the
-            // mobile secondary fill
-            type={isNarrowWebLayout ? 'tertiary' : 'secondary'}
+            type="secondary"
             hasBottomSpacing={false}
-            accentColor={theme.secondaryText}
-            size={isCompactLayout ? 'regular' : 'smaller'}
+            size="regular"
             {...secondaryButtonProps}
             style={[
               isCompactLayout ? { flexGrow: 1 } : spacings.mrLg,

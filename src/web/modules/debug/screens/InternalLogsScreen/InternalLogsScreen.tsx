@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import LayoutWrapper from '@common/components/LayoutWrapper'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
@@ -12,7 +12,7 @@ import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 const InternalLogsScreen = () => {
@@ -78,14 +78,14 @@ const InternalLogsScreen = () => {
               spacings.ph,
               spacings.pvTy,
               spacings.mbMi,
-              common.borderRadiusPrimary,
-              { backgroundColor: theme.secondaryBackground }
+              { borderRadius: BORDER_RADIUS_CARD },
+              { backgroundColor: theme.primaryBackground }
             ]}
           >
             <Text fontSize={14} weight="medium">
               {name}
             </Text>
-            <FatToggle isOn={enabled} onToggle={() => toggle(name, enabled)} disabled={false} />
+            <Toggle isOn={enabled} onToggle={() => toggle(name, enabled)} disabled={false} />
           </View>
         ))}
 

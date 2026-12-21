@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo } from 'react'
-import { useModalize } from 'react-native-modalize'
 
 import {
   BIP44_STANDARD_TESTNET_DERIVATION_TEMPLATE,
@@ -8,13 +7,15 @@ import {
 } from '@ambire-common/consts/derivation'
 import { IAccountPickerController } from '@ambire-common/interfaces/accountPicker'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
+import HeaderButton from '@common/components/HeaderButton'
 import { SelectValue } from '@common/components/Select/types'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
-import spacings from '@common/styles/spacings'
+import useTheme from '@common/hooks/useTheme'
 
 import AdvancedModeBottomSheet from './AdvancedModeBottomSheet'
 
@@ -24,8 +25,9 @@ type Props = {
 }
 
 const ChangeHdPath: React.FC<Props> = ({ disabled, type }) => {
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const {
     state: { hdPathTemplate, pageError, page, derivableHdPathTemplates },
     dispatch: accountPickerDispatch
@@ -39,8 +41,13 @@ const ChangeHdPath: React.FC<Props> = ({ disabled, type }) => {
   const availableOptions = useMemo(
     () =>
       DERIVATION_OPTIONS.filter((d) => {
-        // Popular only for Trezor devices, skip for all others to prevent confusion
-        if (type !== 'trezor' && d.value === BIP44_STANDARD_TESTNET_DERIVATION_TEMPLATE)
+        // Popular only for Trezor devices (and the Ambire Ice, which runs Trezor's firmware),
+        // skip for all others to prevent confusion
+        if (
+          type !== 'trezor' &&
+          type !== 'ambire' &&
+          d.value === BIP44_STANDARD_TESTNET_DERIVATION_TEMPLATE
+        )
           return false
 
         // Wallets that hand over a single account key (QR, NFC) can only browse the
@@ -69,20 +76,30 @@ const ChangeHdPath: React.FC<Props> = ({ disabled, type }) => {
 
   return (
     <>
-      <Button
-        testID="change-hd-path-btn"
-        size="small"
-        type="ghost2"
-        onPress={() => openBottomSheet()}
-        hasBottomSpacing={false}
-        disabled={disabled}
-        text={isWeb ? t('Advanced mode') : undefined}
-        childrenPosition="left"
-        textStyle={{ fontSize: 14, fontFamily: FONT_FAMILIES.REGULAR }}
-        style={isWeb ? undefined : { paddingHorizontal: 0 }}
-      >
-        <SettingsIcon width={20} style={isWeb ? spacings.mrTy : undefined} />
-      </Button>
+      {isWeb ? (
+        <Button
+          testID="change-hd-path-btn"
+          size="small"
+          type="ghost"
+          onPress={() => openBottomSheet()}
+          hasBottomSpacing={false}
+          disabled={disabled}
+          text={t('Advanced mode')}
+          childrenPosition="left"
+          textStyle={{ fontSize: 14, fontFamily: FONT_FAMILIES.REGULAR }}
+        >
+          <SettingsIcon width={16} height={16} />
+        </Button>
+      ) : (
+        // Icon only on mobile, where it sits in the screen header
+        <HeaderButton
+          testID="change-hd-path-btn"
+          icon={<SettingsIcon width={24} height={24} color={theme.primaryText} />}
+          accessibilityLabel={t('Advanced mode')}
+          onPress={openBottomSheet}
+          disabled={disabled}
+        />
+      )}
 
       <AdvancedModeBottomSheet
         sheetRef={sheetRef}

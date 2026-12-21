@@ -7,10 +7,12 @@ import { getIsViewOnly } from '@ambire-common/utils/accounts'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
+import useGetSigningKeyAddrs from '@common/hooks/useGetSigningKeyAddrs'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { privateValue } from '@common/utils/ui'
@@ -58,6 +60,7 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
   )
   const { state: accounts } = useController('AccountsController', selectAccounts)
   const { state: keys } = useController('KeystoreController', selectKeys)
+  const getSigningKeyAddrs = useGetSigningKeyAddrs()
   const { state: isPrivacyModeEnabled } = useController(
     'WalletStateController',
     selectIsPrivacyModeEnabled
@@ -116,7 +119,7 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
         return {
           ...deposit,
           account,
-          isViewOnly: !!account && getIsViewOnly(keys || [], account.associatedKeys),
+          isViewOnly: !!account && getIsViewOnly(keys || [], getSigningKeyAddrs(account)),
           amountFormatted: `${
             privateValue(
               formatDecimals(Number(formatUnits(deposit.amount, decimals)), 'amount'),
@@ -125,7 +128,7 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
           } ${symbol}`
         }
       }),
-    [accounts, decimals, deposits, isPrivacyModeEnabled, keys, symbol]
+    [accounts, decimals, deposits, isPrivacyModeEnabled, keys, symbol, getSigningKeyAddrs]
   )
   const isSubmitting = ragequitStatus === 'LOADING'
   const handleRagequit = useCallback(
@@ -156,7 +159,6 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
       return (
         <Alert
           type="error"
-          size="sm"
           title={loadError}
           buttonProps={{ text: t('Try again'), onPress: loadDeposits, type: 'secondary' }}
         />
@@ -202,11 +204,13 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
       onClosed={handleClosed}
       backgroundColor="primaryBackground"
     >
-      <Text fontSize={18} weight="semiBold" style={spacings.mbTy}>
-        {t('Rage quit')}
-      </Text>
+      <SheetHeaderRow style={spacings.mbTy}>
+        <Text fontSize={18} weight="semiBold">
+          {t('Rage quit')}
+        </Text>
+      </SheetHeaderRow>
 
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mbMd}>
+      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
         {t('Cancel a deposit and return the full amount to the account it was sent from.')}
       </Text>
       {renderList()}

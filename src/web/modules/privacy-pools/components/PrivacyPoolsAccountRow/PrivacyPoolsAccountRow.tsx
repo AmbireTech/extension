@@ -2,8 +2,10 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { View, ViewStyle } from 'react-native'
 
 import BadgeWithPreset from '@common/components/BadgeWithPreset'
-import Dropdown from '@common/components/Dropdown'
+import Dropdown, { DropdownItem, MENU_ICONS } from '@common/components/Dropdown'
+import EditAccountNameBottomSheet from '@common/components/EditAccountNameBottomSheet'
 import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAvatar'
+import PrivacyPoolsAccountIdentity from '@common/components/PrivacyPoolsAccountIdentity'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
@@ -28,9 +30,12 @@ type Props = {
   onSelect?: (seedId: string) => void
   /** Adds a "Remove account" option to the row's menu. */
   onRemove?: (account: PrivacyPoolsAccountDisplay) => void
+  /** Adds a "Rename" option to the row's menu - like the menu of a settings `Account` row */
+  withRename?: boolean
   containerStyle?: ViewStyle
 }
 
+const RENAME_OPTION_VALUE = 'rename'
 const REMOVE_OPTION_VALUE = 'remove'
 
 /**
@@ -42,6 +47,7 @@ const PrivacyPoolsAccountRow = ({
   isSelected = false,
   onSelect,
   onRemove,
+  withRename = false,
   containerStyle
 }: Props) => {
   const { t } = useTranslation()
@@ -50,18 +56,40 @@ const PrivacyPoolsAccountRow = ({
     'MainController',
     selectMainStatuses
   )
+  const { dispatchAndWait: privacyPoolsDispatchAndWait } = useController('PrivacyPoolsController')
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
+    // The same as the regular account
+    values: { from: theme.primaryBackground, to: theme.hoverBackground }
   })
 
   // The same as the selected regular account
   const selectedStyle = useMemo(
-    () => ({ backgroundColor: theme.primaryAccent100, borderColor: theme.primaryAccent }),
-    [theme.primaryAccent, theme.primaryAccent100]
+    () => ({ backgroundColor: theme.accentTint, borderColor: theme.primaryAccent }),
+    [theme.primaryAccent, theme.accentTint]
   )
 
   const [dropdownPosition, setDropdownPosition] = useState({ x: 0, y: 0 })
+  // Mounted only while open, as a list renders one row per account
+  const [isRenameSheetMounted, setIsRenameSheetMounted] = useState(false)
+  const unmountRenameSheet = useCallback(() => setIsRenameSheetMounted(false), [])
+
+  // The account has no address of its own, so its recovery phrase tells it apart
+  const sourceText = t('From {{seedLabel}}', { seedLabel: account.sourceLabel })
+  const identity = useMemo(
+    () => <PrivacyPoolsAccountIdentity sourceText={sourceText} />,
+    [sourceText]
+  )
+
+  const handleSaveName = useCallback(
+    async (name: string) => {
+      await privacyPoolsDispatchAndWait({
+        type: 'method',
+        params: { method: 'updateAccountLabel', args: [account.seedId, name] }
+      })
+    },
+    [account.seedId, privacyPoolsDispatchAndWait]
+  )
 
   const handlePress = useCallback(() => {
     if (!onSelect) return
@@ -77,18 +105,27 @@ const PrivacyPoolsAccountRow = ({
   }, [account.seedId, isSelected, mainDispatch, onSelect])
 
   const menuOptions = useMemo(
-    () => [
-      {
-        label: t('Remove account'),
-        value: REMOVE_OPTION_VALUE,
-        style: { color: theme.errorDecorative }
-      }
+    (): DropdownItem[] => [
+      ...(withRename
+        ? [{ label: t('Rename'), value: RENAME_OPTION_VALUE, icon: MENU_ICONS.rename }]
+        : []),
+      ...(onRemove
+        ? [
+            {
+              label: t('Remove account'),
+              value: REMOVE_OPTION_VALUE,
+              icon: MENU_ICONS.remove,
+              isDestructive: true
+            }
+          ]
+        : [])
     ],
-    [t, theme.errorDecorative]
+    [onRemove, t, withRename]
   )
 
   const handleMenuSelect = useCallback(
     (item: { value: string }) => {
+      if (item.value === RENAME_OPTION_VALUE) setIsRenameSheetMounted(true)
       if (item.value === REMOVE_OPTION_VALUE) onRemove?.(account)
     },
     [account, onRemove]
@@ -113,26 +150,41 @@ const PrivacyPoolsAccountRow = ({
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <PrivacyPoolsAccountAvatar size={ACCOUNT_AVATAR_SIZE} style={spacings.mrTy} />
           <View style={[flexbox.flex1, flexbox.justifyCenter]}>
-            <Text fontSize={14} weight="medium" numberOfLines={1} style={styles.label}>
-              {t('Private account')}
+            {/* Renamed from the menu, so the name shows no pencil of its own */}
+            <Text
+              fontSize={withRename ? 16 : 14}
+              weight="medium"
+              numberOfLines={1}
+              style={styles.label}
+            >
+              {account.label}
             </Text>
-            {/* The account has no name or address of its own, so its recovery phrase tells it apart */}
             <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
-              {t('Added from {{seedLabel}}', { seedLabel: account.label })}
+              {sourceText}
             </Text>
           </View>
-          {!!onRemove && (
+          {menuOptions.length > 0 && (
             <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
               <Dropdown
+                // Grey on the white row, white on the accent tint of the selected one
+                buttonSurface={isSelected ? 'filled' : 'white'}
                 data={menuOptions}
                 externalPosition={dropdownPosition}
                 setExternalPosition={setDropdownPosition}
                 onSelect={handleMenuSelect}
-                kebabIconProps={{ width: 28, height: 28 }}
               />
             </View>
           )}
         </View>
+        {isRenameSheetMounted && (
+          <EditAccountNameBottomSheet
+            identity={identity}
+            currentName={account.label}
+            onSave={handleSaveName}
+            onClosed={unmountRenameSheet}
+            testID={`privacy-pools-account-name-${account.seedId}`}
+          />
+        )}
         <View style={styles.separator} />
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <BadgeWithPreset preset="privacy-pools" withRightSpacing={false} />

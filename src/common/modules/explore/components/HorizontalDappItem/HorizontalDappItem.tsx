@@ -7,10 +7,12 @@ import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
+import { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { openInTab } from '@common/utils/links/links'
@@ -35,6 +37,9 @@ const HorizontalDappItem = ({
   isLast
 }: Props) => {
   const { theme } = useTheme()
+  const isDappIconHidden = useIsDappIconHidden()
+  // The initials show in place of a hidden icon, see `useIsDappIconHidden`
+  const icon = isDappIconHidden ? '' : dapp.icon || ''
   const navigation = useNavigation()
   const { dispatch: dappsDispatch } = useController('DappsController')
 
@@ -67,7 +72,7 @@ const HorizontalDappItem = ({
           {
             width: HORIZONTAL_ITEM_ICON_SIZE,
             height: HORIZONTAL_ITEM_ICON_SIZE,
-            borderRadius: HORIZONTAL_ITEM_ICON_SIZE / 2,
+            borderRadius: getIconTileRadius(HORIZONTAL_ITEM_ICON_SIZE),
             backgroundColor: theme.secondaryBackground
           }
         ]}
@@ -91,11 +96,11 @@ const HorizontalDappItem = ({
       ]}
     >
       <ManifestImage
-        uri={dapp.icon || ''}
+        uri={icon}
         size={HORIZONTAL_ITEM_ICON_SIZE}
         fallback={fallback}
         containerStyle={{
-          borderRadius: HORIZONTAL_ITEM_ICON_SIZE / 2,
+          borderRadius: getIconTileRadius(HORIZONTAL_ITEM_ICON_SIZE),
           overflow: 'hidden',
           backgroundColor: theme.secondaryBackground
         }}

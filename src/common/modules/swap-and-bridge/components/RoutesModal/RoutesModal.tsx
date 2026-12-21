@@ -24,8 +24,9 @@ import {
   getRouteNetworkFeeInToToken,
   getRouteNetworkFeeInUsd
 } from '@common/modules/swap-and-bridge/components/RouteStepsPreview/helpers'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_LG, SPACING_TY } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 import RetryButton from '@web/components/RetryButton'
@@ -134,6 +135,7 @@ const RoutesModal = ({
         return
       }
 
+      playHaptic('selection')
       swapAndBridgeDispatch({
         type: 'method',
         params: { method: 'selectRoute', args: [route, { isManualSelection: true }] }
@@ -256,7 +258,7 @@ const RoutesModal = ({
             isSelected && styles.selectedItem,
             isEstimationLoading && !isEstimatingRoute && styles.otherItemLoading
           ]}
-          testID={isSelected ? 'selected-route' : ''}
+          testID={isSelected ? 'selected-route' : 'route'}
           onLayout={(event) => {
             routeCardHeightsRef.current[String(item.routeId)] = event.nativeEvent.layout.height
           }}
@@ -276,7 +278,7 @@ const RoutesModal = ({
                 backgroundColor: theme.backdrop,
                 ...flexbox.alignCenter,
                 ...flexbox.justifyCenter,
-                ...common.borderRadiusPrimary
+                borderRadius: BORDER_RADIUS_CARD
               }}
             >
               <Spinner style={{ width: 64, height: 64 }} variant="white" />
@@ -351,32 +353,31 @@ const RoutesModal = ({
     <BottomSheet
       id="select-routes-modal"
       sheetRef={sheetRef}
-      // On mobile, the list is rendered by Modalize, which ignores `flatListProps.ref` and
-      // attaches this ref instead. On web, the list is rendered by the BottomSheet, so the
-      // ref is passed with `flatListProps`. The cast is needed because the prop is typed
-      // as a ScrollView, while Modalize attaches it to the FlatList it renders.
-      scrollViewRef={isMobile ? (scrollRef as unknown as RefObject<ScrollView>) : undefined}
+      // The sheet attaches it to the FlatList it renders, which it also tracks the scroll of.
+      // The cast is needed because the prop is typed as a ScrollView
+      scrollViewRef={scrollRef as unknown as RefObject<ScrollView>}
       closeBottomSheet={closeBottomSheet}
       adjustToContentHeight={isWeb}
       onClosed={handleRoutesModalClosed}
       HeaderComponent={
-        <ModalHeader
-          title={t('Select route')}
-          handleClose={closeBottomSheet}
-          titlePosition={isMobile ? 'left' : 'center'}
-        >
-          <RetryButton
-            onPress={updateQuote}
-            label={t('Request new quote')}
-            disabled={isQuoteLoading}
-            isLarge
+        <>
+          <ModalHeader
+            title={t('Select route')}
+            handleClose={closeBottomSheet}
+            style={spacings.mbTy}
           />
-        </ModalHeader>
+          {/* Under the title, not next to it, which it would squeeze on narrow screens */}
+          <View style={[flexbox.alignCenter, spacings.mb]}>
+            <RetryButton
+              onPress={updateQuote}
+              label={t('Request new quote')}
+              disabled={isQuoteLoading}
+              isLarge
+            />
+          </View>
+        </>
       }
       flatListProps={{
-        // Spread, as Modalize's `flatListProps` type doesn't include `ref`, though the web
-        // BottomSheet renders the FlatList with these props and attaches it
-        ...{ ref: scrollRef },
         data: isQuoteLoading || !quote ? ([{ isSkeleton: true }] as any) : quote?.routes,
         renderItem,
         keyExtractor: (r: SwapAndBridgeRoute) =>

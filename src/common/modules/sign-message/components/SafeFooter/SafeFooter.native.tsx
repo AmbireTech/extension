@@ -1,15 +1,17 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { StyleProp, View, ViewStyle } from 'react-native'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { Key } from '@ambire-common/interfaces/keystore'
-import Button, { Props as ButtonProps } from '@common/components/Button'
+import { BUTTON_HEIGHT, Props as ButtonProps } from '@common/components/Button'
 import Spinner from '@common/components/Spinner'
 import RejectRequestButton from '@common/modules/action-requests/components/RejectRequestButton'
 import SafeOwners from '@common/modules/sign-account-op/components/SafeOwners'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+
+import SafeSignButton from './SafeSignButton'
 
 const SafeFooter = ({
   account,
@@ -20,6 +22,12 @@ const SafeFooter = ({
   signed = [],
   importedKeys,
   threshold,
+  isSignDisabled,
+  notReadyButtonText,
+  shouldHoldToProceed,
+  holdToProceedButtonType,
+  holdToProceedKey,
+  onAcknowledgeBanners,
   onReject
 }: {
   account: Account
@@ -30,10 +38,18 @@ const SafeFooter = ({
   signed: string[]
   importedKeys: Key[]
   threshold: number
+  isSignDisabled: boolean
+  notReadyButtonText: string | null
+  shouldHoldToProceed: boolean
+  holdToProceedButtonType: 'dangerFilled' | 'primary'
+  holdToProceedKey: string
+  onAcknowledgeBanners: () => void
   onReject: () => void
 }) => {
   const { t } = useTranslation()
   const [showSafeSigners, setShowSafeSigners] = useState(false)
+
+  const areSignersShown = showSafeSigners && !shouldHoldToProceed
 
   const isSingle = useMemo(() => {
     return threshold === 1 && importedKeys.length === 1
@@ -46,6 +62,16 @@ const SafeFooter = ({
     onSign(signer.addr, signer.type)
   }, [isSingle, onSign, importedKeys])
 
+  const handleSignButtonPress = useCallback(() => {
+    onAcknowledgeBanners()
+    if (isSingle) {
+      onSingleSignerSign()
+      return
+    }
+
+    setShowSafeSigners((prev) => (shouldHoldToProceed ? true : !prev))
+  }, [onAcknowledgeBanners, isSingle, onSingleSignerSign, shouldHoldToProceed])
+
   const rejectButton = (props?: { size?: ButtonProps['size']; style?: ButtonProps['style'] }) => (
     <RejectRequestButton
       text={t('Reject')}
@@ -57,12 +83,27 @@ const SafeFooter = ({
     />
   )
 
+  const signButton = (style?: StyleProp<ViewStyle>) => (
+    <SafeSignButton
+      isSingle={isSingle}
+      areSignersShown={areSignersShown}
+      isSignDisabled={isSignDisabled}
+      notReadyButtonText={notReadyButtonText}
+      shouldHoldToProceed={shouldHoldToProceed}
+      holdToProceedButtonType={holdToProceedButtonType}
+      holdToProceedKey={holdToProceedKey}
+      onPress={handleSignButtonPress}
+      style={style}
+    />
+  )
+
   return (
     <View style={[spacings.ptSm, spacings.phSm]}>
-      {showSafeSigners && (
+      {areSignersShown && (
         <SafeOwners
           account={account}
           isSignLoading={isSignLoading}
+          isSignDisabled={isSignDisabled}
           onSign={onSign}
           chainId={chainId}
           signed={signed}
@@ -80,15 +121,7 @@ const SafeFooter = ({
       {threshold > 0 && isSingle && (
         <View style={[flexbox.directionRow, { columnGap: SPACING_TY }]}>
           <View style={flexbox.flex1}>{rejectButton({ size: 'large' })}</View>
-          <View style={flexbox.flex1}>
-            <Button
-              size="large"
-              type="primary"
-              hasBottomSpacing={false}
-              onPress={onSingleSignerSign}
-              text="Sign"
-            />
-          </View>
+          <View style={flexbox.flex1}>{signButton({ width: '100%' })}</View>
         </View>
       )}
       {threshold > 0 &&
@@ -96,27 +129,12 @@ const SafeFooter = ({
         (threshold > signed.length ? (
           <View style={[flexbox.directionRow, { columnGap: SPACING_TY }]}>
             <View style={flexbox.flex1}>{rejectButton({ size: 'large' })}</View>
-            <View style={flexbox.flex1}>
-              <Button
-                key={showSafeSigners ? 'close-signing' : 'begin-signing'}
-                size="large"
-                type="primary"
-                hasBottomSpacing={false}
-                onPress={() => setShowSafeSigners((prev) => !prev)}
-                text={!showSafeSigners ? 'Begin signing' : 'Close signing'}
-              />
-            </View>
+            <View style={flexbox.flex1}>{signButton({ width: '100%' })}</View>
           </View>
         ) : (
-          <View style={flexbox.center}>
-            <Spinner
-              style={{
-                width: 28,
-                height: 28,
-                marginTop: 14,
-                marginBottom: 14
-              }}
-            />
+          // As tall as the buttons it replaces, so the footer doesn't jump
+          <View style={[flexbox.center, { height: BUTTON_HEIGHT }]}>
+            <Spinner style={{ width: 28, height: 28 }} />
           </View>
         ))}
     </View>

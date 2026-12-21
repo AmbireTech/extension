@@ -1,5 +1,13 @@
-import React, { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react'
-import { View, ViewStyle } from 'react-native'
+import React, {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState
+} from 'react'
+import { ScrollView, View, ViewStyle } from 'react-native'
 import {
   KeyboardAvoidingView,
   KeyboardAwareScrollView,
@@ -9,10 +17,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
 import { useOpenBottomSheetsCount } from '@common/components/BottomSheet/bottomSheetEventStream'
+import { HEADER_BUTTON_SIZE } from '@common/components/HeaderButton'
 import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
+import { ScrollContainerContext } from '@common/contexts/scrollContainerContext'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_LG, SPACING_SM } from '@common/styles/spacings'
+import spacings, {
+  SCREEN_MARGIN,
+  SHEET_PADDING,
+  SPACING,
+  SPACING_SM,
+  SPACING_TY
+} from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import {
@@ -23,10 +39,13 @@ import getStyles from './styles'
 
 const KeyboardAwareContainerContext = createContext(false)
 
-// Starts the overlay right under the header, which has a SPACING_LG bottom margin
+const SCREEN_MARGIN_STYLE: ViewStyle = { paddingHorizontal: SCREEN_MARGIN }
+const SHEET_PADDING_STYLE: ViewStyle = { paddingHorizontal: SHEET_PADDING }
+
+// Starts the overlay right under the header, which has a SPACING bottom margin
 const HEADER_OVERLAY_STYLE: ViewStyle = {
   position: 'absolute',
-  top: -SPACING_LG,
+  top: -SPACING,
   left: 0,
   right: 0,
   bottom: 0
@@ -55,6 +74,15 @@ const WithHeaderOverlay = ({
       </View>
     </View>
   )
+}
+
+/** Sets a function ref or an object ref to the node, does nothing for no ref */
+const setRef = <T,>(ref: React.Ref<T> | undefined, node: T | null) => {
+  if (typeof ref === 'function') {
+    ref(node)
+    return
+  }
+  if (ref) (ref as React.MutableRefObject<T | null>).current = node
 }
 
 const MobileLayoutContainer: React.FC<MobileLayoutContainerProps> = ({
@@ -98,7 +126,7 @@ const MobileLayoutContainer: React.FC<MobileLayoutContainerProps> = ({
     }
   }, [])
 
-  const paddingTop = isInsideBottomSheet ? 0 : insets.top + (withTopPadding ? SPACING_SM : 0)
+  const paddingTop = isInsideBottomSheet ? 0 : insets.top + (withTopPadding ? SPACING_TY : 0)
 
   // A sheet opening turns the avoidance off mid keyboard-hide animation, leaving the content
   // sized for a keyboard that has gone. It stays on until the keyboard is actually down.
@@ -118,18 +146,20 @@ const MobileLayoutContainer: React.FC<MobileLayoutContainerProps> = ({
       style={[
         flexbox.flex1,
         {
-          backgroundColor: backgroundColor || theme.primaryBackground,
+          backgroundColor: backgroundColor || theme.pageBackground,
           paddingTop
         }
       ]}
     >
-      {!!header && <View style={[spacings.phSm, spacings.mbSm]}>{header}</View>}
-      <View style={[flexbox.flex1, withHorizontalPadding ? spacings.phSm : undefined]}>
+      {/* Only request screens pass a header and padding here: they are request sheets, with the
+      sheet's 12 content padding and the header card concentric with its corners */}
+      {!!header && <View style={[SHEET_PADDING_STYLE, spacings.mbSm]}>{header}</View>}
+      <View style={[flexbox.flex1, withHorizontalPadding ? SHEET_PADDING_STYLE : undefined]}>
         <View
           style={[
             flexbox.flex1,
             {
-              backgroundColor: backgroundColor || theme.primaryBackground,
+              backgroundColor: backgroundColor || theme.pageBackground,
               width: '100%'
             },
             style
@@ -145,7 +175,7 @@ const MobileLayoutContainer: React.FC<MobileLayoutContainerProps> = ({
           style={[
             { paddingBottom: insets.bottom || SPACING_SM },
             spacings.ptSm,
-            spacings.phSm,
+            SCREEN_MARGIN_STYLE,
             footerStyle
           ]}
         >
@@ -175,6 +205,14 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
   const { goBack } = useNavigation()
   const insets = useSafeAreaInsets()
   const isInsideKeyboardAwareContainer = useContext(KeyboardAwareContainerContext)
+  const scrollRef = useRef<ScrollView | null>(null)
+  const setScrollRef = useCallback(
+    (node: ScrollView | null) => {
+      setRef(scrollRef, node)
+      setRef(wrapperRef, node)
+    },
+    [wrapperRef]
+  )
 
   const hasHeader = !!title || !!withBackButton
 
@@ -188,25 +226,38 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
 
   if (withScroll) {
     return (
-      <View style={[flexbox.flex1, withHorizontalPadding && spacings.phSm]}>
+      <View style={[flexbox.flex1, withHorizontalPadding && SCREEN_MARGIN_STYLE]}>
         {hasHeader && (
-          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg, headerStyle]}>
+          <View
+            style={[
+              flexbox.directionRow,
+              flexbox.alignCenter,
+              spacings.mb,
+              { columnGap: SPACING_TY },
+              headerStyle
+            ]}
+          >
             {!!withBackButton && <PanelBackButton onPress={handleBackButtonPress} />}
             {!!title && <PanelTitle title={title} size={18} />}
             {!!withBackButton && (
-              <View style={[{ width: 28 }, flexbox.alignCenter]}>{rightIcon}</View>
+              <View style={[{ minWidth: HEADER_BUTTON_SIZE }, flexbox.alignCenter]}>
+                {rightIcon}
+              </View>
             )}
           </View>
         )}
         <WithHeaderOverlay headerOverlay={hasHeader ? headerOverlay : undefined}>
           <KeyboardAwareScrollView
-            ref={wrapperRef}
+            ref={setScrollRef}
             style={flexbox.flex1}
             contentContainerStyle={[
               { flexGrow: 1, paddingBottom: insets.bottom || SPACING_SM },
               contentContainerStyle
             ]}
             bottomOffset={200}
+            // "layout" adds the keyboard space as a spacer view, so -1000 clamps it to 0 (the container
+            // already shrinks). The default "insets" mode would set a negative inset and block scrolling
+            mode="layout"
             extraKeyboardSpace={isInsideKeyboardAwareContainer ? -1000 : 0}
             keyboardShouldPersistTaps="handled"
             bounces={false}
@@ -214,7 +265,9 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
             {...keyboardAwareScrollViewProps}
             {...rest}
           >
-            {children}
+            <ScrollContainerContext.Provider value={scrollRef}>
+              {children}
+            </ScrollContainerContext.Provider>
           </KeyboardAwareScrollView>
         </WithHeaderOverlay>
       </View>
@@ -224,14 +277,22 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
   return (
     <View
       ref={wrapperRef}
-      style={[flexbox.flex1, withHorizontalPadding && spacings.phSm, contentContainerStyle]}
+      style={[flexbox.flex1, withHorizontalPadding && SCREEN_MARGIN_STYLE, contentContainerStyle]}
     >
       {hasHeader && (
-        <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg, headerStyle]}>
+        <View
+          style={[
+            flexbox.directionRow,
+            flexbox.alignCenter,
+            spacings.mb,
+            { columnGap: SPACING_TY },
+            headerStyle
+          ]}
+        >
           {!!withBackButton && <PanelBackButton onPress={handleBackButtonPress} />}
           {!!title && <PanelTitle title={title} size={18} />}
           {!!withBackButton && (
-            <View style={[{ width: 28, maxHeight: 15 }, flexbox.center]}>{rightIcon}</View>
+            <View style={[{ minWidth: HEADER_BUTTON_SIZE }, flexbox.center]}>{rightIcon}</View>
           )}
         </View>
       )}

@@ -1,4 +1,5 @@
 import { EventEmitter as Emitter } from 'events'
+import { AppState } from 'react-native'
 
 import { EventEmitterRegistryController } from '@ambire-common/controllers/eventEmitterRegistry/eventEmitterRegistry'
 import { MainController } from '@ambire-common/controllers/main/main'
@@ -14,19 +15,30 @@ import { AutoLockController } from '@common/controllers/auto-lock'
 import { WalletStateController } from '@common/controllers/wallet-state'
 import LedgerSigner from '@common/modules/hardware-wallet/libs/LedgerSigner'
 import TrezorSigner from '@common/modules/hardware-wallet/libs/TrezorSigner'
+import LatticeController from '@common/modules/hardware-wallets/controllers/LatticeController'
 import QrHardwareController from '@common/modules/hardware-wallets/controllers/QrHardwareController'
 import UrQrProtocolAdapter from '@common/modules/hardware-wallets/qr/protocol/UrQrProtocolAdapter'
+import LatticeSigner from '@common/modules/hardware-wallets/signers/LatticeSigner'
 import NfcHardwareSigner from '@common/modules/hardware-wallets/signers/NfcHardwareSigner'
 import QrHardwareSigner from '@common/modules/hardware-wallets/signers/QrHardwareSigner'
 import { resolveViewRoute } from '@common/modules/router/helpers'
 import { storage } from '@common/services/storage'
 import { Action, MethodAction } from '@common/types/actions'
-import { attachBalanceHint, getAppInstanceId, isAmbireApiUrl } from '@common/utils/analytics'
+import {
+  attachBalanceHint,
+  getAppInstanceId,
+  isAmbireAnalyticsEnabled,
+  isAmbireApiUrl
+} from '@common/utils/analytics'
 import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeaders'
+import { MOBILE_VIEW_ID } from '@mobile/constants/ui'
 import { handleActions } from '@mobile/handlers/handleActions'
 import LedgerController from '@mobile/modules/hardware-wallet/controllers/LedgerController'
 import NfcController from '@mobile/modules/hardware-wallet/controllers/NfcController'
 import TrezorController from '@mobile/modules/hardware-wallet/controllers/TrezorController'
+import type NotificationsController from '@mobile/modules/notifications/controllers/NotificationsController'
+import { presentLocalNotification } from '@mobile/modules/notifications/services/nativeNotifications'
+import { startNotifications } from '@mobile/modules/notifications/services/startNotifications'
 import { bootProfiler } from '@mobile/services/bootProfiler/bootProfiler'
 import { BOOT_MARK } from '@mobile/services/bootProfiler/constants'
 import ledgerTransportService from '@mobile/services/ledger/ledgerTransportService'
@@ -71,14 +83,15 @@ const userBalances: Record<string, number> = {}
 
 /**
  * The fetch handed to the controllers. Only the internal Ambire APIs get the analytics
- * headers and params - requests to 3rd parties must never carry anything that identifies
- * the app instance. Resolved per request, because the keystore uid, the invite code and
+ * headers and params, and only while the user hasn't opted out of Ambire analytics -
+ * requests to 3rd parties must never carry anything that identifies the app instance. Resolved per request, because the keystore uid, the invite code and
  * the balance are not available at boot; a request fired before the keystore is
  * constructed goes out with an empty source, same as in the extension.
  */
 const fetchWithAnalytics: Fetch = (input, init) => {
   const url = input.toString()
-  if (!isAmbireApiUrl(url)) return fetchWithRelayerCustomHeaders(input as any, init as any) as any
+  if (!isAmbireApiUrl(url) || !isAmbireAnalyticsEnabled(mainCtrl?.featureFlags))
+    return fetchWithRelayerCustomHeaders(input as any, init as any) as any
 
   // Optional all the way down, because a request can fire while the controllers are
   // still being constructed
@@ -94,7 +107,8 @@ const fetchWithAnalytics: Fetch = (input, init) => {
     !!getAccountKeysCount({
       accountAddr: currentAccount.addr,
       keys: mainCtrl.keystore.keys,
-      accounts: mainCtrl.accounts.accounts
+      accounts: mainCtrl.accounts.accounts,
+      accountStates: mainCtrl.accounts.accountStates
     })
 
   const urlWithHint =
@@ -171,7 +185,29 @@ function debounceFrontEndEventUpdatesOnSameTick(
   return 'EMITTED'
 }
 
+/** The names of the registered controllers, as of the last registry change. */
+let registeredCtrlNames = new Set<string>()
+
+/**
+ * Tells the UI that the controllers removed from the registry are gone, so it doesn't keep
+ * their last state: a removed controller's pending update is dropped (see `sendUpdate`), and
+ * a new one with the same name would show it until it streams its own, e.g. the previous
+ * transaction's signing state on the next sign screen. Checked on the next tick, as a
+ * controller replaced by a new one is removed before the new one is added.
+ */
+const clearRemovedCtrlStatesOnNextTick = () => {
+  setTimeout(() => {
+    const currentNames = new Set(eventEmitterRegistry.values().map((ctrl) => ctrl.name))
+    registeredCtrlNames.forEach((ctrlName) => {
+      if (!currentNames.has(ctrlName)) emitCtrlUpdate(ctrlName, null)
+    })
+    registeredCtrlNames = currentNames
+  }, 0)
+}
+
 const eventEmitterRegistry = new EventEmitterRegistryController(() => {
+  clearRemovedCtrlStatesOnNextTick()
+
   eventEmitterRegistry.values().forEach((ctrl: any) => {
     const hasOnUpdateInitialized = ctrl.onUpdateIds.includes('mobile')
     if (!hasOnUpdateInitialized) {
@@ -194,6 +230,7 @@ const eventEmitterRegistry = new EventEmitterRegistryController(() => {
 })
 
 let mainCtrl: MainController | null = null
+let notificationsCtrl: NotificationsController | null = null
 let nextWindowId = 1
 let currentWindowId = 1
 
@@ -237,8 +274,24 @@ const buildUiManager = (): UiManager => ({
     },
     event: new Emitter()
   },
+  // The controllers' notifications are posted only when the app is in the background,
+  // because while it is open the screen already shows the same thing
   notification: {
-    create: async () => {}
+    create: async ({ title, message }) => {
+      if (AppState.currentState === 'active') return
+      if (!notificationsCtrl?.canPost('transactions')) return
+
+      // Caught here, as the controllers await it right after broadcasting or signing, and a
+      // notification that fails to show must not fail them
+      await presentLocalNotification({
+        title,
+        body: message,
+        data: { category: 'transactions' }
+      }).catch((error) => {
+        console.error('Notifications: posting failed', error)
+        reportControllerHostError(error, 'NotificationsController')
+      })
+    }
   },
   message: {
     sendToastMessage: (text: string, options: any) => emitToast(text, options),
@@ -280,6 +333,20 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     // NFC cards (Keycard, ...) tap-to-sign: the controller only forwards signing to
     // the tapped card's native service, which owns the NFC radio and the credentials.
     const nfcCtrl = new NfcController()
+    // GridPlus Lattice1: talks to the device through the GridPlus relay over HTTPS, so no
+    // native module is needed. Created before mainCtrl, which takes it as an external signer
+    // controller. The callbacks only run once the user connects or signs with a Lattice1.
+    const latticeCtrl = new LatticeController(eventEmitterRegistry, {
+      sessionStore: {
+        // Before the first password is set, the keystore can't keep anything
+        isReady: () => mainCtrl!.keystore.isReadyToStoreKeys,
+        get: () => mainCtrl!.keystore.getLatticeSession(),
+        set: (session) => mainCtrl!.keystore.saveLatticeSession(session),
+        clear: () => mainCtrl!.keystore.removeLatticeSession()
+      },
+      sendUiMessage: emitOneTimeData,
+      captureException: captureControllerException
+    })
 
     bootProfiler.startSpan(BOOT_MARK.rnMainCtrlConstructed)
     mainCtrl = new MainController({
@@ -297,20 +364,21 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
       bungeeApiKey: config.BUNGEE_API_KEY,
       uniswapApiKey: config.UNISWAP_API_KEY,
       cowSwapApiKey: config.COWSWAP_API_KEY,
-      featureFlags: {},
       keystoreSigners: {
         internal: KeystoreSigner,
         // TODO: there is a mismatch in hw signer types, it's not a big deal
         ledger: LedgerSigner,
         trezor: TrezorSigner,
         qr: QrHardwareSigner,
-        nfc: NfcHardwareSigner
+        nfc: NfcHardwareSigner,
+        lattice: LatticeSigner
       } as any,
       externalSignerControllers: {
         ledger: ledgerCtrl,
         trezor: trezorCtrl,
         qr: qrCtrl,
-        nfc: nfcCtrl
+        nfc: nfcCtrl,
+        lattice: latticeCtrl
       } as any,
       uiManager: buildUiManager()
     })
@@ -330,7 +398,14 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     new AutoLockController(eventEmitterRegistry, () => mainCtrl!.lock(), storage)
     bootProfiler.endSpan(BOOT_MARK.rnAutoLockCtrlConstructed)
 
-    mainCtrl.ui.addView({ id: 'default-mobile-app-view', type: 'mobile' })
+    bootProfiler.startSpan(BOOT_MARK.rnNotificationsStarted)
+    notificationsCtrl = startNotifications({
+      mainCtrl,
+      eventEmitterRegistry,
+      relayerUrl: config.RELAYER_URL,
+      appVersion: config.APP_VERSION
+    })
+    bootProfiler.endSpan(BOOT_MARK.rnNotificationsStarted)
 
     const allControllerNames = eventEmitterRegistry.values().map((c) => c.name)
     bootProfiler.mark(BOOT_MARK.rnControllersReady, { count: allControllerNames.length })
@@ -341,6 +416,45 @@ export const initControllerHost = (config: ControllerHostConfig): string[] => {
     reportControllerHostError(e, 'Init')
     return []
   }
+}
+
+/**
+ * Tells the controllers the app's screen is open, so they refresh as for an open wallet (e.g.
+ * the portfolio). Called by the UI only, as a background wake-up builds the controllers too.
+ * A no-op until initControllerHost has built them, and once the view is added.
+ */
+export const addAppView = () => {
+  mainCtrl?.ui.addView({ id: MOBILE_VIEW_ID, type: 'mobile' })
+}
+
+/**
+ * Asks the controllers, for a background wake-up, for the latest status of the pending
+ * transactions, swaps and bridges, and for the Safes' pending counts. The notification
+ * watchers post what changed. A no-op until initControllerHost has built them.
+ */
+export const refreshInBackground = async ({
+  shouldCheckActivity,
+  shouldCheckSafes
+}: {
+  shouldCheckActivity: boolean
+  shouldCheckSafes: boolean
+}) => {
+  const ctrl = mainCtrl
+  if (!ctrl) return
+
+  const checkActivity = async () => {
+    await ctrl.updateAccountsOpsStatuses()
+    // Not checkForActiveRoutesStatusUpdate, which drops the statuses of the routes that no
+    // continuous update has started for, as with the routes restored on a cold start
+    await ctrl.swapAndBridge.continuouslyUpdateActiveRoutes()
+  }
+
+  await Promise.all([
+    shouldCheckActivity && checkActivity(),
+    // The app starts locked when woken, so the Safes are checked as a background check
+    shouldCheckSafes &&
+      ctrl.safe.updateOtherSafesPendingCounts(undefined, { isBackgroundCheck: true })
+  ])
 }
 
 /**

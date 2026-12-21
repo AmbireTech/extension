@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native'
 
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -26,7 +27,10 @@ type TabProps = {
 const Tab: FC<TabProps> = ({ type, label, testID, isActive, setActiveTab, isFirst }) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const onPress = useCallback(() => setActiveTab(type), [setActiveTab, type])
+  const onPress = useCallback(() => {
+    if (!isActive) playHaptic('selection')
+    setActiveTab(type)
+  }, [isActive, setActiveTab, type])
 
   return (
     <Pressable testID={testID} onPress={onPress} style={!isFirst && spacings.mlLg}>
@@ -66,8 +70,8 @@ const AssetTabs: FC<Props> = ({ activeTab, setActiveTab }) => {
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.mbMd,
-        { borderBottomWidth: 1, borderBottomColor: theme.secondaryBorder }
+        spacings.mb,
+        { borderBottomWidth: 1, borderBottomColor: theme.separator }
       ]}
     >
       {TABS.map(({ type, label, testID }, index) => (

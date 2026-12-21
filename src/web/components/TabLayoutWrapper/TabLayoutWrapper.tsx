@@ -7,7 +7,7 @@ import useWindowSize from '@common/hooks/useWindowSize'
 import { breakpointsByWindowWidth } from '@common/hooks/useWindowSize/breakpoints'
 import { WindowSizes } from '@common/hooks/useWindowSize/types'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
-import spacings, { SPACING_3XL, SPACING_MD } from '@common/styles/spacings'
+import spacings, { SCREEN_MARGIN, SPACING_3XL } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 import { TAB_CONTENT_WIDTH, TAB_WIDE_CONTENT_WIDTH } from '@web/constants/spacings'
@@ -40,16 +40,19 @@ type TabLayoutContainerProps = {
   withHorizontalPadding?: boolean
 }
 
+// The popup, side panel and request window are phone-sized, so they share the phone's edge
+const SCREEN_MARGIN_STYLE = { paddingHorizontal: SCREEN_MARGIN }
+
 export const getTabLayoutPadding = (maxWidthSize: (size: WindowSizes) => boolean) => {
   // The request window is as narrow as the popup and the side panel, so it gets their
   // padding instead of the tab one
   if (isTab) {
     return {
-      paddingHorizontal: maxWidthSize('xl') ? SPACING_3XL : SPACING_MD
+      paddingHorizontal: maxWidthSize('xl') ? SPACING_3XL : SCREEN_MARGIN
     }
   }
 
-  return spacings.phSm
+  return SCREEN_MARGIN_STYLE
 }
 
 export const TabLayoutContainer = ({
@@ -71,7 +74,7 @@ export const TabLayoutContainer = ({
   const paddingHorizontalStyle = useMemo(() => getTabLayoutPadding(maxWidthSize), [maxWidthSize])
 
   return (
-    <View style={[flexbox.flex1, { backgroundColor: backgroundColor || theme.primaryBackground }]}>
+    <View style={[flexbox.flex1, { backgroundColor: backgroundColor || theme.pageBackground }]}>
       {!!header && header}
       <View style={[flexbox.flex1, withHorizontalPadding && paddingHorizontalStyle]}>
         <View
@@ -80,7 +83,7 @@ export const TabLayoutContainer = ({
             flexbox.flex1,
             width !== 'full' ? flexbox.alignSelfCenter : {},
             {
-              backgroundColor: backgroundColor || theme.primaryBackground,
+              backgroundColor: backgroundColor || theme.pageBackground,
               maxWidth: tabLayoutWidths[width] as DimensionValue, // minor type mismatch
               width: '100%'
             },
@@ -115,6 +118,11 @@ interface TabLayoutWrapperMainContentProps extends WrapperProps {
   children: ReactNode
   withScroll?: boolean
   wrapperRef?: any
+  /**
+   * Lays the content out like the onboarding steps, for a screen that looks like one without
+   * being a step of the flow. Defaults to whether the route is an onboarding step.
+   */
+  isOnboardingLayout?: boolean
 }
 
 export const TabLayoutWrapperMainContent: React.FC<TabLayoutWrapperMainContentProps> = ({
@@ -122,13 +130,15 @@ export const TabLayoutWrapperMainContent: React.FC<TabLayoutWrapperMainContentPr
   wrapperRef,
   contentContainerStyle = {},
   withScroll = true,
+  isOnboardingLayout: isOnboardingLayoutProp,
   ...rest
 }: TabLayoutWrapperMainContentProps) => {
   const { styles } = useTheme(getStyles)
   const { isOnboardingRoute } = useOnboardingNavigation()
   const { minHeightSize } = useWindowSize()
+  const isOnboardingLayout = isOnboardingLayoutProp ?? isOnboardingRoute
 
-  if (withScroll && !isOnboardingRoute) {
+  if (withScroll && !isOnboardingLayout) {
     return (
       <ScrollableWrapper
         contentContainerStyle={[
@@ -150,7 +160,7 @@ export const TabLayoutWrapperMainContent: React.FC<TabLayoutWrapperMainContentPr
       ref={wrapperRef}
       style={[
         styles.contentContainer,
-        isOnboardingRoute && (minHeightSize('xl') ? spacings.pv : spacings.pt2Xl),
+        isOnboardingLayout && (minHeightSize('xl') ? spacings.pv : spacings.pt2Xl),
         isTab && minHeightSize('m') && spacings.mt0,
         contentContainerStyle
       ]}

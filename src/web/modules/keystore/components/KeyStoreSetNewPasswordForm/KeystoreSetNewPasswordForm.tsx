@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import { isValidPassword } from '@ambire-common/services/validations'
-import KeyStoreIcon from '@common/assets/svg/KeyStoreIcon'
+import ShieldLockIcon from '@common/assets/svg/ShieldLockIcon'
 import Button from '@common/components/Button'
 import Input from '@common/components/Input'
 import InputPassword from '@common/components/InputPassword'
@@ -53,7 +53,7 @@ const KeystoreSetNewPasswordForm = () => {
     <>
       <ScrollableWrapper>
         <View style={[flexbox.alignCenter, spacings.mbXl]}>
-          <KeyStoreIcon />
+          <ShieldLockIcon />
         </View>
         <Text fontSize={16} weight="semiBold" style={spacings.mbTy}>
           {t('Your email is confirmed!')}
@@ -64,7 +64,7 @@ const KeystoreSetNewPasswordForm = () => {
         <View style={[styles.currentEmailContainer, spacings.mbLg]}>
           <Text style={text.center} fontSize={14} appearance="secondaryText">
             {t('The recovery email for current extension is')}{' '}
-            <Text appearance="primary" fontSize={14} weight="medium">
+            <Text appearance="primaryAccent" fontSize={14} weight="medium">
               {email}
             </Text>
           </Text>

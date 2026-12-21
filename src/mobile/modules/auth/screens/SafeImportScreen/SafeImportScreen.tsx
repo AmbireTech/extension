@@ -2,8 +2,8 @@ import React from 'react'
 import { Controller } from 'react-hook-form'
 import { View } from 'react-native'
 
-import SafeIcon, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import SafeLogo, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeLogo'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import Alert from '@common/components/Alert'
 import AddressScanButton from '@common/components/AddressInput/AddressScanButton'
 import Button from '@common/components/Button'
@@ -14,6 +14,7 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import { NO_AUTOFILL_PROPS } from '@common/constants/textInput'
 import useTheme from '@common/hooks/useTheme'
+import SafeApiDisabledAlert from '@common/modules/auth/components/SafeApiDisabledAlert'
 import useSafeImport from '@common/modules/auth/hooks/useSafeImport'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -32,6 +33,7 @@ const SafeImportScreen = () => {
     safeInfo,
     safe,
     isSafeImported,
+    isSafeApiEnabled,
     btnText,
     handleValidation,
     handleFormSubmit,
@@ -49,7 +51,9 @@ const SafeImportScreen = () => {
           text={`${t(btnText)}`}
           hasBottomSpacing={false}
           onPress={handleFormSubmit}
-          disabled={!isValid || !!importError || statuses.findSafe === 'LOADING'}
+          disabled={
+            !isSafeApiEnabled || !isValid || !!importError || statuses.findSafe === 'LOADING'
+          }
         />
       }
     >
@@ -79,16 +83,24 @@ const SafeImportScreen = () => {
                     value={value}
                     isValid={isAddressValid}
                     containerStyle={spacings.mbLg}
-                    backgroundColor={theme.secondaryBackground}
                     error={value.length ? errors?.safeAddress?.message : ''}
                     autoCorrect={false}
                     keyboardType="url"
                     onSubmitEditing={handleFormSubmit}
-                    button={!isAddressValid ? <AddressScanButton onScanned={onChange} /> : null}
+                    // Nothing can be searched until the user turns sync back on, so neither
+                    // typing nor scanning an address is offered
+                    disabled={!isSafeApiEnabled}
+                    childrenBeforeButtons={
+                      !isAddressValid &&
+                      isSafeApiEnabled && (
+                        <AddressScanButton onScanned={onChange} style={spacings.mrTy} />
+                      )
+                    }
                   />
                 )
               }}
             />
+            {!isSafeApiEnabled && <SafeApiDisabledAlert />}
             {statuses.findSafe === 'LOADING' ? (
               <View style={[flexbox.directionRow, flexbox.alignSelfCenter]}>
                 <Spinner />
@@ -98,7 +110,7 @@ const SafeImportScreen = () => {
                 {safe && safeInfo && safe === safeInfo.address && (
                   <View style={[flexbox.directionRow, flexbox.justifySpaceBetween]}>
                     <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                      <SafeIcon
+                      <SafeLogo
                         width={20 * SAFE_ICON_INLINE_SCALE}
                         height={20 * SAFE_ICON_INLINE_SCALE}
                       />
@@ -119,7 +131,7 @@ const SafeImportScreen = () => {
 
                 {isSafeImported && (
                   <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mt]}>
-                    <SuccessIcon color={theme.successDecorative} width={20} height={20} />
+                    <CheckCircleIcon color={theme.successDecorative} width={20} height={20} />
                     <Text appearance="successText" style={spacings.mlTy}>
                       {t('Safe already imported')}
                     </Text>

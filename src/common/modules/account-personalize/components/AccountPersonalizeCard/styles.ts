@@ -2,7 +2,7 @@ import { ImageStyle, StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 
 interface Style {
   container: ViewStyle
@@ -13,9 +13,12 @@ interface Style {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     container: {
-      backgroundColor: theme.secondaryBackground,
-      ...common.borderRadiusPrimary,
-      ...spacings.phTy,
+      backgroundColor: theme.primaryBackground,
+      borderRadius: BORDER_RADIUS_CARD,
+      borderWidth: 1,
+      borderColor: theme.primaryBorder,
+      // The same on every side, like the account cards
+      ...spacings.phSm,
       ...spacings.pvSm,
       ...spacings.mbTy,
       width: '100%'
@@ -23,7 +26,7 @@ const getStyles = (theme: ThemeProps) =>
     pfpSelectorItem: {
       height: 48,
       width: 48,
-      borderRadius: BORDER_RADIUS_PRIMARY
+      borderRadius: 24
     },
     checkIcon: {
       position: 'absolute',

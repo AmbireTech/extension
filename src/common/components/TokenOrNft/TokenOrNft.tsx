@@ -29,13 +29,13 @@ interface Props {
    * then shown right away, without looking it up.
    */
   knownTokenInfo?: { symbol: string; decimals: number }
+  /** Shown in place of the amount, next to the token, e.g. "Unlimited" for "Unlimited USDC" */
+  amountLabel?: string
 }
 
 const selectPortfolio = (state: AllControllersMappingType['SelectedAccountController']) =>
   state.portfolio
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
-const selectTokenPricesEnabled = (state: AllControllersMappingType['FeatureFlagsController']) =>
-  state.flags?.tokenPrices === true
 
 const TokenOrNft: FC<Props> = ({
   value,
@@ -46,7 +46,8 @@ const TokenOrNft: FC<Props> = ({
   tokenMarginRight,
   tokenIconContainerSize,
   nftIconPosition,
-  knownTokenInfo
+  knownTokenInfo,
+  amountLabel
 }) => {
   const marginRight =
     tokenMarginRight !== undefined ? tokenMarginRight : SPACING_TY * sizeMultiplierSize
@@ -57,11 +58,6 @@ const TokenOrNft: FC<Props> = ({
   }>(() => (knownTokenInfo ? { tokenInfo: knownTokenInfo } : {}))
   const { state: portfolio } = useController('SelectedAccountController', selectPortfolio)
   const { dispatchAndWait } = useController('ProvidersController')
-  const { state: tokenPricesEnabled } = useController(
-    'FeatureFlagsController',
-    selectTokenPricesEnabled
-  )
-  const isTokenPricesEnabled = useCallback(() => tokenPricesEnabled, [tokenPricesEnabled])
 
   const { t } = useTranslation()
   const { state: controllerNetworks } = useController('NetworksController', selectNetworks)
@@ -125,11 +121,11 @@ const TokenOrNft: FC<Props> = ({
       resolveAssetInfo(
         address,
         network,
+        // Only the symbol and decimals are shown, so no price is requested
         (_assetInfo: any) => {
           setAssetInfo(_assetInfo)
           fetchFallbackNameIfNeeded(_assetInfo).catch(console.error)
-        },
-        isTokenPricesEnabled
+        }
       ).catch((e) => {
         fetchFallbackNameIfNeeded({}).catch(console.error)
         console.error(e)
@@ -144,19 +140,23 @@ const TokenOrNft: FC<Props> = ({
     t,
     addNetwork,
     chainId,
-    isTokenPricesEnabled,
     knownTokenInfo
   ])
 
   if (!assetInfo.nftInfo && !assetInfo.tokenInfo)
     if (isLoading)
       return <SkeletonLoader width={140} height={24} appearance="secondaryBackground" />
-    // @NOTE: temporary solution as a fallback mechanism for ERC-1155 tokens which we do not support currently
+    // @NOTE: temporary solution as a fallback mechanism for ERC-1155 tokens which we do not support currently.
+    // A text such as "Unlimited" replaces the amount, which is no token id
     else if (fallbackName)
       return (
         <HumanizerAddress
           address={address}
-          highestPriorityAlias={`${fallbackName} #${value}`}
+          highestPriorityAlias={
+            amountLabel
+              ? `${t(amountLabel, { skipInterpolation: true })} ${fallbackName}`
+              : `${fallbackName} #${value}`
+          }
           marginRight={marginRight}
           fontSize={textSize}
           chainId={chainId}
@@ -169,6 +169,7 @@ const TokenOrNft: FC<Props> = ({
           network={network ?? undefined}
           address={address}
           amount={value}
+          amountLabel={amountLabel}
           tokenInfo={assetInfo?.tokenInfo}
           marginRight={marginRight}
           chainId={chainId}
@@ -176,7 +177,8 @@ const TokenOrNft: FC<Props> = ({
         />
       )
 
-  if (network && assetInfo.nftInfo && !assetInfo.tokenInfo)
+  // A text such as "Unlimited" replaces an amount, so the value is no NFT id
+  if (network && assetInfo.nftInfo && !assetInfo.tokenInfo && !amountLabel)
     return (
       <Nft
         address={address}
@@ -197,6 +199,7 @@ const TokenOrNft: FC<Props> = ({
       network={network ?? undefined}
       address={address}
       amount={value}
+      amountLabel={amountLabel}
       tokenInfo={assetInfo?.tokenInfo}
       marginRight={marginRight}
       chainId={chainId}

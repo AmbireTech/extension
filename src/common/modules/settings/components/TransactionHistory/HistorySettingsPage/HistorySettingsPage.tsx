@@ -13,6 +13,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Account } from '@ambire-common/interfaces/account'
 import { Network } from '@ambire-common/interfaces/network'
 import NetworksIcon from '@common/assets/svg/NetworksIcon'
+import Avatar from '@common/components/Avatar'
 import NetworkIcon from '@common/components/NetworkIcon'
 import AccountOption from '@common/components/Option/AccountOption'
 import Pagination from '@common/components/Pagination'
@@ -27,7 +28,6 @@ import useControllerSession from '@common/hooks/useControllerSession'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import spacings from '@common/styles/spacings'
-import { THEME_TYPES } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
 import SettingsPageHeader from '@web/modules/settings/components/SettingsPageHeader'
 import { SettingsRoutesContext } from '@web/modules/settings/contexts/SettingsRoutesContext'
@@ -72,12 +72,16 @@ const HistorySettingsPage: FC<Props> = ({
   const { maxWidthSize } = useWindowSize()
   const { setCurrentSettingsPage } = useContext(SettingsRoutesContext)
   const [, setSearchParams] = useSearchParams()
-  const { theme, themeType } = useTheme()
+  const { theme } = useTheme()
 
   const ALL_NETWORKS_OPTION = useMemo(
     () => ({
       value: 'all',
-      label: <Text weight="medium">All networks</Text>,
+      label: (
+        <Text weight="medium" fontSize={14}>
+          All networks
+        </Text>
+      ),
       icon: (
         <View
           style={[
@@ -110,7 +114,18 @@ const HistorySettingsPage: FC<Props> = ({
   const accountsOptions: SelectValue[] = useMemo(() => {
     return accounts.map((acc) => ({
       value: acc.addr,
-      label: <AccountOption acc={acc} />,
+      // As the option's icon, so the select places it like every other round icon
+      icon: (
+        <Avatar
+          pfp={acc.preferences.pfp}
+          address={acc.addr}
+          size={32}
+          smartAccountType={(acc.creation && 'Ambire') || (acc.safeCreation && 'Safe')}
+          // The option already spaces its icon from the text
+          style={spacings.pr0}
+        />
+      ),
+      label: <AccountOption acc={acc} withAvatar={false} />,
       extraSearchProps: { accountLabel: acc.preferences.label }
     }))
   }, [accounts])
@@ -120,7 +135,11 @@ const HistorySettingsPage: FC<Props> = ({
       ALL_NETWORKS_OPTION,
       ...networks.map((n) => ({
         value: n.name,
-        label: <Text weight="medium">{n.name}</Text>,
+        label: (
+          <Text weight="medium" fontSize={14}>
+            {n.name}
+          </Text>
+        ),
         icon: <NetworkIcon key={n.chainId.toString()} id={n.chainId.toString()} />
       }))
     ],
@@ -281,21 +300,16 @@ const HistorySettingsPage: FC<Props> = ({
           containerStyle={{ width: maxWidthSize('xl') ? 420 : 340, ...spacings.mr }}
           options={accountsOptions}
           value={accountsOptions.find((opt) => opt.value === account.addr)}
-          selectStyle={{
-            backgroundColor: theme.secondaryBackground
-          }}
         />
         {historyType !== 'messages' && (
           <Select
+            testID="history-network-filter"
             setValue={handleSetNetworkValue}
             containerStyle={{ width: 260 }}
             options={networksOptions}
             value={
               networksOptions.find((opt) => opt.value === network?.name) ?? ALL_NETWORKS_OPTION
             }
-            selectStyle={{
-              backgroundColor: theme.secondaryBackground
-            }}
           />
         )}
       </View>

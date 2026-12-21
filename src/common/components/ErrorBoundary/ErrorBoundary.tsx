@@ -1,10 +1,11 @@
 import React, { ReactNode, useCallback, useState } from 'react'
 import { Trans } from 'react-i18next'
-import { Pressable, TouchableOpacity, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
+import { Pressable, TouchableOpacity } from 'react-native'
 
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import FullScreenMessage from '@common/components/FullScreenMessage'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import SupportLink from '@common/components/SupportLink'
@@ -16,7 +17,7 @@ import GestureHandler from '@common/modules/app-init/screens/AppInit/GestureHand
 import spacings from '@common/styles/spacings'
 import { DEFAULT_THEME } from '@common/styles/theme/types'
 import { THEME_TYPES, ThemeType } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { setStringAsync } from '@common/utils/clipboard'
@@ -40,7 +41,7 @@ interface Props {
 const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
   const { theme, themeType } = useTheme()
   const { t } = useTranslation()
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const { addToast } = useToast()
 
   const handleCopyError = useCallback(async () => {
@@ -76,14 +77,11 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
         }}
         containerInnerWrapperStyles={flexbox.flex1}
       >
-        <Text
-          fontSize={20}
-          weight="semiBold"
-          numberOfLines={1}
-          style={{ ...spacings.mbLg, textAlign: 'center' }}
-        >
-          {t('Error Details')}
-        </Text>
+        <SheetHeaderRow style={spacings.mbLg}>
+          <Text fontSize={20} weight="semiBold" numberOfLines={1} style={{ textAlign: 'center' }}>
+            {t('Error Details')}
+          </Text>
+        </SheetHeaderRow>
 
         <Text style={{ ...spacings.mbTy, textAlign: 'center' }}>
           {t('This report provides technical details.')}
@@ -120,9 +118,9 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
             fontSize={12}
             selectable
             style={[
-              common.borderRadiusPrimary,
-              spacings.pvMd,
-              spacings.phMd,
+              { borderRadius: BORDER_RADIUS_NOTICE },
+              spacings.pv,
+              spacings.ph,
               {
                 backgroundColor: theme.warningBackground,
                 borderColor: theme.warningDecorative,
@@ -133,16 +131,6 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
             {error.stack}
           </Text>
         </ScrollableWrapper>
-
-        <View style={[spacings.ptMd, flexbox.alignCenter]}>
-          <Button
-            text={t('Close')}
-            type="secondary"
-            size="small"
-            onPress={() => closeBottomSheet()}
-            hasBottomSpacing={false}
-          />
-        </View>
       </BottomSheet>
 
       <FullScreenMessage
@@ -172,7 +160,7 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
           <Text
             fontSize={12}
             underline
-            color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primary}
+            color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
           >
             {t('Show Details')}
           </Text>

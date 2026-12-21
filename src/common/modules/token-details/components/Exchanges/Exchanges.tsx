@@ -1,16 +1,16 @@
 import React, { FC, memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Image, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Text from '@common/components/Text'
 import useExchangesInfo from '@common/hooks/useExchangesInfo'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getExchangesWithData } from '@common/utils/exchanges'
 
@@ -24,12 +24,12 @@ const Exchanges: FC<Props> = ({ exchanges }) => {
   const { theme } = useTheme()
   const { t } = useTranslation()
   const exchangesInfo = useExchangesInfo(exchanges)
-  const { ref: sheetRef, open, close } = useModalize()
+  const { ref: sheetRef, open, close } = useSheetRef()
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     values: {
-      from: theme.secondaryBackground,
-      to: theme.tertiaryBackground
+      from: theme.primaryBackground,
+      to: theme.secondaryBackground
     }
   })
 
@@ -50,9 +50,9 @@ const Exchanges: FC<Props> = ({ exchanges }) => {
             ...flexbox.directionRow,
             ...flexbox.alignCenter,
             ...flexbox.justifySpaceBetween,
-            ...spacings.phSm,
+            ...spacings.ph,
             height: BUTTON_HEIGHT,
-            borderRadius: BORDER_RADIUS_PRIMARY
+            borderRadius: getPillRadius(BUTTON_HEIGHT)
           },
           animStyle
         ]}
@@ -80,7 +80,7 @@ const Exchanges: FC<Props> = ({ exchanges }) => {
               />
             </View>
           ))}
-          <RightArrowIcon />
+          <ChevronRightIcon />
         </View>
       </AnimatedPressable>
       <ExchangesBottomSheet

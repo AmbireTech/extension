@@ -1,9 +1,9 @@
 import React, { useCallback } from 'react'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { WALLET_TOKEN } from '@ambire-common/consts/addresses'
 import { ETHEREUM_CHAIN_ID } from '@ambire-common/consts/networks'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
@@ -27,13 +27,13 @@ export const isWalletStakingToken = ({
 
 const SwapAndBridgeFeeCardContent = () => {
   const { t } = useTranslation()
-  const { styles, theme } = useTheme(getStyles)
+  const { styles } = useTheme(getStyles)
   const { navigate } = useNavigation()
   const {
     ref: feeInfoSheetRef,
     open: openFeeInfoBottomSheet,
     close: closeFeeInfoBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const feePercent = useStkWalletFeePercent()
   const handleViewFeeTiers = useCallback(() => openFeeInfoBottomSheet(), [openFeeInfoBottomSheet])
   const handleStakeNow = useCallback(
@@ -43,11 +43,11 @@ const SwapAndBridgeFeeCardContent = () => {
 
   return (
     <>
-      <View style={[styles.card, spacings.phSm, spacings.pvSm, spacings.mbMd]}>
+      <View style={[styles.card, spacings.phSm, spacings.pvSm, spacings.mb]}>
         <Text appearance="primaryText" fontSize={16} weight="semiBold">
           {t('Reduce your swap & bridge fees')}
         </Text>
-        <Text appearance="secondaryText" fontSize={13}>
+        <Text appearance="secondaryText" fontSize={14}>
           {t('Stake $WALLET and pay as little as 0%')}
         </Text>
         <View
@@ -63,7 +63,6 @@ const SwapAndBridgeFeeCardContent = () => {
             text={t('View fee tiers')}
             type="outline"
             size="small"
-            accentColor={theme.primaryAccent300}
             onPress={handleViewFeeTiers}
             hasBottomSpacing={false}
             submitOnEnter={false}

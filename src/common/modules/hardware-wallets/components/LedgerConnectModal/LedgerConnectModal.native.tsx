@@ -1,20 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { normalizeLedgerMessage } from '@ambire-common/libs/ledger/ledger'
-import LedgerLetterIconFilled from '@common/assets/svg/LedgerLetterIconFilled'
-import Banner from '@common/components/Banner'
+import LedgerLetterFilledIcon from '@common/assets/svg/LedgerLetterFilledIcon'
+import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import MultistateToggleButton from '@common/components/MultistateToggleButton'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
 import { isAndroid } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
-import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import useLedgerDeviceDiscovery, {
@@ -41,10 +41,9 @@ const LedgerConnectModal = ({
   handleOnConnect,
   onSelectDeviceForAppInstall
 }: Props) => {
-  const { ref, open, close } = useModalize()
+  const { ref, open, close } = useSheetRef()
   const { t } = useTranslation()
   const { addToast } = useToast()
-  const { theme } = useTheme()
   const [tab, setTab] = useState<LedgerTransportType>('ble')
   const [isConnecting, setIsConnecting] = useState(false)
 
@@ -85,6 +84,7 @@ const LedgerConnectModal = ({
         addToast(t('Ledger connected'), { type: 'success' })
         if (handleOnConnect) handleOnConnect()
       } catch (e: any) {
+        playHaptic('error')
         addToast(normalizeLedgerMessage(e?.message), { type: 'error' })
       } finally {
         setIsConnecting(false)
@@ -118,7 +118,7 @@ const LedgerConnectModal = ({
     >
       <ModalHeader title={t('Connect Ledger')} handleClose={handleClose} />
 
-      <LedgerLetterIconFilled
+      <LedgerLetterFilledIcon
         style={{ alignSelf: 'center', marginBottom: 24 }}
         width={72}
         height={72}
@@ -142,10 +142,10 @@ const LedgerConnectModal = ({
       )}
 
       {!isUsbTab && bluetoothOn === false && (
-        <Banner
+        <Alert
           type="error"
           style={spacings.mbLg}
-          title={t('Bluetooth is turned off. Please enable it to continue.')}
+          text={t('Bluetooth is turned off. Please enable it to continue.')}
         />
       )}
 
@@ -170,7 +170,6 @@ const LedgerConnectModal = ({
               text={device.name}
               onPress={() => handleSelectDevice(device)}
               hasBottomSpacing
-              style={{ backgroundColor: theme.neutral400 }}
             />
           ))}
           {isScanning && (

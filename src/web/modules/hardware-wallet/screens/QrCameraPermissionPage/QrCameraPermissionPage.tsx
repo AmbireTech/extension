@@ -87,7 +87,7 @@ const QrCameraPermissionPage = () => {
         flexbox.flex1,
         flexbox.center,
         {
-          backgroundColor: theme.primaryBackground
+          backgroundColor: theme.pageBackground
         }
       ]}
     >

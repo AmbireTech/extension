@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next'
 
 import SidePanelIcon from '@common/assets/svg/SidePanelIcon'
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 import { isSidePanelSupported } from '@web/utils/sidePanel'
 
 const SidePanelControlOption = () => {
@@ -32,11 +33,12 @@ const SidePanelControlOption = () => {
   return (
     <ControlOption
       style={spacings.mbTy}
-      title={t('Side panel mode')}
-      description={t('Open the wallet in the browser side panel instead of a popup.')}
+      settingsItemId="sidePanel"
+      title={t(SETTINGS_ITEMS.sidePanel.title)}
+      description={t(SETTINGS_ITEMS.sidePanel.description)}
       renderIcon={<SidePanelIcon color={theme.iconPrimary} />}
     >
-      <FatToggle isOn={isSidePanelModeEnabled} onToggle={handleToggleSidePanelMode} />
+      <Toggle isOn={isSidePanelModeEnabled} onToggle={handleToggleSidePanelMode} />
     </ControlOption>
   )
 }

@@ -8,10 +8,12 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
+import SafetyChecksOverlay from '@common/modules/sign-account-op/components/SafetyChecksOverlay'
 import Main from '@common/modules/sign-message/components/Contents/main'
 import SignInWithEthereum from '@common/modules/sign-message/components/Contents/signInWithEthereum'
 import KeySelect from '@common/modules/sign-message/components/KeySelect'
 import SafeFooter from '@common/modules/sign-message/components/SafeFooter'
+import SignWarningModal from '@common/modules/sign-message/components/SignWarningModal'
 import useSignMessage from '@common/modules/sign-message/hooks/useSignMessage'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -34,6 +36,7 @@ const SignMessageScreen = () => {
     account,
     selectedAccountKeyStoreKeys,
     isViewOnly,
+    hasOnlyUnsupportedKeys,
     userRequest,
     isLedgerConnected,
     isChooseSignerShown,
@@ -47,6 +50,7 @@ const SignMessageScreen = () => {
     handleQrSigningFlowOnBackPressed,
     handleQrSigningFlowOnRejectPressed,
     setSigner,
+    signWithKey,
     signWithDefaultSignerIfPossible,
     resolveButtonText,
     handleDismissLedgerConnectModal,
@@ -58,7 +62,15 @@ const SignMessageScreen = () => {
     holdToProceedCompleteText,
     hasSafetyBanners,
     holdToProceedButtonType,
-    isResolveActionDisabled
+    currentBannersKey,
+    notReadyButtonText,
+    shouldHoldToProceedWithSafe,
+    acknowledgeBanners,
+    isResolveActionDisabled,
+    warningToConfirmBeforeSign,
+    warningModalRef,
+    confirmWarning,
+    dismissWarning
   } = useSignMessage()
 
   // In the split second when the request window opens, but the state is not yet
@@ -74,25 +86,55 @@ const SignMessageScreen = () => {
 
   return (
     <SmallNotificationWindowWrapper>
+      <SafetyChecksOverlay shouldBeVisible={signMessageState.safetyChecksLoading} />
       <TabLayoutContainer
         width="full"
         header={<ActionHeader />}
         renderDirectChildren={() => {
           if (account.safeCreation) {
-            return (
-              <SafeFooter
-                account={account}
-                isSignLoading={signStatus === 'LOADING'}
-                onSign={setSigner}
-                chainId={userRequest.meta.chainId.toString()}
-                signed={signMessageState.signed || []}
-                importedKeys={selectedAccountKeyStoreKeys}
-                threshold={threshold}
-                // the first signer from the array is the current one
-                signingKeyAddr={signMessageState.signers?.[0]?.addr || ''}
-                onReject={handleReject}
-              />
+            const safeFooter = (
+              <>
+                {hasOnlyUnsupportedKeys && (
+                  <View
+                    style={
+                      isWideFooterLayout
+                        ? [spacings.ph, spacings.mbSm]
+                        : [spacings.phSm, spacings.ptSm]
+                    }
+                  >
+                    <NoKeysToSignAlert
+                      type="long"
+                      isTransaction={false}
+                      chainId={signMessageState.network?.chainId}
+                    />
+                  </View>
+                )}
+                <SafeFooter
+                  key={userRequest.id}
+                  account={account}
+                  isSignLoading={signStatus === 'LOADING'}
+                  onSign={signWithKey}
+                  chainId={userRequest.meta.chainId.toString()}
+                  signed={signMessageState.signed || []}
+                  importedKeys={selectedAccountKeyStoreKeys}
+                  threshold={threshold}
+                  // the first signer from the array is the current one
+                  signingKeyAddr={signMessageState.signers?.[0]?.addr || ''}
+                  isSignDisabled={isResolveActionDisabled}
+                  notReadyButtonText={notReadyButtonText}
+                  shouldHoldToProceed={shouldHoldToProceedWithSafe}
+                  holdToProceedButtonType={holdToProceedButtonType}
+                  holdToProceedKey={currentBannersKey}
+                  onAcknowledgeBanners={acknowledgeBanners}
+                  onReject={handleReject}
+                />
+              </>
             )
+
+            if (isWideFooterLayout) return safeFooter
+
+            // The same panel as the footer of any other account below
+            return <View style={styles.compactFooterContainer}>{safeFooter}</View>
           }
 
           const actionFooter = (
@@ -111,6 +153,8 @@ const SignMessageScreen = () => {
                     resolveNode: (
                       <View style={isWideFooterLayout ? flexbox.flex1 : undefined}>
                         <HoldToProceedButton
+                          // Starts the hold over for another message or when the warnings change
+                          key={currentBannersKey}
                           testID="button-sign"
                           style={
                             isWideFooterLayout
@@ -131,7 +175,7 @@ const SignMessageScreen = () => {
                     )
                   }
                 : {})}
-              {...(isViewOnly && isWideFooterLayout
+              {...(isViewOnly && isWideFooterLayout && !hasOnlyUnsupportedKeys
                 ? {
                     resolveNode: (
                       <View style={[{ flex: 3 }, flexbox.directionRow, flexbox.justifyEnd]}>
@@ -145,10 +189,11 @@ const SignMessageScreen = () => {
                   }
                 : {})}
             >
-              {isViewOnly && !isWideFooterLayout ? (
-                <View style={spacings.mbSm}>
+              {/* In full above the buttons, like on the sign transaction screen, to explain what to do */}
+              {isViewOnly && (!isWideFooterLayout || hasOnlyUnsupportedKeys) ? (
+                <View style={[spacings.mbSm, { width: '100%' }]}>
                   <NoKeysToSignAlert
-                    type="short"
+                    type={hasOnlyUnsupportedKeys ? 'long' : 'short'}
                     isTransaction={false}
                     chainId={signMessageState.network?.chainId}
                   />
@@ -172,6 +217,14 @@ const SignMessageScreen = () => {
           selectedAccountKeyStoreKeys={selectedAccountKeyStoreKeys}
           account={account}
         />
+        {!!warningToConfirmBeforeSign && (
+          <SignWarningModal
+            sheetRef={warningModalRef}
+            warning={warningToConfirmBeforeSign}
+            onConfirm={confirmWarning}
+            onCancel={dismissWarning}
+          />
+        )}
         {view === 'reinitializing' && (
           <View style={[StyleSheet.absoluteFill, flexbox.center]}>
             <Spinner />

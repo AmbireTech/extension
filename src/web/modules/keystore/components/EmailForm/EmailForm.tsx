@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { EmailVaultState } from '@ambire-common/controllers/emailVault/emailVault'
 import { isEmail } from '@ambire-common/services/validations'
-import KeyStoreIcon from '@common/assets/svg/KeyStoreIcon'
-import Banner from '@common/components/Banner'
+import ShieldLockIcon from '@common/assets/svg/ShieldLockIcon'
+import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import Input from '@common/components/Input'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
@@ -38,7 +38,7 @@ const EmailForm = () => {
     ref: confirmationModalRef,
     open: openConfirmationModal,
     close: closeConfirmationModal
-  } = useModalize()
+  } = useSheetRef()
 
   const isWaitingConfirmation = useMemo(
     () => emailVault.currentState === EmailVaultState.WaitingEmailConfirmation,
@@ -95,7 +95,7 @@ const EmailForm = () => {
     <>
       <ScrollableWrapper>
         <View style={[flexbox.alignCenter, spacings.mbXl]}>
-          <KeyStoreIcon />
+          <ShieldLockIcon />
         </View>
         <Text fontSize={16} weight="semiBold" style={spacings.mbTy}>
           {t("We don't store your extension password.")}
@@ -105,11 +105,10 @@ const EmailForm = () => {
             'Enter your email to receive a confirmation link and set a new password. This keeps your wallet secure and accessible only to you.'
           )}
         </Text>
-        <Banner
+        <Alert
           type="info"
-          style={spacings.mbMd}
-          title={t('Recovery works only if you have already enabled it in settings.')}
-          titleFontSize={14}
+          style={spacings.mb}
+          text={t('Recovery works only if you have already enabled it in settings.')}
         />
         <Controller
           control={control}
@@ -144,11 +143,12 @@ const EmailForm = () => {
       <BottomSheet
         id="keystore-reset-confirmation-modal"
         sheetRef={confirmationModalRef}
+        closeBottomSheet={handleCancelLoginAttempt}
         style={{ width: 400 }}
         autoOpen={isWaitingConfirmation}
         shouldBeClosableOnDrag={false}
       >
-        <EmailConfirmation email={formEmail} handleCancelLoginAttempt={handleCancelLoginAttempt} />
+        <EmailConfirmation email={formEmail} />
       </BottomSheet>
     </>
   )

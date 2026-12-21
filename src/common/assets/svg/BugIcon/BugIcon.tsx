@@ -1,17 +1,24 @@
 import React from 'react'
 import Svg, { Path, SvgProps } from 'react-native-svg'
 
+import { getGlyphStrokeWidth } from '@common/assets/svg/glyphs'
 import useTheme from '@common/hooks/useTheme'
 
-const BugIcon: React.FC<SvgProps> = ({ width = 24, height = 24, color, ...rest }) => {
+const BugIcon: React.FC<Omit<SvgProps, 'strokeWidth'>> = ({
+  width = 24,
+  height = 24,
+  color,
+  ...rest
+}) => {
   const { theme } = useTheme()
   return (
     <Svg width={width} height={height} viewBox="0 0 24 24" {...rest} fill="none">
       <Path
+        strokeLinejoin="round"
         stroke={color || theme.iconPrimary}
         strokeLinecap="round"
-        strokeWidth="1.5"
-        d="M7 14.333c0-1.246 0-1.869.268-2.333A2 2 0 0 1 8 11.268C8.464 11 9.087 11 10.333 11h3.334c1.246 0 1.869 0 2.333.268.304.175.556.428.732.732.268.464.268 1.087.268 2.333V16c0 .93 0 1.394-.077 1.78a4 4 0 0 1-3.143 3.143C13.394 21 12.93 21 12 21v0c-.93 0-1.394 0-1.78-.077a4 4 0 0 1-3.143-3.143C7 17.394 7 16.93 7 16v-1.667ZM9 9c0-.932 0-1.398.152-1.765a2 2 0 0 1 1.083-1.083C10.602 6 11.068 6 12 6v0c.932 0 1.398 0 1.765.152a2 2 0 0 1 1.083 1.083C15 7.602 15 8.068 15 9v2H9V9ZM12 11v4M15 3l-2 3M9 3l2 3M7 16H2M22 16h-5M20 9v1a3 3 0 0 1-3 3M20 22a3 3 0 0 0-3-3M4 9v1a3 3 0 0 0 3 3M4 22a3 3 0 0 1 3-3"
+        strokeWidth={getGlyphStrokeWidth(24, width)}
+        d="M7.5 13.65c0-1.12 0-1.68.24-2.1a1.8 1.8 0 0 1 .66-.66c.42-.24.98-.24 2.1-.24h3c1.12 0 1.68 0 2.1.24.27.16.5.39.66.66.24.42.24.98.24 2.1v1.5c0 .84 0 1.25-.07 1.6a3.6 3.6 0 0 1-2.83 2.83c-.35.07-.76.07-1.6.07-.84 0-1.25 0-1.6-.07a3.6 3.6 0 0 1-2.83-2.83c-.07-.35-.07-.76-.07-1.6v-1.5Zm1.8-4.8c0-.84 0-1.26.14-1.59a1.8 1.8 0 0 1 .97-.97c.33-.14.75-.14 1.59-.14.84 0 1.26 0 1.59.14a1.8 1.8 0 0 1 .97.97c.14.33.14.75.14 1.59v1.8H9.3v-1.8Zm2.7 1.8v3.6m2.7-10.8-1.8 2.7m-3.6-2.7 1.8 2.7m-3.6 9H3m18 0h-4.5m2.7-6.3v.9a2.7 2.7 0 0 1-2.7 2.7m2.7 8.1a2.7 2.7 0 0 0-2.7-2.7m-11.7-9v.9a2.7 2.7 0 0 0 2.7 2.7m-2.7 8.1a2.7 2.7 0 0 1 2.7-2.7"
       />
     </Svg>
   )

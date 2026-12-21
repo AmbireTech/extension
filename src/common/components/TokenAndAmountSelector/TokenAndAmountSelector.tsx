@@ -21,6 +21,8 @@ type PressableStateWithHover = PressableStateCallbackType & { hovered?: boolean 
 type Props = {
   /** Shown above the balance, e.g. "You send". */
   label?: string
+  /** Puts the label left of the balance, on the same row, to save height. */
+  isLabelInline?: boolean
   /** What sits left of the amount: a token select, or a `FixedToken` when the token can't change. */
   token: ReactNode
   /** What the account holds of the token. Leave it out while there is nothing to show yet. */
@@ -43,16 +45,24 @@ type Props = {
   disabled?: boolean
   /** Shown right of the amount, e.g. how much of the balance it takes. */
   amountAccessory?: ReactNode
+  /** Shown under the amount, right-aligned, e.g. a note that the max amount was adjusted. */
+  amountNote?: ReactNode
+  /** Keeps room for `amountNote` above the slider even while there is none, so nothing moves
+   * when it shows. */
+  isAmountNoteSpaceReserved?: boolean
   /** Splits the token row evenly instead of giving the token the wider part of it. */
   isTokenRowSplitEvenly?: boolean
   slider: Pick<
     ComponentProps<typeof AmountSlider>,
     'value' | 'maximumValue' | 'onValueChange' | 'tierOffset' | 'marks'
   >
+  /** Amounts to pick with one tap, shown in place of the slider. */
+  amountPresets?: ReactNode
   onMaxPress: () => void
   isMaxDisabled?: boolean
   message?: {
-    text?: string
+    /** A node to style a part of it, e.g. an amount with a tooltip, as nested text. */
+    text?: ReactNode
     severity?: 'error' | 'warning' | 'info' | 'success'
   }
   testIDs?: { amount?: string; amountFieldModeSwitch?: string; maxButton?: string }
@@ -63,10 +73,11 @@ type Props = {
 }
 
 /** Picks a token and an amount of it: the balance, the token (a select, or fixed) next to the
- * token/USD amount, and the slider with the Max button, framed in red while there is an error and
- * followed by its message. */
+ * token/USD amount, and the slider (or preset amounts) with the Max button, framed in red while
+ * there is an error and followed by its message. */
 const TokenAndAmountSelector: FC<Props> = ({
   label,
+  isLabelInline,
   token,
   balance,
   amountFieldModeSwitch,
@@ -76,8 +87,11 @@ const TokenAndAmountSelector: FC<Props> = ({
   precision,
   disabled,
   amountAccessory,
+  amountNote,
+  isAmountNoteSpaceReserved,
   isTokenRowSplitEvenly,
   slider,
+  amountPresets,
   onMaxPress,
   isMaxDisabled,
   message,
@@ -88,6 +102,7 @@ const TokenAndAmountSelector: FC<Props> = ({
   const { theme, styles } = useTheme(getStyles)
   const isError = message?.severity === 'error' && !!message?.text
   const isWarning = message?.severity === 'warning' && !!message?.text
+  const isInfo = message?.severity === 'info' && !!message?.text
 
   const amountColumnStyle = isTokenRowSplitEvenly
     ? styles.evenAmountColumn
@@ -99,23 +114,36 @@ const TokenAndAmountSelector: FC<Props> = ({
     <>
       <View style={[styles.outerContainer, isError && styles.outerContainerError]}>
         <ItemPanel style={{ ...styles.container, ...(isError ? styles.containerError : {}) }}>
-          {!!label && (
+          {!!label && !isLabelInline && (
             <Text appearance="secondaryText" fontSize={14} weight="medium" style={spacings.mbSm}>
               {label}
             </Text>
           )}
           <View style={styles.balanceRow}>
-            {balance && !disabled ? (
-              <MaxAmount
-                isLoading={!!balance.isLoading}
-                maxAmount={balance.amount}
-                selectedTokenSymbol={balance.symbol}
-                simulationFailed={balance.isInaccurate}
-              />
-            ) : (
-              // Prevent layout shifting
-              <View style={{ height: 22 }} />
-            )}
+            <View style={styles.labelAndBalance}>
+              {!!label && isLabelInline && (
+                <Text
+                  appearance="secondaryText"
+                  fontSize={14}
+                  weight="medium"
+                  numberOfLines={1}
+                  style={spacings.mrSm}
+                >
+                  {label}
+                </Text>
+              )}
+              {balance && !disabled ? (
+                <MaxAmount
+                  isLoading={!!balance.isLoading}
+                  maxAmount={balance.amount}
+                  selectedTokenSymbol={balance.symbol}
+                  simulationFailed={balance.isInaccurate}
+                />
+              ) : (
+                // Prevent layout shifting
+                <View style={{ height: 22 }} />
+              )}
+            </View>
             {amountFieldModeSwitch ? (
               <Pressable
                 onPress={amountFieldModeSwitch.onPress}
@@ -140,12 +168,12 @@ const TokenAndAmountSelector: FC<Props> = ({
                         styles.switchAmountFieldModeIcon,
                         {
                           backgroundColor: hovered
-                            ? hexToRgba(theme.primaryAccent200, 0.16)
-                            : theme.primaryAccent100
+                            ? hexToRgba(theme.primaryAccent, 0.16)
+                            : theme.accentTint
                         }
                       ]}
                     >
-                      <FlipIcon width={11} height={11} color={theme.primary} />
+                      <FlipIcon width={11} height={11} color={theme.primaryAccent} />
                     </View>
                   </>
                 )}
@@ -154,7 +182,13 @@ const TokenAndAmountSelector: FC<Props> = ({
               <View />
             )}
           </View>
-          <View style={[styles.tokenRow, isTokenRowSplitEvenly && styles.tokenRowEven]}>
+          <View
+            style={[
+              styles.tokenRow,
+              isTokenRowSplitEvenly && styles.tokenRowEven,
+              !!amountNote && styles.tokenRowWithAmountNote
+            ]}
+          >
             <View style={flexbox.flex1}>{token}</View>
             <View
               style={amountColumnStyle}
@@ -176,18 +210,34 @@ const TokenAndAmountSelector: FC<Props> = ({
                 {!!amountAccessory && <View style={styles.amountAccessory}>{amountAccessory}</View>}
               </View>
             </View>
+            {!!amountNote && (
+              // Laid over the room under the amount rather than in the layout, so nothing moves when
+              // it shows. Placed by the row rather than the amount column: the row is as tall as the
+              // select on every platform, while the column is only as tall as the amount on native
+              <View style={styles.amountNote} pointerEvents="box-none">
+                {amountNote}
+              </View>
+            )}
           </View>
-          <View style={[styles.sliderRow, sliderStyle]}>
+          <View
+            style={[
+              styles.sliderRow,
+              isAmountNoteSpaceReserved && styles.sliderRowUnderAmountNote,
+              sliderStyle
+            ]}
+          >
             <View style={flexbox.flex1}>
-              <AmountSlider
-                value={slider.value}
-                maximumValue={slider.maximumValue}
-                onValueChange={slider.onValueChange}
-                // Still shows the amount, e.g. while a transfer is being prepared from it
-                disabled={disabled}
-                tierOffset={slider.tierOffset}
-                marks={slider.marks}
-              />
+              {amountPresets || (
+                <AmountSlider
+                  value={slider.value}
+                  maximumValue={slider.maximumValue}
+                  onValueChange={slider.onValueChange}
+                  // Still shows the amount, e.g. while a transfer is being prepared from it
+                  disabled={disabled}
+                  tierOffset={slider.tierOffset}
+                  marks={slider.marks}
+                />
+              )}
             </View>
             <MaxButton
               onPress={onMaxPress}
@@ -203,7 +253,7 @@ const TokenAndAmountSelector: FC<Props> = ({
         <Text
           fontSize={12}
           style={styles.message}
-          appearance={isWarning ? 'warningText' : 'errorText'}
+          appearance={isInfo ? 'secondaryText' : isWarning ? 'warningText' : 'errorText'}
         >
           {message.text}
         </Text>

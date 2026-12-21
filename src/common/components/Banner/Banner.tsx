@@ -1,14 +1,16 @@
 import React, { useMemo } from 'react'
-import { Pressable, View, ViewStyle } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 
 import { BannerType } from '@ambire-common/interfaces/banner'
 import CloseIcon from '@common/assets/svg/CloseIcon'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
+import IconButton from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
+import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import BannerButton from '@common/modules/dashboard/components/DashboardBanners/DashboardBanner/BannerButton'
 import spacings from '@common/styles/spacings'
@@ -17,13 +19,15 @@ import flexbox from '@common/styles/utils/flexbox'
 import getStyles from './styles'
 
 const ACCENT_TITLE_LINE_HEIGHT = 20
+// The X of the round close button, scaled from the header's 13px in 40 to the banner's 30
+const CLOSE_ICON_SIZE = 10
 
 const ICON_MAP: {
   [key in BannerType]: React.FC<any>
 } = {
   error: ErrorIcon,
   warning: WarningIcon,
-  success: SuccessIcon,
+  success: CheckCircleIcon,
   info: InfoIcon
 }
 
@@ -46,6 +50,7 @@ export interface Props {
   onCloseIconPress?: () => void
   dismissButtonText?: string
   onDismissButtonPress?: () => void
+  testID?: string
 }
 
 const Banner = React.memo(
@@ -64,8 +69,10 @@ const Banner = React.memo(
     onCloseIconPress,
     onDismissButtonPress,
     dismissButtonText,
-    onPress
+    onPress,
+    testID
   }: Props) => {
+    const { t } = useTranslation()
     const { styles, theme } = useTheme(getStyles)
     const hasPrimaryAction = !!buttonText && !!onPress
     const hasDismissAction = !!dismissButtonText && !!onDismissButtonPress
@@ -81,14 +88,15 @@ const Banner = React.memo(
 
     return (
       <View
+        testID={testID}
         style={[
           styles.container,
           flexbox.alignStart,
           isAccent
             ? {
-                backgroundColor: theme.primaryAccent100,
+                backgroundColor: theme.accentTint,
                 borderWidth: 1,
-                borderColor: theme.primaryAccent
+                borderColor: theme.accentBorder
               }
             : { backgroundColor: theme[`${type}Background`] },
           style
@@ -112,7 +120,7 @@ const Banner = React.memo(
               height={isMobile ? 22 : 24}
               color={accentColor || theme[`${type}Text`]}
             />
-            <View style={[flexbox.flex1, isAccent ? spacings.mlSm : spacings.mlMi]}>
+            <View style={[flexbox.flex1, spacings.mlSm]}>
               <Text
                 fontSize={titleFontSize || (isMobile ? 14 : 16)}
                 weight={isAccent ? 'semiBold' : 'medium'}
@@ -152,18 +160,21 @@ const Banner = React.memo(
             </BannerButton>
           )}
           {!!onCloseIconPress && (
-            <Pressable
+            <IconButton
+              surface="filled"
+              size="small"
               onPress={onCloseIconPress}
-              hitSlop={8}
-              style={{
-                width: 24,
-                height: 24,
-                ...flexbox.center
-              }}
+              accessibilityLabel={t('Close')}
               testID="banner-button-reject"
-            >
-              <CloseIcon color={theme.iconPrimary} strokeWidth="2" width={12} height={12} />
-            </Pressable>
+              style={spacings.mlTy}
+              icon={
+                <CloseIcon
+                  width={CLOSE_ICON_SIZE}
+                  height={CLOSE_ICON_SIZE}
+                  color={theme.secondaryText}
+                />
+              }
+            />
           )}
         </View>
 

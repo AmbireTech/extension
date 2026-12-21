@@ -6,7 +6,7 @@ import { Dapp } from '@ambire-common/interfaces/dapp'
 import ConnectedIcon from '@common/assets/svg/ConnectedIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import StarIcon from '@common/assets/svg/StarIcon'
-import TwitterIcon from '@common/assets/svg/TwitterIcon'
+import TwitterLogo from '@common/assets/svg/TwitterLogo'
 import Badge from '@common/components/Badge'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import ManifestImage from '@common/components/ManifestImage'
@@ -14,12 +14,13 @@ import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useNavigation from '@common/hooks/useNavigation'
 import useTheme from '@common/hooks/useTheme'
 import TrustedIcon from '@common/modules/action-requests/components/DAppConnect/TrustedIcon'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import { getIconTileRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { openInTab } from '@common/utils/links/links'
@@ -67,6 +68,9 @@ const DappItem = (dapp: DappItemProps) => {
   } = dapp
   const { styles, theme } = useTheme(getStyles)
   const { dispatch: dappsDispatch } = useController('DappsController')
+  const isDappIconHidden = useIsDappIconHidden()
+  // The initials show in place of a hidden icon, see `useIsDappIconHidden`
+  const shownIcon = isDappIconHidden ? '' : icon || ''
   const { t } = useTranslation()
   const navigation = useNavigation()
 
@@ -76,7 +80,9 @@ const DappItem = (dapp: DappItemProps) => {
   const getCardBackground = (hovered: boolean) => {
     if (blacklisted === 'BLACKLISTED') return theme.errorBackground
     if (isSuspiciousHosting) return theme.warningBackground
-    return hovered ? theme.tertiaryBackground : theme.secondaryBackground
+    // In the manage sheet it is a card inside a sheet, which is grey, and it can't be pressed
+    if (isInSettings) return theme.secondaryBackground
+    return hovered ? theme.secondaryBackground : theme.primaryBackground
   }
 
   const [bindAnim, animStyle, isCardHovered] = useCustomHover({
@@ -110,10 +116,10 @@ const DappItem = (dapp: DappItemProps) => {
   const fallbackIcon = useCallback(
     () => (
       <View style={styles.fallbackWrapper}>
-        <Text color={theme.infoText}>{getInitials(name)}</Text>
+        <Text color={theme.onAccent}>{getInitials(name)}</Text>
       </View>
     ),
-    [name, getInitials, styles.fallbackWrapper, theme.infoText]
+    [name, getInitials, styles.fallbackWrapper, theme.onAccent]
   )
 
   const Container = isMobile ? View : 'div'
@@ -125,7 +131,8 @@ const DappItem = (dapp: DappItemProps) => {
     <View testID="dapp-wrapper" style={styles.dappItemWrapper}>
       <Container {...(containerProps as any)}>
         <AnimatedPressable
-          style={[styles.container, animStyle]}
+          // In the Manage app sheet it's a card among cards, so its content sits 16 in like theirs
+          style={[styles.container, !!isInSettings && spacings.ph, animStyle]}
           onPress={() => {
             if (onPressOverride) {
               onPressOverride()
@@ -179,10 +186,13 @@ const DappItem = (dapp: DappItemProps) => {
                 </View>
               )}
               <ManifestImage
-                uri={icon || ''}
+                uri={shownIcon}
                 size={40}
                 fallback={fallbackIcon}
-                containerStyle={{ backgroundColor: theme.primaryBackground, borderRadius: 8 }}
+                containerStyle={{
+                  backgroundColor: theme.fill,
+                  borderRadius: getIconTileRadius(40)
+                }}
                 iconScale={1}
               />
             </View>
@@ -220,7 +230,7 @@ const DappItem = (dapp: DappItemProps) => {
                       <StarIcon
                         width={20}
                         height={20}
-                        color={favorite ? theme.warning400 : theme.iconPrimary}
+                        color={favorite ? theme.warningText : theme.iconPrimary}
                       />
                     </AnimatedPressable>
                   )}
@@ -237,7 +247,7 @@ const DappItem = (dapp: DappItemProps) => {
                           height: 20,
                           borderLeftWidth: 1,
                           borderRightWidth: 1,
-                          borderColor: hexToRgba(theme.neutral600, 0.4)
+                          borderColor: hexToRgba(theme.tertiaryBorder, 0.4)
                         }
                       ]}
                     >
@@ -256,7 +266,7 @@ const DappItem = (dapp: DappItemProps) => {
                       {...bindXIconAnimation}
                       onPress={() => openInTab({ url: `https://x.com/${twitter}` })}
                     >
-                      <TwitterIcon width={20} height={20} />
+                      <TwitterLogo width={20} height={20} />
                     </AnimatedPressable>
                   )}
                   {!isInSettings && (
@@ -303,11 +313,11 @@ const DappItem = (dapp: DappItemProps) => {
                   <Badge
                     text={t('Featured')}
                     textStyle={{
-                      color: '#fff'
+                      color: theme.onAccent
                     }}
                     style={{
                       ...spacings.mlTy,
-                      backgroundColor: theme.primaryAccent200,
+                      backgroundColor: theme.primaryAccent,
                       borderWidth: 0
                     }}
                   />

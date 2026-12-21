@@ -75,7 +75,7 @@ const BackupUnlockStep = ({
   return (
     <View style={flexbox.flex1}>
       <View style={[flexbox.alignCenter, spacings.mbXl]}>
-        <EditPenIcon width={32} height={32} color={theme.secondaryText} style={spacings.mbMd} />
+        <EditPenIcon width={32} height={32} color={theme.secondaryText} style={spacings.mb} />
         <Text weight="semiBold" fontSize={16} style={[text.center, spacings.mbTy]}>
           {t('Prepare to write down your recovery phrase')}
         </Text>
@@ -96,8 +96,6 @@ const BackupUnlockStep = ({
             error={unlockErrorMessage}
             onSubmitEditing={handleStartWithPassword}
             containerStyle={[spacings.mbXl as ViewStyle, common.fullWidth]}
-            // The sheet itself is on primaryBackground, so the field needs to stand out from it
-            backgroundColor={theme.secondaryBackground}
           />
         )}
         <Button
@@ -110,9 +108,7 @@ const BackupUnlockStep = ({
           childrenPosition="left"
           style={common.fullWidth}
         >
-          {!!isUsingBiometrics && (
-            <BiometricsIcon width={24} height={24} color="#fff" style={spacings.mrTy} />
-          )}
+          {!!isUsingBiometrics && <BiometricsIcon width={20} height={20} color={theme.onAccent} />}
         </Button>
         {!!isUsingBiometrics && (
           <Button

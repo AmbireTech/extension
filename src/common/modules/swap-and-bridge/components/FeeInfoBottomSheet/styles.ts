@@ -1,7 +1,7 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 
 interface Styles {
   centeredText: TextStyle
@@ -26,12 +26,12 @@ const getStyles = (theme: ThemeProps) =>
       textAlign: 'right'
     },
     tierCard: {
-      ...common.borderRadiusSecondary,
+      borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.secondaryBackground
     },
     currentTierCard: {
       backgroundColor: theme.secondaryBackground,
-      borderColor: theme.neutral600,
+      borderColor: theme.tertiaryBorder,
       borderWidth: 1
     },
     currentMaximumTierCard: {
@@ -58,7 +58,7 @@ const getStyles = (theme: ThemeProps) =>
       fontSize: 16
     },
     feeExemption: {
-      ...common.borderRadiusSecondary,
+      borderRadius: BORDER_RADIUS_NOTICE,
       backgroundColor: theme.successBackground,
       borderColor: theme.successDecorative,
       borderWidth: 1

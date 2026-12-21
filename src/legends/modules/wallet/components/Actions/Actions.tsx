@@ -8,8 +8,8 @@ import React, { useRef } from 'react'
 import { FreeMode, Mousewheel, Navigation } from 'swiper/modules'
 import { Swiper, SwiperRef, SwiperSlide } from 'swiper/react'
 
-import LeftArrowIcon from '@common/assets/svg/LeftArrowIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronLeftIcon from '@common/assets/svg/ChevronLeftIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Alert from '@legends/components/Alert'
 import useLegendsContext from '@legends/hooks/useLegendsContext'
 import SectionHeading from '@legends/modules/Home/components/SectionHeading'
@@ -18,14 +18,7 @@ import { CardStatus } from '@legends/modules/legends/types'
 
 import styles from './Actions.module.scss'
 
-const cardsOrder = [
-  'claim-rewards',
-  'migrate-stk',
-  'staking',
-  'buyWalletToken',
-  'vote',
-  'liquidity'
-]
+const cardsOrder = ['migrate-stk', 'staking', 'buyWalletToken', 'vote', 'liquidity']
 
 const Actions = () => {
   const { legends, isLoading, error } = useLegendsContext()
@@ -90,10 +83,10 @@ const Actions = () => {
         <SectionHeading className={styles.title}>Actions</SectionHeading>
         <div className={styles.buttons}>
           <button className={styles.arrowButton} type="button" onClick={handlePrevious}>
-            <LeftArrowIcon color="currentColor" />
+            <ChevronLeftIcon color="currentColor" />
           </button>
           <button className={styles.arrowButton} type="button" onClick={handleNext}>
-            <RightArrowIcon color="currentColor" />
+            <ChevronRightIcon color="currentColor" />
           </button>
         </div>
         {error && <Alert type="error" title={error} className={styles.error} />}

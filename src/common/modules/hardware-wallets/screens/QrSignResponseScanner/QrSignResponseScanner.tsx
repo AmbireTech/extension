@@ -1,35 +1,30 @@
 import React, { useCallback, useState } from 'react'
 import { View } from 'react-native'
 
-import Button from '@common/components/Button'
-import FooterGlassView from '@common/components/FooterGlassView'
 import Text from '@common/components/Text'
-import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
+import QrScanFeedbackAlert from '@common/modules/hardware-wallets/components/QrScanFeedbackAlert'
 import QrScannerWithPermission from '@common/modules/hardware-wallets/screens/QrScannerWithPermission'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
+import type { QrScanProgress } from '@common/modules/hardware-wallets/qr/utils/qrScanFeedback'
+
 type Props = {
   onSignatureScanned: (payload: Uint8Array) => void
-  onBack: () => void
 }
 
 const SCANNER_SIZE = 280
+// Concentric with the camera scan frame's 20 corners, 2 in from the box's edges
+const SCANNER_RADIUS = 20 + 2
 
-const QrSignResponseScanner = ({ onSignatureScanned, onBack }: Props) => {
+const QrSignResponseScanner = ({ onSignatureScanned }: Props) => {
   const { isCompactLayout: withMobileLayout } = useCompactLayout()
   const { t } = useTranslation()
-  const [isCameraTornDown, setIsCameraTornDown] = useState(false)
-
-  const handleBack = useCallback(() => {
-    setIsCameraTornDown(true)
-    onBack()
-  }, [onBack])
+  const [scanProgress, setScanProgress] = useState<QrScanProgress | null>(null)
 
   const handleOpenOnFullScreenScanner = useCallback(
     async () =>
@@ -50,34 +45,22 @@ const QrSignResponseScanner = ({ onSignatureScanned, onBack }: Props) => {
             ? {
                 width: SCANNER_SIZE + 4,
                 height: SCANNER_SIZE + 4,
-                borderRadius: BORDER_RADIUS_PRIMARY + 6,
+                borderRadius: SCANNER_RADIUS,
                 overflow: 'hidden'
               }
             : [flexbox.center, { width: '100%', maxWidth: 300 }]
         }
       >
-        {!isCameraTornDown && (
-          <QrScannerWithPermission
-            onComplete={onSignatureScanned}
-            onOpenFullScreenScanner={handleOpenOnFullScreenScanner}
-          />
-        )}
-      </View>
-      <FooterGlassView
-        size="sm"
-        absolute={false}
-        style={{ ...spacings.ptSm, marginTop: 'auto' }}
-        mobileStyle={spacings.ptLg}
-      >
-        <Button
-          size={withMobileLayout ? 'regular' : 'smaller'}
-          hasBottomSpacing={false}
-          type="secondary"
-          text={t('Back')}
-          onPress={handleBack}
-          style={isWeb && !withMobileLayout ? { width: 98 } : undefined}
+        <QrScannerWithPermission
+          onComplete={onSignatureScanned}
+          onOpenFullScreenScanner={handleOpenOnFullScreenScanner}
+          onProgress={setScanProgress}
         />
-      </FooterGlassView>
+      </View>
+      {/* Only once the camera runs, as the scanner reports nothing while it asks for access */}
+      {!!scanProgress && (
+        <QrScanFeedbackAlert progress={scanProgress} style={{ ...spacings.mt, width: '100%' }} />
+      )}
     </View>
   )
 }

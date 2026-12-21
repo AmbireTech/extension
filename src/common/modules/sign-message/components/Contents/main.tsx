@@ -7,7 +7,9 @@ import { IrMessage } from '@ambire-common/libs/humanizer/interfaces'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import Alert from '@common/components/Alert'
 import ExpandableCard from '@common/components/ExpandableCard'
-import HumanizedVisualization from '@common/components/HumanizedVisualization'
+import HumanizedVisualization, {
+  hasVisualizationContent
+} from '@common/components/HumanizedVisualization'
 import Label from '@common/components/Label'
 import NetworkBadge from '@common/components/NetworkBadge'
 import Spinner from '@common/components/Spinner'
@@ -23,12 +25,11 @@ import { QrSigningStep } from '@common/modules/hardware-wallets/qr/types'
 import QrSigningFlowScreen from '@common/modules/hardware-wallets/screens/QrSigningFlowScreen'
 import SafeEip712Data from '@common/modules/sign-account-op/components/SafeEip712Data'
 import SafetyChecksBanner from '@common/modules/sign-account-op/components/SafetyChecksBanner'
-import Erc7730TypedMessageContent from '@common/modules/sign-message/components/Contents/Erc7730TypedMessageContent'
+import StructuredTypedMessageContent from '@common/modules/sign-message/components/Contents/StructuredTypedMessageContent'
 import MessageContentLayout from '@common/modules/sign-message/components/Contents/MessageContentLayout'
 import FallbackVisualization from '@common/modules/sign-message/components/FallbackVisualization'
 import Info from '@common/modules/sign-message/components/Info'
-import isErc7730Visualization from '@common/modules/sign-message/utils/isErc7730Visualization'
-import spacings, { SPACING_LG, SPACING_MD, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_LG, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { MessageContentLayoutProps } from './MessageContentLayout'
@@ -122,19 +123,20 @@ const Main = ({
   const visualizeHumanized = useMemo(
     () =>
       !!(
-        humanizedMessage?.fullVisualization?.length &&
+        hasVisualizationContent(humanizedMessage?.fullVisualization) &&
         network &&
         signMessageState.messageToSign?.content.kind
       ),
     [network, humanizedMessage, signMessageState.messageToSign?.content?.kind]
   )
-  const typedMessageErc7730Visualizations = useMemo(
-    () => humanizedMessage?.fullVisualization?.filter(isErc7730Visualization) || [],
-    [humanizedMessage?.fullVisualization]
-  )
-  const shouldUseErc7730TypedMessageCard =
+  // A typed message visualization with rows (from an ERC-7730 descriptor or a humanizer module)
+  // gets the card with its own parsed and raw tabs
+  const typedMessageVisualizationWithRows = humanizedMessage?.fullVisualization?.fields.length
+    ? humanizedMessage.fullVisualization
+    : undefined
+  const shouldUseTypedMessageCard =
     signMessageState.messageToSign?.content.kind === 'typedMessage' &&
-    typedMessageErc7730Visualizations.length > 0
+    !!typedMessageVisualizationWithRows
   const messageVisualizationMode = isHumanizing
     ? 'humanizing'
     : visualizeHumanized
@@ -184,12 +186,12 @@ const Main = ({
 
   return (
     <Container
-      withScroll={shouldUseErc7730TypedMessageCard || isMobile}
+      withScroll={shouldUseTypedMessageCard || isMobile}
       nativeScrollViewProps={nativeScrollViewProps}
     >
       {isNarrowWebLayout ? (
         // Like on mobile - the network next to the title and the message type below them
-        <View style={{ marginBottom: SPACING_MD * responsiveSizeMultiplier }}>
+        <View style={{ marginBottom: SPACING }}>
           <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
             {/* Same size as the titles of the other request screens */}
             <Text weight="medium" fontSize={20 * responsiveSizeMultiplier} style={spacings.mrSm}>
@@ -210,7 +212,7 @@ const Main = ({
             flexbox.alignCenter,
             flexbox.justifySpaceBetween,
             {
-              marginBottom: SPACING_MD * responsiveSizeMultiplier
+              marginBottom: SPACING
             }
           ]}
         >
@@ -264,14 +266,13 @@ const Main = ({
       <View style={styles.container}>
         <View
           style={{
-            marginBottom: SPACING_LG * responsiveSizeMultiplier
+            marginBottom: SPACING_LG
           }}
         >
           <Info />
           {shouldDisplayEIP1271Warning && (
             <Alert
               type="error"
-              size="sm"
               style={spacings.mt}
               title="This app has been flagged to not support Smart Account signatures."
               text="If you encounter issues, please use an EOA account and contact the app to resolve this."
@@ -287,19 +288,19 @@ const Main = ({
             />
           )}
         </View>
-        <View style={flexbox.flex1}>
+        <View style={flexbox.flex1} testID="sign-message-content">
           <ExpandableCard
             key={messageVisualizationKey}
-            enableToggleExpand={visualizeHumanized && !shouldUseErc7730TypedMessageCard}
+            enableToggleExpand={visualizeHumanized && !shouldUseTypedMessageCard}
             hasArrow={
-              shouldUseErc7730TypedMessageCard
+              shouldUseTypedMessageCard
                 ? false
                 : !humanizedMessage?.canHideDropdownArrow && visualizeHumanized
             }
             isInitiallyExpanded={!visualizeHumanized && !isHumanizing}
             style={{
-              marginBottom: SPACING_TY * responsiveSizeMultiplier,
-              backgroundColor: theme.secondaryBackground,
+              marginBottom: SPACING_TY,
+              backgroundColor: theme.primaryBackground,
               // The compact layout would otherwise stretch the expanded card to the footer
               flexGrow: 0,
               ...(humanizedMessage?.warnings?.length ? styles.warningContainer : {})
@@ -309,13 +310,14 @@ const Main = ({
                 <View style={flexbox.flex1}>
                   <Spinner />
                 </View>
-              ) : shouldUseErc7730TypedMessageCard ? (
-                <Erc7730TypedMessageContent
-                  data={typedMessageErc7730Visualizations}
+              ) : shouldUseTypedMessageCard && typedMessageVisualizationWithRows ? (
+                <StructuredTypedMessageContent
+                  data={typedMessageVisualizationWithRows}
                   chainId={network?.chainId || signMessageState.messageToSign?.chainId || 1n}
                   responsiveSizeMultiplier={responsiveSizeMultiplier}
                   messageContent={signMessageState.messageToSign?.content}
                   warnings={humanizedMessage?.warnings}
+                  addressesStatus={signMessageState.addressesStatus}
                 />
               ) : visualizeHumanized &&
                 // @TODO: Duplicate check. For some reason ts throws an error if we don't do this
@@ -331,7 +333,7 @@ const Main = ({
                 <>
                   <View
                     style={{
-                      marginRight: SPACING_TY * responsiveSizeMultiplier
+                      marginRight: SPACING_TY
                     }}
                   >
                     <WarningIcon
@@ -357,12 +359,13 @@ const Main = ({
               )
             }
             expandedContent={
-              shouldUseErc7730TypedMessageCard ? undefined : (
+              shouldUseTypedMessageCard ? undefined : (
                 <FallbackVisualization
                   setHasReachedBottom={isMobile ? noopSetHasReachedBottom : setHasReachedBottom}
                   hasReachedBottom={!!hasReachedBottom}
                   messageToSign={signMessageState.messageToSign}
                   humanizedMessage={humanizedMessage}
+                  addressesStatus={signMessageState.addressesStatus}
                   responsiveSizeMultiplier={responsiveSizeMultiplier}
                   withScrollDownArrow={!isMobile}
                   disableScroll={isMobile}
@@ -375,15 +378,14 @@ const Main = ({
               )
             }
           >
-            {!shouldUseErc7730TypedMessageCard &&
+            {!shouldUseTypedMessageCard &&
               humanizedMessage?.warnings?.map((warning) => {
                 return (
                   <Label
-                    size="lg"
                     key={warning.content}
                     text={warning.content}
                     type="warning"
-                    style={spacings.mlMd}
+                    style={spacings.ml}
                   />
                 )
               })}

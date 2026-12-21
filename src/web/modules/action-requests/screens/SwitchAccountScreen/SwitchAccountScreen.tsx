@@ -46,12 +46,10 @@ const SwitchAccountScreen = () => {
           resolveButtonText={isAuthorizing ? t('Switching...') : t('Switch Account')}
           resolveDisabled={isAuthorizing || isRequestBroken}
           rejectButtonText={t('Deny')}
-          resolveButtonTestID="switch-account-button"
-          rejectButtonTestID="switch-account-deny-button"
         />
       )}
       style={{
-        marginTop: isNarrowWebLayout || minHeightSize(650) ? 0 : SPACING * responsiveSizeMultiplier
+        marginTop: isNarrowWebLayout || minHeightSize(650) ? 0 : SPACING
       }}
     >
       <TabLayoutWrapperMainContent
@@ -70,7 +68,7 @@ const SwitchAccountScreen = () => {
               style={[
                 styles.content,
                 {
-                  marginBottom: minHeightSize(650) ? SPACING_SM : SPACING * responsiveSizeMultiplier
+                  marginBottom: minHeightSize(650) ? SPACING_SM : SPACING
                 }
               ]}
             >

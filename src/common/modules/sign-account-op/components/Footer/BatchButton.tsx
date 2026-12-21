@@ -7,7 +7,6 @@ import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 /** The area of `BatchIcon`'s 24x24 canvas its layers take, strokes included */
@@ -25,7 +24,7 @@ type Props = {
   infoTooltip?: string
   onPress: () => void
   disabled: boolean
-  type?: 'secondary' | 'tertiary'
+  type?: 'secondary'
   size?: 'regular' | 'smaller' | 'large'
   style?: ViewStyle
   testID: string
@@ -74,21 +73,14 @@ const BatchButton = ({
         })}
     >
       {!isSignLater && (
-        <View
-          style={[
-            flexbox.alignCenter,
-            flexbox.justifyCenter,
-            spacings.mrTy,
-            { width: 18, height: 18 }
-          ]}
-        >
+        <View style={[flexbox.alignCenter, flexbox.justifyCenter, { width: 20, height: 20 }]}>
           <BatchIcon
-            width={15}
-            height={15}
+            width={16}
+            height={16}
             // Crops the icon's padding and fills a square, so the layers read wider and flatter
             viewBox={BATCH_ICON_GLYPH_VIEW_BOX}
             preserveAspectRatio="none"
-            color={theme.primary}
+            color={theme.primaryAccent}
           />
           {hasBadge && (
             <View
@@ -103,11 +95,11 @@ const BatchButton = ({
                   height: 16,
                   paddingHorizontal: 4,
                   borderRadius: 8,
-                  backgroundColor: theme.primary
+                  backgroundColor: theme.primaryAccent
                 }
               ]}
             >
-              <Text fontSize={10} weight="semiBold" color={theme.primaryBackground}>
+              <Text fontSize={10} weight="semiBold" color={theme.onAccent}>
                 {badgeCount}
               </Text>
             </View>

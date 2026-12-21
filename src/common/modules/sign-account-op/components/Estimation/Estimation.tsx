@@ -2,19 +2,13 @@ import { formatUnits } from 'ethers'
 import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import {
   EstimationFailureKind,
   EstimationStatus
 } from '@ambire-common/controllers/estimation/types'
 import { getFeeSpeedIdentifier } from '@ambire-common/controllers/signAccountOp/helper'
-import {
-  FeeSpeed,
-  SigningStatus,
-  SpeedCalc,
-  Warning
-} from '@ambire-common/interfaces/signAccountOp'
+import { FeeSpeed, SigningStatus, SpeedCalc } from '@ambire-common/interfaces/signAccountOp'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
 import { isCancelAccountOp } from '@ambire-common/libs/accountOp/cancel'
 import { findPendingAccountOpById } from '@ambire-common/libs/accountOp/earlierPendingAccountOp'
@@ -25,24 +19,29 @@ import { ZERO_ADDRESS } from '@ambire-common/services/socket/constants'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import AssetIcon from '@common/assets/svg/AssetIcon'
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
 import EditPenIcon from '@common/assets/svg/EditPenIcon'
 import FeeIcon from '@common/assets/svg/FeeIcon'
 import GaugeIcon from '@common/assets/svg/GaugeIcon'
 import LinkIcon from '@common/assets/svg/LinkIcon'
 import MultiKeysIcon from '@common/assets/svg/MultiKeysIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
-import VisibilityIcon from '@common/assets/svg/VisibilityIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import Alert from '@common/components/Alert'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import HoverablePressable from '@common/components/HoverablePressable'
+import IconButton from '@common/components/IconButton'
 import Select, { SectionedSelect } from '@common/components/Select'
 import { RenderSelectedOptionParams, SelectValue } from '@common/components/Select/types'
 import Text from '@common/components/Text'
 import TitleAndIcon from '@common/components/TitleAndIcon'
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
+import useCallSignAccountOpMethod, {
+  getSignAccountOpType
+} from '@common/hooks/useCallSignAccountOpMethod'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import BundlerWarning from '@common/modules/sign-account-op/components/Estimation/components/bundlerWarning'
@@ -54,18 +53,20 @@ import PayOption from '@common/modules/sign-account-op/components/Estimation/com
 import ServiceFee from '@common/modules/sign-account-op/components/Estimation/components/ServiceFee'
 import SpeedUpFeeComparison from '@common/modules/sign-account-op/components/Estimation/components/SpeedUpFeeComparison'
 import Sponsored from '@common/modules/sign-account-op/components/Estimation/components/Sponsored'
-import useSignAccountOpMethodDispatch from '@common/modules/sign-account-op/hooks/useSignAccountOpMethodDispatch'
 import spacings from '@common/styles/spacings'
+import { DISABLED_OPACITY, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { NO_FEE_OPTIONS } from './consts'
 import { getFeeOptionValue, groupSafeFeeOptions, mapFeeOptions, sortFeeOptions } from './helpers'
-import getStyles from './styles'
 import { DispatchUpdate, Props } from './types'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
 const FEE_SECTION_LIST_MENU_HEADER_HEIGHT = 34
+// The "Network fee" row is as tall as its speed pill and gear, so the footer's top padding is
+// the same as its side padding
+const FEE_HEADER_BUTTON_SIZE = 36
 // The web menu opens under the speed select, but needs extra room for "Medium <$0.01"
 const FEE_SPEED_MENU_EXTRA_WIDTH = 100
 
@@ -85,11 +86,11 @@ const getFeeSpeedLabelText = (speed: SpeedCalc) =>
 
 const FeeSpeedLabel = ({
   speed,
-  feeTokenPriceUnavailableWarning,
+  isFeeTokenPriceUnavailable,
   payValue
 }: {
   speed: SpeedCalc
-  feeTokenPriceUnavailableWarning?: Warning
+  isFeeTokenPriceUnavailable: boolean
   payValue?: SelectValue
 }) => {
   const { t } = useTranslation()
@@ -110,13 +111,13 @@ const FeeSpeedLabel = ({
         {t(getFeeSpeedLabelText(speed))}
       </Text>
       <Text
-        fontSize={!feeTokenPriceUnavailableWarning ? 14 : 12}
+        fontSize={!isFeeTokenPriceUnavailable ? 14 : 12}
         style={spacings.mlMi}
         numberOfLines={1}
-        weight={!feeTokenPriceUnavailableWarning ? 'regular' : 'medium'}
+        weight={!isFeeTokenPriceUnavailable ? 'regular' : 'medium'}
         appearance="secondaryText"
       >
-        {!feeTokenPriceUnavailableWarning
+        {!isFeeTokenPriceUnavailable
           ? formatDecimals(Number(speed.amountUsd), 'value')
           : `${formatDecimals(Number(speed.amountFormatted), 'precise')} ${payValue?.token.symbol}`}
       </Text>
@@ -141,7 +142,6 @@ const Estimation = ({
   isOneClick,
   isViewOnly
 }: Props) => {
-  const dispatchSignAccountOpMethod = useSignAccountOpMethodDispatch(updateType)
   const { state } = useController('AddressBookController')
   const { state: networks } = useController('NetworksController', selectNetworks)
   const { state: broadcastedButNotConfirmed } = useController(
@@ -149,12 +149,16 @@ const Estimation = ({
     selectBroadcastedButNotConfirmed
   )
   const { t } = useTranslation()
-  const { theme, styles } = useTheme(getStyles)
+  const { theme } = useTheme()
+  const feeSelectStyle = useMemo(
+    () => ({ backgroundColor: theme.fill, borderColor: 'transparent' }),
+    [theme.fill]
+  )
   const {
     ref: customGasPriceSheetRef,
     open: openCustomGasPriceSheet,
     close: closeCustomGasPriceSheet
-  } = useModalize()
+  } = useSheetRef()
 
   // The estimation failed for a reason that may resolve on its own and there is
   // no previous result to fall back on, so it keeps asking in the background
@@ -208,15 +212,18 @@ const Estimation = ({
   // means the user hasn't touched the field at all
   const [baselineFeeOption, setBaselineFeeOption] = useState<SelectValue['value'] | null>(null)
 
+  const callSignAccountOpMethod = useCallSignAccountOpMethod(getSignAccountOpType(updateType))
+
   const dispatchUpdate = useCallback<DispatchUpdate>(
-    (update) => dispatchSignAccountOpMethod('update', [update]),
-    [dispatchSignAccountOpMethod]
+    (update) => {
+      callSignAccountOpMethod('update', [update])
+    },
+    [callSignAccountOpMethod]
   )
 
-  const enableErc4337AndReestimate = useCallback(
-    () => dispatchSignAccountOpMethod('enableErc4337AndReestimate', []),
-    [dispatchSignAccountOpMethod]
-  )
+  const enableErc4337AndReestimate = useCallback(() => {
+    callSignAccountOpMethod('enableErc4337AndReestimate', [])
+  }, [callSignAccountOpMethod])
 
   const dismissEnableErc4337Prompt = useCallback(() => {
     setIsEnableErc4337PromptDismissed(true)
@@ -300,6 +307,14 @@ const Estimation = ({
     return signAccountOpState?.networkFeeSpeeds[selectedOptionIdentifier] || []
   }, [signAccountOpState?.networkFeeSpeeds, selectedOptionIdentifier])
 
+  // The speeds show the fee in the token instead of USD when it has no price. The warning says so
+  // with token prices on; with them off (prices read from the network) it's left out, so a speed
+  // without a USD amount tells it then
+  const isFeeTokenPriceUnavailable = useMemo(
+    () => !!feeTokenPriceUnavailableWarning || networkFeeSpeeds.some((speed) => !speed.amountUsd),
+    [feeTokenPriceUnavailableWarning, networkFeeSpeeds]
+  )
+
   const isGaslessTransaction = useMemo(() => {
     return (
       feeSpeeds.every((speed) => !speed.amount) &&
@@ -336,7 +351,6 @@ const Estimation = ({
     return (
       <Alert
         type="info"
-        size="sm"
         title={t('More fee payment options are available')}
         text={t(
           'Enable ERC-4337 to use smart account gas estimation, gas tank, sponsored gas, and token fee payments for this transaction.'
@@ -356,7 +370,7 @@ const Estimation = ({
       label: (
         <FeeSpeedLabel
           speed={speed}
-          feeTokenPriceUnavailableWarning={feeTokenPriceUnavailableWarning}
+          isFeeTokenPriceUnavailable={isFeeTokenPriceUnavailable}
           payValue={payValue}
         />
       ),
@@ -364,7 +378,7 @@ const Estimation = ({
       speed,
       disabled: speed.disabled
     }))
-  }, [networkFeeSpeeds, feeTokenPriceUnavailableWarning, payValue])
+  }, [networkFeeSpeeds, isFeeTokenPriceUnavailable, payValue])
 
   const selectedFee = useMemo(
     () =>
@@ -438,7 +452,7 @@ const Estimation = ({
       // "Other" only makes sense next to the owners and linked groups. Alone, it gets no title,
       // unless the account's own tokens are listed above it and need to be told apart from it
       let notLinkedTitle: { icon: typeof AssetIcon; text: string } | undefined = {
-        icon: VisibilityIcon,
+        icon: EyeIcon,
         text: t('Other')
       }
       if (!hasSafeLinkedFeePayerGroups) {
@@ -513,7 +527,6 @@ const Estimation = ({
     return (
       <Alert
         type="warning"
-        size="sm"
         title={t('This links {{payer}} to this Safe', { payer: getPayerName(payValue) })}
         text={t(
           "Paying the fee from {{payer}} will show publicly that it belongs to the same owner as this Safe. This can't be undone.",
@@ -546,11 +559,20 @@ const Estimation = ({
       feeOption.token.address === ZERO_ADDRESS
   )
 
+  // A fee in another token is paid by the same account, so only the token changes
+  const serviceFeeOption = useMemo(
+    () =>
+      nativeFeeOption && serviceFee?.token
+        ? { ...nativeFeeOption, token: serviceFee.token }
+        : nativeFeeOption,
+    [nativeFeeOption, serviceFee]
+  )
+
   const paidByNativeValue = useMemo(() => {
     if (!serviceFee || !signAccountOpState?.estimation.availableFeeOptions.length || !hasEstimation)
       return null
 
-    if (!nativeFeeOption) return
+    if (!nativeFeeOption || !serviceFeeOption) return
 
     const mappedFeeOption = mapFeeOptions(
       nativeFeeOption,
@@ -562,12 +584,20 @@ const Estimation = ({
       <PayOption
         amount={BigInt(serviceFee.amount)}
         amountUsd={serviceFee.amountUSD}
-        feeOption={nativeFeeOption}
+        feeOption={serviceFeeOption}
         paidByAccountLabel={mappedFeeOption.paidByAccountLabel}
       />
     )
     return mappedFeeOption
-  }, [serviceFee, signAccountOpState, hasEstimation, nativeFeeOption, state.contacts, isViewOnly])
+  }, [
+    serviceFee,
+    signAccountOpState,
+    hasEstimation,
+    nativeFeeOption,
+    serviceFeeOption,
+    state.contacts,
+    isViewOnly
+  ])
 
   const speedUpMeta = signAccountOpState?.accountOp.meta?.speedUp
   const isCancelTransaction =
@@ -633,9 +663,6 @@ const Estimation = ({
   const currentGas = signAccountOpState?.accountOp.gasFeePayment?.simulatedGasLimit.toString() || ''
   const canSetCustomGasPrices = !!signAccountOpState?.canSetCustomGasPrices
   const canSetCustomGas = !!signAccountOpState?.canSetCustomGas
-  // The fee token select needs the opposite fill of what it sits on to stay visible
-  const selectBackgroundColor =
-    isOneClick || isMobile ? theme.secondaryBackground : theme.primaryBackground
   // The replacement must be paid the same way as the pending transaction it replaces
   const isFeeTokenLockedBySpeedUp = !!speedUpMeta?.enabled || isReplacingPendingAccountOp
   // Not compared once the speed up is no longer needed, as the new fee won't be paid
@@ -746,7 +773,17 @@ const Estimation = ({
         <HoverablePressable
           onPress={toggleMenu}
           disabled={disabled}
-          style={[flexbox.directionRow, flexbox.alignCenter, disabled && { opacity: 0.6 }]}
+          style={[
+            flexbox.directionRow,
+            flexbox.alignCenter,
+            {
+              height: FEE_HEADER_BUTTON_SIZE,
+              borderRadius: getPillRadius(FEE_HEADER_BUTTON_SIZE),
+              paddingHorizontal: 10,
+              backgroundColor: theme.fill
+            },
+            disabled && { opacity: DISABLED_OPACITY }
+          ]}
           testID="fee-speed-select-trigger"
         >
           <View ref={selectRef} style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -774,16 +811,16 @@ const Estimation = ({
             </Text>
             <View style={spacings.mlTy}>
               {isMenuOpen ? (
-                <UpArrowIcon width={12} height={7} strokeWidth="1.8" />
+                <ChevronUpIcon width={16} height={16} color={theme.secondaryText} />
               ) : (
-                <DownArrowIcon width={12} height={7} strokeWidth="1.8" />
+                <ChevronDownIcon width={16} height={16} color={theme.secondaryText} />
               )}
             </View>
           </View>
         </HoverablePressable>
       )
     },
-    [disabled, isCustomFeeSpeedSelected, selectedFee, t]
+    [disabled, isCustomFeeSpeedSelected, selectedFee, t, theme.fill, theme.secondaryText]
   )
 
   const renderFeeSpeedSelect = useCallback(() => {
@@ -801,7 +838,7 @@ const Estimation = ({
         // Grows the menu to the left, as the select sits at the right of the row.
         // Wider still if the fee token price is unavailable as the token amount takes up more space
         menuLeftHorizontalOffset={
-          FEE_SPEED_MENU_EXTRA_WIDTH + (feeTokenPriceUnavailableWarning ? 60 : 0)
+          FEE_SPEED_MENU_EXTRA_WIDTH + (isFeeTokenPriceUnavailable ? 60 : 0)
         }
         menuPosition="top"
         bottomSheetTitle={t('Transaction speed')}
@@ -815,7 +852,7 @@ const Estimation = ({
     customFeeSpeedOption,
     disabled,
     feeSpeedOptions,
-    feeTokenPriceUnavailableWarning,
+    isFeeTokenPriceUnavailable,
     isCustomFeeSpeedSelected,
     onFeeSelect,
     renderFeeSpeedSelectedOption,
@@ -847,7 +884,6 @@ const Estimation = ({
       <View style={spacings.ptTy}>
         <Alert
           type="warning"
-          size="sm"
           title={`${messagePrefix} We'll keep trying, but it is possible that there's an issue with this network or RPC - please change your RPC provider or contact Ambire support if this issue persists.`}
         />
       </View>
@@ -856,16 +892,10 @@ const Estimation = ({
 
   if (!signAccountOpState || (!payValue && !isSafeFeePayerChoiceRequired)) {
     if (enableErc4337Prompt) {
-      return <View style={spacings.ptTy}>{enableErc4337Prompt}</View>
+      return <View>{enableErc4337Prompt}</View>
     }
 
-    return (
-      <EstimationSkeleton
-        // Overwrite the appearance in Swap/Transfer as the background behind the skeleton is different
-        // and it isn't visible in dark mode otherwise
-        appearance={updateType === 'Requests' ? undefined : 'tertiaryBackground'}
-      />
-    )
+    return <EstimationSkeleton />
   }
 
   if (isSponsored) {
@@ -877,7 +907,7 @@ const Estimation = ({
         <ServiceFee
           serviceFee={serviceFee}
           paidByNativeValue={paidByNativeValue}
-          nativeFeeOption={nativeFeeOption}
+          feeOption={serviceFeeOption}
         />
       </>
     )
@@ -887,7 +917,6 @@ const Estimation = ({
     return (
       <Alert
         type="success"
-        size="md"
         text={t('No fee payment required- this is a gasless (meta) transaction.')}
         style={spacings.mbSm}
       />
@@ -897,7 +926,7 @@ const Estimation = ({
   return (
     <Fragment>
       <CustomGasPrice
-        backgroundColor={theme.tertiaryBackground}
+        backgroundColor={theme.secondaryBackground}
         closeBottomSheet={() => closeCustomGasPriceSheet()}
         canSetCustomGas={canSetCustomGas}
         unavailableReason={customGasPricesUnavailableReason}
@@ -936,27 +965,29 @@ const Estimation = ({
           flexbox.directionRow,
           flexbox.alignCenter,
           flexbox.justifySpaceBetween,
-          spacings.mbSm
+          spacings.mbTy,
+          { height: FEE_HEADER_BUTTON_SIZE }
         ]}
       >
-        <Text fontSize={16} weight="medium" numberOfLines={1} style={flexbox.flex1}>
+        <Text
+          fontSize={16}
+          weight="semiBold"
+          numberOfLines={1}
+          style={[flexbox.flex1, spacings.plTy]}
+        >
           {estimationTitle}
         </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           {renderFeeSpeedSelect()}
           {signAccountOpState.canAccountBroadcastByItself && (
             <>
-              {/* Only separates the speed select from the gear, so it goes away with the select */}
-              {!!selectedFee && <View style={[styles.feeHeaderDivider, spacings.mhSm]} />}
-              <HoverablePressable
+              <IconButton
                 onPress={openAdvancedOptions}
-                hitSlop={8}
-                accessibilityRole="button"
+                style={!!selectedFee && spacings.mlTy}
                 accessibilityLabel={t('Advanced fee settings')}
                 testID="advanced-options-button"
-              >
-                <SettingsIcon width={20} height={20} color={theme.secondaryText} />
-              </HoverablePressable>
+                icon={<SettingsIcon width={20} height={20} color={theme.secondaryText} />}
+              />
             </>
           )}
         </View>
@@ -979,11 +1010,14 @@ const Estimation = ({
           sections={feeOptionSelectSections}
           renderSectionHeader={renderFeeOptionSectionHeader}
           containerStyle={spacings.mb0}
+          // A grey pill in the footer, not an outlined field
+          selectStyle={feeSelectStyle}
           value={
             payValue || (isSafeFeePayerChoiceRequired ? chooseSafeFeePayerOption : NO_FEE_OPTIONS)
           }
           disabled={isFeeTokenSelectDisabled}
-          selectStyle={{ backgroundColor: selectBackgroundColor, ...spacings.phSm }}
+          // Every fee option starts with its token's icon. Without one, only a line of text is shown
+          hasRoundIcon={!!payValue}
           defaultValue={payValue ?? undefined}
           withSearch={!!payOptionsPaidByUsOrGasTank.length || !!payOptionsPaidByEOA.length}
           stickySectionHeadersEnabled
@@ -1013,7 +1047,7 @@ const Estimation = ({
       <ServiceFee
         serviceFee={serviceFee}
         paidByNativeValue={paidByNativeValue}
-        nativeFeeOption={nativeFeeOption}
+        feeOption={serviceFeeOption}
       />
       {v1warning && !signAccountOpState.errors.length && (
         <View

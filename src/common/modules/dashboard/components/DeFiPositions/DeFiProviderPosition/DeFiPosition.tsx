@@ -14,6 +14,7 @@ import useTheme from '@common/hooks/useTheme'
 import PerpDetails from '@common/modules/dashboard/components/DeFiPositions/DeFiProviderPosition/PerpDetails'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { generatePositionUrl } from '@common/utils/generatePositionUrl'
 import { openInTab } from '@common/utils/links'
@@ -24,7 +25,7 @@ import Badge from './DeFiPositionHeader/Badge'
 type Props = Omit<PositionsByProvider, 'iconUrl' | 'positions' | 'positionInUSD' | 'source'> &
   Position & {
     providerName: string
-    positionInUSD?: string
+    formattedBalance?: string
   }
 
 const ASSET_TYPE_TO_LABEL = {
@@ -46,7 +47,7 @@ const getMappedType = (type: AssetType) => {
 
 const DeFiPosition: FC<Props> = ({
   chainId,
-  positionInUSD,
+  formattedBalance,
   additionalData,
   assets,
   providerName,
@@ -114,10 +115,8 @@ const DeFiPosition: FC<Props> = ({
         spacings.mhTy,
         spacings.mvMi,
         {
-          borderRadius: 8,
-          borderWidth: 1,
-          borderColor: theme.neutral400,
-          backgroundColor: theme.primaryBackground
+          borderRadius: BORDER_RADIUS_INNER_CARD,
+          backgroundColor: theme.secondaryBackground
         }
       ]}
     >
@@ -168,7 +167,7 @@ const DeFiPosition: FC<Props> = ({
           )}
         </View>
         <Text fontSize={14} weight="semiBold" style={[spacings.ml, { flexShrink: 0 }]}>
-          {positionInUSD || '$-'}
+          {formattedBalance || '$-'}
         </Text>
       </View>
       <PerpDetails additionalData={additionalData} />

@@ -1,13 +1,15 @@
 import React, { useMemo } from 'react'
 import { StyleProp, View, ViewStyle } from 'react-native'
 
-import SkeletonLoader from '@common/components/SkeletonLoader'
-import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import DashboardBalance, {
   BALANCE_HEIGHT
 } from '@common/modules/dashboard/components/DashboardBalance'
 import DashboardHeader from '@common/modules/dashboard/components/DashboardHeader'
+import {
+  OVERVIEW_CARD_PADDING,
+  OVERVIEW_CARD_RADIUS
+} from '@common/modules/dashboard/components/DashboardOverview/DashboardOverview'
 import { OverviewBackground } from '@common/modules/dashboard/components/DashboardOverview/OverviewBackground'
 import RefreshIcon from '@common/modules/dashboard/components/DashboardOverview/RefreshIcon'
 import Routes from '@common/modules/dashboard/components/Routes'
@@ -17,10 +19,10 @@ import {
   isCachedDashboardBalanceStale
 } from '@common/modules/dashboard/helpers/dashboardBalanceCache'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import { DASHBOARD_EDGE_STYLE } from '@common/modules/dashboard/helpers/dashboardEdge'
 
 interface Props {
   /**
@@ -30,10 +32,6 @@ interface Props {
   contentContainerStyle?: StyleProp<ViewStyle>
 }
 
-import type { IFeatureFlagsController } from '@ambire-common/interfaces/featureFlags'
-
-const selectTokenPricesEnabled = (state: IFeatureFlagsController) => state.flags?.tokenPrices
-
 // Instant placeholder shown while the data-heavy controllers load
 const selectAccount = (state: AllControllersMappingType['SelectedAccountController']) =>
   state.account
@@ -41,10 +39,6 @@ const selectAccount = (state: AllControllersMappingType['SelectedAccountControll
 const DashboardShell = ({ contentContainerStyle }: Props) => {
   const { state: account } = useController('SelectedAccountController', selectAccount)
   const { isPrivacyModeEnabled } = useController('WalletStateController').state
-  const { state: isTokenPricesEnabled } = useController(
-    'FeatureFlagsController',
-    selectTokenPricesEnabled
-  )
 
   // Read synchronously so the shell paints the last-known balance on its first render.
   // Keyed on the current address (and TTL-checked), so a value from another account
@@ -61,14 +55,16 @@ const DashboardShell = ({ contentContainerStyle }: Props) => {
 
   return (
     <>
-      <View style={[spacings.phSm, spacings.mbTy]}>
+      <View style={[DASHBOARD_EDGE_STYLE, spacings.mbTy]}>
         <View
           style={[
-            common.borderRadiusPrimary,
-            spacings.ptTy,
-            isMobile ? spacings.phTy : spacings.phSm,
+            {
+              borderRadius: OVERVIEW_CARD_RADIUS,
+              paddingTop: OVERVIEW_CARD_PADDING,
+              paddingHorizontal: OVERVIEW_CARD_PADDING
+            },
             // Not a variable but makes it match DashboardOverview exactly 1:1
-            { paddingBottom: 14 },
+            { paddingBottom: 18 },
             { overflow: 'hidden' }
           ]}
         >
@@ -76,13 +72,12 @@ const DashboardShell = ({ contentContainerStyle }: Props) => {
           <View style={{ zIndex: 2 }}>
             <DashboardHeader />
             <View style={[flexbox.alignCenter, spacings.pt]}>
-              <View style={[{ height: BALANCE_HEIGHT }, flexbox.center, spacings.mbMi]}>
+              <View style={[{ height: BALANCE_HEIGHT }, flexbox.center, spacings.mb]}>
                 <DashboardBalance
                   variant={showBalanceSkeleton ? 'skeleton' : 'cached'}
                   totalAmount={cachedBalance?.totalBalance || 0}
                   color="#FFFFFF"
                   isPrivacyModeEnabled={isPrivacyModeEnabled}
-                  isTokenPricesEnabled={isTokenPricesEnabled}
                   badge={
                     !showBalanceSkeleton && isCachedBalanceStale ? (
                       <View style={spacings.mrTy}>
@@ -92,17 +87,12 @@ const DashboardShell = ({ contentContainerStyle }: Props) => {
                   }
                 />
               </View>
-              {/* The gas-tank balance is never cached, so it always loads as a skeleton.
-              Matches the GasTankButton loading skeleton and the balance block's margin. */}
-              <View style={spacings.mb}>
-                <SkeletonLoader lowOpacity width={80} height={26} borderRadius={12} />
-              </View>
               <Routes />
             </View>
           </View>
         </View>
       </View>
-      <View style={[contentContainerStyle, spacings.phSm, { paddingRight: 16 }]}>
+      <View style={[contentContainerStyle, DASHBOARD_EDGE_STYLE]}>
         <TokensSkeleton />
       </View>
     </>

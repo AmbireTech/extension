@@ -2,7 +2,7 @@ import React, { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import BatchIcon from '@common/assets/svg/BatchIcon'
 import BatchIconAnimated from '@common/components/BatchIconAnimated'
 import Button from '@common/components/Button'
@@ -11,13 +11,12 @@ import LayoutWrapper from '@common/components/LayoutWrapper'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
+import AccountHeaderCard from '@common/modules/dashboard/components/AccountHeaderCard'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
-import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
-import Header from '@common/modules/header/components/Header'
 import { HeaderWithTitle } from '@common/modules/header/components/Header/Header'
-import spacings, { SPACING_MD, SPACING_TY } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_LG, SPACING_TY } from '@common/styles/spacings'
+import common, { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { getUiType } from '@common/utils/uiType'
@@ -31,7 +30,7 @@ type Props = {
   onSecondaryButtonPress: () => void
 }
 
-const { isRequestWindow, isPopup } = getUiType()
+const { isRequestWindow } = getUiType()
 
 const BatchAdded: FC<Props> = ({
   title,
@@ -46,7 +45,6 @@ const BatchAdded: FC<Props> = ({
   const { isNarrowWebLayout } = useCompactLayout()
 
   const isWideWebLayout = isWeb && !isNarrowWebLayout
-  const buttonSize = isWideWebLayout ? 'smaller' : 'regular'
 
   const secondaryButton = (
     <Button
@@ -56,11 +54,11 @@ const BatchAdded: FC<Props> = ({
       text={secondaryButtonText}
       textStyle={spacings.mlMi}
       testID="add-more-button"
-      size={buttonSize}
+      size="regular"
       childrenPosition="left"
-      style={isWideWebLayout ? spacings.mrLg : flexbox.flex1}
+      style={isWideWebLayout ? spacings.mr : flexbox.flex1}
     >
-      <AddCircularIcon width={24} height={24} color={theme.primaryText} />
+      <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
     </Button>
   )
 
@@ -68,9 +66,10 @@ const BatchAdded: FC<Props> = ({
     <Button
       onPress={onPrimaryButtonPress}
       hasBottomSpacing={false}
-      textStyle={spacings.phTy}
+      // Only where the button is as wide as its label, as it shrinks the label in a 50:50 row
+      textStyle={isWideWebLayout ? spacings.phTy : undefined}
       text={primaryButtonText}
-      size={buttonSize}
+      size="regular"
       style={isWideWebLayout ? {} : flexbox.flex1}
       testID="go-dashboard-button"
     />
@@ -84,21 +83,16 @@ const BatchAdded: FC<Props> = ({
       {/* Same header as the Send and Swap & Bridge screens this is shown after */}
       {isMobile ? (
         <HeaderWithTitle title={t('Batch')} withBackButton={false} />
-      ) : isPopup ? (
-        <Header.Wrapper containerStyle={spacings.ptSm}>
-          <Header.AccountData />
-          <Header.Logo withOG />
-        </Header.Wrapper>
       ) : (
-        <ActionHeader />
+        <AccountHeaderCard style={isNarrowWebLayout && spacings.mbSm} />
       )}
       <View
         style={[
-          spacings.phSm,
+          spacings.ph,
           flexbox.flex1,
           flexbox.alignCenter,
           // In a narrow view the header already spaces the content like on mobile
-          isWeb && !isNarrowWebLayout && spacings.ptMd,
+          isWeb && !isNarrowWebLayout && spacings.pt,
           // In a narrow view the footer pads its own bottom edge
           isWeb && !isNarrowWebLayout && spacings.pbSm
         ]}
@@ -110,7 +104,7 @@ const BatchAdded: FC<Props> = ({
           showsVerticalScrollIndicator={false}
         >
           {isWeb && (
-            <Text fontSize={20} weight="medium" style={[spacings.mbMd, text.center]}>
+            <Text fontSize={20} weight="medium" style={[spacings.mb, text.center]}>
               {title}
             </Text>
           )}
@@ -121,7 +115,7 @@ const BatchAdded: FC<Props> = ({
           <Text
             weight="medium"
             appearance="secondaryText"
-            style={[text.center, { marginBottom: SPACING_MD * 2 }]}
+            style={[text.center, { marginBottom: SPACING_LG }]}
           >
             {t('You are saving on gas fees compared to sending\nindividually.')}
           </Text>
@@ -133,13 +127,14 @@ const BatchAdded: FC<Props> = ({
               spacings.mb,
               spacings.pvTy,
               {
-                borderRadius: 64,
-                backgroundColor: theme.primaryAccent100
+                // The 24 icon plus 8 above and below: a 40 pill
+                borderRadius: getPillRadius(40),
+                backgroundColor: theme.accentTint
               }
             ]}
           >
-            <BatchIcon width={24} height={24} color={theme.primaryAccent300} />
-            <Text style={[spacings.mlSm]} color={theme.primaryAccent300}>
+            <BatchIcon width={24} height={24} color={theme.primaryAccent} />
+            <Text style={[spacings.mlSm]} color={theme.primaryAccent}>
               {callsCount === 1
                 ? t('1 transaction in batch')
                 : t('{{ callsCount }} transactions in batch', { callsCount })}

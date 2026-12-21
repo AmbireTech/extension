@@ -55,7 +55,6 @@ const BNB_CHAIN: RelayerNetwork = {
   feeOptions: { is1559: true },
   has7702: true,
   smartAccounts: {
-    hasRelayer: true,
     erc4337: {
       enabled: false,
       hasPaymaster: true,
@@ -179,7 +178,6 @@ describe('getBuildTimeNetworks', () => {
   it('maps the smart account settings benzin needs to resolve a user operation', () => {
     const bnbChain = mapOne(BNB_CHAIN)
 
-    expect(bnbChain.hasRelayer).toBe(true)
     expect(bnbChain.isSAEnabled).toBe(true)
     expect(bnbChain.has7702).toBe(true)
     expect(bnbChain.erc4337).toEqual({
@@ -206,11 +204,9 @@ describe('getBuildTimeNetworks', () => {
     expect(mapOne(BNB_CHAIN).predefined).toBe(true)
   })
 
-  it('covers the chains that are missing from the networks predefined in ambire-common', () => {
+  it('uses the chains of the relayer config instead of the networks predefined in ambire-common', () => {
     const networks = getBuildTimeNetworks({ '56': BNB_CHAIN, '100': GNOSIS, '43114': AVALANCHE })
-    const predefinedChainIds = predefinedNetworks.map((network) => network.chainId)
 
-    expect(predefinedChainIds).not.toContain(100n)
-    expect(networks.map((network) => network.chainId)).toContain(100n)
+    expect(networks.map((network) => network.chainId)).toEqual([56n, 100n, 43114n])
   })
 })

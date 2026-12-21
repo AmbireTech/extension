@@ -78,13 +78,14 @@ const TextArea = ({
     return onBlur(e)
   }
 
+  // A valid value keeps the neutral outline, like `Input`: only the label under the field says so
   const inputWrapperStyles = [
     styles.inputWrapper,
     {
-      backgroundColor: theme.secondaryBackground,
-      borderColor: theme.secondaryBorder
+      backgroundColor: theme.primaryBackground,
+      borderColor: theme.fieldBorder
     },
-    isValid && { borderColor: theme.successDecorative },
+    isFocused && { borderColor: theme.primaryAccent },
     !!error && { borderColor: theme.errorDecorative },
     disabled && styles.disabled,
     inputWrapperStyle
@@ -113,6 +114,8 @@ const TextArea = ({
             ref={setAutoFocusInputRef}
             autoFocus={nativeAutoFocus}
             value={value}
+            // Matches `Text`, which ignores the system's text size setting
+            allowFontScaling={false}
             {...rest}
             style={[
               { textAlignVertical: 'top' },

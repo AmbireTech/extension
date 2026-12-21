@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 import { Controller } from 'react-hook-form'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { isValidPassword } from '@ambire-common/services/validations'
-import KeyStoreIcon from '@common/assets/svg/KeyStoreIcon'
+import ShieldLockIcon from '@common/assets/svg/ShieldLockIcon'
 import BottomSheet from '@common/components/BottomSheet'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import Input from '@common/components/Input'
 import InputPassword from '@common/components/InputPassword'
@@ -14,7 +14,6 @@ import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import { NEW_PASSWORD_AUTOFILL_PROPS } from '@common/constants/textInput'
-import useTheme from '@common/hooks/useTheme'
 import PasswordConfirmation from '@common/modules/settings/components/PasswordConfirmation'
 import { UseChangeKeystorePasswordReturn } from '@common/modules/settings/hooks/useChangeKeystorePassword'
 import spacings from '@common/styles/spacings'
@@ -41,8 +40,7 @@ const ChangeKeystorePassword: React.FC<Props> = ({
   submitButton
 }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
-  const { ref: modalRef, open: openModal, close: closeModal } = useModalize()
+  const { ref: modalRef, open: openModal, close: closeModal } = useSheetRef()
   const { control, errors, newPassword, status } = form
   const {
     handleChangeKeystorePassword,
@@ -109,7 +107,6 @@ const ChangeKeystorePassword: React.FC<Props> = ({
                 (t('Please fill in at least 8 characters for password.') as string)
               }
               containerStyle={spacings.mbTy}
-              inputWrapperStyle={{ backgroundColor: theme.tertiaryBackground }}
               onSubmitEditing={handleChangeKeystorePassword}
             />
           )}
@@ -134,7 +131,6 @@ const ChangeKeystorePassword: React.FC<Props> = ({
               error={errors.confirmNewPassword && (t("The new passwords don't match.") as string)}
               autoCorrect={false}
               containerStyle={spacings.mbXl}
-              inputWrapperStyle={{ backgroundColor: theme.tertiaryBackground }}
               onSubmitEditing={handleChangeKeystorePassword}
             />
           )}
@@ -161,7 +157,6 @@ const ChangeKeystorePassword: React.FC<Props> = ({
           onCustomSubmit={changePassword}
           onPasswordConfirmed={changePassword}
           onBiometricsConfirmed={changePasswordAfterBiometrics}
-          onBackButtonPress={closeConfirmation}
           text={t('Please enter your current password to change it.')}
           submitText={t('Change password')}
           isSubmitting={status === 'LOADING'}
@@ -185,7 +180,7 @@ const ChangeKeystorePassword: React.FC<Props> = ({
         {/* The gap to the button below. On the web it sits under the centred content, on mobile
         the sheet is only as tall as what is in it, so this is the whole of the breathing room */}
         <View style={[flexbox.flex1, flexbox.center, spacings.mbLg]}>
-          <KeyStoreIcon style={[flexbox.alignSelfCenter, spacings.mbXl]} />
+          <ShieldLockIcon style={[flexbox.alignSelfCenter, spacings.mbXl]} />
           <Text fontSize={16} style={text.center} appearance="secondaryText">
             {successText}
           </Text>

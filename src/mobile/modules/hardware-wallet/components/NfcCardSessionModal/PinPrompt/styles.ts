@@ -39,7 +39,7 @@ const getStyles = (theme: ThemeProps) =>
       width: DOT_SIZE,
       height: DOT_SIZE,
       borderRadius: DOT_SIZE / 2,
-      backgroundColor: theme.tertiaryBackground
+      backgroundColor: theme.fill
     },
     dotFilled: {
       backgroundColor: theme.primaryText
@@ -65,7 +65,7 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.center
     },
     keyPressHighlight: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       borderRadius: KEY_SIZE / 2,
       backgroundColor: hexToRgba(theme.primaryText, KEY_PRESSED_OPACITY)
     }

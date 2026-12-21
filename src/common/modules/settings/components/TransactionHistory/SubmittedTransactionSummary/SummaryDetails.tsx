@@ -5,6 +5,7 @@ import { Network } from '@ambire-common/interfaces/network'
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
+import { useBottomSheetSidePadding } from '@common/components/BottomSheet/BottomSheetContext'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import NetworkIcon from '@common/components/NetworkIcon'
 import SkeletonLoader from '@common/components/SkeletonLoader'
@@ -17,11 +18,9 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import PendingTokenSummary from '@common/modules/sign-account-op/components/PendingTokenSummary'
-import TransactionSummary, {
-  sizeMultiplier
-} from '@common/modules/sign-account-op/components/TransactionSummary'
+import TransactionSummary from '@common/modules/sign-account-op/components/TransactionSummary'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { openInTab } from '@common/utils/links'
@@ -41,6 +40,7 @@ import getStyles from './styles'
 import { DisplayBalanceChange, Props, SubmittedAccountOpLike } from './types'
 
 import type { IrCall } from '@ambire-common/libs/humanizer/interfaces'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const SummaryDetails = ({
   submittedAccountOp,
@@ -55,6 +55,8 @@ const SummaryDetails = ({
 }) => {
   const { isNarrowWebLayout, isCompactLayout } = useCompactLayout()
   const { styles, theme } = useTheme(getStyles)
+  // The sheet leaves its side padding to the content, so the footer's border spans its width
+  const sidePadding = useBottomSheetSidePadding()
   const { t } = useTranslation()
   const { addToast } = useToast()
   const submittedDate = useMemo(
@@ -94,11 +96,16 @@ const SummaryDetails = ({
       submittedAccountOp.status === AccountOpStatus.Success ||
       submittedAccountOp.status === AccountOpStatus.Failure) &&
     !!submittedAccountOp.txnId
-  const openCallExplorer = async (callTxnId?: string) => {
-    if (!callTxnId || !network.explorerUrl) return
+  const getCallExplorerLink = (callTxnId?: string) =>
+    callTxnId ? getExplorerLink(network.explorerUrl, `tx/${callTxnId}`) : null
+  /** Returns undefined when the call has no explorer link, so no press handler is set. */
+  const getCallExplorerPressHandler = (callTxnId?: string) => {
+    const callExplorerLink = getCallExplorerLink(callTxnId)
+    if (!callExplorerLink) return undefined
 
-    const explorerUrl = network.explorerUrl.replace(/\/$/, '')
-    await openInTab({ url: `${explorerUrl}/tx/${callTxnId}` })
+    return () => {
+      void openInTab({ url: callExplorerLink })
+    }
   }
 
   const renderBalanceChangesCard = (title: string, changes: DisplayBalanceChange[]) => (
@@ -158,9 +165,7 @@ const SummaryDetails = ({
         spacings.pvSm,
         {
           backgroundColor: theme.secondaryBackground,
-          borderWidth: 1,
-          borderColor: theme.secondaryBorder,
-          ...common.borderRadiusPrimary
+          borderRadius: BORDER_RADIUS_CARD
         }
       ]}
     >
@@ -172,7 +177,7 @@ const SummaryDetails = ({
   )
 
   return (
-    <View style={spacings.phSm}>
+    <View style={{ paddingHorizontal: sidePadding }}>
       <View style={styles.modalSection} testID="activity-transaction-details-step">
         <Text appearance="tertiaryText" weight="medium" style={spacings.mbSm}>
           {t('Transaction details')}
@@ -181,14 +186,14 @@ const SummaryDetails = ({
           humanizedCalls.map((call: IrCall, i) => (
             <TransactionSummary
               key={`${submittedAccountOp.id}-${i}-${call.txnId}-${call.id}`}
-              style={{ marginBottom: SPACING_SM * sizeMultiplier[size] }}
+              style={{ marginBottom: SPACING_SM }}
               call={call}
               chainId={submittedAccountOp.chainId}
               type="benzin"
               enableExpand={defaultType === 'full-info'}
               size={size}
               rightIcon={
-                submittedAccountOp.calls[i]?.txnId && network.explorerUrl ? (
+                getCallExplorerLink(submittedAccountOp.calls[i]?.txnId) ? (
                   <View
                     dataSet={createGlobalTooltipDataSet({
                       id: `call-open-explorer-${submittedAccountOp.id}-${i}`,
@@ -204,13 +209,7 @@ const SummaryDetails = ({
                 submittedAccountOp.identifiedBy.type === 'MultipleTxns' &&
                 submittedAccountOp.calls[i]?.txnId === undefined
               }
-              onRightIconPress={
-                submittedAccountOp.calls[i]?.txnId && network.explorerUrl
-                  ? () => {
-                      void openCallExplorer(submittedAccountOp.calls[i]?.txnId)
-                    }
-                  : undefined
-              }
+              onRightIconPress={getCallExplorerPressHandler(submittedAccountOp.calls[i]?.txnId)}
             />
           ))}
         {!isDelegationTxn && !humanizedCalls.length && <SkeletonLoader width="100%" height={112} />}
@@ -265,9 +264,7 @@ const SummaryDetails = ({
                   spacings.pvSm,
                   {
                     backgroundColor: theme.secondaryBackground,
-                    borderWidth: 1,
-                    borderColor: theme.secondaryBorder,
-                    ...common.borderRadiusPrimary
+                    borderRadius: BORDER_RADIUS_CARD
                   }
                 ]}
               >

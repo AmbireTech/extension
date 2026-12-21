@@ -1,21 +1,24 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { Account as AccountInterface } from '@ambire-common/interfaces/account'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import DragIndicatorIcon from '@common/assets/svg/DragIndicatorIcon'
 import SyncIcon from '@common/assets/svg/SyncIcon'
 import AccountKeysBottomSheet from '@common/components/AccountKeysBottomSheet'
 import AccountsTabs, { AccountsTab } from '@common/components/AccountsTabs'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
-import { PanelBackButton, PanelTitle } from '@common/components/Panel/Panel'
+import { PanelTitle } from '@common/components/Panel/Panel'
+import RemoveAccountBottomSheet from '@common/components/RemoveAccountBottomSheet'
+import SafeActivationBottomSheet from '@common/components/SafeActivationBottomSheet'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Search from '@common/components/Search'
 import Text from '@common/components/Text'
-import { isPrivacyPoolsEnabled, isPrivacyPoolsSupported } from '@common/config/env'
+import { isPrivacyPoolsSupported } from '@common/config/env'
 import useAccountsList from '@common/hooks/useAccountsList'
 import useController from '@common/hooks/useController'
 import useElementSize from '@common/hooks/useElementSize'
@@ -28,14 +31,15 @@ import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import Account from '@common/modules/account-select/components/Account'
 import AddAccount from '@common/modules/account-select/components/AddAccount'
+import AddPrivacyPoolsAccountBottomSheet from '@common/modules/account-select/components/AddPrivacyPoolsAccountBottomSheet'
 import SyncBottomSheet from '@common/modules/app-data-sync/components/SyncBottomSheet'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
-import AccountDeploySettingsBottomSheet from '@common/modules/settings/components/AccountDeploySettingsBottomSheet'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import PrivacyPoolsAccountRow from '@web/modules/privacy-pools/components/PrivacyPoolsAccountRow'
+import PrivacyPoolsAccountsEmptyState from '@web/modules/privacy-pools/components/PrivacyPoolsAccountsEmptyState'
 import AccountSmartSettingsBottomSheet from '@web/modules/settings/components/Accounts/AccountSmartSettingsBottomSheet'
 import SettingsPageHeader from '@web/modules/settings/components/SettingsPageHeader'
 import { SettingsRoutesContext } from '@web/modules/settings/contexts/SettingsRoutesContext'
@@ -51,12 +55,48 @@ const DRAG_ICON_WIDTH = 12.5
 // Its padding on both sides plus the icon
 const DRAG_HANDLE_WIDTH = SPACING_SM * 2 + DRAG_ICON_WIDTH
 
+/** The handle a row of the draggable list is dragged by */
+const DragHandle = React.memo(
+  ({
+    isDragging,
+    listeners,
+    attributes
+  }: {
+    isDragging: boolean
+    listeners: any
+    attributes: any
+  }) => {
+    const { theme } = useTheme()
+
+    return (
+      <div {...listeners} {...attributes}>
+        <Pressable
+          style={[
+            flexbox.alignCenter,
+            flexbox.justifyCenter,
+            spacings.pvMi,
+            spacings.phSm,
+            spacings.mbMi,
+            // @ts-expect-error: Web style
+            { cursor: 'grab', touchAction: 'manipulation' }
+          ]}
+        >
+          <DragIndicatorIcon
+            color={isDragging ? theme.primaryAccent : theme.iconPrimary}
+            width={DRAG_ICON_WIDTH}
+          />
+        </Pressable>
+      </div>
+    )
+  }
+)
+
 const AccountsSettingsScreen = () => {
   const { t } = useTranslation()
   const {
     accounts,
     control,
-    search,
+    debouncedSearch,
     isFiltered,
     keyExtractor,
     getItemLayout,
@@ -68,44 +108,48 @@ const AccountsSettingsScreen = () => {
     selectPrivacyPoolsAccountId
   )
   const { dispatch: privacyPoolsDispatch } = useController('PrivacyPoolsController')
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const accountsContainerRef = useRef(null)
   const { minElementWidthSize, maxElementWidthSize } = useElementSize(accountsContainerRef)
   const { setCurrentSettingsPage } = useContext(SettingsRoutesContext)
   const { navigate } = useNavigation()
   const { dispatch: accountsDispatch } = useController('AccountsController')
-  const { dispatch: mainDispatch } = useController('MainController')
   const { theme } = useTheme()
   const {
     ref: sheetRefExportImportKey,
     open: openExportImportKey,
     close: closeExportImportKey
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: sheetRefRemoveAccount,
     open: openRemoveAccount,
     close: closeRemoveAccount
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: sheetRefRemovePrivacyPoolsAccount,
     open: openRemovePrivacyPoolsAccount,
     close: closeRemovePrivacyPoolsAccount
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: syncSheetRef,
     open: openSyncBottomSheet,
     close: closeSyncBottomSheet
-  } = useModalize()
+  } = useSheetRef()
+  const {
+    ref: privacyPoolsSheetRef,
+    open: openPrivacyPoolsBottomSheet,
+    close: closePrivacyPoolsBottomSheet
+  } = useSheetRef()
   const {
     ref: sheetRefAccountSmartSettings,
     open: openAccountSmartSettings,
     close: closeAccountSmartSettings
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: sheetRefAccountDeploySettings,
     open: openAccountDeploySettings,
     close: closeAccountDeploySettings
-  } = useModalize()
+  } = useSheetRef()
 
   useEffect(() => {
     setCurrentSettingsPage('accounts')
@@ -123,10 +167,16 @@ const AccountsSettingsScreen = () => {
   const [activeTab, setActiveTab] = useState<AccountsTab>(
     privacyPoolsAccountId ? 'private' : 'public'
   )
+  const isPrivateTabOpen = isPrivacyPoolsSupported && activeTab === 'private'
   // The order a drag left the list in, shown until the controller sends the reordered accounts
   const [draggedOrder, setDraggedOrder] = useState<{
     from: AccountInterface[]
     order: AccountInterface[]
+  } | null>(null)
+  // The same for the Privacy Pools accounts
+  const [draggedPrivacyPoolsOrder, setDraggedPrivacyPoolsOrder] = useState<{
+    from: PrivacyPoolsAccountDisplay[]
+    order: PrivacyPoolsAccountDisplay[]
   } | null>(null)
   const clearAccountSettingsAccount = useCallback(() => setAccountSettingsAccount(null), [])
 
@@ -191,18 +241,7 @@ const AccountsSettingsScreen = () => {
     [setExportImportAccount, setAccountSettingsAccount, setAccountToRemove]
   )
 
-  const removeAccount = useCallback(() => {
-    if (!accountToRemove) return
-
-    mainDispatch({
-      type: 'method',
-      params: {
-        method: 'removeAccount',
-        args: [accountToRemove.addr]
-      }
-    })
-    closeRemoveAccount()
-  }, [accountToRemove, mainDispatch, closeRemoveAccount])
+  const clearAccountToRemove = useCallback(() => setAccountToRemove(null), [])
 
   const cancelRemovePrivacyPoolsAccount = useCallback(() => {
     setPrivacyPoolsAccountToRemove(null)
@@ -219,29 +258,74 @@ const AccountsSettingsScreen = () => {
     cancelRemovePrivacyPoolsAccount()
   }, [cancelRemovePrivacyPoolsAccount, privacyPoolsAccountToRemove, privacyPoolsDispatch])
 
-  // Not draggable: their order is not stored and they have no address to key them by
+  // Any newer list from the controller already carries the drag, or replaces it
+  const displayedPrivacyPoolsAccounts =
+    draggedPrivacyPoolsOrder?.from === privacyPoolsAccounts
+      ? draggedPrivacyPoolsOrder.order
+      : privacyPoolsAccounts
+  // Filtered by the debounced search, like the regular ones, so this follows the same value
+  const isPrivacyPoolsFiltered = !!debouncedSearch.trim()
   const filteredPrivacyPoolsAccounts = useMemo(
-    () => filterPrivacyPoolsAccountsBySearch(privacyPoolsAccounts, search, t('Privacy Pools')),
-    [privacyPoolsAccounts, search, t]
+    () => filterPrivacyPoolsAccountsBySearch(displayedPrivacyPoolsAccounts, debouncedSearch, t),
+    [displayedPrivacyPoolsAccounts, debouncedSearch, t]
+  )
+
+  const handlePrivacyPoolsAccountDragEnd = useCallback(
+    (fromIndex: number, toIndex: number) => {
+      if (fromIndex === toIndex) return
+
+      const updated = [...displayedPrivacyPoolsAccounts]
+      const [moved] = updated.splice(fromIndex, 1)
+      updated.splice(toIndex, 0, moved!)
+      setDraggedPrivacyPoolsOrder({ from: privacyPoolsAccounts, order: updated })
+
+      privacyPoolsDispatch({
+        type: 'method',
+        params: { method: 'reorderAccounts', args: [{ fromIndex, toIndex }] }
+      })
+    },
+    [displayedPrivacyPoolsAccounts, privacyPoolsAccounts, privacyPoolsDispatch]
   )
 
   const renderPrivacyPoolsAccount = useCallback(
-    ({ item: privacyPoolsAccount }: { item: PrivacyPoolsAccountDisplay }) => (
+    (
+      privacyPoolsAccount: PrivacyPoolsAccountDisplay,
+      index: number,
+      isDragging: boolean,
+      listeners: any,
+      attributes: any
+    ) => (
       <View
         style={[
+          flexbox.flex1,
+          flexbox.directionRow,
+          flexbox.alignCenter,
           spacings.mbTy,
-          spacings.plSm,
-          { backgroundColor: theme.secondaryBackground, borderRadius: BORDER_RADIUS_PRIMARY }
+          // As wide as the hidden drag handle, so the content stays in place
+          isPrivacyPoolsFiltered && { paddingLeft: DRAG_HANDLE_WIDTH },
+          { backgroundColor: theme.primaryBackground, borderRadius: BORDER_RADIUS_CARD }
         ]}
       >
-        <PrivacyPoolsAccountRow
-          account={privacyPoolsAccount}
-          onRemove={setPrivacyPoolsAccountToRemove}
-          containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
-        />
+        {!isPrivacyPoolsFiltered && (
+          <DragHandle isDragging={isDragging} listeners={listeners} attributes={attributes} />
+        )}
+        <View style={flexbox.flex1}>
+          <PrivacyPoolsAccountRow
+            account={privacyPoolsAccount}
+            onRemove={setPrivacyPoolsAccountToRemove}
+            withRename
+            containerStyle={spacings.mb0}
+          />
+        </View>
       </View>
     ),
-    [theme.secondaryBackground]
+    [isPrivacyPoolsFiltered, theme.primaryBackground]
+  )
+  // Adapts the draggable row renderer to the plain list shown while searching
+  const renderPrivacyPoolsSearchResult = useCallback(
+    ({ item, index }: { item: PrivacyPoolsAccountDisplay; index: number }) =>
+      renderPrivacyPoolsAccount(item, index, false, undefined, undefined),
+    [renderPrivacyPoolsAccount]
   )
 
   const renderItem = useCallback(
@@ -262,30 +346,13 @@ const AccountsSettingsScreen = () => {
             // As wide as the hidden drag handle, so the content stays in place
             isFiltered && { paddingLeft: DRAG_HANDLE_WIDTH },
             {
-              backgroundColor: theme.secondaryBackground,
-              borderRadius: BORDER_RADIUS_PRIMARY
+              backgroundColor: theme.primaryBackground,
+              borderRadius: BORDER_RADIUS_CARD
             }
           ]}
         >
           {!isFiltered && (
-            <div {...listeners} {...attributes}>
-              <Pressable
-                style={[
-                  flexbox.alignCenter,
-                  flexbox.justifyCenter,
-                  spacings.pvMi,
-                  spacings.phSm,
-                  spacings.mbMi,
-                  //@ts-ignore
-                  { cursor: 'grab', touchAction: 'manipulation' }
-                ]}
-              >
-                <DragIndicatorIcon
-                  color={isDragging ? theme.primary : theme.iconPrimary}
-                  width={DRAG_ICON_WIDTH}
-                />
-              </Pressable>
-            </div>
+            <DragHandle isDragging={isDragging} listeners={listeners} attributes={attributes} />
           )}
           <View style={flexbox.flex1}>
             <Account
@@ -293,23 +360,23 @@ const AccountsSettingsScreen = () => {
               maxAccountAddrLength={shortenAccountAddr()}
               options={accountOptions}
               inverseInteractionColors
+              isOnPage
               isSelectable={false}
-              containerStyle={{ ...spacings.mb0, ...spacings.pvTy }}
-              withReceive
+              containerStyle={spacings.mb0}
               onExtraHeightChange={onAccountExtraHeightChange}
+              searchToHighlight={debouncedSearch}
             />
           </View>
         </View>
       )
     },
     [
-      theme.secondaryBackground,
-      theme.primary,
-      theme.iconPrimary,
+      theme.primaryBackground,
       shortenAccountAddr,
       accountOptions,
       onAccountExtraHeightChange,
-      isFiltered
+      isFiltered,
+      debouncedSearch
     ]
   )
   // Adapts the draggable row renderer to the plain list shown while searching
@@ -349,7 +416,7 @@ const AccountsSettingsScreen = () => {
             <Button
               testID="button-sync-with-mobile"
               text={t('Sync with mobile')}
-              type="tertiary"
+              type="secondary"
               size="smaller"
               textStyle={{ fontSize: 12 }}
               style={[spacings.phSm, spacings.mrSm, { height: 40 }, !isHeaderRow && flexbox.flex1]}
@@ -358,7 +425,7 @@ const AccountsSettingsScreen = () => {
               submitOnEnter={false}
               childrenPosition="left"
             >
-              <SyncIcon color={theme.primaryText} width={20} height={20} style={spacings.mrMi} />
+              <SyncIcon color={theme.primaryText} width={20} height={20} />
             </Button>
             <Button
               testID="add-account-modal"
@@ -368,11 +435,12 @@ const AccountsSettingsScreen = () => {
               textStyle={{ fontSize: 12 }}
               style={[spacings.phSm, { height: 40 }, !isHeaderRow && flexbox.flex1]}
               hasBottomSpacing={false}
-              onPress={openBottomSheet as any}
+              // The Private tab adds a Privacy Pools account right away
+              onPress={(isPrivateTabOpen ? openPrivacyPoolsBottomSheet : openBottomSheet) as any}
               submitOnEnter={false}
               childrenPosition="left"
             >
-              <AddCircularIcon color="#fff" width={20} height={20} style={spacings.mrMi} />
+              <PlusCircleIcon color={theme.onAccent} width={20} height={20} />
             </Button>
           </View>
         </>
@@ -381,13 +449,25 @@ const AccountsSettingsScreen = () => {
         {isPrivacyPoolsSupported && (
           <AccountsTabs activeTab={activeTab} onTabChange={setActiveTab} />
         )}
-        {isPrivacyPoolsEnabled && activeTab === 'private' ? (
+        {isPrivateTabOpen ? (
           <ScrollableWrapper
-            type={WRAPPER_TYPES.FLAT_LIST}
+            // Search results are ordered by relevance, so there is no order to rearrange in them
+            type={
+              isPrivacyPoolsFiltered ? WRAPPER_TYPES.FLAT_LIST : WRAPPER_TYPES.DRAGGABLE_FLAT_LIST
+            }
             data={filteredPrivacyPoolsAccounts}
             keyExtractor={privacyPoolsAccountKeyExtractor}
-            renderItem={renderPrivacyPoolsAccount}
-            ListEmptyComponent={<Text>{t('No accounts found')}</Text>}
+            onDragEnd={handlePrivacyPoolsAccountDragEnd}
+            renderItem={renderPrivacyPoolsSearchResult}
+            renderDraggableItem={renderPrivacyPoolsAccount}
+            ListEmptyComponent={
+              // Only without any Privacy Pools account - when the search hides them all, nothing was found
+              privacyPoolsAccounts.length ? (
+                <Text>{t('No accounts found')}</Text>
+              ) : (
+                <PrivacyPoolsAccountsEmptyState onAddPress={openPrivacyPoolsBottomSheet} />
+              )
+            }
           />
         ) : (
           <ScrollableWrapper
@@ -403,7 +483,7 @@ const AccountsSettingsScreen = () => {
           />
         )}
       </View>
-      <AccountDeploySettingsBottomSheet
+      <SafeActivationBottomSheet
         sheetRef={sheetRefAccountDeploySettings}
         closeBottomSheet={closeAccountDeploySettings}
         onClosed={clearAccountSettingsAccount}
@@ -424,53 +504,14 @@ const AccountsSettingsScreen = () => {
         }}
         openAddAccountBottomSheet={openBottomSheet}
         showExportImport
+        removableKeys="all"
       />
-      <BottomSheet
-        id="remove-account-seed-sheet"
-        type="modal"
+      <RemoveAccountBottomSheet
         sheetRef={sheetRefRemoveAccount}
-        closeBottomSheet={() => {
-          setAccountToRemove(null)
-          closeRemoveAccount()
-        }}
-        onBackdropPress={() => {
-          setAccountToRemove(null)
-          closeRemoveAccount()
-        }}
-        scrollViewProps={{ contentContainerStyle: { flex: 1 } }}
-        containerInnerWrapperStyles={{ flex: 1 }}
-        style={{ maxWidth: 432, minHeight: 432, ...spacings.pvLg }}
-      >
-        <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg]}>
-          <PanelBackButton
-            onPress={() => {
-              setAccountToRemove(null)
-              closeRemoveAccount()
-            }}
-            style={spacings.mrSm}
-          />
-          <PanelTitle
-            title={t('Remove {{ label }}', {
-              label: accountToRemove?.preferences?.label || 'account'
-            })}
-            style={text.left}
-          />
-        </View>
-        <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
-          <Text fontSize={16} weight="medium" style={{ ...spacings.mb, textAlign: 'center' }}>
-            {t('Are you sure you want to remove this account?')}
-          </Text>
-        </View>
-        <View style={flexbox.alignCenter}>
-          <Button
-            testID="confirm-remove-account-button"
-            type="danger"
-            style={spacings.mtTy}
-            text={t('Remove account')}
-            onPress={removeAccount}
-          />
-        </View>
-      </BottomSheet>
+        account={accountToRemove}
+        closeBottomSheet={closeRemoveAccount}
+        onClosed={clearAccountToRemove}
+      />
       <BottomSheet
         id="remove-privacy-pools-account-sheet"
         type="modal"
@@ -481,18 +522,19 @@ const AccountsSettingsScreen = () => {
         containerInnerWrapperStyles={{ flex: 1 }}
         style={{ maxWidth: 432, minHeight: 432, ...spacings.pvLg }}
       >
-        <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbLg]}>
-          <PanelBackButton onPress={cancelRemovePrivacyPoolsAccount} style={spacings.mrSm} />
+        <SheetHeaderRow style={spacings.mbLg}>
           <PanelTitle
             title={t('Remove {{ label }}', {
               label: privacyPoolsAccountToRemove?.label || t('account')
             })}
-            style={text.left}
+            style={text.center}
           />
-        </View>
+        </SheetHeaderRow>
         <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
           <Text fontSize={16} weight="medium" style={{ ...spacings.mbSm, textAlign: 'center' }}>
-            {t('Are you sure you want to remove this Privacy Pools account?')}
+            {t('Are you sure you want to remove the Private account from {{seedLabel}}?', {
+              seedLabel: privacyPoolsAccountToRemove?.sourceLabel
+            })}
           </Text>
           <Text fontSize={14} appearance="secondaryText" style={{ textAlign: 'center' }}>
             {t(
@@ -503,6 +545,7 @@ const AccountsSettingsScreen = () => {
         <View style={flexbox.alignCenter}>
           <Button
             testID="confirm-remove-privacy-pools-account-button"
+            hasBottomSpacing={false}
             type="danger"
             style={spacings.mtTy}
             text={t('Remove account')}
@@ -511,6 +554,16 @@ const AccountsSettingsScreen = () => {
         </View>
       </BottomSheet>
       <AddAccount sheetRef={sheetRef} closeBottomSheet={closeBottomSheet} />
+      {isPrivacyPoolsSupported && (
+        <AddPrivacyPoolsAccountBottomSheet
+          // The one nested in `AddAccount` is mounted too, and the ids must differ
+          id="add-privacy-pools-account-sheet"
+          sheetRef={privacyPoolsSheetRef}
+          closeBottomSheet={closePrivacyPoolsBottomSheet}
+          // Closes as the flow moves on to the personalize step
+          onFlowStart={closePrivacyPoolsBottomSheet}
+        />
+      )}
       <SyncBottomSheet
         sheetRef={syncSheetRef}
         closeBottomSheet={closeSyncBottomSheet}

@@ -1,12 +1,12 @@
 import React, { FC, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { ExchangeInfo } from '@ambire-common/libs/portfolio/interfaces'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import ManifestImage from '@common/components/ManifestImage'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
 import Text from '@common/components/Text'
@@ -14,12 +14,12 @@ import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
 type Props = {
-  handleClose: ReturnType<typeof useModalize>['close']
+  handleClose: ReturnType<typeof useSheetRef>['close']
   sheetRef: any
   exchangesToRender: ExchangeInfo[]
 }
@@ -30,7 +30,7 @@ const ExchangeItem = ({ name, image, url }: { name: string; image: string; url: 
     property: 'backgroundColor',
     values: {
       from: theme.secondaryBackground,
-      to: theme.tertiaryBackground
+      to: theme.hoverBackground
     }
   })
 
@@ -44,16 +44,16 @@ const ExchangeItem = ({ name, image, url }: { name: string; image: string; url: 
           ...flexbox.directionRow,
           ...flexbox.alignCenter,
           ...flexbox.justifySpaceBetween,
-          ...spacings.phSm,
+          ...spacings.ph,
           ...spacings.mbTy,
-          borderRadius: BORDER_RADIUS_PRIMARY
+          borderRadius: getPillRadius(BUTTON_HEIGHT)
         }
       ]}
       onPress={() => openInTab({ url })}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-        <ManifestImage isRound size={20} uri={image} />
-        <Text fontSize={14} appearance="secondaryText" weight="medium" style={spacings.mlTy}>
+        <ManifestImage size={20} uri={image} />
+        <Text fontSize={14} appearance="secondaryText" weight="medium" style={spacings.mlSm}>
           {name}
         </Text>
       </View>

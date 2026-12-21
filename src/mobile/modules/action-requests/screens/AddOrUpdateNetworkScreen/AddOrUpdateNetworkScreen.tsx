@@ -3,7 +3,9 @@ import { View } from 'react-native'
 
 import Spinner from '@common/components/Spinner'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
+import { REQUEST_FOOTER_LAYOUT_STYLE } from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
+import DappSafetyBanners from '@common/modules/action-requests/components/DappSafetyBanners'
 import AddChain from '@common/modules/action-requests/components/AddOrUpdateChain/AddChain'
 import AlreadyAddedChain from '@common/modules/action-requests/components/AddOrUpdateChain/AlreadyAddedChain'
 import UpdateChain from '@common/modules/action-requests/components/AddOrUpdateChain/UpdateChain'
@@ -43,6 +45,9 @@ const AddOrUpdateNetworkScreen = () => {
     handlePrimaryButtonPress,
     handleRetryWithDifferentRpcUrl,
     resolveButtonText,
+    updateButtonText,
+    dappSafetyBanners,
+    holdToProceed,
     view
   } = useAddOrUpdateNetwork()
 
@@ -58,12 +63,13 @@ const AddOrUpdateNetworkScreen = () => {
     return (
       <MobileLayoutContainer
         header={<ActionHeader />}
-        footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+        footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
         footer={
           <ActionFooter
             onReject={handleDenyButtonPress}
             onResolve={handleUpdateNetwork}
-            resolveButtonText={t('Update network')}
+            holdToProceed={holdToProceed}
+            resolveButtonText={updateButtonText}
             rejectButtonText={t('Reject')}
             resolveDisabled={
               !areParamsValid ||
@@ -77,6 +83,7 @@ const AddOrUpdateNetworkScreen = () => {
         }
       >
         <MobileLayoutWrapperMainContent withScroll>
+          <DappSafetyBanners banners={dappSafetyBanners} style={spacings.mbLg} />
           <UpdateChain
             handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
             areParamsValid={areParamsValid}
@@ -97,7 +104,7 @@ const AddOrUpdateNetworkScreen = () => {
     return (
       <MobileLayoutContainer
         header={<ActionHeader />}
-        footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+        footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
         footer={
           <ActionFooter
             onReject={undefined}
@@ -125,11 +132,12 @@ const AddOrUpdateNetworkScreen = () => {
   return (
     <MobileLayoutContainer
       header={<ActionHeader />}
-      footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+      footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
       footer={
         <ActionFooter
           onReject={handleDenyButtonPress}
           onResolve={handlePrimaryButtonPress}
+          holdToProceed={holdToProceed}
           resolveButtonText={resolveButtonText}
           resolveDisabled={
             !areParamsValid ||
@@ -143,6 +151,7 @@ const AddOrUpdateNetworkScreen = () => {
       }
     >
       <MobileLayoutWrapperMainContent withScroll>
+        <DappSafetyBanners banners={dappSafetyBanners} style={spacings.mbLg} />
         <AddChain
           handleRetryWithDifferentRpcUrl={handleRetryWithDifferentRpcUrl}
           areParamsValid={areParamsValid}

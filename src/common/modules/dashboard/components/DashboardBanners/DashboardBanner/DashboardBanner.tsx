@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import {
   Action,
@@ -10,6 +9,7 @@ import {
 import BatchIcon from '@common/assets/svg/BatchIcon'
 import SparklesIcon from '@common/assets/svg/SparklesIcon'
 import Banner from '@common/components/Banner'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
@@ -37,12 +37,6 @@ const selectNetworks = (state: AllControllersMappingType['NetworksController']) 
 // `Text` resets the line height whenever it gets a custom font size
 const UPDATE_AVAILABLE_SUBTITLE_STYLE = { ...spacings.mtMi, lineHeight: 18 }
 
-const getBannerStyle = (isSingleRow: boolean, isUpdateAvailable: boolean) => {
-  if (isUpdateAvailable) return { ...spacings.phSm, ...spacings.pvTy }
-
-  return isSingleRow ? spacings.pbTy : undefined
-}
-
 const DashboardBanner = ({
   banner
 }: {
@@ -66,11 +60,16 @@ const DashboardBanner = ({
   const { dispatch: mainDispatch } = useController('MainController')
   const { dispatch: emailVaultDispatch } = useController('EmailVaultController')
   const { dispatch: extensionUpdateDispatch } = useController('ExtensionUpdateController')
-  const { ref: sheetRef, close: closeBottomSheet, open: openBottomSheet } = useModalize()
+  const { ref: sheetRef, close: closeBottomSheet, open: openBottomSheet } = useSheetRef()
   const primaryAction = actions[0]
   const isPendingAccountOp = category === 'pending-to-be-signed-acc-op'
   const isPendingSignatureRequest = banner.id === 'safe-message-request-banner'
   const isSwapAndBridgeStatus = category === 'bridge-in-progress'
+  const bannerActiveRouteId = isSwapAndBridgeStatus ? meta?.activeRouteId : undefined
+  const bannerActiveRouteIds = useMemo(
+    () => (bannerActiveRouteId ? [bannerActiveRouteId] : undefined),
+    [bannerActiveRouteId]
+  )
   const isUpdateAvailable = banner.id === 'update-available'
   const isSingleRow =
     isPendingAccountOp || isPendingSignatureRequest || isSwapAndBridgeStatus || isUpdateAvailable
@@ -102,7 +101,7 @@ const DashboardBanner = ({
     const fontSize = isMobile ? 12 : 14
 
     return (
-      <View style={[flexbox.directionRow, flexbox.alignCenter, { marginTop: 2 }]}>
+      <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         <Text fontSize={fontSize} appearance="secondaryText">
           {t('On')}
         </Text>
@@ -355,7 +354,6 @@ const DashboardBanner = ({
         text={text}
         singleRow={isSingleRow}
         isAccent={isUpdateAvailable}
-        style={getBannerStyle(isSingleRow, isUpdateAvailable)}
         buttonText={primaryAction?.label}
         onCloseIconPress={
           dismissAction && !dismissAction.label ? () => handleActionPress(dismissAction) : undefined
@@ -368,7 +366,7 @@ const DashboardBanner = ({
       />
       <DashboardBannerBottomSheet
         id={String(banner.id)}
-        activeRouteId={isSwapAndBridgeStatus ? meta?.activeRouteId : undefined}
+        activeRouteIds={bannerActiveRouteIds}
         sheetRef={sheetRef}
         closeBottomSheet={closeBottomSheet}
       />

@@ -1,32 +1,41 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, ColorValue, ScrollView, View } from 'react-native'
-import { SvgProps } from 'react-native-svg'
+import { Animated, LayoutChangeEvent, ScrollView, View } from 'react-native'
 
-import AmbireLogoSquare from '@common/assets/svg/AmbireLogoSquare'
-import DiagonalRightArrowIcon from '@common/assets/svg/DiagonalRightArrowIcon'
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
+import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
+import AmbireLogoMono from '@common/assets/svg/AmbireLogoMono'
+import ArrowUpRightIcon from '@common/assets/svg/ArrowUpRightIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
+import PersonPlusIcon from '@common/assets/svg/PersonPlusIcon'
 import ImportJsonIcon from '@common/assets/svg/ImportJsonIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
-import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
+import OneKeyBadgeIcon from '@common/assets/svg/OneKeyBadgeIcon'
+import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import PrivateKeyIcon from '@common/assets/svg/PrivateKeyIcon'
-import ReceiveIcon from '@common/assets/svg/ReceiveIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
-import SafeIcon from '@common/assets/svg/SafeIcon'
+import QrBadgeIcon from '@common/assets/svg/QrBadgeIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
+import SafeLogo from '@common/assets/svg/SafeLogo'
 import SeedPhraseIcon from '@common/assets/svg/SeedPhraseIcon'
+import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
-import ViewOnlyIcon from '@common/assets/svg/ViewOnlyIcon'
-import Button, { BUTTON_HEIGHT } from '@common/components/Button'
+import EyeIcon from '@common/assets/svg/EyeIcon'
+import Button from '@common/components/Button'
 import Panel from '@common/components/Panel'
 import Text from '@common/components/Text'
+import { isAmbireIceEnabled } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import ExpandableImportMethod, {
+  getImportMethodTestID,
+  IMPORT_METHOD_ICON_SLOT_SIZE,
+  ImportMethod
+} from '@common/modules/auth/components/ExpandableImportMethod'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks/useAccountPickerHardwareInit'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import spacings from '@common/styles/spacings'
+import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   TabLayoutContainer,
@@ -38,20 +47,13 @@ import getStyles from './styles'
 
 export const CARD_WIDTH = 400
 const VISIBLE_BUTTONS_COUNT = 6
-const ICON_SLOT_SIZE = 24
 
-type ButtonType = {
-  title: string
-  onPress: () => void
-  icon: React.FC<SvgProps>
-  /**
-   * Icons that fill their whole box (like SafeIcon) must be drawn smaller than the slot
-   * to match the ones that draw a circle inset in it. The slot keeps the labels aligned.
-   */
-  iconSize?: number
-  /** Overrides the icon color, e.g. for a brand mark */
-  iconColor?: ColorValue
+/** An import method that opens into several, instead of going on by itself */
+type ExpandableImportMethodType = Pick<ImportMethod, 'title' | 'icon' | 'iconSize'> & {
+  options: ImportMethod[]
 }
+
+type ButtonType = ImportMethod | ExpandableImportMethodType
 
 const ImportExistingAccountSelectorScreen = () => {
   const { theme } = useTheme(getStyles)
@@ -60,13 +62,9 @@ const ImportExistingAccountSelectorScreen = () => {
 
   const { goToPrevRoute, goToNextRoute } = useOnboardingNavigation()
   const initAccountPicker = useAccountPickerHardwareInit()
-  // Trezor and GridPlus connect from here, as their own windows ask for the device
+  // Trezor connects from here, as its own window asks for the device
   const connectHardwareWallet = useCallback(
-    (
-      type:
-        | 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR'
-        | 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_LATTICE'
-    ) =>
+    (type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR') =>
       initAccountPicker({ type }).catch((error) => {
         // The controller reports its own failures
         console.error('Failed to set the account picker up for the hardware wallet', error)
@@ -74,6 +72,9 @@ const ImportExistingAccountSelectorScreen = () => {
     [initAccountPicker]
   )
   const [showMore, setShowMore] = useState(false)
+  const [expandedMethodTitle, setExpandedMethodTitle] = useState<string | null>(null)
+  // Measured, as it changes when an expandable method in it opens
+  const [moreMethodsHeight, setMoreMethodsHeight] = useState(0)
 
   const animatedHeight = useRef(new Animated.Value(0)).current
   const animatedOpacity = useRef(new Animated.Value(0)).current
@@ -106,9 +107,9 @@ const ImportExistingAccountSelectorScreen = () => {
         onPress: () => {
           goToNextRoute(WEB_ROUTES.importFromMobile)
         },
-        icon: AmbireLogoSquare,
+        icon: AmbireLogoMono,
         // The full Ambire purple, not the logo's default lighter tint
-        iconColor: theme.primary
+        iconColor: theme.brand
       },
       {
         title: 'Private key',
@@ -124,14 +125,17 @@ const ImportExistingAccountSelectorScreen = () => {
         },
         icon: SeedPhraseIcon
       },
-      {
-        title: 'Safe',
-        onPress: () => {
-          goToNextRoute(WEB_ROUTES.safeImport)
-        },
-        icon: SafeIcon,
-        iconSize: 20
-      },
+      ...(isAmbireIceEnabled
+        ? [
+            {
+              title: t('Ambire Ice'),
+              onPress: () => {
+                goToNextRoute(WEB_ROUTES.ambireIceConnect)
+              },
+              icon: AmbireIceBadgeIcon
+            }
+          ]
+        : []),
       {
         title: 'Trezor',
         onPress: () => {
@@ -160,21 +164,52 @@ const ImportExistingAccountSelectorScreen = () => {
         onPress: () => {
           goToNextRoute(WEB_ROUTES.oneKeyConnect)
         },
-        icon: OneKeyIcon
+        icon: OneKeyBadgeIcon
       },
       {
-        title: 'Grid Plus',
+        title: 'GridPlus',
         onPress: () => {
-          void connectHardwareWallet('MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_LATTICE')
+          goToNextRoute(WEB_ROUTES.latticeConnect)
         },
-        icon: GridPlusIcon
+        icon: GridPlusBadgeIcon
+      },
+      {
+        title: 'Safe',
+        icon: SafeLogo,
+        iconSize: 20,
+        options: [
+          // The same text and icons as the Safe options of the add account menu
+          {
+            title: 'Import by address',
+            onPress: () => {
+              goToNextRoute(WEB_ROUTES.safeImportAddress)
+            },
+            icon: PersonPlusIcon,
+            testID: getImportMethodTestID('Safe by address')
+          },
+          {
+            title: 'Import by owner',
+            onPress: () => {
+              goToNextRoute(WEB_ROUTES.safeImportByOwner)
+            },
+            icon: SingleKeyIcon,
+            testID: getImportMethodTestID('Safe by owner')
+          }
+        ]
       },
       {
         title: 'QR-based',
         onPress: () => {
           goToNextRoute(WEB_ROUTES.qrConnect)
         },
-        icon: ReceiveIcon
+        icon: QrBadgeIcon
+      },
+      {
+        title: 'PQ1 (post-quantum)',
+        onPress: () => {
+          goToNextRoute(WEB_ROUTES.pq1Connect)
+        },
+        icon: PQ1BadgeIcon
       },
       {
         title: 'JSON backup file',
@@ -188,10 +223,10 @@ const ImportExistingAccountSelectorScreen = () => {
         onPress: () => {
           goToNextRoute(WEB_ROUTES.viewOnlyAccountAdder)
         },
-        icon: ViewOnlyIcon
+        icon: EyeIcon
       }
     ],
-    [goToNextRoute, addToast, connectHardwareWallet, t, theme.primary]
+    [goToNextRoute, addToast, connectHardwareWallet, t, theme.brand]
   )
 
   useEffect(() => {
@@ -202,52 +237,86 @@ const ImportExistingAccountSelectorScreen = () => {
     }).start()
 
     Animated.timing(animatedHeight, {
-      toValue: showMore
-        ? (buttons.length - VISIBLE_BUTTONS_COUNT) * (BUTTON_HEIGHT + SPACING_SM)
-        : 0,
+      toValue: showMore ? moreMethodsHeight : 0,
       duration: 300,
       useNativeDriver: false
     }).start()
-  }, [animatedHeight, animatedOpacity, showMore, buttons.length])
+  }, [animatedHeight, animatedOpacity, showMore, moreMethodsHeight])
+
+  const handleMoreMethodsLayout = useCallback((event: LayoutChangeEvent) => {
+    setMoreMethodsHeight(event.nativeEvent.layout.height)
+  }, [])
+
+  const toggleExpandedMethod = useCallback((title: string) => {
+    setExpandedMethodTitle((prevTitle) => (prevTitle === title ? null : title))
+  }, [])
 
   const renderImportMethod = useCallback(
-    ({ title, onPress, icon: IconComponent, iconSize = ICON_SLOT_SIZE, iconColor }: ButtonType) => (
-      <Button
-        key={title}
-        type="tertiary"
-        onPress={onPress}
-        testID={`import-method-${title.toLocaleLowerCase().split(' ').join('-')}`}
-        childrenContainerStyle={{
-          ...flexbox.directionRow,
-          ...flexbox.alignCenter,
-          ...flexbox.justifySpaceBetween,
-          ...flexbox.flex1
-        }}
-      >
-        <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-          <View style={[flexbox.center, { width: ICON_SLOT_SIZE, height: ICON_SLOT_SIZE }]}>
-            <IconComponent
-              width={iconSize}
-              height={iconSize}
-              color={iconColor || theme.iconPrimary}
-            />
+    (button: ButtonType) => {
+      if ('options' in button) {
+        return (
+          <ExpandableImportMethod
+            key={button.title}
+            title={button.title}
+            icon={button.icon}
+            iconSize={button.iconSize}
+            options={button.options}
+            isExpanded={expandedMethodTitle === button.title}
+            onToggle={() => toggleExpandedMethod(button.title)}
+          />
+        )
+      }
+
+      const {
+        title,
+        onPress,
+        icon: IconComponent,
+        iconSize = IMPORT_METHOD_ICON_SLOT_SIZE,
+        iconColor
+      } = button
+
+      return (
+        <Button
+          key={title}
+          type="secondary"
+          onPress={onPress}
+          testID={getImportMethodTestID(title)}
+          childrenContainerStyle={{
+            ...flexbox.directionRow,
+            ...flexbox.alignCenter,
+            ...flexbox.justifySpaceBetween,
+            ...flexbox.flex1
+          }}
+        >
+          <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+            <View
+              style={[
+                flexbox.center,
+                { width: IMPORT_METHOD_ICON_SLOT_SIZE, height: IMPORT_METHOD_ICON_SLOT_SIZE }
+              ]}
+            >
+              <IconComponent
+                width={iconSize}
+                height={iconSize}
+                color={iconColor || theme.iconPrimary}
+              />
+            </View>
+            <Text style={spacings.mlSm} fontSize={16} weight="medium">
+              {t(title)}
+            </Text>
           </View>
-          <Text style={spacings.mlSm} fontSize={16} weight="medium">
-            {t(title)}
-          </Text>
-        </View>
-        <RightArrowIcon color={theme.iconPrimary} />
-      </Button>
-    ),
-    [t, theme.iconPrimary]
+          <ChevronRightIcon color={theme.iconPrimary} />
+        </Button>
+      )
+    },
+    [t, theme.iconPrimary, expandedMethodTitle, toggleExpandedMethod]
   )
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent wrapperRef={wrapperRef} contentContainerStyle={spacings.mbLg}>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
           title={t('Select import method')}
@@ -257,8 +326,11 @@ const ImportExistingAccountSelectorScreen = () => {
               {buttons.slice(0, VISIBLE_BUTTONS_COUNT).map(renderImportMethod)}
               <Animated.View
                 style={{ height: animatedHeight, opacity: animatedOpacity, overflow: 'hidden' }}
+                testID="more-import-methods"
               >
-                {buttons.slice(VISIBLE_BUTTONS_COUNT).map(renderImportMethod)}
+                <View onLayout={handleMoreMethodsLayout}>
+                  {buttons.slice(VISIBLE_BUTTONS_COUNT).map(renderImportMethod)}
+                </View>
               </Animated.View>
             </ScrollView>
             {buttons.length > VISIBLE_BUTTONS_COUNT && (
@@ -272,7 +344,8 @@ const ImportExistingAccountSelectorScreen = () => {
                   spacings.prTy,
                   spacings.plSm,
                   {
-                    borderRadius: 50,
+                    // The 20 chevron + 4 above and below
+                    borderRadius: getPillRadius(28),
                     alignSelf: 'center',
                     backgroundColor: animStyle.backgroundColor
                   }
@@ -294,7 +367,7 @@ const ImportExistingAccountSelectorScreen = () => {
                     ]
                   }}
                 >
-                  <DiagonalRightArrowIcon
+                  <ArrowUpRightIcon
                     color={theme.iconPrimary}
                     height={20}
                     width={20}

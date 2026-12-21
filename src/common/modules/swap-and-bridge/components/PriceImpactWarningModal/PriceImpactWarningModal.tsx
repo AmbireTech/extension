@@ -8,7 +8,7 @@ import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import BottomSheet from '@common/components/BottomSheet'
 import Checkbox from '@common/components/Checkbox'
 import DualChoiceWarningModal from '@common/components/DualChoiceWarningModal'
-import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
@@ -76,7 +76,6 @@ const PriceImpactWarningModal: FC<Props> = ({
   acknowledgeHighPriceImpact,
   highPriceImpactOrSlippageWarning
 }) => {
-  const { theme } = useTheme()
   const { t } = useTranslation()
   const [isConfirmed, setIsConfirmed] = useState(false)
   const [isExtremePhraseValid, setIsExtremePhraseValid] = useState(false)
@@ -110,7 +109,9 @@ const PriceImpactWarningModal: FC<Props> = ({
     resetModalState()
   }, [closeBottomSheet, resetModalState])
 
+  // Agreeing to lose money is a commitment, so it gets the same tap as signing
   const acknowledgeWarningWrapped = useCallback(() => {
+    playHaptic('commit')
     acknowledgeHighPriceImpact()
     resetModalState()
   }, [acknowledgeHighPriceImpact, resetModalState])
@@ -139,7 +140,6 @@ const PriceImpactWarningModal: FC<Props> = ({
         type="error"
         description={description}
         primaryButtonText={t('Continue anyway')}
-        secondaryButtonText={t('Cancel')}
         primaryButtonProps={primaryButtonProps}
         onPrimaryButtonPress={acknowledgeWarningWrapped}
         onSecondaryButtonPress={closeBottomSheetWrapped}
@@ -153,13 +153,7 @@ const PriceImpactWarningModal: FC<Props> = ({
           <Checkbox
             label={t('I understand ')}
             value={isConfirmed}
-            labelProps={{
-              fontSize: 16,
-              weight: 'medium',
-              color: theme.errorText
-            }}
-            uncheckedBorderColor={theme.errorDecorative}
-            checkedColor={theme.errorDecorative}
+            isDestructive
             onValueChange={setIsConfirmed}
             style={{ ...spacings.mtLg, ...flexbox.alignCenter }}
           />

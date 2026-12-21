@@ -3,6 +3,7 @@ import React, { useMemo } from 'react'
 import Button, { Props } from '@common/components/Button'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 
 import BaseTokenItem from './BaseTokenItem'
 
@@ -15,12 +16,12 @@ const ClaimButton = ({ textStyle, ...rest }: ClaimButtonProps) => {
   const claimStyles = useMemo(
     () => ({
       container: {
-        backgroundColor: `${String(theme.projectedRewards)}10`,
-        borderColor: theme.projectedRewards,
+        backgroundColor: theme.accentTint,
+        borderColor: theme.accentBorder,
         borderWidth: 1
       },
       text: {
-        color: theme.projectedRewards
+        color: theme.primaryAccent
       }
     }),
     [theme]
@@ -65,7 +66,7 @@ const RewardsTokenItem = ({
           />
         )
       }
-      borderRadius={16}
+      borderRadius={BORDER_RADIUS_CARD}
       wrapperTestID="projected-rewards-asset-button"
     />
   )

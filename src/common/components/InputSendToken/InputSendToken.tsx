@@ -100,10 +100,8 @@ const InputSendToken = ({
 
   return (
     <View style={spacings.mbLg}>
-      <Text weight="regular" fontSize={14} appearance="secondaryText" style={spacings.mbMi}>
-        {t('Enter Amount')}
-      </Text>
       <NumberInput
+        label={t('Enter amount')}
         testID="amount-field"
         onChangeText={handleOnTokenAmountChange}
         containerStyle={spacings.mbMi}
@@ -135,15 +133,17 @@ const InputSendToken = ({
             <View
               style={{
                 backgroundColor: theme.infoBackground,
-                borderRadius: 50,
-                paddingHorizontal: 5,
-                paddingVertical: 5,
+                // A 22 circle around the 11 icon
+                width: 22,
+                height: 22,
+                borderRadius: 11,
+                ...flexbox.center,
                 ...spacings.mhTy
               }}
             >
-              <FlipIcon width={11} height={11} color={theme.primary} />
+              <FlipIcon width={11} height={11} color={theme.primaryAccent} />
             </View>
-            <Text fontSize={12} appearance="primary" weight="medium">
+            <Text fontSize={12} appearance="primaryAccent" weight="medium">
               {amountFieldMode === 'token'
                 ? `≈ ${amountInFiat ? formatDecimals(Number(amountInFiat), 'value') : 0} USD`
                 : `${amount ? formatDecimals(Number(amount), 'amount') : 0} ${selectedTokenSymbol}`}

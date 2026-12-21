@@ -1,12 +1,11 @@
 import React, { Suspense, useMemo } from 'react'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { Network } from '@ambire-common/interfaces/network'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useMultiHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
-import { sizeMultiplier } from '@common/modules/sign-account-op/components/TransactionSummary/sizeMultiplier'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { getUiType } from '@common/utils/uiType'
 
@@ -37,7 +36,7 @@ const SubmittedTransactionSummaryInner = ({
 }: Props) => {
   const { styles, theme } = useTheme(getStyles)
   const { state: networks } = useController('NetworksController', selectNetworks)
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
 
   const network: Network | undefined = useMemo(
     () => networks.find((n) => n.chainId === submittedAccountOp.chainId),
@@ -52,8 +51,8 @@ const SubmittedTransactionSummaryInner = ({
     values: [
       {
         property: 'backgroundColor',
-        from: theme.secondaryBackground,
-        to: theme.tertiaryBackground
+        from: theme.primaryBackground,
+        to: theme.secondaryBackground
       }
     ]
   })
@@ -66,12 +65,13 @@ const SubmittedTransactionSummaryInner = ({
       seamless and the whole row swaps to its final content in one step */}
       <Suspense fallback={<SummarySkeleton style={style} />}>
         <AnimatedPressable
+          testID="submitted-transaction-summary"
           onPress={handleOpenDetails}
           style={[
             styles.container,
             style,
             {
-              paddingTop: SPACING_SM * sizeMultiplier[size]
+              paddingTop: SPACING_SM
             },
             animStyle
           ]}
@@ -84,7 +84,7 @@ const SubmittedTransactionSummaryInner = ({
               spacings.mhSm,
               {
                 height: 1,
-                backgroundColor: theme.secondaryBorder
+                backgroundColor: theme.separator
               }
             ]}
           />

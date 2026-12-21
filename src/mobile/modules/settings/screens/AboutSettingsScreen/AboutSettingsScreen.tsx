@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 import { restart, useStallionUpdate } from 'react-native-stallion'
 
 import NewsletterIcon from '@common/assets/svg/NewsletterIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import TosIcon from '@common/assets/svg/TosIcon'
-import Banner from '@common/components/Banner'
+import Alert from '@common/components/Alert'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import ControlOption from '@common/components/ControlOption'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { APP_VERSION, BUILD_NUMBER, isDev } from '@common/config/env'
@@ -16,6 +16,7 @@ import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
 import { openInTab } from '@common/utils/links'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 import {
   MobileLayoutContainer,
   MobileLayoutWrapperMainContent
@@ -38,7 +39,7 @@ const AboutSettingsScreen = () => {
     ref: ambireNextSheetRef,
     open: openAmbireNextSheet,
     close: closeAmbireNextSheet
-  } = useModalize()
+  } = useSheetRef()
   const [isAmbireNextJoined, setIsAmbireNextJoined] = useState(false)
   const versionTapsRef = useRef({ count: 0, lastTapAt: 0 })
 
@@ -95,14 +96,13 @@ const AboutSettingsScreen = () => {
     <MobileLayoutContainer>
       <MobileLayoutWrapperMainContent withScroll withBackButton title="About">
         {isOtaUpdateReady && (
-          <Banner
+          <Alert
             type="info"
-            title={t('Update Available')}
+            title={t('Update available')}
             text={t(
               'A new version is ready! It will be applied on the next app restart. Restart now to update immediately.'
             )}
-            buttonText={t('Restart')}
-            onPress={restart}
+            buttonProps={{ text: t('Restart'), onPress: restart }}
           />
         )}
         <ControlOption
@@ -114,8 +114,9 @@ const AboutSettingsScreen = () => {
         />
         <ControlOption
           style={spacings.mbTy}
-          title={t('Terms of Service')}
-          description={t('Take a moment to review the full Terms of Service of Ambire Wallet.')}
+          settingsItemId="termsOfService"
+          title={t(SETTINGS_ITEMS.termsOfService.title)}
+          description={t(SETTINGS_ITEMS.termsOfService.description)}
           renderIcon={<TosIcon color={theme.primaryText} />}
           onPress={openTos}
         >
@@ -125,10 +126,9 @@ const AboutSettingsScreen = () => {
         </ControlOption>
         <ControlOption
           style={spacings.mbXl}
-          title={t('Newsletter subscription')}
-          description={t(
-            'Sign up for our newsletter and be the first to know about our exciting new features and updates.'
-          )}
+          settingsItemId="newsletter"
+          title={t(SETTINGS_ITEMS.newsletter.title)}
+          description={t(SETTINGS_ITEMS.newsletter.description)}
           renderIcon={<NewsletterIcon color={theme.primaryText} />}
           onPress={openNewsletter}
         >

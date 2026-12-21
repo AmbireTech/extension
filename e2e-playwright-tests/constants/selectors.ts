@@ -2,11 +2,6 @@ import { buildSelector } from '@helpers/buildSelector'
 
 // TODO: this should be refactored; we should have single file with selector IDs
 const selectors = {
-  invite: {
-    codeInput: 'invite-code-input',
-    pasteBtn: 'paste-invite-code-btn',
-    verifyBtn: 'verify-invite-code-btn'
-  },
   getStarted: {
     createNewAccountButton: 'create-new-account-btn',
     importAccountButton: 'button-import-account',
@@ -28,9 +23,11 @@ const selectors = {
     addOneMorePrivateKey: 'add-one-more-private-key',
     advancedPassPhraseSwitch: 'enable-passphrase-toggle',
     recoveryPhrasePassphraseField: 'input-passphrase',
+    savePassphraseSwitch: 'save-passphrase-toggle',
     warningCheckbox: 'backup-warning-checkbox',
     addressEnsField: 'address-ens-field',
     showMoreBtn: 'show-more-btn',
+    moreImportMethods: 'more-import-methods',
     viewOnlyBtnImport: 'view-only-button-import',
     importBtn: 'import-button',
     openDashboardButton: 'onboarding-completed-open-dashboard-btn',
@@ -48,13 +45,14 @@ const selectors = {
   dashboard: {
     dashboardGasTankBalance: 'dashboard-gas-tank-balance',
     appsButton: 'dashboard-button-explore',
-    tokensTabButton: 'tokens-defi',
+    tokensTabButton: 'tab-tokens',
     noTokensText: 'no-tokens-text',
     tokenTitleText: '[data-testid^="token-balance-"]',
     nftTabButton: 'tab-nft',
     noCollectiblesText: 'no-collectibles-text',
     defiTabButton: 'tab-defi',
     noProtocolsText: 'no-protocols-text',
+    defiPendingUpdateBanner: 'defi-pending-update-banner',
     suggestProtocolText: 'suggest-protocol-text',
     openTicketLink: 'open-ticket-link',
     activityTabButton: 'tab-activity',
@@ -70,6 +68,9 @@ const selectors = {
     swapAndBridgeTransactionText: '//div[contains(text(),"Swap/Bridge")]', // TODO: change once we have id on FE
     activityTabConfirmedPill: '//div[contains(text(),"Confirmed")]',
     confirmedTransactionPill: '(//div[contains(text(),"Confirmed")])[2]', // TODO: chage once we have id on FE
+    activityTransactionDetails: 'activity-transaction-details-step',
+    speedUpPendingTransactionButton: 'speed-up-pending-transaction',
+    cancelPendingTransactionButton: 'cancel-pending-transaction',
     activityTransactionConfirmed: 'activity-confirmed-step',
     fuelGasTankTransactionPill: '//div[contains(text(),"Fuel gas tank with")]', // TODO: chage once we have id on FE,
     grantApprovalText: '//div[contains(text(),"Approve")]', // TODO: change once we have id on FE,
@@ -78,7 +79,18 @@ const selectors = {
     nftNetworkDropdownButton: 'networks-dropdown-collectibles',
     defiNetworkDropdownButton: 'networks-dropdown-defi',
     activityNetworkDropdownButton: 'networks-dropdown-activity',
+    allNetworksOption: 'all-networks-option',
     tokenBalance: '[data-testid^="token-balance"]',
+    // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
+    tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,
+    tokenBalanceDyn: (address: string, chainId: string) => `token-balance-${address}.${chainId}`,
+    // The amount that the transactions waiting for a signature move
+    tokenAwaitingSignature: (address: string, chainId: string) =>
+      `token-awaiting-signature-${address}.${chainId}`,
+    // The amount of a sent transaction that is not confirmed yet
+    tokenConfirming: (address: string, chainId: string) => `token-confirming-${address}.${chainId}`,
+    // Renders only once every network of the portfolio has loaded
+    tokensListFooter: 'tokens-list-footer',
     networkBase: '//div[text()="Base"]',
     nftTitle: 'collection-item',
     nftsTitle: '[data-testid^="collection-item"]',
@@ -93,6 +105,7 @@ const selectors = {
   settings: {
     navAccounts: 'settings-nav-accounts',
     navRecoveryPhrases: 'settings-nav-recovery-phrases',
+    navLink: (pageKey: string) => `settings-nav-${pageKey}`, // pageKey is the page's key in SETTINGS_PAGES
     createNewRecoveryPhraseButton: 'create-new-recovery-phrase',
     importAccountButton: 'import-account',
     connectHardwareWallet: 'connect-hardware-wallet',
@@ -109,6 +122,11 @@ const selectors = {
     accountOptionsButton: (addr: string) => `account-options-${addr}`, // kebab menu on an account row, unique per address
     removeAccountButton: '//div[contains(text(),"Remove account")]',
     confirmRemoveAccountButton: 'confirm-remove-account-button',
+    historyTransactionRow: 'submitted-transaction-summary', // one per transaction, also on the dashboard Activity tab
+    historyEmptyState: 'transaction-history-empty',
+    historyNetworkFilter: 'history-network-filter',
+    selectMenu: 'select-menu',
+    removeAccountBackupCheckbox: 'remove-account-backup-checkbox',
     confirmExtensionPassField: 'passphrase-field',
     confirmExtensionButton: 'button-submit',
     customTokens: {
@@ -125,8 +143,8 @@ const selectors = {
       customNameTokenText: 'custom-token-name', // visible after entering valid address
       confirmedPillText: 'confirmed-pill-text',
       addTokenButton: 'add-token-button',
-      addedTokenSnackbar: '//span[contains(text(),"Added token")]',
-      tokenRemovedSnackbar: '//span[contains(text(),"Token removed")]',
+      addedTokenSnackbar: '//div[contains(text(),"Added token")]',
+      tokenRemovedSnackbar: '//div[contains(text(),"Token removed")]',
       removeCustomTokenButton: 'remove-button'
     }
   },
@@ -137,24 +155,38 @@ const selectors = {
     feeSpeedMedium: 'option-medium',
     feeSpeedFast: 'option-fast',
     feeSpeedApe: 'option-ape',
+    feeSpeedCustom: 'option-custom',
+    advancedOptionsButton: 'advanced-options-button',
+    customGasMaxFeeInput: 'custom-gas-max-fee-input',
+    saveCustomGasButton: 'save-custom-gas-button',
+    resetCustomGasButton: 'reset-custom-gas-button',
+    replacePendingButton: 'replace-pending-transaction',
     feeTokenInDollars: '//div[contains(text(), "<$") or contains(text(), "$")]',
     confirmingYourTransactionText: 'confirming-your',
     explorer: {
       txnSignedStep: 'signed-step',
       txnProgressStep: 'txn-progress-step',
+      balanceChangesStep: 'balance-changes-step',
       txnConfirmedStep: 'finalized-rows',
       recepientAddressBlock: 'recipient-address-undefined'
     },
-    backButton: 'back-button',
+    closeSheetButton: 'bottom-sheet-close-button',
     amountField: 'amount-field',
+    // The `$` before the amount field while it takes dollars
+    amountFieldDollarSign: 'amount-field-dollar-sign',
     proceedBtn: 'proceed-btn',
     transactionError: '//span[contains(text(),"Error")]', // e.g. snackbar when relayer is down,
     dualChoiceModalAcceptButton: 'dual-choice-modal-primary-button',
     dualChoiceModalTitle: 'dual-choice-modal-title-text',
     previousFeeAmountText: 'previous-fee-amount',
     updatedFeeAmountText: 'updated-fee-amount',
+    feeAmountUsdText: 'fee-amount-usd',
     signPassAuthField: 'signing-auth-password-field',
-    signConfirmButton: 'signing-auth-confirm-button'
+    signConfirmButton: 'signing-auth-confirm-button',
+    bundlerWarning: 'bundler-warning',
+    bundlerWarningRetryButton: 'bundler-warning-retry-button',
+    // Error toasts get the test ID `error-<toast id>`
+    errorToastTestIdPrefix: 'error-'
   },
   sigtool: {
     connectWalletButton: '.button-connect',
@@ -163,9 +195,10 @@ const selectors = {
     humanMessageTextbox: '.messageInputHeader',
     signButton: '.actionContainer > button > span',
     messageSignatureTitle: '.signatureResult-title',
+    rejectButton: '//div[contains(text(),"Reject")]',
     autoLoginSwitch: 'label > input[type="checkbox"] ~ div',
     signRequestForEVMText: '//div[contains(text(), "SigTool for EVM")]',
-    deceptiveAppError: '//span[contains(text(),"Deceptive")]',
+    deceptiveAppError: '//div[contains(text(),"Deceptive")]',
     deceptiveAppErrorDescription: '//div[contains(text(),"The app")]',
     signInSiweButton: '//div[contains(text(),"Sign in")]',
     error: '#error',
@@ -180,8 +213,9 @@ const selectors = {
     fromTokenDropdown: 'from-token-select',
     receiveTokenDropdown: 'to-token-select',
     receiveNetworkDropdown: 'to-network-select',
-    oneInchSwapRoute: '//div[contains(text(), "1Inch")]',
-    kyberSwapRoute: '//div[contains(text(), "Kyberswap")]',
+    selectedRoute: 'selected-route',
+    unselectedRoute: 'route',
+    routeStepProtocol: 'route-step-protocol',
     sushiSwapRoute: 'div:has-text("SushiSwap Aggregator")' // no route
   },
   searchInput: 'search-input',
@@ -237,6 +271,8 @@ const selectors = {
   repeatNewPassField: 'repeat-new-pass-field',
   changeDevicePassButton: 'change-device-pass-button',
   bottomSheet: 'bottom-sheet',
+  /** The root of a sheet, which holds its content and its footer (the `bottomSheet` ID is on the content only) */
+  sheetRoot: '[data-vaul-detached-wrapper]',
   devicePassSuccessModal: 'device-pass-success-modal',
   lockExtensionButton: 'lock-extension-button',
   passphraseField: 'passphrase-field',
@@ -249,7 +285,6 @@ const selectors = {
   collectibleRow: 'collectible-row',
   addressBookMyWalletContactDyn: 'address-book-my-wallet-contact',
   continueAnywayCheckboxSaB: 'checkbox',
-  continueAnywayButton: '//div[contains(text(),"Continue anyway")]',
   transferButtonConfirm: 'transfer-button-confirm',
   addAccountField: 'add-account-field',
   importExistingSeedBtn: 'import-existing-seed-btn',
@@ -327,24 +362,44 @@ const selectors = {
   networkDetailEditButton: '//div[.//div[text()="Network details"]]//div[text()="Edit"]',
   // edit network modal
   editNetworkModalTitle: '//div[text()="Edit network"]',
-  editNetworkCancelButton: '//div[contains(text(),"Cancel")]',
+  editNetworkCloseButton: '[data-testid="bottom-sheet-close-button"]',
   editNetworkSaveButton: '//div[contains(text(),"Save")]',
+  // the round buttons in a sheet's header row
+  sheetBackButton: 'bottom-sheet-back-button',
+  sheetCloseButton: 'bottom-sheet-close-button',
   networkSettingsSavedSnackbar: (networkName: string) =>
     `((//div[contains(normalize-space(), "${networkName} settings saved!")]))[4]`, // TODO: snackbar selector finding 8 elements; change once we have ID on FE
   // Sign
   dappConnectButton: 'dapp-connect-button',
   dappSecurityCheckPassed: 'dapp-security-check-passed',
   signMessageButton: 'button-sign',
-  switchAccountButton: 'switch-account-button',
-  switchAccountDenyButton: 'switch-account-deny-button',
+  // The buttons of every request screen with the standard footer, such as switch account or add token
+  actionRequestResolveButton: 'action-request-resolve-button',
+  actionRequestRejectButton: 'action-request-reject-button',
+  signMessageContent: 'sign-message-content', // the humanized message and its raw content
+  // Copies of getVisualizationRowTestID and getVisualizationAddressTestID in the app's StructuredVisualization/helpers.ts. Keep them the same
+  clearSigningRow: (label: string) =>
+    `visualization-row-${label.trim().toLowerCase().split(' ').filter(Boolean).join('-')}`, // a humanized row, by its label
+  clearSigningAddress: (address: string) => `visualization-address-${address.toLowerCase()}`, // a humanized address, by its full address
   rejectRequestOptionCurrent: 'reject-request-option-current',
+  rejectRequestOptionAll: 'reject-request-option-all', // every waiting request of the app on screen
   transactionCallDyn: (index: number) => `recipient-address-${index}`, // one card per call on the sign transaction screen
+  // Every card of a call on the sign transaction screen, to count them
+  transactionCalls: '[data-testid^="recipient-address-"]',
+  editApprovalButton: 'edit-approval-button',
+  editApprovalAmountInput: 'edit-approval-amount-input',
+  editApprovalSaveButton: 'edit-approval-save-button',
+  simulationAssetsOut: 'simulation-assets-out',
+  simulationAssetsIn: 'simulation-assets-in',
   // The account select in the header of the dapp connect screen
   dappConnectAccountSelect: 'account-select-toggle',
   dappConnectAccountOption: (addr: string) => `account-select-option-${addr}`,
   dappConnectShowAccount: (addr: string) => `account-select-show-${addr}`,
   dappConnectLimitToSelectedAccount: 'account-select-visible-section-action',
   dappConnectAccountSelectDone: 'account-select-done',
+  dappConnectTrustButton: 'trust-dapp-button',
+  // The toggle of the sign-in request that lets the app sign the user in again without asking
+  siweAutoLoginToggle: 'siwe-auto-login-toggle',
   // Notifications
   networkSuccessfullyAddedSnackbar:
     '(//div[contains(normalize-space(), "Network successfully added!")])[4]', // TODO: snackbar selector finding 8 elements; change once we have ID on FE
@@ -359,8 +414,9 @@ const selectors = {
     recoveryPhrasePassphraseValue: 'recovery-phrase-passphrase-value',
     revealRecoveryPhraseButton: 'reveal-recovery-phrase-button',
     copyRecoveryPhraseButton: 'copy-recovery-phrase-button',
-    exportKeyButton: (addr: string) => `export-key-button-${addr}`,
+    keyOptionsButton: (addr: string, type: string) => `key-options-${addr}-${type}`,
     privateKeyValue: 'private-key-value',
+    privateKeyBlurContainer: 'private-key-blur-container',
     revealPrivateKeyButton: 'reveal-private-key-button',
     copyPrivateKeyButton: 'copy-private-key-button'
   }
@@ -370,7 +426,9 @@ type SelectorKey = keyof typeof selectors
 type Selectors = { [K in SelectorKey]?: string }
 
 export const SELECTORS: Selectors = Object.fromEntries(
-  Object.entries(selectors).map(([key, value]) => [key, buildSelector(value)])
+  Object.entries(selectors)
+    .filter((entry): entry is [SelectorKey, string] => typeof entry[1] === 'string')
+    .map(([key, value]) => [key, buildSelector(value)])
 )
 
 export default selectors

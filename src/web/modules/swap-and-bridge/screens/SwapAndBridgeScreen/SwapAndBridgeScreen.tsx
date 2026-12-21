@@ -24,7 +24,7 @@ import RouteInfo from '@common/modules/swap-and-bridge/components/RouteInfo'
 import RoutesModal from '@common/modules/swap-and-bridge/components/RoutesModal'
 import ToToken from '@common/modules/swap-and-bridge/components/ToToken'
 import useSwapAndBridgeForm from '@common/modules/swap-and-bridge/hooks/useSwapAndBridgeForm'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 import { Content, Wrapper } from '@web/components/TransactionsScreen'
@@ -229,8 +229,15 @@ const SwapAndBridgeScreen = () => {
           />
         )}
         <View>
-          <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbSm]}>
-            <PanelBackButton onPress={onBackButtonPress} style={spacings.mrSm} />
+          <View
+            style={[
+              flexbox.directionRow,
+              flexbox.alignCenter,
+              spacings.mbSm,
+              { columnGap: SPACING_TY }
+            ]}
+          >
+            <PanelBackButton onPress={onBackButtonPress} />
             <PanelTitle title={t('Swap & Bridge')} />
             <ProviderSettingsButton onPress={openProviderSettingsModal} />
           </View>

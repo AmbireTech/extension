@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react'
-import { Animated, Pressable, View, ViewStyle } from 'react-native'
+import { Animated, Pressable, View } from 'react-native'
 
+import CheckIcon from '@common/assets/svg/CheckIcon'
 import SettingsIcon from '@common/assets/svg/SettingsIcon'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
@@ -9,7 +10,7 @@ import useController from '@common/hooks/useController'
 import useElementSize from '@common/hooks/useElementSize'
 import { useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
+import { SPACING, SPACING_TY } from '@common/styles/spacings'
 import { Portal } from '@gorhom/portal'
 
 import getStyles, { SETTINGS_MODAL_WIDTH } from './styles'
@@ -18,38 +19,33 @@ import type { AllControllersMappingType } from '@common/constants/controllersMap
 
 const SETTINGS_ICON_SIZE = 20
 
-const RadioButton = ({
+/** One choice of the menu, marked with a check when chosen, as in an iOS menu */
+const PriorityOption = ({
   text,
   value,
   isSelected,
-  onSelect,
-  containerStyle
+  onSelect
 }: {
   text: string
   value: string
   isSelected: boolean
   onSelect: (value: string) => void
-  containerStyle?: ViewStyle
 }) => {
-  const { styles } = useTheme(getStyles)
+  const { styles, theme } = useTheme(getStyles)
 
   return (
-    <Pressable style={[styles.radioContainer, containerStyle]} onPress={() => onSelect(value)}>
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: isSelected }}
+      onPress={() => onSelect(value)}
+    >
       {({ hovered }: any) => (
-        <>
-          <View
-            style={[
-              styles.radio,
-              isSelected && styles.radioSelected,
-              hovered && styles.radioHovered
-            ]}
-          >
-            {!!isSelected && <View style={styles.radioSelectedInner} />}
-          </View>
-          <Text fontSize={14} weight="medium" appearance="secondaryText">
+        <View style={[styles.option, hovered && styles.optionHovered]}>
+          <Text fontSize={14} weight="medium">
             {text}
           </Text>
-        </>
+          {isSelected && <CheckIcon width={20} height={20} color={theme.primaryAccent} />}
+        </View>
       )}
     </Pressable>
   )
@@ -137,22 +133,20 @@ const SettingsModal: React.FC<Props> = ({ handleToggleSettingsMenu, settingModal
               }
             ]}
           >
-            <Text fontSize={16} weight="medium" appearance="secondaryText" style={spacings.mbSm}>
-              {t('Select route priority')}
+            <Text fontSize={14} weight="medium" appearance="secondaryText" style={styles.title}>
+              {t('Route priority')}
             </Text>
-            <RadioButton
-              text={t('Highest Return')}
+            <PriorityOption
+              text={t('Highest return')}
               value="output"
               isSelected={routePriority === 'output'}
               onSelect={handleSelectPriority}
-              containerStyle={spacings.mbTy}
             />
-            <RadioButton
-              text={t('Fastest Transfer')}
+            <PriorityOption
+              text={t('Fastest transfer')}
               value="time"
               isSelected={routePriority === 'time'}
               onSelect={handleSelectPriority}
-              containerStyle={spacings.mbMi}
             />
           </View>
         </Portal>

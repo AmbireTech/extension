@@ -5,6 +5,7 @@ import { Dapp } from '@ambire-common/interfaces/dapp'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
 import Avatar from '@common/components/Avatar'
 import { BOTTOM_SHEET_Z_INDEX } from '@common/components/BottomSheet/styles'
+import { getMenuPanelStyle, MENU_ITEM_RADIUS } from '@common/components/Dropdown/styles'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
@@ -15,7 +16,6 @@ import AccountPreferences from '@common/modules/explore/components/ManageApp/Acc
 import DisguiseAsMetaMask from '@common/modules/explore/components/ManageApp/DisguiseAsMetaMask'
 import AccountSelect from '@common/modules/header/components/AccountSelect'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { Portal } from '@gorhom/portal'
 import { reloadCurrentTab } from '@web/extension-services/background/webapi/tab'
@@ -53,6 +53,7 @@ const AppData = ({ dapp }: { dapp: Dapp }) => {
         ...spacings.phTy
       }}
     >
+      {/* Shows the initials in place of a hidden logo, and keeps the status dots */}
       <DappIcon dapp={dapp} />
       <View style={[flexbox.flex1, spacings.mlSm]}>
         <Text
@@ -102,6 +103,8 @@ const ManageApp = ({
     top?: number
     bottom?: number
     left: number
+    /** The room left between the trigger and the screen's edge, so the menu never touches it */
+    maxHeight?: number
     isAbove: boolean
     // Horizontal offset of the trigger's center within the menu, used as the scale origin
     originX: number
@@ -134,8 +137,8 @@ const ManageApp = ({
       const positionAbove = hasSpaceAbove || (!hasSpaceBelow && spaceAbove >= spaceBelow)
 
       const verticalPos = positionAbove
-        ? { bottom: screenHeight - pageY + GAP }
-        : { top: pageY + height + GAP }
+        ? { bottom: screenHeight - pageY + GAP, maxHeight: spaceAbove - 2 * GAP }
+        : { top: pageY + height + GAP, maxHeight: spaceBelow - 2 * GAP }
 
       let left = pageX - SPACING_SM
       // Doesn't fit to the right of the trigger, so push it as far right as the viewport allows
@@ -263,6 +266,8 @@ const ManageApp = ({
               top: position.top,
               bottom: position.bottom,
               left: position.left,
+              // The network list shrinks to fit, see `NetworkSelector`
+              maxHeight: position.maxHeight,
               zIndex: BOTTOM_SHEET_Z_INDEX - 1,
               transform: [
                 {
@@ -276,10 +281,9 @@ const ManageApp = ({
               transformOrigin: `${position.originX}px ${position.isAbove ? 'bottom' : 'top'}`,
               minWidth: 216,
               opacity: isPositioned ? opacityAnim : 0,
-              ...spacings.phTy,
-              ...spacings.pvTy,
-              backgroundColor: theme.secondaryBackground,
-              borderRadius: BORDER_RADIUS_PRIMARY,
+              // The panel of every menu, with its options 12 in from every side
+              ...getMenuPanelStyle(theme),
+              padding: SPACING_SM,
               ...style
             }}
           >
@@ -298,21 +302,16 @@ const ManageApp = ({
                       flexbox.alignCenter,
                       flexbox.justifySpaceBetween,
                       spacings.phTy,
-                      spacings.pvTy,
-                      { borderRadius: 8 }
+                      spacings.pvSm,
+                      { borderRadius: MENU_ITEM_RADIUS }
                     ]}
                   >
                     <Text fontSize={14} weight="medium" appearance="tertiaryText">
                       Connect Wallet
                     </Text>
                     <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                      <Avatar
-                        pfp={account.preferences.pfp}
-                        address={account.addr}
-                        size={20}
-                        style={spacings.mr0}
-                      />
-                      <Text fontSize={12} weight="medium" style={spacings.mlTy}>
+                      <Avatar pfp={account.preferences.pfp} address={account.addr} size={20} />
+                      <Text fontSize={12} weight="medium">
                         {shortenAddress(account.addr, 13)}
                       </Text>
                     </View>

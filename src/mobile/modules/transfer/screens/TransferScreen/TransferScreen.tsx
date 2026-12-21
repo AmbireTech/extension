@@ -6,7 +6,6 @@ import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
 import Alert from '@common/components/Alert'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import Spinner from '@common/components/Spinner'
-import Text from '@common/components/Text'
 import TrackProgress from '@common/components/TrackProgress'
 import Completed from '@common/components/TrackProgress/ByStatus/Completed'
 import Failed from '@common/components/TrackProgress/ByStatus/Failed'
@@ -16,6 +15,7 @@ import Estimation from '@common/modules/sign-account-op/components/OneClick/Esti
 import GasTankInfoModal from '@common/modules/transfer/components/GasTankInfoModal'
 import SendForm from '@common/modules/transfer/components/SendForm/SendForm'
 import useTransfer from '@common/modules/transfer/hooks/useTransfer'
+import usePrivacyPoolsDepositFee from '@common/modules/transfer/hooks/usePrivacyPoolsDepositFee'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
@@ -64,6 +64,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
     portfolio,
     account
   } = useTransfer(!!isTopUpScreen)
+  const privacyPoolsDepositFee = usePrivacyPoolsDepositFee()
 
   if (displayedView === 'loading') {
     return (
@@ -205,24 +206,19 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
                           }
                         }}
                       >
-                        <Text appearance="warningText" underline>
+                        <Alert.Text weight="semiBold" underline>
                           {t('Learn more')}
-                        </Text>
+                        </Alert.Text>
                       </Pressable>
                       .
                     </Trans>
                   }
-                  isTypeLabelHidden
                 />
               </View>
             )}
             {isTopUp && canUseGasTank && (
               <View style={spacings.pt}>
-                <Alert
-                  type="warning"
-                  title={t('Gas Tank deposits cannot be withdrawn')}
-                  isTypeLabelHidden
-                />
+                <Alert type="warning" title={t('Gas Tank deposits cannot be withdrawn')} />
               </View>
             )}
           </View>
@@ -249,7 +245,9 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
           onEstimationModalClosed={handleEstimationModalClosed}
           hasProceeded={hasProceeded}
           signAccountOpController={signAccountOpController}
+          shouldShowTxnDetails
           Modals={Modals}
+          serviceFee={privacyPoolsDepositFee}
         />
       </MobileLayoutWrapperMainContent>
     </MobileLayoutContainer>

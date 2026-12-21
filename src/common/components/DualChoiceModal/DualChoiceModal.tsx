@@ -1,13 +1,15 @@
 import React, { FC, ReactNode } from 'react'
-import { Pressable, View, ViewStyle } from 'react-native'
+import { View, ViewStyle } from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
-import CloseIcon from '@common/assets/svg/CloseIcon'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import Button from '@common/components/Button'
+import SheetHeroIcon from '@common/components/SheetHeroIcon'
 import Text from '@common/components/Text'
-import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import flexbox from '@common/styles/utils/flexbox'
+import text from '@common/styles/utils/text'
 
 import getStyles from './styles'
 
@@ -17,7 +19,6 @@ export interface Props {
   Icon?: React.FC<SvgProps>
   onPrimaryButtonPress: () => void
   onSecondaryButtonPress?: () => void
-  onCloseIconPress?: () => void
   primaryButtonText: string
   secondaryButtonText?: string
   primaryButtonTestID?: string
@@ -34,7 +35,6 @@ const DualChoiceModal: FC<Props> = ({
   Icon,
   onSecondaryButtonPress,
   onPrimaryButtonPress,
-  onCloseIconPress,
   primaryButtonText,
   secondaryButtonText,
   secondaryButtonTestID,
@@ -44,46 +44,31 @@ const DualChoiceModal: FC<Props> = ({
   style,
   primaryButtonDisabled
 }) => {
-  const { styles, theme } = useTheme(getStyles)
-  const { isCompactLayout } = useCompactLayout()
+  const { styles } = useTheme(getStyles)
 
+  // Always shown in a sheet, so it uses the sheet's own padding and header with its X, and the
+  // icon is a centered picture under the title, like the other sheets
   return (
-    <View>
+    <View style={style}>
       {!hideHeader && (
-        <View style={styles.modalHeader}>
-          <Text weight="medium" fontSize={20}>
+        <SheetHeaderRow style={spacings.mbSm}>
+          <Text weight="semiBold" fontSize={18} style={text.center}>
             {title}
           </Text>
-          {!!onCloseIconPress && (
-            <Pressable onPress={onCloseIconPress}>
-              <CloseIcon />
-            </Pressable>
-          )}
-        </View>
+        </SheetHeaderRow>
       )}
-      <View style={[styles.modalInnerContainer, style]}>
-        {!!Icon && (
-          <View>
-            <Icon style={spacings.mrLg} color={theme.iconPrimary} />
-          </View>
-        )}
-        <Text appearance="secondaryText">{description}</Text>
-      </View>
-      <View
-        style={[
-          styles.modalButtonsContainer,
-          isCompactLayout && styles.modalButtonsContainerCompact,
-          buttonsContainerStyle
-        ]}
-      >
+      {!!Icon && <SheetHeroIcon Icon={Icon} />}
+      <Text appearance="secondaryText" fontSize={14} style={!!Icon && text.center}>
+        {description}
+      </Text>
+      <View style={[styles.sheetButtonsContainer, buttonsContainerStyle]}>
         {!!secondaryButtonText && !!onSecondaryButtonPress && (
           <Button
             text={secondaryButtonText}
             onPress={onSecondaryButtonPress}
-            type="tertiary"
+            type="secondary"
             hasBottomSpacing={false}
-            size="large"
-            style={[styles.button, isCompactLayout ? styles.buttonCompact : spacings.mr]}
+            style={flexbox.flex1}
             testID={secondaryButtonTestID}
           />
         )}
@@ -91,8 +76,7 @@ const DualChoiceModal: FC<Props> = ({
           text={primaryButtonText}
           onPress={onPrimaryButtonPress}
           hasBottomSpacing={false}
-          size="large"
-          style={[styles.button, isCompactLayout && styles.buttonCompact]}
+          style={flexbox.flex1}
           testID={primaryButtonTestID}
           disabled={primaryButtonDisabled}
         />

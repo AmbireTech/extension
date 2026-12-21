@@ -9,19 +9,19 @@ import DashboardBalance, {
 import DashboardHeader from '@common/modules/dashboard/components/DashboardHeader'
 import {
   OVERVIEW_CARD_GAP,
-  OVERVIEW_CARD_INSET_STYLE
+  OVERVIEW_CARD_INSET_STYLE,
+  OVERVIEW_CARD_PADDING,
+  OVERVIEW_CARD_RADIUS
 } from '@common/modules/dashboard/components/DashboardOverview/DashboardOverview'
 import OverviewCollapsible from '@common/modules/dashboard/components/DashboardOverview/OverviewCollapsible'
 import type { OverviewCollapsibleProps } from '@common/modules/dashboard/components/DashboardOverview/OverviewCollapsible/OverviewCollapsible'
 import RefreshIcon from '@common/modules/dashboard/components/DashboardOverview/RefreshIcon'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import PrivacyPoolsActions from './PrivacyPoolsActions'
 import PrivacyPoolsOverviewBackground from './PrivacyPoolsOverviewBackground'
 
-import type { IFeatureFlagsController } from '@ambire-common/interfaces/featureFlags'
 import type { WalletStateController } from '@common/controllers/wallet-state'
 
 interface Props {
@@ -32,9 +32,12 @@ interface Props {
   hasSyncError: boolean
   /** USD value of the approved and the pending part, matching the rows below. */
   totalPrivateBalance: number
-  canSend: boolean
+  /** Only while the controllers load, as there is no form to open yet - see `PrivacyPoolsDashboardShell` */
+  isSendDisabled?: boolean
   onRefresh: () => void
   onSend: () => void
+  /** Opens the guide on how a Privacy Pools account works */
+  onAbout: () => void
   /**
    * The balance and the actions collapse as on the regular dashboard: the pages slide over them,
    * see `DashboardOverview`.
@@ -42,7 +45,6 @@ interface Props {
   onCollapsibleHeightChange?: OverviewCollapsibleProps['onHeightChange']
 }
 
-const selectTokenPricesEnabled = (state: IFeatureFlagsController) => state.flags?.tokenPrices
 const selectIsPrivacyModeEnabled = (state: WalletStateController) => state.isPrivacyModeEnabled
 
 // Fixed light colors, not theme ones: the card sits on the dark PrivacyPoolsOverviewBackground
@@ -56,19 +58,16 @@ const PrivacyPoolsOverview: FC<Props> = ({
   isSyncing,
   hasSyncError,
   totalPrivateBalance,
-  canSend,
+  isSendDisabled = false,
   onRefresh,
   onSend,
+  onAbout,
   onCollapsibleHeightChange
 }) => {
   const { theme } = useTheme()
   const { state: isPrivacyModeEnabled, dispatch: walletStateDispatch } = useController(
     'WalletStateController',
     selectIsPrivacyModeEnabled
-  )
-  const { state: isTokenPricesEnabled } = useController(
-    'FeatureFlagsController',
-    selectTokenPricesEnabled
   )
   const [isBalanceHovered, setIsBalanceHovered] = useState(false)
 
@@ -84,11 +83,14 @@ const PrivacyPoolsOverview: FC<Props> = ({
     <View style={[OVERVIEW_CARD_INSET_STYLE, { marginBottom: OVERVIEW_CARD_GAP }]}>
       <View
         style={[
-          common.borderRadiusPrimary,
-          spacings.ptTy,
-          spacings.phSm,
-          // The rest of the open padding is covered together with the content
-          { paddingBottom: SPACING_TY, overflow: 'hidden' }
+          {
+            borderRadius: OVERVIEW_CARD_RADIUS,
+            paddingTop: OVERVIEW_CARD_PADDING,
+            paddingHorizontal: OVERVIEW_CARD_PADDING,
+            // The rest of the open padding is covered together with the content
+            paddingBottom: OVERVIEW_CARD_PADDING,
+            overflow: 'hidden'
+          }
         ]}
       >
         <PrivacyPoolsOverviewBackground />
@@ -115,7 +117,6 @@ const PrivacyPoolsOverview: FC<Props> = ({
                     // whether the account is read, empty or waiting for its phrase backup
                     variant={isSyncing && !hasSyncedAnyChain ? 'skeleton' : 'ready'}
                     totalAmount={totalPrivateBalance}
-                    isTokenPricesEnabled={isTokenPricesEnabled}
                     color={hasSyncError ? theme.warningDecorative2 : PRIMARY_TEXT_COLOR}
                     isPrivacyModeEnabled={isPrivacyModeEnabled}
                     onPress={togglePrivacyMode}
@@ -143,8 +144,12 @@ const PrivacyPoolsOverview: FC<Props> = ({
                 </Pressable>
               </View>
             </View>
-            {/* Disabled until the notes are read, or the form would have an empty dropdown */}
-            <PrivacyPoolsActions onSend={onSend} isSendDisabled={!canSend} />
+            {/* Enabled without tokens too, like the regular Send: the form says there are none */}
+            <PrivacyPoolsActions
+              onSend={onSend}
+              isSendDisabled={isSendDisabled}
+              onAbout={onAbout}
+            />
           </OverviewCollapsible>
         </View>
       </View>

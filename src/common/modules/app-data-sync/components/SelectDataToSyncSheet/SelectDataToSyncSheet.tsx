@@ -3,6 +3,7 @@ import { View } from 'react-native'
 
 import type { Account } from '@ambire-common/interfaces/account'
 import BottomSheet from '@common/components/BottomSheet'
+import IS_SHEET_HEADER_FLOATING from '@common/components/BottomSheet/isSheetHeaderFloating'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import Button from '@common/components/Button'
 import Checkbox from '@common/components/Checkbox'
@@ -13,28 +14,16 @@ import useTheme from '@common/hooks/useTheme'
 import AccountRow from '@common/modules/account-select/components/Account'
 import SyncOptionRow from '@common/modules/app-data-sync/components/SyncOptionRow'
 import type { SyncOption } from '@common/modules/app-data-sync/hooks/useAppDataSyncExport/useAppDataSyncExport'
-import spacings, { SPACING, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import text from '@common/styles/utils/text'
 
 // The design shortens the address, so it fits on one line next to the copy button
 const SHORTENED_ADDRESS_LENGTH = 20
 
 // The design keeps this sheet narrower than the default width of the web modals
-const SHEET_STYLE = { ...spacings.ph0, ...(isWeb ? { maxWidth: 400 } : {}) }
-
-/**
- * The whole sheet keeps this one distance from the edge of the screen: the sheet's own
- * padding is turned off and the header, the list and the footer apply it instead, so the
- * checkboxes line up with everything else.
- */
-const SHEET_HORIZONTAL_PADDING = isWeb ? SPACING : SPACING_SM
-
-/**
- * The rows keep the small horizontal padding of their own, so their hover background does not
- * start right at the checkbox. The list gives up as much of its padding, which keeps the
- * checkboxes of the rows in line with the select all checkbox of the header.
- */
-const LIST_HORIZONTAL_PADDING = SHEET_HORIZONTAL_PADDING - SPACING_TY
+// The header, the list and the footer keep the sheet's own side padding, so the cards and the
+// button share one width
+const SHEET_STYLE = isWeb ? { maxWidth: 400 } : {}
 
 interface Props {
   sheetRef: React.RefObject<any>
@@ -148,11 +137,10 @@ const SelectDataToSyncSheet = ({
       keyExtractor: (item: Account) => item.addr,
       ListHeaderComponent: syncOptionRows,
       contentContainerStyle: {
-        paddingHorizontal: LIST_HORIZONTAL_PADDING,
         paddingBottom: SPACING_SM
       },
       ListEmptyComponent: (
-        <Text fontSize={14} appearance="secondaryText" style={[spacings.mvMd, text.center]}>
+        <Text fontSize={14} appearance="secondaryText" style={[spacings.mv, text.center]}>
           {t('No accounts to export.')}
         </Text>
       )
@@ -167,36 +155,25 @@ const SelectDataToSyncSheet = ({
       closeBottomSheet={closeBottomSheet}
       style={SHEET_STYLE}
       HeaderComponent={
-        <View
-          style={[
-            { paddingHorizontal: SHEET_HORIZONTAL_PADDING },
-            { backgroundColor: theme.primaryBackground }
-          ]}
-        >
+        // A floating header is frosted across the sheet and pads itself, so it gets no fill or line
+        <View style={!IS_SHEET_HEADER_FLOATING && { backgroundColor: theme.primaryBackground }}>
           <ModalHeader handleClose={closeBottomSheet} title={t('Select to export')} />
           <Checkbox
             value={areAllSelected}
             onValueChange={onToggleAll}
             label={t('Select all')}
-            labelProps={{ fontSize: 14, appearance: 'primaryText' }}
-            style={spacings.mbSm}
+            style={IS_SHEET_HEADER_FLOATING ? spacings.mb0 : spacings.mbSm}
           />
           {/* A background view instead of a border, as per-side borders can leak onto
           the next screen on native */}
-          <View style={{ height: 1, backgroundColor: theme.primaryBorder }} />
+          {!IS_SHEET_HEADER_FLOATING && (
+            <View style={{ height: 1, backgroundColor: theme.primaryBorder }} />
+          )}
         </View>
       }
       flatListProps={flatListProps}
       FooterComponent={
-        <View
-          style={[
-            spacings.ptSm,
-            {
-              paddingHorizontal: SHEET_HORIZONTAL_PADDING,
-              backgroundColor: theme.primaryBackground
-            }
-          ]}
-        >
+        <View style={[spacings.ptSm, { backgroundColor: theme.primaryBackground }]}>
           {/* Only worth asking when the selection actually brings a stored phrase along */}
           {!!selectedSeedsCount && (
             <Checkbox
@@ -204,8 +181,7 @@ const SelectDataToSyncSheet = ({
               value={includeSeeds}
               onValueChange={onToggleIncludeSeeds}
               label={includeSeedsLabel}
-              labelProps={{ fontSize: 14, appearance: 'secondaryText' }}
-              style={spacings.mbMd}
+              style={spacings.mb}
             />
           )}
           <Button

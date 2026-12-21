@@ -105,7 +105,7 @@ export default function useViewOnlyAccountAdder() {
       const { creation, initialPrivileges, associatedKeys } = identityDefaults
 
       const addr = getAddress(address)
-      const domainName = account.resolvedAddress ? account.fieldValue : null
+      const domainName = account.resolvedAddress ? account.fieldValue.trim() : null
       return {
         addr,
         associatedKeys,
@@ -155,11 +155,9 @@ export default function useViewOnlyAccountAdder() {
   ])
 
   const buttonText = useMemo(() => {
-    if (isEveryAccountImported) {
-      return t('Continue')
-    }
+    if (!isEveryAccountImported && isLoading) return t('Loading...')
 
-    return isLoading ? t('Importing...') : t('Import')
+    return t('Continue')
   }, [isEveryAccountImported, isLoading, t])
 
   return {

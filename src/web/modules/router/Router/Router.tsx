@@ -3,6 +3,7 @@ import { View } from 'react-native'
 import { Route, Routes } from 'react-router-dom'
 
 import { useTranslation } from '@common/config/localization'
+import { AllControllersMappingType } from '@common/constants/controllersMapping'
 import { ControllersStateLoadedContext } from '@common/contexts/controllersStateLoadedContext'
 import { selectSidePanelModeStatus } from '@common/controllers/wallet-state/selectors'
 import useController from '@common/hooks/useController'
@@ -12,7 +13,7 @@ import { AUTH_STATUS } from '@common/modules/auth/constants/authStatus'
 import useAuth from '@common/modules/auth/hooks/useAuth'
 import AuthenticatedRoute from '@common/modules/router/components/AuthenticatedRoute'
 import KeystoreUnlockedRoute from '@common/modules/router/components/KeystoreUnlockedRoute'
-import { WEB_ROUTES } from '@common/modules/router/constants/common'
+import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
 import { getUiType } from '@common/utils/uiType'
 import RecoveryScreen from '@web/components/RecoveryScreen'
 import Splash from '@web/components/Splash'
@@ -28,9 +29,13 @@ import getStyles from './styles'
 
 const AsyncMainRoute = lazy(() => import('@web/modules/router/components/MainRoutes'))
 
-const { isPopup, isFirefoxSidebar } = getUiType()
+const { isPopup, isSidePanel, isRequestWindow } = getUiType()
 
 const TIME_TO_LAND_ON_A_ROUTE = 3000
+
+const selectHasPendingRequestWithoutRequest = (
+  state: AllControllersMappingType['RequestsController']
+) => !!state?.hasPendingUserRequest && !state?.currentUserRequest
 
 // Where a view belongs is decided by the background, which sends it the route (applied by
 // the controllers middleware). This component only renders the route tree, the loading
@@ -48,12 +53,21 @@ const Router = () => {
     'WalletStateController',
     selectSidePanelModeStatus
   )
+  const { state: hasPendingRequestWithoutRequest } = useController(
+    'RequestsController',
+    selectHasPendingRequestWithoutRequest
+  )
   useCurrentActionSideEffects()
   useSidePanelActionRequestRouting()
   usePersistSidePanelLayout()
 
+  // The request window shows a loader while an app's transaction is built, unless it asks to
+  // unlock the wallet first
+  const isDappRequestLoaderVisible =
+    isRequestWindow && hasPendingRequestWithoutRequest && pathname !== ROUTES.keyStoreUnlock
   // Controller state is received but the extension hasn't routed anywhere
-  const hasNothingToRender = !pathname && areAllControllerStatesLoaded
+  const hasNothingToRender =
+    !pathname && areAllControllerStatesLoaded && !isDappRequestLoaderVisible
   const [isWaitingForRouteForTooLong, setIsWaitingForRouteForTooLong] = useState(false)
 
   useEffect(() => {
@@ -102,11 +116,12 @@ const Router = () => {
   const canRenderCurrentRoute =
     areAllControllerStatesLoaded || (isRouteWithCriticalControllers && canRenderRoute)
 
-  // Firefox can't hide the extension's sidebar from its sidebar switcher, so it can be opened
-  // while the wallet is set to open as a popup - show a notice there instead of a second wallet UI.
+  // The side panel stays available while the wallet is set to open as a popup (Chrome's toolbar
+  // icon context menu and side panel menu, Firefox's sidebar switcher, which can't hide it) - show
+  // a notice there instead of a second wallet UI.
   // The mode reads as off until the stored settings load, so the splash is kept until then -
   // otherwise the notice could flash before the wallet, or the wallet before the notice.
-  if (isFirefoxSidebar && sidePanelModeStatus !== 'on') {
+  if (isSidePanel && sidePanelModeStatus !== 'on') {
     return sidePanelModeStatus === 'off' ? <SidePanelModeDisabledScreen /> : <Splash />
   }
 
@@ -116,8 +131,10 @@ const Router = () => {
     // and all other ui types
     if (isPopup && (isRouteWithCriticalControllers || !pathname)) return null
 
-    return <Splash />
+    return <Splash shouldStartDimmed={pathname === WEB_ROUTES.keyStoreUnlock} />
   }
+
+  if (isDappRequestLoaderVisible) return <Splash />
 
   return (
     // The page that `backdrop-style.css` blurs behind an open bottom sheet

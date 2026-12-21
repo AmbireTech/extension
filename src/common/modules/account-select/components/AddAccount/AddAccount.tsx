@@ -1,37 +1,30 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
+import { SvgProps } from 'react-native-svg'
 
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import AddFromCurrentRecoveryPhraseIcon from '@common/assets/svg/AddFromCurrentRecoveryPhraseIcon'
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
-import HWIcon from '@common/assets/svg/HWIcon'
-import ImportAccountIcon from '@common/assets/svg/ImportAccountIcon'
+import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
 import ImportJsonIcon from '@common/assets/svg/ImportJsonIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
-import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
-import NfcIcon from '@common/assets/svg/NfcIcon'
+import OneKeyBadgeIcon from '@common/assets/svg/OneKeyBadgeIcon'
+import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
 import PrivacyPoolsIcon from '@common/assets/svg/PrivacyPoolsIcon'
 import PrivateKeyIcon from '@common/assets/svg/PrivateKeyIcon'
-import ReceiveIcon from '@common/assets/svg/ReceiveIcon'
+import QrBadgeIcon from '@common/assets/svg/QrBadgeIcon'
 import SafeBadgeIcon from '@common/assets/svg/SafeBadgeIcon'
 import SeedPhraseIcon from '@common/assets/svg/SeedPhraseIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
-import ViewOnlyIcon from '@common/assets/svg/ViewOnlyIcon'
+import EyeIcon from '@common/assets/svg/EyeIcon'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
-import Option from '@common/components/Option'
-import SoonBadge from '@common/components/SoonBadge'
-import {
-  isMobile,
-  isPrivacyPoolsComingSoon,
-  isPrivacyPoolsEnabled,
-  isPrivacyPoolsSupported,
-  isWeb
-} from '@common/config/env'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
+import ListRow, { ListRowIconTile } from '@common/components/ListRow'
+import ListSection from '@common/components/ListSection'
+import { isAmbireIceEnabled, isMobile, isPrivacyPoolsSupported, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import useNavigation from '@common/hooks/useNavigation'
 import AddPrivacyPoolsAccountBottomSheet from '@common/modules/account-select/components/AddPrivacyPoolsAccountBottomSheet'
 import SavedSeedPhrasesBottomSheet from '@common/modules/account-select/components/SavedSeedPhrasesBottomSheet'
 import useCreateNewSeedAccount from '@common/modules/auth/hooks/useCreateNewSeedAccount'
@@ -41,11 +34,21 @@ import useNfcAccountImport from '@common/modules/hardware-wallets/nfc/hooks/useN
 import { NfcWalletConfigs } from '@common/modules/hardware-wallets/nfc/wallets'
 import { NfcWalletIcons } from '@common/modules/hardware-wallets/nfc/wallets/icons'
 import { ROUTES, WEB_ROUTES } from '@common/modules/router/constants/common'
-import spacings from '@common/styles/spacings'
-
-import ExpandableOptionSection from './ExpandableOptionSection'
+import spacings, { GROUP_GAP } from '@common/styles/spacings'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+
+type AddAccountOption = {
+  key: string
+  title: string
+  subtitle: string
+  icon: React.FC<SvgProps>
+  /** A brand mark drawn on its own disc. See `ListRowIconTile` */
+  isBadge?: boolean
+  onPress: () => void
+  disabled?: boolean
+  testID: string
+}
 
 const selectSeeds = (state: AllControllersMappingType['KeystoreController']) => state.seeds
 
@@ -61,13 +64,9 @@ const AddAccount = ({
   const { t } = useTranslation()
   const { goToNextRoute } = useOnboardingNavigation()
   const initAccountPicker = useAccountPickerHardwareInit()
-  // Trezor and GridPlus connect from here, as their own windows ask for the device
+  // Trezor connects from here, as its own window asks for the device
   const connectHardwareWallet = useCallback(
-    (
-      type:
-        | 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR'
-        | 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_LATTICE'
-    ) =>
+    (type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR') =>
       initAccountPicker({ type }).catch((error) => {
         // The controller reports its own failures
         console.error('Failed to set the account picker up for the hardware wallet', error)
@@ -76,38 +75,147 @@ const AddAccount = ({
   )
   const { createNewSeedAccount, isCreating: isCreatingNewSeedAccount } = useCreateNewSeedAccount()
   const { scanCard } = useNfcAccountImport()
-  const [height, setHeight] = useState<number>(0)
-  const scrollViewRef = useRef<any>(null)
-  const [expandedDropdown, setExpandedDropdown] = useState<
-    'import-acc' | 'connect-hw' | 'connect-nfc' | null
-  >(null)
 
   const {
     ref: seedPhraseSheetRef,
     open: openSeedPhraseBottomSheet,
     close: closeSeedPhraseBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: privacyPoolsSheetRef,
     open: openPrivacyPoolsBottomSheet,
     close: closePrivacyPoolsBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const { state: seeds } = useController('KeystoreController', selectSeeds)
-  const { navigate } = useNavigation()
 
-  const handlePrivacyPoolsAccountAdded = useCallback(() => {
+  // Both sheets close as the flow moves on to the personalize step
+  const handlePrivacyPoolsFlowStart = useCallback(() => {
     closePrivacyPoolsBottomSheet()
     closeBottomSheet()
-    navigate(ROUTES.dashboard)
-  }, [closeBottomSheet, closePrivacyPoolsBottomSheet, navigate])
+  }, [closeBottomSheet, closePrivacyPoolsBottomSheet])
 
-  const optionsHW = useMemo(() => {
+  const optionsCreate = useMemo<AddAccountOption[]>(
+    () => [
+      {
+        key: 'stored',
+        title: t('Add from stored recovery phrases'),
+        subtitle: t('Use a phrase already saved in Ambire'),
+        icon: AddFromCurrentRecoveryPhraseIcon,
+        onPress: openSeedPhraseBottomSheet,
+        disabled: !seeds.length,
+        testID: 'add-from-current-recovery-phrase'
+      },
+      ...(!showImportOnly
+        ? [
+            {
+              key: 'create',
+              title: t('Create new recovery phrase'),
+              subtitle: t('Start fresh with a brand new account'),
+              icon: PlusCircleIcon,
+              onPress: createNewSeedAccount,
+              disabled: isCreatingNewSeedAccount,
+              testID: 'create-new-recovery-phrase'
+            },
+            {
+              key: 'create-safe',
+              title: t('Create new Safe account'),
+              subtitle: t('Shared by several owners, who approve together'),
+              icon: SafeBadgeIcon,
+              isBadge: true,
+              onPress: () => goToNextRoute(ROUTES.safeCreate),
+              testID: 'create-safe'
+            }
+          ]
+        : []),
+      // Extension only for now
+      ...(isPrivacyPoolsSupported && !showImportOnly
+        ? [
+            {
+              key: 'privacy-pools',
+              title: t('Add a Privacy Pools account'),
+              subtitle: t('For sending and receiving privately'),
+              icon: PrivacyPoolsIcon,
+              onPress: openPrivacyPoolsBottomSheet,
+              testID: 'add-privacy-pools-account'
+            }
+          ]
+        : [])
+    ],
+    [
+      createNewSeedAccount,
+      goToNextRoute,
+      isCreatingNewSeedAccount,
+      openPrivacyPoolsBottomSheet,
+      openSeedPhraseBottomSheet,
+      seeds.length,
+      showImportOnly,
+      t
+    ]
+  )
+
+  const optionsImport = useMemo<AddAccountOption[]>(
+    () => [
+      {
+        key: 'recovery-phrase',
+        title: t('Recovery phrase'),
+        subtitle: t('The 12 or 24 words from another wallet'),
+        icon: SeedPhraseIcon,
+        onPress: () => goToNextRoute(ROUTES.importSeedPhrase),
+        testID: 'import-recovery-phrase'
+      },
+      {
+        key: 'private-key',
+        title: t('Private key'),
+        subtitle: t('A single account from another wallet'),
+        icon: PrivateKeyIcon,
+        onPress: () => goToNextRoute(ROUTES.importPrivateKey),
+        testID: 'import-private-key'
+      },
+      ...(!isMobile
+        ? [
+            {
+              key: 'json-backup-file',
+              title: t('JSON backup file'),
+              subtitle: t('An Ambire account saved as a file'),
+              icon: ImportJsonIcon,
+              onPress: () => goToNextRoute(ROUTES.importSmartAccountJson),
+              testID: 'import-json-backup-file'
+            }
+          ]
+        : []),
+      {
+        key: 'import-safe-by-address',
+        title: t('Safe account'),
+        subtitle: t('Enter the address of a shared account'),
+        icon: SafeBadgeIcon,
+        isBadge: true,
+        onPress: () => goToNextRoute(ROUTES.safeImportAddress),
+        testID: 'import-safe-by-address'
+      },
+      {
+        key: 'import-safe-by-owner',
+        title: t('Safe accounts by owner'),
+        subtitle: t('Find the shared accounts one of yours owns'),
+        icon: SafeBadgeIcon,
+        isBadge: true,
+        onPress: () => goToNextRoute(ROUTES.safeImportByOwner),
+        testID: 'import-safe-by-owner'
+      }
+    ],
+    [goToNextRoute, t]
+  )
+
+  const optionsHW = useMemo<AddAccountOption[]>(() => {
+    const usbSubtitle = t('Connect with a USB cable')
+
     if (isMobile)
       return [
         {
           key: 'ledger',
-          text: t('Ledger'),
+          title: t('Ledger'),
+          subtitle: t('Connect with Bluetooth'),
           icon: LedgerBadgeIcon,
+          isBadge: true,
           onPress: () => {
             goToNextRoute(ROUTES.ledgerConnect)
           },
@@ -115,17 +223,32 @@ const AddAccount = ({
         },
         {
           key: 'trezor',
-          text: t('Trezor'),
+          title: t('Trezor'),
+          subtitle: t('Connect through the Trezor Suite app'),
           icon: TrezorBadgeIcon,
+          isBadge: true,
           onPress: () => {
             goToNextRoute(ROUTES.trezorConnect)
           },
           testID: 'trezor-option'
         },
         {
+          key: 'lattice',
+          title: t('GridPlus'),
+          subtitle: t('Pair with the code shown on the device'),
+          icon: GridPlusBadgeIcon,
+          isBadge: true,
+          onPress: () => {
+            goToNextRoute(ROUTES.latticeConnect)
+          },
+          testID: 'lattice-option'
+        },
+        {
           key: 'qr',
-          text: t('QR-based'),
-          icon: ReceiveIcon,
+          title: t('QR-based'),
+          subtitle: t('Keystone and other wallets that use QR codes'),
+          icon: QrBadgeIcon,
+          isBadge: true,
           onPress: () => {
             goToNextRoute(ROUTES.qrConnect)
           },
@@ -134,10 +257,27 @@ const AddAccount = ({
       ]
 
     return [
+      ...(isAmbireIceEnabled
+        ? [
+            {
+              key: 'ambire-ice',
+              title: t('Ambire Ice'),
+              subtitle: usbSubtitle,
+              icon: AmbireIceBadgeIcon,
+              isBadge: true,
+              onPress: () => {
+                goToNextRoute(WEB_ROUTES.ambireIceConnect)
+              },
+              testID: 'ambire-ice-option'
+            }
+          ]
+        : []),
       {
         key: 'trezor',
-        text: t('Trezor'),
+        title: t('Trezor'),
+        subtitle: usbSubtitle,
         icon: TrezorBadgeIcon,
+        isBadge: true,
         onPress: () => {
           void connectHardwareWallet('MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR')
         },
@@ -145,8 +285,10 @@ const AddAccount = ({
       },
       {
         key: 'ledger',
-        text: t('Ledger'),
+        title: t('Ledger'),
+        subtitle: usbSubtitle,
         icon: LedgerBadgeIcon,
+        isBadge: true,
         onPress: () => {
           goToNextRoute(ROUTES.ledgerConnect)
         },
@@ -154,8 +296,10 @@ const AddAccount = ({
       },
       {
         key: 'onekey',
-        text: t('OneKey'),
-        icon: OneKeyIcon,
+        title: t('OneKey'),
+        subtitle: usbSubtitle,
+        icon: OneKeyBadgeIcon,
+        isBadge: true,
         onPress: () => {
           goToNextRoute(WEB_ROUTES.oneKeyConnect)
         },
@@ -163,32 +307,49 @@ const AddAccount = ({
       },
       {
         key: 'lattice',
-        text: t('GridPlus'),
-        icon: GridPlusIcon,
+        title: t('GridPlus'),
+        subtitle: t('Pair with the code shown on the device'),
+        icon: GridPlusBadgeIcon,
+        isBadge: true,
         onPress: () => {
-          void connectHardwareWallet('MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_LATTICE')
+          goToNextRoute(WEB_ROUTES.latticeConnect)
         },
         testID: 'lattice-option'
       },
       {
         key: 'qr',
-        text: t('QR-based'),
-        icon: ReceiveIcon,
+        title: t('QR-based'),
+        subtitle: t('Keystone and other wallets that use QR codes'),
+        icon: QrBadgeIcon,
+        isBadge: true,
         onPress: () => {
           goToNextRoute(WEB_ROUTES.qrConnect)
         },
         testID: 'qr-option'
+      },
+      {
+        key: 'pq1',
+        title: t('PQ1 (post-quantum)'),
+        subtitle: usbSubtitle,
+        icon: PQ1BadgeIcon,
+        isBadge: true,
+        onPress: () => {
+          goToNextRoute(WEB_ROUTES.pq1Connect)
+        },
+        testID: 'pq1-option'
       }
     ]
   }, [connectHardwareWallet, goToNextRoute, t])
 
-  const optionsNfc = useMemo(() => {
+  const optionsNfc = useMemo<AddAccountOption[]>(() => {
     if (!isMobile) return []
 
     return NfcWalletConfigs.map(({ type, label }) => ({
       key: type,
-      text: t(label),
+      title: t(label),
+      subtitle: t('Tap the card to the back of your phone'),
       icon: NfcWalletIcons[type],
+      isBadge: true,
       onPress: () => {
         closeBottomSheet()
         scanCard(type)
@@ -197,150 +358,67 @@ const AddAccount = ({
     }))
   }, [closeBottomSheet, scanCard, t])
 
-  const optionsImportAccount = useMemo(() => {
-    return [
-      {
-        key: 'recovery-phrase',
-        text: t('Recovery phrase'),
-        icon: SeedPhraseIcon,
-        onPress: () => goToNextRoute(ROUTES.importSeedPhrase),
-        testID: 'import-recovery-phrase'
-      },
-      {
-        key: 'private-key',
-        text: t('Private key'),
-        icon: PrivateKeyIcon,
-        onPress: () => goToNextRoute(ROUTES.importPrivateKey),
-        testID: 'import-private-key'
-      },
-      {
-        key: 'import-safe',
-        text: t('Safe account'),
-        icon: SafeBadgeIcon,
-        onPress: () => goToNextRoute(ROUTES.safeImport),
-        testID: 'import-safe'
-      },
-      ...(!isMobile
-        ? [
+  const optionsOther = useMemo<AddAccountOption[]>(
+    () =>
+      showImportOnly
+        ? []
+        : [
             {
-              key: 'json-backup-file',
-              text: t('JSON backup file'),
-              icon: ImportJsonIcon,
-              onPress: () => goToNextRoute(ROUTES.importSmartAccountJson),
-              testID: 'import-json-backup-file'
+              key: 'watch',
+              title: t('Watch an address'),
+              subtitle: t('Follow an account without being able to send'),
+              icon: EyeIcon,
+              onPress: () => goToNextRoute(ROUTES.viewOnlyAccountAdder),
+              testID: 'watch-an-address-button'
             }
-          ]
-        : [])
-    ]
-  }, [goToNextRoute, t])
+          ],
+    [goToNextRoute, showImportOnly, t]
+  )
+
+  const sections = useMemo(
+    () =>
+      [
+        { key: 'create', title: t('Create'), options: optionsCreate },
+        { key: 'import', title: t('Import'), options: optionsImport },
+        { key: 'hardware', title: t('Hardware wallet'), options: optionsHW },
+        { key: 'nfc', title: t('NFC card'), options: optionsNfc },
+        { key: 'other', title: t('Other'), options: optionsOther }
+      ].filter(({ options }) => options.length),
+    [optionsCreate, optionsHW, optionsImport, optionsNfc, optionsOther, t]
+  )
 
   return (
     <BottomSheet
       id="add-account-bottom-sheet"
       sheetRef={sheetRef}
       closeBottomSheet={closeBottomSheet}
-      scrollViewProps={
-        isWeb
-          ? {
-              // Prevent the scroll view from expanding when a dropdown is open
-              style: { maxHeight: height },
-              showsVerticalScrollIndicator: false
-            }
-          : undefined
-      }
-      scrollViewRef={scrollViewRef}
       containerInnerWrapperStyles={isWeb ? spacings.pr0 : {}}
     >
-      <View
-        onLayout={(e) => {
-          if (height) return
-
-          setHeight(e.nativeEvent.layout.height)
-        }}
-      >
-        <ModalHeader handleClose={closeBottomSheet} title={t('Add an account')} />
-        <Option
-          text={t('Add from stored recovery phrases')}
-          disabled={!seeds.length}
-          icon={AddFromCurrentRecoveryPhraseIcon}
-          onPress={openSeedPhraseBottomSheet as any}
-          testID="add-from-current-recovery-phrase"
-          status="none"
-        />
-        {!showImportOnly && (
-          <Option
-            text={t('Create new recovery phrase')}
-            icon={AddCircularIcon}
-            onPress={createNewSeedAccount}
-            testID="create-new-recovery-phrase"
-            status="none"
-            disabled={isCreatingNewSeedAccount}
-          />
-        )}
-        {/* Extension only for now. Where not released yet, only a teaser that cannot be opened */}
-        {isPrivacyPoolsSupported && !showImportOnly && (
-          <Option
-            // The teaser doesn't say which privacy provider is coming
-            text={
-              isPrivacyPoolsComingSoon
-                ? t('Add a private account')
-                : t('Add a Privacy Pools account')
-            }
-            icon={PrivacyPoolsIcon}
-            onPress={openPrivacyPoolsBottomSheet as any}
-            testID="add-privacy-pools-account"
-            status="none"
-            disabled={isPrivacyPoolsComingSoon}
-            badge={isPrivacyPoolsComingSoon ? <SoonBadge /> : undefined}
-          />
-        )}
-        <ExpandableOptionSection
-          dropdownText={t('Import an account')}
-          dropdownIcon={ImportAccountIcon}
-          dropdownTestID="import-account"
-          options={optionsImportAccount}
-          scrollViewRef={scrollViewRef}
-          isExpanded={expandedDropdown === 'import-acc'}
-          setIsExpanded={(isExpanded) => setExpandedDropdown(isExpanded ? 'import-acc' : null)}
-        />
-        {!!optionsHW.length && (
-          <ExpandableOptionSection
-            dropdownText={t('Connect a hardware wallet')}
-            dropdownIcon={HWIcon}
-            dropdownTestID="connect-hardware-wallet"
-            options={optionsHW}
-            scrollViewRef={scrollViewRef}
-            isExpanded={expandedDropdown === 'connect-hw'}
-            setIsExpanded={(isExpanded) => setExpandedDropdown(isExpanded ? 'connect-hw' : null)}
-          />
-        )}
-        {!!optionsNfc.length && (
-          <ExpandableOptionSection
-            dropdownText={t('Connect an NFC card')}
-            dropdownIcon={NfcIcon}
-            dropdownTestID="connect-nfc-card"
-            options={optionsNfc}
-            scrollViewRef={scrollViewRef}
-            isExpanded={expandedDropdown === 'connect-nfc'}
-            setIsExpanded={(isExpanded) => setExpandedDropdown(isExpanded ? 'connect-nfc' : null)}
-          />
-        )}
-        {!showImportOnly && (
-          <Option
-            text={t('Watch an address')}
-            icon={ViewOnlyIcon}
-            onPress={() => goToNextRoute(ROUTES.viewOnlyAccountAdder)}
-            testID="watch-an-address-button"
-            status="none"
-          />
-        )}
+      <ModalHeader handleClose={closeBottomSheet} title={t('Add an account')} />
+      <View style={{ rowGap: GROUP_GAP }}>
+        {sections.map(({ key, title, options }) => (
+          <ListSection key={key} title={title}>
+            {options.map((option) => (
+              <ListRow
+                key={option.key}
+                title={option.title}
+                subtitle={option.subtitle}
+                icon={<ListRowIconTile icon={option.icon} isBadge={option.isBadge} />}
+                accessory="chevron"
+                onPress={option.onPress}
+                disabled={option.disabled}
+                testID={option.testID}
+              />
+            ))}
+          </ListSection>
+        ))}
       </View>
 
-      {isPrivacyPoolsEnabled && !showImportOnly && (
+      {isPrivacyPoolsSupported && !showImportOnly && (
         <AddPrivacyPoolsAccountBottomSheet
           sheetRef={privacyPoolsSheetRef}
           closeBottomSheet={closePrivacyPoolsBottomSheet}
-          onAdded={handlePrivacyPoolsAccountAdded}
+          onFlowStart={handlePrivacyPoolsFlowStart}
         />
       )}
       <SavedSeedPhrasesBottomSheet

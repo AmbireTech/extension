@@ -3,7 +3,6 @@ import {
   Animated,
   Dimensions,
   Easing,
-  InteractionManager,
   LayoutChangeEvent,
   GestureResponderEvent,
   Keyboard,
@@ -38,8 +37,11 @@ import {
   OVERVIEW_RETURN_DISTANCE
 } from '@common/modules/dashboard/helpers/overviewCollapse'
 import { TabType } from '@common/modules/dashboard/components/TabsAndSearch/Tabs/Tab/Tab'
-import spacings, { SPACING } from '@common/styles/spacings'
+import { playHaptic } from '@common/services/haptics'
+import { SPACING } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import runWhenIdle from '@common/utils/runWhenIdle'
+import { DASHBOARD_EDGE_STYLE } from '@common/modules/dashboard/helpers/dashboardEdge'
 
 import CarouselPage from './CarouselPage'
 import DashboardCarouselContext, {
@@ -125,8 +127,8 @@ const WhileFocused = ({
   const isScreenFocused = useIsScreenFocused()
 
   // Every page ends up rendered, so no swipe can outrun them: closest first and one at
-  // a time, never during a gesture or in the same frame as another. Only while this is
-  // the screen the user is on, or the rest would be built over the screen it was left for.
+  // a time, once the JS thread is idle and never in the same frame as another. Only while
+  // this is the screen the user is on, or the rest would be built over the screen it was left for.
   useEffect(() => {
     if (!isScreenFocused) return undefined
 
@@ -149,25 +151,23 @@ const WhileFocused = ({
       timeoutId = setTimeout(() => renderFrom(index + 1), PAGE_RENDER_STEP)
     }
 
-    const interaction = InteractionManager.runAfterInteractions(() => {
+    const cancelIdleRender = runWhenIdle(() => {
       timeoutId = setTimeout(() => renderFrom(0), PAGE_RENDER_DELAY)
     })
 
     return () => {
       isCancelled = true
-      interaction.cancel()
+      cancelIdleRender()
       if (timeoutId) clearTimeout(timeoutId)
     }
   }, [isScreenFocused, openTabIndex, renderTabs, tabs])
 
-  // Deferred until the interactions are over, and a navigation away is one of them,
+  // Deferred until the JS thread is idle, and a navigation away may come first,
   // so this has to ask whether the dashboard is still the screen it was deferred on.
   useEffect(() => {
     if (!isScreenFocused) return undefined
 
-    const interaction = InteractionManager.runAfterInteractions(initAllTabs)
-
-    return () => interaction.cancel()
+    return runWhenIdle(initAllTabs)
   }, [initAllTabs, isScreenFocused])
 
   return null
@@ -730,6 +730,16 @@ const DashboardPagesCarousel: React.FC<DashboardPagesCarouselProps> = ({
     [openTab, pageSize.width, setOpenTab, tabs]
   )
 
+  // Once per page change, whether by a tab press or a swipe past the halfway point, which
+  // is when the tabs row moves. Skips the first render, which is no change.
+  const previousOpenTabRef = useRef(openTab)
+  useEffect(() => {
+    if (previousOpenTabRef.current === openTab) return
+
+    previousOpenTabRef.current = openTab
+    playHaptic('selection')
+  }, [openTab])
+
   const onMomentumScrollEnd = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       isPagerDrivenRef.current = false
@@ -850,6 +860,7 @@ const DashboardPagesCarousel: React.FC<DashboardPagesCarouselProps> = ({
       if (hasPulledToRefresh.current || !onRefresh) return
 
       hasPulledToRefresh.current = true
+      playHaptic('tap')
       onRefresh()
     }
   }
@@ -883,6 +894,7 @@ const DashboardPagesCarousel: React.FC<DashboardPagesCarouselProps> = ({
   const requestRefresh = useCallback(() => {
     if (!onRefresh) return
 
+    playHaptic('tap')
     onRefresh()
   }, [onRefresh])
 
@@ -1066,7 +1078,7 @@ const DashboardPagesCarousel: React.FC<DashboardPagesCarouselProps> = ({
             {...headerProps}
             style={[
               styles.header,
-              spacings.phSm,
+              DASHBOARD_EDGE_STYLE,
               webStyles?.header ?? { transform: [{ translateY: headerTranslateY }] }
             ]}
           >

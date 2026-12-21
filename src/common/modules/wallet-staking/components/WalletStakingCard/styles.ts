@@ -2,7 +2,7 @@ import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
@@ -24,21 +24,21 @@ const getStyles = (theme: ThemeProps) =>
       flex: 1
     },
     card: {
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       borderWidth: 1,
-      borderLeftColor: theme.secondaryAccent300,
-      borderTopColor: theme.secondaryAccent300,
-      borderRightColor: theme.primaryAccent200,
-      borderBottomColor: theme.primaryAccent200,
+      borderLeftColor: theme.secondaryAccent400,
+      borderTopColor: theme.secondaryAccent400,
+      borderRightColor: theme.primaryAccent,
+      borderBottomColor: theme.primaryAccent,
       overflow: 'hidden'
     },
     cardGradient: {
-      ...StyleSheet.absoluteFillObject
+      ...StyleSheet.absoluteFill
     },
     cardContent: {
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pvSm,
-      backgroundColor: theme.secondaryBackground
+      backgroundColor: theme.primaryBackground
     },
     cardHeader: {
       ...flexbox.directionRow,
@@ -59,13 +59,13 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.center,
       width: 40,
       height: 40,
-      backgroundColor: theme.primaryBackground,
-      borderRadius: 8
+      backgroundColor: theme.secondaryBackground,
+      borderRadius: getIconTileRadius(40)
     },
     walletStakingIcon: {
       width: 40,
       height: 40,
-      borderRadius: 8
+      borderRadius: getIconTileRadius(40)
     }
   })
 

@@ -4,7 +4,7 @@ import { IS_MOBILE_UP_BENZIN_BREAKPOINT } from '@benzin/screens/BenzinScreen/sty
 import { isMobile, isWeb } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { FLEXIBLE_PILL_RADIUS } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -38,10 +38,10 @@ const getStyles = (theme: ThemeProps) =>
       borderRadius: 9,
       backgroundColor: theme.primaryBackground,
       borderWidth: 2,
-      borderColor: theme.secondaryBorder
+      borderColor: theme.separator
     },
     nextCircle: {
-      borderColor: theme.success400
+      borderColor: theme.successDecorative
     },
     title: {
       ...spacings.mrMi,
@@ -56,7 +56,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     arrowHovered: {
       backgroundColor: `${String(theme.linkText)}14`,
-      ...common.borderRadiusPrimary
+      borderRadius: FLEXIBLE_PILL_RADIUS
     }
   })
 

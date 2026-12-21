@@ -1,8 +1,9 @@
 import React, { ReactNode, useMemo, useState } from 'react'
 import { View, ViewStyle } from 'react-native'
 
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
+import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
 import { isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import { AnimatedPressable } from '@common/hooks/useHover'
@@ -51,7 +52,8 @@ const ExpandableCard = ({
   overlayMobileHeaderControls = false,
   testID
 }: Props) => {
-  const { styles } = useTheme(getStyles)
+  const { styles, theme } = useTheme(getStyles)
+  const isInsideBottomSheet = useIsInsideBottomSheet()
   const [isExpanded, setIsExpanded] = useState(!!isInitiallyExpanded)
   const { isCompactLayout: withMobileLayout } = useCompactLayout()
   const hasMobileHeader = withMobileLayout && (!!mobileHeaderContent || !!mobileHeaderTitle)
@@ -72,7 +74,7 @@ const ExpandableCard = ({
           ...flexbox.center
         }}
       >
-        {isExpanded ? <UpArrowIcon /> : <DownArrowIcon />}
+        {isExpanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
       </View>
     ),
     [enableToggleExpand, isExpanded]
@@ -81,7 +83,13 @@ const ExpandableCard = ({
   return (
     <View
       testID={testID}
-      style={[styles.container, withMobileLayout && isExpanded && { flexGrow: 1 }, style]}
+      style={[
+        styles.container,
+        // White on the page, grey in a sheet, which is white itself
+        isInsideBottomSheet && { backgroundColor: theme.secondaryBackground },
+        withMobileLayout && isExpanded && { flexGrow: 1 },
+        style
+      ]}
     >
       <Element onPress={() => !!enableToggleExpand && setIsExpanded((prevState) => !prevState)}>
         {hasMobileHeader && (
@@ -90,7 +98,7 @@ const ExpandableCard = ({
               flexbox.directionRow,
               flexbox.alignCenter,
               flexbox.justifySpaceBetween,
-              spacings.phSm,
+              spacings.ph,
               spacings.ptTy,
               mobileHeaderStyle
             ]}
@@ -122,8 +130,8 @@ const ExpandableCard = ({
             style={[
               flexbox.directionRow,
               flexbox.alignCenter,
-              spacings.phSm,
-              withMobileLayout ? spacings.pvTy : isWeb && spacings.pvSm,
+              spacings.ph,
+              withMobileLayout ? spacings.pvSm : isWeb && spacings.pvSm,
               contentStyle
             ]}
           >

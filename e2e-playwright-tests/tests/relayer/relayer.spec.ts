@@ -1,16 +1,20 @@
 import { baParams, SA_ADDRESS } from 'constants/env'
+import mainConstants from 'constants/mainConstants'
 import selectors from 'constants/selectors'
 import tokens from 'constants/tokens'
 import { test } from 'fixtures/pageObjects'
-import { runSimpleTransferFlow } from 'flows/transferFlow'
+import { longPressButton } from 'pages/basePage'
 
 import { expect } from '@playwright/test'
+
+const MS_PER_SECOND = 1000
 
 /**
  * @description mock relayer is down
  */
 
-test.describe.skip('Mock Relayer down', { tag: '@relayer' }, () => {
+test.describe.skip('Mock Relayer down', { tag: ['@relayer', '@tx', '@txBasicAccount'] }, () => {
+  test.describe.configure({ retries: mainConstants.txTestRetries })
   const sendTokenUsdcOp = tokens.usdc.optimism
   const feeTokenEthOp = tokens.eth.optimism
   const recepientAddress = SA_ADDRESS
@@ -23,7 +27,7 @@ test.describe.skip('Mock Relayer down', { tag: '@relayer' }, () => {
     await pages.initWithStorage(baParams)
 
     await test.step('block relayer route', async () => {
-      await pages.stability.blockRoute('**/relayer.ambire.com/**')
+      await pages.stability.blockRouteAndUnlock('**/relayer.ambire.com/**')
     })
 
     await test.step('assert no transaction on Activity tab', async () => {
@@ -45,7 +49,10 @@ test.describe.skip('Mock Relayer down', { tag: '@relayer' }, () => {
     await test.step('pay fee with gas tank should return error', async () => {
       // Proceed
       await pages.basePage.expectButtonEnabled(selectors.transaction.proceedBtn)
-      await pages.basePage.longPressButton(selectors.transaction.proceedBtn, 5)
+      await longPressButton(
+        pages.basePage.page.getByTestId(selectors.transaction.proceedBtn),
+        5 * MS_PER_SECOND
+      )
 
       // approve the high impact modal if appears
       await pages.basePage.handlePriceWarningModals()
@@ -61,16 +68,14 @@ test.describe.skip('Mock Relayer down', { tag: '@relayer' }, () => {
       )
 
       // close modal
-      await pages.basePage.click(selectors.transaction.backButton)
+      await pages.basePage.click(selectors.transaction.closeSheetButton)
     })
 
     await test.step('set token to USDC on OP', async () => {
       await pages.basePage.clickOnMenuToken(sendTokenUsdcOp)
-      await pages.basePage.page.getByTestId(selectors.flipIcon).click()
-
       // Switching to dollars takes a few milliseconds for the controller to update,
       // and if the amount is filled at the same time, sometimes the amount is not set in the UI or in the controller.
-      await pages.basePage.page.waitForTimeout(1000)
+      await pages.basePage.switchAmountFieldToDollars()
 
       // Amount
       await pages.basePage.entertext(selectors.transaction.amountField, '0.0001')
@@ -81,7 +86,10 @@ test.describe.skip('Mock Relayer down', { tag: '@relayer' }, () => {
     await test.step('set to pay fee with ETH Native token', async () => {
       // Proceed
       await pages.basePage.expectButtonEnabled(selectors.transaction.proceedBtn)
-      await pages.basePage.longPressButton(selectors.transaction.proceedBtn, 2)
+      await longPressButton(
+        pages.basePage.page.getByTestId(selectors.transaction.proceedBtn),
+        2 * MS_PER_SECOND
+      )
 
       // approve the high impact modal if appears
       await pages.basePage.handlePriceWarningModals()
@@ -117,7 +125,10 @@ test.describe.skip('Mock Relayer down', { tag: '@relayer' }, () => {
     await test.step('send transaction with gas tank should return error', async () => {
       // Proceed
       await pages.basePage.expectButtonEnabled(selectors.transaction.proceedBtn)
-      await pages.basePage.longPressButton(selectors.transaction.proceedBtn, 5)
+      await longPressButton(
+        pages.basePage.page.getByTestId(selectors.transaction.proceedBtn),
+        5 * MS_PER_SECOND
+      )
 
       // approve the high impact modal if appears
       await pages.basePage.handlePriceWarningModals()
@@ -133,16 +144,14 @@ test.describe.skip('Mock Relayer down', { tag: '@relayer' }, () => {
       )
 
       // close modal
-      await pages.basePage.click(selectors.transaction.backButton)
+      await pages.basePage.click(selectors.transaction.closeSheetButton)
     })
 
     await test.step('set token to USDC on OP', async () => {
       await pages.basePage.clickOnMenuToken(sendTokenUsdcOp)
-      await pages.basePage.page.getByTestId(selectors.flipIcon).click()
-
       // Switching to dollars takes a few milliseconds for the controller to update,
       // and if the amount is filled at the same time, sometimes the amount is not set in the UI or in the controller.
-      await pages.basePage.page.waitForTimeout(1000)
+      await pages.basePage.switchAmountFieldToDollars()
 
       // Amount
       await pages.basePage.entertext(selectors.transaction.amountField, '0.0001')
@@ -153,7 +162,10 @@ test.describe.skip('Mock Relayer down', { tag: '@relayer' }, () => {
     await test.step('set to pay fee with ETH Native token', async () => {
       // Proceed
       await pages.basePage.expectButtonEnabled(selectors.transaction.proceedBtn)
-      await pages.basePage.longPressButton(selectors.transaction.proceedBtn, 3)
+      await longPressButton(
+        pages.basePage.page.getByTestId(selectors.transaction.proceedBtn),
+        3 * MS_PER_SECOND
+      )
 
       // approve the high impact modal if appears
       await pages.basePage.handlePriceWarningModals()

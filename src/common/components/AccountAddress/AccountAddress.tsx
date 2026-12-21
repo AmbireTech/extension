@@ -3,16 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { View, ViewStyle } from 'react-native'
 
 import { getTimeAgo } from '@ambire-common/services/validations/validate'
-import EnsIcon from '@common/assets/svg/EnsIcon'
+import EnsLogo from '@common/assets/svg/EnsLogo'
 import ReceiveIcon from '@common/assets/svg/ReceiveIcon'
 import PlainAddress from '@common/components/AccountAddress/PlainAddress'
 import PlainAddressWithCopy from '@common/components/AccountAddress/PlainAddressWithCopy'
 import DomainBadge from '@common/components/Avatar/DomainBadge'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
+import IconButton, { IconButtonSize, IconButtonSurface } from '@common/components/IconButton'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
-import useHover, { AnimatedPressable } from '@common/hooks/useHover/useHover'
 import useNavigation from '@common/hooks/useNavigation'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useTheme from '@common/hooks/useTheme'
@@ -39,30 +39,38 @@ interface Props extends Omit<ReturnType<typeof useReverseLookup>, 'updatedAt' | 
   withReceive?: boolean
   withWrap?: boolean
   withUpdateEnsInTooltip?: boolean
+  /** A list search, whose match at the start or the end of the address is shown in bold */
+  searchToHighlight?: string
 }
 
 export const ReceiveButton = memo(function ReceiveButton({
   address,
-  fontSize
+  size = 'small',
+  surface
 }: {
   address: string
-  fontSize: number
+  size?: IconButtonSize
+  surface?: IconButtonSurface
 }) {
-  const [bindAnim, animStyle] = useHover({
-    preset: 'opacityInverted'
-  })
+  const { t } = useTranslation()
+  const { theme } = useTheme()
   const { navigate } = useNavigation()
 
   const handleReceive = useCallback(async () => {
     navigate(WEB_ROUTES.receive, { state: { address } })
   }, [navigate, address])
 
-  const size = useMemo(() => fontSize + 8, [fontSize])
+  const iconSize = size === 'large' ? 20 : 16
 
   return (
-    <AnimatedPressable onPress={handleReceive} style={[spacings.mlTy, animStyle]} {...bindAnim}>
-      <ReceiveIcon width={size} height={size} strokeWidth={size < 24 ? '1.5' : '1.2'} />
-    </AnimatedPressable>
+    <IconButton
+      size={size}
+      surface={surface}
+      onPress={handleReceive}
+      accessibilityLabel={t('Receive')}
+      style={spacings.mlTy}
+      icon={<ReceiveIcon width={iconSize} height={iconSize} color={theme.secondaryText} />}
+    />
   )
 })
 
@@ -80,7 +88,8 @@ const AccountAddress: FC<Props> = ({
   containerStyle = {},
   withReceive = false,
   withWrap = false,
-  withUpdateEnsInTooltip = false
+  withUpdateEnsInTooltip = false,
+  searchToHighlight
 }) => {
   const { isNarrowWebLayout } = useCompactLayout()
   const { t } = useTranslation()
@@ -151,7 +160,7 @@ const AccountAddress: FC<Props> = ({
               <Text
                 fontSize={fontSize}
                 weight="semiBold"
-                appearance={isEnsOlderThanOneDay ? 'secondaryText' : 'primary'}
+                appearance={isEnsOlderThanOneDay ? 'secondaryText' : 'primaryAccent'}
                 numberOfLines={1}
                 style={[spacings.mrMi, { flexShrink: 1, minWidth: 0 }]}
                 dataSet={createGlobalTooltipDataSet({
@@ -176,7 +185,7 @@ const AccountAddress: FC<Props> = ({
                 )
               })}
             >
-              <EnsIcon width={16} height={16} color={theme.iconPrimary} state="none" />
+              <EnsLogo width={16} height={16} color={theme.iconPrimary} state="none" />
             </View>
           ) : null}
           {withCopy ? (
@@ -187,8 +196,9 @@ const AccountAddress: FC<Props> = ({
                 fontSize={fontSize}
                 withWrap={withWrap}
                 highlight={addressHighlight}
+                searchToHighlight={searchToHighlight}
               >
-                {withReceive && <ReceiveButton address={address} fontSize={fontSize} />}
+                {withReceive && <ReceiveButton address={address} />}
               </PlainAddressWithCopy>
             </>
           ) : (
@@ -203,8 +213,9 @@ const AccountAddress: FC<Props> = ({
                 fontSize={fontSize}
                 withWrap={withWrap}
                 highlight={addressHighlight}
+                searchToHighlight={searchToHighlight}
               />
-              {withReceive && <ReceiveButton address={address} fontSize={fontSize} />}
+              {withReceive && <ReceiveButton address={address} />}
             </>
           )}
         </View>
@@ -217,8 +228,9 @@ const AccountAddress: FC<Props> = ({
             fontSize={fontSize}
             withWrap={withWrap}
             highlight={addressHighlight}
+            searchToHighlight={searchToHighlight}
           >
-            {withReceive && <ReceiveButton address={address} fontSize={fontSize} />}
+            {withReceive && <ReceiveButton address={address} />}
           </PlainAddressWithCopy>
         </>
       ) : (
@@ -230,8 +242,9 @@ const AccountAddress: FC<Props> = ({
             fontSize={fontSize}
             withWrap={withWrap}
             highlight={addressHighlight}
+            searchToHighlight={searchToHighlight}
           />
-          {withReceive && <ReceiveButton address={address} fontSize={fontSize} />}
+          {withReceive && <ReceiveButton address={address} />}
         </View>
       )}
     </View>

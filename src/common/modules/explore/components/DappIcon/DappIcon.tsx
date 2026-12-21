@@ -8,6 +8,7 @@ import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import ManifestImage from '@common/components/ManifestImage'
 import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useTheme from '@common/hooks/useTheme'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -23,6 +24,9 @@ const DappIcon: FC<Props> = ({ dapp, isDashboard = false }) => {
   const { theme } = useTheme()
   const isBlacklisted = dapp.blacklisted === 'BLACKLISTED'
   const isConnected = !!dapp.isConnected
+  const isDappIconHidden = useIsDappIconHidden()
+  // The initials show in place of a hidden icon, see `useIsDappIconHidden`
+  const icon = isDappIconHidden ? '' : dapp.icon || ''
 
   const dappInitials = useMemo(() => {
     const fullName = dapp?.name || ''
@@ -111,12 +115,7 @@ const DappIcon: FC<Props> = ({ dapp, isDashboard = false }) => {
           <NetworkIcon id={dapp.chainId.toString()} size={12} scale={0.8} />
         </View>
       )}
-      <ManifestImage
-        skeletonAppearance="primaryBackground"
-        uri={dapp.icon || ''}
-        size={24}
-        fallback={fallbackIcon}
-      />
+      <ManifestImage skeletonAppearance="fill" uri={icon} size={24} fallback={fallbackIcon} />
     </View>
   )
 }

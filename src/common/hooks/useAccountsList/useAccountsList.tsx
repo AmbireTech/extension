@@ -2,19 +2,20 @@ import Fuse from 'fuse.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { FlatList, LayoutChangeEvent, useWindowDimensions } from 'react-native'
-import { isAddress } from 'viem'
 
 import { Account as AccountType } from '@ambire-common/interfaces/account'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
 import { getSearchableNames } from '@ambire-common/services/nameResolvers'
 import { isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
+import useGetSigningKeyAddrs from '@common/hooks/useGetSigningKeyAddrs'
 import useDebounce from '@common/hooks/useDebounce'
 import { usePendingAccountAddrs } from '@common/hooks/usePendingRequestsCount'
 import {
   ACCOUNT_SELECT_ACCOUNT_HEIGHT,
   ACCOUNT_SELECT_ACCOUNT_MB
 } from '@common/modules/account-select/components/Account/styles'
+import { searchByAddressAndText, TEXT_SEARCH_FUSE_OPTIONS } from '@common/utils/search'
 
 import getInitialScrollIndex from './getInitialScrollIndex'
 
@@ -27,37 +28,13 @@ const SEARCH_DEBOUNCE_IN_MS = 350
 const FUSE_KEYS = [
   { name: 'label', weight: 0.5 },
   { name: 'domainNames', weight: 0.3 },
-  { name: 'address', weight: 0.1 },
   { name: 'keyLabels', weight: 0.2 },
   { name: 'smart', weight: 0.1 },
   // Lets "pending" find the accounts with the pending badge
   { name: 'pending', weight: 0.1 }
 ]
 
-const FUSE_OPTIONS = {
-  keys: FUSE_KEYS,
-  threshold: 0.3,
-  /*
-  `ignoreLocation = false`:
-  - Fuse prioritizes matches that appear near the beginning of the string
-    (e.g. typing "vi" ranks "Vitalik" above "MyVitalikWallet").
-  - We set this explicitly, even though it's the default, to avoid accidental overrides during future refactoring.
-
-  `distance = 1000`:
-  - ETH addresses are long, and valid matches often appear near the end.
-    By default, Fuse scores these lower, which may exclude them.
-  - distance reduces this penalty so such matches are still returned
-    (e.g. searching for "33" should match 0x579f87277E14f32df7FA4036D76BbfC94C325033 even though "33" is at the end).
-  - distance does NOT represent string length - it controls how strongly Fuse penalizes late-position matches.
-    A large value reduces this penalty so end-of-string matches are still returned while start matches remain prioritized.
-
-  Summary:
-  - ignoreLocation: false → keep prioritizing early-position matches
-  - distance: 1000 → allow matches anywhere in the string without discarding them
-  */
-  ignoreLocation: false,
-  distance: 1000
-}
+const FUSE_OPTIONS = { ...TEXT_SEARCH_FUSE_OPTIONS, keys: FUSE_KEYS }
 
 const selectDomains = (state: AllControllersMappingType['DomainsController']) => state.domains
 const selectAccounts = (state: AllControllersMappingType['AccountsController']) => state.accounts
@@ -96,6 +73,7 @@ const useAccountsList = ({
   const { height: windowHeight } = useWindowDimensions()
   const prevSearchRef = useRef(debouncedSearch)
   const pendingAccountAddrs = usePendingAccountAddrs(accounts)
+  const getSigningKeyAddrs = useGetSigningKeyAddrs()
 
   const searchableAccounts = useMemo(
     () =>
@@ -103,15 +81,15 @@ const useAccountsList = ({
         account,
         label: account.preferences.label.toLowerCase(),
         keyLabels: keys
-          .filter((key) => account.associatedKeys.includes(key.addr))
+          .filter((key) => getSigningKeyAddrs(account).includes(key.addr))
           .map((key) => `${key.label} ${key.type}`.toLowerCase())
           .join(' '),
         domainNames: getSearchableNames(domains[account.addr]?.names),
-        address: account.addr.toLowerCase(),
+        address: account.addr,
         smart: isSmartAccount(account) ? 'smart' : '',
         pending: pendingAccountAddrs.has(account.addr) ? 'pending' : ''
       })),
-    [accounts, domains, keys, pendingAccountAddrs]
+    [accounts, domains, keys, pendingAccountAddrs, getSigningKeyAddrs]
   )
 
   // Indexing is the expensive half of Fuse and depends only on the list, so it is built
@@ -125,17 +103,10 @@ const useAccountsList = ({
   const filteredAccounts = useMemo(() => {
     if (!debouncedSearch) return accounts
 
-    // Exact match if the search is an address
-    if (isAddress(debouncedSearch)) {
-      const account = accounts.find(
-        (account) => account.addr.toLowerCase() === debouncedSearch.toLowerCase()
-      )
-
-      return account ? [account] : []
-    }
-
-    return fuse.search(debouncedSearch).map((result) => result.item.account)
-  }, [accounts, fuse, debouncedSearch])
+    return searchByAddressAndText({ items: searchableAccounts, fuse, search: debouncedSearch }).map(
+      ({ account }) => account
+    )
+  }, [accounts, fuse, searchableAccounts, debouncedSearch])
 
   // Against the filtered list, because that is what the FlatList is rendering
   const selectedAccountIndex = filteredAccounts.findIndex(
@@ -225,6 +196,13 @@ const useAccountsList = ({
       })
 
   /**
+   * Whether the list opens on the selected account rather than at the top. Not only when it has an
+   * `initialScrollIndex`: that one is worked out from the window's height, so a list shorter than
+   * the window (on a phone, under the search) gets none even when the account is out of its view.
+   */
+  const opensOnSelectedAccount = !!flatlistRef && !hasSearched && selectedAccountIndex > 0
+
+  /**
    * The rows above the selected account are not rendered when the list opens, so they are
    * placed by the estimated height until they mount and report their own. Until the user
    * touches the list, it goes back to the selected account whenever they do. Capped by the
@@ -236,9 +214,7 @@ const useAccountsList = ({
   }, [])
 
   useLayoutEffect(() => {
-    // A list that opens at the top is already shown, so it is left there rather than moved
-    if (isUserInListRef.current || initialScrollIndex === undefined || selectedAccountIndex < 0)
-      return
+    if (isUserInListRef.current || !opensOnSelectedAccount) return
     if (!isListPositioned || !listHeight || !listContentHeight) return
 
     const { offset } = getItemLayout(filteredAccounts, selectedAccountIndex)
@@ -248,10 +224,10 @@ const useAccountsList = ({
     filteredAccounts,
     flatlistRef,
     getItemLayout,
-    initialScrollIndex,
     isListPositioned,
     listContentHeight,
     listHeight,
+    opensOnSelectedAccount,
     selectedAccountIndex
   ])
 
@@ -279,6 +255,8 @@ const useAccountsList = ({
     selectedAccountIndex,
     control,
     search,
+    /** The search value the filtering follows, for filtering other lists along with this one */
+    debouncedSearch,
     /**
      * Whether `accounts` is narrowed by the search. Follows the debounced value the filtering
      * uses, so it can lag behind `search` while typing
@@ -286,14 +264,13 @@ const useAccountsList = ({
     isFiltered: !!debouncedSearch,
     keyExtractor,
     getItemLayout,
-    getAccountItemHeight,
     onAccountExtraHeightChange,
     onListContentSizeChange,
     onListLayout,
     onListTouchStart,
     initialScrollIndex,
     // Nothing to hide when the list starts at the top, so it shows right away
-    shouldDisplayAccounts: initialScrollIndex === undefined || isListPositioned,
+    shouldDisplayAccounts: !opensOnSelectedAccount || isListPositioned,
     // Gated on the unfiltered accounts so an empty search result still renders the
     // list (and with it the empty state) instead of unmounting it
     isReadyToRender: !flatlistRef || accounts.length > 0

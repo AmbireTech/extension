@@ -6,7 +6,7 @@ import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 const COLUMNS = 3
@@ -23,13 +23,11 @@ const RecoveryPhraseWords = ({ words }: { words: string[] }) => {
         ...flexbox.wrap,
         ...flexbox.justifyCenter,
         borderWidth: 1,
-        borderColor: theme.neutral600,
-        ...common.borderRadiusPrimary,
+        borderColor: theme.tertiaryBorder,
+        borderRadius: BORDER_RADIUS_CARD,
         // The grid never sits at the screen bottom, so the wrapper's safe area inset would
         // only add dead space between the last row and the border
-        paddingBottom: 0,
-        // The wrapper's scrollbar padding would keep the row separators short of the right border
-        paddingRight: 0
+        paddingBottom: 0
       }}
     >
       {words.map((word, index) => (
@@ -75,7 +73,7 @@ const RecoveryPhraseWords = ({ words }: { words: string[] }) => {
                 bottom: 0,
                 right: 0,
                 width: 1,
-                backgroundColor: theme.neutral600
+                backgroundColor: theme.tertiaryBorder
               }}
             />
           )}
@@ -87,7 +85,7 @@ const RecoveryPhraseWords = ({ words }: { words: string[] }) => {
                 right: 0,
                 bottom: 0,
                 height: 1,
-                backgroundColor: theme.neutral600
+                backgroundColor: theme.tertiaryBorder
               }}
             />
           )}

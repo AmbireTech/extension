@@ -12,6 +12,7 @@ import useController from '@common/hooks/useController'
 import usePrevious from '@common/hooks/usePrevious'
 import useToast from '@common/hooks/useToast'
 import HardwareWalletSigningModal from '@common/modules/hardware-wallets/components/HardwareWalletSigningModal'
+import MevProtectionWaitingNotice from '@common/modules/sign-account-op/components/MevProtectionWaitingNotice'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
@@ -33,6 +34,11 @@ interface Props {
   isPaymasterSlow?: boolean
   /** The calls as Ambire humanized them on the sign screen */
   humanization?: IrCall[]
+  /**
+   * A batch sent with MEV protection waits for each transaction to be confirmed before the
+   * next one can be signed
+   */
+  isWaitingForPreviousTxn?: boolean
 }
 
 const SignAccountOpHardwareWalletSigningModal: React.FC<Props> = ({
@@ -44,7 +50,8 @@ const SignAccountOpHardwareWalletSigningModal: React.FC<Props> = ({
   cancelReq,
   hardwareWalletSigningRequest,
   isPaymasterSlow,
-  humanization
+  humanization,
+  isWaitingForPreviousTxn
 }: Props) => {
   const { t } = useTranslation()
   const { dispatch: requestsCtrlDispatch } = useController('RequestsController')
@@ -86,8 +93,9 @@ const SignAccountOpHardwareWalletSigningModal: React.FC<Props> = ({
     if (actionType && isPopup && activeSigningKeyType === 'trezor') {
       const idSuffix = actionType === 'swapAndBridge' ? 'swap-and-bridge-sign' : 'transfer-sign'
 
-      // If the user needs to sign using a hardware wallet, we need to open the
-      // screen in an request window and close the popup
+      // Trezor Connect signs in a popup of its own, which takes the focus and so closes
+      // the extension popup mid-signing. Open the screen in a request window instead and
+      // close the popup. Other hardware wallets (e.g. the Ambire Ice) open no popup.
       requestsCtrlDispatch({
         type: 'method',
         params: {
@@ -128,6 +136,7 @@ const SignAccountOpHardwareWalletSigningModal: React.FC<Props> = ({
         accountOp?.gasFeePayment?.broadcastOption === BROADCAST_OPTIONS.delegation
       }
       humanization={humanization}
+      statusText={isWaitingForPreviousTxn ? t('Waiting for confirmation...') : undefined}
     >
       {typeof signedTransactionsCount === 'number' ? (
         <View style={[flexbox.alignCenter, flexbox.justifyCenter, spacings.ptLg]}>
@@ -136,6 +145,13 @@ const SignAccountOpHardwareWalletSigningModal: React.FC<Props> = ({
             {signedTransactionsCount === 1 ? 'transaction' : 'transactions'} signed
           </Text>
         </View>
+      ) : null}
+
+      {isWaitingForPreviousTxn ? (
+        <MevProtectionWaitingNotice
+          next={(signedTransactionsCount ?? 0) + 1}
+          total={accountOp?.calls.length ?? 0}
+        />
       ) : null}
 
       {shouldSignAuth ? (

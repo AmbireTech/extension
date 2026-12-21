@@ -4,10 +4,10 @@ import React from 'react'
 import { ProjectedRewardsStats } from '@ambire-common/libs/portfolio/interfaces'
 import AsteriskIcon from '@common/assets/svg/AsteriskIcon'
 import HumidityIcon from '@common/assets/svg/HumidityIcon'
-import LockIcon2 from '@common/assets/svg/LockIcon2'
+import LockIcon from '@common/assets/svg/LockIcon'
 import ScaleIcon from '@common/assets/svg/ScaleIcon'
 import SwapIcon from '@common/assets/svg/SwapIcon'
-import WalletIcon from '@common/assets/svg/WalletIcon2'
+import WalletFilledIcon from '@common/assets/svg/WalletFilledIcon'
 
 type Stat = {
   id: keyof Omit<ProjectedRewardsStats, 'multipliers' | 'reasonToNotDisplayProjectedRewards'>
@@ -92,11 +92,11 @@ const formatScore = (id: Stat['id'], score: Stat['score']) => {
 const Icon = ({ id }: { id: Stat['id'] }) => {
   switch (id) {
     case 'balanceScore':
-      return <WalletIcon />
+      return <WalletFilledIcon />
     case 'liquidityScore':
       return <HumidityIcon />
     case 'stkWALLETScore':
-      return <LockIcon2 />
+      return <LockIcon />
     case 'swapVolumeScore':
       return <SwapIcon />
     case 'multiplier':

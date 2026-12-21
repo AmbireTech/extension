@@ -6,8 +6,12 @@ import { WARNINGS } from '@ambire-common/consts/signAccountOp/errorHandling'
 import { Network } from '@ambire-common/interfaces/network'
 import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
+import { isNegligibleSimulationReceive } from '@ambire-common/libs/portfolio/helpers'
+import { TokenResult } from '@ambire-common/libs/portfolio/interfaces'
+import { IncomingTokenSaleRisk } from '@ambire-common/libs/sellCheck/sellCheck'
+import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
-import SuccessIcon from '@common/assets/svg/SuccessIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import Alert from '@common/components/Alert'
 import ScrollableWrapper, { WRAPPER_TYPES } from '@common/components/ScrollableWrapper'
@@ -38,6 +42,18 @@ interface Props {
 }
 
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
+
+/** The strongest sale risk of the incoming tokens, which the "Assets in" card warns about */
+const getAssetsInSaleRiskKind = (
+  tokens: TokenResult[],
+  saleRiskByToken: Map<string, IncomingTokenSaleRisk>
+): IncomingTokenSaleRisk['kind'] | null => {
+  const kinds = tokens.map((token) => saleRiskByToken.get(token.address.toLowerCase())?.kind)
+  if (kinds.includes('cannot-sell')) return 'cannot-sell'
+  if (kinds.includes('high-sell-fee')) return 'high-sell-fee'
+
+  return null
+}
 
 const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) => {
   const { t } = useTranslation()
@@ -70,7 +86,13 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
 
       if (!pendingData || !pendingData.isReady || !pendingData.result) return []
 
-      return tokens.filter((token) => token.chainId === network.chainId && !!token.simulationAmount)
+      // Dust is left out here, so a transaction that only adds dust shows "No changes"
+      return tokens.filter(
+        (token) =>
+          token.chainId === network.chainId &&
+          !!token.simulationAmount &&
+          !isNegligibleSimulationReceive(token)
+      )
     }
     return []
   }, [isCurrentAccountOpSimulated, network, portfolioState, signAccountOpState?.accountOp, tokens])
@@ -222,8 +244,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
 
     if (simulationErrorMsg) return 'error'
 
-    if (pendingSendCollection.length || pendingReceiveCollection.length || pendingTokens.length)
-      return 'changes'
+    if (hasAssetsOut || hasAssetsIn) return 'changes'
 
     // no-changes from here
     if (
@@ -242,9 +263,8 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
     signAccountOpState?.account,
     isViewOnly,
     simulationErrorMsg,
-    pendingSendCollection.length,
-    pendingReceiveCollection.length,
-    pendingTokens.length,
+    hasAssetsOut,
+    hasAssetsIn,
     network?.rpcNoStateOverride
   ])
 
@@ -260,6 +280,44 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
   const isBalanceDecreaseShownOnAssetsOut =
     hasSignificantBalanceDecrease && simulationView === 'changes' && hasAssetsOut
 
+  const incomingTokenSaleRisks = signAccountOpState?.incomingTokenSaleRisks
+  const saleRiskByToken = useMemo(
+    () => new Map((incomingTokenSaleRisks || []).map((risk) => [risk.address.toLowerCase(), risk])),
+    [incomingTokenSaleRisks]
+  )
+  // Like the balance decrease, the sale risks are shown only on the card of the tokens they're
+  // about: "Assets in"
+  const assetsInSaleRiskKind =
+    simulationView === 'changes'
+      ? getAssetsInSaleRiskKind(pendingReceiveTokens, saleRiskByToken)
+      : null
+  const assetsInWarning = useMemo(() => {
+    if (!assetsInSaleRiskKind) return null
+
+    if (assetsInSaleRiskKind === 'cannot-sell')
+      return {
+        Icon: ErrorIcon,
+        borderColor: theme.errorDecorative,
+        headerBackgroundColor: theme.errorBackground,
+        textColor: theme.errorText,
+        title: t("Assets in · can't be sold"),
+        footer: t(
+          'You may never be able to sell this token. Scam tokens often let anyone buy them, then block selling.'
+        )
+      }
+
+    return {
+      Icon: WarningIcon,
+      borderColor: theme.warningDecorative,
+      headerBackgroundColor: theme.warningBackground,
+      textColor: theme.warningText,
+      title: t('Assets in · high selling fee'),
+      footer: t(
+        'In a test sale, the token kept a large part of the value. You would get much less back than it shows here.'
+      )
+    }
+  }, [assetsInSaleRiskKind, t, theme])
+
   useEffect(() => {
     if (simulationView && !initialSimulationLoaded) {
       setInitialSimulationLoaded(true)
@@ -272,6 +330,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
         <View style={[!isCompactLayout && flexbox.directionRow, flexbox.flex1]}>
           {hasAssetsOut && (
             <View
+              testID="simulation-assets-out"
               style={[
                 styles.simulationContainer,
                 !isCompactLayout && styles.simulationContainerWide,
@@ -368,15 +427,46 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
           )}
           {hasAssetsIn && (
             <View
+              testID="simulation-assets-in"
               style={[
                 styles.simulationContainer,
-                !isCompactLayout && styles.simulationContainerWide
+                !isCompactLayout && styles.simulationContainerWide,
+                !!assetsInWarning && { borderColor: assetsInWarning.borderColor }
               ]}
             >
-              <View style={styles.simulationContainerHeader}>
-                <Text fontSize={14} weight="semiBold" appearance="secondaryText" numberOfLines={1}>
-                  {t('Assets in')}
-                </Text>
+              <View
+                style={[
+                  styles.simulationContainerHeader,
+                  !!assetsInWarning && { backgroundColor: assetsInWarning.headerBackgroundColor }
+                ]}
+              >
+                {assetsInWarning ? (
+                  <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
+                    <assetsInWarning.Icon
+                      width={16}
+                      height={16}
+                      color={assetsInWarning.borderColor}
+                    />
+                    <Text
+                      fontSize={14}
+                      weight="semiBold"
+                      color={assetsInWarning.textColor}
+                      numberOfLines={1}
+                      style={[spacings.mlMi, flexbox.flex1]}
+                    >
+                      {assetsInWarning.title}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text
+                    fontSize={14}
+                    weight="semiBold"
+                    appearance="secondaryText"
+                    numberOfLines={1}
+                  >
+                    {t('Assets in')}
+                  </Text>
+                )}
                 <TenderlySimulation />
               </View>
               <ScrollableWrapper
@@ -393,6 +483,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
                       hasBottomSpacing={
                         i < pendingReceiveTokens.length - 1 || pendingReceiveCollection.length > 0
                       }
+                      saleRisk={saleRiskByToken.get(token.address.toLowerCase())}
                     />
                   )
                 })}
@@ -419,6 +510,18 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
                   )
                   .flat()}
               </ScrollableWrapper>
+              {!!assetsInWarning && (
+                <View style={styles.simulationWarningFooter}>
+                  <InfoIcon width={14} height={14} color={assetsInWarning.textColor} />
+                  <Text
+                    fontSize={12}
+                    color={assetsInWarning.textColor}
+                    style={[spacings.mlTy, flexbox.flex1]}
+                  >
+                    {assetsInWarning.footer}
+                  </Text>
+                </View>
+              )}
             </View>
           )}
         </View>
@@ -453,7 +556,7 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
               flexbox.alignCenter
             ]}
           >
-            <SuccessIcon color={theme.successDecorative} />
+            <CheckCircleIcon color={theme.successDecorative} />
             <Text
               color={theme.successDecorative}
               style={[spacings.mlSm, flexbox.flex1]}
@@ -468,7 +571,6 @@ const Simulation: FC<Props> = ({ network, isEstimationComplete, isViewOnly }) =>
       {simulationView === 'simulation-not-supported' && (
         <Alert
           type="warning"
-          isTypeLabelHidden
           title={
             <Trans>
               The RPC cannot perform simulations for EOA accounts. Try changing the RPC from

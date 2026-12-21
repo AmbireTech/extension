@@ -3,7 +3,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 import { isMobile } from '@common/config/env'
 import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -23,12 +23,12 @@ interface Style {
 const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Style>({
     container: {
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       backgroundColor: theme.secondaryBackground,
       ...flexbox.flex1,
       minHeight: 200,
       ...spacings.pvSm,
-      ...(isMobile ? spacings.phSm : spacings.ph)
+      ...spacings.ph
     },
     // Without flex/minHeight of its own, the ScrollView sizes itself to its content and
     // ignores the container's maxHeight - this is what actually lets it fill (and clip to)
@@ -47,7 +47,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...flexbox.directionRow,
       alignSelf: 'stretch',
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder,
+      borderBottomColor: theme.separator,
       marginBottom: SPACING_SM
     },
     tabButton: {
@@ -77,7 +77,10 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     parsedValueText: {
       textAlign: 'right',
-      flexShrink: 1
+      flexShrink: 1,
+      // Lets a long value without spaces (e.g. a 78-digit uint256) wrap on web instead of
+      // overflowing to the left over its label
+      minWidth: 0
     },
     rawText: {
       ...spacings.mb

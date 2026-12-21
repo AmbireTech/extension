@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 
+import { getKeySeedId } from '@ambire-common/libs/keys/keys'
 import useController from '@common/hooks/useController'
+import useSigningKeyAddrs from '@common/hooks/useSigningKeyAddrs'
 
 /**
  * Tells which recovery phrases the user still has to write down.
@@ -16,6 +18,7 @@ export default function useRecoveryPhraseBackupStatus() {
   const {
     state: { account: selectedAccount, portfolio, privacyPoolsAccountId }
   } = useController('SelectedAccountController')
+  const selectedAccountKeyAddrs = useSigningKeyAddrs(selectedAccount)
 
   const notBackedUpSeedIds = useMemo(
     () => seeds.filter(({ notBackedUp }) => notBackedUp).map(({ id }) => id),
@@ -36,15 +39,22 @@ export default function useRecoveryPhraseBackupStatus() {
 
     if (!selectedAccount || portfolio.totalBalance <= 0) return null
 
-    const selectedAccountKeyAddrs = selectedAccount.associatedKeys
-    const seedIdOfSelectedAccount = keys.find(
-      ({ addr, meta }) => !!meta.fromSeedId && selectedAccountKeyAddrs.includes(addr)
-    )?.meta.fromSeedId
+    const seedIdOfSelectedAccount = keys
+      .filter(({ addr }) => selectedAccountKeyAddrs.includes(addr))
+      .map(getKeySeedId)
+      .find(Boolean)
 
     if (!seedIdOfSelectedAccount) return null
 
     return notBackedUpSeedIds.includes(seedIdOfSelectedAccount) ? seedIdOfSelectedAccount : null
-  }, [keys, notBackedUpSeedIds, portfolio.totalBalance, privacyPoolsAccountId, selectedAccount])
+  }, [
+    keys,
+    notBackedUpSeedIds,
+    portfolio.totalBalance,
+    privacyPoolsAccountId,
+    selectedAccount,
+    selectedAccountKeyAddrs
+  ])
 
   return { notBackedUpSeedIds, seedsSortedByBackupStatus, seedIdOfSelectedAccountNeedingBackup }
 }

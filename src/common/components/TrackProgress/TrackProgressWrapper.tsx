@@ -34,9 +34,6 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
   const { t } = useTranslation()
   const { theme } = useTheme()
   const { isCompactLayout, isNarrowWebLayout } = useCompactLayout()
-  // On web secondary is primaryBackground, which vanishes on the flat narrow footer - tertiary is
-  // the mobile secondary fill
-  const secondaryButtonType = isNarrowWebLayout ? 'tertiary' : 'secondary'
 
   const buttonsContent = (
     <View
@@ -52,14 +49,14 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
         <Button
           onPress={handleClose}
           hasBottomSpacing={false}
-          size={isCompactLayout ? 'regular' : 'smaller'}
-          type={routeStatus !== 'failed' ? secondaryButtonType : 'primary'}
+          size="regular"
+          type={routeStatus !== 'failed' ? 'secondary' : 'primary'}
           text={secondaryButtonText}
           testID="track-progress-secondary-button"
           style={
             isCompactLayout
               ? flexbox.flex1
-              : { ...(routeStatus !== 'failed' ? spacings.mrLg : spacings.mlLg), minWidth: 144 }
+              : { ...(routeStatus !== 'failed' ? spacings.mr : spacings.ml), minWidth: 144 }
           }
         />
       ) : (
@@ -71,8 +68,8 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
         hasBottomSpacing={false}
         style={isCompactLayout ? flexbox.flex1 : { width: isRequestWindow ? 160 : 104 }}
         text={t('Close')}
-        size={isCompactLayout ? 'regular' : 'smaller'}
-        type={routeStatus !== 'failed' ? 'primary' : secondaryButtonType}
+        size="regular"
+        type={routeStatus !== 'failed' ? 'primary' : 'secondary'}
         testID="track-progress-primary-button"
       />
     </View>
@@ -84,7 +81,7 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
       backgroundStyle={isRequestWindow ? spacings.pt0 : {}}
     >
       <HeaderWithLogoOnly />
-      <View style={[spacings.phSm, flexbox.flex1, isWeb && spacings.pbSm]}>
+      <View style={[spacings.ph, flexbox.flex1, isWeb && spacings.pbSm]}>
         <View
           style={[
             flexbox.flex1,
@@ -97,7 +94,7 @@ const TrackProgressWrapper: FC<TrackProgressProps> = ({
         </View>
 
         {!isRequestWindow && (
-          <View style={{ height: 1, backgroundColor: theme.secondaryBorder, ...spacings.mvLg }} />
+          <View style={{ height: 1, backgroundColor: theme.separator, ...spacings.mvLg }} />
         )}
 
         <FooterGlassView

@@ -1,8 +1,8 @@
-import { setStringAsync } from 'expo-clipboard'
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View, ViewStyle } from 'react-native'
 
 import { Account as AccountInterface } from '@ambire-common/interfaces/account'
+import { Key } from '@ambire-common/interfaces/keystore'
 import { canBecomeSmarter } from '@ambire-common/libs/account/account'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import AccountAddress from '@common/components/AccountAddress'
@@ -11,7 +11,9 @@ import AccountBadges from '@common/components/AccountBadges'
 import AccountKeysBadge from '@common/components/AccountKeysBadge'
 import Avatar from '@common/components/Avatar'
 import Badge from '@common/components/Badge'
-import Dropdown from '@common/components/Dropdown'
+import Dropdown, { DropdownItem, MENU_ICONS } from '@common/components/Dropdown'
+import EditAccountNameBottomSheet from '@common/components/EditAccountNameBottomSheet'
+import IconButton, { ICON_BUTTON_SIZES, IconButtonSurface } from '@common/components/IconButton'
 import EditableAccountName from '@common/components/EditableAccountName'
 import NetworkIcon from '@common/components/NetworkIcon'
 import PendingRequestsBadge from '@common/components/PendingRequestsBadge'
@@ -21,14 +23,18 @@ import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useAccountKeys from '@common/hooks/useAccountKeys'
 import useController from '@common/hooks/useController'
-import useHover, { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
+import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import usePendingRequestsCount from '@common/hooks/usePendingRequestsCount'
+import useNavigation from '@common/hooks/useNavigation'
 import useReverseLookup from '@common/hooks/useReverseLookup'
 import useSafeDeployedChainIds from '@common/hooks/useSafeDeployedChainIds'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import { WEB_ROUTES } from '@common/modules/router/constants/common'
+import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import { setStringAsync } from '@common/utils/clipboard'
 import measureLayoutSync from '@common/utils/measureLayoutSync'
 
 import { BalanceBadge, SelectedAccountBalanceBadge } from './AccountBalanceBadge'
@@ -36,7 +42,6 @@ import getStyles, { ACCOUNT_AVATAR_SIZE, ACCOUNT_SELECT_ACCOUNT_HEIGHT } from '.
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
-const ACTION_ICON_SIZE = isMobile ? 32 : 24
 const NAME_TEXT_PROPS = { weight: 'medium' } as const
 /** The chain icons in the Safe badge, smaller than in the account picker to fit in a badge */
 const SAFE_CHAIN_ICON_SIZE = 14
@@ -60,6 +65,8 @@ const Account = ({
   withKeyType = true,
   renderLeftChildren,
   renderRightChildren,
+  renderBadgesEndChildren,
+  renderExtraBadges,
   inverseInteractionColors = false,
   options = {
     withOptionsButton: false
@@ -71,8 +78,12 @@ const Account = ({
   withBalance = true,
   withSafeSignerBadges = false,
   isOnSecondaryBackground = false,
+  isOnPage = false,
   withBadges = true,
-  onExtraHeightChange
+  withAccountStatus = true,
+  badgeKeys,
+  onExtraHeightChange,
+  searchToHighlight
 }: {
   account: AccountInterface
   onSelect?: (addr: string) => void
@@ -84,6 +95,13 @@ const Account = ({
   /** Rendered before the avatar, e.g. a checkbox when the row is pickable */
   renderLeftChildren?: () => React.ReactNode
   renderRightChildren?: () => React.ReactNode
+  /**
+   * Rendered at the end of the badges row, centered under the last action, e.g. the arrow that
+   * opens the details of a key, so it does not crowd the copy button on mobile
+   */
+  renderBadgesEndChildren?: () => React.ReactNode
+  /** Rendered after the other badges, e.g. the networks a key is a Safe owner on */
+  renderExtraBadges?: () => React.ReactNode
   options?: {
     withOptionsButton?: boolean
     markSelected?: boolean
@@ -104,19 +122,34 @@ const Account = ({
    * gets a card of its own in the primary one
    */
   isOnSecondaryBackground?: boolean
+  /** For a row that sits straight on the page, so it is drawn as a white card on it */
+  isOnPage?: boolean
   /** Set to false to show only the avatar, the label and the address, without the badges row */
   withBadges?: boolean
+  /**
+   * Set to false where the row stands for a key of another account, e.g. an owner of a Safe, so
+   * it leaves out this account's own pending requests and the chains its Safe is deployed on
+   */
+  withAccountStatus?: boolean
+  /**
+   * The keys the key badge names, in place of the account's own, e.g. the one key a row of the
+   * keys list stands for, as other kinds of keys can share its address
+   */
+  badgeKeys?: Pick<Key, 'type'>[]
   /**
    * Called with how much taller than `ACCOUNT_SELECT_ACCOUNT_HEIGHT` the row is, mostly because
    * its badges wrapped, so a list that lays its rows out by height can make room for it. Such a
    * row is never shorter, so the rows the list has not rendered yet are where it expects them.
    */
   onExtraHeightChange?: (addr: string, extraHeight: number) => void
+  /** The accounts list search, whose match at the start or the end of the address is shown in bold */
+  searchToHighlight?: string
 }) => {
   const { addr, preferences } = account
   const { t } = useTranslation()
   const { theme, styles } = useTheme(getStyles)
   const { addToast } = useToast()
+  const { navigate } = useNavigation()
   const { state: selectAccountStatus, dispatch: mainDispatch } = useController(
     'MainController',
     selectSelectAccountStatus
@@ -139,20 +172,25 @@ const Account = ({
   const { dispatchAndWait: accountsDispatchAndWait } = useController('AccountsController')
   const reverseLookup = useReverseLookup({ address: addr, privacyUpdateMode: 'never' })
   const accountKeys = useAccountKeys(account)
+  // The web's inverse rows turn one step lighter on hover, the rest one step darker
+  const getHoverBackground = () => {
+    if (!inverseInteractionColors) return theme.hoverBackground
+
+    return isOnPage ? theme.secondaryBackground : theme.primaryBackground
+  }
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     values: {
-      // A card in the secondary background, so its edges show on the primary one
-      from: theme.secondaryBackground,
-      to: !inverseInteractionColors ? theme.hoverBackground : theme.primaryBackground
+      // A card one step off what it sits on, so its edges show: white on the page, grey in a sheet
+      from: isOnPage ? theme.primaryBackground : theme.secondaryBackground,
+      to: getHoverBackground()
     }
   })
 
-  const [bindOpacityAnim, opacityAnimStyle] = useHover({
-    preset: 'opacityInverted'
-  })
-
   const [dropdownPosition, setDropdownPosition] = useState({ x: 0, y: 0 })
+  // Mounted only while open, as the screen renders one row per account
+  const [isRenameSheetMounted, setIsRenameSheetMounted] = useState(false)
+  const unmountRenameSheet = useCallback(() => setIsRenameSheetMounted(false), [])
 
   const safeDeployedChainIds = useSafeDeployedChainIds(account)
   const pendingRequestsCount = usePendingRequestsCount(account)
@@ -182,15 +220,19 @@ const Account = ({
   /**
    * Measured in a layout effect rather than on layout, so that a list that positions its
    * rows by height has this one's before it is painted, instead of jumping to it.
+   * Skipped when no list asks for it, as the measuring is synchronous and costs every row
+   * a render more.
    */
   const updateContentHeight = useCallback(() => {
+    if (!onExtraHeightChange) return
+
     // Relative to the row's content, as the native measuring needs an ancestor
     const content = measureLayoutSync(contentHeightRef.current, contentRef.current)
     if (!content) return
 
     const height = Math.round(content.height)
     setContentHeight((prev) => (prev === height ? prev : height))
-  }, [])
+  }, [onExtraHeightChange])
 
   // Whenever what the badges show changes, as that may change how many lines they take. Anything
   // else that resizes the row is caught by the content's `onLayout`, at worst a frame later.
@@ -224,6 +266,7 @@ const Account = ({
     }
 
     if (switchAccountOnPress && selectedAccount?.addr !== addr) {
+      playHaptic('selection')
       mainDispatch({
         type: 'method',
         params: { method: 'selectAccount', args: [addr] }
@@ -254,6 +297,16 @@ const Account = ({
   )
 
   const onDropdownSelect = (item: { label: string; value: string }) => {
+    if (item.value === 'rename') {
+      setIsRenameSheetMounted(true)
+      return
+    }
+
+    if (item.value === 'details') {
+      navigate(WEB_ROUTES.receive, { state: { address: addr } })
+      return
+    }
+
     if (item.value === 'remove') {
       !!options.setAccountToRemove && options.setAccountToRemove(account)
       return
@@ -278,18 +331,25 @@ const Account = ({
     if (!options.withOptionsButton) return []
 
     const add7702Option = canBecomeSmarter(account, accountKeys)
-    const commonSubmenuOptions = [
-      { label: account.safeCreation ? t('Manage owners') : t('Manage keys'), value: 'keys' },
-      { label: t('Remove account'), value: 'remove', style: { color: theme.errorDecorative } }
+    const commonSubmenuOptions: DropdownItem[] = [
+      account.safeCreation
+        ? { label: t('Manage owners'), value: 'keys', icon: MENU_ICONS.owners }
+        : { label: t('Manage keys'), value: 'keys', icon: MENU_ICONS.keys },
+      { label: t('Remove account'), value: 'remove', icon: MENU_ICONS.remove, isDestructive: true }
     ]
     const settingsOption = account.safeCreation
-      ? [{ label: t('Activation settings'), value: 'deploySettings' }]
+      ? [{ label: t('Activation settings'), value: 'deploySettings', icon: MENU_ICONS.settings }]
       : add7702Option
-        ? [{ label: t('Smart settings'), value: 'toSmarter' }]
+        ? [{ label: t('Smart settings'), value: 'toSmarter', icon: MENU_ICONS.smartSettings }]
         : []
 
-    return [...settingsOption, ...commonSubmenuOptions]
-  }, [account, accountKeys, options.withOptionsButton, t, theme.errorDecorative])
+    return [
+      { label: t('Rename'), value: 'rename', icon: MENU_ICONS.rename },
+      { label: t('Details'), value: 'details', icon: MENU_ICONS.details },
+      ...settingsOption,
+      ...commonSubmenuOptions
+    ]
+  }, [account, accountKeys, options.withOptionsButton, t])
 
   const handleCopy = async () => {
     try {
@@ -300,22 +360,43 @@ const Account = ({
     }
   }
 
-  const label = !withSettings ? (
-    // A read-only label needs no row around it, and this screen mounts one of
-    // these per account
-    <Text fontSize={14} weight="medium" numberOfLines={1} style={styles.label}>
-      {account.preferences.label}
-    </Text>
-  ) : (
-    <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mrTy]}>
-      <EditableAccountName
-        account={account}
-        name={account.preferences.label}
-        onSave={onSave}
-        textProps={NAME_TEXT_PROPS}
-      />
-    </View>
-  )
+  // The row's buttons are one step off its background
+  const getButtonSurface = (): IconButtonSurface => {
+    if (isOnSecondaryBackground && !isSelectable) return 'white'
+    // Turns from grey to white on hover, which only the web has
+    if (inverseInteractionColors && isWeb) return 'changing'
+    if (isOnPage) return 'white'
+    return 'filled'
+  }
+  const buttonSurface = getButtonSurface()
+
+  // With a menu, the name is renamed from it, so it shows no pencil of its own
+  const label =
+    !withSettings || options.withOptionsButton ? (
+      // A read-only label needs no row around it, and this screen mounts one of
+      // these per account. Settings rows keep the size of the name they rename
+      <Text
+        fontSize={withSettings ? 16 : 14}
+        weight="medium"
+        numberOfLines={1}
+        style={styles.label}
+      >
+        {account.preferences.label}
+      </Text>
+    ) : (
+      <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mrTy]}>
+        <EditableAccountName
+          account={account}
+          name={account.preferences.label}
+          onSave={onSave}
+          textProps={NAME_TEXT_PROPS}
+          buttonSurface={buttonSurface}
+        />
+      </View>
+    )
+
+  // With no label, e.g. a key that is not an account of the wallet, the address is the title
+  const hasLabel = !!preferences.label
 
   const address = (
     <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -323,15 +404,19 @@ const Account = ({
         {...reverseLookup}
         containerStyle={spacings.pb0}
         address={addr}
+        fontSize={hasLabel ? undefined : 14}
         plainAddressMaxLength={maxAccountAddrLength}
         // On web the copy button fits next to the address, unlike on mobile, where it
         // sits next to the account to keep the touch targets apart
         withCopy={isWeb && withCopy}
         withReceive={false}
         withUpdateEnsInTooltip={isSelectable}
+        searchToHighlight={searchToHighlight}
       />
     </View>
   )
+
+  const isMarkedSelected = isSelectable && !!options.markSelected && addr === selectedAccount?.addr
 
   // The balance, the keys badge and the other badges share the row below the avatar, at the full
   // width of the row, wrapping one by one
@@ -351,9 +436,11 @@ const Account = ({
         ) : (
           balance !== null && <BalanceBadge balance={balance} />
         ))}
-      {!!pendingRequestsCount && <PendingRequestsBadge count={pendingRequestsCount} />}
+      {withAccountStatus && !!pendingRequestsCount && (
+        <PendingRequestsBadge count={pendingRequestsCount} />
+      )}
       {!!withKeyType &&
-        (safeDeployedChainIds.length ? (
+        (withAccountStatus && safeDeployedChainIds.length ? (
           // The Safe key badge, telling also which chains the Safe is deployed on
           <Badge
             type="secondaryAccent"
@@ -395,7 +482,11 @@ const Account = ({
             </View>
           </Badge>
         ) : (
-          <AccountKeysBadge account={account} accountKeys={accountKeys} />
+          <AccountKeysBadge
+            account={account}
+            accountKeys={badgeKeys || accountKeys}
+            isOnSelectedRow={isMarkedSelected && !inverseInteractionColors}
+          />
         ))}
       <AccountBadges
         accountData={account}
@@ -404,6 +495,7 @@ const Account = ({
         withViewOnly={!withKeyType}
       />
       {withSafeSignerBadges && <SafeSignerBadges account={account} />}
+      {renderExtraBadges && renderExtraBadges()}
     </View>
   )
 
@@ -411,34 +503,43 @@ const Account = ({
     <View style={[flexbox.directionRow, flexbox.alignCenter, !isMobile && spacings.mlTy]}>
       {renderRightChildren && renderRightChildren()}
       {!isWeb && withCopy && (
-        <AnimatedPressable onPress={handleCopy} style={opacityAnimStyle} {...bindOpacityAnim}>
-          <CopyIcon width={ACTION_ICON_SIZE} height={ACTION_ICON_SIZE} strokeWidth="1" />
-        </AnimatedPressable>
+        <IconButton
+          surface={buttonSurface}
+          onPress={handleCopy}
+          accessibilityLabel={t('Copy address')}
+          icon={<CopyIcon width={20} height={20} color={theme.secondaryText} />}
+        />
       )}
-      {withReceive && <ReceiveButton address={addr} fontSize={ACTION_ICON_SIZE - 8} />}
+      {withReceive && <ReceiveButton address={addr} size="large" surface={buttonSurface} />}
       {!!options.withOptionsButton && (
         <Dropdown
           data={submenu}
           externalPosition={dropdownPosition}
           setExternalPosition={setDropdownPosition}
           onSelect={onDropdownSelect}
-          kebabIconProps={{ width: 28, height: 28 }}
+          buttonSurface={buttonSurface}
           testID={`account-options-${addr}`}
+        />
+      )}
+      {isRenameSheetMounted && (
+        <EditAccountNameBottomSheet
+          account={account}
+          currentName={account.preferences.label}
+          onSave={onSave}
+          onClosed={unmountRenameSheet}
         />
       )}
     </View>
   )
 
-  const isMarkedSelected = isSelectable && !!options.markSelected && addr === selectedAccount?.addr
-
   // The background the avatar sits on, so the ring of its badge blends into it
   const getAvatarBadgeRingColor = () => {
     if (isMarkedSelected)
-      return !inverseInteractionColors ? theme.primaryAccent100 : theme.primaryBackground
+      return !inverseInteractionColors ? theme.accentTint : theme.primaryBackground
     // Animated, so that it changes along with the row on hover
     if (isSelectable) return animStyle.backgroundColor
 
-    if (isOnSecondaryBackground) return theme.primaryBackground
+    if (isOnSecondaryBackground || isOnPage) return theme.primaryBackground
 
     // Not interactive, the row has no background of its own and sits on its list's card
     return theme.secondaryBackground
@@ -459,7 +560,7 @@ const Account = ({
         isOnSecondaryBackground && { backgroundColor: theme.primaryBackground },
         isMarkedSelected &&
           (!inverseInteractionColors
-            ? { backgroundColor: theme.primaryAccent100, borderColor: theme.primaryAccent }
+            ? { backgroundColor: theme.accentTint, borderColor: theme.primaryAccent }
             : { backgroundColor: theme.primaryBackground })
       ]}
     >
@@ -489,7 +590,7 @@ const Account = ({
               showTooltip
             />
             <View style={[flexbox.flex1, flexbox.justifyCenter]}>
-              {label}
+              {hasLabel && label}
               {address}
             </View>
             {actions}
@@ -498,7 +599,16 @@ const Account = ({
             <>
               {/* A view rather than a border, as per-side borders can leave stray lines on native */}
               <View style={styles.separator} />
-              {badges}
+              {renderBadgesEndChildren ? (
+                <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+                  <View style={flexbox.flex1}>{badges}</View>
+                  <View style={[flexbox.alignCenter, { width: ICON_BUTTON_SIZES.large }]}>
+                    {renderBadgesEndChildren()}
+                  </View>
+                </View>
+              ) : (
+                badges
+              )}
             </>
           )}
         </View>

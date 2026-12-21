@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -9,20 +9,41 @@ import {
   OpenExplorerButton
 } from '@benzin/screens/BenzinScreen/components/Buttons/Buttons'
 import useBenzin from '@benzin/screens/BenzinScreen/hooks/useBenzin'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Button from '@common/components/Button'
+import HeaderButton, { HEADER_BUTTON_SIZE } from '@common/components/HeaderButton'
+import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import PendingRequests from '@common/modules/action-requests/components/PendingRequests'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import getFeeFooterContainerStyle from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
+import { HapticMoment, playHaptic } from '@common/services/haptics'
+import spacings, { BUTTONS_ROW_GAP, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+import text from '@common/styles/utils/text'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
+
+import type { FinalizedStatusType } from '@benzin/screens/BenzinScreen/interfaces/steps'
+
+// Like the Swap and Transfer progress. Still fetching plays nothing. Not found isn't a failure:
+// a transaction stuck without a receipt may still be confirmed later
+const HAPTIC_BY_FINALIZED_STATUS: Record<
+  NonNullable<FinalizedStatusType>['status'],
+  HapticMoment | null
+> = {
+  fetching: null,
+  confirmed: 'success',
+  failed: 'error',
+  dropped: 'error',
+  rejected: 'error',
+  'not-found': 'warning'
+}
 
 const pendingRequestsTopContent = isMobile ? (
   <PendingRequests
-    style={[common.borderRadiusPrimary, spacings.mtTy, spacings.mbSm, { borderTopWidth: 1 }]}
+    style={[spacings.mtTy, spacings.mbSm, { borderRadius: BORDER_RADIUS_CARD, borderTopWidth: 1 }]}
   />
 ) : undefined
 
@@ -68,6 +89,12 @@ const BenzinScreen = () => {
   )
 
   const state = useBenzin({ onOpenExplorer: () => {}, extensionAccOp, params: benzinParams })
+  const finalizedStatus = state?.stepsState.finalizedStatus?.status
+
+  useEffect(() => {
+    const moment = finalizedStatus && HAPTIC_BY_FINALIZED_STATUS[finalizedStatus]
+    if (moment) playHaptic(moment)
+  }, [finalizedStatus])
 
   const pendingRequests = useMemo(() => {
     if (!visibleUserRequests.length) return []
@@ -79,25 +106,40 @@ const BenzinScreen = () => {
     )
   }, [visibleUserRequests])
 
+  // The X closes, so the footer has a button only to go on to the next request
+  const hasNextRequest = !!pendingRequests.length
+
+  // Drawn in place, not in the sheet's header, so the background picture runs behind it too.
+  // Laid out like a sheet's header: the title centered between the X and a slot as wide
+  const header = (
+    <View
+      style={[
+        flexbox.directionRow,
+        flexbox.alignCenter,
+        spacings.phSm,
+        spacings.mb,
+        { minHeight: HEADER_BUTTON_SIZE, columnGap: SPACING_TY }
+      ]}
+    >
+      <View style={{ width: HEADER_BUTTON_SIZE }} />
+      <Text fontSize={18} weight="medium" style={[flexbox.flex1, text.center]}>
+        {t('Transaction progress')}
+      </Text>
+      <HeaderButton type="close" onPress={resolveAction} testID="benzin-close-button" />
+    </View>
+  )
+
   return (
     <MobileLayoutContainer>
-      <Benzin state={state} topContent={pendingRequestsTopContent}>
-        <View
-          style={[
-            spacings.phSm,
-            spacings.ptSm,
-            {
-              borderTopWidth: 1,
-              borderTopColor: theme.primaryBorder,
-              backgroundColor: hexToRgba(theme.primaryBackground, 0.75),
-              paddingBottom: bottom || SPACING_SM
-            }
-          ]}
-        >
-          <View style={[flexbox.directionRow, flexbox.alignCenter, { columnGap: SPACING_SM }]}>
+      <Benzin state={state} header={header} topContent={pendingRequestsTopContent}>
+        <View style={[getFeeFooterContainerStyle(theme), { paddingBottom: bottom || SPACING_SM }]}>
+          <View style={[flexbox.directionRow, flexbox.alignCenter, { columnGap: BUTTONS_ROW_GAP }]}>
             <View style={flexbox.flex1}>
               {!!state?.showCopyBtn && !!state?.handleCopyText && (
-                <CopyButton handleCopyText={state.handleCopyText} />
+                <CopyButton
+                  handleCopyText={state.handleCopyText}
+                  hasBottomSpacing={hasNextRequest}
+                />
               )}
             </View>
             <View style={flexbox.flex1}>
@@ -105,21 +147,21 @@ const BenzinScreen = () => {
                 <OpenExplorerButton
                   handleOpenExplorer={state.handleOpenExplorer}
                   disableOpenExplorerBtn={state.disableOpenExplorerBtn}
+                  hasBottomSpacing={hasNextRequest}
                 />
               )}
             </View>
           </View>
-          <Button
-            onPress={resolveAction}
-            size="regular"
-            text={pendingRequests.length ? t('Proceed to Next Request') : t('Close')}
-          >
-            {!!pendingRequests.length && (
-              <View style={spacings.pl}>
-                <RightArrowIcon color="#fff" />
-              </View>
-            )}
-          </Button>
+          {hasNextRequest && (
+            <Button
+              onPress={resolveAction}
+              size="regular"
+              text={t('Proceed to Next Request')}
+              hasBottomSpacing={false}
+            >
+              <ChevronRightIcon color={theme.onAccent} />
+            </Button>
+          )}
         </View>
       </Benzin>
     </MobileLayoutContainer>

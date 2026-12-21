@@ -8,13 +8,14 @@ import { SwapAndBridgeActiveRoute } from '@ambire-common/interfaces/swapAndBridg
 import { getIsBridgeRoute, getLink } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
 import Text from '@common/components/Text'
 import TrackProgressWrapper from '@common/components/TrackProgress'
 import Completed from '@common/components/TrackProgress/ByStatus/Completed'
 import Failed from '@common/components/TrackProgress/ByStatus/Failed'
 import InProgress from '@common/components/TrackProgress/ByStatus/InProgress'
 import Refunded from '@common/components/TrackProgress/ByStatus/Refunded'
+import LiveActivitiesOffNotice from '@common/components/LiveActivitiesOffNotice'
 import useController from '@common/hooks/useController'
 import useControllerSession from '@common/hooks/useControllerSession'
 import useNavigation from '@common/hooks/useNavigation'
@@ -22,7 +23,7 @@ import useTheme from '@common/hooks/useTheme'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import useTrackAccountOp from '@common/modules/sign-account-op/hooks/OneClick/useTrackAccountOp'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import formatTime from '@common/utils/formatTime'
@@ -82,6 +83,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
   const toAsset = lastStep ? lastStep.toAsset : null
   const toAssetSymbol = steps ? steps[steps.length - 1]!.toAsset.symbol : null
   const isSwap = lastCompletedRoute?.route && !getIsBridgeRoute(lastCompletedRoute?.route)
+  const isBridge = !!lastCompletedRoute?.route && getIsBridgeRoute(lastCompletedRoute.route)
   const providerId = lastCompletedRoute?.route
     ? lastCompletedRoute.route.providerId
     : lastCompletedRoute?.serviceProviderId
@@ -204,8 +206,8 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                   wrapperStyle={{
                     width: 160,
                     height: 112,
-                    backgroundColor: theme.secondaryBackground,
-                    borderRadius: BORDER_RADIUS_PRIMARY,
+                    backgroundColor: theme.primaryBackground,
+                    borderRadius: BORDER_RADIUS_CARD,
                     ...flexbox.center
                   }}
                 />
@@ -214,10 +216,11 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                 >
                   <View
                     style={{
-                      borderRadius: 100,
-                      backgroundColor: theme.secondaryBackground,
+                      borderRadius: 18,
+                      backgroundColor: theme.primaryBackground,
                       borderWidth: 4,
-                      borderColor: theme.secondaryBorder,
+                      // The page colour, so it looks cut out of the two cards
+                      borderColor: theme.pageBackground,
                       ...flexbox.alignCenter,
                       ...flexbox.justifyCenter,
                       width: 36,
@@ -226,7 +229,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                       zIndex: 100
                     }}
                   >
-                    <RightArrowIcon color={theme.neutral600} />
+                    <ChevronRightIcon color={theme.iconTertiary} />
                   </View>
                 </View>
                 <RouteStepsToken
@@ -246,8 +249,8 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
                   wrapperStyle={{
                     width: 160,
                     height: 112,
-                    backgroundColor: theme.secondaryBackground,
-                    borderRadius: BORDER_RADIUS_PRIMARY,
+                    backgroundColor: theme.primaryBackground,
+                    borderRadius: BORDER_RADIUS_CARD,
                     ...flexbox.center
                   }}
                 />
@@ -270,6 +273,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
               </View>
             </>
           )}
+          {isBridge && <LiveActivitiesOffNotice style={spacings.mtLg} />}
         </InProgress>
       )}
 

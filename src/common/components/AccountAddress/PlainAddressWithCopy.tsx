@@ -29,6 +29,8 @@ interface Props {
     color: 'errorText'
     differingFrom?: string
   }
+  /** A list search, whose match at the start or the end of the address is shown in bold */
+  searchToHighlight?: string
 }
 
 const PlainAddressWithCopy: FC<Props> = ({
@@ -39,7 +41,8 @@ const PlainAddressWithCopy: FC<Props> = ({
   fontSize = 12,
   children,
   withWrap = false,
-  highlight
+  highlight,
+  searchToHighlight
 }) => {
   const { isNarrowWebLayout } = useCompactLayout()
   const { t } = useTranslation()
@@ -127,19 +130,14 @@ const PlainAddressWithCopy: FC<Props> = ({
         fontSize={fontSize}
         withWrap={withWrap}
         highlight={highlight}
+        searchToHighlight={searchToHighlight}
       />
       <AnimatedPressable
         onPress={handleCopy}
         style={[animStyle, isNarrowWebLayout && [spacings.mlMi, { flexShrink: 0 }]]}
         {...bindAnim}
       >
-        {/* The icon is as small as the address next to it, so the default stroke reads as too thick */}
-        <CopyIcon
-          width={iconSize}
-          height={iconSize}
-          color={theme.secondaryText}
-          strokeWidth="1.2"
-        />
+        <CopyIcon width={iconSize} height={iconSize} color={theme.secondaryText} />
       </AnimatedPressable>
       {children}
     </View>

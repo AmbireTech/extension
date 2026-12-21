@@ -5,6 +5,10 @@ import { expect } from '@playwright/test'
 
 import { findSecretInRequests } from '../../utils/secretLeakDetector'
 
+// How long requests are collected after a secret enters the wallet. The window is fixed, because
+// a condition cannot prove that no request with the secret is still to come.
+const NETWORK_ACTIVITY_SETTLE_MS = 5000
+
 test.describe('security: private key leak prevention', { tag: '@security' }, () => {
   test.setTimeout(120000)
 
@@ -26,7 +30,7 @@ test.describe('security: private key leak prevention', { tag: '@security' }, () 
     })
 
     await test.step('wait for post-import network activity to settle', async () => {
-      await pages.auth.page.waitForTimeout(5000)
+      await pages.auth.page.waitForTimeout(NETWORK_ACTIVITY_SETTLE_MS)
     })
 
     await test.step('assert no requests were made to unknown domains', async () => {
@@ -54,11 +58,12 @@ test.describe('security: private key leak prevention', { tag: '@security' }, () 
     })
 
     await test.step('import account via seed phrase', async () => {
-      await pages.auth.importExistingAccountByRecoveryPhrase(SEED)
+      // The seed is also used as the passphrase, so the check below catches a passphrase leak too
+      await pages.auth.importExistingAccountByRecoveryPhrase(SEED, SEED)
     })
 
     await test.step('wait for post-import network activity to settle', async () => {
-      await pages.auth.page.waitForTimeout(5000)
+      await pages.auth.page.waitForTimeout(NETWORK_ACTIVITY_SETTLE_MS)
     })
 
     await test.step('assert no requests were made to unknown domains', async () => {
@@ -107,7 +112,7 @@ test.describe('security: private key leak prevention', { tag: '@security' }, () 
     })
 
     await test.step('wait for post-creation network activity to settle', async () => {
-      await pages.auth.page.waitForTimeout(5000)
+      await pages.auth.page.waitForTimeout(NETWORK_ACTIVITY_SETTLE_MS)
     })
 
     await test.step('assert no requests were made to unknown domains', async () => {

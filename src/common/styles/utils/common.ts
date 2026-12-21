@@ -9,17 +9,41 @@ interface Styles {
   shadowPrimary: ViewStyle
   shadowSecondary: ViewStyle
   shadowTertiary: ViewStyle
-  borderRadiusPrimary: ViewStyle
-  borderRadiusSecondary: ViewStyle
-  borderRadiusTertiary: ViewStyle
   hidden: ViewStyle
   fullWidth: ViewStyle
   visibilityHidden: ViewStyle
 }
 
-export const BORDER_RADIUS_PRIMARY = 16
-export const BORDER_RADIUS_SECONDARY = 12
-export const BORDER_RADIUS_TERTIARY = 2
+// Radii by role. Corners are concentric: a shape in a container's corner has the
+// container's radius minus the gap between them (outer = inner + gap).
+/** Top corners of a bottom sheet: a 50 button's 25 plus the 13 between it and the sheet's edge */
+export const BORDER_RADIUS_SHEET = 38
+/** The extension tab's card: the dashboard header's 34 plus the 12 between them */
+export const BORDER_RADIUS_TAB_CARD = 46
+/** A card on a screen: a grouped list, or a card holding a card, row or pill in a corner */
+export const BORDER_RADIUS_CARD = 24
+/** A card inside a card, 8 in from its edges (24 − 8) */
+export const BORDER_RADIUS_INNER_CARD = 16
+/** A card that holds only text or a picture, nothing round in its corners: a tooltip, a QR code */
+export const BORDER_RADIUS_PLAIN_CARD = 16
+/** An inline notice (`Alert`) on a screen */
+export const BORDER_RADIUS_NOTICE = 18
+/** How faded a control is while disabled. It keeps its colours, so it is only faded, never grey */
+export const DISABLED_OPACITY = 0.5
+/** Pill shape (buttons, fields, badges): half the element's height */
+export const getPillRadius = (height: number) => height / 2
+/** Pill shape for an element whose height follows its content: the corners clamp to half of it */
+export const FLEXIBLE_PILL_RADIUS = 999
+/** Radius of a shape sitting `gap` in from the corner of a container with `containerRadius` */
+export const getConcentricRadius = (containerRadius: number, gap: number) =>
+  Math.max(containerRadius - gap, 0)
+/** App and protocol icons and Settings-style glyph tiles: a rounded square at 28% of the size */
+export const getIconTileRadius = (size: number) => Math.round(size * 0.28)
+/**
+ * Opacity of the theme's `backdrop` behind a popover (a tooltip or a menu). The theme's
+ * backdrop is for sheets, so a popover dims the screen only slightly.
+ */
+export const POPOVER_BACKDROP_OPACITY = 0.45
 
 const commonStyles: Styles & StyleSheet.NamedStyles<any> = {
   shadowPrimary: {
@@ -48,15 +72,6 @@ const commonStyles: Styles & StyleSheet.NamedStyles<any> = {
     shadowRadius: 24,
     elevation: 12
   },
-  borderRadiusPrimary: {
-    borderRadius: BORDER_RADIUS_PRIMARY
-  },
-  borderRadiusSecondary: {
-    borderRadius: BORDER_RADIUS_SECONDARY
-  },
-  borderRadiusTertiary: {
-    borderRadius: BORDER_RADIUS_TERTIARY
-  },
   hidden: {
     overflow: 'hidden'
   },
@@ -76,7 +91,7 @@ export default isWeb ? commonStyles : StyleSheet.create<Styles>(commonStyles)
 // On mobile a drop shadow doesn't separate a floating menu from the dark
 // background behind it, so outline dropdowns with the accent border instead.
 export const getDropdownBorderStyle = (theme: ThemeProps): ViewStyle =>
-  isMobile ? { borderWidth: 1, borderColor: theme.primaryAccent400 } : {}
+  isMobile ? { borderWidth: 1, borderColor: theme.accentBorder } : {}
 
 export function hexToRgba(hex: string | ColorValue, opacity = 1) {
   let formattedHex = String(hex)

@@ -1,9 +1,9 @@
 import { View } from 'react-native'
 import { SvgProps } from 'react-native-svg'
 
-import DownArrowIcon from '@common/assets/svg/DownArrowIcon'
-import RightArrowIcon from '@common/assets/svg/RightArrowIcon'
-import UpArrowIcon from '@common/assets/svg/UpArrowIcon'
+import ChevronDownIcon from '@common/assets/svg/ChevronDownIcon'
+import ChevronRightIcon from '@common/assets/svg/ChevronRightIcon'
+import ChevronUpIcon from '@common/assets/svg/ChevronUpIcon'
 import Text from '@common/components/Text'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -50,9 +50,10 @@ const Option = ({
   const { theme, styles, themeType } = useTheme(getStyles)
   const [bindAnim, animStyle, isHovered] = useCustomHover({
     property: 'backgroundColor',
+    // A card inside a sheet, so grey
     values: {
-      from: theme.primaryBackground,
-      to: theme.secondaryBackground
+      from: theme.secondaryBackground,
+      to: theme.hoverBackground
     }
   })
 
@@ -106,9 +107,9 @@ const Option = ({
         )}
 
         <View style={[spacings.mrSm, disabled && disabledStyle]}>
-          {status === 'default' && <RightArrowIcon />}
-          {status === 'expanded' && <UpArrowIcon />}
-          {status === 'collapsed' && <DownArrowIcon />}
+          {status === 'default' && <ChevronRightIcon />}
+          {status === 'expanded' && <ChevronUpIcon />}
+          {status === 'collapsed' && <ChevronDownIcon />}
         </View>
       </View>
       {disabled ? <View style={disabledStyle}>{children}</View> : children}

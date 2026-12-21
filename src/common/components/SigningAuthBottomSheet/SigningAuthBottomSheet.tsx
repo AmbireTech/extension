@@ -1,19 +1,18 @@
 import React, { useCallback, useState } from 'react'
 import { View } from 'react-native'
-import { Modalize } from 'react-native-modalize'
 import { SvgProps } from 'react-native-svg'
 
 import { isValidPassword } from '@ambire-common/services/validations'
 import BiometricsPrompt, { SwitchToBiometricsButton } from '@common/components/BiometricsPrompt'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
+import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
 import ButtonWithLoader from '@common/components/ButtonWithLoader/ButtonWithLoader'
 import InputPassword from '@common/components/InputPassword'
 import Text from '@common/components/Text'
 import { DEV_PREFILLED_PASSWORD, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useCompactLayout from '@common/hooks/useCompactLayout'
-import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import text from '@common/styles/utils/text'
 
@@ -36,7 +35,7 @@ export type SigningAuthProps = {
 }
 
 type Props = SigningAuthProps & {
-  sheetRef: React.RefObject<Modalize>
+  sheetRef: React.RefObject<SheetRef | null>
   onCancel: () => void
 }
 
@@ -58,7 +57,6 @@ const SigningAuthBottomSheet = ({
   onPasswordChange
 }: Props) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const { isNarrowWebLayout } = useCompactLayout()
   const [password, setPassword] = useState(DEV_PREFILLED_PASSWORD)
   // Focusing while the sheet is still animating shifts the layout under it, so the field waits
@@ -134,7 +132,6 @@ const SigningAuthBottomSheet = ({
             error={errorMessage}
             onSubmitEditing={handleConfirmWithPassword}
             containerStyle={spacings.mbLg}
-            backgroundColor={theme.secondaryBackground}
           />
           <ButtonWithLoader
             testID="signing-auth-confirm-button"

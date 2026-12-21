@@ -1,6 +1,7 @@
 import { Contact } from '@ambire-common/interfaces/addressBook'
 import { ConnectionSource, Dapp } from '@ambire-common/interfaces/dapp'
 import { Key } from '@ambire-common/interfaces/keystore'
+import { Message } from '@ambire-common/interfaces/userRequest'
 import { NfcExportedKey } from '@common/modules/hardware-wallets/nfc/types'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -79,6 +80,15 @@ type MainControllerAccountPickerInitTrezorAction = {
   type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR'
   params?: { requestId?: string }
 }
+type MainControllerAccountPickerInitAmbireIceAction = {
+  type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_AMBIRE_ICE'
+  params?: { requestId?: string }
+}
+type AmbireIcePassphraseAnswerAction = {
+  type: 'AMBIRE_ICE_PASSPHRASE_ANSWER'
+  // null when the user cancelled
+  params: { answer: { passphrase: string } | { onDevice: true } | null }
+}
 type MainControllerAccountPickerInitOneKeyAction = {
   type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_ONEKEY'
   params: { preferredDeviceId?: string; requestId?: string }
@@ -95,10 +105,13 @@ type MainControllerAccountPickerInitNfcWalletAction = {
   type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_NFC_WALLET'
   params: { payload: NfcExportedKey; requestId?: string }
 }
-
 type MainControllerHandleSignMessage = {
   type: 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE'
-  params: { signers: { addr: Key['addr']; type: Key['type'] }[] }
+  params: {
+    /** The request of the message shown on screen when the user approved it */
+    fromRequestId: Message['fromRequestId']
+    signers: { addr: Key['addr']; type: Key['type'] }[]
+  }
 }
 
 type DappsControllerRemoveConnectedSiteAction = {
@@ -107,8 +120,7 @@ type DappsControllerRemoveConnectedSiteAction = {
     id: Dapp['id']
     url: Dapp['url']
     // Optional: when set, only the matching connection channel is torn down. Omitting
-    // it disconnects every active source (backwards-compatible with web/extension and
-    // with the "Disconnect both" choice on mobile).
+    // it disconnects every active source (web/extension, and ManageApp's Disconnect on mobile).
     source?: ConnectionSource
   }
 }
@@ -197,6 +209,8 @@ type HandleProviderRequestAction = {
     tabId?: number
     /** The chain a WalletConnect request targets - WC dapps switch chains without telling the wallet */
     chainId?: number
+    /** Whether the WalletConnect session was paired by an app opened in the in-app browser */
+    isWcFromInAppBrowser?: boolean
   }
 }
 
@@ -211,6 +225,8 @@ type SetupWcSessionMessengerAction = {
     name?: string
     icon?: string
     tempSessionTopic?: string
+    /** Whether the WalletConnect session was paired by an app opened in the in-app browser */
+    isWcFromInAppBrowser?: boolean
   }
 }
 
@@ -224,12 +240,22 @@ type RestoreWcSessionsAction = {
       candidateChainIds?: number[]
       name?: string
       icon?: string
+      /** Whether the WalletConnect session was paired by an app opened in the in-app browser */
+      isWcFromInAppBrowser?: boolean
     }[]
   }
 }
 
 type DisconnectWcSessionAction = {
   type: 'DISCONNECT_WC_SESSION'
+  params: {
+    topic: string
+  }
+}
+
+/** A WalletConnect session that ended on its own: deleted by the app or expired */
+type WcSessionEndedAction = {
+  type: 'WC_SESSION_ENDED'
   params: {
     topic: string
   }
@@ -271,7 +297,8 @@ type FlushBootProfileAction = {
 }
 
 // Mobile-only. Loads the dapp catalog and phishing lists after the dashboard has
-// rendered, keeping them off the boot path. Idempotent.
+// rendered, keeping them off the boot path. Idempotent. The extension loads them on start,
+// and only asks for the downloads of Explore from the dashboard (`useStartExploreDownloads`).
 type InitDeferredControllersAction = {
   type: 'INIT_DEFERRED_CONTROLLERS'
 }
@@ -284,6 +311,8 @@ export type Action =
   | MainControllerAccountPickerInitNfcWalletAction
   | MainControllerAccountPickerInitLatticeAction
   | MainControllerAccountPickerInitTrezorAction
+  | MainControllerAccountPickerInitAmbireIceAction
+  | AmbireIcePassphraseAnswerAction
   | MainControllerAccountPickerInitOneKeyAction
   | MainControllerAccountPickerInitLedgerAction
   | HandshakeAction
@@ -305,6 +334,7 @@ export type Action =
   | SetupWcSessionMessengerAction
   | RestoreWcSessionsAction
   | DisconnectWcSessionAction
+  | WcSessionEndedAction
   | DispatchDappTabFocusAction
   | SetBootPhaseAction
   | SetSubscribedControllersAction

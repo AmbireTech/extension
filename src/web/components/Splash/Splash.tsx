@@ -1,19 +1,50 @@
-import React from 'react'
-import { StyleSheet, View } from 'react-native'
+import React, { useEffect, useState } from 'react'
+import { Animated, StyleSheet, View } from 'react-native'
 
-import AmbireLogoHorizontal from '@common/components/AmbireLogoHorizontal'
-import Spinner from '@common/components/Spinner'
+import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
 import flexbox from '@common/styles/utils/flexbox'
 
-const Splash = () => {
+const DIMMED_OPACITY = 0.5
+
+type Props = {
+  /**
+   * Starts the pulse from a dimmed logo. Meant for splash screens that stay up for a while,
+   * as on the fast ones a dimmed logo only flashes for a moment before the screen is gone.
+   */
+  shouldStartDimmed?: boolean
+}
+
+const Splash = ({ shouldStartDimmed = false }: Props) => {
+  const [opacity] = useState(() => new Animated.Value(shouldStartDimmed ? DIMMED_OPACITY : 1))
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 900,
+          useNativeDriver: true
+        }),
+        Animated.timing(opacity, {
+          toValue: DIMMED_OPACITY,
+          duration: 900,
+          useNativeDriver: true
+        })
+      ])
+    )
+
+    animation.start()
+
+    return () => {
+      animation.stop()
+    }
+  }, [opacity])
+
   return (
     <View style={[StyleSheet.absoluteFill, flexbox.center]}>
-      <View style={[flexbox.alignCenter, flexbox.justifyCenter]}>
-        <AmbireLogoHorizontal width={300} height={96} />
-        <View style={[{ position: 'absolute', bottom: -56 }]}>
-          <Spinner style={{ width: 26, height: 26 }} />
-        </View>
-      </View>
+      <Animated.View style={[flexbox.alignCenter, flexbox.justifyCenter, { opacity }]}>
+        <AmbireLogoTile />
+      </Animated.View>
     </View>
   )
 }

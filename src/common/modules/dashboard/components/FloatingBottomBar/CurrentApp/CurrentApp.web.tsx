@@ -7,7 +7,7 @@ import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import DappIcon from '@common/modules/explore/components/DappIcon'
 import ManageCurrentlyConnectedAppWeb from '@common/modules/explore/components/ManageApp/ManageCurrentlyConnectedApp.web'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 const CurrentApp = () => {
@@ -27,9 +27,9 @@ const CurrentApp = () => {
           style: {
             width: 40,
             height: 40,
-            backgroundColor: !isBlacklisted ? theme.primaryBackground : theme.errorBackground,
+            // See-through grey, so the circle shows on the glass in both themes until the bar is redesigned
+            backgroundColor: !isBlacklisted ? theme.fill : theme.errorBackground,
             borderRadius: 20,
-            ...spacings.ml,
             ...flexbox.center,
             ...(isBlacklisted && !currentDapp.isConnected ? ({ cursor: 'default' } as any) : {})
           },

@@ -1,10 +1,10 @@
 import React, { useCallback } from 'react'
 import { ViewStyle } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import Alert from '@common/components/Alert'
 import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import HoverablePressable from '@common/components/HoverablePressable'
 import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
@@ -32,7 +32,7 @@ const selectAreNftImagesEnabled = (state: IFeatureFlagsController) =>
 const NftImagesDisabledHint = ({ style }: Props) => {
   const { t } = useTranslation()
   const { isPopup } = getUiType()
-  const { ref: modalRef, open: openModal, close: closeModal } = useModalize()
+  const { ref: modalRef, open: openModal, close: closeModal } = useSheetRef()
   const { state: areNftImagesEnabled, dispatch: featureFlagsDispatch } = useController(
     'FeatureFlagsController',
     selectAreNftImagesEnabled
@@ -59,7 +59,7 @@ const NftImagesDisabledHint = ({ style }: Props) => {
         onPress={handleOpen}
         style={[flexbox.directionRow, flexbox.alignCenter, style]}
       >
-        <Text fontSize={14} appearance="primary" underline>
+        <Text fontSize={14} appearance="primaryAccent" underline>
           {t('Missing image?')}
         </Text>
       </HoverablePressable>
@@ -74,7 +74,6 @@ const NftImagesDisabledHint = ({ style }: Props) => {
         <ModalHeader title={t('Missing image')} handleClose={closeModal} />
         <Alert
           type="info"
-          size="sm"
           title={t('Images are hidden')}
           text={t(
             'The token and NFT privacy setting is on, so NFT images and token icons are not loaded. Turn it off to see them.'

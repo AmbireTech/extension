@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { SigningStatus } from '@ambire-common/controllers/signAccountOp/signAccountOp'
+import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { Key } from '@ambire-common/interfaces/keystore'
 import { CallsUserRequest } from '@ambire-common/interfaces/userRequest'
 import { isSafeRejectionCall } from '@ambire-common/libs/accountOp/accountOp'
 import { isCancelAccountOp } from '@ambire-common/libs/accountOp/cancel'
-import Alert from '@common/components/Alert'
 import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
 import NetworkBadge from '@common/components/NetworkBadge'
 import NoKeysToSignAlert from '@common/components/NoKeysToSignAlert'
@@ -22,19 +22,25 @@ import ErrorInformation from '@common/modules/sign-account-op/components/ErrorIn
 import Estimation from '@common/modules/sign-account-op/components/Estimation'
 import Footer from '@common/modules/sign-account-op/components/Footer'
 import { COMPACT_FEE_TO_BUTTONS_SPACING } from '@common/modules/sign-account-op/components/Footer/CompactFooterButtons'
+import { REQUEST_FOOTER_LAYOUT_STYLE } from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
 import PendingTransactions from '@common/modules/sign-account-op/components/PendingTransactions'
 import SafeAccountTabs from '@common/modules/sign-account-op/components/SafeAccountTabs'
 import SafeEip712Data from '@common/modules/sign-account-op/components/SafeEip712Data'
+import SafeApiFailedAlert from '@common/modules/sign-account-op/components/SafeApiFailedAlert'
 import EarlierPendingTransaction from '@common/modules/sign-account-op/components/EarlierPendingTransaction'
 import SafeNonce from '@common/modules/sign-account-op/components/SafeNonce'
+import SafeOwnerApprovalSheet, {
+  useSafeOwnerApproval
+} from '@common/modules/sign-account-op/components/SafeOwnerApproval'
 import SafeOwners from '@common/modules/sign-account-op/components/SafeOwners'
+import SafeSignatureAdded from '@common/modules/sign-account-op/components/SafeSignatureAdded'
 import SafetyChecksOverlay from '@common/modules/sign-account-op/components/SafetyChecksOverlay'
 import SectionHeading from '@common/modules/sign-account-op/components/SectionHeading'
 import SpeedUpNotNeededFee from '@common/modules/sign-account-op/components/SpeedUpStatus/SpeedUpNotNeededFee'
 import SpeedUpStatus from '@common/modules/sign-account-op/components/SpeedUpStatus/SpeedUpStatus'
 import Simulation from '@common/modules/sign-account-op/components/Simulation'
 import KeySelect from '@common/modules/sign-message/components/KeySelect'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
 import Modals from '@mobile/modules/sign-account-op/components/Modals/Modals'
@@ -49,9 +55,6 @@ const isCloseToBottom = ({ layoutMeasurement, contentOffset, contentSize }: Nati
   const paddingToBottom = 40
   return layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom
 }
-
-// The footer pads itself horizontally, and below it keeps only the layout's bottom inset
-const FOOTER_STYLE = { ...spacings.ph0, ...spacings.pt0 }
 
 const SignAccountOpScreen = () => {
   const {
@@ -69,6 +72,7 @@ const SignAccountOpScreen = () => {
   const isSpeedUpNotNeeded = signAccountOpState?.status?.type === SigningStatus.SpeedUpNotNeeded
   const { t } = useTranslation()
   const { styles } = useTheme(getStyles)
+  const { bottom } = useSafeAreaInsets()
   const [containerHeight, setContainerHeight] = useState(0)
   const [contentHeight, setContentHeight] = useState(0)
   const [hasReachedBottom, setHasReachedBottom] = useState<boolean | null>(null)
@@ -137,11 +141,12 @@ const SignAccountOpScreen = () => {
     primaryButtonText,
     signButtonText,
     holdToSignButtonText,
-    extremeGasFeeSignButtonType,
     shouldHoldToProceed,
     holdToProceedButtonType,
     disabledReason,
     showSafeSigners,
+    safeSignatureAdded,
+    handleSafeSignatureAddedExitEnd,
     shouldDisplayQrSigningModal,
     handleQrSigningFlowOnContinuePressed,
     handleQrSigningFlowSubmitSignatureResponse,
@@ -160,6 +165,8 @@ const SignAccountOpScreen = () => {
     hasReachedBottom,
     onSafeSignComplete: handleAddToCart
   })
+  const { approvingOwnerAddr, approvalToReview, startApproval, closeApproval } =
+    useSafeOwnerApproval(signAccountOpState)
 
   const accountOpRequest = useMemo(() => {
     if (currentUserRequest?.kind !== 'calls') return undefined
@@ -302,6 +309,17 @@ const SignAccountOpScreen = () => {
     signAccountOpState?.account.safeCreation
   ])
 
+  if (safeSignatureAdded) {
+    return (
+      <SafeSignatureAdded
+        signedCount={safeSignatureAdded.signedCount}
+        threshold={safeSignatureAdded.threshold}
+        closesAt={safeSignatureAdded.closesAt}
+        onExitEnd={handleSafeSignatureAddedExitEnd}
+      />
+    )
+  }
+
   const estimationFailed = signAccountOpState?.status?.type === SigningStatus.EstimationError
 
   return (
@@ -343,12 +361,20 @@ const SignAccountOpScreen = () => {
             : undefined
         }
       />
+      {!!approvalToReview && (
+        <SafeOwnerApprovalSheet
+          approval={approvalToReview}
+          onClose={closeApproval}
+          Modals={Modals}
+        />
+      )}
       <MobileLayoutContainer
         withHorizontalPadding
         header={<ActionHeader />}
-        footerStyle={FOOTER_STYLE}
+        footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
         footer={
-          <View style={styles.footerContainer}>
+          // Runs down to the sheet's edge, over the bottom safe area
+          <View style={[styles.footerContainer, { paddingBottom: bottom || SPACING_SM }]}>
             {!estimationFailed &&
             signAccountOpState?.canBroadcast &&
             signAccountOpState?.status?.type !== SigningStatus.Queued ? (
@@ -388,6 +414,10 @@ const SignAccountOpScreen = () => {
                     chainId={signAccountOpState.accountOp.chainId.toString()}
                     signed={signAccountOpState.accountOp.signed || []}
                     importedKeys={signAccountOpState.accountKeyStoreKeys}
+                    smartAccountOwners={signAccountOpState.safeSmartAccountOwners}
+                    pendingApprovalOwners={signAccountOpState.safeOwnerApprovals.pendingOwners}
+                    approvingOwnerAddr={approvingOwnerAddr}
+                    onApprove={startApproval}
                     threshold={signAccountOpState.threshold}
                   />
                 </View>
@@ -418,7 +448,6 @@ const SignAccountOpScreen = () => {
               shouldRejectOnchain={shouldRejectOnchain}
               isRejectDisabled={isCancelDisabled}
               holdToProceedButtonType={holdToProceedButtonType}
-              signButtonType={extremeGasFeeSignButtonType}
               onClose={isSpeedUpNotNeeded ? handleCloseAccountOp : undefined}
             />
           </View>
@@ -527,15 +556,7 @@ const SignAccountOpScreen = () => {
                   />
                 )
               )}
-              {signAccountOpState?.hasSafeApiFailed && (
-                <Alert
-                  size="sm"
-                  type="warning"
-                  title={t('Safe API failure')}
-                  text={t('Transaction was not sent to Safe Global due to a Safe API failure')}
-                  style={spacings.mt}
-                />
-              )}
+              {signAccountOpState?.hasSafeApiFailed && <SafeApiFailedAlert style={spacings.mt} />}
               {isViewOnly && (
                 <NoKeysToSignAlert
                   style={spacings.mt}

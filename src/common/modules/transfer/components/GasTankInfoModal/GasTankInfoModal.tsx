@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
-import { Modalize } from 'react-native-modalize'
 
 import { Account } from '@ambire-common/interfaces/account'
 import { SelectedAccountPortfolio } from '@ambire-common/interfaces/selectedAccount'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
 import { PortfolioGasTankResult } from '@ambire-common/libs/portfolio/interfaces'
 import BottomSheet from '@common/components/BottomSheet'
+import type { SheetRef } from '@common/components/BottomSheet/useSheetRef'
 import DualChoiceModal from '@common/components/DualChoiceModal'
 import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
@@ -20,7 +20,7 @@ import type { AllControllersMappingType } from '@common/constants/controllersMap
 
 type Props = {
   id: string
-  sheetRef: React.RefObject<Modalize>
+  sheetRef: React.RefObject<SheetRef | null>
   closeBottomSheet?: (dest?: 'alwaysOpen' | 'default' | undefined) => void
   onPrimaryButtonPress: () => void
   portfolio: SelectedAccountPortfolio
@@ -62,7 +62,7 @@ const GasTankInfoModal = ({
       id={id}
       sheetRef={sheetRef}
       closeBottomSheet={closeBottomSheet}
-      style={{ overflow: 'hidden', maxWidth: 496, ...spacings.ph0, ...spacings.pv0 }}
+      style={{ overflow: 'hidden', maxWidth: 496 }}
       type="modal"
     >
       <DualChoiceModal
@@ -76,15 +76,9 @@ const GasTankInfoModal = ({
               </Text>
               {t(' on your Gas Tank.')}
             </Text>
-            <Text style={spacings.mbTy} appearance="secondaryText">
-              {t(
-                'You can top up and use your Gas Tank balance to pay for future transactions on any Ambire-supported network, benefiting from lower fees and the convenience of unified fee management.'
-              )}
-            </Text>
-
             <Text appearance="secondaryText">
               {t(
-                'Additionally, when using a Smart Account, cashback gets credited to your Gas Tank. Cashback comes from transaction savings and fee optimizations processed through the Ambire Relayer.'
+                'You can top up and use your Gas Tank balance to pay for future transactions on any Ambire-supported network, benefiting from lower fees and the convenience of unified fee management.'
               )}
               <Pressable
                 onPress={async () => {
@@ -97,7 +91,12 @@ const GasTankInfoModal = ({
                   }
                 }}
               >
-                <Text style={[spacings.mlTy]} appearance="primary" weight="medium" fontSize={16}>
+                <Text
+                  style={[spacings.mlTy]}
+                  appearance="primaryAccent"
+                  weight="medium"
+                  fontSize={16}
+                >
                   {t('Learn more')}
                 </Text>
               </Pressable>

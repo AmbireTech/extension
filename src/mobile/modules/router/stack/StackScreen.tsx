@@ -22,6 +22,8 @@ type Props = {
   /** Whether there is a screen underneath this one to pop to. */
   canGoBack: boolean
   gestureEnabled: boolean
+  /** Undefined leaves the status bar on the system appearance. */
+  statusBarStyle?: 'light' | 'dark'
   onDismissed: (dismissCount: number) => void
 }
 
@@ -48,6 +50,7 @@ const StackScreen = ({
   isSettled,
   canGoBack,
   gestureEnabled,
+  statusBarStyle,
   onDismissed
 }: Props) => {
   const { theme } = useTheme()
@@ -73,8 +76,8 @@ const StackScreen = ({
   )
 
   const contentStyle = useMemo(
-    () => ({ backgroundColor: theme.primaryBackground }),
-    [theme.primaryBackground]
+    () => ({ backgroundColor: theme.pageBackground }),
+    [theme.pageBackground]
   )
 
   return (
@@ -92,6 +95,7 @@ const StackScreen = ({
       replaceAnimation={entry.replaceAnimation}
       gestureEnabled={gestureEnabled && !backHandler}
       hideKeyboardOnSwipe
+      statusBarStyle={statusBarStyle}
       onDismissed={handleDismissed}
     >
       {/* Above the content gate, so the screen's focus and its route are its own from */}

@@ -2,9 +2,11 @@ import { memo, RefObject, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, ViewStyle } from 'react-native'
 
-import { getIsIntentRoute } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
+import { getIsBridgeRoute, getIsIntentRoute } from '@ambire-common/libs/swapAndBridge/swapAndBridge'
 import BottomSheet from '@common/components/BottomSheet'
+import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import DualChoiceModal from '@common/components/DualChoiceModal'
+import LiveActivitiesOffNotice from '@common/components/LiveActivitiesOffNotice'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useController from '@common/hooks/useController'
@@ -17,8 +19,9 @@ import type { FC } from 'react'
 
 type Props = {
   id: string
-  // Every swap or bridge has its own banner, so its sheet shows only that one
-  activeRouteId?: string
+  // Every swap or bridge has its own banner, so its sheet shows only that one. A token on its
+  // way shows the swaps and bridges that move it
+  activeRouteIds?: string[]
   sheetRef: RefObject<any>
   closeBottomSheet: () => void
 }
@@ -33,27 +36,25 @@ const style: {
   'update-available': {
     overflow: 'hidden',
     width: '100%',
-    maxWidth: 496,
-    ...spacings.ph0,
-    ...spacings.pv0
+    maxWidth: 496
   }
 }
 
 const DashboardBannerBottomSheet: FC<Props> = ({
   id,
-  activeRouteId,
+  activeRouteIds,
   sheetRef,
   closeBottomSheet
 }) => {
   const { t } = useTranslation()
   const { dispatch: extensionUpdateDispatch } = useController('ExtensionUpdateController')
   const { state: activeRoutes } = useController('SwapAndBridgeController', 'activeRoutes')
-  const sheetKind = activeRouteId ? BRIDGE_IN_PROGRESS : id
+  const sheetKind = activeRouteIds?.length ? BRIDGE_IN_PROGRESS : id
   const intentRoutes = useMemo(
     () =>
       activeRoutes.filter(
         (activeRoute) =>
-          (!activeRouteId || activeRoute.activeRouteId === activeRouteId) &&
+          (!activeRouteIds?.length || activeRouteIds.includes(activeRoute.activeRouteId)) &&
           activeRoute.route &&
           getIsIntentRoute(activeRoute.route) &&
           (activeRoute.routeStatus === 'in-progress' ||
@@ -61,7 +62,17 @@ const DashboardBannerBottomSheet: FC<Props> = ({
             activeRoute.routeStatus === 'refunded' ||
             activeRoute.routeStatus === 'failed')
       ),
-    [activeRoutes, activeRouteId]
+    [activeRoutes, activeRouteIds]
+  )
+  const hasBridgeInProgress = useMemo(
+    () =>
+      intentRoutes.some(
+        (activeRoute) =>
+          activeRoute.routeStatus === 'in-progress' &&
+          !!activeRoute.route &&
+          getIsBridgeRoute(activeRoute.route)
+      ),
+    [intentRoutes]
   )
 
   if (!WITH_BOTTOM_SHEET.includes(sheetKind)) return null
@@ -92,19 +103,16 @@ const DashboardBannerBottomSheet: FC<Props> = ({
               }
             })
           }
-          secondaryButtonText={t('Cancel')}
-          onSecondaryButtonPress={closeBottomSheet}
         />
       )}
       {sheetKind === BRIDGE_IN_PROGRESS && (
         <View style={[flexbox.flex1, spacings.ptSm]}>
-          <Text
-            fontSize={isMobile ? 20 : 16}
-            weight="medium"
-            style={[spacings.mbLg, isMobile && text.center]}
-          >
-            {t('Pending transactions')}
-          </Text>
+          <SheetHeaderRow style={spacings.mbLg}>
+            <Text fontSize={isMobile ? 20 : 16} weight="medium" style={text.center}>
+              {t('Pending transactions')}
+            </Text>
+          </SheetHeaderRow>
+          {hasBridgeInProgress && <LiveActivitiesOffNotice style={spacings.mb} />}
           {intentRoutes.map((activeRoute) => (
             <View key={activeRoute.activeRouteId} style={spacings.mbTy}>
               <ActiveRouteCard activeRoute={activeRoute} />

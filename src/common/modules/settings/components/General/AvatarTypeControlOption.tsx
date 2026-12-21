@@ -11,6 +11,7 @@ import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useSelectedAccountColorSeed from '@common/hooks/useSelectedAccountColorSeed'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
+import { SETTINGS_ITEMS } from '@common/modules/settings/constants/settingsItems'
 
 const AVATAR_TYPES: AvatarType[] = ['blockies', 'jazzicons', 'polycons']
 
@@ -50,7 +51,7 @@ const AvatarOption: FC<{ type: AvatarType }> = ({ type }) => {
         justifyContent: 'center',
         alignItems: 'center',
         overflow: 'hidden',
-        borderColor: avatarType === type ? theme.primary : 'transparent'
+        borderColor: avatarType === type ? theme.primaryAccent : 'transparent'
       }}
       {...bindAnim}
     >
@@ -73,11 +74,11 @@ const AvatarTypeControlOption = () => {
 
   return (
     <ControlOption
-      title={t('Account icon')}
-      description={t(
-        'Choose from three unique icon styles to help you identify accounts at a glance.'
-      )}
+      settingsItemId="avatarType"
+      title={t(SETTINGS_ITEMS.avatarType.title)}
+      description={t(SETTINGS_ITEMS.avatarType.description)}
       renderIcon={<AvatarIcon />}
+      style={spacings.mbTy}
     >
       {AVATAR_TYPES.map((type) => (
         <AvatarOption key={type} type={type} />

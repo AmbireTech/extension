@@ -1,7 +1,7 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import Text from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -29,7 +29,7 @@ const ToggleRow = ({ label, description, isOn, onToggle }: ToggleRowProps) => (
     </View>
     {/* The track carries a right margin of its own, which would leave the toggle off the
     edge the rest of the sheet is aligned to */}
-    <FatToggle isOn={isOn} onToggle={onToggle} width={44} height={22} trackStyle={spacings.mr0} />
+    <Toggle isOn={isOn} onToggle={onToggle} />
   </View>
 )
 

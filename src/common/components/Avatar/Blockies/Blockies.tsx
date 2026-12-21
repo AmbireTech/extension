@@ -10,8 +10,6 @@ import React from 'react'
 import { View } from 'react-native'
 import Svg from 'react-native-svg'
 
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
-
 import { renderIcon } from './utils'
 
 interface Props {
@@ -38,7 +36,7 @@ const Blockie: React.FC<Props> = ({
   width = 40,
   height = 40,
   isRound = true,
-  borderRadius = BORDER_RADIUS_PRIMARY,
+  borderRadius = width / 2,
   borderWidth = 0,
   borderColor
 }) => {

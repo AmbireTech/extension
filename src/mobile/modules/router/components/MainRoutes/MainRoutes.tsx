@@ -13,19 +13,20 @@ import ImportExistingAccountSelectorScreen from '@mobile/modules/auth/screens/Im
 import ImportSmartAccountJsonScreen from '@mobile/modules/auth/screens/ImportSmartAccountJson'
 import MigrationOnboardingScreen from '@mobile/modules/auth/screens/MigrationOnboardingScreen'
 import PrivateKeyImportScreen from '@mobile/modules/auth/screens/PrivateKeyImportScreen'
+import SafeCreateScreen from '@mobile/modules/auth/screens/SafeCreateScreen'
 import SafeImportScreen from '@mobile/modules/auth/screens/SafeImportScreen'
 import SafeImportByOwnerScreen from '@mobile/modules/auth/screens/SafeImportByOwnerScreen'
-import SafeImportMethodScreen from '@mobile/modules/auth/screens/SafeImportMethodScreen'
 import SeedPhraseImportScreen from '@mobile/modules/auth/screens/SeedPhraseImportScreen'
 import ViewOnlyAccountAdderScreen from '@mobile/modules/auth/screens/ViewOnlyAccountAdderScreen'
 import ExploreScreen from '@mobile/modules/explore/screens/ExploreScreen'
 import ExploreSectionScreen from '@mobile/modules/explore/screens/ExploreSectionScreen'
+import LatticeConnectScreen from '@mobile/modules/hardware-wallet/screens/LatticeConnectScreen'
 import LedgerConnectScreen from '@mobile/modules/hardware-wallet/screens/LedgerConnectScreen'
 import QrConnectScreen from '@mobile/modules/hardware-wallet/screens/QrConnectScreen'
 import TrezorConnectScreen from '@mobile/modules/hardware-wallet/screens/TrezorConnectScreen'
 import KeyStoreSetupScreen from '@mobile/modules/keystore/screens/KeyStoreSetupScreen'
-import NetworksConfiguration from '@mobile/modules/network-settings/screens'
-import PrivacyOptOutsConfiguration from '@mobile/modules/network-settings/screens/PrivacyOptOutsConfiguration'
+import PrivacyNetworkConnectionScreen from '@mobile/modules/privacy-setup/screens/PrivacyNetworkConnectionScreen'
+import PrivacySetupScreen from '@mobile/modules/privacy-setup/screens/PrivacySetupScreen'
 import NetworksScreen from '@mobile/modules/networks/screens'
 import QrReaderScreen from '@mobile/modules/qr-reader/screens/QrReaderScreen'
 import ReceiveScreen from '@mobile/modules/receive/screens/ReceiveScreen'
@@ -38,7 +39,7 @@ import ChangeAppPasswordScreen from '@mobile/modules/settings/screens/ChangeAppP
 import GeneralSettingsScreen from '@mobile/modules/settings/screens/GeneralSettingsScreen'
 import ManageTokensSettingsScreen from '@mobile/modules/settings/screens/ManageTokensSettingsScreen'
 import NetworksSettingsScreen from '@mobile/modules/settings/screens/NetworksSettingsScreen'
-import PrivacyOptOutsSettingsScreen from '@mobile/modules/settings/screens/PrivacyOptOutsSettingsScreen'
+import NotificationsSettingsScreen from '@mobile/modules/notifications/screens/NotificationsSettingsScreen'
 import RecoveryPhrasesSettingsScreen from '@mobile/modules/settings/screens/RecoveryPhrasesSettingsScreen'
 import TermsSettingsScreen from '@mobile/modules/settings/screens/TermsSettingsScreen'
 import SwapAndBridgeScreen from '@mobile/modules/swap-and-bridge/screens/SwapAndBridgeScreen'
@@ -57,10 +58,10 @@ const MainRoutes = () => {
       <Route element={<KeystoreUnlockedRoute />}>
         <Route path={ROUTES.getStarted} element={<GetStartedScreen />} />
         <Route path={ROUTES.migrationOnboarding} element={<MigrationOnboardingScreen />} />
-        <Route path={ROUTES.networksConfiguration} element={<NetworksConfiguration />} />
+        <Route path={ROUTES.privacySetup} element={<PrivacySetupScreen isOnboarding />} />
         <Route
-          path={ROUTES.privacyOptOutsConfiguration}
-          element={<PrivacyOptOutsConfiguration />}
+          path={ROUTES.privacySetupNetworkConnection}
+          element={<PrivacyNetworkConnectionScreen />}
         />
         <Route path={ROUTES.viewOnlyAccountAdder} element={<ViewOnlyAccountAdderScreen />} />
         <Route
@@ -69,15 +70,16 @@ const MainRoutes = () => {
         />
         <Route path={ROUTES.ledgerConnect} element={<LedgerConnectScreen />} />
         <Route path={ROUTES.trezorConnect} element={<TrezorConnectScreen />} />
+        <Route path={ROUTES.latticeConnect} element={<LatticeConnectScreen />} />
         <Route path={ROUTES.qrConnect} element={<QrConnectScreen />} />
         <Route path={ROUTES.importFromExtension} element={<ImportFromExtensionScreen />} />
 
         <Route path={ROUTES.importPrivateKey} element={<PrivateKeyImportScreen />} />
         <Route path={ROUTES.importSeedPhrase} element={<SeedPhraseImportScreen />} />
         <Route path={ROUTES.importSmartAccountJson} element={<ImportSmartAccountJsonScreen />} />
-        <Route path={ROUTES.safeImport} element={<SafeImportMethodScreen />} />
         <Route path={ROUTES.safeImportAddress} element={<SafeImportScreen />} />
         <Route path={ROUTES.safeImportByOwner} element={<SafeImportByOwnerScreen />} />
+        <Route path={ROUTES.safeCreate} element={<SafeCreateScreen />} />
 
         <Route path={ROUTES.accountPicker} element={<AccountPickerScreen />} />
         <Route path={ROUTES.accountPersonalize} element={<AccountPersonalizeScreen />} />
@@ -104,7 +106,12 @@ const MainRoutes = () => {
             path={ROUTES.recoveryPhrasesSettings}
             element={<RecoveryPhrasesSettingsScreen />}
           />
-          <Route path={ROUTES.optOuts} element={<PrivacyOptOutsSettingsScreen />} />
+          <Route path={ROUTES.optOuts} element={<PrivacySetupScreen />} />
+          <Route
+            path={ROUTES.optOutsNetworkConnection}
+            element={<PrivacyNetworkConnectionScreen />}
+          />
+          <Route path={ROUTES.notificationsSettings} element={<NotificationsSettingsScreen />} />
           <Route path={ROUTES.settingsAbout} element={<AboutSettingsScreen />} />
           <Route path={ROUTES.settingsTerms} element={<TermsSettingsScreen />} />
           <Route path={ROUTES.explore} element={<ExploreScreen />} />

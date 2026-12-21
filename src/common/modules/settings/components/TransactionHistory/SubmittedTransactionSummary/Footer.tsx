@@ -13,6 +13,7 @@ import { getBenzinUrlParams } from '@ambire-common/utils/benzin'
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import RefreshIcon from '@common/assets/svg/RefreshIcon'
+import { useBottomSheetSidePadding } from '@common/components/BottomSheet/BottomSheetContext'
 import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import { isMobile } from '@common/config/env'
@@ -32,6 +33,7 @@ import getStyles from './styles'
 import { SubmittedAccountOpLike } from './types'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 type Props = {
   network: Network
@@ -53,6 +55,7 @@ const Footer: FC<Props> = ({
   status
 }) => {
   const { styles } = useTheme(getStyles)
+  const sidePadding = useBottomSheetSidePadding()
   const { bottom } = useSafeAreaInsets()
   const { addToast } = useToast()
   const { isNarrowWebLayout, isCompactLayout } = useCompactLayout()
@@ -122,7 +125,8 @@ const Footer: FC<Props> = ({
   }, [rawCalls, requestsDispatch, network.chainId, accountAddr])
 
   const handleOpenExplorer = useCallback(async () => {
-    if (!chainId || !network.explorerUrl || !txnId) {
+    const link = txnId ? getExplorerLink(network.explorerUrl, `tx/${txnId}`) : null
+    if (!chainId || !link) {
       const message = t(
         "Can't open the transaction details because the transaction or network information is missing."
       )
@@ -130,9 +134,6 @@ const Footer: FC<Props> = ({
 
       return
     }
-
-    const explorerUrl = network.explorerUrl.replace(/\/$/, '')
-    const link = `${explorerUrl}/tx/${txnId}`
 
     try {
       await openInTab({ url: link })
@@ -142,8 +143,6 @@ const Footer: FC<Props> = ({
   }, [txnId, addToast, chainId, network.explorerUrl, t])
 
   if (!showsReplacementButtons && !canRepeatTransaction && !isMinedTransaction) return null
-
-  const buttonSize = isMobile ? 'regular' : 'smaller'
 
   if (showsReplacementButtons)
     return (
@@ -164,14 +163,13 @@ const Footer: FC<Props> = ({
     >
       <Button
         text={t('Open explorer')}
-        type="outline"
+        type="secondary"
         onPress={handleOpenExplorer}
-        size={buttonSize}
+        size="regular"
         disabled={areExplorerButtonsDisabled}
         hasBottomSpacing={false}
         style={[
           styles.footerButton,
-          isMobile && { height: 46 },
           isNarrowWebLayout && {
             width: '100%',
             ...spacings.plTy,
@@ -182,7 +180,7 @@ const Footer: FC<Props> = ({
         childrenPosition="left"
         testID="view-transaction-link"
       >
-        <OpenIcon style={spacings.mrMi} width={20} height={20} />
+        <OpenIcon width={20} height={20} />
       </Button>
     </View>
   )
@@ -199,15 +197,14 @@ const Footer: FC<Props> = ({
       })}
     >
       <Button
-        type="tertiary"
+        type="secondary"
         text={t('Repeat')}
         onPress={handleRepeatTransaction}
-        size={buttonSize}
+        size="regular"
         hasBottomSpacing={false}
         disabled={!canRepeatTransaction}
         style={[
           styles.footerButton,
-          isMobile && { height: 46 },
           !isMobile && !isNarrowWebLayout && spacings.mrTy,
           isNarrowWebLayout && {
             width: '100%',
@@ -218,7 +215,7 @@ const Footer: FC<Props> = ({
         ]}
         childrenPosition="left"
       >
-        <RefreshIcon style={spacings.mrMi} width={20} height={20} strokeWidth="2" />
+        <RefreshIcon width={20} height={20} />
       </Button>
     </View>
   )
@@ -235,7 +232,7 @@ const Footer: FC<Props> = ({
         text={t('Copy link')}
         onPress={handleCopyTransaction}
         type="primary"
-        size={isCompactLayout ? 'regular' : 'smaller'}
+        size="regular"
         disabled={areExplorerButtonsDisabled}
         hasBottomSpacing={false}
         style={[
@@ -249,7 +246,7 @@ const Footer: FC<Props> = ({
         ]}
         childrenPosition="left"
       >
-        <CopyIcon style={spacings.mrMi} width={20} height={20} />
+        <CopyIcon width={20} height={20} />
       </Button>
     </View>
   )
@@ -257,7 +254,11 @@ const Footer: FC<Props> = ({
   if (isCompactLayout)
     return (
       <View
-        style={[styles.footer, isMobile ? { paddingBottom: bottom || SPACING_SM } : spacings.phSm]}
+        style={[
+          styles.footer,
+          { paddingHorizontal: sidePadding },
+          isMobile && { paddingBottom: bottom || SPACING_SM }
+        ]}
       >
         <View
           style={[
@@ -273,7 +274,7 @@ const Footer: FC<Props> = ({
     )
 
   return (
-    <View style={styles.footer}>
+    <View style={[styles.footer, { paddingHorizontal: sidePadding }]}>
       <View style={styles.footerButtonsRow}>
         {openExplorerButton}
         <View style={styles.footerRightButtonsGroup}>

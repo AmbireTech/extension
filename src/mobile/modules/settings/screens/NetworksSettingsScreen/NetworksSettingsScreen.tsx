@@ -1,9 +1,10 @@
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
+import { PortalHost } from '@gorhom/portal'
 import React, { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useModalize } from 'react-native-modalize'
 
-import AddIcon from '@common/assets/svg/AddIcon'
-import ChainlistIcon from '@common/assets/svg/ChainlistIcon'
+import PlusIcon from '@common/assets/svg/PlusIcon'
+import ChainlistLogo from '@common/assets/svg/ChainlistLogo'
 import BottomSheet from '@common/components/BottomSheet'
 import Button from '@common/components/Button'
 import { isWeb } from '@common/config/env'
@@ -18,9 +19,11 @@ import {
 } from '@mobile/components/MobileLayoutWrapper'
 import NetworkSettings from '@mobile/modules/network-settings/components'
 
+const FOOTER_HOST_NAME = 'add-new-network-footer'
+
 const NetworksSettingsScreen = () => {
-  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useModalize()
-  const { search: searchParams, pathname } = useRoute()
+  const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
+  const { search: searchParams } = useRoute()
   const { t } = useTranslation()
   const { navigate } = useNavigation()
 
@@ -30,11 +33,6 @@ const NetworksSettingsScreen = () => {
     return parsedSearchParams.has('addNetwork')
   }, [searchParams])
 
-  const isInitialConfig = useMemo(
-    () => pathname?.includes(ROUTES.networksConfiguration),
-    [pathname]
-  )
-
   const navigateToChainlist = useCallback(async () => {
     navigate(ROUTES.dappWebView, { state: { url: 'https://chainlist.org/', showBackButton: true } })
   }, [navigate])
@@ -43,30 +41,27 @@ const NetworksSettingsScreen = () => {
     <MobileLayoutContainer
       footer={
         <>
-          {!isInitialConfig && (
-            <Button
-              type="primary"
-              size="small"
-              text={t('Add network from Chainlist')}
-              testID="add-network-from-chainlist"
-              onPress={navigateToChainlist}
-              style={{ height: 48, ...spacings.mbTy }}
-              childrenPosition="left"
-            >
-              <ChainlistIcon width={24} height={24} style={spacings.mrTy} />
-            </Button>
-          )}
+          <Button
+            type="primary"
+            size="regular"
+            text={t('Add network from Chainlist')}
+            testID="add-network-from-chainlist"
+            onPress={navigateToChainlist}
+            style={spacings.mbTy}
+            childrenPosition="left"
+          >
+            <ChainlistLogo width={20} height={20} />
+          </Button>
           <Button
             type="secondary"
-            size="small"
+            size="regular"
             text={t('Add network manually')}
             testID="add-network-manually"
             onPress={openBottomSheet as any}
             hasBottomSpacing={false}
-            style={{ height: 48 }}
             childrenPosition="left"
           >
-            <AddIcon style={spacings.mrTy} />
+            <PlusIcon width={20} height={20} />
           </Button>
         </>
       }
@@ -91,8 +86,14 @@ const NetworksSettingsScreen = () => {
             isWeb ? { ...spacings.ph0, ...spacings.pv0, overflow: 'hidden', maxWidth: 880 } : {}
           }
           autoOpen={shouldOpenBottomSheet}
+          // The form's buttons portal into it, so they stay in view while the form scrolls
+          FooterComponent={isWeb ? undefined : <PortalHost name={FOOTER_HOST_NAME} />}
         >
-          <NetworkForm onCancel={closeBottomSheet} onSaved={closeBottomSheet} />
+          <NetworkForm
+            onCancel={closeBottomSheet}
+            onSaved={closeBottomSheet}
+            footerHostName={isWeb ? undefined : FOOTER_HOST_NAME}
+          />
         </BottomSheet>
       </MobileLayoutWrapperMainContent>
     </MobileLayoutContainer>

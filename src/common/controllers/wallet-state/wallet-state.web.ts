@@ -32,6 +32,9 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
 
   isSidePanelModeEnabled: boolean = false
 
+  /** Whether the wallet shows browser notifications, like the one after a transaction is sent */
+  areNotificationsEnabled: boolean = true
+
   themeType: ThemeType = DEFAULT_THEME
 
   avatarType: AvatarType = 'jazzicons'
@@ -94,7 +97,10 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
         'isSidePanelModeEnabled',
         this.isSidePanelModeEnabled
       )
-      await applyPanelMode(this.isSidePanelModeEnabled)
+      this.areNotificationsEnabled = await this.#storage.get(
+        'areNotificationsEnabled',
+        this.areNotificationsEnabled
+      )
 
       this.isPinned = await this.#checkIsPinned()
       if (!this.isPinned) this.#initContinuousCheckIsPinned()
@@ -114,13 +120,17 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
       }
     } catch (error) {
       // The settings that didn't load keep their defaults. The controller is still marked ready
-      // below, as views wait for that (e.g. the Firefox sidebar shows the splash until then).
+      // below, as views wait for that (e.g. the side panel shows the splash until then).
       this.emitError({
         message: "Some of your settings couldn't be loaded, so their defaults are used for now.",
         level: 'major',
         error: error as Error
       })
     } finally {
+      // Also when the settings didn't load, so the toolbar action matches the mode the wallet uses
+      // instead of keeping the one the browser remembers from the last session
+      await applyPanelMode(this.isSidePanelModeEnabled)
+
       this.isReady = true
       this.emitUpdate()
     }
@@ -209,6 +219,13 @@ export class WalletStateController extends EventEmitter implements IWalletStateC
     await applyPanelMode(enabled)
 
     this.emitUpdate()
+  }
+
+  async setAreNotificationsEnabled(enabled: boolean) {
+    this.areNotificationsEnabled = enabled
+    this.emitUpdate()
+
+    await this.#storage.set('areNotificationsEnabled', enabled)
   }
 
   toJSON() {

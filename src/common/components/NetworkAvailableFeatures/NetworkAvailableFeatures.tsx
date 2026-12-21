@@ -7,7 +7,7 @@ import DeployHelper from '@ambire-common/../contracts/compiled/DeployHelper.json
 import { AMBIRE_ACCOUNT_FACTORY, SINGLETON } from '@ambire-common/consts/deploy'
 import { NetworkFeature } from '@ambire-common/interfaces/network'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
-import CheckIcon from '@common/assets/svg/CheckIcon'
+import CheckCircleIcon from '@common/assets/svg/CheckCircleIcon'
 import ErrorIcon from '@common/assets/svg/ErrorIcon'
 import InfoIcon from '@common/assets/svg/InfoIcon'
 import WarningIcon from '@common/assets/svg/WarningIcon'
@@ -16,20 +16,14 @@ import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Spinner from '@common/components/Spinner'
 import Text from '@common/components/Text'
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import usePrevious from '@common/hooks/usePrevious'
 import useRoute from '@common/hooks/useRoute'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { ROUTES } from '@common/modules/router/constants/common'
-import spacings, {
-  SPACING,
-  SPACING_LG,
-  SPACING_MD,
-  SPACING_SM,
-  SPACING_TY
-} from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_LG, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -219,7 +213,7 @@ const NetworkAvailableFeatures = ({
         fontSize={titleSize || 18 * responsiveSizeMultiplier}
         weight="medium"
         appearance="infoText"
-        style={[spacings.mbMd, titleStyle]}
+        style={[spacings.mb, titleStyle]}
       >
         {title || t('Available features')}
       </Text>
@@ -232,11 +226,11 @@ const NetworkAvailableFeatures = ({
                 style={[
                   flexbox.directionRow,
                   i !== features.length - 1 && {
-                    marginBottom: SPACING * responsiveSizeMultiplier
+                    marginBottom: SPACING
                   }
                 ]}
               >
-                <View style={[spacings.mrTy, feature.level === 'danger' && { marginTop: 3 }]}>
+                <View style={[spacings.mrSm, feature.level === 'danger' && { marginTop: 3 }]}>
                   {feature.level === 'initial' && (
                     <Text
                       fontSize={14 * responsiveSizeMultiplier}
@@ -249,12 +243,14 @@ const NetworkAvailableFeatures = ({
                   {feature.level === 'loading' && (
                     <Spinner style={{ width: iconSize, height: iconSize }} />
                   )}
-                  {feature.level === 'success' && <CheckIcon width={iconSize} height={iconSize} />}
+                  {feature.level === 'success' && (
+                    <CheckCircleIcon width={iconSize} height={iconSize} />
+                  )}
                   {feature.level === 'warning' && (
-                    <WarningIcon color={theme.warning400} width={iconSize} height={iconSize} />
+                    <WarningIcon color={theme.warningText} width={iconSize} height={iconSize} />
                   )}
                   {feature.level === 'danger' && (
-                    <ErrorIcon color={theme.error300} width={iconSize} height={iconSize} />
+                    <ErrorIcon color={theme.errorDecorative} width={iconSize} height={iconSize} />
                   )}
                 </View>
                 <View style={[flexbox.directionRow, flexbox.flex1, flexbox.alignCenter]}>
@@ -263,7 +259,7 @@ const NetworkAvailableFeatures = ({
                     weight="medium"
                     appearance="secondaryText"
                     style={{
-                      marginRight: SPACING_TY * responsiveSizeMultiplier,
+                      marginRight: SPACING_TY,
                       overflow: 'visible'
                     }}
                     numberOfLines={3}
@@ -279,7 +275,7 @@ const NetworkAvailableFeatures = ({
                             weight="medium"
                             underline
                             fontSize={14 * responsiveSizeMultiplier}
-                            color={theme.primary}
+                            color={theme.primaryAccent}
                             onPress={handleDeploy}
                           >
                             {t('Deploy Contracts')}
@@ -289,14 +285,11 @@ const NetworkAvailableFeatures = ({
                     {!!feature.msg && (
                       <View
                         style={[
-                          isWeb && spacings.plMi,
+                          spacings.plMi,
                           isWeb && {
                             // @ts-ignore web style
                             verticalAlign: 'middle',
                             paddingBottom: 3
-                          },
-                          isMobile && {
-                            transform: [{ translateY: 4 }]
                           }
                         ]}
                       >
@@ -321,8 +314,8 @@ const NetworkAvailableFeatures = ({
             style={[
               flexbox.alignCenter,
               {
-                paddingVertical: SPACING_MD * responsiveSizeMultiplier,
-                paddingHorizontal: SPACING_LG * responsiveSizeMultiplier
+                paddingVertical: SPACING,
+                paddingHorizontal: SPACING_LG
               }
             ]}
           >
@@ -330,7 +323,7 @@ const NetworkAvailableFeatures = ({
               style={[
                 text.center,
                 {
-                  marginBottom: SPACING_SM * responsiveSizeMultiplier
+                  marginBottom: SPACING_SM
                 }
               ]}
               fontSize={14}

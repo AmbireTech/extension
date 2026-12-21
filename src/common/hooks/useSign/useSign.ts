@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useModalize } from 'react-native-modalize'
 
 import { EstimationStatus } from '@ambire-common/controllers/estimation/types'
-import { SignAccountOpType } from '@ambire-common/controllers/signAccountOp/helper'
 import { Key } from '@ambire-common/interfaces/keystore'
 import { ISignAccountOpController, SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { isCancelAccountOp } from '@ambire-common/libs/accountOp/cancel'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
+import useCallSignAccountOpMethod, {
+  getSignAccountOpType
+} from '@common/hooks/useCallSignAccountOpMethod'
 import useController from '@common/hooks/useController'
 import useDappVerificationHoldButtonType from '@common/hooks/useDappVerificationHoldButtonType'
 import useExtremeGasFeeWarning from '@common/hooks/useExtremeGasFeeWarning'
@@ -16,10 +18,10 @@ import useLedger from '@common/modules/hardware-wallets/hooks/useLedger'
 import useOneKey from '@common/modules/hardware-wallets/hooks/useOneKey'
 import useQrSigningFlow from '@common/modules/hardware-wallets/hooks/useQrSigningFlow'
 import { OneClickEstimationProps } from '@common/modules/sign-account-op/components/OneClick/Estimation/Estimation'
-import useSignAccountOpMethodDispatch from '@common/modules/sign-account-op/hooks/useSignAccountOpMethodDispatch'
+import { playHaptic } from '@common/services/haptics'
 import { getIsSignLoading } from '@web/modules/sign-account-op/utils/helpers'
 
-import type { SignAccountOpUpdateProps } from '@ambire-common/controllers/signAccountOp/signAccountOp'
+import type { SignAccountOpUpdateProps } from '@ambire-common/controllers/signAccountOp/types'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 type ButtonMode = OneClickEstimationProps['updateType'] | 'Sign' | 'HW' | 'Safe'
@@ -47,6 +49,10 @@ const PRIMARY_BUTTON_LABELS: Record<
   Safe: {
     default: 'Begin signing',
     isLoading: 'Close signing'
+  },
+  SafeOwnerApproval: {
+    default: 'Approve',
+    isLoading: 'Approving...'
   }
 }
 
@@ -57,7 +63,37 @@ type Props = {
   isOneClickSign?: boolean
   updateType?: OneClickEstimationProps['updateType'] | undefined
   hasReachedBottom?: boolean | null
+  /**
+   * Called when a Safe "Sign & Close" is done and the request should close
+   */
   onSafeSignComplete?: () => void
+}
+
+/**
+ * How long the success state after a Safe "Sign & Close" stays visible, including its entry
+ * and exit animations. The request closes once the exit animation ends. Short, so
+ * "Sign & Close" still feels like a one-click action, but long enough to read the message
+ */
+export const SAFE_SIGN_AND_CLOSE_SUCCESS_DURATION_MS = 1300
+
+/**
+ * How long after `closesAt` the request closes anyway when the exit animation never reports
+ * that it ended, e.g. animations paused in a hidden window
+ */
+export const SAFE_SIGN_AND_CLOSE_FALLBACK_DELAY_MS = 1000
+
+/**
+ * A Safe signature added with "Sign & Close", while more signatures are still needed
+ * before the transaction can be sent
+ */
+export type SafeSignatureAddedState = {
+  accountOpId: string
+  signedCount: number
+  threshold: number
+  /**
+   * When the exit animation of the success state ends and the request closes (ms since epoch)
+   */
+  closesAt: number
 }
 
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
@@ -74,7 +110,6 @@ const useSign = ({
   const { t } = useTranslation()
   const { state: networks } = useController('NetworksController', selectNetworks)
   const { dispatch: mainControllerDispatch } = useController('MainController')
-  const dispatchSignAccountOpMethod = useSignAccountOpMethodDispatch(updateType)
   const {
     state: { accountStates }
   } = useController('AccountsController')
@@ -89,6 +124,9 @@ const useSign = ({
     accountOpId: string
     signingKeyAddr: Key['addr']
   } | null>(null)
+  const [safeSignatureAdded, setSafeSignatureAdded] = useState<SafeSignatureAddedState | null>(null)
+  const onSafeSignCompleteRef = useRef(onSafeSignComplete)
+  const hasClosedAfterSafeSignatureAddedRef = useRef(false)
   const prevIsChooseSignerShown = usePrevious(isChooseSignerShown)
   const { isLedgerConnected } = useLedger()
   const { ensureOneKeyAccess } = useOneKey()
@@ -120,32 +158,27 @@ const useSign = ({
   // Once held for a payer, the hold is not asked again for it, so the sign button can show
   // its loading state, but switching to another new payer asks for it again
   const feePayer = signAccountOpState?.accountOp.gasFeePayment?.paidBy ?? null
-  const isLinkingNewFeePayerToSafe =
-    !!signAccountOpState?.isFeePayerNotLinkedToSafe &&
-    !!signAccountOpState?.canBroadcast &&
-    acknowledgedNewFeePayer !== feePayer
+  const isFeePayerNewToSafe =
+    !!signAccountOpState?.isFeePayerNotLinkedToSafe && !!signAccountOpState?.canBroadcast
+  const isLinkingNewFeePayerToSafe = isFeePayerNewToSafe && acknowledgedNewFeePayer !== feePayer
+  // Changes with everything the user holds for, so a hold button that stays on the screen after
+  // a hold starts over
+  const holdToProceedKey = `${currentBannersKey}:${isFeePayerNewToSafe ? feePayer : ''}`
   const shouldHoldToProceed =
     (!!signAccountOpState?.banners.length && acknowledgedBannersKey !== currentBannersKey) ||
     isLinkingNewFeePayerToSafe
-  const dappVerificationHoldButtonType = useDappVerificationHoldButtonType(
-    signAccountOpState?.banners
-  )
-  // Linking a new fee payer to the Safe is a warning, unless a dApp check already calls for more
-  const holdToProceedButtonType =
-    dappVerificationHoldButtonType === 'primary' && isLinkingNewFeePayerToSafe
-      ? 'warning'
-      : dappVerificationHoldButtonType
+  const holdToProceedButtonType = useDappVerificationHoldButtonType(signAccountOpState?.banners)
   const shouldShowSafeSigners = showSafeSigners && !shouldHoldToProceed
 
   const [slowRequest, setSlowRequest] = useState<boolean>(false)
   const [slowPaymasterRequest, setSlowPaymasterRequest] = useState<boolean>(true)
   const [acknowledgedWarnings, setAcknowledgedWarnings] = useState<string[]>([])
-  const { ref: warningModalRef, open: openWarningModal, close: closeWarningModal } = useModalize()
+  const { ref: warningModalRef, open: openWarningModal, close: closeWarningModal } = useSheetRef()
   const {
     ref: gasFeeUpdatedModalRef,
     open: openGasFeeUpdatedModal,
     close: closeGasFeeUpdatedModal
-  } = useModalize()
+  } = useSheetRef()
 
   const hasEstimation = useMemo(
     () =>
@@ -287,18 +320,12 @@ const useSign = ({
     [acknowledgedWarnings, isOneClickSign, signAccountOpState?.warnings]
   )
 
+  const signAccountOpType = getSignAccountOpType(updateType)
+  const callSignAccountOpMethod = useCallSignAccountOpMethod(signAccountOpType)
+
   const handleBroadcast = useCallback(() => {
     if (!signAccountOpState) return // should never happen
 
-    let type: SignAccountOpType = 'default'
-
-    if (updateType === 'Swap&Bridge') {
-      type = 'one-click-swap-and-bridge'
-    }
-
-    if (updateType === 'Transfer&TopUp') {
-      type = 'one-click-transfer'
-    }
     mainControllerDispatch({
       type: 'method',
       params: {
@@ -306,15 +333,14 @@ const useSign = ({
         // Pass the id of the accountOp the user is reviewing on screen. The
         // background compares it against the live accountOp before signing to
         // reject signing calls that were appended after this review.
-        args: [type, signAccountOpState.fromRequestId, signAccountOpState.accountOp.id]
+        args: [signAccountOpType, signAccountOpState.fromRequestId, signAccountOpState.accountOp.id]
       }
     })
-  }, [mainControllerDispatch, signAccountOpState, updateType])
+  }, [mainControllerDispatch, signAccountOpState, signAccountOpType])
 
-  const dismissGasFeeChangedConfirmation = useCallback(
-    () => dispatchSignAccountOpMethod('dismissGasFeeChangedConfirmation', []),
-    [dispatchSignAccountOpMethod]
-  )
+  const dismissGasFeeChangedConfirmation = useCallback(() => {
+    callSignAccountOpMethod('dismissGasFeeChangedConfirmation', [])
+  }, [callSignAccountOpMethod])
 
   const handleDismissGasFeeUpdate = useCallback(() => {
     dismissGasFeeChangedConfirmation()
@@ -323,6 +349,7 @@ const useSign = ({
 
   const handleAcceptGasFeeUpdate = useCallback(() => {
     closeGasFeeUpdatedModal()
+    playHaptic('commit')
     handleBroadcast()
   }, [closeGasFeeUpdatedModal, handleBroadcast])
 
@@ -364,6 +391,7 @@ const useSign = ({
       // Warning modals are not displayed in the one-click swap flow
       if (warningToPromptBeforeSign && !_warningAccepted) {
         openWarningModal()
+        playHaptic('warning')
         handleUpdateStatus(SigningStatus.UpdatesPaused)
         return
       }
@@ -435,6 +463,9 @@ const useSign = ({
           setShouldDisplayQrSigningModal(true)
         }
 
+        // Signing starts here, past the warnings, key choice and password - so a Sign press that
+        // only opens one of those plays no commit
+        playHaptic('commit')
         handleBroadcast()
       }
 
@@ -474,7 +505,7 @@ const useSign = ({
     handleSignRef.current = handleSign
   }, [handleSign])
 
-  const handleChangeSigningKey = useCallback(
+  const signWithKey = useCallback(
     (signingKeyAddr: Key['addr'], _chosenSigningKeyType: Key['type']) => {
       handleUpdate({ signingKeyAddr, signingKeyType: _chosenSigningKeyType })
 
@@ -493,6 +524,16 @@ const useSign = ({
     [canChangeSigningKey, handleSign, handleUpdate]
   )
 
+  const handleChangeSigningKey = useCallback(
+    (signingKeyAddr: Key['addr'], chosenSigningKeyType: Key['type']) => {
+      // A plain sign replaces a "Sign & Close" that never finished (e.g. a cancelled
+      // password prompt), so its signature doesn't close the request
+      safeSignAndCloseRequest.current = null
+      signWithKey(signingKeyAddr, chosenSigningKeyType)
+    },
+    [signWithKey]
+  )
+
   const handleChangeSigningKeyAndClose = useCallback(
     (signingKeyAddr: Key['addr'], chosenSigningKeyType: Key['type']) => {
       const accountOpId = signAccountOpState?.accountOp.id
@@ -502,9 +543,9 @@ const useSign = ({
         accountOpId,
         signingKeyAddr
       }
-      handleChangeSigningKey(signingKeyAddr, chosenSigningKeyType)
+      signWithKey(signingKeyAddr, chosenSigningKeyType)
     },
-    [handleChangeSigningKey, signAccountOpState?.accountOp.id]
+    [signWithKey, signAccountOpState?.accountOp.id]
   )
 
   useEffect(() => {
@@ -523,8 +564,75 @@ const useSign = ({
     if (!hasSigningCompleted) return
 
     safeSignAndCloseRequest.current = null
-    onSafeSignComplete?.()
-  }, [onSafeSignComplete, signAccountOpState])
+
+    // The signature didn't reach the other owners. The request stays open,
+    // where a warning tells the user about it
+    if (signAccountOpState.hasSafeApiFailed) return
+
+    // A threshold of 0 means the account state isn't loaded, so there's no count to show
+    if (!signAccountOpState.threshold) {
+      onSafeSignCompleteRef.current?.()
+      return
+    }
+
+    const signedCount = signAccountOpState.accountOp.signed?.length || 0
+    // Another owner signed while this signature was being added, so the transaction can
+    // already go through. The request stays open for the user to send it
+    if (signedCount >= signAccountOpState.threshold) return
+
+    hasClosedAfterSafeSignatureAddedRef.current = false
+    // Captured once, as the controller state keeps changing after the signature
+    // (e.g. other owners signing) and the success state must not change under the user
+    setSafeSignatureAdded({
+      accountOpId: pendingRequest.accountOpId,
+      signedCount,
+      threshold: signAccountOpState.threshold,
+      closesAt: Date.now() + SAFE_SIGN_AND_CLOSE_SUCCESS_DURATION_MS
+    })
+  }, [signAccountOpState])
+
+  useEffect(() => {
+    onSafeSignCompleteRef.current = onSafeSignComplete
+  }, [onSafeSignComplete])
+
+  // Another request opened in the same window must not show the success state of this one
+  const currentAccountOpId = signAccountOpState?.accountOp.id
+  const isSafeSignatureAddedToAnotherOp =
+    !!safeSignatureAdded &&
+    !!currentAccountOpId &&
+    safeSignatureAdded.accountOpId !== currentAccountOpId
+  const safeSignatureAddedToCurrentOp = isSafeSignatureAddedToAnotherOp ? null : safeSignatureAdded
+
+  // Dropped for good, so it doesn't show again (and close the window) if the user
+  // goes back to the request it was added to
+  useEffect(() => {
+    if (!isSafeSignatureAddedToAnotherOp) return
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSafeSignatureAdded(null)
+  }, [isSafeSignatureAddedToAnotherOp])
+
+  // Called by the success state once its exit animation ends, so the request doesn't close
+  // while the animation is still running. Closes only once, whichever comes first of this
+  // and the fallback below
+  const handleSafeSignatureAddedExitEnd = useCallback(() => {
+    if (hasClosedAfterSafeSignatureAddedRef.current) return
+
+    hasClosedAfterSafeSignatureAddedRef.current = true
+    onSafeSignCompleteRef.current?.()
+  }, [])
+
+  useEffect(() => {
+    if (!safeSignatureAddedToCurrentOp) return
+
+    const fallbackCloseTimeout = setTimeout(
+      handleSafeSignatureAddedExitEnd,
+      Math.max(0, safeSignatureAddedToCurrentOp.closesAt - Date.now()) +
+        SAFE_SIGN_AND_CLOSE_FALLBACK_DELAY_MS
+    )
+
+    return () => clearTimeout(fallbackCloseTimeout)
+  }, [safeSignatureAddedToCurrentOp, handleSafeSignatureAddedExitEnd])
 
   const handleChangeFeePayerKeyType = useCallback(
     // Done for compatibility with the select component
@@ -591,6 +699,7 @@ const useSign = ({
 
     setAcknowledgedWarnings((prev) => [...prev, warningToPromptBeforeSign.id])
     closeWarningModal()
+    playHaptic('commit')
     handleSign(undefined, true)
   }, [warningToPromptBeforeSign, closeWarningModal, handleSign])
 
@@ -620,8 +729,12 @@ const useSign = ({
         signAccountOpState?.accountOp.chainId.toString()
       ]?.isDeployed
 
-    return isDeployed && noKeysImported
+    // smart account owners approve with a transaction of their own instead of a key
+    const hasSmartAccountOwners = !!signAccountOpState.safeSmartAccountOwners.length
+
+    return isDeployed && noKeysImported && !hasSmartAccountOwners
   }, [
+    signAccountOpState?.safeSmartAccountOwners,
     signAccountOpState?.accountKeyStoreKeys,
     accountStates,
     signAccountOpState?.account,
@@ -774,16 +887,10 @@ const useSign = ({
   const {
     isActive: isExtremeGasFeeActive,
     isProceedDelayed: isExtremeGasFeeProceedDelayed,
-    remainingSeconds: extremeGasFeeProceedDelaySeconds,
-    signButtonType: extremeGasFeeSignButtonType
+    remainingSeconds: extremeGasFeeProceedDelaySeconds
   } = useExtremeGasFeeWarning(signAccountOpState, signAccountOpState?.accountOp.chainId)
 
-  // View-only accounts can't sign, so skip the warning-styled button and delay UX.
-  const signButtonType = useMemo(
-    () => (isViewOnly ? ('primary' as const) : extremeGasFeeSignButtonType),
-    [isViewOnly, extremeGasFeeSignButtonType]
-  )
-
+  // View-only accounts can't sign, so skip the delay UX.
   const isExtremeGasFeeProceedDelayedForSign = isExtremeGasFeeProceedDelayed && !isViewOnly
 
   const isSignDisabled = useMemo(() => {
@@ -865,6 +972,7 @@ const useSign = ({
   useEffect(() => {
     if (signAccountOpState?.gasFeeChangedConfirmationRequired) {
       openGasFeeUpdatedModal()
+      playHaptic('warning')
     }
   }, [signAccountOpState?.gasFeeChangedConfirmationRequired, openGasFeeUpdatedModal])
 
@@ -899,12 +1007,12 @@ const useSign = ({
     signButtonText,
     holdToSignButtonText,
     isExtremeGasFeeActive,
-    extremeGasFeeSignButtonType: signButtonType,
     bundlerNonceDiscrepancy,
     isChooseFeePayerKeyShown,
     setIsChooseFeePayerKeyShown,
     shouldHoldToProceed,
     isLinkingNewFeePayerToSafe,
+    holdToProceedKey,
     holdToProceedButtonType,
     shouldDisplayQrSigningModal,
     handleQrSigningFlowOnContinuePressed,
@@ -916,6 +1024,8 @@ const useSign = ({
     signingStep,
     disabledReason,
     showSafeSigners: shouldShowSafeSigners,
+    safeSignatureAdded: safeSignatureAddedToCurrentOp,
+    handleSafeSignatureAddedExitEnd,
     signingAuthSheetRef,
     cancelSigningAuth,
     signingAuthProps

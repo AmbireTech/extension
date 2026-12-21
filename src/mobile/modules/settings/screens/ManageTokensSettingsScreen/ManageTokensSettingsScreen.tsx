@@ -1,11 +1,11 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { View } from 'react-native'
-import { useModalize } from 'react-native-modalize'
 
 import { Network } from '@ambire-common/interfaces/network'
-import AddCircularIcon from '@common/assets/svg/AddCircularIcon'
+import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
 import NetworksIcon from '@common/assets/svg/NetworksIcon'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import NetworkIcon from '@common/components/NetworkIcon'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
@@ -47,12 +47,12 @@ const ManageTokensSettingsScreen = () => {
     ref: addTokenBottomSheetRef,
     open: openAddTokenBottomSheet,
     close: closeAddTokenBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const {
     ref: addNftBottomSheetRef,
     open: openAddNftBottomSheet,
     close: closeAddNftBottomSheet
-  } = useModalize()
+  } = useSheetRef()
   const { state: networks } = useController('NetworksController', selectNetworks)
   const { control, watch } = useForm({ mode: 'all', defaultValues: { search: '' } })
   const [networkFilter, setNetworkFilter] = useState(ALL_NETWORKS_FILTER)
@@ -125,7 +125,7 @@ const ManageTokensSettingsScreen = () => {
           hasBottomSpacing={false}
           style={{ ...flexbox.alignSelfCenter, width: '100%' }}
         >
-          <AddCircularIcon width={24} height={24} color="#fff" style={spacings.mrTy} />
+          <PlusCircleIcon width={20} height={20} color={theme.onAccent} />
         </Button>
       }
     >
@@ -151,14 +151,11 @@ const ManageTokensSettingsScreen = () => {
             menuOptionHeight={38}
             menuProps={{ width: 200 }}
             containerStyle={{ flexShrink: 1, marginBottom: 0 }}
-            selectBorderWrapperStyle={{ borderRadius: FILTERS_HEIGHT + 2 }}
             selectStyle={{
-              borderRadius: FILTERS_HEIGHT + 2,
               height: FILTERS_HEIGHT,
               ...spacings.prSm,
               // Matches the search input's left icon inset, so both icons align
-              ...spacings.plSm,
-              backgroundColor: theme.secondaryBackground
+              ...spacings.pl
             }}
             bottomSheetTitle={t('Select network')}
           />

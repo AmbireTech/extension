@@ -17,7 +17,8 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.phSm,
       ...spacings.pbSm,
       width: '100%',
-      backgroundColor: theme.secondaryBackground
+      // The same white as the account card it hangs under
+      backgroundColor: theme.primaryBackground
     }
   })
 

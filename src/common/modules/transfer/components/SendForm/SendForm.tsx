@@ -1,3 +1,4 @@
+import { formatUnits } from 'ethers'
 import React, { FC, useCallback, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { SvgProps } from 'react-native-svg'
@@ -5,6 +6,7 @@ import { SvgProps } from 'react-native-svg'
 import CoinsIcon from '@common/assets/svg/CoinsIcon'
 import GasTankIcon from '@common/assets/svg/GasTankIcon'
 import Alert from '@common/components/Alert'
+import PrivacyPoolsAmountChips from '@common/components/PrivacyPoolsAmountChips'
 import Recipient from '@common/components/Recipient'
 import { SectionedSelectProps, SelectValue } from '@common/components/Select/types'
 import SendToken from '@common/components/SendToken'
@@ -18,13 +20,16 @@ import useController from '@common/hooks/useController'
 import useGetTokenSelectProps from '@common/hooks/useGetTokenSelectProps'
 import { PrivacyPoolsAccountDisplay } from '@common/hooks/usePrivacyPoolsAccounts'
 import useTheme from '@common/hooks/useTheme'
+import PrivacyPoolsDepositPrivacy from '@common/modules/transfer/components/PrivacyPoolsDepositPrivacy'
 import PrivacyPoolsRecipient from '@common/modules/transfer/components/PrivacyPoolsRecipient'
+import SendNft from '@common/modules/transfer/components/SendNft'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
+import { parseSliderAmount } from '@common/utils/amountSlider'
+import { getPrivacyPoolsSuggestedAmounts } from '@common/utils/privacyPools'
 import { fetchWithRelayerCustomHeaders } from '@common/utils/relayerCustomHeaders'
 import { getTokenId } from '@common/utils/token'
 import { RELAYER_URL } from '@env'
-import SendNft from '@common/modules/transfer/components/SendNft'
 import useSimulationError from '@web/modules/portfolio/hooks/SimulationError/useSimulationError'
 
 import type { AmountAdjustmentInfo } from '@ambire-common/interfaces/transfer'
@@ -88,8 +93,12 @@ const SendForm = ({
       amount: controllerAmount,
       areDefaultsSet,
       addressPoisoningMatch,
+      recipientDomainTypoMatch,
       privacyPoolsRecipient,
-      privacyPoolsDepositError
+      privacyPoolsDepositError,
+      privacyPoolsDepositPrivacy,
+      privacyPoolsMaxAmount,
+      privacyPoolsFeeAmount
     },
     dispatch: transferDispatch
   } = useController('TransferController')
@@ -252,12 +261,8 @@ const SendForm = ({
         type: 'method',
         params: {
           method: 'update',
-          args: [
-            {
-              selectedToken: tokenToSelect,
-              amount: ''
-            }
-          ]
+          // The controller clears the amount itself, and only when the token really changes
+          args: [{ selectedToken: tokenToSelect }]
         }
       })
     },
@@ -277,6 +282,63 @@ const SendForm = ({
       }
     })
   }, [transferDispatch])
+
+  // A chip or a privacy fix is an amount in the token, so the field switches to token mode
+  const setRawTokenAmount = useCallback(
+    (rawAmount: bigint) => {
+      if (!selectedToken) return
+      transferDispatch({
+        type: 'method',
+        params: {
+          method: 'update',
+          args: [
+            {
+              amountFieldMode: 'token',
+              amount: formatUnits(rawAmount, selectedToken.decimals)
+            }
+          ]
+        }
+      })
+    },
+    [selectedToken, transferDispatch]
+  )
+
+  const parsedTokenAmount = useMemo(
+    () => (selectedToken ? parseSliderAmount(controllerAmount, selectedToken.decimals) : 0n),
+    [controllerAmount, selectedToken]
+  )
+
+  // Max and the chips need the pool's fee, which comes on top of the amount
+  const isPrivacyPoolsMaxLoading = !!privacyPoolsRecipient && privacyPoolsMaxAmount === null
+
+  const privacyPoolsDepositChips = useMemo(() => {
+    if (!privacyPoolsRecipient || !selectedToken) return undefined
+
+    return (
+      <PrivacyPoolsAmountChips
+        amounts={getPrivacyPoolsSuggestedAmounts(
+          selectedToken.chainId.toString(),
+          selectedToken.address
+        )}
+        decimals={selectedToken.decimals}
+        selectedAmount={parsedTokenAmount}
+        // What the balance can put into the pool, after the pool's fee
+        maxAmount={privacyPoolsMaxAmount ?? 0n}
+        onSelect={setRawTokenAmount}
+        disabled={disableForm || isPrivacyPoolsMaxLoading}
+        testID="privacy-pools-deposit-amount"
+        style={spacings.mt0}
+      />
+    )
+  }, [
+    disableForm,
+    isPrivacyPoolsMaxLoading,
+    parsedTokenAmount,
+    privacyPoolsMaxAmount,
+    privacyPoolsRecipient,
+    selectedToken,
+    setRawTokenAmount
+  ])
 
   const privacyPoolsRecipientAccount = useMemo(
     () =>
@@ -310,7 +372,8 @@ const SendForm = ({
       <View>
         {!isTopUp && !!privacyPoolsRecipient && (
           <PrivacyPoolsRecipient
-            label={privacyPoolsRecipientAccount?.label || t('Privacy Pools account')}
+            name={privacyPoolsRecipientAccount?.label || t('Private account')}
+            sourceLabel={privacyPoolsRecipientAccount?.sourceLabel}
             onClear={clearPrivacyPoolsRecipient}
           />
         )}
@@ -331,6 +394,7 @@ const SendForm = ({
             isRecipientDomainResolving={addressState.isDomainResolving}
             selectedTokenSymbol={selectedToken?.symbol}
             addressPoisoningMatch={addressPoisoningMatch}
+            recipientDomainTypoMatch={recipientDomainTypoMatch}
             // Privacy Pools accounts hold tokens only, so they aren't offered for an NFT
             privacyPoolsAccounts={selectedNft ? undefined : privacyPoolsAccounts}
             onSelectPrivacyPoolsAccount={selectedNft ? undefined : onSelectPrivacyPoolsRecipient}
@@ -341,7 +405,6 @@ const SendForm = ({
       {!!privacyPoolsRecipient && !tokens.length && areDefaultsSet && (
         <Alert
           type="info"
-          size="sm"
           style={spacings.mbTy}
           text={t(
             'None of your tokens can be sent to a Privacy Pools account. It accepts ETH, USDC, USDT and a few other tokens on Ethereum.'
@@ -356,6 +419,8 @@ const SendForm = ({
       ) : (
         <SendToken
           label={t('Send token')}
+          isLabelInline
+          amountPresets={privacyPoolsDepositChips}
           fromTokenOptions={allFromTokenOptions}
           sections={tokenSections}
           renderSectionHeader={tokenSections ? renderSectionHeader : undefined}
@@ -368,6 +433,7 @@ const SendForm = ({
           fromAmountInFiat={amountInFiat}
           fromAmountFieldMode={amountFieldMode}
           maxFromAmount={maxAmount}
+          maxAmountDisabled={isPrivacyPoolsMaxLoading}
           validateFromAmount={{
             success: !amountIsError,
             message: amountErrorMessage,
@@ -383,8 +449,19 @@ const SendForm = ({
         />
       )}
 
+      {!!privacyPoolsRecipient && !!selectedToken && !!privacyPoolsDepositPrivacy && (
+        <PrivacyPoolsDepositPrivacy
+          privacy={privacyPoolsDepositPrivacy}
+          token={selectedToken}
+          amount={parsedTokenAmount}
+          feeAmount={privacyPoolsFeeAmount}
+          disabled={disableForm}
+          onSetAmount={setRawTokenAmount}
+        />
+      )}
+
       {!!privacyPoolsRecipient && !!tokens.length && !!privacyPoolsDepositError && (
-        <Alert type="error" size="sm" style={spacings.mtSm} text={privacyPoolsDepositError} />
+        <Alert type="error" style={spacings.mtSm} text={privacyPoolsDepositError} />
       )}
     </>
   )

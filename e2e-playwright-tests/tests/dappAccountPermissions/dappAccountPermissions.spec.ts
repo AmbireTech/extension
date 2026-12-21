@@ -44,7 +44,7 @@ test.describe('dappAccountPermissions', { tag: '@dappAccountPermissions' }, () =
   test('accounts outside the allowed list never reach the app', async ({ pages }) => {
     await test.step('connect the app allowing only the selected account', async () => {
       expect(await pages.dashboard.getSelectedAccount()).toBe(ALLOWED_ACCOUNT_ADDR)
-      await pages.stubDapp.connect(CHAIN_ID, [ALLOWED_ACCOUNT_ADDR])
+      await pages.stubDapp.connect(CHAIN_ID, { allowedAccountAddrs: [ALLOWED_ACCOUNT_ADDR] })
     })
 
     await test.step('select an account the app is not allowed to see', async () => {

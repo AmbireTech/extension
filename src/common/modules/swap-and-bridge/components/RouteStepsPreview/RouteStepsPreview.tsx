@@ -7,11 +7,11 @@ import {
   SwapAndBridgeStep
 } from '@ambire-common/interfaces/swapAndBridge'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
-import BungeeIcon from '@common/assets/svg/BungeeIcon/BungeeIcon'
-import CowSwapIcon from '@common/assets/svg/CowSwapIcon'
-import LiFiIcon from '@common/assets/svg/LiFiIcon/LiFiIcon'
-import SecurityIcon from '@common/assets/svg/SecurityIcon'
-import UniswapIcon from '@common/assets/svg/UniswapIcon'
+import BungeeLogo from '@common/assets/svg/BungeeLogo'
+import CowSwapLogo from '@common/assets/svg/CowSwapLogo'
+import LiFiLogo from '@common/assets/svg/LiFiLogo'
+import ShieldCheckFilledIcon from '@common/assets/svg/ShieldCheckFilledIcon'
+import UniswapLogo from '@common/assets/svg/UniswapLogo'
 import WarningIcon from '@common/assets/svg/WarningIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import Text from '@common/components/Text'
@@ -20,7 +20,7 @@ import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import formatTime from '@common/utils/formatTime'
 
@@ -76,8 +76,7 @@ const RouteDetailsRow = ({
             color={theme.warningDecorative}
             width={14}
             height={14}
-            style={spacings.mrMi}
-            strokeWidth={2.2}
+            style={spacings.mrTy}
           />
         )}
         <Text
@@ -247,9 +246,9 @@ const RouteStepsPreview = ({
   const renderStepBadge = (step: SwapAndBridgeStep) => (
     <>
       {step.protocol.name.startsWith('Uniswap') ? (
-        <UniswapIcon width={16} height={16} />
+        <UniswapLogo width={16} height={16} />
       ) : step.protocol.name === 'CoW Swap' ? (
-        <CowSwapIcon width={16} height={16} />
+        <CowSwapLogo width={16} height={16} />
       ) : (
         <TokenIcon uri={step.protocol.icon} width={16} height={16} />
       )}
@@ -259,6 +258,7 @@ const RouteStepsPreview = ({
         appearance="secondaryText"
         numberOfLines={1}
         style={[spacings.mlMi, badgeStyle]}
+        testID="route-step-protocol"
       >
         {step.protocol.displayName}
       </Text>
@@ -347,10 +347,7 @@ const RouteStepsPreview = ({
       <View
         style={
           !isDisabled &&
-          hasRouteDetails && [
-            spacings.ptMi,
-            { borderTopWidth: 1, borderTopColor: theme.secondaryBorder }
-          ]
+          hasRouteDetails && [spacings.ptMi, { borderTopWidth: 1, borderTopColor: theme.separator }]
         }
       >
         {!isDisabled && (
@@ -439,7 +436,7 @@ const RouteStepsPreview = ({
                   testID="mev-protected-badge"
                   style={[flexbox.directionRow, flexbox.alignCenter, spacings.mrTy]}
                 >
-                  <SecurityIcon width={12} height={15} color={theme.primaryAccent} />
+                  <ShieldCheckFilledIcon width={12} height={15} color={theme.primaryAccent} />
                   <Text
                     fontSize={12}
                     weight="medium"
@@ -451,13 +448,13 @@ const RouteStepsPreview = ({
                 </View>
               )}
               {providerId === 'socket' || providerId === 'socketv3' ? (
-                <BungeeIcon width={56.7} height={11.2} />
+                <BungeeLogo width={56.7} height={11.2} />
               ) : providerId === 'uniswap' ? (
-                <UniswapIcon width={28} height={28} />
+                <UniswapLogo width={28} height={28} />
               ) : providerId === 'cowswap' ? (
-                <CowSwapIcon width={28} height={28} />
+                <CowSwapLogo width={28} height={28} />
               ) : (
-                <LiFiIcon width={39.75} height={14} />
+                <LiFiLogo width={39.75} height={14} />
               )}
             </>
           ) : (
@@ -467,10 +464,11 @@ const RouteStepsPreview = ({
                 weight="medium"
                 color={theme.warningText}
                 style={[
-                  spacings.phSm,
-                  spacings.pvTy,
-                  common.borderRadiusSecondary,
+                  // Padded like an inline notice
+                  spacings.ph,
+                  spacings.pvSm,
                   {
+                    borderRadius: BORDER_RADIUS_NOTICE,
                     backgroundColor: theme.warningBackground
                   }
                 ]}

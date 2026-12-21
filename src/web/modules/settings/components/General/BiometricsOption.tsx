@@ -1,16 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useModalize } from 'react-native-modalize'
 
 import FingerprintIcon from '@common/assets/svg/FingerprintIcon'
+import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import useBiometrics from '@common/hooks/useBiometrics'
 import useBiometricsAvailability from '@common/hooks/useBiometricsAvailability'
 import useController from '@common/hooks/useController'
 import useExtraEntropy from '@common/hooks/useExtraEntropy'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
+import {
+  isSettingsItemVisible,
+  SETTINGS_ITEMS
+} from '@common/modules/settings/constants/settingsItems'
+import { getPlatformText } from '@common/modules/settings/constants/settingsPages'
 import BottomSheetPasswordConfirmation from '@web/modules/settings/components/BottomSheetPasswordConfirmation'
 
 const BiometricsOption = () => {
@@ -28,7 +33,7 @@ const BiometricsOption = () => {
     ref: sheetRefConfirmPassword,
     open: openConfirmPassword,
     close: closeConfirmPassword
-  } = useModalize()
+  } = useSheetRef()
 
   const [isBusy, setIsBusy] = useState(false)
   const shouldCleanUpWebAuthnCredential = useRef(false)
@@ -126,17 +131,18 @@ const BiometricsOption = () => {
     openConfirmPassword()
   }, [disabled, hasBiometricsSecret, keystoreDispatch, openConfirmPassword])
 
-  if (!hasPasswordSecret || !canEnableBiometrics) return null
+  if (!isSettingsItemVisible('biometrics', { hasPasswordSecret, canEnableBiometrics })) return null
 
   return (
     <>
       <ControlOption
-        title={t('Biometrics unlock')}
-        description={t('Use WebAuthn biometrics to unlock your wallet on this device.')}
+        settingsItemId="biometrics"
+        title={t(SETTINGS_ITEMS.biometrics.title)}
+        description={t(getPlatformText(SETTINGS_ITEMS.biometrics.description))}
         style={spacings.mbTy}
         renderIcon={<FingerprintIcon width={24} height={24} />}
       >
-        <FatToggle
+        <Toggle
           isOn={hasBiometricsSecret}
           onToggle={toggleBiometrics}
           style={spacings.mr0}

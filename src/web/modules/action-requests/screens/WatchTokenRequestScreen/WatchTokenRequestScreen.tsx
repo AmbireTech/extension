@@ -15,6 +15,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
+import DappSafetyBanners from '@common/modules/action-requests/components/DappSafetyBanners'
 import useWatchToken from '@common/modules/action-requests/hooks/useWatchToken'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -47,7 +48,9 @@ const WatchTokenRequestScreen = () => {
     isTokenCustom,
     temporaryToken,
     handleAddToken,
-    tokenDetails
+    tokenDetails,
+    dappSafetyBanners,
+    holdToProceed
   } = useWatchToken()
 
   if (networkWithFailedRPC && networkWithFailedRPC?.length > 0 && !!temporaryToken) {
@@ -69,6 +72,7 @@ const WatchTokenRequestScreen = () => {
         <ActionFooter
           onReject={handleCancel}
           onResolve={handleAddToken}
+          holdToProceed={holdToProceed}
           resolveButtonText={isLoading ? t('Adding token...') : t('Add token')}
           resolveDisabled={
             isLoading ||
@@ -85,6 +89,7 @@ const WatchTokenRequestScreen = () => {
       style={isNarrowWebLayout ? undefined : spacings.mt}
     >
       <View style={[styles.container]}>
+        <DappSafetyBanners banners={dappSafetyBanners} style={styles.dappSafetyBanners} />
         <View style={styles.content}>
           <View style={styles.contentHeader}>
             <Text weight="medium" fontSize={20} style={spacings.mb} numberOfLines={1}>
@@ -112,7 +117,6 @@ const WatchTokenRequestScreen = () => {
               chainId={tokenNetwork?.chainId}
               fontSize={12}
               style={{
-                backgroundColor: theme.primaryBackground,
                 ...spacings.mb,
                 ...spacings.pr
               }}
@@ -182,9 +186,8 @@ const WatchTokenRequestScreen = () => {
             </View>
 
             {!!showAlreadyInPortfolioMessage && (
-              <View style={spacings.ptMd}>
+              <View style={spacings.pt}>
                 <Alert
-                  size="sm"
                   type="info"
                   title={
                     isTokenCustom
@@ -196,7 +199,7 @@ const WatchTokenRequestScreen = () => {
             )}
 
             {tokenData?.address && tokenValidationError?.message && (
-              <View style={spacings.ptMd}>
+              <View style={spacings.pt}>
                 <Alert
                   type={tokenValidationError.type === 'network' ? 'warning' : 'error'}
                   title={tokenValidationError.message}
@@ -205,7 +208,7 @@ const WatchTokenRequestScreen = () => {
             )}
 
             {!tokenNetwork && !isLoading && !tokenValidationError?.message && (
-              <View style={spacings.ptMd}>
+              <View style={spacings.pt}>
                 <Alert type="error" title={t('This token type is not supported.')} />
               </View>
             )}

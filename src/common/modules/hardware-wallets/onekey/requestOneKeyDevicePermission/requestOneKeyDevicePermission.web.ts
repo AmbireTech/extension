@@ -16,7 +16,8 @@ type WebUsbNavigator = Navigator & {
 
 // Trezor devices share some of the OneKey USB ids. Newer OneKey SDK versions export this
 // check as `isKnownTrezorWebUsbDevice`, but the SDK version Ambire uses doesn't have it yet.
-const TREZOR_MANUFACTURER_NAMES = new Set(['trezor', 'trezor company', 'satoshilabs'])
+// The Ambire Ice runs Trezor's firmware with Trezor's USB ids, under its own manufacturer name.
+const TREZOR_MANUFACTURER_NAMES = new Set(['trezor', 'trezor company', 'satoshilabs', 'ambire'])
 
 const isOneKeyDevice = (device: WebUsbDevice) =>
   ONEKEY_WEBUSB_FILTER.some(

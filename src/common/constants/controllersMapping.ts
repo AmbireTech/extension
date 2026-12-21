@@ -33,12 +33,15 @@ import type { TransferController } from '@ambire-common/controllers/transfer/tra
 import type { UiController } from '@ambire-common/controllers/ui/ui'
 import type { AutoLockController } from '@common/controllers/auto-lock'
 import type { WalletStateController } from '@common/controllers/wallet-state'
+import type NotificationsController from '@mobile/modules/notifications/controllers/NotificationsController'
 import type { VerificationController } from '@ambire-common/controllers/verification/verification'
 import type { WalletTokenController } from '@ambire-common/controllers/walletToken/walletToken'
+import type LatticeController from '@common/modules/hardware-wallets/controllers/LatticeController'
 import QrHardwareController from '@common/modules/hardware-wallets/controllers/QrHardwareController'
 import { createExhaustiveArray } from '@common/utils/createExhaustiveArray'
 
 import type { ExtensionUpdateController } from '@web/extension-services/background/controllers/extension-update'
+import type PQ1Controller from '@web/modules/hardware-wallet/controllers/PQ1Controller'
 
 export type ControllersNestedInMainMappingType = {
   StorageController: StorageController
@@ -125,13 +128,19 @@ export type AllControllersMappingType = {
   MainController: MainController
   WalletStateController: WalletStateController
   AutoLockController: AutoLockController
+  NotificationsController: NotificationsController
   ExtensionUpdateController: ExtensionUpdateController
+  PQ1Controller: PQ1Controller
+  LatticeController: LatticeController
 } & ControllersNestedInMainMappingType
 
 export const allControllersMapping = createExhaustiveArray<AllControllersMappingType>()([
   'MainController',
   'WalletStateController',
   'AutoLockController',
+  'NotificationsController',
   'ExtensionUpdateController',
+  'PQ1Controller',
+  'LatticeController',
   ...controllersNestedInMainMapping
 ] as const)

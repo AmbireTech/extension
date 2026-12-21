@@ -1,4 +1,4 @@
 <resources>
-  <color name="splashscreen_background">#1B1D20</color>
-  <color name="statusBarBackground">#1B1D20</color>
+  <color name="splashscreen_background">#1C1C1E</color>
+  <color name="statusBarBackground">#1C1C1E</color>
 </resources>

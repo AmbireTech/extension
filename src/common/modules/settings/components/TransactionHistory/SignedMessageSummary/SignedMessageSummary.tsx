@@ -12,6 +12,7 @@ import ManifestImage from '@common/components/ManifestImage'
 import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import FallbackVisualization from '@common/modules/sign-message/components/FallbackVisualization'
 import spacings, { SPACING } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -29,6 +30,7 @@ const selectNetworks = (state: AllControllersMappingType['NetworksController']) 
 
 const SignedMessageSummary = ({ signedMessage, style }: Props) => {
   const { styles } = useTheme(getStyles)
+  const isDappIconHidden = useIsDappIconHidden()
   const { state: networks } = useController('NetworksController', selectNetworks)
 
   const humanizedMessage = useMemo(() => {
@@ -74,13 +76,14 @@ const SignedMessageSummary = ({ signedMessage, style }: Props) => {
       content={
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
           <View style={[flexbox.alignCenter, flexbox.directionRow, flexbox.flex1, spacings.prTy]}>
-            {signedMessage.fromRequestId !== ENTRY_POINT_AUTHORIZATION_REQUEST_ID &&
+            {!isDappIconHidden &&
+              signedMessage.fromRequestId !== ENTRY_POINT_AUTHORIZATION_REQUEST_ID &&
               signedMessage.content.kind !== 'authorization-7702' && (
                 <ManifestImage
                   uri={signedMessage?.dapp?.icon || ''}
                   size={32}
                   fallback={() => <ManifestFallbackIcon />}
-                  containerStyle={spacings.mrTy}
+                  containerStyle={spacings.mrSm}
                 />
               )}
             <Text

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, ColorValue, Linking, View } from 'react-native'
 
 import Alert from '@common/components/Alert'
-import DiagonalRightArrowIcon from '@common/assets/svg/DiagonalRightArrowIcon'
+import ArrowUpRightIcon from '@common/assets/svg/ArrowUpRightIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import Panel from '@common/components/Panel'
@@ -16,7 +16,7 @@ import useWindowSize from '@common/hooks/useWindowSize'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks/useAccountPickerHardwareInit'
 import spacings from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { TabLayoutContainer, TabLayoutWrapperMainContent } from '@web/components/TabLayoutWrapper'
 import { QrWalletConfigs } from '@common/modules/hardware-wallets/qr/wallets'
@@ -66,7 +66,8 @@ const TutorialLink = React.memo(
           {
             opacity: tutorialHoverStyle.opacity as any,
             backgroundColor: tutorialHoverStyle.backgroundColor as any,
-            borderRadius: 8,
+            // The 18 icon (about the 14 text's line) + 4 above and below
+            borderRadius: getPillRadius(26),
             ...spacings.phTy,
             ...spacings.pvMi
           }
@@ -222,11 +223,10 @@ const QrConnectScreen = () => {
   )
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent wrapperRef={wrapperRef} contentContainerStyle={spacings.mbLg}>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={handleBackButtonPressed}
           title={t('Connect QR wallet')}
@@ -265,7 +265,7 @@ const QrConnectScreen = () => {
                 />
               </View>
             </View>
-            <View style={spacings.mtMd}>
+            <View style={spacings.mt}>
               {qrWallets.slice(0, VISIBLE_WALLETS_COUNT).map(renderWalletRow)}
               <Animated.View
                 style={{
@@ -287,7 +287,8 @@ const QrConnectScreen = () => {
                     spacings.prTy,
                     spacings.plSm,
                     {
-                      borderRadius: 50,
+                      // The 20 chevron + 4 above and below
+                      borderRadius: getPillRadius(28),
                       alignSelf: 'center',
                       backgroundColor: animStyle.backgroundColor
                     }
@@ -314,7 +315,7 @@ const QrConnectScreen = () => {
                       ]
                     }}
                   >
-                    <DiagonalRightArrowIcon
+                    <ArrowUpRightIcon
                       color={theme.iconPrimary}
                       height={20}
                       width={20}
@@ -333,13 +334,12 @@ const QrConnectScreen = () => {
                     borderBottomWidth: 1,
                     borderColor: theme.primaryBorder
                   },
-                  spacings.mvMd
+                  spacings.mv
                 ]}
               />
               <Alert
                 type="warning"
-                size="sm"
-                text={t('Behavior may vary when importing from unlisted QR wallets.')}
+                title={t('Behavior may vary when importing from unlisted QR wallets.')}
               />
             </View>
           </ScrollableWrapper>

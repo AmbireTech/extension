@@ -41,7 +41,7 @@ const SyncOptionRow = ({ option, title, subtitle, isSelected, onToggle }: Props)
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     // The same card as the account rows below it
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    values: { from: theme.secondaryBackground, to: theme.hoverBackground }
   })
 
   const handleToggle = useCallback(() => onToggle(option), [onToggle, option])
@@ -77,7 +77,7 @@ const SyncOptionRow = ({ option, title, subtitle, isSelected, onToggle }: Props)
           <Text fontSize={14} weight="medium" numberOfLines={1} style={styles.label}>
             {title}
           </Text>
-          <Text fontSize={12} appearance="secondaryText" numberOfLines={2} style={spacings.mtMi}>
+          <Text fontSize={12} appearance="secondaryText" numberOfLines={2}>
             {subtitle}
           </Text>
         </View>

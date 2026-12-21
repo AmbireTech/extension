@@ -2,6 +2,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings, { SPACING, SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
+import { BORDER_RADIUS_CARD, getConcentricRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
@@ -21,8 +22,8 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.pvSm,
       ...spacings.mbLg,
       rowGap: SPACING_SM,
-      backgroundColor: theme.secondaryBackground,
-      borderRadius: 16
+      backgroundColor: theme.primaryBackground,
+      borderRadius: BORDER_RADIUS_CARD
     },
     feePreviewRow: {
       ...flexbox.directionRow,
@@ -31,8 +32,9 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.phSm,
       ...spacings.ptSm,
       ...spacings.pbSm,
-      borderRadius: 12,
-      backgroundColor: theme.tertiaryBackground
+      // At the top of the details card, 12 in from its edges
+      borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, SPACING_SM),
+      backgroundColor: theme.secondaryBackground
     },
     feePreviewLabel: {
       ...flexbox.alignStart
@@ -40,11 +42,7 @@ const getStyles = (theme: ThemeProps) =>
     feeDetailsButton: {
       ...spacings.mtTy,
       ...spacings.mb0,
-      // The tiny button vertical padding leaves less space than the text line height,
-      // which pushes the text off the vertical center
-      ...spacings.pv0,
-      height: 24,
-      borderColor: theme.primaryAccent300
+      borderColor: theme.primaryAccent
     },
     feePreviewValues: {
       ...flexbox.directionRow,

@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import React, { FC, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, ViewStyle } from 'react-native'
 
@@ -9,6 +9,7 @@ import Text from '@common/components/Text'
 import useController from '@common/hooks/useController'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import { hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -49,12 +50,18 @@ const Failed: FC<FailedProps> = ({
     }
   })
 
+  useEffect(() => {
+    playHaptic('error')
+  }, [])
+
+  // Capped to the screen's width and shrinking with it, so a long message wraps instead of
+  // pushing the alert to the edges
   return (
-    <View>
+    <View style={{ maxWidth: '100%' }}>
       <View
         style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifyCenter, spacings.mbLg]}
       >
-        <AlertVertical size="md" title={title} text={errorMessage} style={alertStyle}>
+        <AlertVertical title={title} text={errorMessage} style={{ flexShrink: 1, ...alertStyle }}>
           {!!toToken && (
             <AnimatedPressable
               style={{
@@ -88,10 +95,10 @@ const Failed: FC<FailedProps> = ({
               }}
               {...bindAnim}
             >
-              <Text fontSize={12} weight="medium" color={theme.primary} style={spacings.mrTy}>
+              <Text fontSize={12} weight="medium" color={theme.primaryAccent} style={spacings.mrTy}>
                 {t('Retry')}
               </Text>
-              <RetryIcon color={theme.primary} />
+              <RetryIcon color={theme.primaryAccent} />
             </AnimatedPressable>
           )}
         </AlertVertical>

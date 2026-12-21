@@ -68,22 +68,16 @@ export const isWeb = Platform.OS === 'web'
 /**
  * Where Privacy Pools can work at all. Extension only: mobile cannot prove (Hermes has no
  * WebAssembly) and has no Privacy Pools screens. Not on Firefox either, as it has no offscreen
- * document and no proof finishes there.
+ * document and no proof finishes there. Keep in sync with `isPrivacyPoolsBundled` in webpack/env.js.
  */
 export const isPrivacyPoolsSupported = isWeb && process.env.WEB_ENGINE !== 'gecko'
 
 /**
- * Privacy Pools reach dev and Ambire Next builds first, for internal testing before production.
- * Gates only the way into the feature (adding a Privacy Pools account); everything else shows up
- * only once such an account exists. Keep in sync with `isPrivacyPoolsBundled` in webpack/env.js.
+ * The Ambire Ice hardware wallet reaches dev and Ambire Next builds first, for internal testing
+ * before production. Extension only, and not on Firefox, as it has no WebUSB. Gates only the way
+ * into the feature (connecting an Ambire Ice); its code is in every build.
  */
-export const isPrivacyPoolsEnabled = isPrivacyPoolsSupported && (isDev || isAmbireNext)
-
-/**
- * Where Privacy Pools are supported but not released yet, e.g. production. The ways into the
- * feature are shown disabled with a "Coming soon" hint, to tease it before launch.
- */
-export const isPrivacyPoolsComingSoon = isPrivacyPoolsSupported && !isPrivacyPoolsEnabled
+export const isAmbireIceEnabled = isWeb && !isFirefoxBuild && (isDev || isAmbireNext)
 
 enum APP_ENV {
   PROD = 'production',
@@ -103,7 +97,6 @@ const CONFIG: Config = {
   NFT_CDN_URL: NFT_CDN_URL || 'https://nftcdn.ambire.com',
   ENVIRONMENT: process.env.ENVIRONMENT || 'development',
   DEFAULT_KEYSTORE_PASSWORD_DEV: process.env.DEFAULT_KEYSTORE_PASSWORD_DEV || '',
-  DEFAULT_INVITE_CODE_DEV: process.env.DEFAULT_INVITE_CODE_DEV || '',
   LEGENDS_NFT_ADDRESS:
     process.env.LEGENDS_NFT_ADDRESS || '0xF51dF52d0a9BEeB7b6E4B6451e729108a115B863',
   SENTRY_DSN_LEGENDS: process.env.SENTRY_DSN_LEGENDS || '',

@@ -14,7 +14,7 @@ import useHover, { AnimatedPressable, useCustomHover } from '@common/hooks/useHo
 import useTheme from '@common/hooks/useTheme'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
@@ -23,6 +23,7 @@ import TokenDetailsTitle from '../Title'
 import type { TokenResult } from '@ambire-common/libs/portfolio'
 
 import type { NetworksController } from '@ambire-common/controllers/networks/networks'
+import getExplorerLink from '@common/utils/getExplorerLink'
 
 const selectNetworks = (state: NetworksController) => state.networks
 type Props = {
@@ -66,6 +67,8 @@ const Row = memo(
   }) => {
     const networks = useController('NetworksController', selectNetworks).state
     const networkData = networks.find((net) => net.chainId === chainId)
+    const tokenExplorerLink =
+      id === 'address' ? getExplorerLink(networkData?.explorerUrl, `token/${value}`) : null
     const [bindOpenAnim, openAnimStyle] = useHover({ preset: 'opacityInverted' })
 
     const valueFormatted = useMemo(() => {
@@ -89,12 +92,12 @@ const Row = memo(
           <Label label={valueFormatted} />
           {id === 'address' && (
             <>
-              {!!networkData?.explorerUrl && (
+              {!!tokenExplorerLink && (
                 <AnimatedPressable
                   {...bindOpenAnim}
                   style={[openAnimStyle, spacings.mlTy]}
                   onPress={async () => {
-                    await openInTab({ url: `${networkData.explorerUrl}/token/${value}` })
+                    await openInTab({ url: tokenExplorerLink })
                   }}
                 >
                   <OpenIcon width={20} height={20} />
@@ -114,7 +117,7 @@ const TokenData: FC<Props> = ({ token, hideContractAddress, children }) => {
   const { theme } = useTheme()
   const [bindWebsiteAnim, websiteAnimStyle] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
   })
   const website = token.meta?.website
 
@@ -157,12 +160,12 @@ const TokenData: FC<Props> = ({ token, hideContractAddress, children }) => {
       <TokenDetailsTitle title={t('About')} />
       <View
         style={[
-          spacings.phSm,
+          spacings.ph,
           spacings.pv,
           !!token.meta?.website && spacings.mbTy,
           {
-            backgroundColor: theme.secondaryBackground,
-            borderRadius: BORDER_RADIUS_PRIMARY
+            backgroundColor: theme.primaryBackground,
+            borderRadius: BORDER_RADIUS_CARD
           }
         ]}
       >
@@ -183,9 +186,9 @@ const TokenData: FC<Props> = ({ token, hideContractAddress, children }) => {
           style={[
             flexbox.directionRow,
             flexbox.alignCenter,
-            spacings.phSm,
+            spacings.ph,
             spacings.mbTy,
-            { height: BUTTON_HEIGHT, borderRadius: BORDER_RADIUS_PRIMARY },
+            { height: BUTTON_HEIGHT, borderRadius: getPillRadius(BUTTON_HEIGHT) },
             websiteAnimStyle
           ]}
         >

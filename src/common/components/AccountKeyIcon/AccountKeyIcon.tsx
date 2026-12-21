@@ -2,13 +2,15 @@ import React from 'react'
 import { ColorValue } from 'react-native'
 
 import { Key } from '@ambire-common/interfaces/keystore'
-import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
+import AmbireIceBadgeIcon from '@common/assets/svg/AmbireIceBadgeIcon'
+import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
 import LedgerBadgeIcon from '@common/assets/svg/LedgerBadgeIcon'
 import NfcIcon from '@common/assets/svg/NfcIcon'
 import NoKeysIcon from '@common/assets/svg/NoKeysIcon'
-import OneKeyIcon from '@common/assets/svg/OneKeyIcon'
-import QrCodeIcon from '@common/assets/svg/QrCodeIcon'
-import SafeIcon, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeIcon'
+import OneKeyBadgeIcon from '@common/assets/svg/OneKeyBadgeIcon'
+import PQ1BadgeIcon from '@common/assets/svg/PQ1BadgeIcon'
+import QrBadgeIcon from '@common/assets/svg/QrBadgeIcon'
+import SafeLogo, { SAFE_ICON_INLINE_SCALE } from '@common/assets/svg/SafeLogo'
 import SingleKeyIcon from '@common/assets/svg/SingleKeyIcon'
 import TrezorBadgeIcon from '@common/assets/svg/TrezorBadgeIcon'
 
@@ -29,18 +31,20 @@ const AccountKeyIcon = ({
     height: iconSize
   }
 
-  if (type === 'lattice') return <GridPlusIcon {...props} />
+  if (type === 'lattice') return <GridPlusBadgeIcon {...props} />
   if (type === 'trezor') return <TrezorBadgeIcon {...props} />
-  if (type === 'onekey') return <OneKeyIcon {...props} />
+  if (type === 'ambire') return <AmbireIceBadgeIcon {...props} />
+  if (type === 'onekey') return <OneKeyBadgeIcon {...props} />
   if (type === 'ledger') return <LedgerBadgeIcon {...props} />
   if (type === 'none') return <NoKeysIcon {...props} />
   if (type === 'safe') {
     const safeIconSize = iconSize * SAFE_ICON_INLINE_SCALE
 
-    return <SafeIcon width={safeIconSize} height={safeIconSize} />
+    return <SafeLogo width={safeIconSize} height={safeIconSize} />
   }
-  if (type === 'qr') return <QrCodeIcon {...props} />
+  if (type === 'qr') return <QrBadgeIcon {...props} />
   if (type === 'nfc') return <NfcIcon {...props} />
+  if (type === 'pq1') return <PQ1BadgeIcon {...props} />
 
   return <SingleKeyIcon {...props} />
 }

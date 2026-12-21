@@ -11,7 +11,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import { EXPLORER_LINKS_DISABLED_TOOLTIP } from '@common/modules/settings/components/TransactionHistory/SubmittedTransactionSummary/constants'
-import spacings, { SPACING_LG, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
 import { isExtension } from '@web/constants/browserapi'
 
 const useIsCompactBenzinButtonsLayout = () => {
@@ -23,10 +23,9 @@ const useIsCompactBenzinButtonsLayout = () => {
 }
 
 const getButtonSize = (isCompactLayout: boolean) => {
-  if (isMobile) return 'regular'
-  if (!isCompactLayout) return 'large'
-  // The standalone website stacks the buttons, while the extension puts them on one row
-  return isBenzin ? 'regular' : 'smaller'
+  if (isMobile || isCompactLayout) return 'regular'
+
+  return 'large'
 }
 
 interface Props {
@@ -36,22 +35,25 @@ interface Props {
   showCopyBtn: boolean
   showOpenExplorerBtn: boolean
   disableOpenExplorerBtn?: boolean
+  /** Space below the button, on mobile only by default. Off when it is the last in a footer */
+  hasBottomSpacing?: boolean
 }
 
-const OpenExplorerButton: FC<Pick<Props, 'handleOpenExplorer' | 'disableOpenExplorerBtn'>> = ({
-  handleOpenExplorer,
-  disableOpenExplorerBtn
-}) => {
+const OpenExplorerButton: FC<
+  Pick<Props, 'handleOpenExplorer' | 'disableOpenExplorerBtn' | 'hasBottomSpacing'>
+> = ({ handleOpenExplorer, disableOpenExplorerBtn, hasBottomSpacing = isMobile }) => {
   const { theme } = useTheme()
   const isCompactLayout = useIsCompactBenzinButtonsLayout()
+  // A narrow extension view lays its footer out as on mobile, where both actions are secondary
+  const isMobileLike = isExtension && isCompactLayout
 
   const button = (
     <Button
-      type={isExtension ? 'outline' : 'secondary'}
+      type={isExtension && !isMobileLike ? 'outline' : 'secondary'}
       onPress={handleOpenExplorer}
       text="Open explorer"
       childrenPosition="left"
-      hasBottomSpacing={isMobile}
+      hasBottomSpacing={hasBottomSpacing}
       size={getButtonSize(isCompactLayout)}
       disabled={disableOpenExplorerBtn}
       style={
@@ -60,13 +62,13 @@ const OpenExplorerButton: FC<Pick<Props, 'handleOpenExplorer' | 'disableOpenExpl
               ...spacings.phTy,
               ...(isCompactLayout
                 ? { flex: 1, minWidth: 0, width: '100%' }
-                : { width: 170, marginRight: SPACING_LG }),
-              borderWidth: 2
+                : { width: 170, marginRight: SPACING }),
+              ...(!isMobileLike && { borderWidth: 2 })
             }
-          : { height: 46 }
+          : undefined
       }
     >
-      <OpenIcon width={24} height={24} color={theme.primaryText} style={spacings.mrMi} />
+      <OpenIcon width={20} height={20} color={theme.primaryText} />
     </Button>
   )
 
@@ -84,7 +86,10 @@ const OpenExplorerButton: FC<Pick<Props, 'handleOpenExplorer' | 'disableOpenExpl
   )
 }
 
-const CopyButton: FC<Pick<Props, 'handleCopyText'>> = ({ handleCopyText }) => {
+const CopyButton: FC<Pick<Props, 'handleCopyText' | 'hasBottomSpacing'>> = ({
+  handleCopyText,
+  hasBottomSpacing = isMobile
+}) => {
   const isCompactLayout = useIsCompactBenzinButtonsLayout()
 
   return (
@@ -96,16 +101,16 @@ const CopyButton: FC<Pick<Props, 'handleCopyText'>> = ({ handleCopyText }) => {
               ...spacings.phTy,
               marginTop: isCompactLayout && isBenzin ? SPACING_TY : 0
             }
-          : { height: 46 }
+          : undefined
       }
       onPress={handleCopyText}
       text="Copy link"
-      hasBottomSpacing={isMobile}
+      hasBottomSpacing={hasBottomSpacing}
       type={isExtension || isMobile ? 'secondary' : 'primary'}
       childrenPosition="left"
       size={getButtonSize(isCompactLayout)}
     >
-      <CopyIcon style={spacings.mrMi} />
+      <CopyIcon width={20} height={20} />
     </Button>
   )
 }

@@ -3,13 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import Button from '@common/components/Button'
-import FooterGlassView from '@common/components/FooterGlassView'
 import Text from '@common/components/Text'
 import { captureException } from '@common/config/analytics/CrashAnalytics.web'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 import { browser, engine, isSafari } from '@web/constants/browserapi'
@@ -226,7 +225,7 @@ const QrScannerWithPermission = ({
         style={[
           flexbox.flex1,
           flexbox.justifyCenter,
-          common.borderRadiusPrimary,
+          { borderRadius: BORDER_RADIUS_INNER_CARD },
           spacings.pv,
           spacings.ph,
           {
@@ -264,14 +263,14 @@ const QrScannerWithPermission = ({
           {message}
         </Text>
         {!!onOpenFullScreenScanner && (
-          <FooterGlassView size="sm" absolute={false} style={spacings.pv}>
+          <View style={[spacings.pv, flexbox.alignCenter]}>
             <Button
               size="small"
               hasBottomSpacing={false}
               text={t('Open full-screen')}
               onPress={onOpenFullScreenScanner}
             />
-          </FooterGlassView>
+          </View>
         )}
       </View>
     )
@@ -281,7 +280,7 @@ const QrScannerWithPermission = ({
     <View
       style={[
         flexbox.flex1,
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_INNER_CARD },
         {
           height: 290,
           overflow: 'hidden',
@@ -325,14 +324,12 @@ const QrScannerWithPermission = ({
             {cameraError ? message : externalError}
           </Text>
 
-          <FooterGlassView size="sm" absolute={false}>
-            <Button
-              size="small"
-              hasBottomSpacing={false}
-              text={retryText}
-              onPress={handleRetryPress}
-            />
-          </FooterGlassView>
+          <Button
+            size="small"
+            hasBottomSpacing={false}
+            text={retryText}
+            onPress={handleRetryPress}
+          />
         </View>
       ) : null}
     </View>
