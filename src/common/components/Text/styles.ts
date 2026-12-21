@@ -23,7 +23,7 @@ export type TextWeight =
  * iOS size × 0.927, so Poppins (8% taller letters than SF Pro) reads like the iOS text style.
  */
 export type TextType =
-  /** 32/40 semibold: the balance and a token price (iOS Large title) */
+  /** 32/40 Roboto bold: the balance and a token price (iOS Large title) */
   | 'bigNumber'
   /** 26/32 semibold: the title of an entry screen or an empty state (iOS Title 1) */
   | 'hero'
@@ -53,7 +53,7 @@ export const TEXT_TYPES: Record<
   TextType,
   { fontSize: number; lineHeight: number; weight: TextWeight }
 > = {
-  bigNumber: { fontSize: 32, lineHeight: 40, weight: 'semiBold' },
+  bigNumber: { fontSize: 32, lineHeight: 40, weight: 'number_bold' },
   hero: { fontSize: 26, lineHeight: 32, weight: 'semiBold' },
   title: { fontSize: 20, lineHeight: 26, weight: 'semiBold' },
   heading: { fontSize: 18, lineHeight: 24, weight: 'semiBold' },

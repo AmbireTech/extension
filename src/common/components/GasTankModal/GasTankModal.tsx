@@ -192,7 +192,7 @@ const GasTankModal = ({ modalRef, handleClose, portfolio, account }: Props) => {
             />
             <View style={spacings.ml}>
               <Text appearance="secondaryText">{t('Balance')}</Text>
-              <Text type="title" testID="gas-tank-balance">
+              <Text type="title" weight="number_bold" testID="gas-tank-balance">
                 {canUseGasTank ? `${balanceFormatted} ${token?.symbol || ''}` : '-'}
               </Text>
             </View>
