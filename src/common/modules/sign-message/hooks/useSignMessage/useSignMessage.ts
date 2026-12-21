@@ -18,6 +18,7 @@ import useSigningAuth from '@common/hooks/useSigningAuth'
 import useToast from '@common/hooks/useToast'
 import useUnsupportedAccountKeys from '@common/hooks/useUnsupportedAccountKeys'
 import useLedger from '@common/modules/hardware-wallets/hooks/useLedger'
+import { ensureTrezorSuiteInfoSeen } from '@common/modules/hardware-wallets/components/TrezorSuiteInfoSheet'
 import useOneKey from '@common/modules/hardware-wallets/hooks/useOneKey'
 import useQrSigningFlow from '@common/modules/hardware-wallets/hooks/useQrSigningFlow'
 import { playHaptic } from '@common/services/haptics'
@@ -355,18 +356,24 @@ const useSignMessage = () => {
       }
 
       const isOneKeyKeyChosen = chosenSigners.some((s) => s.type === 'onekey')
-      if (!isOneKeyKeyChosen) {
+      const isTrezorKeyChosen = chosenSigners.some((s) => s.type === 'trezor')
+      if (!isOneKeyKeyChosen && !isTrezorKeyChosen) {
         signWithChosenSigners()
         return
       }
 
-      // When the OneKey is unplugged or the browser no longer lets Ambire use it, this opens
-      // the tab the browser asks for access to a device from, instead of signing
-      //
-      // ensureOneKeyAccess() catches every error itself and always resolves
-      void ensureOneKeyAccess().then((hasOneKeyAccess) => {
-        if (hasOneKeyAccess) signWithChosenSigners()
-      })
+      void (async () => {
+        // When the OneKey is unplugged or the browser no longer lets Ambire use it, this opens
+        // the tab the browser asks for access to a device from, instead of signing
+        //
+        // ensureOneKeyAccess() catches every error itself and always resolves
+        if (isOneKeyKeyChosen && !(await ensureOneKeyAccess())) return
+        // Trezor Suite opens to connect the Trezor, so first the user learns the ways it can.
+        // Never rejects either
+        if (isTrezorKeyChosen && !(await ensureTrezorSuiteInfoSeen())) return
+
+        signWithChosenSigners()
+      })()
     },
     [
       isLedgerConnected,
