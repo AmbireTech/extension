@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { View } from 'react-native'
 
 import type { ExternalKey } from '@ambire-common/interfaces/keystore'
@@ -7,10 +7,12 @@ import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 import useController from '@common/hooks/useController'
+import useControllerState from '@common/hooks/useControllerState'
 import {
   LatticePairingStatus,
   LatticePairingSteps
 } from '@common/modules/hardware-wallets/components/LatticePairing'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -31,22 +33,53 @@ type Props = {
 const selectSigningStatus = (state: AllControllersMappingType['LatticeController']) =>
   state.signingStatus
 
+const selectCustomRelayUrl = (state: AllControllersMappingType['LatticeController']) =>
+  state.customRelayUrl
+
+const selectSigningUnavailableCount = (state: AllControllersMappingType['LatticeController']) =>
+  state.signingUnavailableCount
+
 /**
  * In the hardware wallet signing window, shows that Ambire connects to the Lattice1 before
  * signing. When a signature waits for it, asks the user to connect it (there is no saved
  * Lattice1, or it no longer knows Ambire), or tells what to check and offers to try again (it's
- * off, offline or showing another screen). Otherwise shows `children`. The signing window's
- * "Cancel request" stops a signature waiting for the Lattice1. Once the Lattice1 shows the
- * request, it stops signing in Ambire only: the Lattice1 can't cancel a request it shows.
+ * off, offline or showing another screen). Trying again keeps what to check on the screen and
+ * tells when it failed again, as that can take only a moment (e.g. the user's own relay is
+ * down). Otherwise shows `children`. The signing window's "Cancel request" stops a signature
+ * waiting for the Lattice1. Once the Lattice1 shows the request, it stops signing in Ambire
+ * only: the Lattice1 can't cancel a request it shows.
  */
 const LatticeSigningPairing = ({ keyType, children, illustration }: Props) => {
   const { t } = useTranslation()
   const { state: signingStatus, dispatch } = useController('LatticeController', selectSigningStatus)
+  const { state: customRelayUrl } = useControllerState({
+    id: 'LatticeController',
+    selector: selectCustomRelayUrl
+  })
 
-  const retryConnecting = useCallback(
-    () => dispatch({ type: 'method', params: { method: 'retrySigningConnection', args: [] } }),
-    [dispatch]
-  )
+  const { state: unavailableCount } = useControllerState({
+    id: 'LatticeController',
+    selector: selectSigningUnavailableCount
+  })
+  // `signingUnavailableCount` when the user tried again, null when they didn't
+  const [unavailableCountAtRetry, setUnavailableCountAtRetry] = useState<number | null>(null)
+  const isWaitingForLattice = signingStatus === 'unavailable' || signingStatus === 'connecting'
+  // Connected, or needs pairing: the retry ended, so a later signature that finds the Lattice1
+  // unavailable starts over. Reset while rendering, so it never shows the earlier retry as failed
+  if (!isWaitingForLattice && unavailableCountAtRetry !== null) setUnavailableCountAtRetry(null)
+
+  const hasRetried = isWaitingForLattice && unavailableCountAtRetry !== null
+  const isRetrying = hasRetried && unavailableCount === unavailableCountAtRetry
+  const hasRetryFailed = hasRetried && unavailableCount > unavailableCountAtRetry
+
+  const retryConnecting = useCallback(() => {
+    setUnavailableCountAtRetry(unavailableCount)
+    dispatch({ type: 'method', params: { method: 'retrySigningConnection', args: [] } })
+  }, [dispatch, unavailableCount])
+
+  useEffect(() => {
+    if (hasRetryFailed) playHaptic('error')
+  }, [hasRetryFailed])
 
   if (keyType !== 'lattice' || !signingStatus) {
     return (
@@ -57,8 +90,10 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: Props) => {
     )
   }
 
-  // Instead of "Sending signing request...", as connecting can take until the timeout
-  if (signingStatus === 'connecting') {
+  // Instead of "Sending signing request...", as connecting can take until the timeout. Not when
+  // the user tried again, which keeps what to check on the screen, so a quick failure doesn't
+  // flash it away and back
+  if (signingStatus === 'connecting' && !isRetrying) {
     return (
       <>
         {illustration}
@@ -69,7 +104,7 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: Props) => {
     )
   }
 
-  if (signingStatus === 'unavailable') {
+  if (signingStatus === 'unavailable' || isRetrying) {
     return (
       <View style={common.fullWidth}>
         <Text type="rowTitle" style={[text.center, spacings.mbLg]}>
@@ -82,10 +117,27 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: Props) => {
           </Text>
           <Text style={spacings.mbTy}>{t('2. Connect it to the internet (Wi-Fi).')}</Text>
           <Text>{t('3. If it shows another screen, go back to its home screen.')}</Text>
+          {!!customRelayUrl && (
+            <Text style={spacings.mtTy}>
+              {t('4. Check that your own relay at {{relayUrl}} is running.', {
+                relayUrl: customRelayUrl
+              })}
+            </Text>
+          )}
         </View>
         {illustration}
+        {hasRetryFailed && (
+          <Text
+            appearance="errorText"
+            style={[text.center, spacings.mbSm]}
+            testID="lattice-retry-failed"
+          >
+            {t("Still can't connect. Check the steps above, then try again.")}
+          </Text>
+        )}
         <Button
-          text={t('Try again')}
+          text={isRetrying ? t('Connecting...') : t('Try again')}
+          disabled={isRetrying}
           onPress={retryConnecting}
           hasBottomSpacing={false}
           testID="lattice-retry-signing-button"
