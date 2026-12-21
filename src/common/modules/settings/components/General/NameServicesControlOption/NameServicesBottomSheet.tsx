@@ -99,7 +99,7 @@ const NameServicesBottomSheet = ({
       HeaderComponent={headerComponent}
       style={SHEET_STYLE}
     >
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mbTy}>
+      <Text appearance="secondaryText" style={spacings.mbTy}>
         {t(SETTINGS_ITEMS.nameServices.description)}
       </Text>
       <View style={[GROUPED_CARD_STYLE, { backgroundColor: theme.secondaryBackground }]}>
@@ -119,7 +119,7 @@ const NameServicesBottomSheet = ({
         testID="name-services-privacy-link"
         {...bindLinkAnim}
       >
-        <Text fontSize={14} weight="medium" color={theme.linkText}>
+        <Text type="label" color={theme.linkText}>
           {t('Privacy options for names')}
         </Text>
       </AnimatedPressable>

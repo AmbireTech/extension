@@ -32,18 +32,18 @@ const EditButton = ({ onPress, style, iconOnly = false, testID }: Props) => {
       accessibilityLabel={iconOnly ? t('Edit') : undefined}
     >
       {!iconOnly && (
-        <Text fontSize={14} weight="medium" color={theme.linkText}>
+        <Text type="label" color={theme.linkText}>
           {'['}
         </Text>
       )}
       <EditPenIcon width={20} height={20} color={theme.linkText} />
       {!iconOnly && !isMobile && (
-        <Text fontSize={14} weight="medium" color={theme.linkText} underline={isHovered}>
+        <Text type="label" color={theme.linkText} underline={isHovered}>
           {t('Edit')}
         </Text>
       )}
       {!iconOnly && (
-        <Text fontSize={14} weight="medium" color={theme.linkText}>
+        <Text type="label" color={theme.linkText}>
           {']'}
         </Text>
       )}

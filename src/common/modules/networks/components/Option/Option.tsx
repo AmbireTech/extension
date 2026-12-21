@@ -83,15 +83,9 @@ const Option = ({
         </View>
         {/* Mobile has less width, so the description goes on a second row */}
         <View style={isWeb && [flexbox.directionRow, flexbox.alignCenter]}>
-          <Text fontSize={16} weight="medium">
-            {title}
-          </Text>
+          <Text type="rowTitle">{title}</Text>
           {!!text && (
-            <Text
-              style={isWeb && spacings.mlTy}
-              fontSize={isWeb ? 14 : 12}
-              appearance="secondaryText"
-            >
+            <Text type="rowSubtitle" style={isWeb && spacings.mlTy} appearance="secondaryText">
               {text}
             </Text>
           )}

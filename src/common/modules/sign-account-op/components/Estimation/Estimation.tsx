@@ -38,7 +38,6 @@ import { RenderSelectedOptionParams, SelectValue } from '@common/components/Sele
 import Text from '@common/components/Text'
 import TitleAndIcon from '@common/components/TitleAndIcon'
 import { isWeb } from '@common/config/env'
-import useCompactLayout from '@common/hooks/useCompactLayout'
 import useCallSignAccountOpMethod, {
   getSignAccountOpType
 } from '@common/hooks/useCallSignAccountOpMethod'
@@ -94,7 +93,6 @@ const FeeSpeedLabel = ({
   payValue?: SelectValue
 }) => {
   const { t } = useTranslation()
-  const { isCompactLayout } = useCompactLayout()
 
   return (
     <View
@@ -106,17 +104,9 @@ const FeeSpeedLabel = ({
       ]}
       testID={SPEED_TEST_IDS[speed.type]}
     >
-      {/* Matches the selected value's size where the select is boxed (mobile, narrow web) */}
-      <Text fontSize={isCompactLayout ? 14 : 12} style={spacings.mrMi}>
-        {t(getFeeSpeedLabelText(speed))}
-      </Text>
-      <Text
-        fontSize={!isFeeTokenPriceUnavailable ? 14 : 12}
-        style={spacings.mlMi}
-        numberOfLines={1}
-        weight={!isFeeTokenPriceUnavailable ? 'regular' : 'medium'}
-        appearance="secondaryText"
-      >
+      {/* The same size as the selected value */}
+      <Text style={spacings.mrMi}>{t(getFeeSpeedLabelText(speed))}</Text>
+      <Text style={spacings.mlMi} numberOfLines={1} appearance="secondaryText">
         {!isFeeTokenPriceUnavailable
           ? formatDecimals(Number(speed.amountUsd), 'value')
           : `${formatDecimals(Number(speed.amountFormatted), 'precise')} ${payValue?.token.symbol}`}
@@ -798,8 +788,7 @@ const Estimation = ({
               />
             )}
             <Text
-              fontSize={14}
-              weight="medium"
+              type="label"
               numberOfLines={1}
               testID={
                 isCustomFeeSpeedSelected
@@ -969,12 +958,7 @@ const Estimation = ({
           { height: FEE_HEADER_BUTTON_SIZE }
         ]}
       >
-        <Text
-          fontSize={16}
-          weight="semiBold"
-          numberOfLines={1}
-          style={[flexbox.flex1, spacings.plTy]}
-        >
+        <Text type="rowTitle" numberOfLines={1} style={[flexbox.flex1, spacings.plTy]}>
           {estimationTitle}
         </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -1058,7 +1042,7 @@ const Estimation = ({
             flexbox.justifySpaceBetween
           ]}
         >
-          <Text fontSize={12} appearance="warningText" style={spacings.mr}>
+          <Text type="caption" appearance="warningText" style={spacings.mr}>
             {t(v1warning.title)}
           </Text>
         </View>

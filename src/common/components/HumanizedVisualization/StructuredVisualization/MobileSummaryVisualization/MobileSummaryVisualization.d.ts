@@ -6,15 +6,16 @@ import {
   HumanizerVisualization
 } from '@ambire-common/libs/humanizer/interfaces'
 
+import type { TextType } from '@common/components/Text'
+
 export interface Props {
   item: HumanizerStructuredVisualization
   summaryRows: HumanizerRow[]
   spenderRow?: HumanizerRow
   sizeMultiplierSize: number
-  textSize: number
   hideTitle?: boolean
   dappIconSize: number
-  renderValue: (valueItem: HumanizerVisualization, overrideTextSize?: number) => React.ReactNode
+  renderValue: (valueItem: HumanizerVisualization, overrideTextType?: TextType) => React.ReactNode
 }
 
 declare const MobileSummaryVisualization: React.FC<Props>

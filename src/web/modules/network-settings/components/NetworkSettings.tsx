@@ -128,7 +128,7 @@ const NetworksSettings = () => {
                 )}
                 {filteredDisabledNetworks.length > 0 && (
                   <>
-                    <Text weight="medium" fontSize={16} style={[spacings.mbTy]}>
+                    <Text type="sectionHeading" style={[spacings.mbTy]}>
                       {t('Disabled networks')}
                     </Text>
 
@@ -145,12 +145,8 @@ const NetworksSettings = () => {
               </>
             ) : (
               <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
-                <Text weight="regular" fontSize={14} style={[text.center]}>
-                  {t('No networks found.')}
-                </Text>
-                <Text weight="regular" fontSize={14} style={[text.center]}>
-                  {t('Try searching for a different network.')}
-                </Text>
+                <Text style={[text.center]}>{t('No networks found.')}</Text>
+                <Text style={[text.center]}>{t('Try searching for a different network.')}</Text>
               </View>
             )}
           </ScrollableWrapper>

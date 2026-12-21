@@ -30,7 +30,7 @@ const PrivacyFieldTip: FC<Props> = ({ text, testID }) => {
         color={theme.secondaryText}
         style={spacings.mrTy}
       />
-      <Text fontSize={12} appearance="secondaryText" style={flexbox.flex1}>
+      <Text type="caption" appearance="secondaryText" style={flexbox.flex1}>
         {text}
       </Text>
     </View>

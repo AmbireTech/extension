@@ -1,12 +1,15 @@
 import React from 'react'
 import { Tooltip as ReactTooltip } from 'react-tooltip'
 
-import { FONT_FAMILIES } from '@common/hooks/useFonts'
+import { getTextTypeStyle } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import { BORDER_RADIUS_PLAIN_CARD } from '@common/styles/utils/common'
 import { Portal } from '@gorhom/portal'
 
 import type { TooltipProps } from './Tooltip'
+
+// Without its line height: a unitless CSS line height would multiply the size
+const { fontSize: BODY_FONT_SIZE, fontFamily: BODY_FONT_FAMILY } = getTextTypeStyle('body')
 
 const TooltipInner = ({ tooltipRef, style, border, ...rest }: TooltipProps) => {
   const { theme } = useTheme()
@@ -21,8 +24,8 @@ const TooltipInner = ({ tooltipRef, style, border, ...rest }: TooltipProps) => {
         // Never let a tooltip leave the viewport - in narrow surfaces (extension popup,
         // narrow side panel) the window itself can be slimmer than the 380px max width
         maxWidth: 'min(380px, calc(100vw - 48px))',
-        fontSize: 14,
-        fontFamily: FONT_FAMILIES.REGULAR,
+        fontSize: BODY_FONT_SIZE,
+        fontFamily: BODY_FONT_FAMILY,
         backgroundColor: theme.primaryBackground as any,
         color: theme.secondaryText as any,
         borderRadius: BORDER_RADIUS_PLAIN_CARD,

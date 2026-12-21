@@ -76,7 +76,7 @@ const PendingTransactions = () => {
           spacings.mbTy
         ]}
       >
-        <Text fontSize={14} weight="medium" appearance="secondaryText">
+        <Text type="sectionHeading" appearance="secondaryText">
           {t('Pending transactions')}
         </Text>
         {isFetching ? (
@@ -90,9 +90,7 @@ const PendingTransactions = () => {
             ]}
           >
             <Spinner style={{ width: 16, height: 16, ...spacings.mrMi }} />
-            <Text fontSize={14} appearance="secondaryText">
-              {t('Checking...')}
-            </Text>
+            <Text appearance="secondaryText">{t('Checking...')}</Text>
           </View>
         ) : (
           <HoverablePressable
@@ -103,7 +101,7 @@ const PendingTransactions = () => {
             style={[styles.fetchButton, flexbox.directionRow, flexbox.alignCenter, spacings.phSm]}
           >
             <RefreshIcon width={16} height={16} color={theme.linkText} style={spacings.mrTy} />
-            <Text fontSize={14} weight="medium" appearance="linkText">
+            <Text type="label" appearance="linkText">
               {t('Refresh')}
             </Text>
           </HoverablePressable>

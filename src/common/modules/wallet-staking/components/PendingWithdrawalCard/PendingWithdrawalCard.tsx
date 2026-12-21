@@ -26,27 +26,27 @@ const PendingWithdrawalCard = ({ amount, timeLeft, isReady }: Props) => {
       </View>
       {isReady ? (
         <>
-          <Text fontSize={18} weight="semiBold" style={styles.pendingWithdrawalText}>
+          <Text type="heading" style={styles.pendingWithdrawalText}>
             {t('Ready to withdraw')}
           </Text>
-          <Text fontSize={24} weight="number_bold" style={styles.pendingWithdrawalText}>
+          <Text type="hero" weight="number_bold" style={styles.pendingWithdrawalText}>
             {amount} $WALLET
           </Text>
         </>
       ) : (
         <>
-          <Text fontSize={20} weight="number_bold" style={styles.pendingWithdrawalText}>
+          <Text type="title" weight="number_bold" style={styles.pendingWithdrawalText}>
             {amount} $WALLET
           </Text>
-          <Text fontSize={16} weight="medium" style={styles.pendingWithdrawalText}>
+          <Text type="rowTitle" style={styles.pendingWithdrawalText}>
             {t('will be available in')}
           </Text>
-          <Text fontSize={24} weight="number_bold" style={styles.pendingWithdrawalText}>
+          <Text type="hero" weight="number_bold" style={styles.pendingWithdrawalText}>
             {timeLeft}
           </Text>
         </>
       )}
-      <Text fontSize={14} appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
+      <Text appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
         {isReady
           ? t('Your $WALLET is ready. Withdraw it before starting another unstake.')
           : t('You can withdraw and unstake more as soon as the locking period has ended.')}

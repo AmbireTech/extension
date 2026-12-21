@@ -130,7 +130,7 @@ const SavedSeedPhrasesBottomSheet = ({
           ]}
         >
           <View style={[flexbox.flex1, flexbox.alignStart, spacings.plSm, spacings.mrSm]}>
-            <Text weight="medium" appearance="secondaryText" numberOfLines={1}>
+            <Text type="rowTitle" appearance="secondaryText" numberOfLines={1}>
               {item.label}
             </Text>
             {item.withPassphrase && (
@@ -171,12 +171,7 @@ const SavedSeedPhrasesBottomSheet = ({
           )
         })}
         {!seedAccounts.length && (
-          <Text
-            fontSize={14}
-            weight="medium"
-            appearance="secondaryText"
-            style={[spacings.mv, text.center]}
-          >
+          <Text appearance="secondaryText" style={[spacings.mv, text.center]}>
             {item.id === 'legacy-saved-seed' &&
             statuses.associateAccountKeysWithLegacySavedSeedMigration !== 'INITIAL'
               ? t('Linking accounts to this recovery phrase. This may take a moment...')

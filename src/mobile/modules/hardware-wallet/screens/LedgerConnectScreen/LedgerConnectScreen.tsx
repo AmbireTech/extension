@@ -144,13 +144,11 @@ const LedgerConnectScreen = () => {
           height={96}
         />
 
-        <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+        <Text style={spacings.mbSm}>
           {t('1. Turn on your Ledger and unlock it with your PIN.')}
         </Text>
-        <Text weight="medium" style={spacings.mbSm} fontSize={14}>
-          {t('2. Open the Ethereum app on the device.')}
-        </Text>
-        <Text weight="medium" style={spacings.mbXl} fontSize={14}>
+        <Text style={spacings.mbSm}>{t('2. Open the Ethereum app on the device.')}</Text>
+        <Text style={spacings.mbXl}>
           {isUsbTab
             ? t('3. Connect your Ledger to the phone with a USB cable.')
             : t('3. Make sure Bluetooth is enabled on your phone.')}
@@ -179,7 +177,7 @@ const LedgerConnectScreen = () => {
         {isConnecting ? (
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
             <Spinner style={{ width: 18, height: 18 }} />
-            <Text style={spacings.mlSm} fontSize={14} appearance="secondaryText">
+            <Text style={spacings.mlSm} appearance="secondaryText">
               {isInitLoading
                 ? t('Loading accounts from your Ledger…')
                 : t('Connecting to your Ledger')}
@@ -188,7 +186,7 @@ const LedgerConnectScreen = () => {
         ) : (
           <View>
             {devices.length > 0 && (
-              <Text style={spacings.mbLg} fontSize={14} appearance="secondaryText">
+              <Text style={spacings.mbLg} appearance="secondaryText">
                 {t('Select your Ledger:')}
               </Text>
             )}
@@ -210,16 +208,14 @@ const LedgerConnectScreen = () => {
                 ]}
               >
                 <Spinner style={{ width: 18, height: 18 }} />
-                <Text style={spacings.mlSm} fontSize={14} appearance="secondaryText">
+                <Text style={spacings.mlSm} appearance="secondaryText">
                   {t('Searching for Ledger devices')}
                 </Text>
               </View>
             )}
             {!isScanning && devices.length === 0 && (
               <View style={[flexbox.alignCenter, spacings.pvLg]}>
-                <Text fontSize={14} appearance="secondaryText">
-                  {t('No devices were found')}
-                </Text>
+                <Text appearance="secondaryText">{t('No devices were found')}</Text>
               </View>
             )}
           </View>

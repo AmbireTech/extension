@@ -131,12 +131,12 @@ export const RpcSelectorItem = React.memo(
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
           <View style={flexbox.flex1}>
             {!!label && (
-              <Text fontSize={14} weight="medium" numberOfLines={1}>
+              <Text type="rowTitle" numberOfLines={1}>
                 {label}
               </Text>
             )}
             <Text
-              fontSize={label ? 12 : 14}
+              type={label ? 'rowSubtitle' : 'body'}
               appearance={selectedRpcUrl === url ? 'primaryText' : 'secondaryText'}
               numberOfLines={1}
             >
@@ -183,7 +183,7 @@ export const RpcSelectorItem = React.memo(
           >
             {({ hovered: removeButtonHovered }: any) => (
               <Text
-                fontSize={12}
+                type="caption"
                 underline
                 color={removeButtonHovered ? theme.errorText : theme.errorDecorative}
               >
@@ -742,7 +742,7 @@ const NetworkForm = ({
         })
       ) : (
         <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter, spacings.pvLg]}>
-          <Text fontSize={14} style={text.center} appearance="secondaryText">
+          <Text style={text.center} appearance="secondaryText">
             {t('No RPC URLs added yet')}
           </Text>
         </View>
@@ -826,7 +826,7 @@ const NetworkForm = ({
         ]}
       >
         {isWeb && (
-          <Text fontSize={18} weight="medium" style={spacings.mb}>
+          <Text type="heading" style={spacings.mb}>
             {t('Network details')}
           </Text>
         )}
@@ -932,8 +932,7 @@ const NetworkForm = ({
               {/* The label of a field, like the RPC URL field's above: 16 in and 6 above the list */}
               <Text
                 appearance="secondaryText"
-                fontSize={14}
-                weight="medium"
+                type="label"
                 style={[spacings.ph, { marginBottom: FIELD_LABEL_GAP }]}
               >
                 {rpcUrls.length > 1 ? t('Select default RPC URL') : 'Default RPC URL'}
@@ -965,7 +964,7 @@ const NetworkForm = ({
                       ]}
                       onPress={() => setShowAllRpcUrls((p) => !p)}
                     >
-                      <Text style={spacings.mrMi} fontSize={12} color={theme.linkText} underline>
+                      <Text type="caption" style={spacings.mrMi} color={theme.linkText} underline>
                         {!showAllRpcUrls &&
                           t('show {{number}} more', {
                             number: rpcUrls.length - COLLAPSED_RPC_URLS_COUNT
@@ -1020,9 +1019,7 @@ const NetworkForm = ({
                           style={{ width: 22, height: 22, marginRight: 8 }}
                           resizeMode="contain"
                         />
-                        <Text fontSize={14} weight="medium" shouldScale={false}>
-                          {t('Enable Colibri for RPC verification')}
-                        </Text>
+                        <Text type="label">{t('Enable Colibri for RPC verification')}</Text>
                         {isMobile && (
                           <View style={spacings.mlMi}>
                             <InfoIcon

@@ -109,16 +109,15 @@ const PrivacyPoolsTokenItem: FC<{ balance: PrivacyPoolsBalanceDisplay }> = ({ ba
             />
           </View>
           <View style={[flexbox.flex1, flexbox.justifyCenter, spacings.mr]}>
-            <Text
-              color={textColor}
-              fontSize={16}
-              weight="semiBold"
-              numberOfLines={1}
-              style={{ lineHeight: 22 }}
-            >
+            <Text type="rowTitle" color={textColor} numberOfLines={1}>
               {symbol}
             </Text>
-            <Text fontSize={12} weight="number_medium" appearance="secondaryText" numberOfLines={1}>
+            <Text
+              type="rowSubtitle"
+              weight="number_medium"
+              appearance="secondaryText"
+              numberOfLines={1}
+            >
               {privateValue(
                 isPending ? pendingBalanceFormatted : balanceFormatted,
                 isPrivacyModeEnabled
@@ -127,7 +126,7 @@ const PrivacyPoolsTokenItem: FC<{ balance: PrivacyPoolsBalanceDisplay }> = ({ ba
           </View>
           {priceUSD !== undefined && (
             <View style={[flexbox.alignEnd, flexbox.justifyCenter]}>
-              <Text color={textColor} fontSize={16} weight="number_bold" style={{ lineHeight: 22 }}>
+              <Text type="rowTitle" color={textColor} weight="number_bold">
                 {privateValue(
                   isPending ? pendingBalanceUSDFormatted : balanceUSDFormatted,
                   isPrivacyModeEnabled,
@@ -181,7 +180,7 @@ const PrivacyPoolsTokenItem: FC<{ balance: PrivacyPoolsBalanceDisplay }> = ({ ba
                     { backgroundColor: theme.successBackground }
                   ]}
                 >
-                  <Text color={theme.successText} weight="medium" fontSize={12} numberOfLines={1}>
+                  <Text type="label" color={theme.successText} numberOfLines={1}>
                     {t('{{amount}} ready to send', {
                       amount: formatAmount(approvedAmountPostSimulation)
                     })}

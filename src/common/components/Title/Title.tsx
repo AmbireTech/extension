@@ -1,7 +1,7 @@
 import React from 'react'
 import { TextProps, TextStyle } from 'react-native'
 
-import Text from '../Text'
+import Text, { TextType } from '../Text'
 import styles from './styles'
 
 type TitleTypes = 'regular' | 'small'
@@ -10,6 +10,11 @@ interface Props extends TextProps {
   type?: TitleTypes
   hasBottomSpacing?: boolean
   color?: string
+}
+
+const titleTextTypes: { [key in TitleTypes]: TextType } = {
+  regular: 'title',
+  small: 'rowTitle'
 }
 
 const titleStyles: { [key in TitleTypes]: TextStyle } = {
@@ -25,6 +30,7 @@ const Title: React.FC<Props> = ({
   color
 }: Props) => (
   <Text
+    type={titleTextTypes[type]}
     style={[
       titleStyles[type],
       !!hasBottomSpacing && styles.bottomSpacing,

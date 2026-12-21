@@ -111,7 +111,7 @@ const SafeImportByOwnerScreen = () => {
           {isSearching && (
             <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mt]}>
               <Spinner style={{ width: 16, height: 16 }} />
-              <Text appearance="secondaryText" style={spacings.mlTy} fontSize={14}>
+              <Text appearance="secondaryText" style={spacings.mlTy}>
                 {t('Searching all enabled networks...')}
               </Text>
             </View>

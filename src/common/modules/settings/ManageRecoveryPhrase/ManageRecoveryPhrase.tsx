@@ -192,7 +192,7 @@ const ManageRecoveryPhrase = ({
         </SheetHeaderRow>
         <View style={[isMobile ? spacings.mbSm : spacings.mb, flexbox.alignStart]}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <Text fontSize={16} weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
+            <Text type="rowTitle" numberOfLines={1} style={{ flexShrink: 1 }}>
               {label}
             </Text>
             <IconButton
@@ -231,18 +231,17 @@ const ManageRecoveryPhrase = ({
               }
             ]}
           >
-            <Text testID="recovery-phrase-value" fontSize={14} color={theme.secondaryText}>
+            <Text testID="recovery-phrase-value" color={theme.secondaryText}>
               {seed}
             </Text>
             {!!seedPassphrase && (
               <View style={spacings.ptSm}>
-                <Text fontSize={14} color={theme.secondaryText}>
+                <Text color={theme.secondaryText}>
                   {t('Passphrase: ')}
                   <Text
                     testID="recovery-phrase-passphrase-value"
-                    fontSize={14}
+                    type="label"
                     color={theme.secondaryText}
-                    weight="medium"
                   >
                     {seedPassphrase}
                   </Text>

@@ -79,15 +79,10 @@ const RpcCard = ({
         ]}
       >
         <View style={flexbox.flex1}>
-          <Text
-            fontSize={14}
-            color={isNew ? theme.successText : theme.tertiaryText}
-            weight="semiBold"
-          >
+          <Text type="label" color={isNew ? theme.successText : theme.tertiaryText}>
             {title}
           </Text>
           <Text
-            fontSize={14}
             weight="semiBold"
             color={theme.primaryText}
             // Wrap the full URL instead of truncating it, so the user sees exactly what they approve

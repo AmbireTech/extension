@@ -147,7 +147,6 @@ const Account = ({
 
   const shouldShowImportedAddress =
     !account.preferences.label || (!isMobile && identityDisplayMode === 'responsive')
-  const identityFontSize = identityDisplayMode === 'compact' ? 14 : 16
   const isCompactWebIdentity = isWeb && identityDisplayMode === 'compact'
   const compactIdentityTooltipDataSet = useMemo(
     () =>
@@ -252,8 +251,7 @@ const Account = ({
                     displayTypeBadge={displayTypeBadge}
                   />
                   <Text
-                    fontSize={identityFontSize}
-                    weight="medium"
+                    type="rowTitle"
                     appearance="primaryText"
                     style={[spacings.mrTy, { flexShrink: 1, minWidth: 0 }]}
                     numberOfLines={1}
@@ -264,7 +262,6 @@ const Account = ({
                   </Text>
                   {shouldShowImportedAddress && (
                     <Text
-                      fontSize={14}
                       appearance="secondaryText"
                       style={spacings.mrMi}
                       dataSet={createGlobalTooltipDataSet({
@@ -281,8 +278,7 @@ const Account = ({
                 <>
                   {reverseLookupName ? (
                     <Text
-                      fontSize={identityFontSize}
-                      weight="medium"
+                      type="rowTitle"
                       appearance="primaryText"
                       style={[spacings.mrTy, { flexShrink: 1, minWidth: 0 }]}
                       numberOfLines={1}
@@ -292,17 +288,12 @@ const Account = ({
                       {reverseLookupName}
                     </Text>
                   ) : isWeb && isDomainResolving ? (
-                    <Text fontSize={14} appearance="secondaryText" style={spacings.mrTy}>
+                    <Text appearance="secondaryText" style={spacings.mrTy}>
                       {t('Resolving domain...')}
                     </Text>
                   ) : null}
                   {!shouldShowOnlyResolvedName && (
-                    <Text
-                      fontSize={14}
-                      appearance="secondaryText"
-                      style={spacings.mrMi}
-                      weight="mono_regular"
-                    >
+                    <Text appearance="secondaryText" style={spacings.mrMi} weight="mono_regular">
                       {reverseLookupName || (isWeb && isDomainResolving) ? '(' : ''}
                       {formattedAddress}
                       {reverseLookupName || (isWeb && isDomainResolving) ? ')' : ''}
@@ -347,9 +338,7 @@ const Account = ({
             )}
             {shouldShowUsedOnNetworks && !isMobile && (
               <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                <Text fontSize={12} weight="regular">
-                  {t('used on ')}
-                </Text>
+                <Text type="caption">{t('used on ')}</Text>
                 {hasUsedOnNetworks && usedOnNetworks ? (
                   usedOnNetworks.slice(0, 7).map((n, index: number, arr: string | any[]) => {
                     return (

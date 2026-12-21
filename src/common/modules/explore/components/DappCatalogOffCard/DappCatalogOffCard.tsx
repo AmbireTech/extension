@@ -38,10 +38,10 @@ const DappCatalogOffCard = () => {
       <View style={spacings.mbSm}>
         <PrivacyIcon width={28} height={28} color={theme.primary} />
       </View>
-      <Text fontSize={16} weight="semiBold" style={[text.center, spacings.mbTy]}>
+      <Text type="heading" style={[text.center, spacings.mbTy]}>
         {t('App catalog is off')}
       </Text>
-      <Text fontSize={14} appearance="secondaryText" style={[text.center, spacings.mb]}>
+      <Text appearance="secondaryText" style={[text.center, spacings.mb]}>
         {t(
           "To protect your privacy, Ambire doesn't download the list of popular apps. Turning it on downloads the list from DefiLlama and loads the app logos from other websites, which can see your IP address."
         )}

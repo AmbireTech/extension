@@ -100,12 +100,12 @@ const SafeCreateForm = ({
           <View style={styles.addOwnerIcon}>
             <PlusIcon width={18} height={18} color={theme.primaryAccent} />
           </View>
-          <Text fontSize={14} weight="semiBold" appearance="primaryAccent" style={spacings.mlSm}>
+          <Text type="rowTitle" appearance="primaryAccent" style={spacings.mlSm}>
             {t('Add owner')}
           </Text>
         </HoverablePressable>
       </View>
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mtTy}>
+      <Text appearance="secondaryText" style={spacings.mtTy}>
         {t('Owners can be your own accounts, a hardware wallet, or someone you trust.')}
       </Text>
 

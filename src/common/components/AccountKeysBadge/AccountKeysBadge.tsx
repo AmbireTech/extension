@@ -92,8 +92,7 @@ const ViewOnlyBadge = React.memo(({ style }: { style?: ViewStyle }) => {
         <EyeIcon width={LEADING_ICON_SIZE} height={LEADING_ICON_SIZE} color={theme.secondaryText} />
       </View>
       <Text
-        fontSize={12}
-        weight="medium"
+        type="badge"
         color={theme.secondaryText}
         style={{ paddingLeft: SEGMENT_PADDING_LEFT, paddingRight: SPACING_TY }}
       >
@@ -192,8 +191,7 @@ const AccountKeysBadge = ({ account, accountKeys, isOnSelectedRow = false }: Pro
               />
             )}
             <Text
-              fontSize={12}
-              weight="semiBold"
+              type="badge"
               color={theme.secondaryAccent400}
               numberOfLines={1}
               style={{ flexShrink: 1 }}

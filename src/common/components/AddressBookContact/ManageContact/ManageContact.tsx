@@ -114,7 +114,7 @@ const ManageContact: FC<Props> = ({ address, name, canRename, canDelete }) => {
             <>
               <View style={[flexbox.alignCenter, spacings.mbXl]}>
                 <Avatar pfp={address} address={address} size={48} style={spacings.mbSm} />
-                <Text fontSize={12} appearance="secondaryText" selectable style={text.center}>
+                <Text type="caption" appearance="secondaryText" selectable style={text.center}>
                   {address}
                 </Text>
               </View>

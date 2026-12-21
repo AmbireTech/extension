@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Controller } from 'react-hook-form'
-import { Image, TouchableOpacity, View } from 'react-native'
+import { Animated, TouchableOpacity, View } from 'react-native'
 
 import { isValidPassword } from '@ambire-common/services/validations'
 import AmbireLogoTile from '@common/assets/svg/AmbireLogoTile'
@@ -28,6 +28,7 @@ import { SHOULD_USE_TAB_FOR_BIOMETRICS } from '@common/hooks/useSecretConfirmati
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
+import UnlockAnimationOverlay from '@common/modules/keystore/components/UnlockAnimationOverlay'
 import useKeyStoreUnlock from '@common/modules/keystore/hooks/useKeyStoreUnlock'
 import backgroundImage from '@common/modules/keystore/images/background.png'
 import { ROUTES } from '@common/modules/router/constants/common'
@@ -51,8 +52,19 @@ const selectRequestWindow = (state: AllControllersMappingType['RequestsControlle
   state.requestWindow
 
 const KeyStoreUnlockScreen = () => {
-  const { control, handleSubmit, errors, passwordFieldError, disableSubmit, handleUnlock } =
-    useKeyStoreUnlock()
+  const {
+    control,
+    errors,
+    passwordFieldError,
+    disableSubmit,
+    onUnlockPress,
+    unlockAnimation: {
+      isUnlockAnimationRunning,
+      showUnlockOverlay,
+      nonLogoOpacity,
+      overlayLogoStyle
+    }
+  } = useKeyStoreUnlock()
   const { t } = useTranslation()
   const { addToast } = useToast()
   const { isNarrowWebLayout } = useCompactLayout()
@@ -168,12 +180,7 @@ const KeyStoreUnlockScreen = () => {
   }, [canUseBiometrics, handleBiometricsPrompt, shouldSkipAutoPrompt, unlockMethod])
 
   useEffect(() => {
-    if (isUnlocked) return
-    if (statuses.unlockWithSecret === 'LOADING') return
-
-    if (statuses.unlockWithSecret === 'ERROR') {
-      setIsBiometricsUnlockInProgress(false)
-    }
+    if (!isUnlocked && statuses.unlockWithSecret === 'ERROR') setIsBiometricsUnlockInProgress(false)
   }, [isUnlocked, statuses.unlockWithSecret])
 
   return (
@@ -201,9 +208,10 @@ const KeyStoreUnlockScreen = () => {
             ...flexbox.center
           }}
         >
-          <Image
+          <Animated.Image
             source={{ uri: backgroundImage }}
             style={{
+              opacity: nonLogoOpacity,
               width: '100%',
               height: '100%',
               position: 'absolute',
@@ -213,59 +221,71 @@ const KeyStoreUnlockScreen = () => {
               zIndex: -1
             }}
           />
-          <View
-            style={[
-              { width: '100%' },
-              flexbox.directionRow,
-              flexbox.justifySpaceBetween,
-              flexbox.alignCenter,
-              spacings.ph,
-              spacings.mb3Xl
-            ]}
-          >
+          <Animated.View style={{ opacity: nonLogoOpacity }}>
             <View
-              dataSet={createGlobalTooltipDataSet({
-                id: `privacy-mode`,
-                content: t(`Balances: ${isPrivacyModeEnabled ? 'Hidden' : 'Visible'}`)
-              })}
+              style={[
+                { width: '100%' },
+                flexbox.directionRow,
+                flexbox.justifySpaceBetween,
+                flexbox.alignCenter,
+                spacings.ph,
+                spacings.mb3Xl
+              ]}
             >
-              <Toggle
-                isOn={!isPrivacyModeEnabled}
-                onToggle={() =>
-                  walletStateDispatch({
-                    type: 'method',
-                    params: {
-                      method: 'togglePrivacyMode',
-                      args: []
-                    }
-                  })
-                }
-                style={spacings.mr0}
+              <View
+                dataSet={createGlobalTooltipDataSet({
+                  id: `privacy-mode`,
+                  content: t(`Balances: ${isPrivacyModeEnabled ? 'Hidden' : 'Visible'}`)
+                })}
               >
-                {!isPrivacyModeEnabled ? (
-                  <EyeIcon width={18} height={18} color={theme.surfaceInverse} />
-                ) : (
-                  <EyeSlashIcon width={18} height={18} color={theme.surfaceInverse} />
-                )}
-              </Toggle>
+                <Toggle
+                  isOn={!isPrivacyModeEnabled}
+                  onToggle={() =>
+                    walletStateDispatch({
+                      type: 'method',
+                      params: {
+                        method: 'togglePrivacyMode',
+                        args: []
+                      }
+                    })
+                  }
+                  style={spacings.mr0}
+                >
+                  {!isPrivacyModeEnabled ? (
+                    <EyeIcon width={18} height={18} color={theme.surfaceInverse} />
+                  ) : (
+                    <EyeSlashIcon width={18} height={18} color={theme.surfaceInverse} />
+                  )}
+                </Toggle>
+              </View>
+              <View style={[flexbox.directionRow, flexbox.alignCenter]}>
+                <Text type="title" color="#fff" appearance="primaryText">
+                  {t('Welcome Back')}
+                </Text>
+                <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
+              </View>
+              <View style={{ width: SWITCH_WIDTH, height: SWITCH_HEIGHT }} />
             </View>
-            <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-              <Text fontSize={20} weight="semiBold" color="#fff" appearance="primaryText">
-                {t('Welcome Back')}
-              </Text>
-              <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
-            </View>
-            <View style={{ width: SWITCH_WIDTH, height: SWITCH_HEIGHT }} />
-          </View>
-          <AmbireLogoTile color="#fff" style={spacings.mbXl} />
-          <Text weight="medium" color="#B9BFC9" style={text.center}>
-            {t('Easy and secure self-custody for the\nEthereum ecosystem')}
-          </Text>
+          </Animated.View>
+          <AmbireLogoTile
+            color={isUnlockAnimationRunning ? theme.primaryText : '#fff'}
+            style={spacings.mbXl}
+          />
+          <Animated.View style={{ opacity: nonLogoOpacity }}>
+            <Text color="#B9BFC9" style={text.center}>
+              {t('Easy and secure self-custody for the\nEthereum ecosystem')}
+            </Text>
+          </Animated.View>
         </View>
       </View>
       {isExtensionUpdateAvailable && <UpdateAvailableModal />}
       {/* A narrow layout fills the width and spreads the form vertically like on mobile */}
-      <View style={isNarrowWebLayout ? styles.narrowContainer : styles.container}>
+      <Animated.View
+        style={[
+          isNarrowWebLayout ? styles.narrowContainer : styles.container,
+          { opacity: nonLogoOpacity }
+        ]}
+      >
         {unlockMethod === 'biometrics' && canUseBiometrics && (
           <View style={[styles.biometricsContainer, isNarrowWebLayout && flexbox.flex1]}>
             {isNarrowWebLayout && <View style={flexbox.flex1} />}
@@ -305,12 +325,7 @@ const KeyStoreUnlockScreen = () => {
           <>
             {isNarrowWebLayout && <View style={flexbox.flex1} />}
             {!!isPasswordUnlockRequired && (
-              <Text
-                fontSize={12}
-                weight="medium"
-                appearance="secondaryText"
-                style={[text.center, spacings.mbSm]}
-              >
+              <Text type="caption" appearance="secondaryText" style={[text.center, spacings.mbSm]}>
                 {t(
                   'Enter your password to finish a security update. Biometric unlock will be available right after.'
                 )}
@@ -338,7 +353,7 @@ const KeyStoreUnlockScreen = () => {
                   }}
                   isValid={!errors.password && isValidPassword(value)}
                   value={value}
-                  onSubmitEditing={handleSubmit((data) => handleUnlock(data))}
+                  onSubmitEditing={onUnlockPress}
                   error={passwordFieldError}
                   containerStyle={{ ...spacings.mb, width: '100%' }}
                 />
@@ -349,8 +364,8 @@ const KeyStoreUnlockScreen = () => {
               testID="button-unlock"
               disabled={disableSubmit}
               style={{ width: '100%', marginBottom: 0 }}
-              text={statuses.unlockWithSecret === 'LOADING' ? t('Unlocking...') : t('Unlock')}
-              onPress={handleSubmit((data) => handleUnlock(data))}
+              text={t('Unlock')}
+              onPress={onUnlockPress}
             />
             {isNarrowWebLayout && <View style={flexbox.flex1} />}
 
@@ -393,14 +408,16 @@ const KeyStoreUnlockScreen = () => {
                 }
                 hitSlop={FOOTER_BUTTON_HIT_SLOP}
               >
-                <Text weight="medium" appearance="secondaryText" fontSize={14} underline>
+                <Text type="label" appearance="secondaryText" underline>
                   {t('Forgot extension password?')}
                 </Text>
               </TouchableOpacity>
             )}
           </>
         )}
-      </View>
+      </Animated.View>
+
+      <UnlockAnimationOverlay isVisible={showUnlockOverlay} logoStyle={overlayLogoStyle} />
     </LayoutWrapper>
   )
 }

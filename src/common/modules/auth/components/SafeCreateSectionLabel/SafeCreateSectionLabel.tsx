@@ -13,8 +13,7 @@ type Props = {
 /** The uppercase label above each card of the Safe create screens and the add owner sheet */
 const SafeCreateSectionLabel = ({ children, style }: Props) => (
   <Text
-    fontSize={12}
-    weight="medium"
+    type="sectionHeading"
     appearance="secondaryText"
     style={[text.uppercase, spacings.mtLg, spacings.mbTy, style]}
   >

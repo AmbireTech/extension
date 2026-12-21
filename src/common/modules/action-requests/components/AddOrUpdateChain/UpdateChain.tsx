@@ -51,11 +51,7 @@ const UpdateChain = ({
   return (
     <>
       <View>
-        <Text
-          weight="medium"
-          fontSize={20 * responsiveSizeMultiplier}
-          style={{ marginBottom: SPACING }}
-        >
+        <Text type="title" style={{ marginBottom: SPACING }}>
           {t('Update network')}
         </Text>
         <RequestingDappInfo
@@ -64,8 +60,6 @@ const UpdateChain = ({
           intentText={t('wants to update {{network}}', { network: networkAlreadyAdded.name })}
         />
         <Text
-          fontSize={16 * responsiveSizeMultiplier}
-          weight="medium"
           appearance="secondaryText"
           style={{
             marginTop: SPACING,
@@ -92,7 +86,7 @@ const UpdateChain = ({
               {isTwoColumnLayout && (
                 <NetworkAvailableFeatures
                   hideBackgroundAndBorders
-                  titleSize={16 * responsiveSizeMultiplier}
+                  titleTextType="rowTitle"
                   features={networkAlreadyAdded.features}
                   chainId={networkAlreadyAdded.chainId}
                   withRetryButton={!!rpcUrls.length && rpcUrlIndex < rpcUrls.length - 1}
@@ -130,7 +124,7 @@ const UpdateChain = ({
             <RpcCard title="New RPC URL" url={networkDetails.selectedRpcUrl} isNew>
               <NetworkAvailableFeatures
                 hideBackgroundAndBorders
-                titleSize={16 * responsiveSizeMultiplier}
+                titleTextType="rowTitle"
                 features={features}
                 chainId={networkDetails.chainId}
                 withRetryButton={!!rpcUrls.length && rpcUrlIndex < rpcUrls.length - 1}

@@ -104,19 +104,15 @@ const BatchAdded: FC<Props> = ({
           showsVerticalScrollIndicator={false}
         >
           {isWeb && (
-            <Text fontSize={20} weight="medium" style={[spacings.mb, text.center]}>
+            <Text type="title" style={[spacings.mb, text.center]}>
               {title}
             </Text>
           )}
           <BatchIconAnimated />
-          <Text fontSize={20} weight="medium" style={[spacings.mbSm, spacings.mtLg, text.center]}>
+          <Text type="title" style={[spacings.mbSm, spacings.mtLg, text.center]}>
             {t('Successfully added to batch!')}
           </Text>
-          <Text
-            weight="medium"
-            appearance="secondaryText"
-            style={[text.center, { marginBottom: SPACING_LG }]}
-          >
+          <Text appearance="secondaryText" style={[text.center, { marginBottom: SPACING_LG }]}>
             {t('You are saving on gas fees compared to sending\nindividually.')}
           </Text>
           <View
@@ -140,7 +136,7 @@ const BatchAdded: FC<Props> = ({
                 : t('{{ callsCount }} transactions in batch', { callsCount })}
             </Text>
           </View>
-          <Text fontSize={12} weight="medium" appearance="tertiaryText" style={text.center}>
+          <Text type="caption" appearance="tertiaryText" style={text.center}>
             {t('You can add more transactions or\nmanage this batch on the dashboard.')}
           </Text>
         </ScrollableWrapper>

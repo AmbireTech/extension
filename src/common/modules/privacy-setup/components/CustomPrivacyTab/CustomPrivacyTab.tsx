@@ -72,7 +72,7 @@ const CustomPrivacyTab: FC<Props> = ({ onNetworkConnectionPress }) => {
 
   return (
     <View>
-      <Text fontSize={12} appearance="secondaryText" style={spacings.mbSm}>
+      <Text type="caption" appearance="secondaryText" style={spacings.mbSm}>
         {maxPrivacy
           ? t('Starts from Max privacy. Turn on what you need.')
           : t("Starts from Default. Turn off what you don't want.")}

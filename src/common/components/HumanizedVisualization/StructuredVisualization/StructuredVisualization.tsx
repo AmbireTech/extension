@@ -17,7 +17,7 @@ import { StructuredVisualizationProps } from '@common/components/HumanizedVisual
 import MobileSummaryVisualization from '@common/components/HumanizedVisualization/StructuredVisualization/MobileSummaryVisualization'
 import HumanizerAddress from '@common/components/HumanizerAddress'
 import ManifestImage from '@common/components/ManifestImage'
-import Text from '@common/components/Text'
+import Text, { TEXT_TYPES, TextType } from '@common/components/Text'
 import TokenOrNft from '@common/components/TokenOrNft'
 import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
@@ -47,8 +47,9 @@ import {
   getVisibleRowsExcludingIntentFields,
   hasNativeValueRow,
   hasTokenValue,
+  getTitleTextType,
   isNestedCallRow,
-  MOBILE_VISUALIZATION_TEXT_SIZE,
+  MOBILE_VISUALIZATION_TEXT_TYPE,
   shouldShowSpenderRowInSummary,
   shouldShowSummaryRowLabel
 } from './helpers'
@@ -88,7 +89,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
   item,
   chainId,
   sizeMultiplierSize,
-  textSize,
+  textType,
   mode = 'summary',
   editApprovalCallInfo,
   hideNestedRows = false,
@@ -98,8 +99,8 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
   dappIconSize = 24 * sizeMultiplierSize,
   transactionSummarySection = 'all',
   showDescriptionTitle = false,
-  titleTextSize = textSize,
-  labelTextSize = textSize,
+  titleTextType = textType,
+  labelTextType = textType,
   labelWeight,
   nestingDepth = 0,
   type = 'default',
@@ -159,7 +160,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
   const renderValue = useCallback(
     (
       valueItem: HumanizerVisualization,
-      overrideTextSize = textSize,
+      overrideTextType = textType,
       // A part of a one-line visualization, which keeps the logos and each part its own spacing
       isLinePart = false
     ): React.ReactNode => {
@@ -174,7 +175,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
         const usdValue =
           valueItem.usdPrice !== undefined && valueItem.tokenInfo && !valueItem.amountLabel ? (
             <Text
-              fontSize={overrideTextSize}
+              type={overrideTextType}
               weight="medium"
               appearance="primaryText"
               style={spacings.mrTy}
@@ -197,7 +198,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 sizeMultiplierSize={sizeMultiplierSize}
                 value={valueItem.value}
                 address={valueItem.address}
-                textSize={overrideTextSize}
+                textType={overrideTextType}
                 chainId={tokenChainId}
                 knownTokenInfo={valueItem.tokenInfo}
                 amountLabel={valueItem.amountLabel}
@@ -236,7 +237,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 sizeMultiplierSize={sizeMultiplierSize}
                 value={valueItem.value}
                 address={valueItem.address}
-                textSize={overrideTextSize}
+                textType={overrideTextType}
                 chainId={tokenChainId}
                 tokenMarginRight={0}
                 tokenIconContainerSize={20}
@@ -276,7 +277,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 sizeMultiplierSize={sizeMultiplierSize}
                 value={valueItem.value}
                 address={valueItem.address}
-                textSize={overrideTextSize}
+                textType={overrideTextType}
                 chainId={tokenChainId}
                 tokenMarginRight={0}
                 tokenIconContainerSize={20}
@@ -305,7 +306,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
               <HumanizerAddress
                 address={valueItem.address}
                 chainId={valueItem.chainId || chainId}
-                fontSize={overrideTextSize}
+                type={overrideTextType}
                 actionsMode="inline"
                 testID={getVisualizationAddressTestID(valueItem.address)}
                 isLocalLabelOnly={valueItem.isLocalLabelOnly}
@@ -320,7 +321,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
             key={valueItem.id}
             address={valueItem.address}
             chainId={valueItem.chainId || chainId}
-            fontSize={overrideTextSize}
+            type={overrideTextType}
             actionsMode="inline"
             shouldWrapInlineActions={false}
             hideLogo
@@ -337,7 +338,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
             chainId={valueItem.chainId}
             key={valueItem.id}
             marginRight={lineSpacing?.marginRight ?? 0}
-            textSize={overrideTextSize}
+            textType={overrideTextType}
           />
         )
       }
@@ -347,7 +348,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
           <DeadlineItem
             key={valueItem.id}
             deadline={valueItem.value}
-            textSize={overrideTextSize}
+            textType={overrideTextType}
             marginRight={lineSpacing?.marginRight ?? 0}
           />
         )
@@ -389,7 +390,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
         const { url } = valueItem
         const linkText = (
           <Text
-            fontSize={overrideTextSize}
+            type={overrideTextType}
             weight="semiBold"
             appearance="successText"
             onPress={isMobile ? () => openInTab({ url }) : undefined}
@@ -428,7 +429,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
         return (
           <Text
             key={valueItem.id}
-            fontSize={overrideTextSize}
+            type={overrideTextType}
             weight={getTextPartWeight(valueItem, isLinePart)}
             color={getTextPartColor(valueItem, theme)}
             style={[
@@ -446,7 +447,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
 
       return null
     },
-    [chainId, editApprovalCallInfo, imageSize, mode, sizeMultiplierSize, textSize, theme, type]
+    [chainId, editApprovalCallInfo, imageSize, mode, sizeMultiplierSize, textType, theme, type]
   )
 
   // Renders `item.intent` (e.g. "Swap {amount} for at least {amount}")
@@ -456,7 +457,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
   // exhaustive. Handles both display modes: the plain `[action]` form and the
   // richer interpolated breakdown both render through the same path.
   const renderTitleParts = useCallback(
-    (overrideTextSize: number) =>
+    (overrideTextType: TextType) =>
       item.intent.length ? (
         <View
           style={[
@@ -468,7 +469,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
             { minWidth: 0, flexShrink: 1, gap: SPACING_MI }
           ]}
         >
-          {item.intent.map((part) => renderValue(part, overrideTextSize))}
+          {item.intent.map((part) => renderValue(part, overrideTextType))}
         </View>
       ) : null,
     [item.intent, renderValue]
@@ -513,7 +514,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
         return (
           <Text
             key={nestedVisualization.id}
-            fontSize={textSize}
+            type={textType}
             weight="medium"
             color={theme.secondaryText}
             style={[spacings.plSm, nestedIndex > 0 && spacings.mtTy]}
@@ -559,7 +560,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
               <View
                 style={{
                   position: 'absolute',
-                  top: SPACING_TY + textSize + 6,
+                  top: SPACING_TY + TEXT_TYPES[textType].fontSize + 6,
                   bottom: 0,
                   left: 8.5,
                   width: 1,
@@ -573,7 +574,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
               item={nestedVisualization}
               chainId={chainId}
               sizeMultiplierSize={sizeMultiplierSize}
-              textSize={textSize}
+              textType={textType}
               type={type}
               imageSize={imageSize}
               mode="description"
@@ -594,7 +595,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
       type,
       sizeMultiplierSize,
       t,
-      textSize,
+      textType,
       theme.separator,
       theme.secondaryText
     ]
@@ -604,13 +605,15 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
   // wraps where it does not fit. The parts go directly into the wrapping row of the parent,
   // because one more row around them makes mobile wrap them too early
   if (mode === 'summary' && !isTransactionSummaryLayout && !item.fields.length) {
-    return <>{item.intent.map((part) => renderValue(part, textSize, true))}</>
+    return <>{item.intent.map((part) => renderValue(part, textType, true))}</>
   }
 
   if (mode === 'summary') {
     if (isTransactionSummaryLayout) {
-      const titleTextSize = withMobileLayout ? MOBILE_VISUALIZATION_TEXT_SIZE : textSize + 2
-      const valueTextSize = withMobileLayout ? MOBILE_VISUALIZATION_TEXT_SIZE : textSize
+      const summaryTitleTextType = withMobileLayout
+        ? MOBILE_VISUALIZATION_TEXT_TYPE
+        : getTitleTextType(textType)
+      const valueTextType = withMobileLayout ? MOBILE_VISUALIZATION_TEXT_TYPE : textType
 
       return (
         <View style={{ width: '100%', minWidth: 0 }}>
@@ -641,7 +644,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                   hideOnError
                 />
               )}
-              {renderTitleParts(titleTextSize)}
+              {renderTitleParts(summaryTitleTextType)}
             </View>
           )}
           {shouldShowTransactionSummaryRows && (
@@ -685,8 +688,8 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                   >
                     {!!getRowLabel(row).trim() && (
                       <Text
-                        fontSize={12}
-                        weight={labelWeight ?? 'regular'}
+                        type="caption"
+                        weight={labelWeight}
                         appearance="secondaryText"
                         style={[spacings.mrSm, { flexShrink: 1 }]}
                       >
@@ -704,7 +707,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                     >
                       {row.content.type === 'single' && !!row.content.valuePrefix && (
                         <Text
-                          fontSize={valueTextSize}
+                          type={valueTextType}
                           weight="medium"
                           appearance="primaryText"
                           style={spacings.mrTy}
@@ -721,7 +724,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                           key={value.id}
                           style={[{ flexShrink: 1, minWidth: 0 }, valueIndex > 0 && spacings.mlTy]}
                         >
-                          {renderValue(value, valueTextSize)}
+                          {renderValue(value, valueTextType)}
                         </View>
                       ))}
                     </View>
@@ -737,7 +740,6 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
     const summaryRows = getSummaryRows(item)
     const shouldStackSummaryRows = summaryRows.length > 1 && summaryRows.every(hasTokenValue)
     const spenderRow = shouldShowSpenderRowInSummary(item) ? getSpenderRow(item) : undefined
-    const subtitleTextSize = Math.max(textSize - 3, 11)
 
     if (withMobileSummaryLayout) {
       return (
@@ -746,7 +748,6 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
           summaryRows={summaryRows}
           spenderRow={spenderRow}
           sizeMultiplierSize={sizeMultiplierSize}
-          textSize={textSize}
           renderValue={renderValue}
           hideTitle={hideMobileSummaryTitle}
           dappIconSize={dappIconSize}
@@ -803,7 +804,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
               }
             ]}
           >
-            {renderTitleParts(textSize + 2)}
+            {renderTitleParts(getTitleTextType(textType))}
             {spenderRow && (
               <View
                 testID={getVisualizationRowTestID(getRowLabel(spenderRow))}
@@ -818,7 +819,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 ]}
               >
                 <Text
-                  fontSize={subtitleTextSize}
+                  type="caption"
                   appearance="secondaryText"
                   numberOfLines={1}
                   style={spacings.mrTy}
@@ -835,7 +836,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                     }
                   ]}
                 >
-                  {getRowValues(spenderRow).map((value) => renderValue(value, subtitleTextSize))}
+                  {getRowValues(spenderRow).map((value) => renderValue(value, 'caption'))}
                 </View>
               </View>
             )}
@@ -874,7 +875,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
               {shouldShowSummaryRowLabel(item, row) &&
                 (!hasTokenValue(row) || shouldStackSummaryRows) && (
                   <Text
-                    fontSize={Math.max(textSize - 4, 10)}
+                    type="caption"
                     appearance="secondaryText"
                     numberOfLines={1}
                     style={[
@@ -912,7 +913,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
     <View style={{ width: '100%' }}>
       {shouldShowDescriptionTitle && (
         <View style={{ width: '100%', paddingVertical: SPACING_TY }}>
-          {renderTitleParts(titleTextSize)}
+          {renderTitleParts(titleTextType)}
         </View>
       )}
       {detailedRows.map((row) => {
@@ -932,8 +933,8 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
             >
               {!!getRowLabel(row).trim() && (
                 <Text
-                  fontSize={labelTextSize}
-                  weight={labelWeight}
+                  type={labelTextType}
+                  weight={labelWeight ?? 'regular'}
                   appearance="secondaryText"
                   style={spacings.mbTy}
                 >
@@ -968,7 +969,7 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
                 style={{ flex: 1, minWidth: withMobileLayout ? 0 : 160, marginRight: SPACING_SM }}
               >
                 <Text
-                  fontSize={textSize}
+                  type={textType}
                   weight="semiBold"
                   color={theme.secondaryAccent400}
                   style={{ flexShrink: 1 }}
@@ -1016,8 +1017,8 @@ const StructuredVisualization: FC<StructuredVisualizationProps> = ({
             ]}
           >
             <Text
-              fontSize={labelTextSize}
-              weight={labelWeight}
+              type={labelTextType}
+              weight={labelWeight ?? 'regular'}
               appearance="secondaryText"
               style={{ flex: 1, minWidth: withMobileLayout ? 0 : 120, marginRight: SPACING_SM }}
             >

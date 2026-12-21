@@ -40,8 +40,7 @@ const Header: FC<Props> = ({ activeStep, network, topContent }) => {
             <AmbireLogoTextMono width={isWeb ? 96 : undefined} height={isWeb ? 32 : undefined} />
           </View>
           <Text
-            fontSize={IS_MOBILE_UP_BENZIN_BREAKPOINT ? 20 : 18}
-            weight="medium"
+            type="title"
             style={[IS_MOBILE_UP_BENZIN_BREAKPOINT ? { textAlign: 'center' } : { marginLeft: -8 }]}
           >
             Transaction Progress
@@ -52,7 +51,7 @@ const Header: FC<Props> = ({ activeStep, network, topContent }) => {
 
       <View style={styles.network}>
         {activeStep === 'in-progress' ? (
-          <Text appearance="tertiaryText" fontSize={IS_MOBILE_UP_BENZIN_BREAKPOINT ? 16 : 14}>
+          <Text appearance="tertiaryText">
             {/* TODO: FIX estimated time */}
             Est time remaining {network.chainId === 1n ? 1 : 10}{' '}
             {network.chainId === 1n ? 'minute' : 'seconds'}{' '}
@@ -60,7 +59,6 @@ const Header: FC<Props> = ({ activeStep, network, topContent }) => {
         ) : null}
         <Text
           appearance="secondaryText"
-          fontSize={IS_MOBILE_UP_BENZIN_BREAKPOINT ? 16 : 14}
           style={IS_MOBILE_UP_BENZIN_BREAKPOINT ? spacings.mrTy : spacings.mrTy}
         >
           on {network.name}

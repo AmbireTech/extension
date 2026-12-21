@@ -14,7 +14,6 @@ import { SelectValue } from '@common/components/Select/types'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import useTheme from '@common/hooks/useTheme'
 
 import AdvancedModeBottomSheet from './AdvancedModeBottomSheet'
@@ -86,7 +85,6 @@ const ChangeHdPath: React.FC<Props> = ({ disabled, type }) => {
           disabled={disabled}
           text={t('Advanced mode')}
           childrenPosition="left"
-          textStyle={{ fontSize: 14, fontFamily: FONT_FAMILIES.REGULAR }}
         >
           <SettingsIcon width={16} height={16} />
         </Button>

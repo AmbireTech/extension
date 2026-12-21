@@ -8,7 +8,7 @@ import TextArea from '@common/components/TextArea'
 import Completed from '@common/components/TrackProgress/ByStatus/Completed'
 import Failed from '@common/components/TrackProgress/ByStatus/Failed'
 import InProgress from '@common/components/TrackProgress/ByStatus/InProgress'
-import spacings, { SPACING_MD } from '@common/styles/spacings'
+import spacings from '@common/styles/spacings'
 
 import RadioQuestions from './RadioQuestions'
 
@@ -41,7 +41,7 @@ const SurveyInnerState = ({
       return (
         currentQuestion && (
           <View>
-            <Text fontSize={SPACING_MD} weight="medium" appearance="primaryText">
+            <Text type="heading" appearance="primaryText">
               {currentQuestion.text}
             </Text>
             {currentQuestion.responseType === 'singleChoice' && currentQuestion.responseOptions ? (

@@ -47,7 +47,7 @@ const SendNft: FC<Props> = ({ nft, validation }) => {
     <>
       <View style={[styles.outerContainer, isError && styles.outerContainerError]}>
         <ItemPanel style={{ ...styles.container, ...(isError ? styles.containerError : {}) }}>
-          <Text appearance="secondaryText" fontSize={14} weight="medium" style={spacings.mbSm}>
+          <Text type="label" appearance="secondaryText" style={spacings.mbSm}>
             {t('Send NFT')}
           </Text>
           <View style={[flexbox.directionRow, flexbox.alignCenter]} testID="send-nft-details">
@@ -58,15 +58,20 @@ const SendNft: FC<Props> = ({ nft, validation }) => {
               networks={networks}
             />
             <View style={[flexbox.flex1, spacings.mlSm]}>
-              <Text fontSize={16} weight="semiBold" numberOfLines={1} ellipsizeMode="tail">
+              <Text type="rowTitle" numberOfLines={1} ellipsizeMode="tail">
                 {collectionName}
               </Text>
               {/* In full, so the user can check exactly which NFT they send */}
-              <Text fontSize={14} appearance="secondaryText" style={TOKEN_ID_TEXT_STYLE} selectable>
+              <Text
+                type="rowSubtitle"
+                appearance="secondaryText"
+                style={TOKEN_ID_TEXT_STYLE}
+                selectable
+              >
                 #{nft.tokenId.toString()}
               </Text>
               {!!network && (
-                <Text fontSize={12} appearance="secondaryText">
+                <Text type="caption" appearance="secondaryText">
                   {t('on {{networkName}}', { networkName: network.name })}
                 </Text>
               )}
@@ -75,7 +80,7 @@ const SendNft: FC<Props> = ({ nft, validation }) => {
         </ItemPanel>
       </View>
       {isError && (
-        <Text fontSize={12} appearance="errorText" style={styles.message}>
+        <Text type="caption" appearance="errorText" style={styles.message}>
           {t(validation.message)}
         </Text>
       )}

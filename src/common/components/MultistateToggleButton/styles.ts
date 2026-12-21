@@ -45,7 +45,6 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...text.center,
       // Wraps next to an icon instead of pushing out of the element
       flexShrink: 1,
-      fontSize: 14,
       color: theme.secondaryText
     },
     activeText: {

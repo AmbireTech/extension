@@ -82,7 +82,7 @@ const RecoveryPhrasesSettingsScreen = () => {
           ]}
         >
           <View style={[flexbox.flex1, flexbox.alignStart, spacings.mrSm]}>
-            <Text weight="medium" numberOfLines={1}>
+            <Text type="rowTitle" numberOfLines={1}>
               {item.label}
             </Text>
             {item.withPassphrase && (
@@ -119,12 +119,7 @@ const RecoveryPhrasesSettingsScreen = () => {
           )
         })}
         {!associatedAccounts.length && (
-          <Text
-            fontSize={14}
-            weight="medium"
-            appearance="secondaryText"
-            style={[spacings.mv, text.center]}
-          >
+          <Text appearance="secondaryText" style={[spacings.mv, text.center]}>
             {item.id === 'legacy-saved-seed' &&
             statuses.associateAccountKeysWithLegacySavedSeedMigration !== 'INITIAL'
               ? t('Linking accounts to this recovery phrase. This may take a moment...')

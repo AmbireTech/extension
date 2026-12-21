@@ -247,6 +247,10 @@ const Button = ({
     tiny: styles.buttonContainerStylesSizeTiny
   }
 
+  const textStylesSizes: { [key in ButtonSizes]?: TextStyle } = {
+    tiny: styles.buttonTextSizeTiny
+  }
+
   const buttonTextColors: {
     [key in ButtonTypes]: AnimationValues[]
   } = useMemo(() => {
@@ -269,14 +273,6 @@ const Button = ({
     values: buttonTextColors[type],
     forceHoveredStyle
   })
-
-  const buttonTextStylesSizes: { [key in ButtonSizes]: TextStyle } = {
-    large: styles.buttonTextStylesSizeLarge,
-    regular: styles.buttonTextStylesSizeRegular,
-    smaller: styles.buttonTextStylesSizeSmaller,
-    small: styles.buttonTextStylesSizeSmall,
-    tiny: styles.buttonTextStylesSizeTiny
-  }
 
   const [childrenScaleBind, childrenScaleAnimationStyle] = useCustomHover({
     property: 'scaleX',
@@ -421,8 +417,8 @@ const Button = ({
             selectable={false}
             style={[
               styles.buttonText,
+              textStylesSizes[size],
               !!textUnderline && styles.buttonTextUnderline,
-              buttonTextStylesSizes[size],
               { ...buttonTextAnimatedStyle },
               !!accentColor && { color: accentColor },
               textStyle

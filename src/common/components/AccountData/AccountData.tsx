@@ -9,7 +9,7 @@ import Avatar from '@common/components/Avatar'
 import PrivacyPoolsAccountAvatar from '@common/components/PrivacyPoolsAccountAvatar'
 import SkeletonLoader from '@common/components/SkeletonLoader'
 import Text from '@common/components/Text'
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useControllerStore from '@common/hooks/useControllerStore'
@@ -156,13 +156,7 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
           {/* The name and the address on two rows. They take the button's free width, which pushes
             the ⌄ to its end. */}
           <View style={[spacings.mrMi, { flexGrow: 1, flexShrink: 1, minWidth: 0 }]}>
-            <Text
-              numberOfLines={1}
-              weight={isMobile ? 'medium' : 'semiBold'}
-              color="#FFFFFF"
-              fontSize={14}
-              style={{ lineHeight: 18 }}
-            >
+            <Text type="rowTitle" numberOfLines={1} color="#FFFFFF">
               {label}
             </Text>
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -170,9 +164,9 @@ const AccountData: FC<Props> = ({ onPress, withArrowDownIcon, backgroundBehindCo
                 color="#B9BFC9"
                 numberOfLines={1}
                 ellipsizeMode="tail"
-                weight={account ? 'mono_regular' : 'regular'}
-                fontSize={12}
-                style={{ lineHeight: 16, flexShrink: 1, minWidth: 0 }}
+                type="caption"
+                weight={account ? 'mono_regular' : undefined}
+                style={{ flexShrink: 1, minWidth: 0 }}
               >
                 {account ? formattedAddress : t('Privacy Pools')}
               </Text>

@@ -40,7 +40,7 @@ export const RadioQuestions = React.memo(
               )}
             </View>
             <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
-              <Text fontSize={16} appearance={'primaryText'} style={flexbox.flex1}>
+              <Text appearance={'primaryText'} style={flexbox.flex1}>
                 {text}
               </Text>
             </View>

@@ -101,7 +101,7 @@ const NestedImportMethod = React.memo(
               iconColor={iconColor}
               slotSize={NESTED_IMPORT_METHOD_ICON_SLOT_SIZE}
             />
-            <Text style={spacings.mlSm} fontSize={14} weight="medium">
+            <Text type="rowTitle" style={spacings.mlSm}>
               {t(title)}
             </Text>
           </View>
@@ -169,7 +169,7 @@ const ExpandableImportMethod = ({
       >
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <ImportMethodIcon icon={icon} iconSize={iconSize} />
-          <Text style={spacings.mlSm} fontSize={16} weight="medium">
+          <Text type="rowTitle" style={spacings.mlSm}>
             {t(title)}
           </Text>
         </View>

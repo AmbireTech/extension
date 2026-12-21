@@ -67,7 +67,7 @@ const RouteDetailsRow = ({
 
   return (
     <View style={styles.routeDetailsRow} testID={testID}>
-      <Text fontSize={12} weight="medium" appearance="secondaryText">
+      <Text type="caption" appearance="secondaryText">
         {label}
       </Text>
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -80,7 +80,7 @@ const RouteDetailsRow = ({
           />
         )}
         <Text
-          fontSize={12}
+          type="caption"
           weight={hasWarning ? 'semiBold' : 'medium'}
           appearance={hasWarning ? 'warningText' : 'primaryText'}
         >
@@ -253,8 +253,7 @@ const RouteStepsPreview = ({
         <TokenIcon uri={step.protocol.icon} width={16} height={16} />
       )}
       <Text
-        fontSize={12}
-        weight="medium"
+        type="caption"
         appearance="secondaryText"
         numberOfLines={1}
         style={[spacings.mlMi, badgeStyle]}
@@ -437,12 +436,7 @@ const RouteStepsPreview = ({
                   style={[flexbox.directionRow, flexbox.alignCenter, spacings.mrTy]}
                 >
                   <ShieldCheckFilledIcon width={12} height={15} color={theme.primaryAccent} />
-                  <Text
-                    fontSize={12}
-                    weight="medium"
-                    color={theme.primaryAccent}
-                    style={spacings.mlMi}
-                  >
+                  <Text type="caption" color={theme.primaryAccent} style={spacings.mlMi}>
                     {t('MEV protected')}
                   </Text>
                 </View>
@@ -460,8 +454,6 @@ const RouteStepsPreview = ({
           ) : (
             <View style={[flexbox.directionRow, flexbox.alignCenter, { maxWidth: '100%' }]}>
               <Text
-                fontSize={12}
-                weight="medium"
                 color={theme.warningText}
                 style={[
                   // Padded like an inline notice

@@ -72,7 +72,7 @@ const BalanceAffectingErrorActions: FC<Props> = ({ actionName, meta, closeBottom
 
     return (
       <View key={actionName} style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtSm]}>
-        <Text fontSize={14} appearance="secondaryText" style={spacings.mrSm}>
+        <Text appearance="secondaryText" style={spacings.mrSm}>
           {t('Select RPC URL')}
         </Text>
         <Select

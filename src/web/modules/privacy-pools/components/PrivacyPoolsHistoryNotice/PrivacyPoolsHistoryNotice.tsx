@@ -58,10 +58,10 @@ const PrivacyPoolsHistoryNotice: FC<Props> = ({ listState, unavailableReason }) 
   return (
     <View style={styles.container}>
       <View style={styles.emptyContainer}>
-        <Text fontSize={14} weight="medium" style={spacings.mbMi}>
+        <Text type="rowTitle" style={spacings.mbMi}>
           {title}
         </Text>
-        <Text fontSize={12} color={theme.secondaryText} style={styles.centeredText}>
+        <Text type="caption" color={theme.secondaryText} style={styles.centeredText}>
           {text}
         </Text>
       </View>

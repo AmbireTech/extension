@@ -184,7 +184,7 @@ const GasTankRow = ({ onPress }: Props) => {
         }}
         testID="dashboard-gas-tank-balance"
       >
-        <Text fontSize={12} weight="number_bold" color={theme.primaryAccent}>
+        <Text type="caption" weight="number_bold" color={theme.primaryAccent}>
           {privateValue(balance, isPrivacyModeEnabled, 4)}
         </Text>
       </View>
@@ -230,7 +230,7 @@ const GasTankRow = ({ onPress }: Props) => {
       </View>
       <View style={flexbox.flex1}>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-          <Text fontSize={16} weight="medium" style={[{ lineHeight: 22 }, spacings.mrTy]}>
+          <Text type="rowTitle" style={spacings.mrTy}>
             {t('Gas Tank')}
           </Text>
           {renderValue()}
@@ -245,17 +245,16 @@ const GasTankRow = ({ onPress }: Props) => {
                 backgroundColor: theme.successBackground
               }}
             >
-              <Text fontSize={12} weight="semiBold" color={theme.successText}>
+              <Text type="badge" color={theme.successText}>
                 {t('New')}
               </Text>
             </View>
           )}
         </View>
         <Text
-          fontSize={14}
+          type="rowSubtitle"
           appearance={rowState === 'error' ? 'errorText' : 'secondaryText'}
           numberOfLines={1}
-          style={{ lineHeight: 18 }}
         >
           {subtitle}
         </Text>

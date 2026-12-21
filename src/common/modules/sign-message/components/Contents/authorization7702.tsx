@@ -59,9 +59,7 @@ const Authorization7702 = ({
       {!!displayFullInformation && (
         <>
           <View style={[flexbox.directionRow]}>
-            <Text weight="medium" fontSize={20}>
-              {t('Make your account smarter')}
-            </Text>
+            <Text type="title">{t('Make your account smarter')}</Text>
           </View>
           <View style={[flexbox.directionRow, flexbox.center, spacings.pv]}>
             <BasicToSmartIcon />
@@ -69,13 +67,11 @@ const Authorization7702 = ({
         </>
       )}
       <View style={[flexbox.directionRow]}>
-        <Text weight="medium" fontSize={14} appearance="secondaryText">
+        <Text appearance="secondaryText">
           {t(
             "You can do more with your EOA! Thanks to the recent upgrade to Ethereum's protocol,\nyour account gains "
           )}
-          <Text weight="medium" fontSize={14}>
-            {t('additional smart features:')}
-          </Text>
+          <Text weight="medium">{t('additional smart features:')}</Text>
         </Text>
       </View>
 
@@ -102,7 +98,7 @@ const Authorization7702 = ({
             ]}
             key={option.id}
             text={option.text}
-            textProps={{ fontSize: 12, weight: 'medium' }}
+            textProps={{ type: 'caption' }}
             icon={option.image}
             iconProps={{ width: 48, height: 48 }}
             isDisabled
@@ -111,19 +107,11 @@ const Authorization7702 = ({
       </View>
 
       <Trans>
-        <Text fontSize={14} style={spacings.mb} appearance="secondaryText">
+        <Text style={spacings.mb} appearance="secondaryText">
           Once enabled in Ambire Wallet,{' '}
-          <Text weight="medium" fontSize={14}>
-            these features won’t change your account
-          </Text>
-          . You keep the{' '}
-          <Text weight="medium" fontSize={14}>
-            same address across all networks
-          </Text>
-          , and your{' '}
-          <Text weight="medium" fontSize={14}>
-            portfolio and DeFi positions (if any) won’t be affected.
-          </Text>
+          <Text weight="medium">these features won’t change your account</Text>. You keep the{' '}
+          <Text weight="medium">same address across all networks</Text>, and your{' '}
+          <Text weight="medium">portfolio and DeFi positions (if any) won’t be affected.</Text>
         </Text>
       </Trans>
 

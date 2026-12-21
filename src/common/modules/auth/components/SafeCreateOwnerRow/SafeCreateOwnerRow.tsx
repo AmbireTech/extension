@@ -51,11 +51,11 @@ const SafeCreateOwnerRow = ({ owner, withDivider, badge: badgeOverride, testID }
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.mrSm]}>
           <Avatar pfp={owner.address} address={owner.address} size={32} />
           <View style={flexbox.flex1}>
-            <Text fontSize={14} weight="medium" numberOfLines={1}>
+            <Text type="rowTitle" numberOfLines={1}>
               {owner.name || shortenedAddress}
             </Text>
             {!!details && (
-              <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+              <Text type="caption" appearance="secondaryText" numberOfLines={1}>
                 {details}
               </Text>
             )}

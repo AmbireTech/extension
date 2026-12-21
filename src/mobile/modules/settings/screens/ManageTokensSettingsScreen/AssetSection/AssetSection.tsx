@@ -29,7 +29,7 @@ const AssetSection: FC<Props> = ({ standard, variant, isLoading, data }) => {
 
   return (
     <View style={variant === 'custom' ? spacings.mbLg : undefined}>
-      <Text fontSize={16} weight="medium" style={spacings.mbTy}>
+      <Text type="sectionHeading" style={spacings.mbTy}>
         {t(variant === 'custom' ? copy.customSectionTitle : copy.hiddenSectionTitle)}
       </Text>
       {isLoading

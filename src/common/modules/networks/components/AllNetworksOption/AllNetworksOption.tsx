@@ -72,11 +72,11 @@ const AllNetworksOption = ({ onPress }: { onPress: (chainId: bigint | null) => v
         >
           <NetworksIcon width={22} height={22} />
         </View>
-        <Text style={spacings.mlTy} weight="medium" fontSize={16}>
+        <Text type="rowTitle" style={spacings.mlTy}>
           {t('All networks')}
         </Text>
       </View>
-      <Text fontSize={20} weight="semiBold" appearance="primaryText">
+      <Text type="rowTitle" appearance="primaryText">
         {formatDecimals(Number(totalBalance || 0), 'value')}
       </Text>
     </AnimatedPressable>

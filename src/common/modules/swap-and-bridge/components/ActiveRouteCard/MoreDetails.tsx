@@ -31,8 +31,7 @@ const MoreDetails = ({
     <View style={[flexbox.directionRow, flexbox.justifyEnd, style]}>
       <Pressable onPress={() => handleOpenExplorer(activeRoute)}>
         <Text
-          fontSize={12}
-          weight="medium"
+          type="caption"
           color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
         >
           {t('More details')}

@@ -52,7 +52,7 @@ export const AccountToRemove = React.memo(function AccountToRemove({
         />
       </View>
       <View style={flexbox.flex1}>
-        <Text fontSize={16} weight="medium" appearance="secondaryText" numberOfLines={1}>
+        <Text type="rowTitle" appearance="secondaryText" numberOfLines={1}>
           {account.preferences.label}
         </Text>
         <AccountAddress
@@ -78,7 +78,7 @@ export const AccountsRemovalNote = React.memo(function AccountsRemovalNote({
   return (
     <View style={[flexbox.directionRow, spacings.mtSm, spacings.mh]}>
       <InfoIcon width={16} height={16} color={theme.secondaryText} style={spacings.mrTy} />
-      <Text fontSize={12} appearance="secondaryText" style={flexbox.flex1}>
+      <Text type="caption" appearance="secondaryText" style={flexbox.flex1}>
         {text}
       </Text>
     </View>

@@ -22,7 +22,6 @@ const PassphraseToggle = ({ title, description, isOn, onToggle, style, testID }:
   <ControlOption
     title={title}
     description={description}
-    descriptionFontSize={12}
     forceDescriptionOnMobile
     style={{ ...spacings.pvTy, ...style }}
   >

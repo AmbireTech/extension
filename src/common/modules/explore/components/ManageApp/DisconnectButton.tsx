@@ -56,12 +56,7 @@ const DisconnectButton = ({
           height={20}
         />
       </View>
-      <Text
-        weight="medium"
-        fontSize={14}
-        appearance={isHovered ? 'errorText' : 'primaryText'}
-        style={spacings.mlTy}
-      >
+      <Text type="label" appearance={isHovered ? 'errorText' : 'primaryText'} style={spacings.mlTy}>
         Disconnect
       </Text>
     </AnimatedPressable>

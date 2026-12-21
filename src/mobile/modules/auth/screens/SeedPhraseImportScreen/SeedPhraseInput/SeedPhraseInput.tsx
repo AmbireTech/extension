@@ -88,8 +88,6 @@ const SeedPhraseInput = ({
       {tokens.map((token) => (
         <Text
           key={token.startIndex}
-          fontSize={14}
-          weight="light"
           color={token.isInvalidWord ? theme.errorText : theme.primaryText}
           underline={token.isInvalidWord}
         >

@@ -16,7 +16,7 @@ interface Style {
 // The list places its rows by this height, so a row taller by even a fraction moves a list opened
 // on a selected account once the rows above it render. Rows are at least this tall, so a whole
 // number at or above what the content measures makes every row exactly this tall: 88.4 on web
-// (its text is scaled), so 115, and up to 84 on iOS, so 110
+// (measured while its text was 2px bigger), so 115, and up to 84 on iOS, so 110
 export const ACCOUNT_SELECT_ACCOUNT_HEIGHT = isWeb ? 115 : 110
 export const ACCOUNT_SELECT_ACCOUNT_MB = SPACING_TY
 /** Also the size of the icons in place of it in rows like it, see `SyncOptionRow` */

@@ -47,13 +47,7 @@ const Network: FC<Props> = ({ network, selectedChainId, handleSelectNetwork }) =
       {...bindAnim}
     >
       <NetworkIcon size={28} id={network.chainId.toString()} />
-      <Text
-        fontSize={16}
-        weight="medium"
-        appearance="secondaryText"
-        style={spacings.mlTy}
-        numberOfLines={1}
-      >
+      <Text type="rowTitle" appearance="secondaryText" style={spacings.mlTy} numberOfLines={1}>
         {network.name}
       </Text>
     </AnimatedPressable>

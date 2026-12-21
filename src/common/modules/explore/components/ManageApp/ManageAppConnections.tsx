@@ -45,10 +45,10 @@ interface DetailLineProps {
 
 const DetailLine = ({ label, value, valueAppearance = 'primaryText' }: DetailLineProps) => (
   <View style={[flexbox.directionRow, flexbox.justifySpaceBetween, spacings.mtMi]}>
-    <Text fontSize={12} appearance="secondaryText">
+    <Text type="caption" appearance="secondaryText">
       {label}
     </Text>
-    <Text fontSize={12} weight="medium" appearance={valueAppearance}>
+    <Text type="caption" weight="medium" appearance={valueAppearance}>
       {value}
     </Text>
   </View>
@@ -87,12 +87,7 @@ const ConnectionCard = ({
           // Square like its other uses: the artwork overflows its viewBox and a tight box clips it
           <AmbireLogo width={22} height={22} />
         )}
-        <Text
-          fontSize={14}
-          weight="medium"
-          numberOfLines={1}
-          style={[flexbox.flex1, spacings.mlTy]}
-        >
+        <Text type="rowTitle" numberOfLines={1} style={[flexbox.flex1, spacings.mlTy]}>
           {title}
         </Text>
         <Button
@@ -253,8 +248,7 @@ const ManageAppConnections = ({ dapp, onDisconnectSource, onDisconnectWcSession 
   return (
     <View style={spacings.mbSm}>
       <Text
-        fontSize={14}
-        weight="medium"
+        type="label"
         appearance="secondaryText"
         // The label of a field, like the Chain select's: 16 in and 6 above the field
         style={[spacings.ph, { marginBottom: FIELD_LABEL_GAP }]}

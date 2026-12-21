@@ -1,4 +1,4 @@
-import type { TextStyle, ViewStyle } from 'react-native'
+import type { ViewStyle } from 'react-native'
 import { StyleSheet } from 'react-native'
 
 import { SPACING, SPACING_MD, SPACING_SM } from '@common/styles/spacings'
@@ -23,7 +23,7 @@ interface Styles {
   bundleCard: ViewStyle
   bundleFooter: ViewStyle
   cancellationRow: ViewStyle
-  actionButtonText: TextStyle
+
   actionButton: ViewStyle
   divider: ViewStyle
   orDivider: ViewStyle
@@ -97,10 +97,7 @@ const getStyles = (theme: ThemeProps) =>
       paddingBottom: SPACING_SM * 2,
       paddingHorizontal: SPACING_SM
     },
-    // The 12px button text, the same as the one of the Open button
-    actionButtonText: {
-      fontSize: 12
-    },
+
     // Wider than the default small button, to match the design
     actionButton: {
       height: 40,

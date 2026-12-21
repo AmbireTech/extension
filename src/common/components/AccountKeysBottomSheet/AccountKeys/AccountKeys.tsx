@@ -423,7 +423,7 @@ const AccountKeys: FC<Props> = ({
           />
         ))}
       {!!safeOwnerGroups && !safeOwnerGroups.length && (
-        <Text fontSize={14} appearance="secondaryText" style={[text.center, spacings.mbSm]}>
+        <Text appearance="secondaryText" style={[text.center, spacings.mbSm]}>
           {t("This Safe account isn't active on any network yet, so its owners can't be changed.")}
         </Text>
       )}

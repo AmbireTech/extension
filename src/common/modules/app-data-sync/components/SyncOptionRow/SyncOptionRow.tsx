@@ -74,10 +74,10 @@ const SyncOptionRow = ({ option, title, subtitle, isSelected, onToggle }: Props)
           <Icon />
         </View>
         <View style={[flexbox.flex1, flexbox.justifyCenter]}>
-          <Text fontSize={14} weight="medium" numberOfLines={1} style={styles.label}>
+          <Text type="rowTitle" numberOfLines={1} style={styles.label}>
             {title}
           </Text>
-          <Text fontSize={12} appearance="secondaryText" numberOfLines={2}>
+          <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={2}>
             {subtitle}
           </Text>
         </View>

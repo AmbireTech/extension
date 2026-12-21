@@ -13,7 +13,7 @@ interface Styles {
   currentTierBadge: ViewStyle
   currentTierBadgeText: TextStyle
   stakeButton: ViewStyle
-  actionButtonText: TextStyle
+
   feeExemption: ViewStyle
 }
 
@@ -45,8 +45,7 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.neutral800
     },
     currentTierBadgeText: {
-      color: theme.primaryBackground,
-      fontSize: 11
+      color: theme.primaryBackground
     },
     stakeButton: {
       width: 'auto',
@@ -54,9 +53,7 @@ const getStyles = (theme: ThemeProps) =>
       paddingRight: 24,
       height: 52
     },
-    actionButtonText: {
-      fontSize: 16
-    },
+
     feeExemption: {
       borderRadius: BORDER_RADIUS_NOTICE,
       backgroundColor: theme.successBackground,

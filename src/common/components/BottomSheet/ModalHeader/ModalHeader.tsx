@@ -4,7 +4,7 @@ import { View, ViewStyle } from 'react-native'
 import { useIsInsideBottomSheet } from '@common/components/BottomSheet/BottomSheetContext'
 import SheetHeaderRow from '@common/components/BottomSheet/SheetHeaderRow'
 import { HEADER_BUTTON_SIZE } from '@common/components/HeaderButton'
-import Text from '@common/components/Text'
+import Text, { isViewElement } from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import Header from '@common/modules/header/components/Header'
@@ -62,16 +62,18 @@ const ModalHeader: FC<Props> = ({
         rightContent={children}
         style={style}
       >
-        {!!title && (
-          <Text
-            testID={headerTestID}
-            fontSize={18}
-            weight="medium"
-            style={{ width: '100%', textAlign: titlePosition === 'left' ? 'left' : 'center' }}
-          >
-            {title}
-          </Text>
-        )}
+        {!!title &&
+          (isViewElement(title) ? (
+            title
+          ) : (
+            <Text
+              type="title"
+              testID={headerTestID}
+              style={{ width: '100%', textAlign: titlePosition === 'left' ? 'left' : 'center' }}
+            >
+              {title}
+            </Text>
+          ))}
       </SheetHeaderRow>
     )
   }
@@ -104,8 +106,7 @@ const ModalHeader: FC<Props> = ({
             >
               <Text
                 testID={headerTestID}
-                fontSize={isMobile ? 18 : 20}
-                weight="medium"
+                type="title"
                 numberOfLines={1}
                 ellipsizeMode="tail"
                 style={{

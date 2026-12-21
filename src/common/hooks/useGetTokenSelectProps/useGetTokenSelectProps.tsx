@@ -19,7 +19,7 @@ import type { TokenResult } from '@ambire-common/libs/portfolio'
 // Like a field's placeholder: its size, and as far in as a field's text, as the token selects
 // leave less room on the left for a token's icon
 const TextFallbackState: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Text fontSize={14} appearance="secondaryText" style={spacings.plTy}>
+  <Text appearance="secondaryText" style={spacings.plTy}>
     {children}
   </Text>
 )

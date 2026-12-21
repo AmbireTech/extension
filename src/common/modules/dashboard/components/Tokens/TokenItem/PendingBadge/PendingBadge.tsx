@@ -72,9 +72,8 @@ const PendingBadge = ({
     >
       <Text
         selectable
+        type="label"
         color={textColor}
-        weight="medium"
-        fontSize={12}
         numberOfLines={1}
         style={!!Icon && spacings.mrMi}
       >

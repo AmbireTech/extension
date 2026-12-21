@@ -419,7 +419,6 @@ const AccountsSettingsScreen = () => {
               text={t('Sync with mobile')}
               type="secondary"
               size="smaller"
-              textStyle={{ fontSize: 12 }}
               style={[spacings.phSm, spacings.mrSm, { height: 40 }, !isHeaderRow && flexbox.flex1]}
               hasBottomSpacing={false}
               onPress={openSyncBottomSheet as any}
@@ -433,7 +432,6 @@ const AccountsSettingsScreen = () => {
               text={t('Add account')}
               type="primary"
               size="smaller"
-              textStyle={{ fontSize: 12 }}
               style={[spacings.phSm, { height: 40 }, !isHeaderRow && flexbox.flex1]}
               hasBottomSpacing={false}
               // The Private tab adds a Privacy Pools account right away
@@ -532,12 +530,12 @@ const AccountsSettingsScreen = () => {
           />
         </SheetHeaderRow>
         <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
-          <Text fontSize={16} weight="medium" style={{ ...spacings.mbSm, textAlign: 'center' }}>
+          <Text type="rowTitle" style={{ ...spacings.mbSm, textAlign: 'center' }}>
             {t('Are you sure you want to remove the Private account from {{seedLabel}}?', {
               seedLabel: privacyPoolsAccountToRemove?.sourceLabel
             })}
           </Text>
-          <Text fontSize={14} appearance="secondaryText" style={{ textAlign: 'center' }}>
+          <Text appearance="secondaryText" style={{ textAlign: 'center' }}>
             {t(
               'Its funds stay in Privacy Pools, tied to its recovery phrase. Adding the account again from the same phrase brings them back.'
             )}

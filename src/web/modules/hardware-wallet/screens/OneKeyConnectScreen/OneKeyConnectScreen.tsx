@@ -108,13 +108,13 @@ const OneKeyConnectScreen = () => {
           title={t('Connect OneKey')}
         >
           <OneKeyLogo style={{ alignSelf: 'center', marginBottom: 124 }} width={96} height={96} />
-          <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+          <Text style={spacings.mbSm}>
             {t('1. Plug in your OneKey with a USB cable and unlock it.')}
           </Text>
-          <Text weight="medium" fontSize={14} style={spacings.mbXl}>
+          <Text style={spacings.mbXl}>
             {t('2. Close the OneKey app and other wallets that might be using it.')}
           </Text>
-          <Text style={spacings.mbXl} fontSize={14} appearance="secondaryText">
+          <Text style={spacings.mbXl} appearance="secondaryText">
             {t(
               'If you haven’t done it before, your browser will ask you to choose the device Ambire can connect to.'
             )}

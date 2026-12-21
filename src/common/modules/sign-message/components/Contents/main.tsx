@@ -174,7 +174,7 @@ const Main = ({
 
   const messageTypeBadge = isWeb ? (
     <View style={styles.kindOfMessage}>
-      <Text fontSize={12} color={theme.infoText} numberOfLines={1}>
+      <Text type="badge" color={theme.infoText} numberOfLines={1}>
         {signMessageState.messageToSign?.content.kind === 'typedMessage' && t('EIP-712')}
         {signMessageState.messageToSign?.content.kind === 'message' && t('Standard')}
         {signMessageState.messageToSign?.content.kind === 'authorization-7702' &&
@@ -194,7 +194,7 @@ const Main = ({
         <View style={{ marginBottom: SPACING }}>
           <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
             {/* Same size as the titles of the other request screens */}
-            <Text weight="medium" fontSize={20 * responsiveSizeMultiplier} style={spacings.mrSm}>
+            <Text type="title" style={spacings.mrSm}>
               {t('Sign message')}
             </Text>
             <NetworkBadge
@@ -217,11 +217,7 @@ const Main = ({
           ]}
         >
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <Text
-              weight="medium"
-              fontSize={isMobile ? 20 : 24 * responsiveSizeMultiplier}
-              style={[spacings.mrSm]}
-            >
+            <Text type="title" style={[spacings.mrSm]}>
               {t('Sign message')}
             </Text>
             {messageTypeBadge}
@@ -237,7 +233,7 @@ const Main = ({
       {isMobile && (
         <View style={[flexbox.alignStart, { height: 24, marginBottom: -24 }]}>
           <View style={[styles.kindOfMessage, { transform: [{ translateY: -18 }] }]}>
-            <Text fontSize={12} color={theme.infoText} numberOfLines={1}>
+            <Text type="badge" color={theme.infoText} numberOfLines={1}>
               {signMessageState.messageToSign?.content.kind === 'typedMessage' && t('EIP-712')}
               {signMessageState.messageToSign?.content.kind === 'message' && t('Standard')}
               {signMessageState.messageToSign?.content.kind === 'authorization-7702' &&
@@ -327,7 +323,7 @@ const Main = ({
                   data={humanizedMessage.fullVisualization}
                   chainId={network?.chainId || 1n}
                   sizeMultiplierSize={responsiveSizeMultiplier}
-                  textSize={14}
+                  textType="body"
                 />
               ) : (
                 <>
@@ -343,13 +339,8 @@ const Main = ({
                     />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text fontSize={14 * responsiveSizeMultiplier} appearance="warningText">
-                      <Text
-                        fontSize={14 * responsiveSizeMultiplier}
-                        appearance="warningText"
-                        weight="semiBold"
-                        style={{ flex: 1 }}
-                      >
+                    <Text appearance="warningText">
+                      <Text appearance="warningText" weight="semiBold" style={{ flex: 1 }}>
                         {t('Warning: ')}
                       </Text>
                       {t('No "clear sign" translation for this message. Please read it carefully!')}

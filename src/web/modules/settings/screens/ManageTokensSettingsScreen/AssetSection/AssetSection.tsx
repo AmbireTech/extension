@@ -43,7 +43,7 @@ const AssetSection: FC<Props> = ({ standard, variant, isLoading, data, networkFi
 
   return (
     <View style={[variant === 'custom' && spacings.mbLg]}>
-      <Text fontSize={16} weight="medium" style={spacings.mbTy}>
+      <Text type="sectionHeading" style={spacings.mbTy}>
         {t(variant === 'custom' ? copy.customSectionTitle : copy.hiddenSectionTitle)}
       </Text>
       <AssetListHeader assetLabel={copy.listColumn} />
@@ -51,9 +51,7 @@ const AssetSection: FC<Props> = ({ standard, variant, isLoading, data, networkFi
         <Text
           testID="you-dont-have-any-text"
           appearance="secondaryText"
-          fontSize={16}
           style={[spacings.mt2Xl, text.center]}
-          weight="medium"
         >
           {emptyText}
         </Text>

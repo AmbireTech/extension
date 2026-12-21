@@ -66,8 +66,7 @@ const AccountDataDetailed = () => {
             ]}
           >
             <Text
-              fontSize={16}
-              weight="semiBold"
+              type="rowTitle"
               numberOfLines={1}
               style={[spacings.mrTy, isNarrowWebLayout && { flexShrink: 1, minWidth: 0 }]}
             >
@@ -76,7 +75,7 @@ const AccountDataDetailed = () => {
             <BadgeWithPreset preset="privacy-pools" withRightSpacing={false} />
           </View>
           {/* The account has no address of its own, so its recovery phrase tells it apart */}
-          <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+          <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
             {t('From {{seedLabel}}', { seedLabel: privacyPoolsAccount.sourceLabel })}
           </Text>
         </View>
@@ -112,8 +111,7 @@ const AccountDataDetailed = () => {
           style={[flexbox.directionRow, flexbox.alignCenter, isNarrowWebLayout && { minWidth: 0 }]}
         >
           <Text
-            fontSize={16}
-            weight="semiBold"
+            type="rowTitle"
             numberOfLines={1}
             // A long label would otherwise push the badges out of the narrow panel
             style={isNarrowWebLayout ? { flexShrink: 1, minWidth: 0 } : undefined}

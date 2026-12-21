@@ -9,9 +9,8 @@ import {
 } from 'react-native'
 
 import NumberInput from '@common/components/NumberInput'
-import Text from '@common/components/Text'
+import Text, { getTextTypeStyle } from '@common/components/Text'
 import { isAndroid } from '@common/config/env'
-import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -25,7 +24,7 @@ const AmountInput = ({
   onChangeText,
   disabled,
   inputTestId,
-  fontSize = 24,
+  textType = 'title',
   inputWrapperStyle,
   backgroundColor,
   leftIcon,
@@ -40,7 +39,8 @@ const AmountInput = ({
   const inputRef = useRef<TextInput>(null)
 
   const hasCustomLayout = !!(leftIcon || inputWrapperStyle)
-  const fontStyle = { fontFamily: FONT_FAMILIES.MEDIUM, fontSize }
+  const { fontFamily, fontSize } = getTextTypeStyle(textType)
+  const fontStyle = { fontFamily, fontSize }
 
   const focusInput = useCallback(() => inputRef.current?.focus(), [])
   const setInputRef = useCallback((r: TextInput | null) => {
@@ -117,8 +117,7 @@ const AmountInput = ({
           container is at zIndex 10), on the panel's background, to cover a too long value's digits */}
       {type === 'fiat' && (
         <Text
-          fontSize={fontSize}
-          weight="medium"
+          type={textType}
           appearance="secondaryText"
           style={{ zIndex: 11, backgroundColor: theme.secondaryBackground }}
           testID={inputTestId && `${inputTestId}-dollar-sign`}

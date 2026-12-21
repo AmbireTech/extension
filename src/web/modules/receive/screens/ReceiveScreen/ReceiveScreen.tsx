@@ -65,7 +65,7 @@ const ReceiveScreen: FC = () => {
             smartAccountType={(account.creation && 'Ambire') || (account.safeCreation && 'Safe')}
             style={spacings.pr0}
           />
-          <Text weight="semiBold" fontSize={14} style={spacings.mtMi}>
+          <Text type="rowTitle" style={spacings.mtMi}>
             {label}
           </Text>
         </View>
@@ -82,11 +82,7 @@ const ReceiveScreen: FC = () => {
               />
             </View>
           )}
-          {!!qrCodeError && (
-            <Text appearance="errorText" weight="medium">
-              {t('Failed to display QR code.')}
-            </Text>
-          )}
+          {!!qrCodeError && <Text appearance="errorText">{t('Failed to display QR code.')}</Text>}
         </View>
         <View style={spacings.ph}>
           <View
@@ -111,7 +107,7 @@ const ReceiveScreen: FC = () => {
                 type={type}
                 address={account.addr}
                 plainAddressMaxLength={42}
-                fontSize={14}
+                textType="body"
               />
             </View>
           </View>
@@ -134,12 +130,7 @@ const ReceiveScreen: FC = () => {
 
         {!isEOA && (
           <View style={styles.supportedNetworksContainer}>
-            <Text
-              weight="regular"
-              color={theme.neutral700}
-              fontSize={14}
-              style={styles.supportedNetworksTitle}
-            >
+            <Text color={theme.neutral700} style={styles.supportedNetworksTitle}>
               {t('Following networks supported on this address:')}
             </Text>
             <View style={styles.supportedNetworks}>
@@ -185,7 +176,7 @@ const ReceiveScreen: FC = () => {
                 onPress={() => setShowAllNetworks((prev) => !prev)}
                 {...bindAnim}
               >
-                <Text color={theme.neutral700} fontSize={14}>
+                <Text color={theme.neutral700}>
                   {showAllNetworks ? t('View less') : t('View more')}
                 </Text>
 

@@ -80,7 +80,7 @@ const ExploreSectionScreen = () => {
     () => ({
       value: 'all',
       label: (
-        <Text weight="medium" fontSize={12} numberOfLines={1} appearance="secondaryText">
+        <Text type="label" numberOfLines={1} appearance="secondaryText">
           {t('All networks')}
         </Text>
       ),
@@ -107,7 +107,7 @@ const ExploreSectionScreen = () => {
       ...sortNetworksByBalance(allNetworks, balancePerNetwork).map((n: Network) => ({
         value: n.name,
         label: (
-          <Text weight="medium" fontSize={12} numberOfLines={1}>
+          <Text type="label" numberOfLines={1}>
             {n.name}
           </Text>
         ),
@@ -121,7 +121,7 @@ const ExploreSectionScreen = () => {
     () => ({
       value: 'all',
       label: (
-        <Text weight="medium" fontSize={12} numberOfLines={1} appearance="secondaryText">
+        <Text type="label" numberOfLines={1} appearance="secondaryText">
           {t('All categories')}
         </Text>
       )
@@ -135,7 +135,7 @@ const ExploreSectionScreen = () => {
       ...(state.categories || []).map((c: string) => ({
         value: c,
         label: (
-          <Text weight="medium" fontSize={12} numberOfLines={1}>
+          <Text type="label" numberOfLines={1}>
             {c}
           </Text>
         )

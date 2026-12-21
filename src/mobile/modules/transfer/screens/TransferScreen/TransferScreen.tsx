@@ -1,6 +1,6 @@
 import React from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AccountOpStatus } from '@ambire-common/libs/accountOp/types'
 import Alert from '@common/components/Alert'
@@ -195,7 +195,9 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
                       The Gas Tank is exclusively available for Smart Accounts. It lets you pre-pay
                       for network fees using stable coins and other tokens and use the funds on any
                       chain.{' '}
-                      <Pressable
+                      <Alert.Text
+                        weight="semiBold"
+                        underline
                         onPress={async () => {
                           try {
                             await openInTab({
@@ -206,10 +208,8 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
                           }
                         }}
                       >
-                        <Alert.Text weight="semiBold" underline>
-                          {t('Learn more')}
-                        </Alert.Text>
-                      </Pressable>
+                        {t('Learn more')}
+                      </Alert.Text>
                       .
                     </Trans>
                   }

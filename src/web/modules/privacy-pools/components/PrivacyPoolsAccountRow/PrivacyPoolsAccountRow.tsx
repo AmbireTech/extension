@@ -151,15 +151,10 @@ const PrivacyPoolsAccountRow = ({
           <PrivacyPoolsAccountAvatar size={ACCOUNT_AVATAR_SIZE} style={spacings.mrTy} />
           <View style={[flexbox.flex1, flexbox.justifyCenter]}>
             {/* Renamed from the menu, so the name shows no pencil of its own */}
-            <Text
-              fontSize={withRename ? 16 : 14}
-              weight="medium"
-              numberOfLines={1}
-              style={styles.label}
-            >
+            <Text type="rowTitle" numberOfLines={1} style={styles.label}>
               {account.label}
             </Text>
-            <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+            <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
               {sourceText}
             </Text>
           </View>

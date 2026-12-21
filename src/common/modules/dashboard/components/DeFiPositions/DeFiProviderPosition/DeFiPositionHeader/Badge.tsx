@@ -35,7 +35,7 @@ const Badge = ({
             }
       }
     >
-      <Text fontSize={isMobile ? 10 : 12} weight="medium" appearance={`${type}Text`}>
+      <Text type="badge" appearance={`${type}Text`}>
         {text}
       </Text>
     </View>

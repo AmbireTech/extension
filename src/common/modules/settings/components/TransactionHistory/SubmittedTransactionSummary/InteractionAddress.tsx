@@ -47,20 +47,15 @@ const InteractionAddress = ({ address, privacyUpdateMode }: Props) => {
     >
       {truncatedLocalLabel && (
         <Text
-          fontSize={12}
-          weight="medium"
+          type="caption"
           appearance="secondaryText"
           numberOfLines={isNarrowWebLayout ? 1 : undefined}
-          style={[spacings.mrMi, isNarrowWebLayout && { flexShrink: 1, lineHeight: 16 }]}
+          style={[spacings.mrMi, isNarrowWebLayout && { flexShrink: 1 }]}
         >
           {truncatedLocalLabel}
         </Text>
       )}
-      <Text
-        fontSize={12}
-        appearance="secondaryText"
-        style={isNarrowWebLayout ? { lineHeight: 16 } : undefined}
-      >
+      <Text type="caption" appearance="secondaryText">
         {truncatedLocalLabel ? `(${shortenAddress(address, 12)})` : shortenAddress(address, 12)}
       </Text>
     </View>

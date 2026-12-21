@@ -10,7 +10,7 @@ import flexbox from '@common/styles/utils/flexbox'
 import StructuredVisualization from './StructuredVisualization/StructuredVisualization'
 import { EditApprovalCallInfo } from './StructuredVisualization/interfaces'
 
-import type { TextWeight } from '@common/components/Text'
+import type { TextType, TextWeight } from '@common/components/Text'
 
 import type { FC } from 'react'
 import type { ViewStyle } from 'react-native'
@@ -24,7 +24,8 @@ interface Props {
   /** The visualization of a call or a message */
   data: HumanizerStructuredVisualization | undefined
   sizeMultiplierSize?: number
-  textSize?: number
+  /** The text type of the values and the parts. Defaults to `rowTitle` */
+  textType?: TextType
   chainId: bigint
   type?: 'history' | 'benzin' | 'default'
   testID?: string
@@ -33,8 +34,8 @@ interface Props {
   style?: StyleProp<ViewStyle>
   mode?: 'summary' | 'description'
   showDescriptionTitle?: boolean
-  titleTextSize?: number
-  labelTextSize?: number
+  titleTextType?: TextType
+  labelTextType?: TextType
   labelWeight?: TextWeight
   hideNestedRows?: boolean
   hideMobileTitle?: boolean
@@ -52,7 +53,7 @@ const HumanizedVisualization: FC<Props> = ({
   data: visualization,
   editApprovalCallInfo,
   sizeMultiplierSize = 1,
-  textSize = 16,
+  textType = 'rowTitle',
   chainId,
   type = 'default',
   testID,
@@ -61,8 +62,8 @@ const HumanizedVisualization: FC<Props> = ({
   style,
   mode = 'summary',
   showDescriptionTitle = false,
-  titleTextSize,
-  labelTextSize,
+  titleTextType,
+  labelTextType,
   labelWeight,
   hideNestedRows = false,
   hideMobileTitle = false,
@@ -133,13 +134,13 @@ const HumanizedVisualization: FC<Props> = ({
             item={visualization}
             chainId={chainId}
             sizeMultiplierSize={sizeMultiplierSize}
-            textSize={textSize}
+            textType={textType}
             type={type}
             imageSize={imageSize}
             mode={mode}
             showDescriptionTitle={showDescriptionTitle}
-            titleTextSize={titleTextSize}
-            labelTextSize={labelTextSize}
+            titleTextType={titleTextType}
+            labelTextType={labelTextType}
             labelWeight={labelWeight}
             editApprovalCallInfo={editApprovalCallInfo}
             hideNestedRows={hideNestedRows}

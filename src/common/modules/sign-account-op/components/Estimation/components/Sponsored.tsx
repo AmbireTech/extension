@@ -90,14 +90,12 @@ const Sponsored = ({ sponsor, isOneClick }: { sponsor?: Sponsor; isOneClick?: bo
           !isOneClick && { flexShrink: 1, minWidth: 0 }
         ]}
       >
-        <Text fontSize={20} weight="semiBold" style={spacings.mbTy}>
+        <Text type="title" style={spacings.mbTy}>
           {sponsor?.name ||
             currentUserRequest?.dappPromises?.[0]?.session.name ||
             "The App you're connected to"}
         </Text>
-        <Text weight="medium" appearance="secondaryText">
-          {t('is sponsoring this transaction')}
-        </Text>
+        <Text appearance="secondaryText">{t('is sponsoring this transaction')}</Text>
       </View>
     </View>
   )

@@ -185,7 +185,7 @@ describe('useLatticePairing haptics', () => {
     answerWith('noSavedSession', 'paired')
     const pairing = await renderPairing()
 
-    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password'))
+    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password', ''))
 
     expect(mockPlayHaptic.mock.calls).toEqual([['success']])
   })
@@ -193,7 +193,7 @@ describe('useLatticePairing haptics', () => {
   test('plays success once the code connects the Lattice1', async () => {
     answerWith('noSavedSession', 'needsCode', 'paired')
     const pairing = await renderPairing()
-    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password'))
+    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password', ''))
 
     await press(() => pairing.current().submitPairingCode('ABCDEFGH'))
 
@@ -204,7 +204,7 @@ describe('useLatticePairing haptics', () => {
     answerWith('noSavedSession', 'needsCode', 'needsCode')
     const pairing = await renderPairing()
 
-    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password'))
+    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password', ''))
     await press(() => pairing.current().requestNewPairingCode())
 
     expect(mockPlayHaptic).not.toHaveBeenCalled()
@@ -213,7 +213,7 @@ describe('useLatticePairing haptics', () => {
   test('plays error when the code is wrong', async () => {
     answerWith('noSavedSession', 'needsCode', new Error('The code is wrong. Get a new code.'))
     const pairing = await renderPairing()
-    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password'))
+    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password', ''))
 
     await press(() => pairing.current().submitPairingCode('ABCDEFGH'))
 
@@ -270,7 +270,7 @@ describe('useLatticePairing haptics', () => {
   test('plays nothing on a cancel', async () => {
     answerWith('noSavedSession', 'needsCode')
     const pairing = await renderPairing()
-    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password'))
+    await press(() => pairing.current().connectWithCredentials('Ab12Cd', 'password', ''))
 
     await act(async () => {
       pairing.current().cancelPairing()
@@ -291,7 +291,7 @@ describe('useLatticePairing haptics', () => {
     )
     let connecting: Promise<unknown> = Promise.resolve()
     await act(async () => {
-      connecting = pairing.current().connectWithCredentials('Ab12Cd', 'password')
+      connecting = pairing.current().connectWithCredentials('Ab12Cd', 'password', '')
     })
 
     // Leaving cancels the pairing, which fails the connect

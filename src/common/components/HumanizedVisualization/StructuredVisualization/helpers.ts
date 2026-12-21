@@ -6,6 +6,8 @@ import type {
 import { getRowCall, getRowLabel, getRowValues } from '@ambire-common/libs/humanizer/utils'
 import { zeroAddress } from 'viem'
 
+import type { TextType } from '@common/components/Text'
+
 // The plain-text form of the rendered intent (e.g. "Swap"), for label
 // comparisons/heuristics/non-rich surfaces. The leading part is an `action` for
 // the plain form and for any interpolated intent that starts with literal text,
@@ -19,7 +21,16 @@ export const hasVisualizationContent = (item?: HumanizerStructuredVisualization)
   !!item && (!!item.intent.length || !!item.fields.length)
 
 /** Keeps the visualization text compact in layouts shared by mobile and the side panel. */
-export const MOBILE_VISUALIZATION_TEXT_SIZE = 14
+export const MOBILE_VISUALIZATION_TEXT_TYPE: TextType = 'body'
+
+/** The type one step bigger than the text of a visualization, for its title */
+export const getTitleTextType = (textType: TextType): TextType => {
+  if (textType === 'caption') return 'body'
+  if (textType === 'body') return 'rowTitle'
+  if (textType === 'rowTitle') return 'heading'
+
+  return textType
+}
 
 /**
  * Test ID of a humanized row, built from its label in kebab case, such as `visualization-row-spender`.

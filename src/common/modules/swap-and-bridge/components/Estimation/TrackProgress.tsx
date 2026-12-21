@@ -257,12 +257,7 @@ const TrackProgress: FC<Props> = ({ activeRoute, handleClose }) => {
               </View>
               <View>
                 {!!lastCompletedRoute.route?.serviceTime && (
-                  <Text
-                    fontSize={12}
-                    weight="medium"
-                    appearance="secondaryText"
-                    style={text.center}
-                  >
+                  <Text type="caption" appearance="secondaryText" style={text.center}>
                     {t('Time: {{time}}', {
                       time: getIsBridgeRoute(lastCompletedRoute.route)
                         ? `~ ${formatTime(lastCompletedRoute.route?.serviceTime)}`

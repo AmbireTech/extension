@@ -129,7 +129,7 @@ const MandatoryOtaUpdateModal = () => {
     if (hasDownloadFailed) {
       return (
         <View style={spacings.mbLg}>
-          <Text fontSize={14} appearance="warningText" style={[spacings.mbLg, text.center]}>
+          <Text appearance="warningText" style={[spacings.mbLg, text.center]}>
             {t("The update couldn't be downloaded. Check your internet connection and try again.")}
           </Text>
           <Button
@@ -153,7 +153,7 @@ const MandatoryOtaUpdateModal = () => {
     return (
       <View style={spacings.mbLg}>
         <DappProgressBar progress={downloadProgress} style={spacings.mbSm} />
-        <Text fontSize={12} appearance="secondaryText" style={text.center}>
+        <Text type="caption" appearance="secondaryText" style={text.center}>
           {t('Downloading the update... {{percent}}%', {
             percent: Math.round(downloadProgress * 100)
           })}
@@ -170,7 +170,7 @@ const MandatoryOtaUpdateModal = () => {
       shouldBeClosableOnDrag={false}
     >
       <ModalHeader title={t('Update required')} style={spacings.mbLg} />
-      <Text fontSize={14} style={[spacings.mbLg, text.center]}>
+      <Text style={[spacings.mbLg, text.center]}>
         {t('Ambire needs an update to keep working. This update is required and can’t be skipped.')}
       </Text>
       {renderStatus()}

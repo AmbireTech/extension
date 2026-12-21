@@ -137,10 +137,10 @@ const MaxPrivacyTab = () => {
     <View>
       <View style={[flexbox.alignCenter, spacings.mbLg]}>
         <PrivacyIconCircle />
-        <Text fontSize={20} weight="semiBold" style={spacings.mbMi}>
+        <Text type="title" style={spacings.mbMi}>
           {t('Max privacy')}
         </Text>
-        <Text fontSize={14} appearance="secondaryText" style={text.center}>
+        <Text appearance="secondaryText" style={text.center}>
           {t('Ethereum only. No other network or service until you turn it on.')}
         </Text>
       </View>
@@ -154,15 +154,13 @@ const MaxPrivacyTab = () => {
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
             <NetworkIcon id={ETHEREUM_CHAIN_ID.toString()} name="Ethereum" size={28} />
             <View style={[flexbox.flex1, spacings.mlSm]}>
-              <Text fontSize={14} weight="medium">
-                Ethereum
-              </Text>
-              <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+              <Text type="rowTitle">Ethereum</Text>
+              <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
                 {stillShared.connection}
               </Text>
             </View>
           </View>
-          <Text fontSize={12} appearance="secondaryText" style={spacings.mbSm}>
+          <Text type="rowSubtitle" appearance="secondaryText" style={spacings.mbSm}>
             {stillShared.description}
           </Text>
           <Button
@@ -179,13 +177,11 @@ const MaxPrivacyTab = () => {
           <>
             <View style={{ height: 1, backgroundColor: theme.separator }} />
             <View style={spacings.pvSm}>
-              <Text fontSize={14} weight="medium">
-                {t('MEV protection')}
-              </Text>
-              <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+              <Text type="rowTitle">{t('MEV protection')}</Text>
+              <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
                 {mevProtectionServiceName}
               </Text>
-              <Text fontSize={12} appearance="secondaryText" style={spacings.mtTy}>
+              <Text type="caption" appearance="secondaryText" style={spacings.mtTy}>
                 {t(
                   "Your Ethereum transactions are sent through this service, so it can see them and your IP address. Turn off MEV protection in Ethereum's network settings to stop this."
                 )}
@@ -194,7 +190,7 @@ const MaxPrivacyTab = () => {
           </>
         )}
       </PrivacyInfoCard>
-      <Text fontSize={12} appearance="secondaryText" style={spacings.mtSm}>
+      <Text type="caption" appearance="secondaryText" style={spacings.mtSm}>
         {t(
           'New features that need other services start off too. Turn on what you need in Custom, any time.'
         )}

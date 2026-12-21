@@ -349,19 +349,19 @@ const AccountSelect = ({ dappToConnect, dappToManage, isOpen, setIsOpen }: Props
           }
         ]}
       >
-        <Text fontSize={14} appearance="secondaryText" style={{ lineHeight: 20 }}>
+        <Text appearance="secondaryText">
           {/* Names the account like its badge does */}
           {dappToManage?.isConnected ? (
             <Trans
               i18nKey="You can change the connected account or limit which accounts <bold>{{appName}}</bold> can see."
               values={{ appName: dapp.name }}
-              components={{ bold: <Text fontSize={14} weight="semiBold" /> }}
+              components={{ bold: <Text weight="semiBold" /> }}
             />
           ) : (
             <Trans
               i18nKey="You can change the selected account or limit which accounts <bold>{{appName}}</bold> can see."
               values={{ appName: dapp.name }}
-              components={{ bold: <Text fontSize={14} weight="semiBold" /> }}
+              components={{ bold: <Text weight="semiBold" /> }}
             />
           )}
         </Text>

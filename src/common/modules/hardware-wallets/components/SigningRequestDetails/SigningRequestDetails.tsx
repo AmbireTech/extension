@@ -44,14 +44,14 @@ const HashBlock = React.memo(function HashBlock({ hash }: { hash: VerificationHa
     <View style={spacings.mbTy}>
       <MonoBox>
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
-          <Text fontSize={12} weight="medium" appearance="secondaryText">
+          <Text type="caption" weight="medium" appearance="secondaryText">
             {t(hash.label)}
           </Text>
           <CopyText text={hash.value} iconSize={16} iconColor={theme.secondaryText} />
         </View>
         <MonoText style={spacings.mtMi}>{hash.value}</MonoText>
         {!!hash.note && (
-          <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
+          <Text type="caption" appearance="secondaryText" style={spacings.mtMi}>
             {t(hash.note)}
           </Text>
         )}
@@ -69,12 +69,9 @@ const SafeHashFormula = React.memo(function SafeHashFormula({
 
   return (
     <View style={spacings.mtMi}>
-      <MonoText style={{ fontSize: 11 }}>
-        {t('Safe hash = keccak256(0x1901 ‖ Domain hash ‖ Message hash)')}
-      </MonoText>
+      <MonoText>{t('Safe hash = keccak256(0x1901 ‖ Domain hash ‖ Message hash)')}</MonoText>
       <Text
-        fontSize={12}
-        weight="medium"
+        type="caption"
         appearance={formula.isMatch ? 'successText' : 'errorText'}
         style={spacings.mtMi}
       >
@@ -97,9 +94,7 @@ const CheckRow = React.memo(function CheckRow({ check }: { check: SafeTransactio
       ) : (
         <WarningIcon width={16} height={16} color={theme.warningDecorative} />
       )}
-      <Text fontSize={14} style={[flexbox.flex1, spacings.mlTy]}>
-        {t(check.label)}
-      </Text>
+      <Text style={[flexbox.flex1, spacings.mlTy]}>{t(check.label)}</Text>
     </View>
   )
 })
@@ -177,7 +172,7 @@ const SigningRequestDetailsContent = ({
       <MonoBox>
         <MonoText>{signingRequest.signerAddr}</MonoText>
       </MonoBox>
-      <Text fontSize={12} appearance="secondaryText" style={spacings.mtMi}>
+      <Text type="caption" appearance="secondaryText" style={spacings.mtMi}>
         {signerNote}
       </Text>
     </>
@@ -190,7 +185,7 @@ const SigningRequestDetailsContent = ({
         <HashBlock key={hash.id} hash={hash} />
       ))}
       {!!missingHashReason && (
-        <Text fontSize={12} appearance="secondaryText">
+        <Text type="caption" appearance="secondaryText">
           {t(missingHashReason)}
         </Text>
       )}
@@ -272,7 +267,7 @@ const SigningRequestDetailsContent = ({
         <View
           style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifyCenter, spacings.pvTy]}
         >
-          <Text fontSize={14} weight="medium" appearance="secondaryText" style={spacings.mrTy}>
+          <Text type="label" appearance="secondaryText" style={spacings.mrTy}>
             {isExpanded ? t('Hide verification details') : t('Show verification details')}
           </Text>
           {isExpanded ? <ChevronUpIcon /> : <ChevronDownIcon />}

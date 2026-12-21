@@ -173,7 +173,7 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
 
     if (!depositViews.length)
       return (
-        <Text fontSize={14} appearance="secondaryText">
+        <Text appearance="secondaryText">
           {t(
             'None of your {{symbol}} deposits are being verified, so there is nothing to take back.',
             {
@@ -205,12 +205,10 @@ const PrivacyPoolsRagequitSheet: FC<Props> = ({
       backgroundColor="primaryBackground"
     >
       <SheetHeaderRow style={spacings.mbTy}>
-        <Text fontSize={18} weight="semiBold">
-          {t('Rage quit')}
-        </Text>
+        <Text type="title">{t('Rage quit')}</Text>
       </SheetHeaderRow>
 
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
+      <Text appearance="secondaryText" style={spacings.mb}>
         {t('Cancel a deposit and return the full amount to the account it was sent from.')}
       </Text>
       {renderList()}

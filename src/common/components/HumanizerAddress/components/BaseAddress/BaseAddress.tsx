@@ -53,6 +53,7 @@ const BaseAddress: FC<Props> = ({
     flexShrink: 1,
     ...(isWeb ? { wordBreak: 'break-all' } : {})
   }
+  // A name is medium at every text type, like the token amounts next to it in a visualization
   const textWeight = isDisplayingPlainAddress ? 'mono_regular' : 'medium'
   const textAppearance = verification === 'BLACKLISTED' ? 'errorText' : 'primaryText'
   const handleInlineExplorerPress = useCallback(
@@ -89,8 +90,8 @@ const BaseAddress: FC<Props> = ({
           {({ hovered }: any) => (
             <>
               <Text
+                type="label"
                 weight={textWeight}
-                fontSize={14}
                 appearance={textAppearance}
                 underline={hovered}
                 selectable
@@ -114,8 +115,8 @@ const BaseAddress: FC<Props> = ({
         </Pressable>
       ) : (
         <Text
+          type="label"
           weight={textWeight}
-          fontSize={14}
           appearance={textAppearance}
           selectable
           style={textStyle}

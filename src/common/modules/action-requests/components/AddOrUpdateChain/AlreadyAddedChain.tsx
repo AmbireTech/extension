@@ -36,12 +36,10 @@ const AlreadyAddedChain = ({ networkAlreadyAdded, successStateText }: AlreadyAdd
         ]}
       >
         <SuccessAnimation style={spacings.mbLg} size={96} />
-        <Text fontSize={20} weight="medium" style={spacings.mb}>
+        <Text type="title" style={spacings.mb}>
           {networkAlreadyAdded.name} {t('Network')}
         </Text>
-        <Text fontSize={16} appearance="secondaryText">
-          {successStateText}
-        </Text>
+        <Text appearance="secondaryText">{successStateText}</Text>
       </View>
     </View>
   )

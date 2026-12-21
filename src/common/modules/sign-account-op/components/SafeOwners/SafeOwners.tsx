@@ -99,7 +99,7 @@ const SafeOwnerAddress = React.memo(function SafeOwnerAddress({
         <HumanizerAddress
           address={address}
           chainId={chainId}
-          fontSize={16}
+          type="rowTitle"
           numberOfLines={1}
           hideActions
           actionsMode="inline"
@@ -293,11 +293,7 @@ const SafeOwners = ({
 
   return (
     <View style={[style, isWeb ? ({ cursor: 'default' } as any) : undefined]}>
-      <Text
-        fontSize={16}
-        weight="semiBold"
-        style={{ textAlign: 'center', ...spacings.mb, ...spacings.mtMi }}
-      >
+      <Text type="sectionHeading" style={{ textAlign: 'center', ...spacings.mb, ...spacings.mtMi }}>
         {t(`${threshold} out of ${owners.length} signatures required:`)}
       </Text>
       <ScrollableWrapper

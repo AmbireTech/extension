@@ -73,7 +73,7 @@ const ImportMethodButton = React.memo(
               color={iconColor || theme.iconPrimary}
             />
           </View>
-          <Text style={spacings.mlSm} fontSize={16} weight="medium">
+          <Text type="rowTitle" style={spacings.mlSm}>
             {t(title)}
           </Text>
         </View>

@@ -75,7 +75,7 @@ const ManageTokensSettingsScreen = () => {
     () => ({
       value: ALL_NETWORKS_FILTER,
       label: (
-        <Text weight="medium" fontSize={12} numberOfLines={1}>
+        <Text type="label" numberOfLines={1}>
           {t('All networks')}
         </Text>
       ),
@@ -90,7 +90,7 @@ const ManageTokensSettingsScreen = () => {
       ...networks.map((network: Network) => ({
         value: network.name,
         label: (
-          <Text weight="medium" fontSize={12} numberOfLines={1}>
+          <Text type="label" numberOfLines={1}>
             {network.name}
           </Text>
         ),
@@ -197,7 +197,6 @@ const ManageTokensSettingsScreen = () => {
             <Text
               testID="you-dont-have-any-text"
               appearance="secondaryText"
-              fontSize={14}
               style={[spacings.pvXl, text.center]}
             >
               {search || networkFilter !== ALL_NETWORKS_FILTER
@@ -209,7 +208,6 @@ const ManageTokensSettingsScreen = () => {
             <Text
               testID="you-dont-have-any-text"
               appearance="secondaryText"
-              fontSize={14}
               style={[spacings.pvXl, text.center]}
             >
               {search || networkFilter !== ALL_NETWORKS_FILTER

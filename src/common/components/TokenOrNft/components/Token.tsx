@@ -11,7 +11,7 @@ import { isUnlimitedAmount } from '@ambire-common/utils/numbers/isUnlimitedAmoun
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import HumanizerAddress from '@common/components/HumanizerAddress'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import TokenIcon from '@common/components/TokenIcon'
 import { isMobile } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
@@ -23,7 +23,7 @@ interface Props {
   amount: bigint
   /** Shown in place of the amount, e.g. "Unlimited" for "Unlimited USDC" */
   amountLabel?: string
-  textSize?: number
+  textType?: TextType
   tokenInfo?: {
     decimals: number
     symbol: string
@@ -40,7 +40,7 @@ const InnerToken: FC<Props> = ({
   address,
   amount,
   amountLabel,
-  textSize = 16,
+  textType = 'rowTitle',
   tokenInfo,
   network,
   sizeMultiplierSize = 1,
@@ -102,10 +102,10 @@ const InnerToken: FC<Props> = ({
   }, [amountLabel, shouldDisplayUnlimitedAmount, shouldDisplayALotOf, formattedAmount, t])
   // The label, "unlimited" and "a lot of" are much wider than a number, so downsize them on
   // mobile to leave room for the token symbol next to them
-  const amountTextSize =
+  const amountTextType: TextType =
     isMobile && (!!amountLabel || shouldDisplayUnlimitedAmount || shouldDisplayALotOf)
-      ? Math.max(textSize - 2, 10)
-      : textSize
+      ? 'caption'
+      : textType
   const amountTooltipId = useMemo(
     () =>
       shouldDisplayUnlimitedAmount
@@ -118,14 +118,14 @@ const InnerToken: FC<Props> = ({
     <>
       {BigInt(amount) > BigInt(0) ? (
         <Text
-          fontSize={textSize}
+          type={textType}
           weight="medium"
           appearance="primaryText"
           style={{ maxWidth: '100%', ...(isMobile ? spacings.mrMi : {}) }}
         >
           <Text
-            fontSize={amountTextSize}
-            weight={shouldDisplayUnlimitedAmount ? undefined : 'medium'}
+            type={amountTextType}
+            weight={shouldDisplayUnlimitedAmount ? 'regular' : 'medium'}
             appearance={
               shouldDisplayUnlimitedAmount || shouldDisplayALotOf ? 'warningText' : 'primaryText'
             }
@@ -142,7 +142,7 @@ const InnerToken: FC<Props> = ({
             !shouldDisplayALotOf &&
             !tokenInfo?.decimals && (
               <Text
-                fontSize={textSize}
+                type={textType}
                 weight="medium"
                 appearance="primaryText"
                 style={{ maxWidth: '100%', ...spacings.mrTy }}
@@ -176,7 +176,7 @@ const InnerToken: FC<Props> = ({
               withNetworkIcon={false}
             />
             <Text
-              fontSize={textSize}
+              type={textType}
               weight="medium"
               appearance="primaryText"
               underline={canOpenExplorer && hovered}
@@ -188,7 +188,7 @@ const InnerToken: FC<Props> = ({
               {tokenInfo?.symbol || (
                 <HumanizerAddress
                   chainId={chainId}
-                  fontSize={textSize}
+                  type={textType}
                   address={address}
                   hideLogo
                   isToken

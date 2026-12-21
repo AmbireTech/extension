@@ -1,4 +1,4 @@
-import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
+import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings, { SPACING, SPACING_SM } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
@@ -11,7 +11,6 @@ interface Style {
   amountColumn: ViewStyle
   actionColumn: ViewStyle
   ragequitButton: ViewStyle
-  ragequitButtonText: TextStyle
 }
 
 const getStyles = (theme: ThemeProps) =>
@@ -32,8 +31,7 @@ const getStyles = (theme: ThemeProps) =>
     fromColumn: { flex: 1, minWidth: 0 },
     amountColumn: { width: 100, alignItems: 'center' },
     actionColumn: { flex: 1, alignItems: 'flex-end' },
-    ragequitButton: { width: 116, height: 40, paddingHorizontal: SPACING },
-    ragequitButtonText: { fontSize: 12, lineHeight: 24 }
+    ragequitButton: { width: 116, height: 40, paddingHorizontal: SPACING }
   })
 
 export default getStyles

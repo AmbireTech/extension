@@ -65,6 +65,28 @@ export class DappRequestPage extends BasePage {
   }
 
   /**
+   * Opens a waiting request from the list of pending requests, by its title there. Does nothing
+   * but close the list when the request is already on screen.
+   */
+  async openPendingRequest(requestWindow: Page, requestTitle: string) {
+    await requestWindow.getByRole('button', { name: 'See all' }).click()
+    await requestWindow.getByRole('button', { name: `Open ${requestTitle}`, exact: true }).click()
+  }
+
+  /**
+   * Rejects from the sheet that shows when the app on screen has more than one request waiting.
+   * Does not wait for the window to close, as it stays open while other requests wait.
+   */
+  async rejectWithOption(
+    requestWindow: Page,
+    optionTestID: string,
+    rejectButtonTestID: string = selectors.actionRequestRejectButton
+  ) {
+    await requestWindow.getByTestId(rejectButtonTestID).click()
+    await clickButtonThatClosesWindow(requestWindow.getByTestId(optionTestID))
+  }
+
+  /**
    * Rejects the request on screen, picking "only this one" when the wallet offers more options.
    * Uses the reject button of the standard footer unless the screen has its own.
    */

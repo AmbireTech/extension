@@ -32,14 +32,12 @@ const AccountOpHistory: FC<{ network?: Network; account: Account; sessionId: str
       >
         <Trans>
           <Text style={text.center}>
-            <Text fontSize={16}>{'No transactions history for\n'}</Text>
-            <Text fontSize={16} weight="medium">
+            <Text>{'No transactions history for\n'}</Text>
+            <Text weight="medium">
               {`${account.preferences.label} (${shortenAddress(account.addr, 10)})`}
             </Text>
-            <Text fontSize={16}>{' on '}</Text>
-            <Text fontSize={16} weight="medium">
-              {network?.name}
-            </Text>
+            <Text>{' on '}</Text>
+            <Text weight="medium">{network?.name}</Text>
           </Text>
         </Trans>
       </View>

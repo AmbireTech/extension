@@ -11,7 +11,7 @@ import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 
 import NetworkStatusesHeader from './NetworkStatusesHeader'
-import NetworkStatusRow from './NetworkStatusRow'
+import NetworkStatusRow, { TOTAL_TIME_COLUMN_FLEX } from './NetworkStatusRow'
 import PrivacyPoolsNetworkStatuses from './PrivacyPoolsNetworkStatuses'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
@@ -48,7 +48,7 @@ const NetworkStatusesBottomSheet = ({ sheetRef, closeBottomSheet }: Props) => {
 
   const portfolioColumns = useMemo(
     () => [
-      { label: t('Total Time'), flex: 1.5 },
+      { label: t('Total Time'), flex: TOTAL_TIME_COLUMN_FLEX },
       { label: t('Discovery'), flex: 1 },
       { label: t('Prices'), flex: 1 },
       { label: t('Deployless'), flex: 1 }
@@ -136,9 +136,7 @@ const NetworkStatusesBottomSheet = ({ sheetRef, closeBottomSheet }: Props) => {
       HeaderComponent={tableHeader}
     >
       <SheetHeaderRow style={spacings.mbLg}>
-        <Text fontSize={20} weight="semiBold">
-          {t('Network Statuses')}
-        </Text>
+        <Text type="title">{t('Network Statuses')}</Text>
       </SheetHeaderRow>
       {tableRows}
     </BottomSheet>

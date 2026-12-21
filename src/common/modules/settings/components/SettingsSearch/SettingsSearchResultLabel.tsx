@@ -17,10 +17,10 @@ const SettingsSearchResultLabel: FC<{ result: SettingsSearchResult }> = ({ resul
   return (
     <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
       <View style={[flexbox.flex1, spacings.prTy]}>
-        <Text fontSize={14} weight="medium" numberOfLines={1}>
+        <Text type="rowTitle" numberOfLines={1}>
           {result.title}
         </Text>
-        <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+        <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
           {result.pageLabel}
         </Text>
       </View>

@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { View, ViewStyle } from 'react-native'
-import { TextProps } from 'react-native-svg'
 
 import AccountData from '@common/components/AccountData'
 import AccountDataDetailed from '@common/components/AccountDataDetailed'
 import AmbireLogoHorizontalWithOG from '@common/components/AmbireLogoHorizontalWithOG'
-import Text from '@common/components/Text'
+import Text, { Props as TextProps } from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import { titleChangeEventStream } from '@common/hooks/useNavigation'
 import useRoute from '@common/hooks/useRoute'
@@ -74,8 +73,7 @@ const Title = ({ children, ...rest }: { children: React.ReactNode } & TextProps)
   return (
     <Text
       {...rest}
-      fontSize={isMobile ? 18 : 20}
-      weight="medium"
+      type="title"
       style={[
         {
           display: 'flex'

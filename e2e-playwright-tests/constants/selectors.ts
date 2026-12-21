@@ -423,6 +423,7 @@ const selectors = {
     `visualization-row-${label.trim().toLowerCase().split(' ').filter(Boolean).join('-')}`, // a humanized row, by its label
   clearSigningAddress: (address: string) => `visualization-address-${address.toLowerCase()}`, // a humanized address, by its full address
   rejectRequestOptionCurrent: 'reject-request-option-current',
+  rejectRequestOptionAll: 'reject-request-option-all', // every waiting request of the app on screen
   transactionCallDyn: (index: number) => `recipient-address-${index}`, // one card per call on the sign transaction screen
   // Every card of a call on the sign transaction screen, to count them
   transactionCalls: '[data-testid^="recipient-address-"]',

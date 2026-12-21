@@ -52,16 +52,11 @@ const Completed: FC<CompletedProps> = ({
   return (
     <View style={flexbox.alignCenter}>
       <SuccessAnimation style={spacings.mbSm} isLoading={isLoading} />
-      <Text
-        fontSize={20}
-        weight="medium"
-        style={titleSecondary ? spacings.mbTy : spacings.mbXl}
-        testID="txn-status"
-      >
+      <Text type="title" style={titleSecondary ? spacings.mbTy : spacings.mbXl} testID="txn-status">
         {title}
       </Text>
       {!!titleSecondary && (
-        <Text weight="medium" appearance="secondaryText" style={spacings.mbXl}>
+        <Text appearance="secondaryText" style={spacings.mbXl}>
           {titleSecondary}
         </Text>
       )}
@@ -80,8 +75,7 @@ const Completed: FC<CompletedProps> = ({
           disabled={isLoading}
         >
           <Text
-            weight="medium"
-            fontSize={12}
+            type="label"
             style={{
               textDecorationLine: 'underline',
               textDecorationColor: theme.primaryAccent,

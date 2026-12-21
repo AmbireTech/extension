@@ -83,7 +83,7 @@ const PrivateKeyExport: FC<Props> = ({ privateKey, blurred, setBlurred, openConf
             ref={blurTargetRef}
             style={[spacings.pv, spacings.ph, { backgroundColor: theme.secondaryBackground }]}
           >
-            <Text testID="private-key-value" fontSize={14} color={theme.secondaryText}>
+            <Text testID="private-key-value" color={theme.secondaryText}>
               {/* Before the key is revealed, render a dummy hex so the blur (CSS filter on web,
                   BlurView on native) has something to obscure instead of showing a flat solid box */}
               {privateKey || PLACEHOLDER_PRIVATE_KEY}

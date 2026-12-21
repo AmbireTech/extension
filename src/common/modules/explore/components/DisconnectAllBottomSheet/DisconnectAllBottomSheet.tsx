@@ -38,11 +38,11 @@ const DisconnectAllBottomSheet = forwardRef<DisconnectAllBottomSheetHandle>((_, 
   return (
     <BottomSheet id="disconnect-all" sheetRef={sheetRef} closeBottomSheet={close} type="modal">
       <SheetHeaderRow style={spacings.mbSm}>
-        <Text weight="semiBold" fontSize={18} style={text.center}>
+        <Text type="title" style={text.center}>
           {t('Disconnect all apps?')}
         </Text>
       </SheetHeaderRow>
-      <Text appearance="secondaryText" fontSize={14} style={spacings.mb}>
+      <Text appearance="secondaryText" style={spacings.mb}>
         {t('This disconnects every connected app. You can reconnect them at any time.')}
       </Text>
       <View

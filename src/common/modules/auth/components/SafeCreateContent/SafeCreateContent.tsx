@@ -22,7 +22,7 @@ const SafeCreateContent = ({ safeCreate, subtitleStyle }: Props) => {
 
   return (
     <>
-      <Text fontSize={14} appearance="secondaryText" style={[spacings.mbTy, subtitleStyle]}>
+      <Text appearance="secondaryText" style={[spacings.mbTy, subtitleStyle]}>
         {t(
           'Set the signer wallets of your Safe account and how many need to confirm to execute a valid transaction.'
         )}

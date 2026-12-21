@@ -117,7 +117,7 @@ const SettingsLink: FC<Props> = ({
             />
           </View>
         ) : null}
-        <Text style={[Icon && spacings.mlSm, isMobile && { lineHeight: 24 }]} weight="medium">
+        <Text type="rowTitle" style={Icon && spacings.mlSm}>
           {t(label)}
         </Text>
       </View>

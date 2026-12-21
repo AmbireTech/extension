@@ -241,7 +241,7 @@ const SafeActivationBottomSheet: FC<Props> = ({
             >
               <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}>
                 <NetworkIcon id={chainId} size={36} />
-                <Text style={[flexbox.flex1, spacings.mlSm]} fontSize={16} weight="medium">
+                <Text type="rowTitle" style={[flexbox.flex1, spacings.mlSm]}>
                   {network.name}
                 </Text>
                 {state?.isDeployed && <Badge type="success" text={t('Active')} />}
@@ -262,7 +262,7 @@ const SafeActivationBottomSheet: FC<Props> = ({
                 )}
               </View>
               {!!rowState?.error && !state?.isDeployed && (
-                <Text fontSize={12} appearance="errorText" style={spacings.mbSm}>
+                <Text type="caption" appearance="errorText" style={spacings.mbSm}>
                   {deploymentErrorTexts[rowState.error]}
                 </Text>
               )}

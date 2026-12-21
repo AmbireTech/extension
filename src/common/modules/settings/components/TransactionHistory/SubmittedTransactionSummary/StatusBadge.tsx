@@ -7,25 +7,25 @@ import Badge from '@common/components/Badge'
 import Text from '@common/components/Text'
 import spacings from '@common/styles/spacings'
 
-type Props = { status?: AccountOpStatus; textSize: number }
+type Props = { status?: AccountOpStatus }
 
-const StatusBadge: FC<Props> = ({ status, textSize }) => {
+const StatusBadge: FC<Props> = ({ status }) => {
   const { t } = useTranslation()
 
   switch (status) {
     case AccountOpStatus.Failure:
-      return <Badge type="error" weight="medium" text={t('Failed')} withRightSpacing />
+      return <Badge type="error" text={t('Failed')} withRightSpacing />
 
     case AccountOpStatus.Success:
-      return <Badge type="success" weight="medium" text={t('Confirmed')} withRightSpacing />
+      return <Badge type="success" text={t('Confirmed')} withRightSpacing />
 
     case AccountOpStatus.BroadcastedButNotConfirmed:
-      return <Badge type="info" weight="medium" text={t('Pending')} withRightSpacing />
+      return <Badge type="info" text={t('Pending')} withRightSpacing />
 
     case AccountOpStatus.BroadcastButStuck:
       return (
         <View style={spacings.mrTy}>
-          <Text fontSize={textSize} appearance="errorText" weight="semiBold">
+          <Text type="badge" appearance="errorText">
             {t('Not found')}
           </Text>
         </View>
@@ -34,7 +34,7 @@ const StatusBadge: FC<Props> = ({ status, textSize }) => {
     case AccountOpStatus.UnknownButPastNonce:
       return (
         <View style={spacings.mrTy}>
-          <Text fontSize={textSize} appearance="errorText" weight="semiBold">
+          <Text type="badge" appearance="errorText">
             {t('Replaced by fee (RBF)')}
           </Text>
         </View>
@@ -43,16 +43,14 @@ const StatusBadge: FC<Props> = ({ status, textSize }) => {
     case AccountOpStatus.Rejected:
       return (
         <View style={spacings.mrTy}>
-          <Text fontSize={textSize} appearance="errorText" weight="semiBold">
+          <Text type="badge" appearance="errorText">
             {t('Failed to send')}
           </Text>
         </View>
       )
 
     case AccountOpStatus.PartiallyComplete:
-      return (
-        <Badge type="warning" weight="medium" text={t('Partially Completed')} withRightSpacing />
-      )
+      return <Badge type="warning" text={t('Partially Completed')} withRightSpacing />
 
     default:
       return null

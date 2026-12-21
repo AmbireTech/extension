@@ -50,6 +50,7 @@ const SignMessageScreen = () => {
     handleQrSigningFlowOnBackPressed,
     handleQrSigningFlowOnRejectPressed,
     setSigner,
+    signWithKey,
     signWithDefaultSignerIfPossible,
     resolveButtonText,
     handleDismissLedgerConnectModal,
@@ -112,7 +113,7 @@ const SignMessageScreen = () => {
                   key={userRequest.id}
                   account={account}
                   isSignLoading={signStatus === 'LOADING'}
-                  onSign={setSigner}
+                  onSign={signWithKey}
                   chainId={userRequest.meta.chainId.toString()}
                   signed={signMessageState.signed || []}
                   importedKeys={selectedAccountKeyStoreKeys}

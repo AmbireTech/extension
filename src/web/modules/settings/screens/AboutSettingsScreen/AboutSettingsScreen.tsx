@@ -69,7 +69,7 @@ const AboutSettingsScreen = () => {
           <OpenIcon />
         </Pressable>
       </ControlOption>
-      <Text fontSize={20} weight="medium" style={spacings.mb}>
+      <Text type="heading" style={spacings.mb}>
         {t('Follow us on')}
       </Text>
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -93,11 +93,7 @@ const AboutSettingsScreen = () => {
                   style={spacings.mrSm}
                   color={hovered ? theme.iconPrimary : theme.iconPrimary}
                 />
-                <Text
-                  fontSize={14}
-                  weight="medium"
-                  appearance={hovered ? 'primaryText' : 'secondaryText'}
-                >
+                <Text type="label" appearance={hovered ? 'primaryText' : 'secondaryText'}>
                   {label}
                 </Text>
               </>

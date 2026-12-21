@@ -112,7 +112,7 @@ const AccountPersonalizeScreen = () => {
 
   const listEmpty = useMemo(
     () => (
-      <Text appearance="secondaryText" weight="medium" style={text.center}>
+      <Text appearance="secondaryText" style={text.center}>
         {noAccountsText}
       </Text>
     ),
@@ -132,9 +132,8 @@ const AccountPersonalizeScreen = () => {
                 style={{ ...spacings.mb2Xl, ...flexbox.alignSelfCenter, ...spacings.mt }}
               />
               <Text
+                type="hero"
                 testID="added-successfully-text"
-                weight="medium"
-                fontSize={20}
                 style={{ alignSelf: 'center', ...spacings.mbXl }}
               >
                 {removedAccounts.length || (!!addedAccounts?.length && hasNoNewAccounts)
@@ -182,7 +181,7 @@ const AccountPersonalizeScreen = () => {
                   </View>
                 )}
               </ScrollView>
-              <Text appearance="secondaryText" weight="medium" style={text.center}>
+              <Text appearance="secondaryText" style={text.center}>
                 {t('You can access your accounts from the dashboard via the extension icon.')}
               </Text>
             </Panel>
@@ -208,7 +207,7 @@ const AccountPersonalizeScreen = () => {
               <View style={spacings.mbXl}>
                 <AccountsLoadingAnimation />
               </View>
-              <Text fontSize={20} weight="semiBold" style={[text.center, spacings.mbSm]}>
+              <Text type="title" style={[text.center, spacings.mbSm]}>
                 {t('Loading accounts')}
               </Text>
               <DotsLoadingAnimation />
@@ -218,7 +217,7 @@ const AccountPersonalizeScreen = () => {
               {!!introText && (
                 <Text
                   testID="personalize-accounts-header"
-                  fontSize={14}
+                  type="body"
                   appearance="secondaryText"
                   style={[spacings.phTy, spacings.mbSm]}
                 >

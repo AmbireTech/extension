@@ -45,7 +45,7 @@ const NameServicesControlOption = () => {
         testID="name-services-setting"
       >
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-          <Text fontSize={14} appearance="secondaryText" style={spacings.mrSm}>
+          <Text appearance="secondaryText" style={spacings.mrSm}>
             {summary}
           </Text>
           <ChevronRightIcon />

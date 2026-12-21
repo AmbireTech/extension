@@ -121,10 +121,8 @@ const SafeCreateSummary = () => {
 
       <View style={[styles.card, spacings.mtLg]}>
         <View style={styles.row}>
-          <Text fontSize={14} appearance="secondaryText">
-            {t('Approvals needed')}
-          </Text>
-          <Text fontSize={14} weight="semiBold" testID="safe-create-summary-approvals">
+          <Text appearance="secondaryText">{t('Approvals needed')}</Text>
+          <Text type="label" testID="safe-create-summary-approvals">
             {t('{{requiredConfirmations}} of {{ownersCount}} owners', {
               requiredConfirmations: safeCreateDraft.requiredConfirmations,
               ownersCount: owners.length
@@ -133,12 +131,8 @@ const SafeCreateSummary = () => {
         </View>
         <View style={styles.divider} />
         <View style={styles.row}>
-          <Text fontSize={14} appearance="secondaryText">
-            {t('Safe version')}
-          </Text>
-          <Text fontSize={14} weight="semiBold">
-            {NEW_SAFE_VERSION}
-          </Text>
+          <Text appearance="secondaryText">{t('Safe version')}</Text>
+          <Text type="label">{NEW_SAFE_VERSION}</Text>
         </View>
       </View>
 
@@ -174,13 +168,13 @@ const SafeCreateSummary = () => {
             <View style={styles.networksIcon}>
               <GlobeIcon width={18} height={18} color={theme.iconPrimary} />
             </View>
-            <Text fontSize={14} weight="medium" appearance="secondaryText" style={flexbox.flex1}>
+            <Text type="rowTitle" appearance="secondaryText" style={flexbox.flex1}>
               {t('Not active on any network yet')}
             </Text>
           </>
         )}
       </View>
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mtTy}>
+      <Text appearance="secondaryText" style={spacings.mtTy}>
         {activeChainIds.length
           ? t('Activate it on more networks from the dashboard.')
           : t('Activate it on the networks you want from the dashboard.')}

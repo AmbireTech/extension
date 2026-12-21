@@ -84,7 +84,7 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
         )}
         <Text
           testID={isCollection ? 'hidden-nft-name' : 'hidden-token-name'}
-          weight="medium"
+          type="rowTitle"
           selectable
           numberOfLines={1}
           ellipsizeMode="tail"

@@ -70,7 +70,7 @@ const OtherTokensSummary = ({ count, onPress, variant, totalUSD }: Props) => {
         >
           <ChevronDownIcon color={theme.secondaryText} />
         </View>
-        <Text appearance="secondaryText" fontSize={14} weight="medium">
+        <Text type="rowTitle" appearance="secondaryText">
           {isSummary
             ? t('{{count}} other {{tokensLabel}}', {
                 count,
@@ -83,7 +83,7 @@ const OtherTokensSummary = ({ count, onPress, variant, totalUSD }: Props) => {
         </Text>
       </View>
       {isSummary && totalUSDFormatted && (
-        <Text fontSize={14} weight="number_bold" color={theme.primaryText}>
+        <Text type="rowTitle" weight="number_bold" color={theme.primaryText}>
           {privateValue(totalUSDFormatted, isPrivacyModeEnabled, 8)}
         </Text>
       )}

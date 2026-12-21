@@ -52,7 +52,7 @@ const SectionAction = React.memo(function SectionAction({ type, text, onPress }:
         hoverStyle
       ]}
     >
-      <Text fontSize={14} weight="medium" appearance="primaryAccent">
+      <Text type="label" appearance="primaryAccent">
         {text}
       </Text>
     </AnimatedPressable>
@@ -128,7 +128,7 @@ const AccountSelectSectionHeader = ({
         >
           <SectionIcon width={16} height={16} color={accentColor} />
         </View>
-        <Text fontSize={14} weight="medium" appearance="secondaryText" numberOfLines={1}>
+        <Text type="sectionHeading" appearance="secondaryText" numberOfLines={1}>
           {isVisibleSection ? t('Visible to the app') : t('Hidden from the app')}
         </Text>
         <View
@@ -138,7 +138,7 @@ const AccountSelectSectionHeader = ({
             { minWidth: 20, height: 20, borderRadius: 10, backgroundColor: accentBackground }
           ]}
         >
-          <Text fontSize={12} weight="semiBold" color={accentColor}>
+          <Text type="badge" color={accentColor}>
             {isAll ? t('All accounts') : count}
           </Text>
         </View>

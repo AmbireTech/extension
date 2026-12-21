@@ -467,8 +467,7 @@ const AmountSlider = ({
       </GestureDetector>
       <View style={styles.percentage}>
         <Text
-          fontSize={12}
-          weight="medium"
+          type="caption"
           appearance="secondaryText"
           style={{ position: 'absolute', textAlign: 'center', width: 34 }}
         >

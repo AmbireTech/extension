@@ -1,7 +1,7 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
+import { getTextTypeStyle } from '@common/components/Text'
 import { isAndroid } from '@common/config/env'
-import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import spacings, { BLOCK_GAP, FIELD_LABEL_GAP } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import { DISABLED_OPACITY, getPillRadius } from '@common/styles/utils/common'
@@ -30,6 +30,8 @@ export const INPUT_WRAPPER_HEIGHT = 50
 /** The height inside the border */
 export const INPUT_HEIGHT = INPUT_WRAPPER_HEIGHT - INPUT_BORDER_WIDTH * 2
 const HINT_LINE_HEIGHT = 18
+// Without its line height, which misaligns a single-line input on iOS
+const { fontSize: FIELD_FONT_SIZE, fontFamily: FIELD_FONT_FAMILY } = getTextTypeStyle('body')
 
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
@@ -47,7 +49,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     input: {
       // Centers the content (used because of the borderBottomWidth)
-      fontSize: 14,
+      fontSize: FIELD_FONT_SIZE,
       ...flexbox.flex1,
       height: INPUT_HEIGHT,
       borderWidth: 0,
@@ -56,9 +58,9 @@ const getStyles = (theme: ThemeProps) =>
     },
     nativeInput: {
       height: '100%',
-      fontFamily: FONT_FAMILIES.REGULAR,
+      fontFamily: FIELD_FONT_FAMILY,
       color: theme.primaryText,
-      fontSize: 14,
+      fontSize: FIELD_FONT_SIZE,
       ...(isAndroid
         ? {
             includeFontPadding: false,

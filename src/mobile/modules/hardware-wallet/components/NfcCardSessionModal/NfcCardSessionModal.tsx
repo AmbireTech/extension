@@ -80,7 +80,7 @@ const NfcCardSessionModal = () => {
 
     return (
       <View style={[flexbox.alignCenter, spacings.pbLg]}>
-        <Text fontSize={14} style={[spacings.mbSm, { textAlign: 'center' }]}>
+        <Text style={[spacings.mbSm, { textAlign: 'center' }]}>
           {step === 'awaiting-tap'
             ? t('Hold your card against the top of your phone.')
             : t('Keep the card in place until this finishes.')}

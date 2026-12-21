@@ -25,12 +25,12 @@ const StatusExplanation: FC<Props> = ({ status, stepName }) => {
       <Tooltip id="status-explanation-tooltip">
         {status === 'dropped' && (
           <View>
-            <Text fontSize={14} appearance="secondaryText" style={spacings.mbMi}>
+            <Text appearance="secondaryText" style={spacings.mbMi}>
               {t(
                 'Dropped transactions are transactions that were initially included in the mempool but were removed before being mined, typically due to higher gas fee transactions replacing them or nonce conflicts.'
               )}
             </Text>
-            <Text fontSize={14} appearance="secondaryText">
+            <Text appearance="secondaryText">
               {t('You can fix this by resubmitting the same transaction with a higher fee.')}
             </Text>
           </View>

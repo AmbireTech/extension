@@ -140,7 +140,7 @@ const SignAccountOpHardwareWalletSigningModal: React.FC<Props> = ({
     >
       {typeof signedTransactionsCount === 'number' ? (
         <View style={[flexbox.alignCenter, flexbox.justifyCenter, spacings.ptLg]}>
-          <Text weight="medium" fontSize={16}>
+          <Text type="rowTitle">
             {signedTransactionsCount} / {accountOp?.calls.length}{' '}
             {signedTransactionsCount === 1 ? 'transaction' : 'transactions'} signed
           </Text>
@@ -156,15 +156,13 @@ const SignAccountOpHardwareWalletSigningModal: React.FC<Props> = ({
 
       {shouldSignAuth ? (
         <View style={[flexbox.alignCenter, flexbox.justifyCenter, spacings.ptLg]}>
-          <Text weight="medium" fontSize={16}>
-            {shouldSignAuth.text}
-          </Text>
+          <Text type="rowTitle">{shouldSignAuth.text}</Text>
         </View>
       ) : null}
 
       {isPaymasterSlow ? (
         <View style={[flexbox.alignCenter, flexbox.justifyCenter, spacings.ptLg]}>
-          <Text fontSize={14} appearance="secondaryText" style={text.center}>
+          <Text appearance="secondaryText" style={text.center}>
             {t('Sending the transaction is taking longer than expected. Please wait...')}
           </Text>
         </View>

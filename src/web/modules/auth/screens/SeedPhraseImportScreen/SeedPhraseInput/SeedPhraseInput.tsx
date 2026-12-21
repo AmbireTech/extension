@@ -108,11 +108,10 @@ const SeedPhraseInput = ({
   const backdrop = useMemo(
     () => (
       <View ref={backdropRef} style={styles.backdrop} pointerEvents="none" aria-hidden>
-        <Text fontSize={14} style={styles.backdropText}>
+        <Text style={styles.backdropText}>
           {tokens.map((token) => (
             <Text
               key={token.startIndex}
-              fontSize={14}
               color={token.isInvalidWord ? theme.errorText : theme.primaryText}
               underline={token.isInvalidWord}
             >

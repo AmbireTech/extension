@@ -15,7 +15,7 @@ import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import Spinner from '@common/components/Spinner'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import usePrevious from '@common/hooks/usePrevious'
@@ -37,7 +37,8 @@ type Props = {
   withRetryButton?: boolean
   handleRetryWithDifferentRpcUrl?: () => void
   hideBackgroundAndBorders?: boolean
-  titleSize?: number
+  /** The text type of the title. Defaults to `heading` */
+  titleTextType?: TextType
   title?: string
   responsiveSizeMultiplier?: number
   withScroll?: boolean
@@ -53,7 +54,7 @@ const NetworkAvailableFeatures = ({
   withRetryButton,
   handleRetryWithDifferentRpcUrl,
   hideBackgroundAndBorders = false,
-  titleSize,
+  titleTextType = 'heading',
   title,
   responsiveSizeMultiplier = 1,
   withScroll = false,
@@ -209,12 +210,7 @@ const NetworkAvailableFeatures = ({
 
   return (
     <Wrapper style={!hideBackgroundAndBorders ? styles.container : undefined}>
-      <Text
-        fontSize={titleSize || 18 * responsiveSizeMultiplier}
-        weight="medium"
-        appearance="infoText"
-        style={[spacings.mb, titleStyle]}
-      >
+      <Text type={titleTextType} appearance="infoText" style={[spacings.mb, titleStyle]}>
         {title || t('Available features')}
       </Text>
       <View>
@@ -232,11 +228,7 @@ const NetworkAvailableFeatures = ({
               >
                 <View style={[spacings.mrSm, feature.level === 'danger' && { marginTop: 3 }]}>
                   {feature.level === 'initial' && (
-                    <Text
-                      fontSize={14 * responsiveSizeMultiplier}
-                      weight="semiBold"
-                      appearance="secondaryText"
-                    >
+                    <Text type="label" appearance="secondaryText">
                       ?
                     </Text>
                   )}
@@ -255,8 +247,7 @@ const NetworkAvailableFeatures = ({
                 </View>
                 <View style={[flexbox.directionRow, flexbox.flex1, flexbox.alignCenter]}>
                   <Text
-                    fontSize={14 * responsiveSizeMultiplier}
-                    weight="medium"
+                    type="label"
                     appearance="secondaryText"
                     style={{
                       marginRight: SPACING_TY,
@@ -272,9 +263,8 @@ const NetworkAvailableFeatures = ({
                         <>
                           {'  '}
                           <Text
-                            weight="medium"
+                            type="label"
                             underline
-                            fontSize={14 * responsiveSizeMultiplier}
                             color={theme.primaryAccent}
                             onPress={handleDeploy}
                           >
@@ -326,7 +316,6 @@ const NetworkAvailableFeatures = ({
                   marginBottom: SPACING_SM
                 }
               ]}
-              fontSize={14}
             >
               {t(
                 "You can retry retrieving the network's available features\nusing a different RPC URL."

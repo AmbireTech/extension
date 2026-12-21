@@ -30,7 +30,7 @@ const StopAmbireServersSheet = ({ sheetRef, closeBottomSheet, onConfirm }: Props
   return (
     <BottomSheet id="stop-ambire-servers" sheetRef={sheetRef} closeBottomSheet={closeBottomSheet}>
       <ModalHeader handleClose={closeBottomSheet} title={t('Stop using Ambire servers?')} />
-      <Text fontSize={16} appearance="secondaryText" style={spacings.mbLg}>
+      <Text appearance="secondaryText" style={spacings.mbLg}>
         {t('Ambire will no longer be able to reach this phone. Here is what changes:')}
       </Text>
       <NotificationInfoRow

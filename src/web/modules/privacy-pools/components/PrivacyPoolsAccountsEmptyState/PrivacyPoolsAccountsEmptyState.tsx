@@ -33,7 +33,7 @@ const PrivacyPoolsAccountsEmptyState: FC<Props> = ({ onAddPress }) => {
 
   return (
     <View style={styles.container}>
-      <Text fontSize={16} weight="medium" appearance="primaryText" style={styles.description}>
+      <Text appearance="primaryText" style={styles.description}>
         {t('Create a private account and send funds without leaving a trace.')}
       </Text>
       <Pressable
@@ -49,7 +49,7 @@ const PrivacyPoolsAccountsEmptyState: FC<Props> = ({ onAddPress }) => {
         ]}
       >
         <PlusCircleIcon width={16} height={16} style={spacings.mrTy} color={theme.primaryAccent} />
-        <Text fontSize={12} weight="medium" color={theme.primaryAccent}>
+        <Text type="label" color={theme.primaryAccent}>
           {t('Add a Privacy Pools account')}
         </Text>
       </Pressable>
