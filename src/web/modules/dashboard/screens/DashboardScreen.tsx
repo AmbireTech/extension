@@ -71,7 +71,6 @@ const AccountDashboardScreen = () => {
             {/* Rendered before the pager, which has to be drawn over it */}
             <View style={[styles.overviewOverlay, spacings.ptSm]} onLayout={onOverviewLayout}>
               <DashboardOverview
-                openGasTankModal={openGasTankModal}
                 onCollapsibleHeightChange={setCollapsibleOverviewHeight}
                 overviewCollapse={overviewCollapse}
               />
@@ -89,6 +88,7 @@ const AccountDashboardScreen = () => {
               <DashboardPages
                 overviewHeight={collapsibleOverviewHeight}
                 onOverviewCollapseChange={setOverviewCollapse}
+                openGasTankModal={openGasTankModal}
               />
             </View>
           </View>

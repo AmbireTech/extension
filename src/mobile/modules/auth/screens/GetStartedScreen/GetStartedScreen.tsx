@@ -62,7 +62,7 @@ const GetStartedScreen = () => {
             </Button>
             <Button
               testID="import-existing-account-btn"
-              type="tertiary"
+              type="secondary"
               text={t('Import existing account')}
               onPress={() => handleAuthButtonPress('import-existing-account')}
               disabled={isCreatingNewAccount}

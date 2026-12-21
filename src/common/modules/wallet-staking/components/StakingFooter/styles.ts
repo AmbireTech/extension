@@ -3,6 +3,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 import { isWeb } from '@common/config/env'
 import { BUTTON_HEIGHT } from '@common/components/Button'
 import spacings, { SPACING, SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 
 interface Styles {
   footerRow: ViewStyle
@@ -37,12 +38,13 @@ const getStyles = () =>
       ...spacings.mb0,
       ...(isWeb ? spacings.phLg : {}),
       height: isWeb ? 48 : BUTTON_HEIGHT,
-      borderRadius: 18
+      borderRadius: getPillRadius(isWeb ? 48 : BUTTON_HEIGHT)
     },
     // Halves of the row, as tall as the regular size buttons in the other narrow view footers
     footerButtonCompact: {
       flex: 1,
-      height: BUTTON_HEIGHT
+      height: BUTTON_HEIGHT,
+      borderRadius: getPillRadius(BUTTON_HEIGHT)
     }
   })
 

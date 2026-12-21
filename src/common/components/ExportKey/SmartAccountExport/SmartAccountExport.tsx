@@ -71,7 +71,6 @@ const SmartAccountExport: FC<Props> = ({
     <>
       <View style={[flexbox.flex1, spacings.mb]}>
         <Alert
-          size="sm"
           type="warning"
           title={t(
             "Encrypted JSON backup of this smart account, containing the private key that controls it.\n\nImportant: The file is encrypted with your current extension password. If you forget it, the backup is unusable.\n\nChanging extension password won't update the backup. It always requires the password set at download time."

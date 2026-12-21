@@ -1,7 +1,8 @@
 import React from 'react'
 import { Image, ImageSourcePropType, StyleSheet, View } from 'react-native'
 
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { OVERVIEW_CARD_RADIUS } from '@common/modules/dashboard/components/DashboardOverview/DashboardOverview'
+import { getConcentricRadius } from '@common/styles/utils/common'
 import PrivacyPoolsCornerFrames from '@web/modules/privacy-pools/components/PrivacyPoolsCornerFrames'
 
 import backgroundImage from './background.jpg'
@@ -24,7 +25,7 @@ const PrivacyPoolsOverviewBackground = () => (
   <View
     style={[
       StyleSheet.absoluteFill,
-      { backgroundColor: '#000000', borderRadius: BORDER_RADIUS_PRIMARY, overflow: 'hidden' }
+      { backgroundColor: '#000000', borderRadius: OVERVIEW_CARD_RADIUS, overflow: 'hidden' }
     ]}
   >
     <Image
@@ -37,7 +38,7 @@ const PrivacyPoolsOverviewBackground = () => (
       style={[
         StyleSheet.absoluteFill,
         {
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: OVERVIEW_CARD_RADIUS,
           boxShadow: `inset 0 0 6px 0 ${GLOW_COLOR}, inset 0 0 3px 0 ${GLOW_COLOR}`
         }
       ]}
@@ -48,7 +49,7 @@ const PrivacyPoolsOverviewBackground = () => (
       insetX={CORNER_INSET_SIDE}
       insetTop={CORNER_INSET_TOP}
       insetBottom={CORNER_INSET_BOTTOM}
-      cornerRadius={BORDER_RADIUS_PRIMARY}
+      cornerRadius={getConcentricRadius(OVERVIEW_CARD_RADIUS, CORNER_INSET_SIDE)}
     />
   </View>
 )

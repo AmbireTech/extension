@@ -20,7 +20,7 @@ const SelectRoute: FC<Props> = ({ shouldEnableRoutesSelection, openRoutesModal }
   return (
     <Pressable
       style={{
-        paddingVertical: 2,
+        ...spacings.pvMi,
         ...spacings.phTy,
         ...flexbox.directionRow,
         ...flexbox.alignCenter,

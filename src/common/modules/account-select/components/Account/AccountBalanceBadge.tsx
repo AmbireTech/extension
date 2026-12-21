@@ -60,8 +60,8 @@ const BalanceBadge = ({
         paddingLeft: SPACING_MI,
         // The badge leaves room only for a trailing info icon when it has children
         paddingRight: SPACING_TY,
-        // Stands out from the card in either theme, as the card is in the secondary one
-        backgroundColor: theme.primaryBackground
+        // See-through, so it stands out from the row both on a white page card and a grey sheet one
+        backgroundColor: theme.fill
       }}
     >
       <WalletIcon width={ICON_SIZE} height={ICON_SIZE} color={theme.secondaryText} />

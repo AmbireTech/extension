@@ -2,10 +2,10 @@ import React from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import ControlOption from '@common/components/ControlOption'
-import FatToggle from '@common/components/FatToggle'
+import Toggle from '@common/components/Toggle'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 
 interface Props {
   title: string
@@ -45,7 +45,7 @@ const NotificationToggleOption = ({
       forceDescriptionOnMobile
       style={getOptionStyle(!!children, disabled)}
     >
-      <FatToggle isOn={isOn} onToggle={onToggle} disabled={disabled} trackStyle={spacings.mr0} />
+      <Toggle isOn={isOn} onToggle={onToggle} disabled={disabled} />
     </ControlOption>
   )
   if (!children) return option
@@ -53,13 +53,13 @@ const NotificationToggleOption = ({
   return (
     <View
       style={[
-        common.borderRadiusPrimary,
-        { backgroundColor: theme.secondaryBackground },
+        { borderRadius: BORDER_RADIUS_CARD },
+        { backgroundColor: theme.primaryBackground },
         disabled ? DISABLED_STYLE : spacings.mbTy
       ]}
     >
       {option}
-      <View style={[styles.separator, { backgroundColor: theme.secondaryBorder }]} />
+      <View style={[styles.separator, { backgroundColor: theme.separator }]} />
       <View style={[spacings.ph, spacings.pvSm]}>{children}</View>
     </View>
   )

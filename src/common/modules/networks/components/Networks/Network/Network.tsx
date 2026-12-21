@@ -106,7 +106,7 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
       <View style={[flexbox.alignCenter, flexbox.directionRow]}>
         <NetworkIcon size={28} id={chainId.toString()} />
         <Text
-          style={spacings.mlTy}
+          style={spacings.mlSm}
           appearance={dashboardNetworkFilter === chainId ? 'primaryText' : 'secondaryText'}
           weight="medium"
         >

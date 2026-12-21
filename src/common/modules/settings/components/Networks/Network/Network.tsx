@@ -5,8 +5,8 @@ import NetworkIcon from '@common/components/NetworkIcon'
 import Text from '@common/components/Text'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Props {
@@ -34,7 +34,8 @@ const Network: FC<Props> = ({ network, selectedChainId, handleSelectNetwork }) =
         flexbox.alignCenter,
         spacings.pvTy,
         spacings.phTy,
-        common.borderRadiusPrimary,
+        // The 28 network icon sits 8 in from the edges
+        { borderRadius: getPillRadius(28) + SPACING_TY },
         spacings.mbMi,
         {
           backgroundColor:

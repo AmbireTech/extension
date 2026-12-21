@@ -1,7 +1,7 @@
 import React, { createContext, RefObject, useContext, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 
 import type { OverviewCollapse } from '../DashboardPagesCarousel/DashboardPagesCarousel'
 import { OverviewBackground } from './OverviewBackground'
@@ -43,7 +43,8 @@ const OverviewBackdropBlur = ({
   width,
   height,
   blurRadius,
-  borderRadius = BORDER_RADIUS_PRIMARY
+  // The controls on the card are pills
+  borderRadius = getPillRadius(height)
 }: Props) => {
   const backdrop = useContext(OverviewBackdropContext)
   const ref = useRef<View>(null)

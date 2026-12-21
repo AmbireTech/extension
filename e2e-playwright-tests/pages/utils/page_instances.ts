@@ -96,6 +96,18 @@ export class PageManager {
     this.initializePages(bootstrapContext)
   }
 
+  /** Another app next to `stubDapp`, for tests where two apps ask the wallet at once. */
+  createStubDapp(): StubDappPage {
+    const { page, context } = this.basePage
+
+    return new StubDappPage({
+      page,
+      context,
+      serviceWorker: this.serviceWorker,
+      extensionURL: this.extensionURL
+    })
+  }
+
   async initWithoutStorage(): Promise<void> {
     const { page, context, extensionURL } = await bootstrap('')
 

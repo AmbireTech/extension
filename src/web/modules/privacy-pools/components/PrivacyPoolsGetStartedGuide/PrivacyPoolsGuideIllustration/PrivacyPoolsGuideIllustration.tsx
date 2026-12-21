@@ -2,6 +2,7 @@ import React, { ReactNode } from 'react'
 import { Image, ImageSourcePropType, View, ViewStyle } from 'react-native'
 
 import useTheme from '@common/hooks/useTheme'
+import { BORDER_RADIUS_CARD, getConcentricRadius } from '@common/styles/utils/common'
 import PrivacyPoolsCornerFrames from '@web/modules/privacy-pools/components/PrivacyPoolsCornerFrames'
 
 import rayImage from './ray.jpg'
@@ -17,8 +18,8 @@ const RAY_TRAVEL = ((RAY_WIDTH - DESIGN_WIDTH) / RAY_WIDTH) * 0.95 * 100
 const CORNER_COLOR = '#FFFFFF'
 const CORNER_GLOW_BLUR = 4
 const CORNER_INSET = 6
-/** As in the design: the frames curve a bit wider than the illustration's own corners */
-const CORNER_RADIUS = 14
+/** Concentric with the illustration's own corners, which the frames sit in */
+const CORNER_RADIUS = getConcentricRadius(BORDER_RADIUS_CARD, CORNER_INSET)
 
 interface Props {
   /**

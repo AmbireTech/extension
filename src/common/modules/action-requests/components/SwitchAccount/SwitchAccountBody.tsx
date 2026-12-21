@@ -42,7 +42,7 @@ const SwitchAccountBody: FC<Props> = ({
   const spacingsStyle = useMemo(
     () => ({
       paddingHorizontal: (isMobile ? SPACING_SM : SPACING) * responsiveSizeMultiplier,
-      paddingVertical: SPACING * responsiveSizeMultiplier
+      paddingVertical: SPACING
     }),
     [responsiveSizeMultiplier]
   )
@@ -63,7 +63,7 @@ const SwitchAccountBody: FC<Props> = ({
           styles.securityChecksContainer,
           flexbox.alignCenter,
           spacings.pvSm,
-          { marginBottom: SPACING * responsiveSizeMultiplier }
+          { marginBottom: SPACING }
         ]}
       >
         {!!account && <Account {...account} style={ACCOUNT_STYLE} />}
@@ -72,7 +72,7 @@ const SwitchAccountBody: FC<Props> = ({
           width={32 * responsiveSizeMultiplier}
           height={32 * responsiveSizeMultiplier}
           style={[spacings.mvTy, { transform: [{ rotate: '90deg' }] }]}
-          containerColor={theme.secondaryBackground}
+          containerColor={theme.primaryBackground}
           color={theme.iconPrimary}
         />
         {nextAccountData ? (

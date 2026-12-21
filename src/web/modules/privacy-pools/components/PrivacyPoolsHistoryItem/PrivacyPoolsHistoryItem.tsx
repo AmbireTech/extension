@@ -82,8 +82,8 @@ const PrivacyPoolsHistoryItem: FC<Props> = ({ entry, style }) => {
     values: [
       {
         property: 'backgroundColor',
-        from: theme.secondaryBackground,
-        to: theme.tertiaryBackground
+        from: theme.primaryBackground,
+        to: theme.secondaryBackground
       }
     ]
   })
@@ -94,23 +94,12 @@ const PrivacyPoolsHistoryItem: FC<Props> = ({ entry, style }) => {
     <>
       <AnimatedPressable
         onPress={openDetails}
-        style={[
-          styles.container,
-          { paddingTop: SPACING_SM * sizeMultiplier[SIZE] },
-          style,
-          animStyle
-        ]}
+        style={[styles.container, { paddingTop: SPACING_SM }, style, animStyle]}
         {...bindAnim}
       >
         <View style={[styles.header, spacings.phSm]}>
           {entry.status === 'pending' ? (
-            <Badge
-              size="md"
-              type="warning"
-              weight="medium"
-              text={t('Being verified')}
-              withRightSpacing
-            />
+            <Badge type="warning" weight="medium" text={t('Being verified')} withRightSpacing />
           ) : (
             <StatusBadge status={AccountOpStatus.Success} textSize={12} />
           )}
@@ -131,11 +120,7 @@ const PrivacyPoolsHistoryItem: FC<Props> = ({ entry, style }) => {
           </View>
         </View>
         <View
-          style={[
-            spacings.mvSm,
-            spacings.mhSm,
-            { height: 1, backgroundColor: theme.secondaryBorder }
-          ]}
+          style={[spacings.mvSm, spacings.mhSm, { height: 1, backgroundColor: theme.separator }]}
         />
         <View style={styles.contentContainer}>
           <View style={[styles.dappInteractionsColumn, spacings.mrSm]}>

@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View, ViewStyle } from 'react-native'
+import { Pressable, TextStyle, View, ViewStyle } from 'react-native'
 
 import { Dapp } from '@ambire-common/interfaces/dapp'
 import BottomSheet from '@common/components/BottomSheet'
@@ -22,14 +22,20 @@ import ManageAppConnections from '@common/modules/explore/components/ManageApp/M
 import useDappConnectedAccount from '@common/modules/explore/hooks/useDappConnectedAccount'
 import useManageApp from '@common/modules/explore/hooks/useManageApp'
 import AccountSelect from '@common/modules/header/components/AccountSelect'
-import spacings from '@common/styles/spacings'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import spacings, { FIELD_LABEL_GAP, SPACING_TY } from '@common/styles/spacings'
+import {
+  BORDER_RADIUS_CARD,
+  BORDER_RADIUS_NOTICE,
+  getPillRadius
+} from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { sortNetworksByBalance } from '@common/utils/sorting'
 
 // The same footprint the sheet's other row action ("Manage") has, with a floor on the width so
 // flipping between "Trust" and "Untrust" cannot shift the row. Both labels sit well below it.
 const TRUST_BUTTON_STYLE: ViewStyle = { ...spacings.mlSm, height: 50, minWidth: 90 }
+// The label of a field, like the Chain select's: 16 in and 6 above the field
+const SECTION_LABEL_STYLE: TextStyle = { ...spacings.ph, marginBottom: FIELD_LABEL_GAP }
 
 interface ManageAppProps {
   dapp: Dapp
@@ -140,12 +146,16 @@ const ManageApp = ({
           label={t('Chain')}
           withSearch
           bottomSheetTitle={t('Chain')}
-          selectStyle={{ backgroundColor: theme.tertiaryBackground }}
         />
 
         {!!connectedAccount && (
           <View style={spacings.mbSm}>
-            <Text fontSize={14} appearance="secondaryText" style={spacings.mbMi}>
+            <Text
+              fontSize={14}
+              weight="medium"
+              appearance="secondaryText"
+              style={SECTION_LABEL_STYLE}
+            >
               {t('Account')}
             </Text>
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -154,15 +164,20 @@ const ManageApp = ({
                   flexbox.flex1,
                   flexbox.directionRow,
                   flexbox.alignCenter,
-                  common.borderRadiusPrimary,
                   spacings.ph,
-                  { backgroundColor: theme.tertiaryBackground, height: 50 }
+                  // The avatar sits as far from the round end as from the top, like the Chain select's icon
+                  { paddingLeft: SPACING_TY },
+                  {
+                    backgroundColor: theme.secondaryBackground,
+                    height: 50,
+                    borderRadius: getPillRadius(50)
+                  }
                 ]}
               >
                 <AccountOption acc={connectedAccount} />
               </View>
               <Button
-                type="tertiary"
+                type="secondary"
                 text={t('Manage')}
                 onPress={() => setIsManageAccountsOpen(true)}
                 hasBottomSpacing={false}
@@ -182,17 +197,22 @@ const ManageApp = ({
 
         {dapp.blacklisted === 'SUSPICIOUS_HOSTING' && (
           <View style={spacings.mbSm}>
-            <Text fontSize={14} appearance="secondaryText" style={spacings.mbMi}>
+            <Text
+              fontSize={14}
+              weight="medium"
+              appearance="secondaryText"
+              style={SECTION_LABEL_STYLE}
+            >
               {t('Suspicious app hosting')}
             </Text>
             <View style={[flexbox.directionRow, flexbox.alignCenter]}>
               <View
                 style={[
                   flexbox.flex1,
-                  common.borderRadiusPrimary,
+                  { borderRadius: BORDER_RADIUS_NOTICE },
                   spacings.ph,
-                  spacings.pvTy,
-                  { backgroundColor: theme.tertiaryBackground }
+                  spacings.pvSm,
+                  { backgroundColor: theme.secondaryBackground }
                 ]}
               >
                 <Text fontSize={14} appearance="secondaryText">
@@ -203,7 +223,7 @@ const ManageApp = ({
               </View>
               {!!dapp.canBeTrustedByUser && (
                 <Button
-                  type={dapp.isTrustedByUser ? 'tertiary' : 'warning'}
+                  type="secondary"
                   text={dapp.isTrustedByUser ? t('Untrust') : t('Trust')}
                   onPress={onToggleTrust}
                   hasBottomSpacing={false}
@@ -222,8 +242,8 @@ const ManageApp = ({
                 ? [
                     spacings.mtSm,
                     {
-                      backgroundColor: theme.tertiaryBackground,
-                      borderRadius: BORDER_RADIUS_PRIMARY
+                      backgroundColor: theme.secondaryBackground,
+                      borderRadius: BORDER_RADIUS_CARD
                     }
                   ]
                 : undefined

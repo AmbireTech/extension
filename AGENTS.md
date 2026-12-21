@@ -94,6 +94,7 @@ The `main` branch and the release tags are mirrored to a public repository. Anyo
 6. Because of this asynchronous cycle, state changes are NOT immediate after `dispatch`. If an action fails silently or the controller doesn't call `emitUpdate`, the UI will never re-render
 
 - On standalone websites (`benzin`, `legends`) controllers run in the main thread directly and `dispatch` invokes methods synchronously, but the `emitUpdate` → store → re-render cycle still applies
+- A controller in every list of `criticalControllers.ts` (`web/constants` and `mobile/constants`) has its state before any screen paints, so never guard against it missing. Any other controller's state can be missing until `areAllControllerStatesLoaded`, and on mobile `PhishingController` and `DappsController` even after it
 
 ## Local, per-developer rules (optional)
 

@@ -18,7 +18,6 @@ const SafeApiFailedAlert = ({ style }: { style?: ViewStyle }) => {
 
   return (
     <Alert
-      size="sm"
       type="warning"
       title={t('Safe API failure')}
       text={t('Transaction was not sent to Safe Global due to a Safe API failure')}

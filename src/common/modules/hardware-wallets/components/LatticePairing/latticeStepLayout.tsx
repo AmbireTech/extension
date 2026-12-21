@@ -1,8 +1,6 @@
 import React, { ReactNode } from 'react'
 import { View } from 'react-native'
 
-import { isMobile } from '@common/config/env'
-
 import type { LatticePairingStep } from './useLatticePairing'
 
 /** What a step of connecting a Lattice1 shows, apart from its buttons */
@@ -28,9 +26,3 @@ export const renderStepInline = ({ content, actions }: LatticeStepParts) => (
     {actions}
   </View>
 )
-
-/**
- * The type of the buttons besides the main one. The mobile app shows them as `secondary`, like its
- * other screens, the extension as `outline`
- */
-export const LATTICE_SECONDARY_BUTTON_TYPE = isMobile ? 'secondary' : 'outline'

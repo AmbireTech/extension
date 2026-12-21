@@ -16,15 +16,16 @@ import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
-import CameraScanner from '@mobile/components/CameraScanner'
+import CameraScanner, { CORNER_RADIUS, SCAN_FRAME_SIZE } from '@mobile/components/CameraScanner'
 
 import { AddressScanButtonProps } from './AddressScanButton'
 
 // Matches MOBILE_QR_SIZE in QrSignRequestScreen so the scan surface is the same
 // square size as the sign-request QR code.
 const CAMERA_SIZE = 284
+// Concentric with the scan frame's corners, which sit the 2 the camera is bigger by in from its edges
+const CAMERA_RADIUS = CORNER_RADIUS + (CAMERA_SIZE - SCAN_FRAME_SIZE) / 2
 
 // Extracts a plain address from a scanned QR value. Supports raw addresses and
 // EIP-681 URIs (e.g. `ethereum:0xabc...@1?value=1`), stripping the scheme, the
@@ -118,7 +119,7 @@ const AddressScanButton = ({ onScanned, surface, style }: AddressScanButtonProps
             {permissionGranted ? (
               <View
                 style={[
-                  { borderRadius: BORDER_RADIUS_PRIMARY + 6 },
+                  { borderRadius: CAMERA_RADIUS },
                   { width: CAMERA_SIZE, height: CAMERA_SIZE, overflow: 'hidden' }
                 ]}
               >

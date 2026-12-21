@@ -30,7 +30,8 @@ const Select = ({
     mode: props.mode,
     onSearch,
     renderOption: props.renderOption,
-    closeMenuOnSelect: props.closeMenuOnSelect
+    closeMenuOnSelect: props.closeMenuOnSelect,
+    hasRoundIcon: props.hasRoundIcon
   })
   const {
     listRef,

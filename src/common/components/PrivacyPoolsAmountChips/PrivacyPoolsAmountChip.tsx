@@ -37,13 +37,13 @@ const PrivacyPoolsAmountChip: FC<Props> = ({
   const { theme } = useTheme()
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
-    // A picked chip is tinted like the Max button, the others are a shade lighter than the form
+    // A picked chip is tinted like the Max button, the others are grey like the other buttons
     values: isSelected
       ? {
           from: theme.accentTint,
           to: hexToRgba(theme.primaryAccent, SELECTED_HOVER_OPACITY)
         }
-      : { from: theme.tertiaryBackground, to: theme.hoverBackground }
+      : { from: theme.fill, to: theme.fillHovered }
   })
   const handlePress = useCallback(() => {
     if (!isSelected) playHaptic('selection')

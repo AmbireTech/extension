@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native'
 import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { isSafeRejectionCall } from '@ambire-common/libs/accountOp/accountOp'
 import { isCancelAccountOp } from '@ambire-common/libs/accountOp/cancel'
+import { BUTTON_HEIGHT } from '@common/components/Button'
 import GlassView from '@common/components/GlassView'
 import NetworkBadge from '@common/components/NetworkBadge'
 import NoKeysToSignAlert from '@common/components/NoKeysToSignAlert'
@@ -34,7 +35,8 @@ import Simulation from '@common/modules/sign-account-op/components/Simulation'
 import SpeedUpNotNeededFee from '@common/modules/sign-account-op/components/SpeedUpStatus/SpeedUpNotNeededFee'
 import SpeedUpStatus from '@common/modules/sign-account-op/components/SpeedUpStatus/SpeedUpStatus'
 import KeySelect from '@common/modules/sign-message/components/KeySelect'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import SmallNotificationWindowWrapper from '@web/components/SmallNotificationWindowWrapper'
 import {
@@ -52,6 +54,9 @@ import type { CallsUserRequest } from '@ambire-common/interfaces/userRequest'
 import type { SafeAccountTab } from '@common/modules/sign-account-op/components/SafeAccountTabs'
 import type { ActiveTab as SafeEip712ActiveTab } from '@common/modules/sign-account-op/components/SafeEip712Data'
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native'
+
+// Concentric with the 50 buttons 16 in from its bottom corners (25 + 16), like the other footers
+const FOOTER_RADIUS = getPillRadius(BUTTON_HEIGHT) + SPACING
 
 const isCloseToBottom = ({ layoutMeasurement, contentOffset, contentSize }: NativeScrollEvent) => {
   const paddingToBottom = 40
@@ -73,7 +78,7 @@ const SignAccountOpScreen = () => {
   // The transaction being sped up was processed first, so all that's left is closing the request
   const isSpeedUpNotNeeded = signAccountOpState?.status?.type === SigningStatus.SpeedUpNotNeeded
   const { t } = useTranslation()
-  const { theme, styles } = useTheme(getStyles)
+  const { styles } = useTheme(getStyles)
   const closeActionWindow = useCloseActionWindow()
   const [containerHeight, setContainerHeight] = useState(0)
   const [contentHeight, setContentHeight] = useState(0)
@@ -138,7 +143,6 @@ const SignAccountOpScreen = () => {
     primaryButtonText,
     signButtonText,
     holdToSignButtonText,
-    extremeGasFeeSignButtonType,
     shouldHoldToProceed,
     holdToProceedButtonType,
     shouldDisplayQrSigningModal,
@@ -396,7 +400,6 @@ const SignAccountOpScreen = () => {
         shouldRejectOnchain={shouldRejectOnchain}
         isRejectDisabled={isCancelDisabled}
         holdToProceedButtonType={holdToProceedButtonType}
-        signButtonType={extremeGasFeeSignButtonType}
         onClose={isSpeedUpNotNeeded ? handleCloseAccountOp : undefined}
       />
     </>
@@ -445,7 +448,6 @@ const SignAccountOpScreen = () => {
       )}
       <TabLayoutContainer
         width="full"
-        backgroundColor={theme.primaryBackground}
         header={<ActionHeader />}
         renderDirectChildren={() =>
           isNarrowWebLayout ? (
@@ -453,8 +455,10 @@ const SignAccountOpScreen = () => {
             <View style={styles.compactFooterContainer}>{footerContent}</View>
           ) : (
             <View style={[spacings.mhSm, spacings.mv]}>
-              <GlassView>
-                <View style={[spacings.ph, spacings.pvSm, flexbox.flex1]}>{footerContent}</View>
+              <GlassView borderRadius={FOOTER_RADIUS}>
+                <View style={[spacings.ph, spacings.ptSm, spacings.pb, flexbox.flex1]}>
+                  {footerContent}
+                </View>
               </GlassView>
             </View>
           )

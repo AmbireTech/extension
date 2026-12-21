@@ -33,10 +33,10 @@ const SummarySkeleton = ({ style }: { style?: ViewStyle }) => {
       ]}
     >
       <View style={[flexbox.directionRow, flexbox.justifySpaceBetween, flexbox.alignCenter]}>
-        <SkeletonLoader appearance="tertiaryBackground" width={72} height={20} borderRadius={10} />
-        <SkeletonLoader appearance="tertiaryBackground" width={96} height={14} />
+        <SkeletonLoader appearance="fill" width={72} height={20} borderRadius={10} />
+        <SkeletonLoader appearance="fill" width={96} height={14} />
       </View>
-      <SkeletonLoader appearance="tertiaryBackground" width="55%" height={18} />
+      <SkeletonLoader appearance="fill" width="55%" height={18} />
     </View>
   )
 }

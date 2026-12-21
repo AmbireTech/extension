@@ -3,7 +3,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 import { isMobile, isWeb } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import { ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -21,16 +21,18 @@ interface Style {
 const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
   StyleSheet.create<Style>({
     simulationSection: {
-      ...(isMobile ? spacings.pbSm : spacings.pbMd)
+      ...(isMobile ? spacings.pbSm : spacings.pb)
     },
     simulationScrollView: {
-      ...spacings.phSm,
+      ...spacings.ph,
       ...spacings.pvSm
     },
     simulationContainer: {
+      // Outlined only to warn, so the warning doesn't change its size
       borderWidth: 1,
-      ...common.borderRadiusPrimary,
-      borderColor: theme.primaryBorder,
+      borderRadius: BORDER_RADIUS_CARD,
+      borderColor: 'transparent',
+      backgroundColor: theme.primaryBackground,
       overflow: 'hidden'
     },
     // Side by side (wide layout), "Assets out"/"Assets in" are row siblings that should match
@@ -48,9 +50,8 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...(isWeb ? { maxHeight: '100%' as const } : {})
     },
     simulationContainerHeader: {
-      backgroundColor: theme.secondaryBackground,
-      ...spacings.phSm,
-      ...spacings.pvTy,
+      ...spacings.ph,
+      ...spacings.pvSm,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
       ...flexbox.justifySpaceBetween
@@ -63,9 +64,9 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
     },
     simulationWarningFooter: {
       borderTopWidth: 1,
-      borderTopColor: theme.primaryBorder,
-      ...spacings.phSm,
-      ...spacings.pvTy,
+      borderTopColor: theme.separator,
+      ...spacings.ph,
+      ...spacings.pvSm,
       ...flexbox.directionRow,
       ...flexbox.alignCenter
     },

@@ -41,7 +41,6 @@ const StakingDetailsCard = ({ form }: Props) => {
               text={t('Tier details')}
               type="outline"
               size="tiny"
-              accentColor={theme.primaryAccent}
               onPress={onOpenFeeInfoBottomSheet}
               hasBottomSpacing={false}
               submitOnEnter={false}
@@ -69,7 +68,7 @@ const StakingDetailsCard = ({ form }: Props) => {
         <StakingApy />
         {mode === 'unstake' && (
           <DetailRow label={t('Lock')}>
-            <Text fontSize={13} appearance="secondaryText">
+            <Text fontSize={14} appearance="secondaryText">
               {t('30 days unbond period')}
             </Text>
           </DetailRow>

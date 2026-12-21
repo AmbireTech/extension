@@ -33,9 +33,11 @@
     "crash:analytics": "npx playwright test -g @crashAnalytics",
     "switch:account": "npx playwright test -g @switchAccount",
     "dapp:account:permissions": "npx playwright test -g @dappAccountPermissions",
+    "dapp:request:queue": "npx playwright test -g @dappRequestQueue",
     "dapp:safety": "npx playwright test -g @dappSafety",
     "dapp:signature:display": "npx playwright test -g @dappSignatureDisplay",
     "sign:screen:errors": "npx playwright test -g @signScreenErrors",
+    "pending:transaction": "npx playwright test -g @pendingTransaction",
     "benzin": "npx playwright test --config playwright.benzin.config.ts",
     "postinstall": "patch-package"
   },

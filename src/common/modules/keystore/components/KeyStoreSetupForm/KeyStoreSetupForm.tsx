@@ -10,7 +10,6 @@ import ScrollableWrapper from '@common/components/ScrollableWrapper'
 import { isMobile, isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import { NEW_PASSWORD_AUTOFILL_PROPS } from '@common/constants/textInput'
-import useTheme from '@common/hooks/useTheme'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import { TERMS_VERSION } from '@common/modules/terms/components/TermsComponent'
 import { storage } from '@common/services/storage'
@@ -32,7 +31,6 @@ const KeyStoreSetupForm = ({
   children
 }: Props) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const {
     control,
     handleKeystoreSetup,
@@ -84,7 +82,6 @@ const KeyStoreSetupForm = ({
           render={({ field: { onChange, onBlur, value } }) => (
             <InputPassword
               {...NEW_PASSWORD_AUTOFILL_PROPS}
-              backgroundColor={theme.secondaryBackground}
               label={t('Password')}
               testID="enter-pass-field"
               onBlur={onBlur}
@@ -121,7 +118,6 @@ const KeyStoreSetupForm = ({
               setInputRef={(r) => {
                 confirmPasswordRef.current = r
               }}
-              backgroundColor={theme.secondaryBackground}
               label={t('Repeat password')}
               testID="repeat-pass-field"
               onBlur={onBlur}

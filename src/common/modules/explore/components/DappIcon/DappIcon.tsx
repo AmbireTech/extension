@@ -115,12 +115,7 @@ const DappIcon: FC<Props> = ({ dapp, isDashboard = false }) => {
           <NetworkIcon id={dapp.chainId.toString()} size={12} scale={0.8} />
         </View>
       )}
-      <ManifestImage
-        skeletonAppearance="primaryBackground"
-        uri={icon}
-        size={24}
-        fallback={fallbackIcon}
-      />
+      <ManifestImage skeletonAppearance="fill" uri={icon} size={24} fallback={fallbackIcon} />
     </View>
   )
 }

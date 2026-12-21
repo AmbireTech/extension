@@ -20,7 +20,7 @@ import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import useWindowSize from '@common/hooks/useWindowSize'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import common, { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import formatTime from '@common/utils/formatTime'
 
@@ -76,7 +76,7 @@ const RouteDetailsRow = ({
             color={theme.warningDecorative}
             width={14}
             height={14}
-            style={spacings.mrMi}
+            style={spacings.mrTy}
           />
         )}
         <Text
@@ -347,10 +347,7 @@ const RouteStepsPreview = ({
       <View
         style={
           !isDisabled &&
-          hasRouteDetails && [
-            spacings.ptMi,
-            { borderTopWidth: 1, borderTopColor: theme.secondaryBorder }
-          ]
+          hasRouteDetails && [spacings.ptMi, { borderTopWidth: 1, borderTopColor: theme.separator }]
         }
       >
         {!isDisabled && (
@@ -467,10 +464,11 @@ const RouteStepsPreview = ({
                 weight="medium"
                 color={theme.warningText}
                 style={[
-                  spacings.phSm,
-                  spacings.pvTy,
-                  common.borderRadiusSecondary,
+                  // Padded like an inline notice
+                  spacings.ph,
+                  spacings.pvSm,
                   {
+                    borderRadius: BORDER_RADIUS_NOTICE,
                     backgroundColor: theme.warningBackground
                   }
                 ]}

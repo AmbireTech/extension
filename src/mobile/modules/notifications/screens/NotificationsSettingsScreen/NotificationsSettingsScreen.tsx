@@ -10,7 +10,8 @@ import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD, getConcentricRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   MobileLayoutContainer,
@@ -33,7 +34,8 @@ const DOT_SIZE = 4
 
 const styles = StyleSheet.create({
   dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 },
-  neverShared: { borderRadius: 12 }
+  // At the bottom of the toggle's card, 12 above its edge
+  neverShared: { borderRadius: getConcentricRadius(BORDER_RADIUS_CARD, SPACING_SM) }
 })
 
 const SharedDetail = ({ text }: { text: string }) => {
@@ -59,14 +61,14 @@ const NeverSharedNotice = ({ text }: { text: string }) => {
         styles.neverShared,
         flexbox.directionRow,
         flexbox.alignCenter,
-        spacings.phSm,
-        spacings.pvTy,
+        // 12 all round, as it sits 12 in from the card's corners
+        { padding: SPACING_SM },
         spacings.mtSm,
-        { backgroundColor: theme.primaryBackground }
+        { backgroundColor: theme.secondaryBackground }
       ]}
     >
       <LockIcon width={20} height={20} color={theme.primaryText} />
-      <Text fontSize={14} weight="semiBold" style={[spacings.mlTy, flexbox.flex1]}>
+      <Text fontSize={14} weight="semiBold" style={[spacings.mlSm, flexbox.flex1]}>
         {text}
       </Text>
     </View>
@@ -197,7 +199,7 @@ const NotificationsSettingsScreen = () => {
               fontSize={14}
               weight="medium"
               appearance="secondaryText"
-              style={[areLiveActivitiesTurnedOff ? spacings.mtMd : spacings.mtLg, spacings.mbSm]}
+              style={[areLiveActivitiesTurnedOff ? spacings.mt : spacings.mtLg, spacings.mbSm]}
             >
               {t('Notify me about')}
             </Text>

@@ -69,10 +69,9 @@ const RecoveryPhrasesSettingsScreen = () => {
     return (
       <Panel
         testID={`recovery-phrase-row-${item.id}`}
-        spacingsSize="small"
         style={{
           marginBottom: index < seedsSortedByBackupStatus.length - 1 ? SPACING_TY : 0,
-          backgroundColor: theme.secondaryBackground
+          backgroundColor: theme.primaryBackground
         }}
       >
         <View
@@ -98,8 +97,6 @@ const RecoveryPhrasesSettingsScreen = () => {
             text={t('Manage')}
             hasBottomSpacing={false}
             onPress={() => setRecoveryPhraseToManage(item)}
-            // Secondary buttons share the card's background on mobile, so it takes the web one
-            style={{ backgroundColor: theme.primaryBackground }}
           >
             <SettingsIcon width={16} height={16} color={theme.primaryText} />
           </Button>
@@ -126,7 +123,7 @@ const RecoveryPhrasesSettingsScreen = () => {
             fontSize={14}
             weight="medium"
             appearance="secondaryText"
-            style={[spacings.mvMd, text.center]}
+            style={[spacings.mv, text.center]}
           >
             {item.id === 'legacy-saved-seed' &&
             statuses.associateAccountKeysWithLegacySavedSeedMigration !== 'INITIAL'

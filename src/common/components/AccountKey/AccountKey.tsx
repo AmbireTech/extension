@@ -30,7 +30,7 @@ import useHover, { AnimatedPressable, useCustomHover } from '@common/hooks/useHo
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 import { getKeyDeviceName } from '@common/utils/keys'
@@ -146,7 +146,7 @@ const AccountKey: React.FC<Props> = ({
   const [bindCopyIconAnim, copyIconAnimStyle] = useHover({
     preset: 'opacityInverted'
   })
-  const fontSize = isPopup ? 13 : 16
+  const fontSize = isPopup ? 14 : 16
   const isKeyAmbireV1 = addr === AMBIRE_V1_QUICK_ACC_MANAGER
   const canExportOrImportKey = showExportImport && !isKeyAmbireV1
   const [isShowingDetails, setIsShowingDetails] = useState<boolean>(false)
@@ -157,7 +157,7 @@ const AccountKey: React.FC<Props> = ({
   const accountRowContainerStyle = useMemo(
     () => ({
       ...spacings.mb0,
-      borderRadius: containerStyle?.borderRadius ?? BORDER_RADIUS_PRIMARY
+      borderRadius: containerStyle?.borderRadius ?? BORDER_RADIUS_CARD
     }),
     [containerStyle?.borderRadius]
   )
@@ -338,7 +338,7 @@ const AccountKey: React.FC<Props> = ({
       style={[
         {
           backgroundColor: theme.secondaryBackground,
-          borderRadius: BORDER_RADIUS_PRIMARY,
+          borderRadius: BORDER_RADIUS_CARD,
           ...containerStyle
         },
         isLast ? spacings.mb0 : spacings.mbTy
@@ -371,8 +371,8 @@ const AccountKey: React.FC<Props> = ({
       ) : (
         <View
           style={[
-            spacings.phSm,
-            spacings.pvTy,
+            spacings.ph,
+            spacings.pvSm,
             flexbox.directionRow,
             flexbox.justifySpaceBetween,
             flexbox.alignCenter,
@@ -445,7 +445,7 @@ const AccountKey: React.FC<Props> = ({
           style={[
             flexbox.directionRow,
             flexbox.alignCenter,
-            spacings.phSm,
+            spacings.ph,
             spacings.mbTy,
             { marginTop: -SPACING_MI }
           ]}
@@ -459,7 +459,7 @@ const AccountKey: React.FC<Props> = ({
         </View>
       )}
       {!!isKeyAmbireV1 && (
-        <View style={[spacings.phSm, spacings.mbTy]}>
+        <View style={[spacings.ph, spacings.mbTy]}>
           <Text appearance="secondaryText" weight="medium" fontSize={14} numberOfLines={2}>
             {t('(Email signers cannot be imported in Ambire v2)')}
           </Text>

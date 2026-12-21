@@ -112,7 +112,7 @@ const DashboardBannerBottomSheet: FC<Props> = ({
               {t('Pending transactions')}
             </Text>
           </SheetHeaderRow>
-          {hasBridgeInProgress && <LiveActivitiesOffNotice style={spacings.mbMd} />}
+          {hasBridgeInProgress && <LiveActivitiesOffNotice style={spacings.mb} />}
           {intentRoutes.map((activeRoute) => (
             <View key={activeRoute.activeRouteId} style={spacings.mbTy}>
               <ActiveRouteCard activeRoute={activeRoute} />

@@ -24,7 +24,7 @@ import useAppDataSyncExport from '@common/modules/app-data-sync/hooks/useAppData
 import AnimatedQrCode from '@common/modules/hardware-wallets/components/AnimatedQrCode'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { THEME_TYPES } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 import { openInTab } from '@common/utils/links'
@@ -145,8 +145,7 @@ const ExportToExtensionSheet = ({ sheetRef, closeBottomSheet }: Props) => {
             {windowHeight >= SHORT_SCREEN_HEIGHT && (
               <Alert
                 type="info"
-                size="sm"
-                style={{ ...spacings.mtSm, ...spacings.pvTy }}
+                style={spacings.mtSm}
                 title={t(
                   'Your QR codes include sensitive information. Do not share them with anyone.'
                 )}
@@ -177,9 +176,9 @@ const ExportToExtensionSheet = ({ sheetRef, closeBottomSheet }: Props) => {
               placeholderAnimStyle,
               {
                 height: qrSize,
-                borderRadius: BORDER_RADIUS_PRIMARY,
+                borderRadius: BORDER_RADIUS_CARD,
                 overflow: 'hidden',
-                backgroundColor: theme.tertiaryBackground
+                backgroundColor: theme.fill
               }
             ]}
             {...bindPlaceholderAnim}

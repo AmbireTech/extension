@@ -5,7 +5,6 @@ import { isSmartAccount as getIsSmartAccount } from '@ambire-common/libs/account
 import { getIsViewOnly } from '@ambire-common/utils/accounts'
 import Alert from '@common/components/Alert'
 import NoKeysToSignAlert from '@common/components/NoKeysToSignAlert'
-import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useSigningKeyAddrs from '@common/hooks/useSigningKeyAddrs'
@@ -53,14 +52,10 @@ export const useEncryptionCapability = ({ requestType }: Props = { requestType: 
     if (isSmartAccount)
       return (
         <Alert
-          title={
-            <Text>
-              {t(
-                'This app is requesting {{requestSpecifics}}, which is not supported by smart contract wallets.',
-                { requestSpecifics }
-              )}
-            </Text>
-          }
+          title={t(
+            'This app is requesting {{requestSpecifics}}, which is not supported by smart contract wallets.',
+            { requestSpecifics }
+          )}
           type="error"
         />
       )
@@ -69,14 +64,10 @@ export const useEncryptionCapability = ({ requestType }: Props = { requestType: 
     if (hasKeyButNotAnInternalOne)
       return (
         <Alert
-          title={
-            <Text>
-              {t(
-                'This app is requesting {{requestSpecifics}}, which is not supported by hardware wallets.',
-                { requestSpecifics }
-              )}
-            </Text>
-          }
+          title={t(
+            'This app is requesting {{requestSpecifics}}, which is not supported by hardware wallets.',
+            { requestSpecifics }
+          )}
           type="error"
         />
       )

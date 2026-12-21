@@ -21,26 +21,26 @@ body,
 
 /* Pre-paint background driven by the theme class set by rootTheme.js (a
    render-blocking <head> script). These colors match the app theme's
-   primaryBackground so there is no flash between the first paint and React
+   pageBackground so there is no flash between the first paint and React
    mounting. The prefers-color-scheme block below is only a fallback for the
    unlikely case rootTheme.js throws before adding the class. */
 html.theme-dark,
 html.theme-dark body,
 html.theme-dark #root {
-  background-color: #1c1c1e;
+  background-color: #000000;
 }
 
 html.theme-light,
 html.theme-light body,
 html.theme-light #root {
-  background-color: #ffffff;
+  background-color: #f9fafb;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not(.theme-light):not(.theme-dark),
   html:not(.theme-light):not(.theme-dark) body,
   html:not(.theme-light):not(.theme-dark) #root {
-    background-color: #1c1c1e;
+    background-color: #000000;
   }
 }
 
@@ -80,6 +80,22 @@ input {
 /* <TextArea /> with multiline={true} is compiled to <textarea /> */
 textarea {
   outline: none;
+}
+
+/* Where the keyboard focus is: a ring in the accent that follows the control's corners. Only
+   when moving with the keyboard, never after a click. Drawn inside the control, so no parent that
+   clips can cut it, with a line of the background inside it, so it also shows on an accent fill.
+   The colours are set by the theme. Fields show their focus with their own border, so no ring */
+:focus-visible {
+  outline: 2px solid var(--focus-ring-color, #2a1866);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px var(--focus-ring-inner-color, #ffffff);
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 /* The seed phrase input text is transparent and the colored words are rendered

@@ -4,8 +4,10 @@ import { Pressable, View, ViewStyle } from 'react-native'
 
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { getConcentricRadius, getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
+
+import { TABS_HEIGHT, TABS_PADDING } from '../styles'
 
 export type TabType = 'tokens' | 'collectibles' | 'defi' | 'activity'
 
@@ -21,6 +23,7 @@ interface Props {
   children?: ReactNode
 }
 
+/** One segment of the dashboard tabs. `Tabs` draws the selected segment's surface behind it */
 const Tab = ({
   openTab,
   tab,
@@ -36,41 +39,35 @@ const Tab = ({
   const { theme } = useTheme()
 
   const isActive = openTab === tab
-  const leftSpacing = tab === 'tokens' ? 0 : SPACING_TY
-  const rightSpacing = tab === 'activity' ? 0 : SPACING_TY
 
   return (
     <Pressable
       testID={testID}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isActive, disabled }}
       onPress={() => {
         if (disabled) return
         handleChangeQuery(tab)
         setOpenTab(tab)
       }}
       style={[
-        {
-          paddingLeft: leftSpacing,
-          paddingRight: rightSpacing
-        }
+        flexbox.flex1,
+        flexbox.center,
+        // The selected segment's corners, so the keyboard focus ring is that shape on every tab
+        { borderRadius: getConcentricRadius(getPillRadius(TABS_HEIGHT), TABS_PADDING) }
       ]}
     >
       {({ hovered }: any) => (
-        <View
-          style={{
-            borderBottomColor: isActive ? theme.primaryText : 'transparent',
-            borderBottomWidth: 2
-          }}
-        >
-          <View style={[flexbox.directionRow, flexbox.alignCenter, style]}>
-            <Text
-              weight="medium"
-              color={isActive || hovered ? theme.primaryText : theme.tertiaryText}
-              fontSize={16}
-            >
-              {t(tabLabel)}
-            </Text>
-            {children}
-          </View>
+        <View style={[flexbox.directionRow, flexbox.alignCenter, style]}>
+          <Text
+            weight="semiBold"
+            color={isActive || hovered ? theme.primaryText : theme.secondaryText}
+            fontSize={14}
+            numberOfLines={1}
+          >
+            {t(tabLabel)}
+          </Text>
+          {children}
         </View>
       )}
     </Pressable>

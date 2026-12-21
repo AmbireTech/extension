@@ -71,10 +71,10 @@ const TokenBalanceCard = ({
         <View style={styles.tokenInfo}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
             <Text
-              fontSize={15}
+              fontSize={16}
               selectable
               weight="semiBold"
-              style={{ ...spacings.mrSm, lineHeight: 20 }}
+              style={{ ...spacings.mrSm, lineHeight: 22 }}
             >
               {symbol}
             </Text>
@@ -98,7 +98,7 @@ const TokenBalanceCard = ({
             )}
           </View>
           <Text
-            fontSize={13}
+            fontSize={14}
             appearance="secondaryText"
             weight="medium"
             dataSet={createGlobalTooltipDataSet({
@@ -123,12 +123,12 @@ const TokenBalanceCard = ({
           )}
         </View>
         <View style={flexbox.alignEnd}>
-          <Text fontSize={15} weight="number_bold" style={{ lineHeight: 20 }}>
+          <Text fontSize={16} weight="number_bold" style={{ lineHeight: 22 }}>
             {balanceUSDFormatted}
           </Text>
           {typeof change24h === 'number' && (
             <Text
-              fontSize={13}
+              fontSize={14}
               weight="number_medium"
               appearance={change24h >= 0 ? 'successText' : 'errorText'}
               style={spacings.mlMi}
@@ -143,7 +143,7 @@ const TokenBalanceCard = ({
           address={address}
           chainId={chainId}
           xWalletAmount={xWalletAmount}
-          style={spacings.mbMd}
+          style={spacings.mb}
         />
       )}
     </View>

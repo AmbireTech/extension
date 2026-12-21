@@ -47,7 +47,7 @@ const SpeedUpHistory = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
         // The preview above already leaves a gap, so only the line itself is padded
         spacings.mhSm,
         spacings.pvSm,
-        { borderTopWidth: 1, borderTopColor: theme.secondaryBorder }
+        { borderTopWidth: 1, borderTopColor: theme.separator }
       ]}
     >
       <Text fontSize={12} appearance="secondaryText">

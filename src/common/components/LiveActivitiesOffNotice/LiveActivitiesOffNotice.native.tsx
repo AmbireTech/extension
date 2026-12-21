@@ -38,7 +38,6 @@ const LiveActivitiesOffNotice = ({ style }: LiveActivitiesOffNoticeProps) => {
   return (
     <Alert
       type="info"
-      size="sm"
       style={style}
       title={t('Live Activities are off')}
       text={t('Turn them on in Settings → Ambire → Live Activities.')}

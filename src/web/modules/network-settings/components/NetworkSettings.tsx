@@ -157,23 +157,22 @@ const NetworksSettings = () => {
           <View style={spacings.pt}>
             <Button
               type="primary"
-              size="small"
+              size="regular"
               text={t('Add network from Chainlist')}
               testID="add-network-from-chainlist"
               onPress={navigateToChainlist}
-              style={{ height: 48, ...spacings.mbTy }}
+              style={spacings.mbTy}
               childrenPosition="left"
             >
               <ChainlistLogo width={20} height={20} />
             </Button>
             <Button
               type="secondary"
-              size="small"
+              size="regular"
               text={t('Add network manually')}
               testID="add-network-manually"
               onPress={openBottomSheet as any}
               hasBottomSpacing={false}
-              style={{ height: 48 }}
               childrenPosition="left"
             >
               <PlusIcon width={20} height={20} />

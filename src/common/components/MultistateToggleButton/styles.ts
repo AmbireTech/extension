@@ -2,7 +2,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings, { SPACING_MI } from '@common/styles/spacings'
 import { THEME_TYPES, ThemeProps, ThemeType } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { FLEXIBLE_PILL_RADIUS } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -21,9 +21,9 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       alignSelf: 'stretch',
       paddingHorizontal: SPACING_MI / 2,
       paddingVertical: SPACING_MI / 2,
-      borderRadius: BORDER_RADIUS_PRIMARY,
-      backgroundColor:
-        themeType === THEME_TYPES.DARK ? theme.secondaryBackground : theme.tertiaryBackground
+      // A pill, as are the segments, which sit evenly 2 in from it
+      borderRadius: FLEXIBLE_PILL_RADIUS,
+      backgroundColor: theme.fill
     },
     element: {
       ...flexbox.directionRow,
@@ -32,7 +32,7 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       ...flexbox.flex1,
       ...spacings.pvMi,
       ...spacings.phTy,
-      borderRadius: BORDER_RADIUS_PRIMARY
+      borderRadius: FLEXIBLE_PILL_RADIUS
     },
     activeElement: {
       backgroundColor: theme.primaryBackground,

@@ -32,7 +32,8 @@ const AccountsSectionTitle = ({ title, count, type = 'primaryAccent', style }: P
         flexbox.alignCenter,
         spacings.pbTy,
         spacings.plMi,
-        { height: ACCOUNTS_SECTION_TITLE_HEIGHT, backgroundColor: theme.primaryBackground },
+        // The page colour, as it stays on top of the rows scrolling under it
+        { height: ACCOUNTS_SECTION_TITLE_HEIGHT, backgroundColor: theme.pageBackground },
         style
       ]}
     >

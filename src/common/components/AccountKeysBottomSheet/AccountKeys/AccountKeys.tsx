@@ -487,7 +487,6 @@ const AccountKeys: FC<Props> = ({
           text={t(
             'The listed keys are based on historical data from the blockchain and may no longer be signers of this account.'
           )}
-          size="sm"
           type="info"
         />
       )}

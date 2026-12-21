@@ -50,6 +50,7 @@ export interface Props {
   onCloseIconPress?: () => void
   dismissButtonText?: string
   onDismissButtonPress?: () => void
+  testID?: string
 }
 
 const Banner = React.memo(
@@ -68,7 +69,8 @@ const Banner = React.memo(
     onCloseIconPress,
     onDismissButtonPress,
     dismissButtonText,
-    onPress
+    onPress,
+    testID
   }: Props) => {
     const { t } = useTranslation()
     const { styles, theme } = useTheme(getStyles)
@@ -86,6 +88,7 @@ const Banner = React.memo(
 
     return (
       <View
+        testID={testID}
         style={[
           styles.container,
           flexbox.alignStart,
@@ -117,7 +120,7 @@ const Banner = React.memo(
               height={isMobile ? 22 : 24}
               color={accentColor || theme[`${type}Text`]}
             />
-            <View style={[flexbox.flex1, isAccent ? spacings.mlSm : spacings.mlMi]}>
+            <View style={[flexbox.flex1, spacings.mlSm]}>
               <Text
                 fontSize={titleFontSize || (isMobile ? 14 : 16)}
                 weight={isAccent ? 'semiBold' : 'medium'}
@@ -163,8 +166,7 @@ const Banner = React.memo(
               onPress={onCloseIconPress}
               accessibilityLabel={t('Close')}
               testID="banner-button-reject"
-              // Clear of a button on the same row, so a tap meant for one doesn't hit the other
-              style={singleRow && hasActions ? spacings.mlSm : spacings.mlTy}
+              style={spacings.mlTy}
               icon={
                 <CloseIcon
                   width={CLOSE_ICON_SIZE}

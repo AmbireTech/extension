@@ -2,6 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -17,7 +18,7 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.phTy,
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
-      borderRadius: 6
+      borderRadius: BORDER_RADIUS_INNER_CARD
     },
     radio: {
       width: 20,

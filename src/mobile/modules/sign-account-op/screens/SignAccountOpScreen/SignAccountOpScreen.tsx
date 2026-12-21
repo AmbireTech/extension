@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { SigningStatus } from '@ambire-common/interfaces/signAccountOp'
 import { Key } from '@ambire-common/interfaces/keystore'
@@ -21,6 +22,7 @@ import ErrorInformation from '@common/modules/sign-account-op/components/ErrorIn
 import Estimation from '@common/modules/sign-account-op/components/Estimation'
 import Footer from '@common/modules/sign-account-op/components/Footer'
 import { COMPACT_FEE_TO_BUTTONS_SPACING } from '@common/modules/sign-account-op/components/Footer/CompactFooterButtons'
+import { REQUEST_FOOTER_LAYOUT_STYLE } from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
 import PendingTransactions from '@common/modules/sign-account-op/components/PendingTransactions'
 import SafeAccountTabs from '@common/modules/sign-account-op/components/SafeAccountTabs'
 import SafeEip712Data from '@common/modules/sign-account-op/components/SafeEip712Data'
@@ -38,7 +40,7 @@ import SpeedUpNotNeededFee from '@common/modules/sign-account-op/components/Spee
 import SpeedUpStatus from '@common/modules/sign-account-op/components/SpeedUpStatus/SpeedUpStatus'
 import Simulation from '@common/modules/sign-account-op/components/Simulation'
 import KeySelect from '@common/modules/sign-message/components/KeySelect'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
 import Modals from '@mobile/modules/sign-account-op/components/Modals/Modals'
@@ -53,9 +55,6 @@ const isCloseToBottom = ({ layoutMeasurement, contentOffset, contentSize }: Nati
   const paddingToBottom = 40
   return layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom
 }
-
-// The footer pads itself horizontally, and below it keeps only the layout's bottom inset
-const FOOTER_STYLE = { ...spacings.ph0, ...spacings.pt0 }
 
 const SignAccountOpScreen = () => {
   const {
@@ -73,6 +72,7 @@ const SignAccountOpScreen = () => {
   const isSpeedUpNotNeeded = signAccountOpState?.status?.type === SigningStatus.SpeedUpNotNeeded
   const { t } = useTranslation()
   const { styles } = useTheme(getStyles)
+  const { bottom } = useSafeAreaInsets()
   const [containerHeight, setContainerHeight] = useState(0)
   const [contentHeight, setContentHeight] = useState(0)
   const [hasReachedBottom, setHasReachedBottom] = useState<boolean | null>(null)
@@ -141,7 +141,6 @@ const SignAccountOpScreen = () => {
     primaryButtonText,
     signButtonText,
     holdToSignButtonText,
-    extremeGasFeeSignButtonType,
     shouldHoldToProceed,
     holdToProceedButtonType,
     disabledReason,
@@ -372,9 +371,10 @@ const SignAccountOpScreen = () => {
       <MobileLayoutContainer
         withHorizontalPadding
         header={<ActionHeader />}
-        footerStyle={FOOTER_STYLE}
+        footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
         footer={
-          <View style={styles.footerContainer}>
+          // Runs down to the sheet's edge, over the bottom safe area
+          <View style={[styles.footerContainer, { paddingBottom: bottom || SPACING_SM }]}>
             {!estimationFailed &&
             signAccountOpState?.canBroadcast &&
             signAccountOpState?.status?.type !== SigningStatus.Queued ? (
@@ -448,7 +448,6 @@ const SignAccountOpScreen = () => {
               shouldRejectOnchain={shouldRejectOnchain}
               isRejectDisabled={isCancelDisabled}
               holdToProceedButtonType={holdToProceedButtonType}
-              signButtonType={extremeGasFeeSignButtonType}
               onClose={isSpeedUpNotNeeded ? handleCloseAccountOp : undefined}
             />
           </View>

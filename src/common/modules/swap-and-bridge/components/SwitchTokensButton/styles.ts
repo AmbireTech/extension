@@ -38,11 +38,12 @@ const getStyles = (theme: ThemeProps, themeType: ThemeType) =>
       zIndex: 10,
       width: WRAPPER_SIZE,
       height: WRAPPER_SIZE,
-      borderRadius: 50,
-      backgroundColor: theme.primaryBackground
+      borderRadius: WRAPPER_SIZE / 2,
+      // The page's colour, so the ring reads as the gap between the two panels it straddles
+      backgroundColor: theme.pageBackground
     },
     switchTokensButton: {
-      borderRadius: 50,
+      borderRadius: BUTTON_SIZE / 2,
       ...flexbox.alignCenter,
       ...flexbox.justifyCenter,
       width: BUTTON_SIZE,

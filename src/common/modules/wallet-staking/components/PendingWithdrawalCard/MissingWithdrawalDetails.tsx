@@ -67,15 +67,15 @@ const MissingWithdrawalDetails = ({
         {t('We couldn’t find your withdrawal details')}
       </Text>
       {isWithdrawalsLookupEnabled ? (
-        <Text fontSize={13} appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
+        <Text fontSize={14} appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
           {t(
             'Your $WALLET is locked for a withdrawal, but we can’t load the details of it. Enter the transaction ID of your unstake to find the details. If this doesn’t help, please '
           )}
-          <SupportLink fontSize={13} />
+          <SupportLink fontSize={14} />
           {t(' and we will help.')}
         </Text>
       ) : (
-        <Text fontSize={13} appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
+        <Text fontSize={14} appearance="secondaryText" style={styles.pendingWithdrawalDescription}>
           {t(
             'You turned off pending withdrawal detection in the privacy settings, so enter the transaction ID of your unstake to find the details.'
           )}
@@ -91,8 +91,6 @@ const MissingWithdrawalDetails = ({
           autoCorrect={false}
           error={txnIdErrorMessage}
           containerStyle={styles.missingDetailsInput}
-          // Without an error, the input's border would be transparent
-          inputWrapperStyle={txnIdErrorMessage ? undefined : styles.missingDetailsInputWrapper}
         />
         <Button
           text={isTxnIdLookupLoading ? t('Finding...') : t('Find withdrawal')}
@@ -101,11 +99,11 @@ const MissingWithdrawalDetails = ({
           hasBottomSpacing={false}
         />
         {!isWithdrawalsLookupEnabled && (
-          <Text fontSize={13} appearance="secondaryText" style={styles.missingDetailsLookupText}>
+          <Text fontSize={14} appearance="secondaryText" style={styles.missingDetailsLookupText}>
             {t('…or ')}
             <HoverablePressable onPress={onEnableWithdrawalsLookup}>
               <Text
-                fontSize={13}
+                fontSize={14}
                 weight="medium"
                 color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
               >

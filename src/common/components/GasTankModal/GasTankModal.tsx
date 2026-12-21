@@ -145,7 +145,6 @@ const GasTankModal = ({ modalRef, handleClose, portfolio, account }: Props) => {
       ) : (
         <Alert
           type="info"
-          size="sm"
           title={t('Enable the gas tank right now!')}
           text={enableGasTankText}
           style={spacings.mbSm}

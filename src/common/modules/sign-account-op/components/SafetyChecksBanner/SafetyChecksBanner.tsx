@@ -90,7 +90,7 @@ const SafetyCheckBanner = ({
           </Text>
           {!!trustableDappUrls?.length && <TrustAppButton onPress={onTrust} style={styles.badge} />}
           {!trustableDappUrls?.length && (
-            <Badge type={type} text={BADGE_TEXT_MAP[type]} size="sm" style={styles.badge} />
+            <Badge type={type} text={BADGE_TEXT_MAP[type]} style={styles.badge} />
           )}
         </View>
         <Text selectable fontSize={12} appearance="secondaryText">

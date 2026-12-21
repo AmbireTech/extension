@@ -8,6 +8,7 @@ import Text from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
+import { REQUEST_FOOTER_LAYOUT_STYLE } from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import DappSafetyBanners from '@common/modules/action-requests/components/DappSafetyBanners'
 import useDecryptRequest from '@common/modules/action-requests/hooks/useDecryptRequest'
@@ -39,7 +40,7 @@ const DecryptRequestScreen = () => {
   return (
     <MobileLayoutContainer
       header={<ActionHeader />}
-      footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+      footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
       footer={
         <ActionFooter
           onReject={handleDeny}
@@ -99,7 +100,6 @@ const DecryptRequestScreen = () => {
                           onPress={handleDecryptForPreview}
                           type="outline"
                           hasBottomSpacing={false}
-                          accentColor={theme.infoDecorative}
                           disabled={isDisabled}
                           size="small"
                         />

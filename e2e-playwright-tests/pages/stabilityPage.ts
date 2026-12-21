@@ -45,7 +45,7 @@ export class StabilityPage extends BasePage {
   }
 
   getDashboardTokenSelector(token: Token) {
-    return this.page.getByTestId(`token-balance-${token.address}.${token.chainId}`)
+    return this.page.getByTestId(selectors.dashboard.tokenBalanceDyn(token.address, token.chainId))
   }
 
   async monitorRequests() {

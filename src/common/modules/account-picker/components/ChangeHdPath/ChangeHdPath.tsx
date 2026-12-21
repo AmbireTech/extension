@@ -80,7 +80,7 @@ const ChangeHdPath: React.FC<Props> = ({ disabled, type }) => {
         <Button
           testID="change-hd-path-btn"
           size="small"
-          type="ghost2"
+          type="ghost"
           onPress={() => openBottomSheet()}
           hasBottomSpacing={false}
           disabled={disabled}

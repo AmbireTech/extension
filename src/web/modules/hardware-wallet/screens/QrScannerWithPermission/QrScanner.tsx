@@ -11,6 +11,7 @@ import {
   QR_SCAN_FEEDBACK_INTERVAL
 } from '@common/modules/hardware-wallets/qr/utils/qrScanFeedback'
 import { UrFragmentDecoder } from '@common/modules/hardware-wallets/qr/utils/UrFragmentDecoder'
+import { BORDER_RADIUS_INNER_CARD } from '@common/styles/utils/common'
 import { browser, engine, isExtension } from '@web/constants/browserapi'
 
 import type { QrScanProgress } from '@common/modules/hardware-wallets/qr/utils/qrScanFeedback'
@@ -260,7 +261,8 @@ const QrScanner = ({ onComplete, onError, onProgress, disabled }: Props) => {
         // The markers are laid out in % of this box while the scan region is a share of the
         // video's smaller side under objectFit: cover - the two only line up while it is square
         aspectRatio: 1,
-        borderRadius: 12,
+        // Flush with the scanner box it fills, so the same corners
+        borderRadius: BORDER_RADIUS_INNER_CARD,
         overflow: 'hidden'
       }}
     >

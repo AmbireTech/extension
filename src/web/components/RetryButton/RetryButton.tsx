@@ -8,7 +8,7 @@ import { isMobile } from '@common/config/env'
 import { AnimatedPressable, useCustomHover } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import spacings, { SPACING_MI, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY, hexToRgba } from '@common/styles/utils/common'
+import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 type Props = {
@@ -71,9 +71,12 @@ const RetryButton: FC<Props> = ({ onPress, label, disabled, isLarge }) => {
     [bindAnim, handleHoverIn, handleHoverOut]
   )
 
-  const buttonStyle = useMemo(
-    () => ({
-      borderRadius: isMobile ? BORDER_RADIUS_PRIMARY : 14,
+  const buttonStyle = useMemo(() => {
+    const webHeight = isLarge ? 28 : 20
+
+    return {
+      // A pill at its usual height, the 34 minimum on mobile
+      borderRadius: getPillRadius(isMobile ? 34 : webHeight),
       ...flexbox.directionRow,
       ...flexbox.alignCenter,
       ...animStyle,
@@ -81,13 +84,10 @@ const RetryButton: FC<Props> = ({ onPress, label, disabled, isLarge }) => {
       paddingRight: isMobile ? SPACING_TY : 2,
       // On mobile the label scales with the OS font size setting, so the height
       // follows the content instead of clipping it
-      ...(isMobile
-        ? { minHeight: 34, paddingVertical: SPACING_MI }
-        : { height: isLarge ? 28 : 20 }),
+      ...(isMobile ? { minHeight: 34, paddingVertical: SPACING_MI } : { height: webHeight }),
       ...(disabled && { opacity: 0.5 })
-    }),
-    [animStyle, disabled, isLarge]
-  )
+    }
+  }, [animStyle, disabled, isLarge])
 
   return (
     <AnimatedPressable

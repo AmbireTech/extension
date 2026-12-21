@@ -136,11 +136,11 @@ const FeeInfoBottomSheet = ({
       {/* No title here, so a native sheet gets a row with just the X */}
       {!!feeExemptionExplanation && <SheetHeaderRow />}
       {feeExemptionExplanation ? (
-        <View style={[styles.feeExemption, spacings.phSm, spacings.pvSm, spacings.mtSm]}>
+        <View style={[styles.feeExemption, spacings.ph, spacings.pvSm, spacings.mtSm]}>
           <Text appearance="successText" fontSize={14} weight="semiBold">
             {t('No fee for this operation')}
           </Text>
-          <Text appearance="secondaryText" fontSize={13} style={spacings.mtMi}>
+          <Text appearance="secondaryText" fontSize={14} style={spacings.mtMi}>
             {feeExemptionExplanation}
           </Text>
         </View>
@@ -160,7 +160,7 @@ const FeeInfoBottomSheet = ({
               flexbox.directionRow,
               flexbox.alignCenter,
               flexbox.justifySpaceBetween,
-              spacings.phSm,
+              spacings.ph,
               spacings.mtSm,
               spacings.mbMi
             ]}
@@ -189,8 +189,8 @@ const FeeInfoBottomSheet = ({
                   <View
                     style={[
                       styles.tierCard,
-                      spacings.phSm,
-                      spacings.pvTy,
+                      spacings.ph,
+                      spacings.pvSm,
                       isCurrent && styles.currentTierCard,
                       isCurrent && isMaximum && styles.currentMaximumTierCard
                     ]}

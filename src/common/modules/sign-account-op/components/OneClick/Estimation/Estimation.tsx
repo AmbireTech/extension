@@ -157,7 +157,6 @@ const OneClickEstimation = ({
     slowPaymasterRequest,
     signButtonText,
     holdToSignButtonText,
-    extremeGasFeeSignButtonType,
     holdToProceedButtonType,
     holdToProceedKey,
     isLinkingNewFeePayerToSafe,
@@ -239,7 +238,6 @@ const OneClickEstimation = ({
         <ButtonWithLoader
           testID="sign-button"
           text={signButtonText}
-          type={extremeGasFeeSignButtonType}
           isLoading={isSignLoading}
           disabled={isSignDisabled || signingErrors.length > 0}
           onPressIn={markFreshActionPress}
@@ -361,7 +359,6 @@ const OneClickEstimation = ({
     isLinkingNewFeePayerToSafe,
     bundlerNonceDiscrepancy,
     closeEstimationModal,
-    extremeGasFeeSignButtonType,
     holdToProceedButtonType,
     holdToProceedKey,
     handleChangeFeePayerKeyType,

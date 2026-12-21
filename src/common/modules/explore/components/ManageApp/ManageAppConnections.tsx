@@ -16,8 +16,8 @@ import type {
   WcSessionDetails,
   WcSessionStatus
 } from '@common/modules/explore/hooks/useWcSessionsDetails/types'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { FIELD_LABEL_GAP, SPACING_SM } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import formatDateTime from '@common/utils/formatDateTime'
 import formatTime from '@common/utils/formatTime'
@@ -74,9 +74,9 @@ const ConnectionCard = ({
   return (
     <View
       style={[
-        common.borderRadiusPrimary,
+        { borderRadius: BORDER_RADIUS_CARD },
         spacings.ph,
-        spacings.pvTy,
+        spacings.pvSm,
         { backgroundColor: theme.secondaryBackground }
       ]}
     >
@@ -252,7 +252,13 @@ const ManageAppConnections = ({ dapp, onDisconnectSource, onDisconnectWcSession 
 
   return (
     <View style={spacings.mbSm}>
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mbMi}>
+      <Text
+        fontSize={14}
+        weight="medium"
+        appearance="secondaryText"
+        // The label of a field, like the Chain select's: 16 in and 6 above the field
+        style={[spacings.ph, { marginBottom: FIELD_LABEL_GAP }]}
+      >
         {t(connectionsCount > 1 ? 'Connections' : 'Connection')}
       </Text>
       <View style={{ rowGap: SPACING_SM }}>

@@ -1,19 +1,18 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
-import Text from '@common/components/Text'
+import Badge from '@common/components/Badge'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import useXWalletMigration from '@common/modules/wallet-staking/hooks/useXWalletMigration'
+import spacings from '@common/styles/spacings'
 
-import getStyles from './styles'
+const DOT_SIZE = 6
 
 interface Props {
   address: string
   chainId: bigint
   xWalletAmount: bigint
-  tooltipId: string
   testID?: string
 }
 
@@ -23,9 +22,9 @@ interface Props {
  * other token, so it can sit next to a token's symbol without the surrounding screen having to
  * know what the token is.
  */
-const XWalletLegacyBadge = ({ address, chainId, xWalletAmount, tooltipId, testID }: Props) => {
+const XWalletLegacyBadge = ({ address, chainId, xWalletAmount, testID }: Props) => {
   const { t } = useTranslation()
-  const { styles } = useTheme(getStyles)
+  const { theme } = useTheme()
   const { isLegacyXWallet } = useXWalletMigration({ address, chainId, xWalletAmount })
   const tooltipContent = t(
     '$xWALLET was the original staking token for the underlying $WALLET token. It was replaced by $stkWALLET.'
@@ -34,17 +33,24 @@ const XWalletLegacyBadge = ({ address, chainId, xWalletAmount, tooltipId, testID
   if (!isLegacyXWallet) return null
 
   return (
-    <View
-      style={styles.badge}
-      dataSet={createGlobalTooltipDataSet({ id: tooltipId, content: tooltipContent })}
-      accessibilityLabel={tooltipContent}
-      testID={testID}
+    <Badge
+      type="warning"
+      text={t('Legacy')}
+      tooltipText={tooltipContent}
+      isTooltipOnBadge
+      isIconLeading
+      style={spacings.mlTy}
+      testId={testID}
     >
-      <View style={styles.badgeDot} />
-      <Text fontSize={8} weight="medium" appearance="warningText">
-        {t('LEGACY')}
-      </Text>
-    </View>
+      <View
+        style={{
+          width: DOT_SIZE,
+          height: DOT_SIZE,
+          borderRadius: DOT_SIZE / 2,
+          backgroundColor: theme.errorText
+        }}
+      />
+    </Badge>
   )
 }
 

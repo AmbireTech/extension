@@ -27,7 +27,7 @@ export const isWalletStakingToken = ({
 
 const SwapAndBridgeFeeCardContent = () => {
   const { t } = useTranslation()
-  const { styles, theme } = useTheme(getStyles)
+  const { styles } = useTheme(getStyles)
   const { navigate } = useNavigation()
   const {
     ref: feeInfoSheetRef,
@@ -43,11 +43,11 @@ const SwapAndBridgeFeeCardContent = () => {
 
   return (
     <>
-      <View style={[styles.card, spacings.phSm, spacings.pvSm, spacings.mbMd]}>
+      <View style={[styles.card, spacings.phSm, spacings.pvSm, spacings.mb]}>
         <Text appearance="primaryText" fontSize={16} weight="semiBold">
           {t('Reduce your swap & bridge fees')}
         </Text>
-        <Text appearance="secondaryText" fontSize={13}>
+        <Text appearance="secondaryText" fontSize={14}>
           {t('Stake $WALLET and pay as little as 0%')}
         </Text>
         <View
@@ -63,7 +63,6 @@ const SwapAndBridgeFeeCardContent = () => {
             text={t('View fee tiers')}
             type="outline"
             size="small"
-            accentColor={theme.primaryAccent}
             onPress={handleViewFeeTiers}
             hasBottomSpacing={false}
             submitOnEnter={false}

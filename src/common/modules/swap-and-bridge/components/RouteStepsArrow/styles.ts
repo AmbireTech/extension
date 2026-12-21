@@ -2,6 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -25,7 +26,7 @@ const getStyles = (theme: ThemeProps) =>
     arrowStatus: {
       width: 14,
       height: 14,
-      borderRadius: 50,
+      borderRadius: 7,
       borderWidth: 1,
       backgroundColor: theme.primaryBackground,
       ...flexbox.alignCenter,
@@ -45,7 +46,7 @@ const getStyles = (theme: ThemeProps) =>
     },
     badgeMiddle: {
       height: 26,
-      borderRadius: 50,
+      borderRadius: getPillRadius(26),
       ...spacings.phSm,
       ...flexbox.alignCenter,
       ...flexbox.directionRow,
