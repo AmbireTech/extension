@@ -74,11 +74,21 @@ export class DashboardPage extends BasePage {
     )
   }
 
-  /** Waits until every network of the portfolio has loaded */
+  /**
+   * Waits until every network of the portfolio has loaded. The token list builds only the rows
+   * near the screen, so a long list gets its footer only once it is scrolled to its end
+   */
   async waitForPortfolioLoaded() {
-    await expect(this.page.getByTestId(selectors.dashboard.tokensListFooter)).toBeAttached({
-      timeout: PORTFOLIO_READY_TIMEOUT_MS
-    })
+    const tokenRows = this.page.locator(selectors.dashboard.tokenUsdValues)
+    const tokensListFooter = this.page.getByTestId(selectors.dashboard.tokensListFooter)
+    await expect(async () => {
+      const lastBuiltTokenRow = tokenRows.last()
+      if (await lastBuiltTokenRow.count()) await lastBuiltTokenRow.scrollIntoViewIfNeeded()
+      expect(
+        await tokensListFooter.count(),
+        'the token list ends with its footer, shown once every network has loaded'
+      ).toBe(1)
+    }).toPass({ timeout: PORTFOLIO_READY_TIMEOUT_MS })
   }
 
   /** Waits until every network of the portfolio has loaded, and returns the total balance in USD */
@@ -244,10 +254,7 @@ export class DashboardPage extends BasePage {
   /** Opens the dashboard and waits until every network of the portfolio has loaded. */
   async openLoadedDashboard() {
     await this.navigateToDashboard()
-    await expect(
-      this.page.getByTestId(selectors.dashboard.tokensListFooter),
-      'the portfolio of every network has loaded'
-    ).toBeAttached({ timeout: PORTFOLIO_READY_TIMEOUT_MS })
+    await this.waitForPortfolioLoaded()
   }
 
   /** The full balance of a token from its tooltip, as the row itself cuts the decimals. */

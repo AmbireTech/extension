@@ -83,6 +83,7 @@ const selectors = {
     tokenBalance: '[data-testid^="token-balance"]',
     // The dashboard token ID is `<address>.<chainId>`, with a suffix for Gas Tank and rewards tokens
     tokenUsdValue: (address: string, chainId: string) => `token-usd-value-${address}.${chainId}`,
+    tokenUsdValues: '[data-testid^="token-usd-value-"]',
     // A DeFi app on a network, as `defi-position-<chain id>-<app name>`, and its balance in it
     defiPosition: (chainId: string, providerName: string) =>
       `defi-position-${chainId}-${providerName}`,
@@ -129,7 +130,6 @@ const selectors = {
     manageAccountTreeDotsButton: 'account', // on accounts page, has multiple sam IDs,
     accountOptionsButton: (addr: string) => `account-options-${addr}`, // kebab menu on an account row, unique per address
     // Inside an account row of Settings > Accounts
-    editAccountNameButton: 'edit-btn-for-edit-account-name',
     dragHandle: 'drag-handle',
     // The sheet that renames an account
     accountNameInput: 'edit-account-name',

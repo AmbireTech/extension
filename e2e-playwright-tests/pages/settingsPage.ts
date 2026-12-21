@@ -44,12 +44,10 @@ export class SettingsPage extends BasePage {
     return accountTestIds.map((testId) => testId.replace('account-', ''))
   }
 
-  /** Renames an account on Settings > Accounts, from its row */
+  /** Renames an account on Settings > Accounts, through the menu of its row */
   async renameAccount(accountAddr: string, newName: string) {
-    await this.page
-      .getByTestId(selectors.accountRow(accountAddr))
-      .getByTestId(selectors.settings.editAccountNameButton)
-      .click()
+    await this.click(selectors.settings.accountOptionsButton(accountAddr))
+    await this.page.getByText('Rename', { exact: true }).filter({ visible: true }).click()
     await this.page.getByTestId(selectors.settings.accountNameInput).fill(newName)
     await this.click(selectors.settings.saveAccountNameButton)
     await this.waitForSheetsClosed()
