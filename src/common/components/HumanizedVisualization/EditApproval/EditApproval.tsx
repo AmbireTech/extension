@@ -226,7 +226,7 @@ const EditApproval = ({
           <View style={{ width: '100%' }}>
             <EditApprovalAmountInput
               initialAmount={initialAmount}
-              backgroundColor={theme.tertiaryBackground}
+              backgroundColor={theme.secondaryBackground}
               onSanitizedAmountChange={onSanitizedAmountChange}
               leftIcon={leftIcon}
               selectedTokenSymbol={portfolioToken?.symbol}

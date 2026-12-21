@@ -88,7 +88,7 @@ const ReceiveScreen: FC = () => {
             </Text>
           )}
         </View>
-        <View style={spacings.phSm}>
+        <View style={spacings.ph}>
           <View
             style={[
               styles.accountAddressWrapper,
@@ -125,7 +125,7 @@ const ReceiveScreen: FC = () => {
                 }
               ]}
             >
-              <Alert size="sm" type="warning" title={warningMessage} />
+              <Alert type="warning" title={warningMessage} />
             </View>
           ) : (
             <View style={spacings.mb2Xl} />

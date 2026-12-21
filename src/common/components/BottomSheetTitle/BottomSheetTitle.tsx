@@ -17,7 +17,8 @@ type Props = {
  */
 const BottomSheetTitle = ({ title, subtitle }: Props) => {
   return (
-    <View style={spacings.mbLg}>
+    // The sheet's header is 16 above its body, like `SheetHeaderRow`
+    <View style={spacings.mb}>
       <SheetHeaderRow style={spacings.mb0}>
         <Text fontSize={24} weight="semiBold" style={text.center}>
           {title}

@@ -21,8 +21,8 @@ import useToast from '@common/hooks/useToast'
 import DashboardBannerBottomSheet from '@common/modules/dashboard/components/DashboardBanners/DashboardBannerBottomSheet'
 import getAndFormatTokenDetails from '@common/modules/dashboard/helpers/getTokenDetails'
 import { ROUTES } from '@common/modules/router/constants/common'
-import spacings, { SPACING_2XL, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import spacings, { SPACING_2XL, SPACING_MI, SPACING_TY } from '@common/styles/spacings'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexboxStyles from '@common/styles/utils/flexbox'
 import { getTokenId } from '@common/utils/token'
 import { privateValue } from '@common/utils/ui'
@@ -118,7 +118,7 @@ const BaseTokenItem = ({
 
   const [bindAnim, animStyle, isHovered] = useCustomHover({
     property: 'backgroundColor',
-    values: { from: theme.primaryBackground, to: theme.secondaryBackground }
+    values: { from: theme.pageBackground, to: theme.secondaryBackground }
   })
   const tokenId = getTokenId(token)
   const {
@@ -196,7 +196,7 @@ const BaseTokenItem = ({
     () => [
       styles.container,
       {
-        borderRadius: borderRadius || BORDER_RADIUS_PRIMARY,
+        borderRadius: borderRadius || BORDER_RADIUS_CARD,
         marginBottom: hasBottomSpacing ? SPACING_TY : 0,
         ...(rewardsStyle && {
           boxShadow: `0 ${isHovered ? 2 : 3}px 0 0 ${String(theme.primaryAccent)}`
@@ -233,7 +233,7 @@ const BaseTokenItem = ({
     >
       <View style={flexboxStyles.flex1}>
         <View style={[flexboxStyles.directionRow, flexboxStyles.flex1]}>
-          <View style={[spacings.mrTy, flexboxStyles.justifyCenter]}>
+          <View style={[spacings.mrSm, flexboxStyles.justifyCenter]}>
             {rewardsStyle ? (
               <Image source={rewardsImage as any} style={{ width: 40, height: 40 }} />
             ) : (
@@ -251,7 +251,7 @@ const BaseTokenItem = ({
             )}
           </View>
 
-          <View style={[flexboxStyles.flex1, spacings.mr]}>
+          <View style={[flexboxStyles.flex1, spacings.mrSm]}>
             <View
               style={[
                 flexboxStyles.flex1,
@@ -260,13 +260,13 @@ const BaseTokenItem = ({
                 flexboxStyles.alignCenter
               ]}
             >
-              <View style={spacings.mbMi}>
+              <View>
                 <View style={[flexboxStyles.directionRow, flexboxStyles.alignCenter]}>
                   <Text
                     selectable
                     color={textColor}
                     fontSize={16}
-                    weight="semiBold"
+                    weight="medium"
                     numberOfLines={1}
                     style={{ lineHeight: 22 }}
                   >
@@ -282,17 +282,17 @@ const BaseTokenItem = ({
                     address={address}
                     chainId={chainId}
                     xWalletAmount={token.amount}
-                    tooltipId={`dashboard-x-wallet-legacy-${tokenId}`}
                     testID="dashboard-x-wallet-legacy-badge"
                   />
                 </View>
                 <Text
                   selectable
-                  fontSize={12}
-                  weight="number_medium"
+                  fontSize={14}
+                  weight="number_regular"
                   numberOfLines={1}
                   dataSet={balanceTooltipDataSet}
                   appearance="secondaryText"
+                  style={{ lineHeight: 18 }}
                   testID={`token-balance-${tokenId}`}
                 >
                   {privateValue(
@@ -305,11 +305,11 @@ const BaseTokenItem = ({
               {extraActions}
             </View>
           </View>
-          <View style={[flexboxStyles.alignEnd, flexboxStyles.justifyCenter, spacings.mbMi]}>
+          <View style={[flexboxStyles.alignEnd, flexboxStyles.justifyCenter]}>
             <Text
               selectable
               fontSize={16}
-              weight="number_bold"
+              weight="number_medium"
               color={textColor}
               style={{ lineHeight: 22 }}
               testID={`token-usd-value-${tokenId}`}
@@ -323,9 +323,9 @@ const BaseTokenItem = ({
             <View style={[flexboxStyles.directionRow, flexboxStyles.alignCenter]}>
               {shouldDisplayChange24h && (
                 <Text
-                  fontSize={12}
-                  style={spacings.mlMi}
-                  weight="number_medium"
+                  fontSize={14}
+                  style={[spacings.mlMi, { lineHeight: 18 }]}
+                  weight="number_regular"
                   appearance={change24h >= 0 ? 'successText' : 'errorText'}
                 >
                   {change24hFormatted}
@@ -336,7 +336,8 @@ const BaseTokenItem = ({
         </View>
 
         {isPending && (
-          <View style={[{ marginLeft: SPACING_2XL + SPACING_TY }, spacings.mtSm]}>
+          // Under the text: past the 40 icon and its 12 gap
+          <View style={[{ marginLeft: SPACING_2XL + SPACING_MI }, spacings.mtSm]}>
             <View>
               {!!pendingToBeSigned && !!pendingToBeSignedFormatted && isPending && (
                 <PendingBadge

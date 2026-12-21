@@ -4,7 +4,7 @@ import { View } from 'react-native'
 
 import { AddressState, AddressStateOptional } from '@ambire-common/interfaces/domains'
 import { Validation } from '@ambire-common/services/validations'
-import CloseIcon from '@common/assets/svg/CloseIcon'
+import DeleteIcon from '@common/assets/svg/DeleteIcon'
 import AddressSelect from '@common/components/AddressSelect'
 import IconButton from '@common/components/IconButton'
 import { INPUT_WRAPPER_HEIGHT } from '@common/components/Input/styles'
@@ -83,7 +83,8 @@ const SafeCreateOwnerField: FC<Props> = ({
       rules={{ validate: (value) => !value.trim() || RHFValidate() }}
       name={`owners.${index}.fieldValue`}
       render={({ field: { onChange, value } }) => (
-        <View style={[spacings.ptTy, flexbox.directionRow, flexbox.alignStart]}>
+        // The card pads above the first field
+        <View style={[index > 0 && spacings.ptTy, flexbox.directionRow, flexbox.alignStart]}>
           <View style={flexbox.flex1}>
             <AddressSelect
               address={value}
@@ -106,7 +107,7 @@ const SafeCreateOwnerField: FC<Props> = ({
               testID={`safe-create-remove-owner-field-${index}`}
               accessibilityLabel={t('Remove owner')}
               onPress={handleRemove}
-              icon={<CloseIcon width={12} height={12} color={theme.secondaryText} />}
+              icon={<DeleteIcon width={20} height={20} color={theme.secondaryText} />}
             />
           </View>
         </View>

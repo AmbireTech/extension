@@ -35,7 +35,8 @@ test.describe('dashboard', { tag: '@dashboard' }, () => {
     const usdcOptimism = tokens.usdc.optimism
     const usdcBase = tokens.usdc.base
     const usdcPolygon = tokens.usdc.polygon
-    const tokensWithOtherNames = [tokens.wallet.base, tokens.usdt.base]
+    // Not USDT: the search is fuzzy and USDT is one letter away from USDC, so it stays listed
+    const tokensWithOtherNames = [tokens.wallet.base]
 
     await test.step('search Tokens by token name - USDC', async () => {
       await pages.dashboard.searchByMagnifyingGlassIcon('USDC')

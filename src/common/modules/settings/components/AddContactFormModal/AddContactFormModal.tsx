@@ -157,7 +157,6 @@ const AddContactFormModal = ({ id, sheetRef, closeBottomSheet }: Props) => {
             onBlur={onBlur}
             error={errors.name?.message}
             isValid={!!name && !errors.name}
-            backgroundColor={theme.secondaryBackground}
             containerStyle={{ width: '100%', ...spacings.mb }}
           />
         )}
@@ -191,7 +190,6 @@ const AddContactFormModal = ({ id, sheetRef, closeBottomSheet }: Props) => {
               isRecipientDomainResolving={addressState.isDomainResolving}
               containerStyle={{ ...spacings.mbLg, width: '100%' }}
               onSubmitEditing={submitForm}
-              backgroundColor={theme.secondaryBackground}
             />
           </View>
         )}

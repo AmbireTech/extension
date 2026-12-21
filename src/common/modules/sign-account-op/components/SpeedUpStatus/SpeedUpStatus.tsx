@@ -67,7 +67,7 @@ const SpeedUpStatus = ({ sentAt, isCompleted, isCancel }: Props) => {
           width={14}
           height={14}
           color={theme.successDecorative}
-          style={spacings.mrMi}
+          style={spacings.mrTy}
         />
         <Text fontSize={12} appearance="successText" numberOfLines={1}>
           {isCancel

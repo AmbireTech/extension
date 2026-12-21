@@ -26,7 +26,7 @@ import {
 } from '@common/modules/swap-and-bridge/components/RouteStepsPreview/helpers'
 import { playHaptic } from '@common/services/haptics'
 import spacings, { SPACING_LG, SPACING_TY } from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 import RetryButton from '@web/components/RetryButton'
@@ -278,7 +278,7 @@ const RoutesModal = ({
                 backgroundColor: theme.backdrop,
                 ...flexbox.alignCenter,
                 ...flexbox.justifyCenter,
-                ...common.borderRadiusPrimary
+                borderRadius: BORDER_RADIUS_CARD
               }}
             >
               <Spinner style={{ width: 64, height: 64 }} variant="white" />

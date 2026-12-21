@@ -6,7 +6,6 @@ import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import SafeActivationBottomSheet from '@common/components/SafeActivationBottomSheet'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
-import spacings from '@common/styles/spacings'
 
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 
@@ -54,7 +53,6 @@ const SafeActivationBanner = () => {
           onPress={openBottomSheet as () => void}
           // The same as the top padding, so the single row sits in the middle (web pads the
           // bottom more, for a banner with text under its title)
-          style={spacings.pbTy}
         />
       )}
       <SafeActivationBottomSheet

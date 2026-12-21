@@ -83,7 +83,6 @@ const SafeImportScreen = () => {
                     value={value}
                     isValid={isAddressValid}
                     containerStyle={spacings.mbLg}
-                    backgroundColor={theme.secondaryBackground}
                     error={value.length ? errors?.safeAddress?.message : ''}
                     autoCorrect={false}
                     keyboardType="url"
@@ -94,11 +93,7 @@ const SafeImportScreen = () => {
                     childrenBeforeButtons={
                       !isAddressValid &&
                       isSafeApiEnabled && (
-                        <AddressScanButton
-                          onScanned={onChange}
-                          surface="filled"
-                          style={spacings.mrTy}
-                        />
+                        <AddressScanButton onScanned={onChange} style={spacings.mrTy} />
                       )
                     }
                   />

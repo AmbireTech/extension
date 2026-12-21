@@ -80,7 +80,7 @@ const BroadcasterRowComponent = ({
   const [bindAnim, animStyle] = useCustomHover({
     property: 'backgroundColor',
     // The same card as the account rows
-    values: { from: theme.secondaryBackground, to: theme.tertiaryBackground }
+    values: { from: theme.secondaryBackground, to: theme.hoverBackground }
   })
 
   // The same as the selected account
@@ -116,7 +116,7 @@ const BroadcasterRowComponent = ({
             </Text>
           </Text>
           {!!disabledReason && (
-            <Text fontSize={12} appearance="tertiaryText" style={spacings.mtMi}>
+            <Text fontSize={12} appearance="tertiaryText">
               {disabledReason}
             </Text>
           )}

@@ -2,7 +2,11 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common, { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import {
+  BORDER_RADIUS_CARD,
+  BORDER_RADIUS_INNER_CARD,
+  getIconTileRadius
+} from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Styles {
@@ -29,18 +33,17 @@ interface Styles {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Styles>({
     summary: {
-      ...common.borderRadiusPrimary,
+      // The bottom corners of the request header card it hangs under
+      borderRadius: 25,
       ...flexbox.center,
       ...spacings.phSm,
       ...spacings.ptMi,
       ...spacings.pbMi,
       minHeight: 44,
-      backgroundColor: theme.primaryBackground,
-      borderWidth: 1,
-      borderColor: theme.primaryBorder,
+      // One step off the white header card above it
+      backgroundColor: theme.secondaryBackground,
       borderTopLeftRadius: 0,
       borderTopRightRadius: 0,
-      borderTopWidth: 0,
       marginTop: -8
     },
     summaryContent: {
@@ -60,18 +63,19 @@ const getStyles = (theme: ThemeProps) =>
     },
     summaryIcon: {
       borderWidth: 2,
-      borderColor: theme.primaryBackground,
-      borderRadius: 12,
+      // The colour of the tab, so the stacked icons look cut out of each other
+      borderColor: theme.secondaryBackground,
+      // A 22 app icon in a 2px ring: the icon's tile corners plus the ring
+      borderRadius: getIconTileRadius(22) + 2,
       overflow: 'hidden'
     },
     card: {
-      ...spacings.phSm,
-      ...spacings.pvTy,
+      ...spacings.ph,
+      ...spacings.pvSm,
       ...spacings.mbSm,
-      borderWidth: 1,
-      borderColor: theme.primaryBorder,
-      borderRadius: BORDER_RADIUS_PRIMARY,
-      backgroundColor: theme.primaryBackground
+      borderRadius: BORDER_RADIUS_CARD,
+      // A card inside the sheet, so grey
+      backgroundColor: theme.secondaryBackground
     },
     cardHeader: {
       ...flexbox.directionRow,
@@ -100,10 +104,8 @@ const getStyles = (theme: ThemeProps) =>
       ...spacings.mtSm,
       ...spacings.phTy,
       ...spacings.pvTy,
-      borderWidth: 1,
-      borderColor: theme.primaryBorder,
-      borderRadius: BORDER_RADIUS_PRIMARY,
-      backgroundColor: theme.secondaryBackground,
+      borderRadius: BORDER_RADIUS_INNER_CARD,
+      backgroundColor: theme.primaryBackground,
       overflow: 'hidden',
       width: '100%'
     },

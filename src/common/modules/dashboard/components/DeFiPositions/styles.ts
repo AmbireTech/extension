@@ -11,7 +11,7 @@ const styles = StyleSheet.create<Style>({
   noPositions: {
     textAlign: 'center',
     ...flexbox.flex1,
-    ...spacings.mtMd
+    ...spacings.mt
   }
 })
 

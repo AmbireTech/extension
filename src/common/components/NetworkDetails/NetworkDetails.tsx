@@ -26,7 +26,7 @@ import useTheme from '@common/hooks/useTheme'
 import { ROUTES } from '@common/modules/router/constants/common'
 import NetworkForm from '@common/modules/settings/components/Networks/NetworkForm'
 import MevProtectionToggle from '@common/modules/settings/components/Networks/MevProtection/MevProtectionToggle'
-import spacings, { SPACING, SPACING_MD, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import spacings, { BUTTONS_ROW_GAP, SPACING, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
@@ -146,10 +146,7 @@ const NetworkDetails = ({
             type === 'horizontal' && flexbox.directionRow,
             type === 'horizontal' && flexbox.alignCenter,
             !!withBottomSpacing && {
-              marginBottom:
-                type === 'vertical'
-                  ? SPACING_SM * responsiveSizeMultiplier
-                  : SPACING_MD * responsiveSizeMultiplier
+              marginBottom: type === 'vertical' ? SPACING_SM : SPACING
             }
           ]}
         >
@@ -159,7 +156,7 @@ const NetworkDetails = ({
               flexbox.alignCenter,
               type === 'horizontal'
                 ? {
-                    marginRight: SPACING * responsiveSizeMultiplier
+                    marginRight: SPACING
                   }
                 : {}
             ]}
@@ -254,7 +251,7 @@ const NetworkDetails = ({
         style={[
           type === 'horizontal' && flexbox.directionRow,
           {
-            marginBottom: (type === 'vertical' ? SPACING_SM : SPACING_MD) * responsiveSizeMultiplier
+            marginBottom: type === 'vertical' ? SPACING_SM : SPACING
           }
         ]}
       >
@@ -263,7 +260,7 @@ const NetworkDetails = ({
             fontSize={(type === 'horizontal' ? 14 : 16) * responsiveSizeMultiplier}
             appearance="tertiaryText"
             style={{
-              marginRight: SPACING * responsiveSizeMultiplier
+              marginRight: SPACING
             }}
             numberOfLines={1}
           >
@@ -333,10 +330,10 @@ const NetworkDetails = ({
         style={[
           styles.container,
           {
-            paddingHorizontal: isMobile ? SPACING : SPACING_MD * responsiveSizeMultiplier,
-            paddingVertical: isMobile ? SPACING : SPACING_MD * responsiveSizeMultiplier
+            paddingHorizontal: SPACING,
+            paddingVertical: SPACING
           },
-          shouldDisplayEditButton ? { paddingTop: SPACING_SM * responsiveSizeMultiplier } : {},
+          shouldDisplayEditButton ? { paddingTop: SPACING_SM } : {},
           style
         ]}
       >
@@ -345,8 +342,7 @@ const NetworkDetails = ({
             flexbox.directionRow,
             flexbox.alignCenter,
             {
-              marginBottom:
-                (type === 'vertical' ? SPACING_SM : SPACING_MD) * responsiveSizeMultiplier
+              marginBottom: type === 'vertical' ? SPACING_SM : SPACING
             }
           ]}
         >
@@ -356,7 +352,7 @@ const NetworkDetails = ({
             style={[
               flexbox.flex1,
               {
-                marginRight: SPACING_TY * responsiveSizeMultiplier
+                marginRight: SPACING_TY
               }
             ]}
             numberOfLines={1}
@@ -368,7 +364,7 @@ const NetworkDetails = ({
               style={[
                 { maxHeight: 40 * responsiveSizeMultiplier },
                 !!shouldDisplayDisableButton && {
-                  marginRight: SPACING_TY * responsiveSizeMultiplier
+                  marginRight: SPACING_TY
                 }
               ]}
               text={t('Edit')}
@@ -425,17 +421,16 @@ const NetworkDetails = ({
             )}
         </View>
         {isMobile && (
-          <View style={[flexbox.directionRow, spacings.ptSm, { columnGap: SPACING_SM }]}>
+          <View style={[flexbox.directionRow, spacings.ptSm, { columnGap: BUTTONS_ROW_GAP }]}>
             {!!shouldDisplayEditButton && (
               <View style={flexbox.flex1}>
                 <Button
                   text={t('Edit')}
                   type="secondary"
-                  size="smaller"
+                  size="regular"
                   onPress={openBottomSheet as any}
                   hasBottomSpacing={false}
                   childrenPosition="left"
-                  style={{ height: 44, backgroundColor: theme.neutral400 }}
                 >
                   <EditPenIcon width={20} height={20} color={theme.primaryText} />
                 </Button>
@@ -444,7 +439,6 @@ const NetworkDetails = ({
             {!!shouldDisplayDisableButton && (
               <View style={flexbox.flex1}>
                 <Button
-                  style={{ height: 44 }}
                   disabled={statuses.updateNetwork !== 'INITIAL'}
                   text={!networkData?.disabled ? t('Disable') : t('Enable')}
                   testID="disable-network-btn" // @TODO

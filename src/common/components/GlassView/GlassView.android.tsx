@@ -3,7 +3,7 @@ import { StyleSheet, View, ViewStyle } from 'react-native'
 
 import useTheme from '@common/hooks/useTheme'
 import ThemeColors, { THEME_TYPES } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY, hexToRgba } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, hexToRgba } from '@common/styles/utils/common'
 
 import { GlassViewProps } from './GlassView'
 
@@ -105,7 +105,7 @@ const GlassView: FC<GlassViewProps> = ({
   cssStyle,
   testID,
   tintColor1,
-  borderRadius = BORDER_RADIUS_PRIMARY,
+  borderRadius = BORDER_RADIUS_CARD,
   tintColor2,
   shineColor
 }) => {

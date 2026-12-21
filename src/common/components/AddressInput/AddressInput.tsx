@@ -24,7 +24,7 @@ import useEnabledNameServices from '@common/hooks/useEnabledNameServices'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
 import useToast from '@common/hooks/useToast'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { setStringAsync } from '@common/utils/clipboard'
 
@@ -139,6 +139,19 @@ const AddressInput: React.FC<Props> = ({
   }, [onChangeText, onClearButtonPress])
 
   const isValidAddress = useMemo(() => validateAddress(address).severity === 'success', [address])
+  const isDetailsShown = !!withDetails && isValidAddress
+  // The round avatar sits as far from the field's round end as from its top, like the clear
+  // button on the right and a token select's icon
+  const inputStyle = useMemo(
+    () =>
+      isDetailsShown
+        ? [
+            ...(Array.isArray(rest.inputStyle) ? rest.inputStyle : [rest.inputStyle ?? {}]),
+            { paddingLeft: SPACING_TY }
+          ]
+        : rest.inputStyle,
+    [isDetailsShown, rest.inputStyle]
+  )
 
   // Ensure the displayed name is the normalized one stored by the resolver, not the raw field value
   const resolvedDomainName = useMemo(
@@ -173,12 +186,8 @@ const AddressInput: React.FC<Props> = ({
 
   return (
     <>
-      {label && (
-        <Text fontSize={14} appearance="secondaryText" weight="regular" style={styles.label}>
-          {label}
-        </Text>
-      )}
       <Input
+        label={label}
         {...NO_AUTOFILL_PROPS}
         // Stops the keyboard from adding a space after the dot when typing a domain, like name.eth.
         // Mobile only, because on web it sets `type="url"` on the input.
@@ -186,6 +195,7 @@ const AddressInput: React.FC<Props> = ({
         // Purposefully spread props here, so that we don't override AddressInput's props
         {...rest}
         value={value}
+        inputStyle={inputStyle}
         setInputRef={setInputRef}
         onChangeText={onChangeText}
         testID={rest.testID || 'address-ens-field'}
@@ -201,7 +211,6 @@ const AddressInput: React.FC<Props> = ({
         customBottomLabel={fixNotice || customBottomLabel}
         isValid={!isError && !isValidationInDomainResolvingState && isSuccessShown}
         placeholder={placeholder || addressInputLabel}
-        bottomLabelStyle={styles.bottomLabel}
         info={
           !isError && severity === 'info'
             ? message
@@ -256,7 +265,7 @@ const AddressInput: React.FC<Props> = ({
           </>
         }
         customInputContent={
-          !!withDetails && !!isValidAddress ? (
+          isDetailsShown ? (
             <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
               <AddressBookContact
                 avatarSize={36}

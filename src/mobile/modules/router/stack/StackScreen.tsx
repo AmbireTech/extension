@@ -76,8 +76,8 @@ const StackScreen = ({
   )
 
   const contentStyle = useMemo(
-    () => ({ backgroundColor: theme.primaryBackground }),
-    [theme.primaryBackground]
+    () => ({ backgroundColor: theme.pageBackground }),
+    [theme.pageBackground]
   )
 
   return (

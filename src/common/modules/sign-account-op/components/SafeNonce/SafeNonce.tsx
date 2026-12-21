@@ -9,8 +9,12 @@ import Text from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
-import spacings, { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import spacings, { SPACING_MI, SPACING_SM } from '@common/styles/spacings'
+import {
+  BORDER_RADIUS_CARD,
+  BORDER_RADIUS_PLAIN_CARD,
+  getPillRadius
+} from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import { getQueuedSafeNonces, isValidSafeNonce } from './helpers'
@@ -224,25 +228,21 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
                 right: 24,
                 width: 10,
                 height: 10,
-                backgroundColor: theme.tertiaryBackground,
-                borderColor: theme.secondaryBorder,
+                backgroundColor: theme.primaryBackground,
                 transform: [{ rotate: '45deg' }]
               },
-              isMobile
-                ? { top: -5, borderTopWidth: 1, borderLeftWidth: 1 }
-                : { bottom: -5, borderBottomWidth: 1, borderRightWidth: 1 }
+              isMobile ? { top: -5 } : { bottom: -5 }
             ]}
           />
           <View
             style={[
-              spacings.phSm,
-              spacings.pvTy,
+              // Padded like an inline notice
+              spacings.ph,
+              spacings.pvSm,
               {
                 width: nonceConflict.kind === 'taken' ? 280 : 270,
-                borderRadius: BORDER_RADIUS_PRIMARY,
-                borderWidth: 1,
-                borderColor: theme.secondaryBorder,
-                backgroundColor: theme.tertiaryBackground,
+                borderRadius: BORDER_RADIUS_PLAIN_CARD,
+                backgroundColor: theme.primaryBackground,
                 shadowColor: theme.shadowPrimary,
                 shadowOffset: { width: 0, height: 4 },
                 shadowOpacity: 1,
@@ -283,7 +283,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           ]}
           inputWrapperStyle={{
             height: hasNetworkLayout ? 30 : 32,
-            borderRadius: 50,
+            borderRadius: getPillRadius(hasNetworkLayout ? 30 : 32),
             ...(canEdit && !!validationMessage ? { borderColor: theme.errorDecorative } : {})
           }}
           inputStyle={[spacings.phTy as ViewStyle, { height: 30 }]}
@@ -292,7 +292,8 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
             fontSize: hasNetworkLayout ? 16 : 14,
             textAlign: 'center'
           }}
-          backgroundColor={theme.tertiaryBackground}
+          // A grey field inside the white card
+          backgroundColor={theme.fill}
         />
       </View>
     ),
@@ -324,9 +325,8 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           spacings.phSm,
           {
             height: 40,
-            borderRadius: 50,
-            borderWidth: 1,
-            borderColor: theme.primaryBorder
+            borderRadius: getPillRadius(40),
+            backgroundColor: theme.primaryBackground
           }
         ]}
       >
@@ -359,17 +359,17 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
       style={[
         flexbox.directionRow,
         flexbox.alignStart,
-        spacings.pvTy,
-        spacings.phSm,
+        spacings.pvSm,
+        spacings.ph,
         spacings.mbSm,
         {
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: theme.primaryBorder
+          borderRadius: BORDER_RADIUS_CARD,
+          backgroundColor: theme.primaryBackground
         }
       ]}
     >
-      <View style={flexbox.flex1}>
+      {/* 12 on both sides of the line */}
+      <View style={[flexbox.flex1, spacings.prSm]}>
         <Text fontSize={12} appearance="secondaryText">
           {t('Network')}
         </Text>
@@ -380,7 +380,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
             fontSize={16}
             weight="medium"
             numberOfLines={1}
-            style={[spacings.mlTy, { flexShrink: 1 }]}
+            style={[spacings.mlSm, { flexShrink: 1 }]}
           >
             {network?.name || t('Unknown network')}
           </Text>
@@ -391,8 +391,8 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
         style={{
           width: 1,
           alignSelf: 'stretch',
-          marginVertical: -SPACING_TY,
-          backgroundColor: theme.primaryBorder
+          marginVertical: -SPACING_SM,
+          backgroundColor: theme.separator
         }}
       />
       <View style={[flexbox.flex1, spacings.plSm, { position: 'relative' }]}>

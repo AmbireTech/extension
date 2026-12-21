@@ -2,6 +2,7 @@ import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import spacings, { SPACING_SM, SPACING_TY } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -26,7 +27,7 @@ const getStyles = (theme: ThemeProps) =>
       backgroundColor: theme.infoBackground,
       borderColor: theme.infoDecorative,
       borderWidth: 1,
-      borderRadius: 24,
+      borderRadius: getPillRadius(24),
       width: 'auto',
       height: 24,
       ...flexbox.justifyCenter,
@@ -54,7 +55,7 @@ const getStyles = (theme: ThemeProps) =>
       ...flexbox.directionRow,
       alignSelf: 'stretch',
       borderBottomWidth: 1,
-      borderBottomColor: theme.secondaryBorder,
+      borderBottomColor: theme.separator,
       marginBottom: SPACING_SM
     },
     typedMessageTabButton: {

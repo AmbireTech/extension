@@ -8,6 +8,7 @@ import {
   Replacement
 } from '@ambire-common/libs/accountOp/replacement'
 import SpeedUpIcon from '@common/assets/svg/SpeedUpIcon'
+import { useBottomSheetSidePadding } from '@common/components/BottomSheet/BottomSheetContext'
 import Button from '@common/components/Button'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import { isMobile } from '@common/config/env'
@@ -16,7 +17,7 @@ import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import { getReplacementBuildRequest } from '@common/modules/sign-account-op/helpers/replacementAccountOps'
-import spacings, { SPACING_SM } from '@common/styles/spacings'
+import { BUTTONS_ROW_GAP, SPACING_SM } from '@common/styles/spacings'
 
 import { REPLACEMENT_BLOCKER_MESSAGES } from './constants'
 import getStyles from './styles'
@@ -37,6 +38,7 @@ const SPEED_UP_LOADING_RESET_TIMEOUT_MS = 5000
  */
 const PendingTransactionFooter: FC<Props> = ({ submittedAccountOp, isOwnTransaction }) => {
   const { styles } = useTheme(getStyles)
+  const sidePadding = useBottomSheetSidePadding()
   const { bottom } = useSafeAreaInsets()
   const { isCompactLayout } = useCompactLayout()
   const { dispatch: requestsDispatch } = useController('RequestsController')
@@ -92,26 +94,26 @@ const PendingTransactionFooter: FC<Props> = ({ submittedAccountOp, isOwnTransact
   )
 
   const buttonStyle = useMemo(
-    () => [styles.footerButton, isMobile && { height: 46 }, { width: '100%' as const }],
+    () => [styles.footerButton, { width: '100%' as const }],
     [styles.footerButton]
   )
-  const buttonSize = isMobile ? 'regular' : 'smaller'
 
   return (
     <View
       style={[
         styles.footer,
-        isCompactLayout && (isMobile ? { paddingBottom: bottom || SPACING_SM } : spacings.phSm)
+        { paddingHorizontal: sidePadding },
+        isCompactLayout && isMobile && { paddingBottom: bottom || SPACING_SM }
       ]}
     >
       {/* Cancel and Speed up share the row equally */}
-      <View style={[styles.footerButtonsRow, { columnGap: SPACING_SM }]}>
+      <View style={[styles.footerButtonsRow, { columnGap: BUTTONS_ROW_GAP }]}>
         <View style={styles.footerButtonWrapper} dataSet={getTooltipDataSet('cancel')}>
           <Button
             type="danger"
             text={loadingReplacement === 'cancel' ? t('Loading...') : t('Cancel')}
             onPress={handleCancel}
-            size={buttonSize}
+            size="regular"
             hasBottomSpacing={false}
             disabled={isDisabled}
             style={buttonStyle}
@@ -123,7 +125,7 @@ const PendingTransactionFooter: FC<Props> = ({ submittedAccountOp, isOwnTransact
             type="primary"
             text={loadingReplacement === 'speedUp' ? t('Loading...') : t('Speed up')}
             onPress={handleSpeedUp}
-            size={buttonSize}
+            size="regular"
             hasBottomSpacing={false}
             disabled={isDisabled}
             style={buttonStyle}

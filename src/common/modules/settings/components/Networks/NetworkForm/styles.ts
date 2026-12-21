@@ -3,7 +3,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import common from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Style {
@@ -18,14 +18,16 @@ const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     rpcUrlsContainer: {
       backgroundColor: theme.secondaryBackground,
-      ...common.borderRadiusPrimary,
+      borderRadius: BORDER_RADIUS_CARD,
       maxHeight: isMobile ? 200 : 110,
       ...(isMobile ? spacings.mbSm : spacings.mb),
-      ...(isMobile ? spacings.phTy : {})
+      // The rows reach the edges, so their hover stays inside the corners
+      overflow: 'hidden'
     },
+    // A row of the card: its content 16 in
     selectRpcItem: {
-      ...(isMobile ? spacings.pvTy : spacings.pvMi),
-      ...spacings.phTy,
+      ...spacings.pvSm,
+      ...spacings.ph,
       ...flexbox.directionRow,
       ...flexbox.alignCenter
     },
@@ -40,7 +42,7 @@ const getStyles = (theme: ThemeProps) =>
       borderWidth: 2,
       ...flexbox.alignCenter,
       ...flexbox.justifyCenter,
-      ...spacings.mrTy,
+      ...spacings.mrSm,
       borderColor: theme.successDecorative
     },
 

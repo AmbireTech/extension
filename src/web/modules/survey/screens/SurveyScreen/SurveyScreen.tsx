@@ -244,7 +244,7 @@ const SurveyScreen = () => {
               <PanelTitle title={'Survey'} />
               <View style={{ width: HEADER_BUTTON_SIZE }} />
             </View>
-            <View style={[spacings.mh2Xl, spacings.mtMd]}>
+            <View style={[spacings.mh2Xl, spacings.mt]}>
               <ProgressBar percentageDone={percentageDone} />
               <View style={[spacings.mtLg]}>
                 <SurveyInnerState

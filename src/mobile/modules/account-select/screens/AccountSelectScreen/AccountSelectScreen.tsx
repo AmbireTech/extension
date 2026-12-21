@@ -117,6 +117,7 @@ const AccountSelectScreen = () => {
           onSelect={onAccountSelect}
           account={acc}
           withSettings={false}
+          isOnPage
           options={ACCOUNT_OPTIONS}
           withReceive
           withCopy={false}
@@ -176,7 +177,7 @@ const AccountSelectScreen = () => {
           onPress={() => navigate(WEB_ROUTES.accountsSettings)}
         />
       </HeaderWithTitle>
-      <View style={[spacings.phSm, flexbox.flex1]} ref={accountsContainerRef}>
+      <View style={[spacings.ph, flexbox.flex1]} ref={accountsContainerRef}>
         <Search
           autoFocus={isWeb}
           control={control}

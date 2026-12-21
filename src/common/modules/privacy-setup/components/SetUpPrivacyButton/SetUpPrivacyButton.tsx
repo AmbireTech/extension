@@ -48,7 +48,7 @@ const SetUpPrivacyButton: FC<Props> = ({ style }) => {
 
   return (
     <Button
-      type="outline"
+      type="secondary"
       size="small"
       text={label}
       onPress={openPrivacySetup}

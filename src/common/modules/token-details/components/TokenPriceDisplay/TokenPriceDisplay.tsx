@@ -32,7 +32,7 @@ const TokenPriceDisplay = ({
   const { t } = useTranslation()
 
   return (
-    <View style={spacings.phTy}>
+    <View style={spacings.ph}>
       {/* Symbol Badge */}
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         <TokenIcon

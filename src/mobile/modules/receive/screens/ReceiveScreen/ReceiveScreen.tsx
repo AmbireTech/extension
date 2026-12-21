@@ -100,7 +100,7 @@ const ReceiveScreen: FC = () => {
         </View>
         {!!warningMessage && (
           <View style={[flexbox.alignCenter, { maxWidth: '100%' }]}>
-            <Alert size="sm" type="warning" title={warningMessage} style={spacings.mbSm} />
+            <Alert type="warning" title={warningMessage} style={spacings.mbSm} />
           </View>
         )}
 

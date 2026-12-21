@@ -14,6 +14,7 @@ import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import alert from '@common/services/alert'
 import spacings from '@common/styles/spacings'
 import ThemeColors, { THEME_TYPES } from '@common/styles/themeConfig'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 
@@ -106,6 +107,7 @@ const RouteItem: FC<Props> = ({ routeItem, index, routeItemsLength, isNarrowWebL
               tintColor1={hovered ? '#fff' : undefined}
               tintColor2={hovered ? '#fff' : undefined}
               shineColor="#aaaaaa"
+              borderRadius={getPillRadius(ITEM_HEIGHT)}
               testID={routeItem.testID}
               blurAmount={isOnOverviewBackdrop ? 0 : BLUR_AMOUNT}
               cssStyle={{

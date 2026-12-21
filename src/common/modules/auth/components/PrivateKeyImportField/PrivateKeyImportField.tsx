@@ -67,7 +67,6 @@ const PrivateKeyImportField: FC<Props> = ({
             validLabel={t('✅ Valid private key')}
             secureTextEntry
             containerStyle={{ ...spacings.mb0, ...flexbox.flex1 }}
-            backgroundColor={theme.secondaryBackground}
             error={error}
             info={info}
             autoCorrect={false}

@@ -2,7 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native'
 
 import { SPACING, SPACING_XL } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
-import { BORDER_RADIUS_PRIMARY, BORDER_RADIUS_SECONDARY } from '@common/styles/utils/common'
+import { FLEXIBLE_PILL_RADIUS } from '@common/styles/utils/common'
 
 interface Style {
   modal: ViewStyle
@@ -13,14 +13,13 @@ interface Style {
 const getStyles = (theme: ThemeProps) =>
   StyleSheet.create<Style>({
     modal: {
-      borderRadius: BORDER_RADIUS_SECONDARY,
       paddingTop: SPACING_XL,
       paddingHorizontal: SPACING,
       paddingBottom: SPACING,
       width: 400
     },
     button: {
-      borderRadius: BORDER_RADIUS_PRIMARY,
+      borderRadius: FLEXIBLE_PILL_RADIUS,
       paddingVertical: SPACING,
       paddingHorizontal: SPACING_XL
     }

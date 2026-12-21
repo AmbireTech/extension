@@ -1,5 +1,6 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import HoldToProceedButton from '@common/components/HoldToProceedButton'
 import NoKeysToSignAlert from '@common/components/NoKeysToSignAlert'
@@ -7,6 +8,7 @@ import Spinner from '@common/components/Spinner'
 import SigningAuthBottomSheet from '@common/components/SigningAuthBottomSheet'
 import useTheme from '@common/hooks/useTheme'
 import ActionFooter from '@common/modules/action-requests/components/ActionFooter'
+import { REQUEST_FOOTER_LAYOUT_STYLE } from '@common/modules/sign-account-op/components/Footer/getFeeFooterContainerStyle'
 import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
 import SafetyChecksOverlay from '@common/modules/sign-account-op/components/SafetyChecksOverlay'
 import Main from '@common/modules/sign-message/components/Contents/main'
@@ -15,7 +17,7 @@ import KeySelect from '@common/modules/sign-message/components/KeySelect'
 import SafeFooter from '@common/modules/sign-message/components/SafeFooter'
 import SignWarningModal from '@common/modules/sign-message/components/SignWarningModal'
 import useSignMessage from '@common/modules/sign-message/hooks/useSignMessage'
-import spacings from '@common/styles/spacings'
+import spacings, { SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { MobileLayoutContainer } from '@mobile/components/MobileLayoutWrapper'
 
@@ -74,6 +76,7 @@ const SignMessageScreen = () => {
     dismissWarning
   } = useSignMessage()
   const { styles } = useTheme(getStyles)
+  const { bottom } = useSafeAreaInsets()
 
   if (isLoading || !account || !userRequest) {
     return (
@@ -89,9 +92,10 @@ const SignMessageScreen = () => {
       <MobileLayoutContainer
         withHorizontalPadding
         header={<ActionHeader />}
-        footerStyle={{ ...spacings.ph0, ...spacings.pt0 }}
+        footerStyle={REQUEST_FOOTER_LAYOUT_STYLE}
         footer={
-          <View style={styles.footerContainer}>
+          // Runs down to the sheet's edge, over the bottom safe area
+          <View style={[styles.footerContainer, { paddingBottom: bottom || SPACING_SM }]}>
             {!!account.safeCreation && hasOnlyUnsupportedKeys && (
               <View style={[spacings.phSm, spacings.ptSm]}>
                 <NoKeysToSignAlert
@@ -126,6 +130,7 @@ const SignMessageScreen = () => {
                 onReject={handleReject}
                 onResolve={signWithDefaultSignerIfPossible}
                 hasResolveHaptic={false}
+                hasCard={false}
                 resolveButtonText={resolveButtonText}
                 resolveDisabled={isResolveActionDisabled}
                 resolveButtonTestID="button-sign"

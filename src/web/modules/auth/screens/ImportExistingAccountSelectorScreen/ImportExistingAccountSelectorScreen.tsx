@@ -35,7 +35,7 @@ import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNav
 import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks/useAccountPickerHardwareInit'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
-import { hexToRgba } from '@common/styles/utils/common'
+import { getPillRadius, hexToRgba } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import {
   TabLayoutContainer,
@@ -278,7 +278,7 @@ const ImportExistingAccountSelectorScreen = () => {
       return (
         <Button
           key={title}
-          type="tertiary"
+          type="secondary"
           onPress={onPress}
           testID={getImportMethodTestID(title)}
           childrenContainerStyle={{
@@ -313,11 +313,10 @@ const ImportExistingAccountSelectorScreen = () => {
   )
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent wrapperRef={wrapperRef} contentContainerStyle={spacings.mbLg}>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
           title={t('Select import method')}
@@ -345,7 +344,8 @@ const ImportExistingAccountSelectorScreen = () => {
                   spacings.prTy,
                   spacings.plSm,
                   {
-                    borderRadius: 50,
+                    // The 20 chevron + 4 above and below
+                    borderRadius: getPillRadius(28),
                     alignSelf: 'center',
                     backgroundColor: animStyle.backgroundColor
                   }

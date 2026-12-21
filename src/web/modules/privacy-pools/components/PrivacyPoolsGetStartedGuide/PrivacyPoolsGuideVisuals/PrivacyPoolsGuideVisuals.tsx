@@ -21,6 +21,7 @@ import getStyles, {
   CONNECTOR_END_SIZE,
   CONNECTOR_HEIGHT,
   glassCssStyles,
+  glassRadii,
   SEND_BUTTON_HEIGHT
 } from './styles'
 
@@ -127,7 +128,7 @@ const SendConnector = () => {
           fill={CONNECTOR_COLOR}
         />
       </Svg>
-      <GlassView cssStyle={glassCssStyles.sendButton}>
+      <GlassView borderRadius={glassRadii.sendButton} cssStyle={glassCssStyles.sendButton}>
         <Text fontSize={12} weight="medium">
           {t('Send')}
         </Text>
@@ -163,10 +164,10 @@ export const PrivacyPoolsGuideVerifyingToken = () => {
 
   return (
     <View style={flexbox.alignCenter}>
-      <GlassView cssStyle={glassCssStyles.clock}>
+      <GlassView borderRadius={glassRadii.clock} cssStyle={glassCssStyles.clock}>
         <ClockIcon width={28} height={28} />
       </GlassView>
-      <GlassView cssStyle={glassCssStyles.tokenRow}>
+      <GlassView borderRadius={glassRadii.tokenRow} cssStyle={glassCssStyles.tokenRow}>
         <View style={styles.tokenDetails}>
           <View style={styles.tokenNameAndIcon}>
             <TokenIcon

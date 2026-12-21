@@ -33,7 +33,7 @@ const StepRow: FC<StepRowProps> = ({ label, value, renderValue, isValueSmall, er
             flexbox.justifySpaceBetween,
             flexbox.wrap,
             spacings.mbTy,
-            { columnGap: SPACING_TY, rowGap: 2 }
+            { columnGap: SPACING_TY, rowGap: SPACING_MI }
           ]
     }
     key={label}

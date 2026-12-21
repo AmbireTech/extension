@@ -4,16 +4,15 @@ import { LayoutChangeEvent, View } from 'react-native'
 import FooterGlassView from '@common/components/FooterGlassView'
 import ItemPanel from '@common/components/ItemPanel'
 import ScrollableWrapper from '@common/components/ScrollableWrapper'
+import AccountHeaderCard from '@common/modules/dashboard/components/AccountHeaderCard'
 import useCompactLayout from '@common/hooks/useCompactLayout'
-import ActionHeader from '@common/modules/action-requests/components/ActionHeader'
-import Header from '@common/modules/header/components/Header'
-import spacings, { SPACING, SPACING_SM, SPACING_TY } from '@common/styles/spacings'
+import spacings, { SPACING, SPACING_SM } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { getUiType } from '@common/utils/uiType'
 
 import LayoutWrapper from '../../../common/components/LayoutWrapper'
 
-const { isPopup, isRequestWindow } = getUiType()
+const { isRequestWindow } = getUiType()
 
 type WrapperProps = {
   children: React.ReactNode
@@ -25,19 +24,15 @@ type ContentProps = {
 }
 
 const Wrapper: FC<WrapperProps> = ({ children }) => {
+  const { isNarrowWebLayout } = useCompactLayout()
+
   return (
     <LayoutWrapper
       style={isRequestWindow ? { borderRadius: 0, height: '100%' } : {}}
       backgroundStyle={isRequestWindow ? spacings.pt0 : {}}
     >
-      {isPopup ? (
-        <Header.Wrapper containerStyle={spacings.ptSm} style={{ gap: SPACING_TY }}>
-          <Header.AccountData />
-          <Header.Logo withOG />
-        </Header.Wrapper>
-      ) : (
-        <ActionHeader />
-      )}
+      {/* In a narrow view it spaces the content below, like on mobile */}
+      <AccountHeaderCard style={isNarrowWebLayout && spacings.mbSm} />
       {children}
     </LayoutWrapper>
   )
@@ -58,7 +53,7 @@ const Content: FC<ContentProps> = ({ children, buttons }) => {
       <ScrollableWrapper
         contentContainerStyle={[
           flexbox.flex1,
-          spacings.phSm,
+          spacings.ph,
           !isNarrowWebLayout && { paddingBottom: footerHeight ? footerHeight + SPACING_SM : 0 }
         ]}
       >

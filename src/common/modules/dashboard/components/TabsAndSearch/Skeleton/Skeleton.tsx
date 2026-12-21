@@ -2,7 +2,8 @@ import React from 'react'
 import { View } from 'react-native'
 
 import SkeletonLoader from '@common/components/SkeletonLoader'
-import { isWeb } from '@common/config/env'
+import { TABS_HEIGHT } from '@common/modules/dashboard/components/TabsAndSearch/Tabs/styles'
+import { getPillRadius } from '@common/styles/utils/common'
 
 import makeStyles from '../styles'
 
@@ -11,7 +12,7 @@ const Skeleton = () => {
 
   return (
     <View style={[styles.container, { marginHorizontal: 0 }]}>
-      <SkeletonLoader width={isWeb ? 300 : '100%'} height={32} borderRadius={14} />
+      <SkeletonLoader width="100%" height={TABS_HEIGHT} borderRadius={getPillRadius(TABS_HEIGHT)} />
     </View>
   )
 }

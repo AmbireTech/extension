@@ -50,7 +50,7 @@ const ImportMethodButton = React.memo(
 
     return (
       <Button
-        type="tertiary"
+        type="secondary"
         onPress={onPress}
         testID={getImportMethodTestID(title)}
         childrenContainerStyle={{

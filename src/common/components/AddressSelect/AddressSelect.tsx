@@ -103,6 +103,15 @@ export interface AddressSelectProps extends InputProps {
 
 // Marks a Privacy Pools account option - see `setAddressWrapped`
 const PRIVACY_POOLS_OPTION_VALUE_PREFIX = 'privacy-pools-account:'
+// A web row can't shorten an address in its middle to fit, so a contact next to its avatar and copy
+// icon gets a fixed length that fits the menu, like the contact in the address field
+const WEB_CONTACT_ADDRESS_MAX_LENGTH = 32
+
+const getContactAddressMaxLength = (isShortened: boolean) => {
+  if (isShortened) return 16
+  return isWeb ? WEB_CONTACT_ADDRESS_MAX_LENGTH : undefined
+}
+
 const NO_PRIVACY_POOLS_ACCOUNTS: PrivacyPoolsAccountDisplay[] = []
 
 const ADDRESS_BOOK_VISIBLE_VALIDATION: Validation = {
@@ -262,10 +271,9 @@ const SelectedMenuOption: React.FC<{
           )
         }
         buttonProps={{ onPress: () => setIsMenuOpen(!isMenuOpen) }}
-        inputWrapperStyle={{
-          ...(type === 'input' && { backgroundColor: theme.neutral400 }),
-          ...(shouldGrowInput && { height: 'auto', minHeight: INPUT_WRAPPER_HEIGHT })
-        }}
+        inputWrapperStyle={
+          shouldGrowInput ? { height: 'auto', minHeight: INPUT_WRAPPER_HEIGHT } : undefined
+        }
         inputStyle={
           shouldGrowInput
             ? { height: 'auto', minHeight: INPUT_HEIGHT, ...spacings.pvTy }
@@ -273,8 +281,9 @@ const SelectedMenuOption: React.FC<{
         }
         buttonStyle={{
           ...spacings.pv0,
-          // Even padding keeps the clear button's press area centered on its icon
-          ...(address ? spacings.phTy : { ...spacings.pl, ...spacings.prTy }),
+          // Even padding keeps the clear button's press area centered on its icon. The chevron sits
+          // as far in as the text, like a select's
+          ...(address ? spacings.phTy : { ...spacings.pl, ...spacings.pr }),
           ...spacings.mr0,
           ...spacings.ml0
         }}
@@ -358,7 +367,9 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
   const { navigate } = useNavigation()
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const contactAddressMaxLength = isNarrowWebLayout || withShortenedAddresses ? 16 : undefined
+  const contactAddressMaxLength = getContactAddressMaxLength(
+    isNarrowWebLayout || !!withShortenedAddresses
+  )
   const { ref: sheetRef, open: openBottomSheet, close: closeBottomSheet } = useSheetRef()
   const { state: contacts } = useController('AddressBookController', 'contacts')
   const {
@@ -493,7 +504,7 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
             testID={`address-book-privacy-pools-account-${seedId}`}
             style={[flexbox.directionRow, flexbox.alignCenter]}
           >
-            <PrivacyPoolsAccountAvatar size={32} style={spacings.mrTy} />
+            <PrivacyPoolsAccountAvatar size={32} style={spacings.mrSm} />
             <View style={flexbox.flex1}>
               <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                 <Text fontSize={14} weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
@@ -760,6 +771,8 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
         sections={sections}
         headerHeight={32}
         menuOptionHeight={54}
+        // Every contact and account starts with its avatar
+        hasRoundIcon
         withSearch={false}
         renderSectionHeader={renderSectionHeader}
         renderSelectedOption={renderSelectedOption}

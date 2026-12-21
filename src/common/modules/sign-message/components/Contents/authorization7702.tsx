@@ -22,7 +22,7 @@ interface Props {
 }
 
 const Container = ({ children }: { children: React.ReactNode }) => (
-  <MessageContentLayout webContentContainerStyle={spacings.pvMd} webShowsVerticalScrollIndicator>
+  <MessageContentLayout webContentContainerStyle={spacings.pv} webShowsVerticalScrollIndicator>
     {children}
   </MessageContentLayout>
 )
@@ -63,7 +63,7 @@ const Authorization7702 = ({
               {t('Make your account smarter')}
             </Text>
           </View>
-          <View style={[flexbox.directionRow, flexbox.center, spacings.pvMd]}>
+          <View style={[flexbox.directionRow, flexbox.center, spacings.pv]}>
             <BasicToSmartIcon />
           </View>
         </>
@@ -79,14 +79,14 @@ const Authorization7702 = ({
         </Text>
       </View>
 
-      <View style={[flexbox.directionRow, spacings.pvMd]}>
+      <View style={[flexbox.directionRow, spacings.pv]}>
         {options.map((option, index) => (
           <Card
             style={[
               options.length === index + 1
                 ? spacings.mr0
                 : displayFullInformation
-                  ? spacings.mrMd
+                  ? spacings.mr
                   : spacings.mrLg,
               flexbox.flex1,
               flexbox.center,
@@ -134,16 +134,13 @@ const Authorization7702 = ({
             style={spacings.mb0}
             onValueChange={onDoNotAskMeAgainChange}
             label={t('Do not ask me again')}
-            labelProps={{ fontSize: 14 }}
           />
 
           {!!doNotAskMeAgain && (
             <Alert
               type="info"
               style={spacings.ml}
-              size="sm"
-              title={t('You can always change this from account settings')}
-              titleWeight="regular"
+              text={t('You can always change this from account settings')}
             />
           )}
         </View>

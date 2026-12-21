@@ -3,7 +3,7 @@ import { Animated, Easing, EasingFunction, StyleSheet } from 'react-native'
 
 import { isWeb } from '@common/config/env'
 import useTheme from '@common/hooks/useTheme'
-import common, { hexToRgba } from '@common/styles/utils/common'
+import { BORDER_RADIUS_CARD, hexToRgba } from '@common/styles/utils/common'
 
 const HIGHLIGHT_BORDER_WIDTH = 2
 const HIGHLIGHT_BACKGROUND_OPACITY = 0.2
@@ -55,8 +55,9 @@ const SettingsSearchHighlight = ({ onEnd }: Props) => {
     <Animated.View
       style={[
         StyleSheet.absoluteFill,
-        common.borderRadiusPrimary,
         {
+          // The radius of the settings cards it fills
+          borderRadius: BORDER_RADIUS_CARD,
           pointerEvents: 'none',
           opacity,
           borderWidth: HIGHLIGHT_BORDER_WIDTH,

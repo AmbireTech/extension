@@ -6,7 +6,7 @@ import { restart, useStallionUpdate } from 'react-native-stallion'
 import NewsletterIcon from '@common/assets/svg/NewsletterIcon'
 import OpenIcon from '@common/assets/svg/OpenIcon'
 import TosIcon from '@common/assets/svg/TosIcon'
-import Banner from '@common/components/Banner'
+import Alert from '@common/components/Alert'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import ControlOption from '@common/components/ControlOption'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
@@ -96,14 +96,13 @@ const AboutSettingsScreen = () => {
     <MobileLayoutContainer>
       <MobileLayoutWrapperMainContent withScroll withBackButton title="About">
         {isOtaUpdateReady && (
-          <Banner
+          <Alert
             type="info"
-            title={t('Update Available')}
+            title={t('Update available')}
             text={t(
               'A new version is ready! It will be applied on the next app restart. Restart now to update immediately.'
             )}
-            buttonText={t('Restart')}
-            onPress={restart}
+            buttonProps={{ text: t('Restart'), onPress: restart }}
           />
         )}
         <ControlOption

@@ -10,7 +10,7 @@ import useTheme from '@common/hooks/useTheme'
 import SafeNonce from '@common/modules/sign-account-op/components/SafeNonce'
 import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 import type { ActiveTab as SafeEip712ActiveTab } from '@common/modules/sign-account-op/components/SafeEip712Data'
@@ -73,7 +73,8 @@ const SafeAccountTabs: FC<Props> = ({
               {
                 borderWidth: 1,
                 borderColor: theme.primaryBorder,
-                borderRadius: BORDER_RADIUS_PRIMARY,
+                // A segmented control: the 40 tabs plus the 1px border above and below
+                borderRadius: getPillRadius(42),
                 overflow: 'hidden'
               }
             ]

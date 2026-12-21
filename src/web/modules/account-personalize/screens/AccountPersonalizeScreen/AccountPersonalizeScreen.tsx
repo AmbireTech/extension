@@ -2,9 +2,6 @@ import React, { useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 
 import { isExtensionOverlayView } from '@ambire-common/interfaces/ui'
-import PlusCircleIcon from '@common/assets/svg/PlusCircleIcon'
-import EditAccountIcon from '@common/assets/svg/EditAccountIcon'
-import RemoveAccountIcon from '@common/assets/svg/RemoveAccountIcon'
 import Button from '@common/components/Button'
 import DotsLoadingAnimation from '@common/components/DotsLoadingAnimation'
 import Panel from '@common/components/Panel'
@@ -71,7 +68,7 @@ const AccountPersonalizeScreen = () => {
     handleSavePrivacyPoolsAccountName,
     title,
     proceedText,
-    removalOnlyText,
+    introText,
     removalNote,
     noAccountsText,
     addMoreText
@@ -128,9 +125,9 @@ const AccountPersonalizeScreen = () => {
       <>
         {/* Pinned, it only says to open the wallet, which has opened already */}
         {!(isPinned && hasWalletOpened) && <PinExtension />}
-        <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+        <TabLayoutContainer backgroundColor={theme.brandBackground}>
           <TabLayoutWrapperMainContent>
-            <Panel type="onboarding" spacingsSize="small" style={spacings.ptMd}>
+            <Panel type="onboarding" style={spacings.pt}>
               <SuccessAnimation
                 style={{ ...spacings.mb2Xl, ...flexbox.alignSelfCenter, ...spacings.mt }}
               />
@@ -196,11 +193,10 @@ const AccountPersonalizeScreen = () => {
   }
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           // The header stays, as tall as with the back button, so nothing moves once it shows up
           withBackButton={hasBackButton}
           titleContainerStyle={HEADER_STYLE}
@@ -219,15 +215,14 @@ const AccountPersonalizeScreen = () => {
             </View>
           ) : (
             <>
-              <View
-                testID="personalize-accounts-header"
-                style={[flexbox.alignCenter, spacings.mbXl]}
-              >
-                {isRemovalOnly ? <RemoveAccountIcon /> : <EditAccountIcon />}
-              </View>
-              {!!removalOnlyText && (
-                <Text appearance="secondaryText" style={[text.center, spacings.mbXl]}>
-                  {removalOnlyText}
+              {!!introText && (
+                <Text
+                  testID="personalize-accounts-header"
+                  fontSize={14}
+                  appearance="secondaryText"
+                  style={[spacings.phTy, spacings.mbSm]}
+                >
+                  {introText}
                 </Text>
               )}
               {privacyPoolsAccount ? (
@@ -267,19 +262,16 @@ const AccountPersonalizeScreen = () => {
               {!!addMoreText && (
                 <Button
                   testID="add-more-accounts-btn"
-                  type="outline"
+                  type="secondary"
                   text={addMoreText}
                   // Adding more accounts is a step forward, even when the picker is the screen
                   // this flow arrived from (hardware wallets)
                   onPress={() => goToNextRoute(WEB_ROUTES.accountPicker, FORWARD_NAVIGATION_STATE)}
                   disabled={isAdding}
-                  style={{ ...spacings.phMi, ...spacings.mtSm, height: 40 }}
-                  size="tiny"
+                  style={spacings.mtSm}
+                  size="large"
                   hasBottomSpacing={false}
-                  childrenPosition="left"
-                >
-                  <PlusCircleIcon width={20} height={20} color={theme.primaryText} />
-                </Button>
+                />
               )}
             </>
           )}

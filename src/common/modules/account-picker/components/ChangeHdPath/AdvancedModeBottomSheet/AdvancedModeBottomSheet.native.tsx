@@ -11,7 +11,7 @@ import { SelectValue } from '@common/components/Select/types'
 import Text from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 import text from '@common/styles/utils/text'
 
@@ -110,8 +110,8 @@ const CustomHDPathBottomSheet: FC<Props> = ({
             style={({ hovered }: any) => [
               flexbox.alignCenter,
               flexbox.directionRow,
-              common.borderRadiusPrimary,
-              spacings.phMd,
+              { borderRadius: getPillRadius(BUTTON_HEIGHT) },
+              spacings.ph,
               spacings.mbTy,
               { width: '100%', height: BUTTON_HEIGHT },
               {
@@ -120,7 +120,7 @@ const CustomHDPathBottomSheet: FC<Props> = ({
                 backgroundColor: 'transparent'
               },
               (!!hovered || isActive) && {
-                backgroundColor: theme.tertiaryBackground,
+                backgroundColor: theme.secondaryBackground,
                 borderColor: theme.neutral400
               }
             ]}
@@ -178,7 +178,6 @@ const CustomHDPathBottomSheet: FC<Props> = ({
               testID="hd-path-start-index-input"
               value={value}
               onChangeText={onChange}
-              backgroundColor={theme.secondaryBackground}
               error={errors.startIndex && errors.startIndex.message}
             />
           )}

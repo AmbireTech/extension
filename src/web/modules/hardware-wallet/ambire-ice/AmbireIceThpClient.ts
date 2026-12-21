@@ -161,6 +161,9 @@ class AmbireIceThpClient {
   /** Whether the channel is through the handshake and pairing, ready for the firmware API */
   #isChannelOpen = false
 
+  /** Whether the device waits for the user to confirm or reject on it (a `ButtonAck` is pending) */
+  #isAwaitingConfirmation = false
+
   #hasSession = false
 
   /**
@@ -218,9 +221,50 @@ class AmbireIceThpClient {
    */
   async reset() {
     this.#thpState = null
+    this.#isAwaitingConfirmation = false
     this.#isChannelOpen = false
     this.#hasSession = false
     await this.#closeDevice()
+  }
+
+  /**
+   * Rejects the request the device asks the user to confirm, as rejecting it on the device
+   * does: the pending call fails with `Failure_ActionCancelled` and the channel stays open.
+   * Does nothing when the device isn't waiting for the user, e.g. a request still waiting
+   * for its turn, or between the messages of a multi-message flow (EIP-712, transaction data).
+   */
+  async cancel() {
+    const thpState = this.#thpState
+    if (!this.#isAwaitingConfirmation || !thpState || !this.#device?.opened) return
+    // One `Cancel` per confirmation, even when cleanups run at once (e.g. two signers of the
+    // same device): a second one would count another message and leave the channel out of sync
+    this.#isAwaitingConfirmation = false
+
+    // As Trezor Connect does it (`DeviceCurrentSession.callLoop`). The pending `ButtonAck` is
+    // counted only once its answer arrives, so the first sync counts it, and `Cancel` goes with
+    // the sequence bit and nonce after it. The second sync counts `Cancel` itself, and `#call`
+    // then skips counting `ButtonAck` again, as the nonce moved meanwhile.
+    thpState.sync('send', 'Cancel')
+    const bytes = thp.encode({
+      messageName: 'Cancel',
+      data: {},
+      thpState,
+      protobufEncoder: this.#protobufEncoder
+    })
+    const [, continuationHeader] = v2.getHeaders(bytes)
+    // Written without reading the device's ACK: the pending `ButtonAck` read gets the ACK and
+    // skips it, then gets the `Failure`. Reading here too would take packets from that read.
+    try {
+      for (const packet of toUsbPackets(bytes, continuationHeader)) {
+        const result = await this.#apiWrite(packet)
+        if (!result.success) throw new Error(`Ambire Ice: Cancel failed (${result.error.code})`)
+      }
+    } catch (error) {
+      // The sequence bits now count a `Cancel` the device may not have, start over next time
+      await this.reset()
+      throw error
+    }
+    thpState.sync('send', 'Cancel')
   }
 
   #runExclusive<T>(operation: () => Promise<T>): Promise<T> {
@@ -347,7 +391,12 @@ class AmbireIceThpClient {
   async #callAndAckButtons(name: string, data: Record<string, unknown>) {
     let response = await this.#call(name, data)
     while (response.type === 'ButtonRequest') {
-      response = await this.#call('ButtonAck', {})
+      this.#isAwaitingConfirmation = true
+      try {
+        response = await this.#call('ButtonAck', {})
+      } finally {
+        this.#isAwaitingConfirmation = false
+      }
     }
 
     return response

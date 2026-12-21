@@ -16,8 +16,8 @@ import TokenIcon from '@common/components/TokenIcon'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import useManageAsset from '@common/modules/settings/hooks/useManageAsset'
-import spacings from '@common/styles/spacings'
-import common from '@common/styles/utils/common'
+import spacings, { SPACING_TY } from '@common/styles/spacings'
+import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
 const ICON_SIZE = 32
@@ -49,12 +49,13 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
       style={[
         flexbox.directionRow,
         flexbox.alignCenter,
-        common.borderRadiusPrimary,
+        // Grows around the 36 small button, 8 above and below it
+        { borderRadius: getPillRadius(36) + SPACING_TY },
         flexbox.flex1,
         spacings.mbTy,
         spacings.pvTy,
         {
-          backgroundColor: theme.secondaryBackground
+          backgroundColor: theme.primaryBackground
         }
       ]}
     >

@@ -3,7 +3,7 @@ import { Tooltip as ReactTooltip } from 'react-tooltip'
 
 import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import useTheme from '@common/hooks/useTheme'
-import { BORDER_RADIUS_PRIMARY } from '@common/styles/utils/common'
+import { BORDER_RADIUS_PLAIN_CARD } from '@common/styles/utils/common'
 import { Portal } from '@gorhom/portal'
 
 import type { TooltipProps } from './Tooltip'
@@ -23,15 +23,15 @@ const TooltipInner = ({ tooltipRef, style, border, ...rest }: TooltipProps) => {
         maxWidth: 'min(380px, calc(100vw - 48px))',
         fontSize: 14,
         fontFamily: FONT_FAMILIES.REGULAR,
-        backgroundColor: theme.tertiaryBackground as any,
+        backgroundColor: theme.primaryBackground as any,
         color: theme.secondaryText as any,
-        borderRadius: BORDER_RADIUS_PRIMARY,
+        borderRadius: BORDER_RADIUS_PLAIN_CARD,
         zIndex: 1000,
         boxShadow: '0px 4px 8px #1418333D',
         ...style
       }}
       opacity={1}
-      border={border || `1px solid ${theme.secondaryBorder as any}`}
+      border={border || `1px solid ${theme.separator as any}`}
       {...rest}
     />
   )

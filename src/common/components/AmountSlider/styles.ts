@@ -64,7 +64,7 @@ const getStyles = (theme: ThemeProps) =>
       top: centerOffset(MARK_SIZE),
       width: MARK_SIZE,
       height: MARK_SIZE,
-      borderRadius: 50,
+      borderRadius: MARK_SIZE / 2,
       backgroundColor: theme.secondaryBackground
     },
     percentage: {
@@ -87,7 +87,7 @@ const getStyles = (theme: ThemeProps) =>
     thumbInner: {
       width: THUMB_SIZE - 6,
       height: THUMB_SIZE - 6,
-      borderRadius: THUMB_SIZE / 2,
+      borderRadius: (THUMB_SIZE - 6) / 2,
       backgroundColor: theme.primaryAccent
     }
   })

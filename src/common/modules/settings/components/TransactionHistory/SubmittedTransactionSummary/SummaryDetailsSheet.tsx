@@ -1,5 +1,4 @@
 import React, { Suspense, useMemo } from 'react'
-import { View } from 'react-native'
 
 import { Network } from '@ambire-common/interfaces/network'
 import BottomSheet from '@common/components/BottomSheet'
@@ -49,12 +48,8 @@ const SummaryDetailsSheet = ({
   const { t } = useTranslation()
 
   const headerComponent = useMemo(
-    () => (
-      <View style={styles.sheetHeader}>
-        <ModalHeader title={t('Activity information')} handleClose={closeBottomSheet} />
-      </View>
-    ),
-    [styles.sheetHeader, t, closeBottomSheet]
+    () => <ModalHeader title={t('Activity information')} handleClose={closeBottomSheet} />,
+    [t, closeBottomSheet]
   )
 
   const footerComponent = useMemo(

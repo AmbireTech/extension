@@ -21,7 +21,7 @@ type Props = {
   onSave: (name: string) => Promise<void>
   textProps?: TextProps
   disabled?: boolean
-  /** What the pencil's circle sits on. Grey by default, the personalize cards */
+  /** What the pencil's circle sits on. White by default, the personalize cards */
   buttonSurface?: IconButtonSurface
   /**
    * A line under the name, such as the address. With it the pencil ends the row as a large
@@ -41,7 +41,7 @@ const EditableAccountName = ({
   onSave,
   textProps,
   disabled,
-  buttonSurface = 'filled',
+  buttonSurface = 'white',
   subtitle,
   testID = 'edit-account-name'
 }: Props) => {

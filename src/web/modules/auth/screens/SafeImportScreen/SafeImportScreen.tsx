@@ -42,11 +42,10 @@ const SafeImportScreen = () => {
   const { theme } = useTheme()
 
   return (
-    <TabLayoutContainer backgroundColor={theme.secondaryBackground}>
+    <TabLayoutContainer backgroundColor={theme.brandBackground}>
       <TabLayoutWrapperMainContent>
         <Panel
           type="onboarding"
-          spacingsSize="small"
           withBackButton
           onBackButtonPress={goToPrevRoute}
           title={t('Import Safe address')}
@@ -68,7 +67,6 @@ const SafeImportScreen = () => {
                     onChangeText={onChange}
                     value={value}
                     isValid={!handleValidation(value) && !!value.length}
-                    inputWrapperStyle={{ borderColor: theme.primaryBorder }}
                     error={value.length ? errors?.safeAddress?.message : ''}
                     autoCorrect={false}
                     onSubmitEditing={handleFormSubmit}

@@ -170,7 +170,9 @@ const SendToken: FC<Props> = ({
       searchPlaceholder={t('Token name or address...')}
       emptyListPlaceholderText={t('No tokens found.')}
       containerStyle={{ ...spacings.mb0, ...flexbox.flex1 }}
-      selectStyle={{ ...spacings.plTy, ...spacings.prSm }}
+      // Closer to the edge on the left, for the token's round icon; the chevron sits as far in as
+      // a field's
+      selectStyle={spacings.plTy}
       mode="bottomSheet"
       headerHeight={SECTION_MENU_HEADER_HEIGHT}
       getSectionHeaderHeight={getSectionHeaderHeight}
@@ -189,7 +191,9 @@ const SendToken: FC<Props> = ({
       searchPlaceholder={t('Token name or address...')}
       emptyListPlaceholderText={t('No tokens found.')}
       containerStyle={{ ...spacings.mb0, ...flexbox.flex1 }}
-      selectStyle={{ ...spacings.plTy, ...spacings.prSm }}
+      // Closer to the edge on the left, for the token's round icon; the chevron sits as far in as
+      // a field's
+      selectStyle={spacings.plTy}
       mode="bottomSheet"
       disabled={fromTokenAmountSelectDisabled}
     />
