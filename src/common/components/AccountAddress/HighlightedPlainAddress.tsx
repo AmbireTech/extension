@@ -1,7 +1,7 @@
 import React, { FC, useMemo } from 'react'
 
 import AddressSegments, { AddressSegment } from '@common/components/AccountAddress/AddressSegments'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 
@@ -17,7 +17,7 @@ type Props = {
      */
     differingFrom?: string
   }
-  fontSize?: number
+  textType?: TextType
   hideParentheses?: boolean
   style?: any
   withWrap?: boolean
@@ -26,7 +26,7 @@ type Props = {
 const HighlightedPlainAddress: FC<Props> = ({
   address,
   highlight,
-  fontSize = 12,
+  textType = 'caption',
   hideParentheses,
   style,
   withWrap = false
@@ -70,7 +70,6 @@ const HighlightedPlainAddress: FC<Props> = ({
     ]
   }, [address, prefix, suffix, differingFrom])
 
-  const textLineHeight = Math.ceil(fontSize * 1.5)
   // On mobile a single line cuts out the middle of the address, which is where the few
   // mistyped chars of a near-identical address usually are, so it wraps to show all of them
   const shouldWrapNearIdenticalAddress = isMobile && !!differingFrom
@@ -78,12 +77,11 @@ const HighlightedPlainAddress: FC<Props> = ({
 
   return (
     <Text
-      fontSize={fontSize}
+      type={textType}
       appearance="secondaryText"
       weight="mono_regular"
       style={[
         spacings.mrMi,
-        { lineHeight: textLineHeight },
         style,
         withWrap && {
           // @ts-ignore web-only style for wrapping long hex addresses
@@ -96,12 +94,7 @@ const HighlightedPlainAddress: FC<Props> = ({
       ellipsizeMode={!shouldWrap && isMobile ? 'middle' : undefined}
     >
       {hideParentheses ? '' : '('}
-      <AddressSegments
-        segments={segments}
-        fontSize={fontSize}
-        highlightAppearance={color}
-        lineHeight={textLineHeight}
-      />
+      <AddressSegments segments={segments} textType={textType} highlightAppearance={color} />
       {hideParentheses ? '' : ')'}
     </Text>
   )

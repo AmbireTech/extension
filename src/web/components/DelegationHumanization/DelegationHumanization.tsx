@@ -23,8 +23,6 @@ const DelegationHumanization: FC<Props> = ({ setDelegation, delegatedContract, i
     return getDelegatorName(delegatedContract)
   }, [delegatedContract])
 
-  const fontSize = isBorderless ? 14 : 16
-
   return (
     <View>
       <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
@@ -37,30 +35,20 @@ const DelegationHumanization: FC<Props> = ({ setDelegation, delegatedContract, i
             <Text>
               {setDelegation ? (
                 <>
-                  <Text fontSize={fontSize} weight="semiBold">
-                    {t('Enable')}{' '}
-                  </Text>
-                  <Text fontSize={fontSize}>
-                    {t('the Ambire EIP-7702 Delegation for this account')}
-                  </Text>
+                  <Text weight="semiBold">{t('Enable')} </Text>
+                  <Text>{t('the Ambire EIP-7702 Delegation for this account')}</Text>
                 </>
               ) : (
                 <>
-                  <Text fontSize={fontSize} weight="semiBold">
-                    {t('Revoke')}{' '}
-                  </Text>
-                  <Text fontSize={fontSize}>
+                  <Text weight="semiBold">{t('Revoke')} </Text>
+                  <Text>
                     {t('the')} {delegatorName ? `${delegatorName} ` : ''}
                     {t('EIP-7702 Delegation for this account')}
                   </Text>
                   {!delegatorName && delegatedContract !== ZERO_ADDRESS && (
                     <>
-                      <Text fontSize={fontSize}>: </Text>
-                      <Text
-                        fontSize={fontSize}
-                        weight="semiBold"
-                        style={{ wordBreak: 'break-all' } as TextStyle}
-                      >
+                      <Text>: </Text>
+                      <Text weight="semiBold" style={{ wordBreak: 'break-all' } as TextStyle}>
                         {delegatedContract}
                       </Text>
                     </>

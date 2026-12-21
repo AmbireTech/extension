@@ -85,7 +85,6 @@ const StructuredTypedMessageContent = ({
                   <HumanizerAddress
                     address={warning.address}
                     chainId={chainId}
-                    fontSize={14}
                     actionsMode="inline"
                     shouldWrapInlineActions={false}
                     hideLogo
@@ -98,8 +97,7 @@ const StructuredTypedMessageContent = ({
       )}
       <View style={styles.typedMessageTitleRow}>
         <Text
-          fontSize={16 * responsiveSizeMultiplier}
-          weight="medium"
+          type="rowTitle"
           color={theme.secondaryAccent400}
           numberOfLines={1}
           style={styles.typedMessageTitle}
@@ -123,8 +121,8 @@ const StructuredTypedMessageContent = ({
               ]}
             >
               <Text
-                fontSize={14 * responsiveSizeMultiplier}
-                weight={isActive ? 'semiBold' : 'medium'}
+                type="label"
+                weight={isActive ? 'semiBold' : undefined}
                 color={isActive ? theme.secondaryAccent400 : theme.secondaryText}
               >
                 {label}
@@ -138,7 +136,7 @@ const StructuredTypedMessageContent = ({
           data={data}
           chainId={chainId}
           sizeMultiplierSize={responsiveSizeMultiplier}
-          textSize={14}
+          textType="body"
           hasPadding={false}
           mode="description"
         />
@@ -154,7 +152,6 @@ const StructuredTypedMessageContent = ({
           </View>
           <RawTypedMessage
             text={rawMessageContent}
-            responsiveSizeMultiplier={responsiveSizeMultiplier}
             addressesStatus={addressesStatus}
             style={styles.typedMessageRawText}
           />

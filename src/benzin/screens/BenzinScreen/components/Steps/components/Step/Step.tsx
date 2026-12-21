@@ -172,10 +172,9 @@ const Step: FC<StepProps> = ({
         {!!title && (
           <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
             <Text
+              type="rowTitle"
               testID="transaction-confirmed-text"
               appearance={getTitleAppearance()}
-              fontSize={16}
-              weight="medium"
               style={[styles.title, titleStyle]}
             >
               {title === 'fetching' ? 'Confirmed' : ''}
@@ -200,12 +199,7 @@ const Step: FC<StepProps> = ({
                 ]}
                 {...bindAnim}
               >
-                <Text
-                  color={theme.primaryAccent}
-                  style={spacings.mrMi}
-                  fontSize={14}
-                  weight="medium"
-                >
+                <Text type="label" color={theme.primaryAccent} style={spacings.mrMi}>
                   {showAllRows ? 'Less' : 'More'}
                 </Text>
                 <Animated.View

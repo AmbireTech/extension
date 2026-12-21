@@ -70,19 +70,10 @@ const RequestingDappInfo: FC<Props> = ({ name, icon, intentText }) => {
           isMobile && !isDappIconHidden && spacings.mtTy
         ]}
       >
-        <Text
-          fontSize={16 * responsiveSizeMultiplier}
-          appearance="secondaryText"
-          weight="semiBold"
-          style={isMobile && text.center}
-        >
+        <Text type="rowTitle" appearance="secondaryText" style={isMobile && text.center}>
           {name || t('The App')}
         </Text>
-        <Text
-          fontSize={14 * responsiveSizeMultiplier}
-          appearance="secondaryText"
-          style={isMobile && text.center}
-        >
+        <Text appearance="secondaryText" style={isMobile && text.center}>
           {intentText}
         </Text>
       </View>

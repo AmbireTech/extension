@@ -108,7 +108,7 @@ const QrConnectScreen = () => {
         onBackButtonPress={handleBackButtonPressed}
         title={t('Connect QR wallet')}
       >
-        <Text fontSize={14} style={[spacings.mbSm, { textAlign: 'center' }]}>
+        <Text style={[spacings.mbSm, { textAlign: 'center' }]}>
           {t('Scan your hardware wallet’s QR code.')}
         </Text>
 
@@ -184,11 +184,9 @@ const QrWalletRow = React.memo(
           height < 700 ? spacings.pvTy : spacings.pvSm
         ]}
       >
-        <Text fontSize={16} weight="medium">
-          {label}
-        </Text>
+        <Text type="rowTitle">{label}</Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-          <Text fontSize={14} weight="medium" appearance="secondaryText" style={spacings.mrTy}>
+          <Text type="label" appearance="secondaryText" style={spacings.mrTy}>
             {t('Tutorial')}
           </Text>
           <OpenIcon color={iconColor} width={18} height={18} />

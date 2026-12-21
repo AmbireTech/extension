@@ -34,7 +34,7 @@ const BackupConfirmStep = ({
 
   return (
     <View style={flexbox.flex1}>
-      <Text weight="semiBold" fontSize={16} style={spacings.mb}>
+      <Text type="heading" style={spacings.mb}>
         {t("Let's double check it")}
       </Text>
 
@@ -45,7 +45,7 @@ const BackupConfirmStep = ({
 
           return (
             <View key={position} style={spacings.mb}>
-              <Text fontSize={14} appearance="secondaryText" style={spacings.mbTy}>
+              <Text appearance="secondaryText" style={spacings.mbTy}>
                 {t('Select word #{{position}}', { position })}
               </Text>
               <View
@@ -79,7 +79,7 @@ const BackupConfirmStep = ({
           )
         })}
 
-        <Text fontSize={12} appearance="secondaryText" style={spacings.mb}>
+        <Text type="caption" appearance="secondaryText" style={spacings.mb}>
           {t('Please make sure your recovery phrase is written down correctly.')}
         </Text>
       </View>

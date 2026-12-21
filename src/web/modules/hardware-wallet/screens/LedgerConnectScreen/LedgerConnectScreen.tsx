@@ -99,15 +99,13 @@ const LedgerConnectScreen = () => {
             width={96}
             height={96}
           />
-          <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+          <Text style={spacings.mbSm}>
             {isLedgerEmulator
               ? t('1. Make sure your Ledger emulator is running.')
               : t('1. Plug in your Ledger and enter a PIN to unlock it.')}
           </Text>
-          <Text weight="medium" fontSize={14} style={spacings.mbXl}>
-            {t('2. Open the Ethereum app.')}
-          </Text>
-          <Text style={spacings.mbXl} fontSize={14} appearance="secondaryText">
+          <Text style={spacings.mbXl}>{t('2. Open the Ethereum app.')}</Text>
+          <Text style={spacings.mbXl} appearance="secondaryText">
             {isLedgerEmulator
               ? t('Connecting to the Ledger emulator configured for this environment.')
               : t(

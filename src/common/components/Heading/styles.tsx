@@ -9,8 +9,7 @@ interface Style {
 const styles = StyleSheet.create<Style>({
   text: {
     ...spacings.mbSm,
-    alignSelf: 'center',
-    fontSize: 24
+    alignSelf: 'center'
   }
 })
 

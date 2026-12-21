@@ -2,7 +2,7 @@ import React, { ReactNode } from 'react'
 import { TouchableOpacity, View, ViewProps } from 'react-native'
 
 import CheckIcon from '@common/assets/svg/CheckIcon'
-import Text, { Props as TextProps } from '@common/components/Text'
+import Text, { isViewElement, Props as TextProps } from '@common/components/Text'
 import useTheme from '@common/hooks/useTheme'
 import { playHaptic } from '@common/services/haptics'
 import { DISABLED_OPACITY, hexToRgba } from '@common/styles/utils/common'
@@ -109,12 +109,12 @@ const Checkbox = ({
       </View>
       {/* Shrinks rather than grows, so a card sized to its content still shows the text */}
       <View style={styles.cardLabel}>
-        {label ? (
-          <Text shouldScale={false} fontSize={14} weight="medium" {...labelProps}>
+        {label && !isViewElement(label) ? (
+          <Text type="label" {...labelProps}>
             {label}
           </Text>
         ) : (
-          children
+          label || children
         )}
       </View>
     </TouchableOpacity>

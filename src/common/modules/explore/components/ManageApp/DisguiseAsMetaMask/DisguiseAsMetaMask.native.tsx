@@ -33,10 +33,8 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
     >
       <MetamaskLogo width={32} height={32} style={spacings.mrSm} />
       <View style={[flexbox.flex1, spacings.mr]}>
-        <Text fontSize={14} weight="medium">
-          {t('Show as MetaMask')}
-        </Text>
-        <Text fontSize={12} appearance="secondaryText">
+        <Text type="rowTitle">{t('Show as MetaMask')}</Text>
+        <Text type="rowSubtitle" appearance="secondaryText">
           {t(
             'Some apps allow connections to a whitelist of wallets. Turn this on to show as MetaMask in this app.'
           )}

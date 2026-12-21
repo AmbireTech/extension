@@ -1,5 +1,6 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
+import { getTextTypeStyle } from '@common/components/Text'
 import spacings, { ROW_TWO_LINES_MIN_HEIGHT } from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import flexbox from '@common/styles/utils/flexbox'
@@ -28,7 +29,7 @@ const getStyles = (theme: ThemeProps) =>
       borderWidth: 1
     },
     label: {
-      fontSize: 12,
+      ...getTextTypeStyle('caption'),
       textTransform: 'none'
     }
   })

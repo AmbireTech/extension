@@ -68,8 +68,8 @@ const PrivacyPoolsAmountChip: FC<Props> = ({
       {...bindAnim}
     >
       <Text
-        fontSize={12}
-        weight={isSelected ? 'semiBold' : 'medium'}
+        type="label"
+        weight={isSelected ? 'semiBold' : undefined}
         appearance={isSelected ? 'primaryAccent' : 'primaryText'}
       >
         {label}

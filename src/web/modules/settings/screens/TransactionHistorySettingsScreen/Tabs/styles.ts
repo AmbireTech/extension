@@ -5,8 +5,8 @@ import { ThemeProps } from '@common/styles/themeConfig'
 import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-// About the 20 line of the 16 label + 8 above and below
-const TAB_HEIGHT = 36
+// About the 16 line of the 12 label + 8 above and below
+const TAB_HEIGHT = 32
 
 interface Style {
   container: ViewStyle

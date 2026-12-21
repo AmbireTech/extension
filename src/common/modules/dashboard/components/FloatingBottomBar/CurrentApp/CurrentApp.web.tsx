@@ -7,6 +7,7 @@ import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import DappIcon from '@common/modules/explore/components/DappIcon'
 import ManageCurrentlyConnectedAppWeb from '@common/modules/explore/components/ManageApp/ManageCurrentlyConnectedApp.web'
+import { TEXT_TYPES } from '@common/components/Text'
 import { SPACING_TY } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
@@ -40,7 +41,7 @@ const CurrentApp = () => {
                 delayShow: 200,
                 border: `1px solid ${theme.errorDecorative as string}`,
                 style: {
-                  fontSize: 12,
+                  fontSize: TEXT_TYPES.caption.fontSize,
                   backgroundColor: theme.errorBackground as string,
                   padding: SPACING_TY,
                   color: theme.errorDecorative as string

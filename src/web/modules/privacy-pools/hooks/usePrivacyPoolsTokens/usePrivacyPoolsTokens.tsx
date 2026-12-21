@@ -98,14 +98,14 @@ const TokenSectionHeaderComponent = ({ section }: { section: PrivacyPoolsTokenSe
         <TokenIconWithNetwork chainId={section.chainId} tokenAddress={section.tokenAddress} />
       </View>
       <View style={flexbox.flex1}>
-        <Text fontSize={16} weight="medium" numberOfLines={1}>
+        <Text type="rowTitle" numberOfLines={1}>
           {section.symbol}
         </Text>
-        <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+        <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
           {section.networkName}
         </Text>
       </View>
-      <Text fontSize={14} weight="number_medium" numberOfLines={1} style={spacings.mlSm}>
+      <Text weight="number_medium" numberOfLines={1} style={spacings.mlSm}>
         {section.totalAmount}
       </Text>
     </View>
@@ -195,15 +195,10 @@ const usePrivacyPoolsTokens = ({
                   DEPOSIT_INDENT_STYLE
                 ]}
               >
-                <Text
-                  fontSize={14}
-                  appearance="secondaryText"
-                  numberOfLines={1}
-                  style={flexbox.flex1}
-                >
+                <Text appearance="secondaryText" numberOfLines={1} style={flexbox.flex1}>
                   {depositTitle}
                 </Text>
-                <Text fontSize={14} weight="number_regular" numberOfLines={1} style={spacings.mlSm}>
+                <Text weight="number_regular" numberOfLines={1} style={spacings.mlSm}>
                   {amount}
                 </Text>
               </View>
@@ -228,10 +223,10 @@ const usePrivacyPoolsTokens = ({
           // No amount here, as the field already shows what the deposit can send beside Max
           label: (
             <View style={flexbox.flex1}>
-              <Text fontSize={16} weight="medium" numberOfLines={1}>
+              <Text type="rowTitle" numberOfLines={1}>
                 {`${option.symbol} #${option.depositNumber}`}
               </Text>
-              <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+              <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
                 {t('on {{networkName}}', { networkName })}
               </Text>
             </View>

@@ -33,7 +33,7 @@ const ExtremeSwapConfirmationField: FC<Props> = ({
 
   return (
     <View style={spacings.mtLg}>
-      <Text fontSize={14} weight="medium" appearance="errorText" style={spacings.mbTy}>
+      <Text type="label" appearance="errorText" style={spacings.mbTy}>
         {t('Type "{{phrase}}" to proceed:', { phrase: expectedConfirmationPhrase })}
       </Text>
       <Input

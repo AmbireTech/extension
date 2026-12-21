@@ -75,11 +75,7 @@ const AddAssetBottomSheet: FC<Props> = ({
     () =>
       networks.map((n) => ({
         value: n.name,
-        label: (
-          <Text weight="medium" fontSize={14}>
-            {t(n.name)}
-          </Text>
-        ),
+        label: <Text>{t(n.name)}</Text>,
         icon: (
           <NetworkIcon
             key={n.chainId.toString()}
@@ -152,12 +148,8 @@ const AddAssetBottomSheet: FC<Props> = ({
         </View>
       ) : (
         <View style={[flexbox.alignCenter, flexbox.justifyCenter, spacings.pv]}>
-          <Text fontSize={16} weight="medium">
-            {t('Preparing networks. Please wait...')}
-          </Text>
-          <Text fontSize={16} style={spacings.mb} weight="medium">
-            {t('If this takes too long, please try again later.')}
-          </Text>
+          <Text>{t('Preparing networks. Please wait...')}</Text>
+          <Text style={spacings.mb}>{t('If this takes too long, please try again later.')}</Text>
           <Spinner style={{ width: 24, height: 24 }} />
         </View>
       )}

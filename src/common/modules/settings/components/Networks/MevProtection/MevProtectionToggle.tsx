@@ -18,7 +18,6 @@ type Props = {
   networkName: string
   /** The saved MEV protection URL of the network, if any */
   mevProtectionRpcUrl?: string
-  fontSize?: number
 }
 
 /**
@@ -26,12 +25,7 @@ type Props = {
  * the setup, which explains it and lets the user pick the service; it turns on once one is
  * picked.
  */
-const MevProtectionToggle = ({
-  chainId,
-  networkName,
-  mevProtectionRpcUrl,
-  fontSize = 14
-}: Props) => {
+const MevProtectionToggle = ({ chainId, networkName, mevProtectionRpcUrl }: Props) => {
   const { t } = useTranslation()
   const [isSetupOpen, setIsSetupOpen] = useState(false)
   const { saveMevProtectionRpcUrl, isSaving } = useSaveMevProtectionRpcUrl(chainId)
@@ -68,13 +62,12 @@ const MevProtectionToggle = ({
     <View style={[flexbox.directionRow, flexbox.alignCenter, { flexShrink: 1 }]}>
       {!!service && (
         <View style={spacings.mrTy}>
-          <MevProtectionServiceIcon serviceId={service.id} size={fontSize + 2} />
+          <MevProtectionServiceIcon serviceId={service.id} size={16} />
         </View>
       )}
       <Text
-        fontSize={fontSize}
+        type="label"
         appearance="secondaryText"
-        weight="medium"
         numberOfLines={1}
         // A long host is cut short instead of pushing the toggle out of the row
         style={[spacings.mrSm, { flexShrink: 1 }]}

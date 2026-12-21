@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { View, ViewStyle } from 'react-native'
 
 import NetworkIcon from '@common/components/NetworkIcon'
-import Text, { TextWeight } from '@common/components/Text'
+import Text from '@common/components/Text'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
@@ -18,8 +18,6 @@ interface Props {
   withOnPrefix?: boolean
   style?: ViewStyle
   iconStyle?: ViewStyle
-  fontSize?: number
-  weight?: TextWeight
   iconSize?: number
   withIcon?: boolean
   renderNetworkName?: (networkName: string) => React.ReactNode
@@ -32,8 +30,6 @@ const NetworkBadge: FC<Props> = ({
   chainId,
   withOnPrefix,
   style,
-  fontSize,
-  weight,
   iconSize,
   withIcon = true,
   renderNetworkName,
@@ -78,8 +74,7 @@ const NetworkBadge: FC<Props> = ({
       }}
     >
       <Text
-        fontSize={isNarrowWebLayout ? 12 : fontSize || 16 * responsiveSizeMultiplier}
-        weight={weight || 'medium'}
+        type="label"
         appearance="secondaryText"
         numberOfLines={isNarrowWebLayout ? 1 : undefined}
         style={isNarrowWebLayout ? { flexShrink: 1, minWidth: 0 } : undefined}

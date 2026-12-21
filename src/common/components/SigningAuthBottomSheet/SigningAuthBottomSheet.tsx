@@ -108,7 +108,7 @@ const SigningAuthBottomSheet = ({
       style={isWeb && !isNarrowWebLayout ? { maxWidth: 432 } : undefined}
     >
       <ModalHeader handleClose={onCancel} title={title} />
-      <Text fontSize={14} appearance="secondaryText" style={[text.center, spacings.mbLg]}>
+      <Text appearance="secondaryText" style={[text.center, spacings.mbLg]}>
         {reason}
       </Text>
 

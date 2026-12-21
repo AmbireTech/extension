@@ -2,7 +2,6 @@ import React, { ReactNode, useState } from 'react'
 import { BlurEvent, TextInput, TextInputProps, TextStyle, View, ViewStyle } from 'react-native'
 
 import Text from '@common/components/Text'
-import { isWeb } from '@common/config/env'
 import useAutoFocus from '@common/hooks/useAutoFocus'
 import useTextInputRemountKey from '@common/hooks/useTextInputRemountKey'
 import useTheme from '@common/hooks/useTheme'
@@ -94,7 +93,7 @@ const TextArea = ({
   return (
     <View style={[styles.inputContainer, containerStyle]}>
       {!!label && (
-        <Text fontSize={12} weight="regular" style={styles.label}>
+        <Text type="label" style={styles.label}>
           {label}
         </Text>
       )}
@@ -129,21 +128,15 @@ const TextArea = ({
         </View>
       </View>
       {!!error && (
-        <Text
-          style={[styles.bottomLabel, bottomLabelStyle]}
-          weight={isWeb ? 'regular' : undefined}
-          fontSize={10}
-          appearance="errorText"
-        >
+        <Text type="caption" style={[styles.bottomLabel, bottomLabelStyle]} appearance="errorText">
           {error}
         </Text>
       )}
 
       {!!isValid && !!validLabel && !error && (
         <Text
+          type="caption"
           style={[styles.bottomLabel, bottomLabelStyle]}
-          weight="regular"
-          fontSize={12}
           color={theme.successText}
         >
           {validLabel}
@@ -151,7 +144,7 @@ const TextArea = ({
       )}
 
       {!!info && (
-        <Text weight="regular" style={[styles.bottomLabel, bottomLabelStyle]} fontSize={12}>
+        <Text type="caption" style={[styles.bottomLabel, bottomLabelStyle]}>
           {info}
         </Text>
       )}

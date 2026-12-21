@@ -75,7 +75,7 @@ const CollectionCard: FC<Props> = ({
         ]}
       >
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1, spacings.mrXl]}>
-          <Text testID="collection-item" weight="medium" numberOfLines={1} lineBreakMode="tail">
+          <Text testID="collection-item" type="rowTitle" numberOfLines={1} lineBreakMode="tail">
             {label}
           </Text>
           <View
@@ -88,7 +88,7 @@ const CollectionCard: FC<Props> = ({
               backgroundColor: theme.secondaryBackground
             }}
           >
-            <Text fontSize={12} appearance="secondaryText">
+            <Text type="badge" appearance="secondaryText">
               {collectibles.length}
             </Text>
           </View>
@@ -109,7 +109,7 @@ const CollectionCard: FC<Props> = ({
               id={(networkData && networkData.chainId.toString()) || ''}
             />
           </View>
-          <Text fontSize={isTab ? 14 : 12} appearance="secondaryText">
+          <Text type="caption" appearance="secondaryText">
             {networkData?.name || 'Unknown Network'}
           </Text>
         </View>

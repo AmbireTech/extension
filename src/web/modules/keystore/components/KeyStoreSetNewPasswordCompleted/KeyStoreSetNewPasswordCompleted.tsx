@@ -56,15 +56,15 @@ const KeyStoreSetNewPasswordCompleted = () => {
         />
         <ShieldLockIcon />
       </View>
-      <Text style={[spacings.mtLg, spacings.mb, text.center]} weight="semiBold" fontSize={16}>
+      <Text type="hero" style={[spacings.mtLg, spacings.mb, text.center]}>
         {t('Your new extension password is set!')}
       </Text>
       {!isPinned ? (
-        <Text fontSize={16} appearance="secondaryText" weight="medium" style={[text.center]}>
+        <Text appearance="secondaryText" style={[text.center]}>
           {t('Pin the Ambire Extension to your toolbar for easy access.')}
         </Text>
       ) : (
-        <Text fontSize={16} appearance="secondaryText" weight="medium" style={[text.center]}>
+        <Text appearance="secondaryText" style={[text.center]}>
           {t('You can access your dashboard via the extension icon.')}
         </Text>
       )}

@@ -146,7 +146,7 @@ const AccountKey: React.FC<Props> = ({
   const [bindCopyIconAnim, copyIconAnimStyle] = useHover({
     preset: 'opacityInverted'
   })
-  const fontSize = isPopup ? 14 : 16
+  const copyIconSize = isPopup ? 16 : 18
   const isKeyAmbireV1 = addr === AMBIRE_V1_QUICK_ACC_MANAGER
   const canExportOrImportKey = showExportImport && !isKeyAmbireV1
   const [isShowingDetails, setIsShowingDetails] = useState<boolean>(false)
@@ -317,7 +317,7 @@ const AccountKey: React.FC<Props> = ({
   const renderOwnerNetworksBadge = () =>
     !!onChains?.length && (
       <Badge type="info" style={{ columnGap: SPACING_MI, paddingRight: SPACING_MI }}>
-        <Text fontSize={12} weight="medium" color={theme.infoText} numberOfLines={1}>
+        <Text type="badge" color={theme.infoText} numberOfLines={1}>
           {t('Owner on')}
         </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -406,8 +406,8 @@ const AccountKey: React.FC<Props> = ({
               >
                 <Text
                   color={dedicatedToOneSA ? theme.infoDecorative : theme.primaryText}
-                  fontSize={fontSize - 1}
-                  weight={dedicatedToOneSA ? 'semiBold' : 'regular'}
+                  type="rowTitle"
+                  weight={dedicatedToOneSA ? 'semiBold' : undefined}
                   numberOfLines={singleLineLabel ? 1 : undefined}
                   ellipsizeMode={singleLineLabel ? 'middle' : undefined}
                   style={[
@@ -427,8 +427,8 @@ const AccountKey: React.FC<Props> = ({
                   {...bindCopyIconAnim}
                 >
                   <CopyIcon
-                    width={fontSize + 2}
-                    height={fontSize + 2}
+                    width={copyIconSize}
+                    height={copyIconSize}
                     color={theme.secondaryText}
                   />
                 </AnimatedPressable>
@@ -451,7 +451,7 @@ const AccountKey: React.FC<Props> = ({
           ]}
         >
           <WarningIcon width={14} height={14} color={theme.warningText} />
-          <Text fontSize={12} weight="medium" color={theme.warningText} style={spacings.mlMi}>
+          <Text type="caption" color={theme.warningText} style={spacings.mlMi}>
             {t("{{device}} key can't sign on this device", {
               device: type ? getKeyDeviceName(type) : ''
             })}
@@ -460,7 +460,7 @@ const AccountKey: React.FC<Props> = ({
       )}
       {!!isKeyAmbireV1 && (
         <View style={[spacings.ph, spacings.mbTy]}>
-          <Text appearance="secondaryText" weight="medium" fontSize={14} numberOfLines={2}>
+          <Text appearance="secondaryText" numberOfLines={2}>
             {t('(Email signers cannot be imported in Ambire v2)')}
           </Text>
         </View>

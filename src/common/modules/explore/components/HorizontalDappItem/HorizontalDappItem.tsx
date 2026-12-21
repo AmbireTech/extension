@@ -77,7 +77,7 @@ const HorizontalDappItem = ({
           }
         ]}
       >
-        <Text appearance="primaryText" weight="semiBold" fontSize={20}>
+        <Text type="title" appearance="primaryText">
           {initials}
         </Text>
       </View>
@@ -115,13 +115,7 @@ const HorizontalDappItem = ({
               : { width: HORIZONTAL_ITEM_WIDTH + (isWeb ? 24 : 22) }
           ]}
         >
-          <Text
-            numberOfLines={1}
-            fontSize={10}
-            weight="medium"
-            appearance="primaryText"
-            style={[text.center]}
-          >
+          <Text type="caption" numberOfLines={1} appearance="primaryText" style={[text.center]}>
             {dapp.name}
           </Text>
         </View>

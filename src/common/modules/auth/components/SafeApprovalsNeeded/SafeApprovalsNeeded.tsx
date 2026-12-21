@@ -79,8 +79,7 @@ const SafeApprovalsNeeded = ({
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}>
         <View style={[flexbox.flex1, spacings.mrSm]}>
           <Text
-            fontSize={14}
-            weight="semiBold"
+            type="rowTitle"
             appearance={ownersCount ? 'primaryText' : 'tertiaryText'}
             testID={`${testIDPrefix}-required-confirmations`}
           >
@@ -92,7 +91,7 @@ const SafeApprovalsNeeded = ({
               : t('No owners yet')}
           </Text>
           {isChanged && (
-            <Text fontSize={12} appearance="secondaryText">
+            <Text type="rowSubtitle" appearance="secondaryText">
               {t('Now {{requiredConfirmations}} of {{ownersCount}}', previous)}
             </Text>
           )}
@@ -130,7 +129,7 @@ const SafeApprovalsNeeded = ({
       <View style={styles.divider} />
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}>
         <InfoIcon width={18} height={18} color={theme.iconPrimary} />
-        <Text fontSize={14} appearance="secondaryText" style={[flexbox.flex1, spacings.mlSm]}>
+        <Text appearance="secondaryText" style={[flexbox.flex1, spacings.mlSm]}>
           {description}
         </Text>
       </View>

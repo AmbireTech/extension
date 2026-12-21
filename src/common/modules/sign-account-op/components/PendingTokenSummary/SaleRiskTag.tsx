@@ -54,7 +54,7 @@ const SaleRiskTag = ({ saleRisk, style }: Props) => {
       ]}
     >
       <Icon width={12} height={12} color={color} />
-      <Text fontSize={12} weight="medium" color={color} style={spacings.mlMi}>
+      <Text type="badge" color={color} style={spacings.mlMi}>
         {label}
       </Text>
     </View>

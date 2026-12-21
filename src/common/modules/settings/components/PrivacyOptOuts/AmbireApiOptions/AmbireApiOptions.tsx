@@ -28,9 +28,7 @@ const AmbireApiOptions = () => {
       content={
         <View ref={targetRef} style={[flexbox.directionRow, flexbox.alignCenter]}>
           <PrivacyItemIconTile type="ambire" style={spacings.mrTy} />
-          <Text fontSize={14} weight="medium">
-            {t(SETTINGS_ITEMS.ambireApi.title)}
-          </Text>
+          <Text type="rowTitle">{t(SETTINGS_ITEMS.ambireApi.title)}</Text>
           {isHighlighted && <SettingsSearchHighlight onEnd={endHighlight} />}
         </View>
       }

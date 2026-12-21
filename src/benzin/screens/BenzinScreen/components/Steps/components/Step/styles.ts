@@ -1,7 +1,7 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
 import { IS_MOBILE_UP_BENZIN_BREAKPOINT } from '@benzin/screens/BenzinScreen/styles'
-import { isMobile, isWeb } from '@common/config/env'
+import { isWeb } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import { ThemeProps } from '@common/styles/themeConfig'
 import { FLEXIBLE_PILL_RADIUS } from '@common/styles/utils/common'
@@ -46,8 +46,7 @@ const getStyles = (theme: ThemeProps) =>
     title: {
       ...spacings.mrMi,
       ...(IS_MOBILE_UP_BENZIN_BREAKPOINT ? spacings.mb : spacings.mbSm),
-      textTransform: 'capitalize',
-      lineHeight: isMobile ? 23 : 18 // must be the same as font-size
+      textTransform: 'capitalize'
     },
     arrow: {
       ...spacings.pvTy,

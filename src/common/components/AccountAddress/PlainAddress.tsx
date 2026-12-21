@@ -5,7 +5,7 @@ import AddressSegments from '@common/components/AccountAddress/AddressSegments'
 import getSearchHighlightSegments from '@common/components/AccountAddress/getSearchHighlightSegments'
 import HighlightedPlainAddress from '@common/components/AccountAddress/HighlightedPlainAddress'
 import useShouldShowFullAddressOnWeb from '@common/components/AccountAddress/useShouldShowFullAddressOnWeb'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import { isMobile } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import { getAddressSearchMatch } from '@common/utils/search'
@@ -16,7 +16,7 @@ interface Props {
   containerWidth?: number | null
   style?: any
   hideParentheses?: boolean
-  fontSize?: number
+  textType?: TextType
   withWrap?: boolean
   highlight?: {
     prefix: number
@@ -34,7 +34,7 @@ const PlainAddress: FC<Props> = ({
   address,
   containerWidth,
   hideParentheses,
-  fontSize = 12,
+  textType = 'caption',
   withWrap = false,
   highlight,
   searchToHighlight
@@ -57,7 +57,7 @@ const PlainAddress: FC<Props> = ({
         address={address}
         highlight={highlight}
         hideParentheses={hideParentheses}
-        fontSize={fontSize}
+        textType={textType}
         style={style}
         withWrap={withWrap}
       />
@@ -66,7 +66,7 @@ const PlainAddress: FC<Props> = ({
 
   return (
     <Text
-      fontSize={fontSize}
+      type={textType}
       appearance="secondaryText"
       weight="mono_regular"
       style={[
@@ -77,12 +77,7 @@ const PlainAddress: FC<Props> = ({
           flexShrink: 1,
           minWidth: 0,
           // @ts-ignore web-only style for wrapping long hex addresses
-          wordBreak: 'break-all',
-          ...(isNarrowWebLayout && {
-            // Custom fontSize clears Text's default lineHeight; without an explicit
-            // value, wrapped mono hex addresses overlap on narrow layouts.
-            lineHeight: Math.ceil(fontSize * 1.5)
-          })
+          wordBreak: 'break-all'
         }
       ]}
       numberOfLines={shouldShowFullAddressOnWeb ? undefined : 1}
@@ -92,7 +87,7 @@ const PlainAddress: FC<Props> = ({
       {searchHighlightSegments ? (
         <AddressSegments
           segments={searchHighlightSegments}
-          fontSize={fontSize}
+          textType={textType}
           highlightAppearance="primaryText"
         />
       ) : (

@@ -6,10 +6,10 @@ import { HumanizerVisualization } from '@ambire-common/libs/humanizer/interfaces
 import { getRowLabel, getRowValues } from '@ambire-common/libs/humanizer/utils'
 import {
   getRowInlineValues,
-  MOBILE_VISUALIZATION_TEXT_SIZE,
+  MOBILE_VISUALIZATION_TEXT_TYPE,
   shouldShowSummaryRowLabel
 } from '@common/components/HumanizedVisualization/StructuredVisualization/helpers'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import spacings, { SPACING_MI } from '@common/styles/spacings'
 import common, { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -21,12 +21,10 @@ const MobileSummaryVisualization = ({
   item,
   summaryRows,
   spenderRow,
-  textSize,
   renderValue,
   hideTitle,
   dappIconSize
 }: Props) => {
-  const subtitleTextSize = Math.max(textSize - 3, 11)
   const isDappIconHidden = useIsDappIconHidden()
   // The icon of the app that made the request, see `useIsDappIconHidden`
   const dappIconUri = isDappIconHidden ? undefined : item.dapp?.icon
@@ -45,7 +43,7 @@ const MobileSummaryVisualization = ({
     return icon?.endsWith('.svg') || icon?.includes('.svg?')
   }, [dappIconUri])
   const renderValues = useCallback(
-    (values: HumanizerVisualization[], overrideTextSize?: number) => (
+    (values: HumanizerVisualization[], overrideTextType?: TextType) => (
       <View
         style={[
           flexbox.directionRow,
@@ -57,7 +55,7 @@ const MobileSummaryVisualization = ({
       >
         {values.map((value, index) => (
           <View key={value.id} style={[{ minWidth: 0, flexShrink: 1 }, index > 0 && spacings.mlTy]}>
-            {renderValue(value, overrideTextSize)}
+            {renderValue(value, overrideTextType)}
           </View>
         ))}
       </View>
@@ -69,7 +67,7 @@ const MobileSummaryVisualization = ({
   // part gets a live decimals/symbol lookup - covers both the plain `[action]`
   // form and the richer interpolated breakdown through the same path.
   const renderTitleParts = useCallback(
-    (overrideTextSize?: number) =>
+    (overrideTextType?: TextType) =>
       item.intent.length ? (
         <View
           style={[
@@ -81,7 +79,7 @@ const MobileSummaryVisualization = ({
             { minWidth: 0, flexShrink: 1, gap: SPACING_MI }
           ]}
         >
-          {item.intent.map((part) => renderValue(part, overrideTextSize))}
+          {item.intent.map((part) => renderValue(part, overrideTextType))}
         </View>
       ) : null,
     [item.intent, renderValue]
@@ -101,7 +99,7 @@ const MobileSummaryVisualization = ({
             </View>
           )}
           <View style={{ flex: 1, minWidth: 0 }}>
-            {renderTitleParts(MOBILE_VISUALIZATION_TEXT_SIZE)}
+            {renderTitleParts(MOBILE_VISUALIZATION_TEXT_TYPE)}
           </View>
         </View>
       )}
@@ -117,7 +115,7 @@ const MobileSummaryVisualization = ({
         >
           <View style={[flexbox.directionRow, flexbox.alignCenter, { flexShrink: 0 }]}>
             <Text
-              fontSize={subtitleTextSize}
+              type="caption"
               appearance="secondaryText"
               numberOfLines={1}
               style={[spacings.mrTy, { flexShrink: 0 }]}
@@ -125,7 +123,7 @@ const MobileSummaryVisualization = ({
               {getRowLabel(spenderRow)}
             </Text>
           </View>
-          {renderValues(getRowInlineValues(spenderRow), MOBILE_VISUALIZATION_TEXT_SIZE)}
+          {renderValues(getRowInlineValues(spenderRow), MOBILE_VISUALIZATION_TEXT_TYPE)}
         </View>
       )}
       {summaryRows.map((row) => (
@@ -143,7 +141,7 @@ const MobileSummaryVisualization = ({
         >
           {shouldShowSummaryRowLabel(item, row) && (
             <Text
-              fontSize={Math.max(textSize - 4, 10)}
+              type="caption"
               appearance="secondaryText"
               numberOfLines={1}
               style={[spacings.mrTy, { flexShrink: 0 }]}
@@ -151,7 +149,7 @@ const MobileSummaryVisualization = ({
               {getRowLabel(row)}
             </Text>
           )}
-          {renderValues(getRowInlineValues(row), MOBILE_VISUALIZATION_TEXT_SIZE)}
+          {renderValues(getRowInlineValues(row), MOBILE_VISUALIZATION_TEXT_TYPE)}
         </View>
       ))}
     </View>

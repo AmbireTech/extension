@@ -141,7 +141,6 @@ const ExportKey = ({
       />
     )
   }
-  const fontSize = getUiType().isPopup ? 14 : 16
 
   return (
     <View style={flexbox.flex1}>
@@ -151,7 +150,7 @@ const ExportKey = ({
           <PanelTitle title={t('Private key export')} style={text.center} />
         </View>
       </SheetHeaderRow>
-      <Text weight="semiBold" fontSize={fontSize} numberOfLines={1} style={spacings.mb}>
+      <Text type="rowTitle" numberOfLines={1} style={spacings.mb}>
         {keyLabel}
       </Text>
       {!isExportingV2SA && (

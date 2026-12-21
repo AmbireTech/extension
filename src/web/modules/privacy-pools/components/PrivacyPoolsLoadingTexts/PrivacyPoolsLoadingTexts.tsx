@@ -3,9 +3,9 @@ import './PrivacyPoolsLoadingTexts.css'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, View } from 'react-native'
 
+import { getTextTypeStyle } from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
-import { FONT_FAMILIES } from '@common/hooks/useFonts'
 import useTheme from '@common/hooks/useTheme'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -28,6 +28,12 @@ const FADE_OUT_MS = 380
 const TEXT_DURATION_MS = SWEEP_MS * SWEEP_EXIT_PROGRESS - SWEEP_HEAD_START_MS - FADE_OUT_MS
 /** How long each text stays when the shimmer is off (reduced motion). */
 const REDUCED_MOTION_TEXT_DURATION_MS = 2600
+/** A DOM span reads a bare number as a multiple of the size, so its line height goes in px */
+const {
+  fontSize: TEXT_FONT_SIZE,
+  lineHeight: TEXT_LINE_HEIGHT,
+  fontFamily: TEXT_FONT_FAMILY
+} = getTextTypeStyle('label')
 const FADE_IN_MS = 480
 /** How far a text slides while it fades, upwards like a ticker. */
 const SLIDE_DISTANCE = 6
@@ -165,9 +171,9 @@ const PrivacyPoolsLoadingTexts = ({ isDone, onDone }: Props) => {
       // Set here rather than in the CSS, so the fade above is timed from the same values
       animationDuration: `${SWEEP_MS}ms`,
       animationDelay: `-${SWEEP_HEAD_START_MS}ms`,
-      fontFamily: FONT_FAMILIES.MEDIUM,
-      fontSize: 14,
-      lineHeight: '20px'
+      fontFamily: TEXT_FONT_FAMILY,
+      fontSize: TEXT_FONT_SIZE,
+      lineHeight: `${TEXT_LINE_HEIGHT}px`
     }),
     [theme.brand, theme.primaryText]
   )

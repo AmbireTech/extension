@@ -69,10 +69,7 @@ const DecryptRequestScreen = () => {
                   <View style={flexbox.flex1}>
                     {decryptedMessage ? (
                       <>
-                        <Text
-                          weight="semiBold"
-                          style={[{ lineHeight: 12 }, spacings.mtTy, spacings.mbLg]}
-                        >
+                        <Text type="label" style={[spacings.mtTy, spacings.mbLg]}>
                           {t('Decrypted message')}
                         </Text>
                         <Text selectable>{decryptedMessage}</Text>
@@ -87,7 +84,7 @@ const DecryptRequestScreen = () => {
                             spacings.mb
                           ]}
                         >
-                          <Text weight="semiBold" appearance="infoText" style={{ lineHeight: 12 }}>
+                          <Text type="label" appearance="infoText">
                             {t('Encrypted message')}
                           </Text>
                           <Button

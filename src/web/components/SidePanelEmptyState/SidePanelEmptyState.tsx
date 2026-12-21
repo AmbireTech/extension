@@ -42,15 +42,10 @@ const SidePanelEmptyState = ({
   >
     {isInUpperThird && <View style={{ flex: 0.22 }} />}
     {icon}
-    <Text fontSize={20} weight="medium" style={[spacings.mt, text.center]}>
+    <Text type="hero" style={[spacings.mt, text.center]}>
       {title}
     </Text>
-    <Text
-      fontSize={16}
-      weight="regular"
-      appearance="secondaryText"
-      style={[spacings.mtTy, text.center]}
-    >
+    <Text appearance="secondaryText" style={[spacings.mtTy, text.center]}>
       {description}
     </Text>
     {!!buttonText && (

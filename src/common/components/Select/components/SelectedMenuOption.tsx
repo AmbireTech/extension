@@ -88,11 +88,7 @@ const SelectedMenuOption: FC<SelectedMenuOptionProps> = ({
         >
           <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter, spacings.prTy]}>
             {!!value && <Option item={value} />}
-            {!value && (
-              <Text fontSize={14} appearance="secondaryText">
-                {placeholder || t('Select...')}
-              </Text>
-            )}
+            {!value && <Text appearance="secondaryText">{placeholder || t('Select...')}</Text>}
           </View>
           {withClearButton ? (
             <IconButton

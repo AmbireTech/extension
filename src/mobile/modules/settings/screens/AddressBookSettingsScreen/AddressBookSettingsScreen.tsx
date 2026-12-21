@@ -99,7 +99,6 @@ const AddressBookSettingsScreen = () => {
                 <ContactWrapper key={`${contact.address}-wallet`}>
                   <AddressBookContact
                     style={CONTACT_ROW_STYLE}
-                    fontSize={16}
                     withCopy={false}
                     plainAddressMaxLength={32}
                     testID={`name-${contact.name.toLowerCase().replace(/\s+/g, '-')}`}
@@ -135,14 +134,14 @@ const AddressBookSettingsScreen = () => {
           ) : null}
           {!contacts.length ? (
             <>
-              <Text fontSize={14}>{t('Your Address Book is empty.')}</Text>
-              <Text fontSize={14} style={spacings.mbXl}>
+              <Text>{t('Your Address Book is empty.')}</Text>
+              <Text style={spacings.mbXl}>
                 {t('Why not add addresses you often interact with to your Address Book?')}
               </Text>
             </>
           ) : null}
           {!filteredContacts.length ? (
-            <Text fontSize={14}>{t('No accounts found in your Address Book.')}</Text>
+            <Text>{t('No accounts found in your Address Book.')}</Text>
           ) : null}
         </ScrollableWrapper>
         <AddContactFormModal

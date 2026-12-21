@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 
 import Button from '@common/components/Button'
-import Text from '@common/components/Text'
+import Text, { getFontSizeStyle } from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import { DURATIONS } from '@common/hooks/useHover'
 import useTheme from '@common/hooks/useTheme'
@@ -16,6 +16,8 @@ import getStyles, { KEY_FONT_SIZE } from './styles'
 const PIN_LENGTH = 6
 
 const KEYPAD_ROWS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['0']]
+
+const KEY_TEXT_STYLE = getFontSizeStyle(KEY_FONT_SIZE)
 
 interface KeyProps {
   digit: string
@@ -51,7 +53,7 @@ const PinKey: React.FC<KeyProps> = ({ digit, onPress }) => {
       testID={`nfc-pin-key-${digit}`}
     >
       <Animated.View style={[styles.keyPressHighlight, { opacity: pressProgress }]} />
-      <Text fontSize={KEY_FONT_SIZE}>{digit}</Text>
+      <Text style={KEY_TEXT_STYLE}>{digit}</Text>
     </Pressable>
   )
 }
@@ -98,11 +100,7 @@ const PinPrompt: React.FC<Props> = ({ error, onSubmit, onCancel }) => {
 
   return (
     <View style={spacings.pbLg}>
-      <Text
-        fontSize={14}
-        appearance="secondaryText"
-        style={[spacings.mbLg, { textAlign: 'center' }]}
-      >
+      <Text appearance="secondaryText" style={[spacings.mbLg, { textAlign: 'center' }]}>
         {t('Your PIN unlocks the card for this one operation only. It is never saved.')}
       </Text>
 
@@ -116,7 +114,11 @@ const PinPrompt: React.FC<Props> = ({ error, onSubmit, onCancel }) => {
       </View>
 
       {!!error && (
-        <Text fontSize={12} appearance="errorText" style={[spacings.mbLg, { textAlign: 'center' }]}>
+        <Text
+          type="caption"
+          appearance="errorText"
+          style={[spacings.mbLg, { textAlign: 'center' }]}
+        >
           {error}
         </Text>
       )}

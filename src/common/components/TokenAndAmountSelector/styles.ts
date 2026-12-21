@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native'
 
 import { CARET_ROOM } from '@common/components/AmountInput/styles'
+import { TEXT_TYPES } from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import { SWITCH_TOKENS_BUTTON_OVERHANG } from '@common/modules/swap-and-bridge/components/SwitchTokensButton/styles'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
@@ -8,8 +9,8 @@ import { ThemeProps } from '@common/styles/themeConfig'
 import { BORDER_RADIUS_CARD, getConcentricRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-/** The height of the note under the amount: one 12px line (see `SendToken`). */
-const AMOUNT_NOTE_HEIGHT = 18
+/** The height of the note under the amount: one caption line (see `SendToken`). */
+const AMOUNT_NOTE_HEIGHT = TEXT_TYPES.caption.lineHeight
 /** How far the note reaches up into the amount row, into the empty room under the amount, which
  * is centred in the taller select beside it. */
 const AMOUNT_NOTE_OVERLAP = 8

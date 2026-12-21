@@ -8,7 +8,6 @@ interface Style {
   illustrationCard: ViewStyle
   stepText: ViewStyle
   title: TextStyle
-  description: TextStyle
   measuredTexts: ViewStyle
   measuredText: ViewStyle
   button: ViewStyle
@@ -29,13 +28,8 @@ const styles = StyleSheet.create<Style>({
   stepText: {
     ...spacings.ph
   },
-  // The design's line heights, which are tighter than the font's own, so the guide fits the popup
   title: {
-    ...spacings.mbMi,
-    lineHeight: 28
-  },
-  description: {
-    lineHeight: 20
+    ...spacings.mbMi
   },
   // Out of the flow and invisible: only measured
   measuredTexts: {

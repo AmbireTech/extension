@@ -289,7 +289,7 @@ const AddTokenBottomSheet: FC<Props> = ({ sheetRef, handleClose }) => {
               chainId={network?.chainId}
               address={address}
             />
-            <Text testID="custom-token-name" fontSize={16} style={spacings.mlSm} weight="semiBold">
+            <Text testID="custom-token-name" type="rowTitle" style={spacings.mlSm}>
               {temporaryToken?.symbol || portfolioToken?.symbol}
             </Text>
           </View>

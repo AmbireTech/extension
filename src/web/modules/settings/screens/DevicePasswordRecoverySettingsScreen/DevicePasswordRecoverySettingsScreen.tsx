@@ -149,7 +149,7 @@ const DevicePasswordRecoverySettingsScreen = () => {
   return (
     <>
       <View style={{ ...flexbox.flex1, maxWidth: 440 }}>
-        <Text weight="medium" fontSize={20} style={[spacings.mtTy, spacings.mb2Xl]}>
+        <Text type="title" style={[spacings.mtTy, spacings.mb2Xl]}>
           {t('Extension password recovery with email')}
         </Text>
 
@@ -255,7 +255,7 @@ const DevicePasswordRecoverySettingsScreen = () => {
           <PanelTitle title={t('Email recovery is off')} style={text.center} />
         </SheetHeaderRow>
         <PasswordRecoverySlashIcon style={[flexbox.alignSelfCenter, spacings.mbXl]} />
-        <Text fontSize={16} style={[spacings.mbXl, text.center]} appearance="secondaryText">
+        <Text style={[spacings.mbXl, text.center]} appearance="secondaryText">
           {t('You can no longer reset your extension password by email on this device.')}
           {shouldSuggestBiometrics &&
             ` ${t(

@@ -95,7 +95,7 @@ const PrivacyPoolsDepositPrivacy: FC<Props> = ({
       )}
       {feeAmount !== null && vettingFeeBPS !== null && (
         <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlSm]}>
-          <Text appearance="secondaryText" fontSize={12} weight="medium">
+          <Text type="caption" appearance="secondaryText">
             {t('Protocol fee')}
           </Text>
           <InfoIcon
@@ -109,7 +109,7 @@ const PrivacyPoolsDepositPrivacy: FC<Props> = ({
               content: t(PRIVACY_POOLS_DEPOSIT_FEE_TOOLTIP)
             })}
           />
-          <Text appearance="primaryAccent" fontSize={12} weight="semiBold" style={spacings.mlMi}>
+          <Text type="caption" weight="semiBold" appearance="primaryAccent" style={spacings.mlMi}>
             {/* Charged on top, so the whole typed amount still goes into the pool */}
             {t('{{amount}} ({{percent}}%)', {
               amount: formatPrivacyPoolsAmount(feeAmount, token.decimals, token.symbol),

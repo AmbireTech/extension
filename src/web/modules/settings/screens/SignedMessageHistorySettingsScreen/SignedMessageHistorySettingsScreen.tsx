@@ -33,16 +33,14 @@ const SignedMessageHistory: FC<{
       >
         <Trans>
           <Text style={text.center}>
-            <Text fontSize={16}>{'No signed messages history for\n'}</Text>
-            <Text fontSize={16} weight="medium">
+            <Text>{'No signed messages history for\n'}</Text>
+            <Text weight="medium">
               {`${account.preferences.label} (${shortenAddress(account.addr, 10)})`}
             </Text>
             {page > 1 ? (
               <>
                 <Text>{' on page: '}</Text>
-                <Text fontSize={16} weight="medium">
-                  {page}
-                </Text>
+                <Text weight="medium">{page}</Text>
               </>
             ) : (
               ''
@@ -71,9 +69,7 @@ const PrivacyPoolsSignedMessageHistory = () => {
 
   return (
     <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
-      <Text fontSize={16} style={text.center}>
-        {t("Privacy pools accounts don't sign messages.")}
-      </Text>
+      <Text style={text.center}>{t("Privacy pools accounts don't sign messages.")}</Text>
     </View>
   )
 }

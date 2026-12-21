@@ -34,7 +34,6 @@ const getStyles = (theme: ThemeProps) =>
     emptyText: {
       ...spacings.mbXl,
       maxWidth: 480,
-      lineHeight: 28,
       textAlign: 'center'
     },
     buyWalletWrapper: {

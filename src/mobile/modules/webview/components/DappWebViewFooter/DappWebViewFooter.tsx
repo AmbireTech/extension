@@ -117,7 +117,7 @@ const DappWebViewFooter: React.FC<Props> = ({
           style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter, spacings.phMi]}
           hitSlop={{ top: 10, bottom: 10 }}
         >
-          <Text fontSize={14} numberOfLines={1} appearance="secondaryText">
+          <Text numberOfLines={1} appearance="secondaryText">
             {url}
           </Text>
         </Pressable>

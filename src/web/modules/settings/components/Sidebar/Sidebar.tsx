@@ -62,7 +62,7 @@ const Sidebar = ({ activeLink }: { activeLink?: string }) => {
         <View style={styles.settingsTitleWrapper}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
             <AmbireLogoMono width={28} height={28} color={theme.neutral900} />
-            <Text fontSize={20} style={spacings.mlMi} weight="semiBold">
+            <Text type="title" style={spacings.mlMi}>
               {t('Settings')}
             </Text>
           </View>

@@ -170,7 +170,7 @@ const KeyStoreUnlockScreen = () => {
                   { opacity: nonLogoOpacity }
                 ]}
               >
-                <Text fontSize={20} weight="semiBold" color="#fff" appearance="primaryText">
+                <Text type="title" color="#fff" appearance="primaryText">
                   {t('Welcome Back')}
                 </Text>
                 <LockIcon width={24} height={24} color="#fff" style={spacings.mlTy} />
@@ -182,7 +182,7 @@ const KeyStoreUnlockScreen = () => {
                 />
               </View>
               <RNAnimated.View style={{ opacity: nonLogoOpacity }}>
-                <Text weight="medium" color="#B9BFC9" style={text.center}>
+                <Text color="#B9BFC9" style={text.center}>
                   {t('Easy and secure self-custody for the\nEthereum ecosystem')}
                 </Text>
               </RNAnimated.View>
@@ -195,8 +195,7 @@ const KeyStoreUnlockScreen = () => {
               <>
                 {!!isPasswordUnlockRequired && (
                   <Text
-                    fontSize={14}
-                    weight="medium"
+                    type="caption"
                     appearance="secondaryText"
                     style={[text.center, spacings.mbSm]}
                   >

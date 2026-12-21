@@ -35,13 +35,11 @@ const Dialog: FC<Props> = ({ id, dialogRef, closeDialog, title, text, children }
       }
     >
       <SheetHeaderRow style={spacings.mbMi}>
-        <Text fontSize={18} weight="semiBold" style={textStyles.center}>
+        <Text type="title" style={textStyles.center}>
           {title}
         </Text>
       </SheetHeaderRow>
-      <Text fontSize={14} style={isMobile ? spacings.mbLg : spacings.mb}>
-        {text}
-      </Text>
+      <Text style={isMobile ? spacings.mbLg : spacings.mb}>{text}</Text>
       {children}
     </BottomSheet>
   )

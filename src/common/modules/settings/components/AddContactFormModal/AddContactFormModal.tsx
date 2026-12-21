@@ -206,7 +206,7 @@ const AddContactFormModal = ({ id, sheetRef, closeBottomSheet }: Props) => {
     >
       <View>
         <SheetHeaderRow style={spacings.mbLg}>
-          <Text weight="medium" fontSize={20} style={text.center}>
+          <Text type="title" style={text.center}>
             {t('Add new contact')}
           </Text>
         </SheetHeaderRow>

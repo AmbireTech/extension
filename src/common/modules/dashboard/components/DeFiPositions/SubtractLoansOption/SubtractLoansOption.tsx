@@ -59,7 +59,7 @@ const SubtractLoansOption: FC = () => {
       testID="subtract-loans-option"
       {...bindAnim}
     >
-      <Text fontSize={14} weight="medium" numberOfLines={1} style={styles.title}>
+      <Text type="rowTitle" numberOfLines={1} style={styles.title}>
         {t('Subtract loans from balance')}
       </Text>
       {/* The whole card handles the press, so a click on the toggle doesn't switch it twice */}

@@ -42,10 +42,10 @@ const PrivacyPoolsBalances: FC<Props> = ({
   const renderNotice = (title: string, text: string) => (
     <View style={styles.container}>
       <View style={styles.emptyContainer}>
-        <Text fontSize={14} weight="medium" style={spacings.mbMi}>
+        <Text type="rowTitle" style={spacings.mbMi}>
           {title}
         </Text>
-        <Text fontSize={12} color={theme.secondaryText} style={styles.centeredText}>
+        <Text type="caption" color={theme.secondaryText} style={styles.centeredText}>
           {text}
         </Text>
       </View>
@@ -77,7 +77,7 @@ const PrivacyPoolsBalances: FC<Props> = ({
   if (state === 'not-loaded' && isWaitingForBackup)
     return (
       <View style={[flexbox.alignCenter, spacings.pv]}>
-        <Text fontSize={16} weight="medium" style={styles.centeredText}>
+        <Text style={styles.centeredText}>
           {t('Your tokens will show up here once the recovery phrase is backed up.')}
         </Text>
       </View>

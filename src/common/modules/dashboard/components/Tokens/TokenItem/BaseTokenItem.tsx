@@ -262,14 +262,7 @@ const BaseTokenItem = ({
             >
               <View>
                 <View style={[flexboxStyles.directionRow, flexboxStyles.alignCenter]}>
-                  <Text
-                    selectable
-                    color={textColor}
-                    fontSize={16}
-                    weight="medium"
-                    numberOfLines={1}
-                    style={{ lineHeight: 22 }}
-                  >
+                  <Text type="rowTitle" selectable color={textColor} numberOfLines={1}>
                     {symbol}
                   </Text>
                   <XWalletConversionTooltip
@@ -286,13 +279,12 @@ const BaseTokenItem = ({
                   />
                 </View>
                 <Text
+                  type="rowSubtitle"
                   selectable
-                  fontSize={14}
                   weight="number_regular"
                   numberOfLines={1}
                   dataSet={balanceTooltipDataSet}
                   appearance="secondaryText"
-                  style={{ lineHeight: 18 }}
                   testID={`token-balance-${tokenId}`}
                 >
                   {privateValue(
@@ -307,11 +299,10 @@ const BaseTokenItem = ({
           </View>
           <View style={[flexboxStyles.alignEnd, flexboxStyles.justifyCenter]}>
             <Text
+              type="rowTitle"
               selectable
-              fontSize={16}
               weight="number_medium"
               color={textColor}
-              style={{ lineHeight: 22 }}
               testID={`token-usd-value-${tokenId}`}
             >
               {privateValue(
@@ -323,8 +314,8 @@ const BaseTokenItem = ({
             <View style={[flexboxStyles.directionRow, flexboxStyles.alignCenter]}>
               {shouldDisplayChange24h && (
                 <Text
-                  fontSize={14}
-                  style={[spacings.mlMi, { lineHeight: 18 }]}
+                  type="rowSubtitle"
+                  style={spacings.mlMi}
                   weight="number_regular"
                   appearance={change24h >= 0 ? 'successText' : 'errorText'}
                 >
@@ -394,13 +385,7 @@ const BaseTokenItem = ({
                   }
                 ]}
               >
-                <Text
-                  selectable
-                  color={theme.successText}
-                  weight="medium"
-                  fontSize={12}
-                  numberOfLines={1}
-                >
+                <Text selectable type="caption" color={theme.successText} numberOfLines={1}>
                   {balanceLatestFormatted} {t('(Onchain)')}
                 </Text>
               </View>

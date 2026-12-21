@@ -60,7 +60,7 @@ const DefaultPrivacyTab = () => {
     <View>
       <ItemPanel style={spacings.mbLg}>
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
-          <Text fontSize={14} weight="medium" style={flexbox.flex1}>
+          <Text type="rowTitle" style={flexbox.flex1}>
             {t('Every feature works')}
           </Text>
           {privacyMode === 'default' && (
@@ -69,14 +69,14 @@ const DefaultPrivacyTab = () => {
             </Badge>
           )}
         </View>
-        <Text fontSize={12} appearance="secondaryText">
+        <Text type="rowSubtitle" appearance="secondaryText">
           {t(
             "All features are on, today's and new ones, for the best experience. In return, several services get some of your data."
           )}
         </Text>
       </ItemPanel>
       <PrivacyInfoCard title={t('Who gets some of your data')} items={dataRecipients} />
-      <Text fontSize={12} appearance="secondaryText" style={spacings.mtSm}>
+      <Text type="caption" appearance="secondaryText" style={spacings.mtSm}>
         {t('To stop only some of these, pick Custom.')}
       </Text>
     </View>

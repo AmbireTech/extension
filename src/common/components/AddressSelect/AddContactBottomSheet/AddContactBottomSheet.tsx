@@ -52,9 +52,7 @@ const AddContactBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, address 
         maxLength={32}
         onSubmitEditing={handleAddContact}
       />
-      <Text fontSize={14} appearance="secondaryText">
-        {t('Preview')}
-      </Text>
+      <Text appearance="secondaryText">{t('Preview')}</Text>
       <AddressBookContact
         avatarSize={32}
         name={name || t('Give your contact a name')}

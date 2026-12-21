@@ -36,7 +36,6 @@ interface Props {
   style?: ViewStyle
   testID?: string
   avatarSize?: number
-  fontSize?: number
   isActive?: boolean
   /** Shows a "View-only" badge next to the name, for one of the user's accounts without keys */
   isViewOnly?: boolean
@@ -60,7 +59,6 @@ const AddressBookContact: FC<Props> = ({
   testID,
   style = {},
   avatarSize,
-  fontSize = 14,
   isActive = false,
   isViewOnly = false,
   searchToHighlight
@@ -130,8 +128,7 @@ const AddressBookContact: FC<Props> = ({
           {/* A name too long for the row is cut short, so the badge after it stays in the row */}
           <View style={[flexbox.directionRow, flexbox.alignCenter, { minWidth: 0 }]}>
             <Text
-              fontSize={fontSize}
-              weight="medium"
+              type="rowTitle"
               numberOfLines={1}
               style={[!name && spacings.mrTy, { flexShrink: 1 }]}
             >

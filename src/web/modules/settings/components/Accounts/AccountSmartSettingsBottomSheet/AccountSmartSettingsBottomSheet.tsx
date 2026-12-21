@@ -152,7 +152,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                 </Alert>
               )}
 
-              <Text fontSize={14} style={[spacings.mb]} appearance="secondaryText">
+              <Text style={[spacings.mb]} appearance="secondaryText">
                 {t(
                   'While we support multiple networks, only those that have implemented EIP-7702 are listed here. As more networks adopt this upgrade, we will update the list to reflect broader availability.'
                 )}
@@ -183,7 +183,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                   ]}
                 >
                   <View style={flexbox.flex1}>
-                    <Text fontSize={14} weight="medium">
+                    <Text type="rowTitle">
                       {t('EIP-7702 smart account features are disabled.')}
                     </Text>
                   </View>
@@ -210,17 +210,17 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                 ]}
               >
                 <View style={[flexbox.flex1]}>
-                  <Text fontSize={14} weight="medium">
+                  <Text type="caption" weight="medium">
                     {t('Network')}
                   </Text>
                 </View>
                 <View style={[flexbox.flex1, flexbox.alignCenter]}>
-                  <Text fontSize={14} weight="medium">
+                  <Text type="caption" weight="medium">
                     {t('Delegation')}
                   </Text>
                 </View>
                 <View style={[flexbox.flex1, flexbox.alignEnd]}>
-                  <Text fontSize={14} weight="medium">
+                  <Text type="caption" weight="medium">
                     {t('Action')}
                   </Text>
                 </View>
@@ -251,9 +251,7 @@ const AccountSmartSettingsBottomSheet: FC<Props> = ({
                     <View style={[flexbox.flex1]}>
                       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                         <NetworkIcon id={net.chainId.toString()} />
-                        <Text style={spacings.mlSm} fontSize={14}>
-                          {net.name}
-                        </Text>
+                        <Text style={spacings.mlSm}>{net.name}</Text>
                       </View>
                     </View>
                     <View style={[flexbox.flex1, flexbox.alignCenter]}>

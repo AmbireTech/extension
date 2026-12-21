@@ -126,8 +126,7 @@ const DeFiPositionHeader: FC<Props> = ({
         <View style={[{ flexShrink: 1, minWidth: 0 }, shouldStackHealthRateBadge && flexbox.flex1]}>
           <View style={[flexbox.directionRow, flexbox.alignCenter, { minWidth: 0 }]}>
             <Text
-              fontSize={isCompactLayout ? 14 : 16}
-              weight="semiBold"
+              type="rowTitle"
               numberOfLines={1}
               ellipsizeMode="tail"
               style={[spacings.mrMi, { flexShrink: 1, minWidth: 0 }]}
@@ -157,13 +156,7 @@ const DeFiPositionHeader: FC<Props> = ({
         )}
       </View>
       <View style={[styles.positionData, spacings.mlSm, { flexShrink: 0 }]}>
-        <Text
-          fontSize={isCompactLayout ? 14 : 16}
-          weight="semiBold"
-          numberOfLines={1}
-          ellipsizeMode="tail"
-          style={spacings.mrSm}
-        >
+        <Text type="rowTitle" numberOfLines={1} ellipsizeMode="tail" style={spacings.mrSm}>
           {formattedBalance}
         </Text>
         <Animated.View style={{ transform: [{ rotate: isExpanded ? '180deg' : '0deg' }] }}>

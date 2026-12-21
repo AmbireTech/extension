@@ -85,7 +85,7 @@ const SafetyCheckBanner = ({
       </View>
       <View style={styles.content}>
         <View style={styles.header}>
-          <Text selectable fontSize={16} weight="semiBold" style={styles.title}>
+          <Text selectable type="rowTitle" style={styles.title}>
             {translatedTitle}
           </Text>
           {!!trustableDappUrls?.length && <TrustAppButton onPress={onTrust} style={styles.badge} />}
@@ -93,7 +93,7 @@ const SafetyCheckBanner = ({
             <Badge type={type} text={BADGE_TEXT_MAP[type]} style={styles.badge} />
           )}
         </View>
-        <Text selectable fontSize={12} appearance="secondaryText">
+        <Text type="caption" selectable appearance="secondaryText">
           {translatedText}
         </Text>
         {!!translatedSecondaryText && (
@@ -101,7 +101,7 @@ const SafetyCheckBanner = ({
             style={[styles.secondaryContainer, { backgroundColor: theme[`${type}Background`] }]}
           >
             <InfoIcon width={16} height={16} color={theme[`${type}Text`]} />
-            <Text selectable fontSize={12} appearance={`${type}Text`} style={styles.secondaryText}>
+            <Text type="caption" selectable appearance={`${type}Text`} style={styles.secondaryText}>
               {translatedSecondaryText}
             </Text>
           </View>

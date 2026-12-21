@@ -154,12 +154,7 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
     <View pointerEvents="none" style={styles.orDivider}>
       <View style={styles.orDividerLine} />
       <View style={[styles.orDividerLabel, flexbox.center]}>
-        <Text
-          fontSize={14}
-          weight="medium"
-          appearance="primaryText"
-          style={[styles.orDividerText, spacings.phSm]}
-        >
+        <Text type="label" appearance="primaryText" style={[styles.orDividerText, spacings.phSm]}>
           {t('OR')}
         </Text>
       </View>
@@ -182,15 +177,13 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
       >
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <NetworkIcon id={group.network.chainId.toString()} size={24} />
-          <Text fontSize={14} weight="semiBold" style={spacings.mlSm}>
+          <Text type="rowTitle" style={spacings.mlSm}>
             {group.network.name}
           </Text>
         </View>
         <View style={flexbox.alignEnd}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <Text fontSize={16} weight="semiBold">
-              {t('Nonce')}
-            </Text>
+            <Text type="rowTitle">{t('Nonce')}</Text>
             <IconButton
               surface="filled"
               size="small"
@@ -202,7 +195,7 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
               style={spacings.mlTy}
               icon={<ChevronLeftIcon width={6} height={10} color={theme.secondaryText} />}
             />
-            <Text fontSize={16} weight="semiBold" color={nonceColor} style={spacings.mhTy}>
+            <Text type="rowTitle" color={nonceColor} style={spacings.mhTy}>
               {nonceGroup.nonce.toString()}
             </Text>
             <IconButton
@@ -219,14 +212,14 @@ const PendingChainTransactions: FC<Props> = ({ group, currentNonce }) => {
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtTy]}>
             {isCurrentNonce && (
               <View style={[styles.currentNoncePill, flexbox.center, spacings.phTy]}>
-                <Text fontSize={12} weight="medium" color={theme.primaryAccent}>
+                <Text type="badge" color={theme.primaryAccent}>
                   {t('Next to execute')}
                 </Text>
               </View>
             )}
             {waitsForPrecedingNonce && (
               <View style={[styles.futureNoncePill, flexbox.center, spacings.phTy]}>
-                <Text fontSize={12} weight="medium" color={theme.warningText}>
+                <Text type="badge" color={theme.warningText}>
                   {t('waits for nonce {{nonce}}', { nonce: (nonceGroup.nonce - 1n).toString() })}
                 </Text>
               </View>

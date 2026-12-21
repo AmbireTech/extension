@@ -10,7 +10,7 @@ import ManifestFallbackIcon from '@common/assets/svg/ManifestFallbackIcon'
 import WarningFilledIcon from '@common/assets/svg/WarningFilledIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import ManifestImage from '@common/components/ManifestImage'
-import Text from '@common/components/Text'
+import Text, { TEXT_TYPES } from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useIsDappIconHidden from '@common/hooks/useIsDappIconHidden'
 import useTheme from '@common/hooks/useTheme'
@@ -108,8 +108,6 @@ const DAppConnectHeader: FC<Props> = ({
       ]}
     >
       <Text
-        weight="medium"
-        fontSize={responsiveSizeMultiplier * 20}
         appearance="secondaryText"
         style={[
           {
@@ -151,7 +149,7 @@ const DAppConnectHeader: FC<Props> = ({
                   delayShow: 250,
                   border: `1px solid ${theme.successDecorative as string}`,
                   style: {
-                    fontSize: 12,
+                    fontSize: TEXT_TYPES.caption.fontSize,
                     backgroundColor: theme.successBackground as string,
                     padding: SPACING_TY,
                     color: theme.successDecorative as string
@@ -178,8 +176,7 @@ const DAppConnectHeader: FC<Props> = ({
               can simply copy it. In the browser the domain can't be faked, but over WalletConnect
               it is declared by the app itself as well */}
           <Text
-            fontSize={responsiveSizeMultiplier * 20}
-            weight="semiBold"
+            type="title"
             style={[
               isWeb && {
                 // @ts-expect-error web-only style for wrapping long domains
@@ -189,11 +186,7 @@ const DAppConnectHeader: FC<Props> = ({
             ]}
           >
             {!!subdomainPrefix && (
-              <Text
-                fontSize={responsiveSizeMultiplier * 20}
-                weight="medium"
-                appearance="secondaryText"
-              >
+              <Text type="title" weight="medium" appearance="secondaryText">
                 {subdomainPrefix}
               </Text>
             )}

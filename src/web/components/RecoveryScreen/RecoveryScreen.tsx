@@ -34,7 +34,7 @@ const RecoveryScreen = ({ title, description }: Props) => {
     <FullScreenMessage
       title={title}
       description={
-        <Text fontSize={14} style={text.center}>
+        <Text style={text.center}>
           {description} {t('If it keeps happening, please ')}
           <SupportLink />
           {t(' and we will help.')}

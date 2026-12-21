@@ -110,14 +110,14 @@ const ExportToExtensionSheet = ({ sheetRef, closeBottomSheet }: Props) => {
         onClosed={handleClosed}
       >
         <ModalHeader handleClose={closeBottomSheet} title={t('Export to extension')} />
-        <Text fontSize={16} weight="medium" style={spacings.mbTy}>
+        <Text type="rowTitle" style={spacings.mbTy}>
           {t('1. Download the Ambire Extension on your browser.')}
         </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mb]}>
-          <Text fontSize={14} appearance="secondaryText" style={spacings.mrTy}>
+          <Text appearance="secondaryText" style={spacings.mrTy}>
             {t('Visit')}
             {': '}
-            <Text fontSize={14} appearance="secondaryText" underline onPress={handleOpenLink}>
+            <Text appearance="secondaryText" underline onPress={handleOpenLink}>
               {GET_AMBIRE_EXTENSION_LINK}
             </Text>
           </Text>
@@ -128,7 +128,7 @@ const ExportToExtensionSheet = ({ sheetRef, closeBottomSheet }: Props) => {
           />
         </View>
 
-        <Text fontSize={16} weight="medium" style={spacings.mbTy}>
+        <Text type="rowTitle" style={spacings.mbTy}>
           {t("2. Scan using your computer's camera")}
         </Text>
 
@@ -151,10 +151,9 @@ const ExportToExtensionSheet = ({ sheetRef, closeBottomSheet }: Props) => {
                 )}
               />
             )}
-            <Text fontSize={14} appearance="secondaryText" style={spacings.mtSm}>
+            <Text appearance="secondaryText" style={spacings.mtSm}>
               {selectionSummary}{' '}
               <Text
-                fontSize={14}
                 weight="medium"
                 underline
                 color={theme.primaryAccent}
@@ -204,12 +203,7 @@ const ExportToExtensionSheet = ({ sheetRef, closeBottomSheet }: Props) => {
               pointerEvents="none"
             />
             <ShieldInvisibilityIcon color={theme.neutral200} width={44} height={50} />
-            <Text
-              fontSize={14}
-              weight="medium"
-              color={theme.neutral200}
-              style={[spacings.mtSm, text.center]}
-            >
+            <Text color={theme.neutral200} style={[spacings.mtSm, text.center]}>
               {isPreparing
                 ? t('Preparing the QR codes...')
                 : t('Tap to select what to export and show the QR codes')}

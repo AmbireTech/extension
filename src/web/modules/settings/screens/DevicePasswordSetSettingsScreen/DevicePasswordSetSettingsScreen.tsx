@@ -41,7 +41,7 @@ const DevicePasswordSetSettingsScreen = () => {
 
   return (
     <View style={{ ...flexbox.flex1, maxWidth: 440 }}>
-      <Text weight="medium" fontSize={20} style={[spacings.mtTy, spacings.mb2Xl]}>
+      <Text type="title" style={[spacings.mtTy, spacings.mb2Xl]}>
         {t('Extension password')}
       </Text>
       <KeyStoreSetupForm agreedWithTerms />

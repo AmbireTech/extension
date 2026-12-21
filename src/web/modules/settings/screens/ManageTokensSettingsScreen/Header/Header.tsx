@@ -10,10 +10,10 @@ const Header = () => {
 
   return (
     <View style={[{ maxWidth: 512 }, spacings.mbLg]}>
-      <Text appearance="primaryText" fontSize={20} style={spacings.mbMi} weight="medium">
+      <Text type="title" appearance="primaryText" style={spacings.mbMi}>
         {t('Custom and hidden assets')}
       </Text>
-      <Text appearance="secondaryText" fontSize={14}>
+      <Text appearance="secondaryText">
         {t(
           'Manage your custom and hidden assets. These settings will be applied across all accounts.'
         )}

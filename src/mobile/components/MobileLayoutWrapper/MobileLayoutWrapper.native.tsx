@@ -238,7 +238,7 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
             ]}
           >
             {!!withBackButton && <PanelBackButton onPress={handleBackButtonPress} />}
-            {!!title && <PanelTitle title={title} size={18} />}
+            {!!title && <PanelTitle title={title} />}
             {!!withBackButton && (
               <View style={[{ minWidth: HEADER_BUTTON_SIZE }, flexbox.alignCenter]}>
                 {rightIcon}
@@ -290,7 +290,7 @@ const MobileLayoutWrapperMainContent: React.FC<MobileLayoutWrapperMainContentPro
           ]}
         >
           {!!withBackButton && <PanelBackButton onPress={handleBackButtonPress} />}
-          {!!title && <PanelTitle title={title} size={18} />}
+          {!!title && <PanelTitle title={title} />}
           {!!withBackButton && (
             <View style={[{ minWidth: HEADER_BUTTON_SIZE }, flexbox.center]}>{rightIcon}</View>
           )}

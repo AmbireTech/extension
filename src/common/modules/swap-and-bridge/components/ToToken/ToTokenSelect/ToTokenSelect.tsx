@@ -49,7 +49,7 @@ const getToTokenListErrorOption = ({
     value: id,
     label: (
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-        <Text fontSize={14} weight="medium" appearance="errorText" style={spacings.mrSm}>
+        <Text appearance="errorText" style={spacings.mrSm}>
           {t(title)}
         </Text>
         <Button
@@ -187,8 +187,7 @@ const ToTokenSelect: React.FC<Props> = ({
           testID="receive-token-provider-settings-link"
         >
           <Text
-            fontSize={14}
-            weight="medium"
+            type="label"
             color={theme.warningText}
             style={[
               spacings.phSm,

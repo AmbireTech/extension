@@ -37,16 +37,15 @@ const SummaryHeader = ({
       {isSpeedingUp(submittedAccountOp) ? (
         <Badge
           type="primaryAccent"
-          weight="medium"
           text={isCancelAccountOp(submittedAccountOp) ? t('Canceling') : t('Speeding up')}
           withRightSpacing
         />
       ) : (
-        <StatusBadge status={getPresentationalStatus(submittedAccountOp)} textSize={12} />
+        <StatusBadge status={getPresentationalStatus(submittedAccountOp)} />
       )}
       <View style={styles.headerMeta}>
         <Text
-          fontSize={12}
+          type="caption"
           appearance="secondaryText"
           numberOfLines={1}
           style={styles.headerMetaText}

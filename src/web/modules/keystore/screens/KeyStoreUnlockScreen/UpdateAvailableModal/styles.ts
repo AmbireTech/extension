@@ -1,12 +1,10 @@
-import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
+import { StyleSheet, ViewStyle } from 'react-native'
 
 import spacings from '@common/styles/spacings'
 
 interface Style {
   modal: ViewStyle
   content: ViewStyle
-  title: TextStyle
-  description: TextStyle
   updateButton: ViewStyle
 }
 
@@ -19,13 +17,6 @@ const getStyles = () =>
     content: {
       ...spacings.ph,
       ...spacings.pbXl
-    },
-    // `Text` resets the line height whenever it gets a custom font size
-    title: {
-      lineHeight: 28
-    },
-    description: {
-      lineHeight: 18
     },
     updateButton: {
       width: 192,

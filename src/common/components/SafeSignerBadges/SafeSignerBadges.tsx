@@ -43,13 +43,7 @@ const SafeSignerBadges = ({ account }: Props) => {
         >
           {/* Never shrinks, so that only the Safe's name is cut short when there is no room.
           Dimmed rather than in a theme color, as the badge is equally bright in both themes */}
-          <Text
-            fontSize={12}
-            weight="medium"
-            color={SIGNER_OF_COLOR}
-            numberOfLines={1}
-            style={{ flexShrink: 0 }}
-          >
+          <Text type="badge" color={SIGNER_OF_COLOR} numberOfLines={1} style={{ flexShrink: 0 }}>
             {t('Owner of')}
           </Text>
           <Avatar
@@ -61,8 +55,7 @@ const SafeSignerBadges = ({ account }: Props) => {
             style={spacings.pr0}
           />
           <Text
-            fontSize={12}
-            weight="semiBold"
+            type="badge"
             color={SAFE_ICON_SYMBOL_COLOR}
             numberOfLines={1}
             style={{ flexShrink: 1 }}

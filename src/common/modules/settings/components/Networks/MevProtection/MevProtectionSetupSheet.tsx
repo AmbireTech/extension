@@ -224,15 +224,13 @@ const MevProtectionSetupSheet = ({
           }
         ]}
       >
-        <Text fontSize={14} weight="semiBold" color={theme.primaryAccent}>
+        <Text type="button" color={theme.primaryAccent}>
           {index}
         </Text>
       </View>
       <View style={flexbox.flex1}>
-        <Text fontSize={14} weight="medium">
-          {title}
-        </Text>
-        <Text fontSize={14} appearance="secondaryText">
+        <Text type="rowTitle">{title}</Text>
+        <Text type="rowSubtitle" appearance="secondaryText">
           {description}
         </Text>
       </View>
@@ -241,7 +239,7 @@ const MevProtectionSetupSheet = ({
 
   const renderStepOne = () => (
     <>
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
+      <Text appearance="secondaryText" style={spacings.mb}>
         {t(
           'Bots watch transactions while they wait to be confirmed. They can push in front of your swap and leave you with a worse price. This is called MEV (Maximal Extractable Value). MEV protection keeps your transaction out of their sight until it is confirmed.'
         )}
@@ -273,10 +271,8 @@ const MevProtectionSetupSheet = ({
         ]}
       >
         <WarningIcon width={18} height={18} color={theme.warningDecorative} />
-        <Text fontSize={14} appearance="secondaryText" style={[spacings.mlSm, flexbox.flex1]}>
-          <Text fontSize={14} weight="medium">
-            {t("Things it doesn't change. ")}
-          </Text>
+        <Text appearance="secondaryText" style={[spacings.mlSm, flexbox.flex1]}>
+          <Text type="label">{t("Things it doesn't change. ")}</Text>
           {t(
             'Balances still load from your Default RPC URL. Smart Accounts are only covered when an EOA pays the fee, otherwise they send through a different service. Transactions can take a little longer to confirm.'
           )}
@@ -349,11 +345,9 @@ const MevProtectionSetupSheet = ({
                 <MevProtectionServiceIcon serviceId={option} size={16} />
               </View>
             )}
-            <Text fontSize={14} weight="medium">
-              {title}
-            </Text>
+            <Text type="rowTitle">{title}</Text>
           </View>
-          <Text fontSize={12} appearance="secondaryText">
+          <Text type="rowSubtitle" appearance="secondaryText">
             {description}
           </Text>
           {children}
@@ -366,7 +360,7 @@ const MevProtectionSetupSheet = ({
 
   const renderStepTwo = () => (
     <>
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
+      <Text appearance="secondaryText" style={spacings.mb}>
         {services.length
           ? t('These services are free. You can change this at any time.')
           : t(
@@ -410,7 +404,7 @@ const MevProtectionSetupSheet = ({
                   onPress={() => handleOpenPersonalUrlSetup(flashbots.personalUrlSetupUrl!)}
                   style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtTy]}
                 >
-                  <Text fontSize={12} weight="medium" color={theme.linkText}>
+                  <Text type="label" color={theme.linkText}>
                     {t('Create a personal Flashbots address')}
                   </Text>
                   <OpenIcon width={12} height={12} color={theme.linkText} style={spacings.mlMi} />
@@ -420,7 +414,7 @@ const MevProtectionSetupSheet = ({
           ) : undefined
       })}
       {!!checkFailure && (
-        <Text fontSize={14} color={theme.errorText} style={spacings.mtTy}>
+        <Text color={theme.errorText} style={spacings.mtTy}>
           {t(CHECK_FAILURE_MESSAGES[checkFailure], { networkName })}
         </Text>
       )}
@@ -492,12 +486,12 @@ const MevProtectionSetupSheet = ({
       style={isCompactLayout ? undefined : WIDE_MODAL_STYLE}
     >
       <SheetHeaderRow style={spacings.mb}>
-        <Text fontSize={20} weight="medium">
+        <Text type="title">
           {step === 1 ? t('How MEV protection works') : t('Choose a protection service')}
         </Text>
       </SheetHeaderRow>
       {renderStepIndicator()}
-      <Text fontSize={12} appearance="secondaryText" style={spacings.mbSm}>
+      <Text type="caption" appearance="secondaryText" style={spacings.mbSm}>
         {t('Step {{step}} of 2', { step })}
       </Text>
       {step === 1 ? renderStepOne() : renderStepTwo()}

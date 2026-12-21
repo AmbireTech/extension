@@ -75,7 +75,7 @@ const EditAccountNameBottomSheet = ({
                   size={48}
                   style={spacings.mbSm}
                 />
-                <Text fontSize={12} appearance="secondaryText" selectable style={text.center}>
+                <Text type="caption" appearance="secondaryText" selectable style={text.center}>
                   {account.addr}
                 </Text>
               </>

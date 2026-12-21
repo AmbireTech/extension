@@ -17,7 +17,7 @@ type Props = {
 const PrivacyPoolsAccountIdentity = ({ sourceText }: Props) => (
   <>
     <PrivacyPoolsAccountAvatar size={48} style={spacings.mbSm} />
-    <Text fontSize={12} appearance="secondaryText" style={text.center}>
+    <Text type="caption" appearance="secondaryText" style={text.center}>
       {sourceText}
     </Text>
   </>

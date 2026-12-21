@@ -126,11 +126,9 @@ const MigrationOnboardingScreen = () => {
 
         return (
           <View style={{ ...spacings.phLg, ...(height < 700 ? spacings.pt : spacings.ptLg) }}>
-            <Text fontSize={16} weight="medium" appearance="secondaryText">
+            <Text appearance="secondaryText">
               {t(beforeLink)}
               <Text
-                fontSize={16}
-                weight="medium"
                 appearance="primaryAccent"
                 underline
                 onPress={() => openInTab({ url: WALLET_URL })}
@@ -140,8 +138,6 @@ const MigrationOnboardingScreen = () => {
               {t(afterLink)}
             </Text>
             <Text
-              fontSize={16}
-              weight="medium"
               appearance="primaryAccent"
               underline
               style={spacings.mt}
@@ -154,12 +150,7 @@ const MigrationOnboardingScreen = () => {
       }
 
       return (
-        <Text
-          fontSize={16}
-          weight="medium"
-          appearance="secondaryText"
-          style={{ ...spacings.phLg, ...spacings.ptLg }}
-        >
+        <Text appearance="secondaryText" style={{ ...spacings.phLg, ...spacings.ptLg }}>
           {t(item)}
         </Text>
       )
@@ -224,20 +215,10 @@ const MigrationOnboardingScreen = () => {
             />
             <View style={styles.heroContent}>
               <AmbireLogoTile withText={false} color="#fff" style={spacings.mbSm} />
-              <Text
-                fontSize={28}
-                weight="semiBold"
-                color="#fff"
-                style={[text.center, styles.fullWidthText]}
-              >
+              <Text type="hero" color="#fff" style={[text.center, styles.fullWidthText]}>
                 {t('Ambire v2')}
               </Text>
-              <Text
-                fontSize={16}
-                weight="medium"
-                color="#fff"
-                style={[text.center, styles.fullWidthText]}
-              >
+              <Text color="#fff" style={[text.center, styles.fullWidthText]}>
                 {t('a major new version, has landed on mobile.')}
               </Text>
             </View>

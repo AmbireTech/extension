@@ -20,12 +20,12 @@ const BottomSheetTitle = ({ title, subtitle }: Props) => {
     // The sheet's header is 16 above its body, like `SheetHeaderRow`
     <View style={spacings.mb}>
       <SheetHeaderRow style={spacings.mb0}>
-        <Text fontSize={24} weight="semiBold" style={text.center}>
+        <Text type="title" style={text.center}>
           {title}
         </Text>
       </SheetHeaderRow>
       {!!subtitle && (
-        <Text fontSize={14} appearance="secondaryText" style={[spacings.mtMi, text.center]}>
+        <Text appearance="secondaryText" style={[spacings.mtMi, text.center]}>
           {subtitle}
         </Text>
       )}

@@ -58,7 +58,7 @@ const NetworkOption = ({
     >
       <View style={flexbox.directionRow}>
         <NetworkIcon id={network.chainId.toString()} size={20} />
-        <Text fontSize={14} weight="medium" style={[spacings.mlSm, spacings.mrTy]}>
+        <Text type="label" style={[spacings.mlSm, spacings.mrTy]}>
           {network.name}
         </Text>
       </View>
@@ -195,7 +195,7 @@ const NetworkSelector = ({
           ) : (
             <NetworksIcon width={20} height={20} />
           )}
-          <Text fontSize={14} weight="medium" style={spacings.mlTy}>
+          <Text type="label" style={spacings.mlTy}>
             {networkData?.name || t('Unknown Network')}
           </Text>
         </View>

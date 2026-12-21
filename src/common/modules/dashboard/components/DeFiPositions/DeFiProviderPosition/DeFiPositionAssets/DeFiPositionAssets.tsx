@@ -33,7 +33,6 @@ const DeFiPositionAssets: FC<{
 }> = ({ assets, label, chainId }) => {
   const { isCompactLayout } = useCompactLayout()
   const shouldDisplayAPY = assets.some((a) => !!a?.additionalData?.APY)
-  const rowFontSize = isCompactLayout ? 12 : 14
 
   const columns = useMemo(() => {
     return [
@@ -81,8 +80,7 @@ const DeFiPositionAssets: FC<{
                     />
                   )}
                   <Text
-                    fontSize={rowFontSize}
-                    weight="semiBold"
+                    type="label"
                     numberOfLines={1}
                     ellipsizeMode="tail"
                     style={[
@@ -95,8 +93,7 @@ const DeFiPositionAssets: FC<{
                 </View>
                 <Text
                   style={getColumnStyle(shouldDisplayAPY ? 0.9 : 1)}
-                  fontSize={rowFontSize}
-                  weight="semiBold"
+                  type="label"
                   numberOfLines={1}
                   ellipsizeMode="tail"
                 >
@@ -105,8 +102,7 @@ const DeFiPositionAssets: FC<{
                 {shouldDisplayAPY && (
                   <Text
                     style={getColumnStyle(0.55)}
-                    fontSize={rowFontSize}
-                    weight="semiBold"
+                    type="label"
                     numberOfLines={1}
                     ellipsizeMode="tail"
                   >
@@ -117,8 +113,7 @@ const DeFiPositionAssets: FC<{
                 )}
                 <Text
                   style={[getColumnStyle(0.75), text.right]}
-                  fontSize={rowFontSize}
-                  weight="semiBold"
+                  type="label"
                   numberOfLines={1}
                   ellipsizeMode="tail"
                 >

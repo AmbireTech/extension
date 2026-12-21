@@ -507,7 +507,7 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
             <PrivacyPoolsAccountAvatar size={32} style={spacings.mrSm} />
             <View style={flexbox.flex1}>
               <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-                <Text fontSize={14} weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
+                <Text type="rowTitle" numberOfLines={1} style={{ flexShrink: 1 }}>
                   {label}
                 </Text>
                 {!isBackedUp && (
@@ -522,7 +522,7 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
                   />
                 )}
               </View>
-              <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+              <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
                 {t('From {{seedLabel}}', { seedLabel: sourceLabel })}
               </Text>
             </View>
@@ -649,7 +649,7 @@ const AddressSelect: React.FC<AddressSelectProps> = ({
               {...bindManageBtnAnim}
             >
               <SettingsIcon width={18} height={18} color={theme.secondaryText} />
-              <Text fontSize={14} style={spacings.mlMi} appearance="secondaryText">
+              <Text style={spacings.mlMi} appearance="secondaryText">
                 {t('Manage contacts')}
               </Text>
             </AnimatedPressable>

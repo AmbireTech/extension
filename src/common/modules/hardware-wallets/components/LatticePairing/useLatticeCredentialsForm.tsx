@@ -28,9 +28,6 @@ type Params = {
   onSubmit: (deviceId: string, password: string, relayUrl: string) => Promise<boolean>
 }
 
-// The input shows its info label at 10px, too small for where to find the device ID and which password to use
-const INFO_STYLE = { fontSize: 12 }
-
 /**
  * Asks for the device ID of the Lattice1 and the password Ambire pairs with, and optionally for
  * the address of the user's own relay. The controller only derives the session key from the
@@ -82,7 +79,6 @@ const useLatticeCredentialsForm = ({ isBusy, onSubmit }: Params): LatticeStepPar
         info={t(
           'Open "Device ID" on the home screen of your Lattice1. Type it exactly, including capital letters.'
         )}
-        bottomLabelStyle={INFO_STYLE}
         testID="lattice-device-id"
       />
       <InputPassword
@@ -101,7 +97,6 @@ const useLatticeCredentialsForm = ({ isBusy, onSubmit }: Params): LatticeStepPar
                 'This is the password you chose for connecting your Lattice1 to Ambire, not the PIN of your Lattice1. Connected before? Use the same password, usually no code is needed then.'
               )
         }
-        bottomLabelStyle={INFO_STYLE}
         testID="lattice-password"
       />
       <HoverablePressable
@@ -109,7 +104,7 @@ const useLatticeCredentialsForm = ({ isBusy, onSubmit }: Params): LatticeStepPar
         style={[flexbox.alignSelfStart, spacings.mbMd]}
         testID="lattice-relay-url-toggle"
       >
-        <Text fontSize={14} appearance="primaryAccent" underline>
+        <Text appearance="primaryAccent" underline>
           {isRelayUrlShown ? t('Use the GridPlus relay') : t('Advanced: use your own relay')}
         </Text>
       </HoverablePressable>
@@ -136,7 +131,6 @@ const useLatticeCredentialsForm = ({ isBusy, onSubmit }: Params): LatticeStepPar
                   'Only enter the address of a relay you run yourself or fully trust, such as your own Lattice Connect. Never use an address someone sent you. A fake relay can show you addresses that are not on your Lattice1.'
                 ))
           }
-          bottomLabelStyle={INFO_STYLE}
           testID="lattice-relay-url"
         />
       )}

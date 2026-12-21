@@ -113,7 +113,7 @@ const EditNameBottomSheet = ({
       FooterComponent={isCompactLayout && <View style={spacings.ptLg}>{renderSaveButton()}</View>}
     >
       <SheetHeaderRow style={spacings.mbXl}>
-        <Text fontSize={20} weight="medium" style={text.center}>
+        <Text type="title" style={text.center}>
           {title}
         </Text>
       </SheetHeaderRow>

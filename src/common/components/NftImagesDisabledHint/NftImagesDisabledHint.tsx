@@ -59,7 +59,7 @@ const NftImagesDisabledHint = ({ style }: Props) => {
         onPress={handleOpen}
         style={[flexbox.directionRow, flexbox.alignCenter, style]}
       >
-        <Text fontSize={14} appearance="primaryAccent" underline>
+        <Text appearance="primaryAccent" underline>
           {t('Missing image?')}
         </Text>
       </HoverablePressable>

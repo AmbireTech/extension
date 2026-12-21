@@ -89,9 +89,8 @@ const Option = ({
         {/* The badge follows the text right away, so the text only takes as much room as it needs */}
         <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
           <Text
+            type="rowTitle"
             style={[{ flexShrink: 1 }, !!badge && spacings.mrTy, disabled && disabledStyle]}
-            fontSize={14}
-            weight="medium"
             numberOfLines={1}
           >
             {text}

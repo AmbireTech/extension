@@ -34,7 +34,7 @@ const StakingDetailsCard = ({ form }: Props) => {
       {shouldShowFeePreview && (
         <View style={styles.feePreviewRow}>
           <View style={styles.feePreviewLabel}>
-            <Text fontSize={12} appearance="secondaryText">
+            <Text type="caption" appearance="secondaryText">
               {t('Swap & Bridge fee tier')}
             </Text>
             <Button
@@ -53,11 +53,11 @@ const StakingDetailsCard = ({ form }: Props) => {
           </View>
           <View style={styles.feePreviewValues}>
             {projectedFeePercent !== currentFeePercent && (
-              <Text fontSize={12} appearance="errorText" style={styles.feePreviewOldFee}>
+              <Text type="caption" appearance="errorText" style={styles.feePreviewOldFee}>
                 {currentFeePercent.toFixed(2)}%
               </Text>
             )}
-            <Text fontSize={22} weight="semiBold" color={theme.primaryAccent}>
+            <Text type="title" color={theme.primaryAccent}>
               {projectedFeePercent.toFixed(2)}%
             </Text>
           </View>
@@ -68,9 +68,7 @@ const StakingDetailsCard = ({ form }: Props) => {
         <StakingApy />
         {mode === 'unstake' && (
           <DetailRow label={t('Lock')}>
-            <Text fontSize={14} appearance="secondaryText">
-              {t('30 days unbond period')}
-            </Text>
+            <Text appearance="secondaryText">{t('30 days unbond period')}</Text>
           </DetailRow>
         )}
       </View>

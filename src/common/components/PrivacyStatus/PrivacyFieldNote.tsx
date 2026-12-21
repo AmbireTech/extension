@@ -42,11 +42,11 @@ const PrivacyFieldNote: FC<Props> = ({ fieldLeakIds, testID, ...props }) => {
   return (
     <View style={style}>
       <HoverablePressable testID={testID} onPress={handleOpen}>
-        <Text fontSize={12} appearance={textAppearance}>
+        <Text type="caption" appearance={textAppearance}>
           {t(worstLeak.title)}
           {otherLeaksCount > 0 && ` · ${t('{{count}} more', { count: otherLeaksCount })}`}
           {' · '}
-          <Text fontSize={12} appearance={textAppearance} underline>
+          <Text type="caption" appearance={textAppearance} underline>
             {t('Details')}
           </Text>
         </Text>

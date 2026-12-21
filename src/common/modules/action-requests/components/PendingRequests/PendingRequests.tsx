@@ -154,14 +154,14 @@ const RequestCard = React.memo(function RequestCard({
               <RequestIcon request={request} size={24} />
             </View>
           )}
-          <Text weight="semiBold" fontSize={16} style={styles.cardTitle}>
+          <Text type="rowTitle" style={styles.cardTitle}>
             {title}
           </Text>
         </View>
         {isWaitingForSafeActivation ? (
           <View style={styles.waitingPill}>
             <ClockIcon width={12} height={12} color={theme.warningText} />
-            <Text fontSize={12} weight="medium" color={theme.warningText} style={spacings.mlMi}>
+            <Text type="badge" color={theme.warningText} style={spacings.mlMi}>
               {t('Waiting')}
             </Text>
           </View>
@@ -172,13 +172,13 @@ const RequestCard = React.memo(function RequestCard({
             accessibilityRole="button"
             accessibilityLabel={t('Open {{requestTitle}}', { requestTitle: title })}
           >
-            <Text appearance="linkText" weight="medium">
+            <Text type="label" appearance="linkText">
               {t('Open')}
             </Text>
           </HoverablePressable>
         )}
       </View>
-      <Text appearance="secondaryText" fontSize={14} style={styles.cardDescription}>
+      <Text appearance="secondaryText" style={styles.cardDescription}>
         {description}
       </Text>
       {shouldRenderHumanization &&
@@ -204,21 +204,21 @@ const RequestCard = React.memo(function RequestCard({
         </Suspense>
       ) : null}
       <View style={styles.cardNetwork}>
-        <Text fontSize={isMobile ? 12 : 14} appearance="secondaryText">
+        <Text type="caption" appearance="secondaryText">
           {t('On')}
         </Text>
         {!!requestChainId && (
           <NetworkIcon id={requestChainId} name={networkLabel} size={18} style={spacings.mhMi} />
         )}
         <Text
-          fontSize={isMobile ? 12 : 14}
+          type="caption"
           appearance="secondaryText"
           style={!requestChainId ? spacings.mlMi : undefined}
         >
           {networkLabel}
         </Text>
         {safeNonce !== null && (
-          <Text fontSize={isMobile ? 12 : 14} appearance="secondaryText" style={spacings.mlSm}>
+          <Text type="caption" appearance="secondaryText" style={spacings.mlSm}>
             {t('Nonce: #{{nonce}}', { nonce: safeNonce.toString() })}
           </Text>
         )}
@@ -226,11 +226,7 @@ const RequestCard = React.memo(function RequestCard({
       {isWaitingForSafeActivation && (
         <View style={styles.waitingNote}>
           <InfoIcon width={16} height={16} color={theme.warningText} />
-          <Text
-            fontSize={isMobile ? 12 : 14}
-            color={theme.warningText}
-            style={[spacings.mlMi, styles.waitingNoteText]}
-          >
+          <Text color={theme.warningText} style={[spacings.mlMi, styles.waitingNoteText]}>
             {t('Opens once your Safe account is active on {{network}}.', {
               network: networkLabel
             })}
@@ -345,9 +341,7 @@ const PendingRequests = ({ style }: Props) => {
       <View style={[styles.summary, style]}>
         <View style={styles.summaryContent}>
           {previewIcons}
-          <Text fontSize={14} weight="medium">
-            {requestCountText}
-          </Text>
+          <Text type="label">{requestCountText}</Text>
           <HoverablePressable
             onPress={handleSummaryPress}
             hitSlop={12}
@@ -355,7 +349,7 @@ const PendingRequests = ({ style }: Props) => {
             accessibilityRole="button"
             accessibilityLabel={`${requestCountText}. ${actionText}`}
           >
-            <Text appearance="linkText" underline fontSize={14} weight="medium">
+            <Text type="label" appearance="linkText" underline>
               {actionText}
             </Text>
           </HoverablePressable>

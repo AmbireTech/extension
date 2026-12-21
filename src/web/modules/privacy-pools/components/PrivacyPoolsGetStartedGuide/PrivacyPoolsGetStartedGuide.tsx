@@ -31,12 +31,10 @@ interface StepText {
 
 const StepTextContent = ({ title, description }: Omit<StepText, 'id'>) => (
   <View style={styles.stepText}>
-    <Text fontSize={20} weight="medium" style={styles.title}>
+    <Text type="heading" style={styles.title}>
       {title}
     </Text>
-    <Text fontSize={16} appearance="secondaryText" style={styles.description}>
-      {description}
-    </Text>
+    <Text appearance="secondaryText">{description}</Text>
   </View>
 )
 
@@ -97,7 +95,7 @@ const PrivacyPoolsGetStartedGuide: FC<Props> = ({
         description: t(
           'Money in your private account is shielded, so no one can see where it goes.'
         ),
-        illustration: <PrivacyPoolsGuideAccountChip type="private" fontSize={20} />
+        illustration: <PrivacyPoolsGuideAccountChip type="private" textType="title" />
       },
       {
         id: 'top-up',
@@ -179,7 +177,7 @@ const PrivacyPoolsGetStartedGuide: FC<Props> = ({
       {/* The ‹ steps back. Closing is the X, as in every sheet. Spaced less from the steps than
       in other sheets, so the guide fits the popup without scrolling */}
       <SheetHeaderRow onBack={stepIndex ? goToPreviousStep : undefined} style={spacings.mbTy}>
-        <Text fontSize={20} weight="medium" style={text.center}>
+        <Text type="title" style={text.center}>
           {t('Private transfers')}
         </Text>
       </SheetHeaderRow>

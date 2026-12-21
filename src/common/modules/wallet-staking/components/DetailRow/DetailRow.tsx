@@ -17,9 +17,7 @@ const DetailRow = ({ label, children }: Props) => {
 
   return (
     <View style={styles.detailRow}>
-      <Text fontSize={14} appearance="secondaryText">
-        {label}
-      </Text>
+      <Text appearance="secondaryText">{label}</Text>
       {children}
     </View>
   )

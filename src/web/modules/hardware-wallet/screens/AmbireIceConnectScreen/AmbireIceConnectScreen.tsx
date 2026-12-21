@@ -158,15 +158,15 @@ const AmbireIceConnectScreen = () => {
             height={96}
             color={theme.brand}
           />
-          <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+          <Text style={spacings.mbSm}>
             {t(
               '1. Plug in your Ambire Ice with a USB cable, unlock it and turn the airgap switch off.'
             )}
           </Text>
-          <Text weight="medium" style={spacings.mbSm} fontSize={14}>
+          <Text style={spacings.mbSm}>
             {t('2. Close Trezor Suite and other wallet apps that might be using your Ambire Ice.')}
           </Text>
-          <Text weight="medium" fontSize={14} style={spacings.mbXl}>
+          <Text style={spacings.mbXl}>
             {t(
               '3. The first time, confirm the pairing on the device and type the 6-digit code it shows. After that, the device only asks you to allow the connection.'
             )}

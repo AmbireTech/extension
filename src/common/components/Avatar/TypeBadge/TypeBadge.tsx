@@ -4,7 +4,7 @@ import { Animated, ViewStyle } from 'react-native'
 import SafeLogo from '@common/assets/svg/SafeLogo'
 import BADGE_PRESETS from '@common/components/BadgeWithPreset/presets'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
-import Text from '@common/components/Text'
+import Text, { getFontSizeStyle } from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import useTheme from '@common/hooks/useTheme'
 import { SPACING_MI } from '@common/styles/spacings'
@@ -13,6 +13,7 @@ import { THEME_TYPES } from '@common/styles/themeConfig'
 
 /** About as tall as the smart account badge's label with its padding, for each avatar size */
 const SAFE_BADGE_ICON_SIZES = { big: 18, small: 16 }
+const AMBIRE_BADGE_TEXT_STYLES = { big: getFontSizeStyle(10), small: getFontSizeStyle(9) }
 
 interface Props {
   /** The account the badge sits on, which is what makes its tooltip anchor unique */
@@ -77,7 +78,7 @@ const TypeBadge: FC<Props> = ({
           // dark on the bright dark-theme green
           color={theme.primaryBackground}
           weight="semiBold"
-          fontSize={size === 'big' ? 10 : 9}
+          style={AMBIRE_BADGE_TEXT_STYLES[size === 'big' ? 'big' : 'small']}
         >
           SA
         </Text>

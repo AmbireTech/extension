@@ -97,10 +97,10 @@ const EmailForm = () => {
         <View style={[flexbox.alignCenter, spacings.mbXl]}>
           <ShieldLockIcon />
         </View>
-        <Text fontSize={16} weight="semiBold" style={spacings.mbTy}>
+        <Text type="heading" style={spacings.mbTy}>
           {t("We don't store your extension password.")}
         </Text>
-        <Text fontSize={14} appearance="secondaryText" style={spacings.mbSm}>
+        <Text appearance="secondaryText" style={spacings.mbSm}>
           {t(
             'Enter your email to receive a confirmation link and set a new password. This keeps your wallet secure and accessible only to you.'
           )}

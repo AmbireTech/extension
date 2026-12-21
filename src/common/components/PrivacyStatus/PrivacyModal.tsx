@@ -97,7 +97,7 @@ const PrivacyModal: FC<Props> = ({
         />
       )}
       {!!ratingSummary && (
-        <Text fontSize={14} appearance="secondaryText" style={spacings.mbLg}>
+        <Text appearance="secondaryText" style={spacings.mbLg}>
           {t(ratingSummary)}
         </Text>
       )}

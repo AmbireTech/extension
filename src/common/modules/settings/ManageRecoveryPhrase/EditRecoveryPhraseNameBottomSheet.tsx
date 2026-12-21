@@ -90,11 +90,7 @@ const EditRecoveryPhraseNameBottomSheet = ({ recoveryPhrase, onClosed }: Props) 
               maxLength={PASSPHRASE_NAME_MAX_LENGTH}
               label={t('Passphrase name')}
               // The word "Passphrase" is fixed, only what follows it can be changed
-              leftIcon={() => (
-                <Text fontSize={14} appearance="tertiaryText">
-                  {t('Passphrase')}
-                </Text>
-              )}
+              leftIcon={() => <Text appearance="tertiaryText">{t('Passphrase')}</Text>}
               containerStyle={spacings.mb0}
               testID="edit-passphrase-name-input"
             />

@@ -28,10 +28,10 @@ const Column: FC<{ label: string; value: string; style: ViewStyle }> = ({
   style
 }) => (
   <View style={style}>
-    <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+    <Text type="caption" appearance="secondaryText" numberOfLines={1}>
       {label}
     </Text>
-    <Text fontSize={14} weight="medium" numberOfLines={1}>
+    <Text type="label" numberOfLines={1}>
       {value}
     </Text>
   </View>
@@ -86,7 +86,6 @@ const RagequitDepositRow: FC<{
           isLoading={isSubmitting}
           spinnerVariant="danger"
           style={styles.ragequitButton}
-          textStyle={styles.ragequitButtonText}
           disabled={!!blockedReason || isSubmitting || isDisabled}
           onPress={handleRagequit}
         />

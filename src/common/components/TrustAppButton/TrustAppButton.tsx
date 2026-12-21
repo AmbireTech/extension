@@ -11,10 +11,6 @@ import flexbox from '@common/styles/utils/flexbox'
 
 interface Props {
   onPress: () => void
-  /**
-   * Lets a screen that scales its whole content down scale the label with it. Defaults to 12px.
-   */
-  fontSize?: number
   style?: ViewStyle
 }
 
@@ -38,7 +34,7 @@ const getInnerContainerStyle = (): ViewStyle => ({ height: 'auto' })
  * it has to read as a control, but it shouldn't invite a click on a warning the user may not have
  * read yet.
  */
-const TrustAppButton = ({ onPress, fontSize = 12, style }: Props) => {
+const TrustAppButton = ({ onPress, style }: Props) => {
   const { t } = useTranslation()
   const { theme } = useTheme()
 
@@ -55,12 +51,7 @@ const TrustAppButton = ({ onPress, fontSize = 12, style }: Props) => {
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
         <CheckCircleIcon width={16} height={16} color={theme.warningDecorative} />
-        <Text
-          fontSize={fontSize}
-          weight="medium"
-          color={theme.warningDecorative}
-          style={spacings.mlTy}
-        >
+        <Text type="label" color={theme.warningDecorative} style={spacings.mlTy}>
           {t('Trust this app')}
         </Text>
       </View>

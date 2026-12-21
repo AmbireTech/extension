@@ -111,7 +111,7 @@ const SummaryDetails = ({
   const renderBalanceChangesCard = (title: string, changes: DisplayBalanceChange[]) => (
     <View style={styles.modalSimulationContainer}>
       <View style={styles.modalSimulationContainerHeader}>
-        <Text fontSize={14} weight="semiBold" appearance="secondaryText">
+        <Text type="sectionHeading" appearance="secondaryText">
           {t(title)}
         </Text>
       </View>
@@ -133,7 +133,7 @@ const SummaryDetails = ({
                   address={change.address}
                   chainId={change.chainId}
                   tokenMarginRight={0}
-                  textSize={12}
+                  textType="caption"
                   tokenIconContainerSize={16}
                 />
               </View>
@@ -170,7 +170,7 @@ const SummaryDetails = ({
       ]}
     >
       <Spinner style={{ width: 18, height: 18 }} />
-      <Text style={spacings.mlSm} fontSize={14} appearance="secondaryText">
+      <Text style={spacings.mlSm} appearance="secondaryText">
         {t('Loading balance changes')}
       </Text>
     </View>
@@ -179,7 +179,7 @@ const SummaryDetails = ({
   return (
     <View style={{ paddingHorizontal: sidePadding }}>
       <View style={styles.modalSection} testID="activity-transaction-details-step">
-        <Text appearance="tertiaryText" weight="medium" style={spacings.mbSm}>
+        <Text type="sectionHeading" appearance="tertiaryText" style={spacings.mbSm}>
           {t('Transaction details')}
         </Text>
         {!isDelegationTxn &&
@@ -223,7 +223,7 @@ const SummaryDetails = ({
         )}
       </View>
       <View style={[styles.modalSection, spacings.pb0]} testID="activity-balance-changes-step">
-        <Text appearance="tertiaryText" weight="medium" style={spacings.mbSm}>
+        <Text type="sectionHeading" appearance="tertiaryText" style={spacings.mbSm}>
           {t('Balance changes')}
         </Text>
         <View style={flexbox.flex1}>
@@ -268,9 +268,7 @@ const SummaryDetails = ({
                   }
                 ]}
               >
-                <Text fontSize={14} appearance="secondaryText">
-                  {t('No balance changes detected')}
-                </Text>
+                <Text appearance="secondaryText">{t('No balance changes detected')}</Text>
               </View>
             ))}
         </View>
@@ -281,11 +279,11 @@ const SummaryDetails = ({
           testID="activity-transaction-hash-step"
         >
           <View style={styles.modalStepRow}>
-            <Text appearance="tertiaryText" weight="medium">
+            <Text type="label" appearance="tertiaryText">
               {t('Transaction hash')}
             </Text>
             <View style={styles.modalStepRowRight}>
-              <Text fontSize={14} appearance="secondaryText">
+              <Text appearance="secondaryText">
                 {getTruncatedTxnHash(submittedAccountOp.txnId)}
               </Text>
               <Pressable
@@ -312,9 +310,8 @@ const SummaryDetails = ({
             ]}
           >
             <Text
+              type="rowTitle"
               appearance={modalFinalStatus.appearance}
-              fontSize={16}
-              weight="medium"
               style={isNarrowWebLayout ? spacings.mrTy : undefined}
             >
               {modalFinalStatus.label}
@@ -327,7 +324,6 @@ const SummaryDetails = ({
                 ]}
               >
                 <Text
-                  fontSize={14}
                   appearance="secondaryText"
                   numberOfLines={isNarrowWebLayout ? 1 : undefined}
                   style={isNarrowWebLayout ? { flexShrink: 1 } : undefined}

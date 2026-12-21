@@ -54,8 +54,7 @@ const AddToAddressBook = ({
     >
       {!!domainVerificationMessage && !shouldShowAddToAddressBook && (
         <Text
-          fontSize={12}
-          weight="regular"
+          type="caption"
           appearance="successText"
           numberOfLines={1}
           style={shouldShowAddToAddressBook ? spacings.mrSm : undefined}
@@ -68,8 +67,7 @@ const AddToAddressBook = ({
         <View style={isWeb ? flexbox.alignEnd : flexbox.flex1}>
           {!!domainVerificationMessage && (
             <Text
-              fontSize={12}
-              weight="regular"
+              type="caption"
               appearance="successText"
               numberOfLines={1}
               style={shouldShowAddToAddressBook ? spacings.mrSm : undefined}
@@ -93,8 +91,7 @@ const AddToAddressBook = ({
               color={theme.primaryAccent}
             />
             <Text
-              fontSize={12}
-              weight="medium"
+              type="label"
               testID="send-form-add-to-address-book-button"
               color={theme.primaryAccent}
             >

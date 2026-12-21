@@ -106,9 +106,9 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
       <View style={[flexbox.alignCenter, flexbox.directionRow]}>
         <NetworkIcon size={28} id={chainId.toString()} />
         <Text
+          type="rowTitle"
           style={spacings.mlSm}
           appearance={dashboardNetworkFilter === chainId ? 'primaryText' : 'secondaryText'}
-          weight="medium"
         >
           {networkName}
         </Text>
@@ -147,7 +147,7 @@ const Network: FC<Props> = ({ chainId, openBlockExplorer, openSettingsBottomShee
       </View>
       <View style={[flexbox.alignCenter, flexbox.directionRow]}>
         <Text
-          weight="medium"
+          type="rowTitle"
           appearance={dashboardNetworkFilter === chainId ? 'primaryText' : 'secondaryText'}
         >
           {isBalanceUnknown ? '$-' : formatDecimals(networkBalance, 'value')}

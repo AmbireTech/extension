@@ -111,12 +111,10 @@ const ImportFromMobileScreen = () => {
         ),
         content: (
           <>
-            <Text fontSize={14} weight="medium" appearance="secondaryText">
+            <Text appearance="secondaryText">
               {t('1. Find "Sync with extension" in the Accounts section on the Ambire mobile app.')}
             </Text>
-            <Text fontSize={14} weight="medium" appearance="secondaryText">
-              {t('2. Click on "Export to extension".')}
-            </Text>
+            <Text appearance="secondaryText">{t('2. Click on "Export to extension".')}</Text>
           </>
         )
       },
@@ -130,7 +128,7 @@ const ImportFromMobileScreen = () => {
           />
         ),
         content: (
-          <Text fontSize={14} weight="medium" appearance="secondaryText">
+          <Text appearance="secondaryText">
             {t(
               "Scan the QR codes with your computer's camera to sync the accounts. Hold your phone still until the process is complete."
             )}
@@ -279,12 +277,7 @@ const ImportFromMobileScreen = () => {
         >
           {isScanning ? (
             <>
-              <Text
-                fontSize={14}
-                weight="medium"
-                appearance="secondaryText"
-                style={[text.center, spacings.mbLg]}
-              >
+              <Text appearance="secondaryText" style={[text.center, spacings.mbLg]}>
                 {t('Scan the QR codes generated on your Ambire mobile app.')}
               </Text>
               {/* The scanner takes the panel's free space, so the alert stays at the

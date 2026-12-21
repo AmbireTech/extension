@@ -1,6 +1,6 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import { FONT_FAMILIES } from '@common/hooks/useFonts'
+import { getTextTypeStyle } from '@common/components/Text'
 import { SPACING, SPACING_SM } from '@common/styles/spacings'
 
 type Styles = {
@@ -16,9 +16,7 @@ type Styles = {
  * away from the (transparent) typed text.
  */
 const SHARED_TEXT_STYLE: TextStyle = {
-  fontFamily: FONT_FAMILIES.REGULAR,
-  fontSize: 14,
-  lineHeight: 21,
+  ...getTextTypeStyle('body'),
   letterSpacing: 0,
   paddingHorizontal: SPACING_SM,
   paddingVertical: SPACING,

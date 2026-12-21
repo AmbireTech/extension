@@ -4,6 +4,7 @@ import { LayoutChangeEvent, View, ViewStyle } from 'react-native'
 
 import CopyIcon from '@common/assets/svg/CopyIcon'
 import useShouldShowFullAddressOnWeb from '@common/components/AccountAddress/useShouldShowFullAddressOnWeb'
+import { TEXT_TYPES, TextType } from '@common/components/Text'
 import { isMobile, isWeb } from '@common/config/env'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useHover, { AnimatedPressable } from '@common/hooks/useHover'
@@ -20,7 +21,7 @@ interface Props {
   address: string
   style?: ViewStyle
   hideParentheses?: boolean
-  fontSize?: number
+  textType?: TextType
   children?: React.ReactNode
   withWrap?: boolean
   highlight?: {
@@ -38,7 +39,7 @@ const PlainAddressWithCopy: FC<Props> = ({
   address,
   style,
   hideParentheses,
-  fontSize = 12,
+  textType = 'caption',
   children,
   withWrap = false,
   highlight,
@@ -71,7 +72,7 @@ const PlainAddressWithCopy: FC<Props> = ({
     }
   }
 
-  const iconSize = fontSize + 8
+  const iconSize = TEXT_TYPES[textType].fontSize + 8
 
   const containerStyle = useMemo((): ViewStyle => {
     if (!isNarrowWebLayout) {
@@ -127,7 +128,7 @@ const PlainAddressWithCopy: FC<Props> = ({
         hideParentheses={hideParentheses}
         containerWidth={isNarrowWebLayout ? containerWidth : undefined}
         style={plainAddressStyle}
-        fontSize={fontSize}
+        textType={textType}
         withWrap={withWrap}
         highlight={highlight}
         searchToHighlight={searchToHighlight}

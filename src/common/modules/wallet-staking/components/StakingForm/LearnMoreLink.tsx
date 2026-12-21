@@ -28,11 +28,9 @@ const LearnMoreLink = () => {
 
   return (
     <View style={styles.learnMore}>
-      <Text fontSize={14} appearance="secondaryText">
-        {t('Learn more about')}{' '}
-      </Text>
+      <Text appearance="secondaryText">{t('Learn more about')} </Text>
       <AnimatedPressable onPress={handleOpenHelp}>
-        <Text fontSize={14} color={theme.linkText} underline>
+        <Text color={theme.linkText} underline>
           {t('how staking works')}
         </Text>
       </AnimatedPressable>

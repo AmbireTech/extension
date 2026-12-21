@@ -70,12 +70,7 @@ const TokenBalanceCard = ({
         />
         <View style={styles.tokenInfo}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-            <Text
-              fontSize={16}
-              selectable
-              weight="semiBold"
-              style={{ ...spacings.mrSm, lineHeight: 22 }}
-            >
+            <Text type="rowTitle" selectable style={spacings.mrSm}>
               {symbol}
             </Text>
             {xWalletAmount !== undefined && (
@@ -86,21 +81,12 @@ const TokenBalanceCard = ({
                 tooltipId="token-details-x-wallet-conversion"
               />
             )}
-            {isRewards && (
-              <Text fontSize={12} weight="medium">
-                {t('Claimable rewards')}
-              </Text>
-            )}
-            {isVesting && (
-              <Text fontSize={12} weight="medium">
-                {t('Claimable early supporters vesting')}
-              </Text>
-            )}
+            {isRewards && <Text type="caption">{t('Claimable rewards')}</Text>}
+            {isVesting && <Text type="caption">{t('Claimable early supporters vesting')}</Text>}
           </View>
           <Text
-            fontSize={14}
+            type="rowSubtitle"
             appearance="secondaryText"
-            weight="medium"
             dataSet={createGlobalTooltipDataSet({
               id: `token-balance`,
               content: balance
@@ -111,9 +97,9 @@ const TokenBalanceCard = ({
           {!!onGasTank && (
             <View style={styles.balance}>
               <Text
+                type="caption"
                 style={spacings.mtMi}
                 color={theme.errorDecorative}
-                fontSize={12}
                 weight="number_regular"
                 numberOfLines={1}
               >
@@ -123,12 +109,12 @@ const TokenBalanceCard = ({
           )}
         </View>
         <View style={flexbox.alignEnd}>
-          <Text fontSize={16} weight="number_bold" style={{ lineHeight: 22 }}>
+          <Text type="rowTitle" weight="number_bold">
             {balanceUSDFormatted}
           </Text>
           {typeof change24h === 'number' && (
             <Text
-              fontSize={14}
+              type="rowSubtitle"
               weight="number_medium"
               appearance={change24h >= 0 ? 'successText' : 'errorText'}
               style={spacings.mlMi}

@@ -140,7 +140,7 @@ const SelectDataToSyncSheet = ({
         paddingBottom: SPACING_SM
       },
       ListEmptyComponent: (
-        <Text fontSize={14} appearance="secondaryText" style={[spacings.mv, text.center]}>
+        <Text appearance="secondaryText" style={[spacings.mv, text.center]}>
           {t('No accounts to export.')}
         </Text>
       )

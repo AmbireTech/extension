@@ -1,6 +1,6 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native'
 
-import { FONT_FAMILIES } from '@common/hooks/useFonts'
+import { getTextTypeStyle } from '@common/components/Text'
 
 type Styles = {
   inputWrapper: ViewStyle
@@ -15,8 +15,8 @@ const getStyles = () =>
     },
     // Must match the children rendered inside the native input
     nativeInput: {
-      fontFamily: FONT_FAMILIES.LIGHT,
-      fontSize: 14,
+      // The line height too, as its children have it (multiline, so it does not misalign the text)
+      ...getTextTypeStyle('body'),
       padding: 0
     }
   })

@@ -60,7 +60,7 @@ const WordOption = ({
         animStyle
       ]}
     >
-      <Text fontSize={14} weight="medium" appearance={isSelected ? textAppearance : 'primaryText'}>
+      <Text type="label" appearance={isSelected ? textAppearance : 'primaryText'}>
         {option}
       </Text>
       {/* Drawn as a view rather than a border, so the divider cannot outlive this subtree */}

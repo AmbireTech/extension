@@ -167,22 +167,21 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
           >
             <View style={[flexbox.directionRow, flexbox.alignCenter, { minWidth: 0 }]}>
               <View style={spacings.mrTy}>{tokenIcon}</View>
-              <Text fontSize={16} weight="medium" appearance="secondaryText">
+              <Text type="rowTitle" appearance="secondaryText">
                 {token.symbol}
               </Text>
             </View>
           </HoverablePressable>
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlTy]}>
             <Text
+              type="rowTitle"
               selectable
-              fontSize={16}
-              weight="medium"
               dataSet={{
                 tooltipId: `${amountToSendSign}token-summary-${tokenId}`
               }}
             >
               <Text
-                weight="medium"
+                type="rowTitle"
                 style={{ cursor: 'pointer' }}
                 color={amountToSendTextColor}
                 dataSet={createGlobalTooltipDataSet({
@@ -191,11 +190,7 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
                 })}
               >{`${amountToSendSign}${formattedAmount}`}</Text>
               {!!priceInUsd && (
-                <Text
-                  fontSize={16}
-                  weight="medium"
-                  appearance="secondaryText"
-                >{` ($${priceInUsd})`}</Text>
+                <Text type="rowTitle" appearance="secondaryText">{` ($${priceInUsd})`}</Text>
               )}
             </Text>
             {suspiciousTokenWarning}
@@ -210,15 +205,14 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
     <View style={[styles.container, !hasRowBottomSpacing && spacings.mb0]}>
       <View style={spacings.mrTy}>{tokenIcon}</View>
       <Text
+        type="rowTitle"
         selectable
-        fontSize={16}
-        weight="medium"
         dataSet={{
           tooltipId: `${amountToSendSign}token-summary-${tokenId}`
         }}
       >
         <Text
-          weight="medium"
+          type="rowTitle"
           style={{ cursor: 'pointer' }}
           color={amountToSendTextColor}
           dataSet={createGlobalTooltipDataSet({
@@ -233,7 +227,7 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
         accessibilityRole={canOpenExplorer ? 'link' : undefined}
       >
         <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mlMi]}>
-          <Text fontSize={16} weight="medium" appearance="secondaryText">
+          <Text type="rowTitle" appearance="secondaryText">
             {token.symbol}
           </Text>
           {canOpenExplorer && (
@@ -245,9 +239,8 @@ const PendingTokenSummary = ({ token, chainId, hasBottomSpacing = true, saleRisk
       </HoverablePressable>
       {!!priceInUsd && (
         <Text
+          type="rowTitle"
           selectable
-          fontSize={16}
-          weight="medium"
           appearance="secondaryText"
           style={spacings.mlMi}
         >{`($${priceInUsd})`}</Text>
