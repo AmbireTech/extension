@@ -86,19 +86,38 @@ const TrezorSuiteInfoSheet = () => {
       sheetRef={sheetRef}
       closeBottomSheet={close}
       onClosed={onClosed}
+      // Stays in view in the small signing window, where the text below may scroll, so the user
+      // sees the way out of the sheet showing on every signing before pressing Continue
+      FooterComponent={
+        <View style={spacings.ptSm}>
+          <Checkbox
+            label={t("Don't show this again")}
+            value={doNotShowAgain}
+            onValueChange={setDoNotShowAgain}
+            style={spacings.mb}
+            testID="trezor-suite-info-do-not-show-again"
+          />
+          <Button
+            text={t('Continue')}
+            onPress={onContinue}
+            hasBottomSpacing={false}
+            testID="trezor-suite-info-continue-button"
+          />
+        </View>
+      }
     >
       <SheetHeaderRow style={spacings.mbMd}>
         <Text type="title">{t('Connecting your Trezor')}</Text>
       </SheetHeaderRow>
       {isFirefoxBuild ? (
-        <Text style={spacings.mbXl}>
+        <Text appearance="secondaryText">
           {t(
             'On Firefox, your Trezor connects to Ambire only through the Trezor Suite desktop app. Open it on your computer before you continue, and keep it open.'
           )}
         </Text>
       ) : (
         <>
-          <Text style={spacings.mbLg}>
+          <Text appearance="secondaryText" style={spacings.mbLg}>
             {t(
               'Trezor Suite, the official Trezor app, connects your Trezor to Ambire. It works in two ways:'
             )}
@@ -107,13 +126,15 @@ const TrezorSuiteInfoSheet = () => {
             <Text type="label" style={spacings.mbMi}>
               {t('1. Trezor Suite desktop app (recommended)')}
             </Text>
-            <Text>{t('Open it on your computer before you continue, and keep it open.')}</Text>
+            <Text appearance="secondaryText">
+              {t('Open it on your computer before you continue, and keep it open.')}
+            </Text>
           </View>
-          <View style={spacings.mbXl}>
+          <View>
             <Text type="label" style={spacings.mbMi}>
               {t('2. Trezor Suite Web')}
             </Text>
-            <Text style={spacings.mbSm}>
+            <Text appearance="secondaryText" style={spacings.mbSm}>
               {t(
                 "Without the desktop app, Trezor Suite opens in a new browser window instead. If it's your first time, set it up in a tab first: open Trezor Suite Web, connect your Trezor and enter your PIN (and passphrase, if you use one). Then come back here."
               )}
@@ -129,19 +150,6 @@ const TrezorSuiteInfoSheet = () => {
           </View>
         </>
       )}
-      <Checkbox
-        label={t("Don't show this again")}
-        value={doNotShowAgain}
-        onValueChange={setDoNotShowAgain}
-        style={spacings.mbLg}
-        testID="trezor-suite-info-do-not-show-again"
-      />
-      <Button
-        text={t('Continue')}
-        onPress={onContinue}
-        hasBottomSpacing={false}
-        testID="trezor-suite-info-continue-button"
-      />
     </BottomSheet>
   )
 }
