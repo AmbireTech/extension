@@ -13,3 +13,9 @@ export const TREZOR_CONNECT_MANIFEST = {
  * code or message, so the deep-link service stamps this one on it
  */
 export const TREZOR_SUITE_CANCELLED_MESSAGE = 'The request was cancelled in Trezor Suite.'
+
+/**
+ * Trezor Suite in the browser. Without the desktop app, Trezor Connect opens it to connect the
+ * Trezor, so setting it up there first makes that first connection go smoothly
+ */
+export const TREZOR_SUITE_WEB_URL = 'https://suite.trezor.io/web/'

@@ -18,6 +18,7 @@ import AppRouter from '@common/modules/app-init/components/AppRouter'
 import GestureHandler from '@common/modules/app-init/screens/AppInit/GestureHandler'
 import { AuthProvider } from '@common/modules/auth/contexts/authContext'
 import { OnboardingNavigationProvider } from '@common/modules/auth/contexts/onboardingNavigationContext'
+import TrezorSuiteInfoSheet from '@common/modules/hardware-wallets/components/TrezorSuiteInfoSheet'
 import { PortalHost, PortalProvider } from '@gorhom/portal'
 import { TrueSheetProvider } from '@lodev09/react-native-true-sheet'
 import SidePanelTooNarrowOverlay from '@web/components/SidePanelTooNarrowOverlay'
@@ -41,6 +42,8 @@ const AppInit = () => {
       <AppRouter />
       {/* The background asks for the Ambire Ice passphrase on whichever page is open */}
       {isExtension && isAmbireIceEnabled && <AmbireIcePassphraseSheet />}
+      {/* Shown before importing from or signing with a Trezor, see `ensureTrezorSuiteInfoSeen` */}
+      {isExtension && <TrezorSuiteInfoSheet />}
       <PortalHost name="global" />
       {/* Above everything, the splash included - the width is known right away, so a too-narrow
       sidebar shows this from the first frame instead of the splash or the dashboard first */}
