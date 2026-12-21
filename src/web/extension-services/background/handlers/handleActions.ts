@@ -143,8 +143,7 @@ export const handleActions = async (
       )
     }
     case 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE': {
-      mainCtrl.signMessage.setSigners(params.signers)
-      return await mainCtrl.handleSignMessage()
+      return await mainCtrl.handleSignMessage(params.fromRequestId, params.signers)
     }
 
     case 'ADDRESS_BOOK_CONTROLLER_ADD_CONTACT': {

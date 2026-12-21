@@ -11,15 +11,31 @@ import useSignMessage from './useSignMessage'
 
 const FLAGGED_ADDRESS_BANNER = { id: ADDRESS_CHECK_BANNER_IDS.BLACKLISTED, type: 'error' }
 const LOADING_APP_BANNER = { id: DAPP_VERIFICATION_BANNER_IDS.LOADING, type: 'warning' }
+const CONFIRM_BEFORE_SIGN_WARNING = {
+  content: 'You give items with this order and get nothing back.',
+  code: 'NOTHING_IN_RETURN',
+  promptBefore: ['sign']
+}
+const SIGN_MESSAGE_ACTION = 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE'
 
 const mockSignMessageState: { current: Record<string, unknown> } = { current: {} }
+const SAFE_ACCOUNT = { addr: '0xsafe', safeCreation: {} }
+const mockAccount: { current: object } = { current: SAFE_ACCOUNT }
+const mockImportedAccountKeys: { current: object[] } = { current: [] }
+const mockDispatch = jest.fn()
+const mockOpenSheet = jest.fn()
 
-const setMessage = (requestId: string, banners: object[], isHumanizing = false) => {
+const setMessage = (
+  requestId: string,
+  banners: object[],
+  isHumanizing = false,
+  warnings: object[] = []
+) => {
   mockSignMessageState.current = {
     isInitialized: true,
     statuses: { sign: 'INITIAL' },
     messageToSign: { fromRequestId: requestId, chainId: 1n, content: { kind: 'typedMessage' } },
-    humanizedMessage: { warnings: [] },
+    humanizedMessage: { warnings },
     isHumanizing,
     banners
   }
@@ -30,11 +46,17 @@ jest.mock('@common/hooks/useController', () => ({
   default: (name: string, selector?: (state: object) => unknown) => {
     const states: Record<string, object> = {
       SignMessageController: mockSignMessageState.current,
-      SelectedAccountController: { account: { addr: '0xsafe', safeCreation: {} } },
+      SelectedAccountController: { account: mockAccount.current },
       NetworksController: { networks: [{ chainId: 1n }] },
       AccountsController: {
         accountStates: {
-          '0xsafe': { '1': { isDeployed: true, threshold: 2, importedAccountKeys: [] } }
+          '0xsafe': {
+            '1': {
+              isDeployed: true,
+              threshold: 2,
+              importedAccountKeys: mockImportedAccountKeys.current
+            }
+          }
         }
       },
       RequestsController: { currentUserRequest: null },
@@ -47,7 +69,7 @@ jest.mock('@common/hooks/useController', () => ({
 }))
 jest.mock('@common/hooks/useControllersMiddleware', () => ({
   __esModule: true,
-  default: () => ({ dispatch: jest.fn() })
+  default: () => ({ dispatch: mockDispatch })
 }))
 jest.mock('@common/hooks/useDappInfo/useDappInfo', () => ({
   __esModule: true,
@@ -82,7 +104,7 @@ jest.mock('@common/modules/hardware-wallets/hooks/useQrSigningFlow', () => ({
 }))
 jest.mock('@common/components/BottomSheet/useSheetRef', () => ({
   __esModule: true,
-  default: () => ({ ref: { current: null }, open: jest.fn(), close: jest.fn() })
+  default: () => ({ ref: { current: null }, open: mockOpenSheet, close: jest.fn() })
 }))
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key })
@@ -145,5 +167,60 @@ describe('useSignMessage - hold to proceed with a Safe', () => {
 
     expect(getHookResult().isResolveActionDisabled).toBe(true)
     expect(getHookResult().notReadyButtonText).toBe('Preparing...')
+  })
+})
+
+describe('useSignMessage - the message is replaced while signing waits for the user', () => {
+  const INTERNAL_KEY = { addr: '0xkey', type: 'internal' } as const
+  const TREZOR_KEY = { addr: '0xtrezor', type: 'trezor' } as const
+  const LATTICE_KEY = { addr: '0xlattice', type: 'lattice' } as const
+
+  const getSignRequest1 = (signer: { addr: string; type: string }) => ({
+    type: SIGN_MESSAGE_ACTION,
+    params: { fromRequestId: 'request-1', signers: [signer] }
+  })
+
+  const getSignDispatches = () =>
+    mockDispatch.mock.calls.filter(([action]) => action.type === SIGN_MESSAGE_ACTION)
+
+  beforeEach(() => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    root = createRoot(document.createElement('div'))
+    mockDispatch.mockClear()
+    mockOpenSheet.mockClear()
+  })
+
+  afterEach(() => {
+    act(() => root.unmount())
+    mockAccount.current = SAFE_ACCOUNT
+    mockImportedAccountKeys.current = []
+  })
+
+  it('sends the message Sign was pressed for after the key is picked', () => {
+    mockAccount.current = { addr: '0xsafe' }
+    mockImportedAccountKeys.current = [TREZOR_KEY, LATTICE_KEY]
+    setMessage('request-1', [])
+    render()
+    act(() => getHookResult().signWithDefaultSignerIfPossible())
+    expect(getHookResult().isChooseSignerShown).toBe(true)
+
+    setMessage('request-2', [])
+    render()
+    act(() => getHookResult().setSigner(TREZOR_KEY.addr, TREZOR_KEY.type))
+
+    expect(getSignDispatches()).toEqual([[getSignRequest1(TREZOR_KEY)]])
+  })
+
+  it('sends the message Sign was pressed for after its warning is confirmed', () => {
+    setMessage('request-1', [], false, [CONFIRM_BEFORE_SIGN_WARNING])
+    render()
+    act(() => getHookResult().signWithKey(INTERNAL_KEY.addr, INTERNAL_KEY.type))
+    expect(mockOpenSheet).toHaveBeenCalledTimes(1)
+
+    setMessage('request-2', [], false, [CONFIRM_BEFORE_SIGN_WARNING])
+    render()
+    act(() => getHookResult().confirmWarning())
+
+    expect(getSignDispatches()).toEqual([[getSignRequest1(INTERNAL_KEY)]])
   })
 })

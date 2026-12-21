@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Key } from '@ambire-common/interfaces/keystore'
 import { SignMessageStatus } from '@ambire-common/interfaces/signMessage'
+import { Message } from '@ambire-common/interfaces/userRequest'
 import { isSmartAccount } from '@ambire-common/libs/account/account'
 import { getDappIconFromUrl } from '@ambire-common/libs/dapps/helpers'
 import { humanizeMessage } from '@ambire-common/libs/humanizer'
@@ -80,6 +81,9 @@ const useSignMessage = () => {
   // Whether signing waits for the warning to be confirmed, so that pressing Proceed again while
   // the confirmation closes doesn't continue the signing a second time
   const isSigningPendingWarningRef = useRef(false)
+  // The message on screen when the user pressed Sign. Signing can wait for a warning, a key or the
+  // password, and an app can replace the message meanwhile, so only this one is ever signed
+  const signPressedRequestIdRef = useRef<Message['fromRequestId'] | undefined>(undefined)
   const {
     state: { currentUserRequest },
     dispatch: requestsDispatch
@@ -337,11 +341,16 @@ const useSignMessage = () => {
         return
       }
 
+      const fromRequestId = signPressedRequestIdRef.current
+      // Sign wasn't pressed for any message
+      if (fromRequestId === undefined) return
+
       const signWithChosenSigners = () => {
         playHaptic('commit')
+        // The controller refuses it if this is no longer the message to sign
         dispatch({
           type: 'MAIN_CONTROLLER_HANDLE_SIGN_MESSAGE',
-          params: { signers: chosenSigners }
+          params: { fromRequestId, signers: chosenSigners }
         })
       }
 
@@ -453,7 +462,17 @@ const useSignMessage = () => {
     [handleSign]
   )
 
+  // Signs with the key the user pressed Sign with
+  const signWithKey = useCallback(
+    (chosenSigningKeyAddr: Key['addr'], chosenSigningKeyType: Key['type']) => {
+      signPressedRequestIdRef.current = signMessageState.messageToSign?.fromRequestId
+      setSigner(chosenSigningKeyAddr, chosenSigningKeyType)
+    },
+    [setSigner, signMessageState.messageToSign?.fromRequestId]
+  )
+
   const signWithDefaultSignerIfPossible = useCallback(() => {
+    signPressedRequestIdRef.current = signMessageState.messageToSign?.fromRequestId
     if (!account?.safeCreation && selectedAccountKeyStoreKeys.length > 1) {
       // A private key signs on its own in one click, so the user is not asked to pick another key
       const internalKey = selectedAccountKeyStoreKeys.find((key) => key.type === 'internal')
@@ -470,7 +489,13 @@ const useSignMessage = () => {
     if (!key) return
 
     setSigner(key.addr, key.type)
-  }, [selectedAccountKeyStoreKeys, setSigner, account?.safeCreation, handleSign])
+  }, [
+    selectedAccountKeyStoreKeys,
+    setSigner,
+    account?.safeCreation,
+    handleSign,
+    signMessageState.messageToSign?.fromRequestId
+  ])
 
   // What the sign button says while the message can't be signed yet
   const notReadyButtonText = useMemo(() => {
@@ -609,6 +634,7 @@ const useSignMessage = () => {
     handleQrSigningFlowOnBackPressed,
     handleQrSigningFlowOnRejectPressed,
     setSigner,
+    signWithKey,
     signWithDefaultSignerIfPossible,
     resolveButtonText,
     handleDismissLedgerConnectModal,

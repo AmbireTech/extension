@@ -4,12 +4,13 @@ import selectors from 'constants/selectors'
 import { hexlify, toUtf8Bytes, verifyMessage } from 'ethers'
 import { test } from 'fixtures/pageObjects'
 
-import { BrowserContext, expect, Page } from '@playwright/test'
+import { expect, Page } from '@playwright/test'
 
 import { expectRequestResolved, expectUserRejected } from '../../pages/stubDappPage'
 import {
   clickAndWaitForWindowClose,
   clickButtonThatClosesWindow,
+  getOpenRequestWindows,
   REQUEST_SCREEN_TIMEOUT
 } from '../../utils/requestWindow'
 
@@ -54,11 +55,6 @@ const expectSwitchAccountPrompt = async (requestWindow: Page, switchReason: stri
   })
   await expect(requestWindow.getByText(switchReason)).toBeVisible()
 }
-
-const getOpenRequestWindows = (context: BrowserContext) =>
-  context
-    .pages()
-    .filter((page) => !page.isClosed() && page.url().includes(mainConstants.urls.requestWindow))
 
 type DenySwitchCase = {
   name: string
