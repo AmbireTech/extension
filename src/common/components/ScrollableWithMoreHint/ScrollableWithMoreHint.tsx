@@ -133,7 +133,7 @@ const ScrollableWithMoreHint = ({
             ]}
             testID={hintTestID}
           >
-            <Text fontSize={12} weight="medium" style={spacings.mrTy}>
+            <Text type="caption" style={spacings.mrTy}>
               {hintText}
             </Text>
             <ChevronDownIcon color={theme.primaryText} />

@@ -95,7 +95,7 @@ const WatchTokenRequestScreen = () => {
           <DappSafetyBanners banners={dappSafetyBanners} style={styles.dappSafetyBanners} />
           <View style={styles.content}>
             <View style={styles.contentHeader}>
-              <Text weight="medium" fontSize={20} style={spacings.mbLg} numberOfLines={1}>
+              <Text type="title" style={spacings.mbLg} numberOfLines={1}>
                 {t('Add suggested token')}
               </Text>
               <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -111,14 +111,13 @@ const WatchTokenRequestScreen = () => {
                     height={40}
                   />
                 </View>
-                <Text weight="semiBold" fontSize={20} numberOfLines={1} style={spacings.mbTy}>
+                <Text type="title" numberOfLines={1} style={spacings.mbTy}>
                   {tokenData?.symbol}
                 </Text>
               </View>
               <NetworkBadge
                 withOnPrefix
                 chainId={tokenNetwork?.chainId}
-                fontSize={12}
                 style={{
                   backgroundColor: theme.primaryBackground,
                   ...spacings.mb,
@@ -140,7 +139,7 @@ const WatchTokenRequestScreen = () => {
             </View>
 
             <View style={styles.contentBody}>
-              <Text fontSize={14} weight="medium" style={spacings.mbTy}>
+              <Text type="sectionHeading" style={spacings.mbTy}>
                 {t('Token info')}
               </Text>
               <View style={[styles.tokenInfoContainer, spacings.mbTy]}>
@@ -148,11 +147,9 @@ const WatchTokenRequestScreen = () => {
                   <View style={styles.tokenInfoIconWrapper}>
                     <AmountIcon color={theme.secondaryText} />
                   </View>
-                  <Text fontSize={14} color={theme.secondaryText}>
-                    {t('Amount')}
-                  </Text>
+                  <Text color={theme.secondaryText}>{t('Amount')}</Text>
                 </View>
-                <Text weight="medium" fontSize={14} color={theme.secondaryText} numberOfLines={1}>
+                <Text type="label" color={theme.secondaryText} numberOfLines={1}>
                   {tokenDetails?.balance || '0.00'} {tokenData?.symbol}
                 </Text>
               </View>
@@ -161,11 +158,9 @@ const WatchTokenRequestScreen = () => {
                   <View style={styles.tokenInfoIconWrapper}>
                     <DollarIcon color={theme.secondaryText} />
                   </View>
-                  <Text fontSize={14} color={theme.secondaryText}>
-                    {t('Price')}
-                  </Text>
+                  <Text color={theme.secondaryText}>{t('Price')}</Text>
                 </View>
-                <Text weight="medium" fontSize={14} color={theme.secondaryText}>
+                <Text type="label" color={theme.secondaryText}>
                   {isLoading ? (
                     <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
                       <Spinner style={{ width: 18, height: 18 }} />
@@ -180,11 +175,9 @@ const WatchTokenRequestScreen = () => {
                   <View style={styles.tokenInfoIconWrapper}>
                     <ValueIcon color={theme.secondaryText} />
                   </View>
-                  <Text fontSize={14} color={theme.secondaryText}>
-                    {t('Value')}
-                  </Text>
+                  <Text color={theme.secondaryText}>{t('Value')}</Text>
                 </View>
-                <Text weight="medium" fontSize={14} color={theme.secondaryText}>
+                <Text type="label" color={theme.secondaryText}>
                   {tokenDetails?.balanceUSDFormatted || '-'}
                 </Text>
               </View>

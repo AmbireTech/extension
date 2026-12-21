@@ -17,12 +17,11 @@ const Row = ({ title, text, noMb }: { title: string; text: string; noMb?: boolea
       !noMb ? spacings.mbTy : {}
     ]}
   >
-    <Text fontSize={14} appearance="primaryText" weight="medium" style={NO_SHRINK_STYLE}>
+    <Text type="label" appearance="primaryText" style={NO_SHRINK_STYLE}>
       {title}
     </Text>
     <Text
       selectable
-      fontSize={14}
       appearance="secondaryText"
       // Takes only the space the title leaves, so a long value ends in "…" instead of overflowing
       style={{ textAlign: 'right', flexShrink: 1, ...spacings.mlLg }}

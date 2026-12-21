@@ -47,19 +47,10 @@ const UpdateAvailableModal = () => {
           <View style={spacings.mb}>
             <SparklesIcon width={36} height={36} />
           </View>
-          <Text
-            fontSize={20}
-            weight="medium"
-            color={theme.neutral800}
-            style={[text.center, styles.title]}
-          >
+          <Text type="title" color={theme.neutral800} style={text.center}>
             {t('New version available')}
           </Text>
-          <Text
-            fontSize={14}
-            appearance="secondaryText"
-            style={[text.center, spacings.mtMi, styles.description]}
-          >
+          <Text appearance="secondaryText" style={[text.center, spacings.mtMi]}>
             {t('Update Ambire to the newest version before unlocking your wallet.')}
           </Text>
         </View>

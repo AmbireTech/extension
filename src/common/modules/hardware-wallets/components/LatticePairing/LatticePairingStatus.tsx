@@ -33,7 +33,7 @@ const LatticePairingStatus = ({ error, isWaitingForLattice }: Props) => {
   return (
     <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbXl]}>
       <Spinner style={SMALL_SPINNER_STYLE} />
-      <Text fontSize={14} appearance="secondaryText" style={[spacings.mlSm, flexbox.flex1]}>
+      <Text appearance="secondaryText" style={[spacings.mlSm, flexbox.flex1]}>
         {t('Connecting to your Lattice1. This can take up to {{seconds}} seconds.', {
           seconds: REQUEST_TIMEOUT_SECONDS
         })}

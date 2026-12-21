@@ -68,7 +68,7 @@ const PrivacySendStatus: FC<Props> = (props) => {
           style={spacings.mrTy}
         />
         <Text
-          fontSize={12}
+          type="caption"
           appearance={coverAppearance}
           numberOfLines={1}
           underline

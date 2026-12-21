@@ -1,5 +1,5 @@
 import React from 'react'
-import { View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 
 import GridPlusBadgeIcon from '@common/assets/svg/GridPlusBadgeIcon'
 import Panel from '@common/components/Panel'
@@ -9,6 +9,7 @@ import useTheme from '@common/hooks/useTheme'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
 import {
   LatticePairingSteps,
+  LatticeStepLayout,
   useLatticeContinueToAccounts
 } from '@common/modules/hardware-wallets/components/LatticePairing'
 import spacings from '@common/styles/spacings'
@@ -19,6 +20,17 @@ import {
 } from '@web/components/TabLayoutWrapper/TabLayoutWrapper'
 
 const ICON_SIZE = 64
+
+/**
+ * Only the step scrolls, so its buttons always stay visible at the bottom of the panel, which
+ * has a maximum height and hides what doesn't fit (e.g. an error above the relay address field)
+ */
+const renderPanelStep: LatticeStepLayout = ({ content, actions }) => (
+  <View style={[flexbox.justifySpaceBetween, flexbox.flex1]}>
+    <ScrollView style={actions ? spacings.mbLg : undefined}>{content}</ScrollView>
+    {actions}
+  </View>
+)
 
 /**
  * Connects a GridPlus Lattice1 to import its accounts, without the Lattice Connector:
@@ -53,6 +65,7 @@ const LatticeConnectScreen = () => {
             // Lattice1, so its accounts open right away
             onPaired={continueToAccounts}
             renderConnected={renderConnected}
+            layout={renderPanelStep}
           />
         </Panel>
       </TabLayoutWrapperMainContent>

@@ -65,7 +65,7 @@ const BannerButton: FC<Props> = ({
       testID={testID}
       {...bindAnim}
     >
-      <Text color={type === 'primary' ? primaryTextColor : color} fontSize={14} weight="medium">
+      <Text type="label" weight="semiBold" color={type === 'primary' ? primaryTextColor : color}>
         {children}
       </Text>
     </AnimatedPressable>

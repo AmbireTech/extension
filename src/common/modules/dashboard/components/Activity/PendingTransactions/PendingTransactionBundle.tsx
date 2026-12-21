@@ -58,15 +58,15 @@ const PendingTransactionBundle: FC<Props> = ({ request, isCurrentNonce }) => {
         <CompactHumanizedCalls
           humanization={humanization}
           chainId={accountOp.chainId}
-          textSize={14}
-          titleTextSize={16}
-          labelTextSize={12}
+          textType="body"
+          titleTextType="rowTitle"
+          labelTextType="caption"
           labelWeight="medium"
           itemStyle={styles.bundleCard}
         />
       ) : (
         <View style={styles.bundleCard}>
-          <Text fontSize={12} appearance="secondaryText">
+          <Text type="caption" appearance="secondaryText">
             {t('Preparing transaction details...')}
           </Text>
         </View>
@@ -89,7 +89,7 @@ const PendingTransactionBundle: FC<Props> = ({ request, isCurrentNonce }) => {
             spacings.phSm
           ]}
         >
-          <Text fontSize={14} weight="medium" appearance="secondaryText" style={spacings.mrTy}>
+          <Text type="label" appearance="secondaryText" style={spacings.mrTy}>
             {t('{{signedCount}}/{{threshold}} signatures', { signedCount, threshold })}
           </Text>
           {hasAllSignatures && isCurrentNonce && (
@@ -103,7 +103,7 @@ const PendingTransactionBundle: FC<Props> = ({ request, isCurrentNonce }) => {
               ]}
             >
               <CheckCircleIcon width={12} height={12} color={theme.successText} />
-              <Text fontSize={11} weight="medium" color={theme.successText} style={spacings.mlMi}>
+              <Text type="badge" color={theme.successText} style={spacings.mlMi}>
                 {t('Ready to execute')}
               </Text>
             </View>
@@ -119,7 +119,7 @@ const PendingTransactionBundle: FC<Props> = ({ request, isCurrentNonce }) => {
               ]}
             >
               <EditPenIcon width={12} height={12} color={theme.primaryAccent} />
-              <Text fontSize={11} weight="medium" color={theme.primaryAccent} style={spacings.mlMi}>
+              <Text type="badge" color={theme.primaryAccent} style={spacings.mlMi}>
                 {t('You can sign')}
               </Text>
             </View>
@@ -133,7 +133,6 @@ const PendingTransactionBundle: FC<Props> = ({ request, isCurrentNonce }) => {
           text={t('Open')}
           onPress={handleOpen}
           hasBottomSpacing={false}
-          textStyle={styles.actionButtonText}
           style={[spacings.ml, styles.actionButton]}
         />
       </View>

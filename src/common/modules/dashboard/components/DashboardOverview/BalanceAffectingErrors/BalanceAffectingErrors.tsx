@@ -172,7 +172,6 @@ const BalanceAffectingErrors: FC<Props> = ({
             >
               {areErrorsOutdatedAndPortfolioIsReady ? (
                 <Text
-                  fontSize={16}
                   style={isCloseButtonHidden ? spacings.mb0 : spacings.mb}
                   appearance="secondaryText"
                 >

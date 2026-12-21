@@ -53,7 +53,7 @@ const AccountPersonalizeScreen = () => {
 
   const listEmpty = useMemo(
     () => (
-      <Text appearance="secondaryText" weight="medium" style={text.center}>
+      <Text appearance="secondaryText" style={text.center}>
         {noAccountsText}
       </Text>
     ),
@@ -104,7 +104,7 @@ const AccountPersonalizeScreen = () => {
             <View style={spacings.mbLg}>
               <AccountsLoadingAnimation />
             </View>
-            <Text fontSize={20} weight="semiBold" style={[text.center, spacings.mbSm]}>
+            <Text type="title" style={[text.center, spacings.mbSm]}>
               {t('Loading accounts')}
             </Text>
             <DotsLoadingAnimation />
@@ -114,7 +114,7 @@ const AccountPersonalizeScreen = () => {
             {!!introText && (
               <Text
                 testID="personalize-accounts-header"
-                fontSize={14}
+                type="body"
                 appearance="secondaryText"
                 style={[spacings.phTy, spacings.mbSm]}
               >

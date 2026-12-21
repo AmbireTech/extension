@@ -60,13 +60,13 @@ const AddressInputFixNotice = ({ errorId, message, value }: Props) => {
   }
 
   return (
-    <Text fontSize={12} appearance="errorText">
+    <Text type="caption" appearance="errorText">
       {fix?.text ?? t(message)}
       {!!fix && (
         <>
           {' '}
           <Text
-            fontSize={12}
+            type="caption"
             weight="medium"
             underline
             onPress={handleTurnOn}

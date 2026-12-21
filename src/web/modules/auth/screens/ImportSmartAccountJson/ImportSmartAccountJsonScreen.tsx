@@ -372,15 +372,10 @@ const SmartAccountImportScreen = () => {
               ) : (
                 <View style={[flexbox.flex1, flexbox.center]}>
                   <UploadIcon width={32} height={32} style={spacings.mbSm} />
-                  <Text style={spacings.mbTy} appearance="secondaryText" weight="medium">
+                  <Text style={spacings.mbTy} appearance="secondaryText">
                     {t('Drag&Drop your file here')}
                   </Text>
-                  <Text
-                    style={spacings.mbTy}
-                    fontSize={12}
-                    appearance="secondaryText"
-                    weight="medium"
-                  >
+                  <Text type="caption" style={spacings.mbTy} appearance="secondaryText">
                     {t('or')}
                   </Text>
                   <Button

@@ -41,10 +41,8 @@ const NotificationInfoRow = ({ Icon, title, description }: Props) => {
         <Icon width={ICON_SIZE} height={ICON_SIZE} color={theme.iconPrimary} />
       </View>
       <View style={flexbox.flex1}>
-        <Text fontSize={16} weight="semiBold">
-          {title}
-        </Text>
-        <Text fontSize={14} appearance="secondaryText">
+        <Text type="rowTitle">{title}</Text>
+        <Text type="rowSubtitle" appearance="secondaryText">
           {description}
         </Text>
       </View>

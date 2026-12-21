@@ -26,8 +26,7 @@ const isWithinRecentUpdatePeriod = (updatedAt: number) =>
 const DAppWebsiteContentUpdate: FC<{
   id: string
   websiteContentUpdate: DappWebsiteContentUpdate
-  responsiveSizeMultiplier?: number
-}> = ({ id, websiteContentUpdate, responsiveSizeMultiplier = 1 }) => {
+}> = ({ id, websiteContentUpdate }) => {
   const { t } = useTranslation()
   const { styles, theme } = useTheme(getStyles)
 
@@ -66,7 +65,7 @@ const DAppWebsiteContentUpdate: FC<{
             )
           })}
         >
-          <Text fontSize={14} weight="medium" appearance="secondaryText">
+          <Text type="rowTitle" appearance="secondaryText">
             {t('Website last changed')}
           </Text>
           <InfoIcon
@@ -78,14 +77,11 @@ const DAppWebsiteContentUpdate: FC<{
         </View>
         {websiteContentUpdate.status === 'LOADING' && <Spinner style={{ width: 18, height: 18 }} />}
         {websiteContentUpdate.status === 'FAILED' && (
-          <Text fontSize={14} appearance="secondaryText">
-            {t("Couldn't check")}
-          </Text>
+          <Text appearance="secondaryText">{t("Couldn't check")}</Text>
         )}
         {!!updatedAtText && (
           <Text
-            fontSize={14}
-            weight={isRecentlyUpdated ? 'semiBold' : 'regular'}
+            weight={isRecentlyUpdated ? 'semiBold' : undefined}
             color={isRecentlyUpdated ? theme.warningDecorative : theme.primaryText}
             // Wraps under itself on narrow screens instead of overflowing the box
             style={[flexbox.flex1, { textAlign: 'right' }]}
@@ -95,11 +91,7 @@ const DAppWebsiteContentUpdate: FC<{
         )}
       </View>
       {isRecentlyUpdated && (
-        <Text
-          fontSize={12 * responsiveSizeMultiplier}
-          color={theme.warningDecorative}
-          style={[spacings.ptTy, { lineHeight: 18 * responsiveSizeMultiplier }]}
-        >
+        <Text color={theme.warningDecorative} style={spacings.ptTy}>
           {t(
             "This app's website was replaced recently. If you've used it before, make sure it still looks and works the way you expect before connecting."
           )}

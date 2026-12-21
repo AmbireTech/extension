@@ -65,7 +65,7 @@ const AutoLockOption: FC<Props> = ({ time }: Props) => {
       ]}
       {...bindAnim}
     >
-      <Text fontSize={16} weight="medium" numberOfLines={1} style={[flexbox.flex1, spacings.mrSm]}>
+      <Text type="rowTitle" numberOfLines={1} style={[flexbox.flex1, spacings.mrSm]}>
         {getAutoLockLabel(time)}
       </Text>
       {!!isSelected && <CheckCircleIcon width={20} height={20} />}

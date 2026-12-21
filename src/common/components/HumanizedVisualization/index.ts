@@ -5,7 +5,7 @@ export {
   getIntentText,
   getVisibleRowsExcludingIntentFields,
   hasVisualizationContent,
-  MOBILE_VISUALIZATION_TEXT_SIZE,
+  MOBILE_VISUALIZATION_TEXT_TYPE,
   shouldUseDetailedLayout
 } from './StructuredVisualization/helpers'
 

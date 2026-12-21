@@ -32,9 +32,9 @@ const MaxAmount = ({
   return selectedTokenSymbol && !isLoading ? (
     <View style={flexbox.directionRow}>
       <Text
+        type="caption"
         testID="max-available-amount"
         numberOfLines={1}
-        fontSize={12}
         appearance="secondaryText"
         ellipsizeMode="tail"
       >
@@ -143,7 +143,7 @@ const InputSendToken = ({
             >
               <FlipIcon width={11} height={11} color={theme.primaryAccent} />
             </View>
-            <Text fontSize={12} appearance="primaryAccent" weight="medium">
+            <Text type="caption" appearance="primaryAccent">
               {amountFieldMode === 'token'
                 ? `≈ ${amountInFiat ? formatDecimals(Number(amountInFiat), 'value') : 0} USD`
                 : `${amount ? formatDecimals(Number(amount), 'amount') : 0} ${selectedTokenSymbol}`}

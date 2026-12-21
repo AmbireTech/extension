@@ -105,7 +105,7 @@ const Toast = ({
       >
         <Icon width={ICON_SIZE} height={ICON_SIZE} color={iconColor} />
       </View>
-      <Text selectable fontSize={16} weight="semiBold" style={{ flexShrink: 1, lineHeight: 22 }}>
+      <Text selectable type="label" style={{ flexShrink: 1 }}>
         {parsedText.map((element: string | ParsedTextLink) => {
           if (typeof element === 'string') {
             return element
@@ -114,8 +114,7 @@ const Toast = ({
           return (
             <Text
               key={`link-${element.index}`}
-              fontSize={16}
-              weight="semiBold"
+              type="label"
               style={{ textDecorationLine: 'underline' }}
               onPress={() => openInTab({ url: element.url })}
             >

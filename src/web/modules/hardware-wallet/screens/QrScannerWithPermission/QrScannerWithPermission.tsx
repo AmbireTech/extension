@@ -236,8 +236,7 @@ const QrScannerWithPermission = ({
       >
         <Text
           appearance="primaryText"
-          fontSize={16}
-          weight="semiBold"
+          type="heading"
           style={[
             spacings.mb,
             {
@@ -251,7 +250,6 @@ const QrScannerWithPermission = ({
 
         <Text
           appearance="primaryText"
-          fontSize={14}
           style={[
             spacings.pbSm,
             spacings.phSm,

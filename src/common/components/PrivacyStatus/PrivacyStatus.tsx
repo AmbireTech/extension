@@ -54,8 +54,8 @@ const PrivacyStatus: FC<PrivacyStatusProps> = (props) => {
       >
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.flex1]}>
           <StatusIcon width={16} height={16} color={iconColor} style={spacings.mrTy} />
-          <Text fontSize={12} appearance="secondaryText" numberOfLines={1} style={flexbox.flex1}>
-            <Text fontSize={12} appearance={textAppearance} underline>
+          <Text type="caption" appearance="secondaryText" numberOfLines={1} style={flexbox.flex1}>
+            <Text type="caption" appearance={textAppearance} underline>
               {getPrivacyStatusText(t, rating, cover)}
               {hasSuggestions && ` · ${suggestionsText}`}
             </Text>

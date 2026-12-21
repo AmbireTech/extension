@@ -127,7 +127,6 @@ const AddressScanButton = ({ onScanned, surface, style }: AddressScanButtonProps
               </View>
             ) : (
               <Text
-                fontSize={14}
                 appearance="secondaryText"
                 style={[spacings.mbSm, spacings.ptLg, { textAlign: 'center' }]}
               >

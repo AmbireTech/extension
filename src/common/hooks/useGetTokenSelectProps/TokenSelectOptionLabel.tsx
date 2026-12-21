@@ -95,15 +95,10 @@ const TokenSelectOptionLabel = React.memo(
         dataSet={isPending ? { tooltipId: tooltipIdPendingBalance } : undefined}
         style={[flexbox.alignEnd, spacings.mlSm]}
       >
-        <Text
-          fontSize={16}
-          weight="medium"
-          appearance="primaryText"
-          color={isPending && theme.warningText}
-        >
+        <Text type="rowTitle" appearance="primaryText" color={isPending && theme.warningText}>
           {isPending ? pendingBalanceUSDFormatted : balanceUSDFormatted}
         </Text>
-        <Text fontSize={12} appearance="secondaryText" color={isPending && theme.warningText}>
+        <Text type="rowSubtitle" appearance="secondaryText" color={isPending && theme.warningText}>
           {isPending ? pendingBalanceFormatted : balanceFormatted}
         </Text>
         {isPending && (
@@ -114,17 +109,16 @@ const TokenSelectOptionLabel = React.memo(
                   selectable
                   style={[spacings.mrMi, { opacity: 0.7 }]}
                   color={theme.successText}
-                  fontSize={14}
                   weight="number_bold"
                   numberOfLines={1}
                 >
                   {balanceLatestFormatted} {symbol} ({balanceUSDFormatted})
                 </Text>
                 <Text
+                  type="caption"
                   selectable
                   style={{ opacity: 0.7 }}
                   color={theme.successText}
-                  fontSize={12}
                   numberOfLines={1}
                 >
                   {t('(Onchain)')}
@@ -181,10 +175,9 @@ const TokenSelectOptionLabel = React.memo(
               {/* Shrinks instead of growing, so that the exchanges sit right next to the
               symbol rather than being pushed to the far end of the row */}
               <Text
-                fontSize={isMobile ? 14 : 16}
-                weight="medium"
+                type="rowTitle"
                 numberOfLines={1}
-                style={{ lineHeight: 20, flexShrink: 1 }}
+                style={{ flexShrink: 1 }}
                 dataSet={
                   // Displaying the name of the token is confusing for native tokens. Example
                   // ETH (Ethereum) may confuse the user that the ETH is on Ethereum.
@@ -216,8 +209,8 @@ const TokenSelectOptionLabel = React.memo(
             </View>
             {isNative ? (
               <Text
+                type="caption"
                 numberOfLines={1}
-                fontSize={12}
                 appearance="secondaryText"
                 weight="mono_regular"
               >
@@ -226,8 +219,8 @@ const TokenSelectOptionLabel = React.memo(
             ) : (
               <View style={[flexbox.directionRow, flexbox.alignCenter]}>
                 <Text
+                  type="caption"
                   numberOfLines={1}
-                  fontSize={12}
                   appearance="secondaryText"
                   weight="mono_regular"
                   {...(isMobile ? { ellipsizeMode: 'middle' } : {})}
@@ -268,19 +261,12 @@ const TokenSelectOptionLabel = React.memo(
             !isNetworkBelowSymbol && flexbox.alignEnd
           ]}
         >
-          <Text
-            fontSize={isSelected && isMobile ? 14 : 16}
-            weight="semiBold"
-            style={{ lineHeight: 20 }}
-            numberOfLines={1}
-            dataSet={{ tooltipId: tooltipIdNotSupported }}
-          >
+          <Text type="rowTitle" numberOfLines={1} dataSet={{ tooltipId: tooltipIdNotSupported }}>
             {symbol}
           </Text>
           {!!networkName && (
             <Text
-              fontSize={isNetworkBelowSymbol ? 12 : 14}
-              weight={isNetworkBelowSymbol ? 'regular' : 'medium'}
+              type="rowSubtitle"
               appearance="secondaryText"
               ellipsizeMode="tail"
               numberOfLines={1}

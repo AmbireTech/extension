@@ -125,8 +125,7 @@ const TokenDetailsButton: FC<Props> = ({
           />
         </Animated.View>
         <Text
-          fontSize={shouldUseNarrowText ? 10 : 12}
-          weight="medium"
+          type="caption"
           numberOfLines={shouldUseNarrowText ? 2 : 1}
           style={[text.center, shouldUseNarrowText && { minWidth: 0, width: '100%' }]}
         >
@@ -135,9 +134,7 @@ const TokenDetailsButton: FC<Props> = ({
       </Pressable>
       {tooltipText && (
         <Tooltip id={tooltipId}>
-          <Text fontSize={14} appearance="secondaryText">
-            {tooltipText}
-          </Text>
+          <Text appearance="secondaryText">{tooltipText}</Text>
         </Tooltip>
       )}
     </>

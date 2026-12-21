@@ -71,20 +71,14 @@ const WalletStakingCard = () => {
             </View>
             <View style={[flexbox.flex1]}>
               <View style={styles.cardTitleWrapper}>
-                <Text
-                  weight="semiBold"
-                  fontSize={14}
-                  numberOfLines={1}
-                  style={[flexbox.flex1, spacings.mrTy]}
-                >
+                <Text type="rowTitle" numberOfLines={1} style={[flexbox.flex1, spacings.mrTy]}>
                   {t('$WALLET Staking')}
                 </Text>
                 <Badge text={t('Integrated')} type="secondaryAccent" />
               </View>
               <View>
                 <Text
-                  weight="medium"
-                  fontSize={10}
+                  type="caption"
                   appearance="tertiaryText"
                   numberOfLines={1}
                   style={[text.left, spacings.mrTy]}
@@ -94,7 +88,7 @@ const WalletStakingCard = () => {
               </View>
             </View>
           </View>
-          <Text appearance="secondaryText" fontSize={12} style={styles.cardDescription}>
+          <Text type="caption" appearance="secondaryText">
             {t('Manage the Ambire $WALLET utility and governance token.')}
           </Text>
         </View>

@@ -30,8 +30,7 @@ const SelectRoute: FC<Props> = ({ shouldEnableRoutesSelection, openRoutesModal }
       disabled={!shouldEnableRoutesSelection}
     >
       <Text
-        fontSize={12}
-        weight="medium"
+        type="caption"
         color={theme.linkText}
         style={{
           ...spacings.mrTy,

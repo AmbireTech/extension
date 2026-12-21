@@ -78,7 +78,7 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
         containerInnerWrapperStyles={flexbox.flex1}
       >
         <SheetHeaderRow style={spacings.mbLg}>
-          <Text fontSize={20} weight="semiBold" numberOfLines={1} style={{ textAlign: 'center' }}>
+          <Text type="title" numberOfLines={1} style={{ textAlign: 'center' }}>
             {t('Error Details')}
           </Text>
         </SheetHeaderRow>
@@ -90,15 +90,15 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
         <Text style={{ ...spacings.mbTy, textAlign: 'center' }}>
           <Trans i18nKey="errorBoundaryHeading">
             Please share it with{' '}
-            <TouchableOpacity
+            <Text
+              type="label"
+              color={theme.linkText}
               onPress={() =>
                 openInTab({ url: 'https://help.ambire.com/en', shouldCloseCurrentWindow: true })
               }
             >
-              <Text weight="medium" color={theme.linkText}>
-                our support team
-              </Text>
-            </TouchableOpacity>{' '}
+              our support team
+            </Text>{' '}
             for faster assistance.
           </Trans>
         </Text>
@@ -107,7 +107,7 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
           onPress={handleCopyError}
           style={[flexbox.directionRow, flexbox.alignSelfEnd, spacings.mbTy]}
         >
-          <Text fontSize={12} weight="medium" color={theme.secondaryText}>
+          <Text type="label" color={theme.secondaryText}>
             {t('Copy')}
           </Text>
           <CopyIcon color={theme.secondaryText} style={spacings.mlTy} width={18} height={18} />
@@ -115,7 +115,7 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
 
         <ScrollableWrapper>
           <Text
-            fontSize={12}
+            type="caption"
             selectable
             style={[
               { borderRadius: BORDER_RADIUS_NOTICE },
@@ -137,7 +137,7 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
         title={title ?? t('Something went wrong, but your funds are safe!')}
         description={
           description ?? (
-            <Text fontSize={14} style={text.center}>
+            <Text style={text.center}>
               {t('Try reloading the page. If the issue persists, restart your browser or ')}
               <SupportLink />
               {t(' for assistance.')}
@@ -158,7 +158,7 @@ const ErrorBoundaryInner = ({ error, title, description, logo }: Props) => {
       >
         <TouchableOpacity style={{ ...spacings.mbXl }} onPress={() => openBottomSheet()}>
           <Text
-            fontSize={12}
+            type="caption"
             underline
             color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
           >

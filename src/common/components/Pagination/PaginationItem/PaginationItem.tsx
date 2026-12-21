@@ -44,7 +44,7 @@ const PaginationItem: FC<Props> = ({ number, setPage, isActive, isDisabled }) =>
     >
       <Text
         appearance={isActive ? 'primaryText' : 'secondaryText'}
-        weight={isActive ? 'medium' : 'regular'}
+        weight={isActive ? 'medium' : undefined}
       >
         {!number ? '...' : number}
       </Text>

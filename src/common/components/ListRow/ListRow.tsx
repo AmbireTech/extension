@@ -14,8 +14,6 @@ import flexbox from '@common/styles/utils/flexbox'
 /** A one-line row's height, from the design. Two lines or a 40 avatar make it 64 on their own */
 export const LIST_ROW_MIN_HEIGHT = 52
 const ACCESSORY_ICON_SIZE = 18
-const TITLE_STYLE = { lineHeight: 22 }
-const SUBTITLE_STYLE = { lineHeight: 18 }
 // The padding of the row is set on the row, so a tall icon grows it like the text does
 const ROW_STYLE: ViewStyle = {
   ...flexbox.directionRow,
@@ -91,11 +89,9 @@ const ListRow = ({
       <View style={CONTENT_STYLE}>
         {hasSeparator && <View style={[SEPARATOR_STYLE, { backgroundColor: theme.separator }]} />}
         <View style={[flexbox.flex1, spacings.mrSm]}>
-          <Text fontSize={16} style={TITLE_STYLE}>
-            {title}
-          </Text>
+          <Text type="rowTitle">{title}</Text>
           {typeof subtitle === 'string' ? (
-            <Text fontSize={14} appearance="secondaryText" style={SUBTITLE_STYLE}>
+            <Text type="rowSubtitle" appearance="secondaryText">
               {subtitle}
             </Text>
           ) : (

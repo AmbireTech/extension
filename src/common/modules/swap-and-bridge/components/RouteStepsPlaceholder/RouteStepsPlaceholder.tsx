@@ -32,7 +32,7 @@ const RouteStepsPlaceholder = ({
       return (
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>
           <Spinner style={{ width: 16, height: 16, ...spacings.mrTy }} />
-          <Text weight="medium" fontSize={12} testID="route-loading-text-sab">
+          <Text type="caption" testID="route-loading-text-sab">
             {t('Fetching best route...')}
           </Text>
         </View>
@@ -46,7 +46,7 @@ const RouteStepsPlaceholder = ({
             style={spacings.mrTy}
             color={theme.warningDecorative}
           />
-          <Text appearance="warningText" weight="medium" fontSize={12}>
+          <Text type="caption" appearance="warningText">
             {t('No route found!')}
           </Text>
         </View>
@@ -84,10 +84,8 @@ const RouteStepsPlaceholder = ({
           isLast
         />
       </View>
-      <Text fontSize={12} weight="medium">
-        <Text fontSize={12} weight="medium">
-          {t('Estimation: {{time}}', { time: '-/-' })}
-        </Text>
+      <Text type="caption">
+        <Text type="caption">{t('Estimation: {{time}}', { time: '-/-' })}</Text>
       </Text>
     </View>
   )

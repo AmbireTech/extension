@@ -44,10 +44,10 @@ const Refunded: FC<CompletedProps> = ({
   return (
     <>
       <WarningIcon style={spacings.mb3Xl} width={64} height={64} />
-      <Text fontSize={20} weight="medium" style={spacings.mbTy} testID="txn-status">
+      <Text type="title" style={spacings.mbTy} testID="txn-status">
         {title}
       </Text>
-      <Text weight="medium" appearance="secondaryText" style={spacings.mb2Xl}>
+      <Text appearance="secondaryText" style={spacings.mb2Xl}>
         {titleSecondary}
       </Text>
       {!!explorerLink && (
@@ -57,7 +57,7 @@ const Refunded: FC<CompletedProps> = ({
         >
           <OpenIcon color={theme.primaryAccent} width={16} height={16} style={spacings.mrTy} />
           <Text
-            weight="medium"
+            type="label"
             style={{
               textDecorationLine: 'underline',
               textDecorationColor: theme.primaryAccent,

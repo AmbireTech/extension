@@ -37,7 +37,7 @@ const AccountsSectionTitle = ({ title, count, type = 'primaryAccent', style }: P
         style
       ]}
     >
-      <Text fontSize={14} weight="semiBold" appearance="secondaryText" style={spacings.mrTy}>
+      <Text type="sectionHeading" appearance="secondaryText" style={spacings.mrTy}>
         {title}
       </Text>
       <Badge text={String(count)} type={type} />

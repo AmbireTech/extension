@@ -18,7 +18,7 @@ const TokensEmptyState = ({ searchValue, dashboardNetworkFilterName, children }:
 
   return (
     <View style={[flexbox.alignCenter, spacings.pv]}>
-      <Text testID="no-tokens-text" fontSize={16} weight="medium">
+      <Text type="rowTitle" testID="no-tokens-text">
         {!searchValue && !dashboardNetworkFilterName && t("You don't have any tokens yet.")}
         {!searchValue &&
           dashboardNetworkFilterName &&

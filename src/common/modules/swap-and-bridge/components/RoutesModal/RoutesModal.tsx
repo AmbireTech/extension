@@ -103,7 +103,7 @@ const RoutesModal = ({
   // Fills the empty space left of the provider logo, aligned with the route details labels
   const providerLabel = useMemo(
     () => (
-      <Text fontSize={12} weight="medium" appearance="secondaryText">
+      <Text type="caption" appearance="secondaryText">
         {t('Provider')}
       </Text>
     ),
@@ -178,8 +178,7 @@ const RoutesModal = ({
       >
         <View style={[flexbox.center, spacings.pv]}>
           <Text
-            fontSize={14}
-            weight="medium"
+            type="label"
             color={theme.linkText}
             style={{
               textAlign: 'center',

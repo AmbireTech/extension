@@ -13,8 +13,6 @@ import flexbox from '@common/styles/utils/flexbox'
 
 import getStyles from './styles'
 
-const NAME_TEXT_PROPS = { weight: 'medium' } as const
-
 type Props = {
   account: Account
   index: number
@@ -85,7 +83,6 @@ const AccountPersonalizeCard = ({
                 name={value}
                 onSave={handleSaveName}
                 testID={`edit-name-field-${index}`}
-                textProps={NAME_TEXT_PROPS}
                 disabled={disableEdit}
                 subtitle={addressLine}
               />

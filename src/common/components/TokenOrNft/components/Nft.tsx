@@ -12,7 +12,7 @@ import {
   AddressActionsInfoIcon,
   AddressActionsTooltip
 } from '@common/components/HumanizerAddress/components/BaseAddress/AddressActions'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import { isWeb } from '@common/config/env'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -20,7 +20,7 @@ import { getVisibleNftName, getVisibleNftTokenId } from '@common/utils/nft'
 
 interface Props {
   tokenId: bigint
-  textSize?: number
+  textType?: TextType
   iconSize?: number
   iconPosition?: 'left' | 'right'
   network: Network
@@ -34,7 +34,7 @@ interface Props {
 const Nft: FC<Props> = ({
   address,
   tokenId,
-  textSize = 16,
+  textType = 'rowTitle',
   iconSize = 20,
   iconPosition = 'left',
   network,
@@ -115,7 +115,7 @@ const Nft: FC<Props> = ({
         {/* Only the collection name shrinks in narrow containers, the id never gets cut off */}
         <View style={{ flexShrink: 1, minWidth: 0 }}>
           <HumanizerAddress
-            fontSize={textSize}
+            type={textType}
             address={address}
             highestPriorityAlias={visibleCollectionName}
             chainId={network.chainId}
@@ -123,7 +123,7 @@ const Nft: FC<Props> = ({
             hideActions
           />
         </View>
-        <Text fontSize={textSize} weight="medium" numberOfLines={1} style={{ flexShrink: 0 }}>
+        <Text type={textType} weight="medium" numberOfLines={1} style={{ flexShrink: 0 }}>
           {` ${visibleTokenId}`}
         </Text>
         {/* Rendered here instead of by HumanizerAddress so the info icon comes after the id */}

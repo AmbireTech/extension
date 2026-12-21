@@ -146,10 +146,7 @@ const ActionFooter = ({
             {!!resolveButtonShortText && (
               // An invisible copy of the full text tells whether it fits on one row
               <View pointerEvents="none" style={RESOLVE_TEXT_MEASURE_STYLE}>
-                <Text
-                  onTextLayout={handleResolveTextLayout}
-                  style={[buttonStyles.buttonText, buttonStyles.buttonTextStylesSizeLarge]}
-                >
+                <Text onTextLayout={handleResolveTextLayout} style={buttonStyles.buttonText}>
                   {resolveButtonText}
                 </Text>
               </View>

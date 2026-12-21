@@ -84,12 +84,10 @@ const CustomHDPathBottomSheet: FC<Props> = ({
       style={SHEET_STYLE}
     >
       <SheetHeaderRow>
-        <Text fontSize={20} weight="semiBold">
-          {t('Custom address HD path')}
-        </Text>
+        <Text type="title">{t('Custom address HD path')}</Text>
       </SheetHeaderRow>
       <View style={OPTIONS_STYLE}>
-        <Text fontSize={14} appearance="secondaryText" style={OPTIONS_LABEL_STYLE}>
+        <Text type="label" appearance="secondaryText" style={OPTIONS_LABEL_STYLE}>
           {t('Select HD path')}
         </Text>
         <View
@@ -125,16 +123,14 @@ const CustomHDPathBottomSheet: FC<Props> = ({
                   }
                 ]}
               >
-                <Text fontSize={14} weight="medium">
-                  {option.label}
-                </Text>
+                <Text type="rowTitle">{option.label}</Text>
               </Pressable>
             )
           })}
         </View>
 
         {!!options.find((o) => o.value === selectedOption.value)?.description && (
-          <Text fontSize={14} appearance="secondaryText" style={OPTIONS_HINT_STYLE}>
+          <Text type="caption" appearance="secondaryText" style={OPTIONS_HINT_STYLE}>
             {options.find((o) => o.value === selectedOption.value)?.description}
           </Text>
         )}

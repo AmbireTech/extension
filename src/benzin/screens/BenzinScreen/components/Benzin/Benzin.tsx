@@ -167,15 +167,12 @@ const Benzin = ({
     if (state?.isNetworkNotFound) {
       return (
         <View style={[spacings.pv, spacings.ph, flexbox.center, flexbox.flex1]}>
-          <Text fontSize={24} style={spacings.mbMi} weight="semiBold">
+          <Text type="hero" style={spacings.mbMi}>
             Network not supported
           </Text>
-          <Text fontSize={16}>
-            The network with chainId{' '}
-            <Text fontSize={16} weight="medium">
-              {state.bigintChainId.toString()}
-            </Text>{' '}
-            is not supported.
+          <Text>
+            The network with chainId <Text type="label">{state.bigintChainId.toString()}</Text> is
+            not supported.
           </Text>
         </View>
       )
@@ -183,15 +180,12 @@ const Benzin = ({
 
     return (
       <View style={[spacings.pv, spacings.ph, flexbox.center, flexbox.flex1]}>
-        <Text fontSize={24} style={spacings.mbMi} weight="semiBold">
+        <Text type="hero" style={spacings.mbMi}>
           Error loading transaction
         </Text>
-        <Text fontSize={16}>
-          Invalid url params. Make sure{' '}
-          <Text fontSize={16} weight="medium">
-            chainId and txnId/userOpHash
-          </Text>{' '}
-          are provided.
+        <Text>
+          Invalid url params. Make sure <Text type="label">chainId and txnId/userOpHash</Text> are
+          provided.
         </Text>
       </View>
     )

@@ -122,12 +122,7 @@ const Collections: FC<Props> = ({ openTab, initTab, networks, dashboardNetworkFi
 
       if (item === 'empty') {
         return (
-          <Text
-            testID="no-collectibles-text"
-            fontSize={16}
-            weight="medium"
-            style={styles.noCollectibles}
-          >
+          <Text type="rowTitle" testID="no-collectibles-text" style={styles.noCollectibles}>
             {!searchValue &&
               !dashboardNetworkFilterName &&
               t("You don't have any collectibles (NFTs) yet.")}

@@ -11,7 +11,6 @@ import { getUiType } from '@common/utils/uiType'
 
 interface Props {
   timestamp: SubmittedAccountOp['timestamp']
-  fontSize?: number
   iconSize?: number
   chainId: bigint
   numberOfLines?: 1 | 2
@@ -19,13 +18,7 @@ interface Props {
 
 const { isPopup } = getUiType()
 
-const SubmittedOn = ({
-  timestamp,
-  fontSize = 14,
-  iconSize = 32,
-  chainId,
-  numberOfLines = 2
-}: Props) => {
+const SubmittedOn = ({ timestamp, iconSize = 32, chainId, numberOfLines = 2 }: Props) => {
   const { t } = useTranslation()
   const date = new Date(timestamp)
 
@@ -38,24 +31,15 @@ const SubmittedOn = ({
         numberOfLines === 1 && flexbox.alignCenter
       ]}
     >
-      <Text
-        fontSize={fontSize}
-        appearance="secondaryText"
-        weight="semiBold"
-        style={{
-          display: 'flex',
-          ...flexbox.alignCenter,
-          ...flexbox.directionRow,
-          ...spacings.mbMi
-        }}
-      >
-        {t('Submitted ')}
+      {/* A row, not a Text: the badge is a view, which sits on the text's baseline inside a Text on iOS */}
+      <View style={[flexbox.alignCenter, flexbox.directionRow, spacings.mbMi]}>
+        <Text type="label" appearance="secondaryText">
+          {t('Submitted ')}
+        </Text>
 
         <NetworkBadge
           chainId={chainId}
           withOnPrefix
-          fontSize={fontSize}
-          weight="semiBold"
           style={{
             ...spacings.pv0,
             ...spacings.pl0,
@@ -73,10 +57,10 @@ const SubmittedOn = ({
             return networkName
           }}
         />
-      </Text>
+      </View>
 
       {date.toString() !== 'Invalid Date' && (
-        <Text fontSize={fontSize} appearance="secondaryText" style={spacings.mrTy}>
+        <Text appearance="secondaryText" style={spacings.mrTy}>
           {`${date.toLocaleDateString()} (${date.toLocaleTimeString()})`}
         </Text>
       )}

@@ -69,7 +69,7 @@ const SpeedUpStatus = ({ sentAt, isCompleted, isCancel }: Props) => {
           color={theme.successDecorative}
           style={spacings.mrTy}
         />
-        <Text fontSize={12} appearance="successText" numberOfLines={1}>
+        <Text type="caption" appearance="successText" numberOfLines={1}>
           {isCancel
             ? t('Completed · it can no longer be canceled')
             : t('Completed · no need to speed up')}
@@ -89,7 +89,7 @@ const SpeedUpStatus = ({ sentAt, isCompleted, isCancel }: Props) => {
           { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.warningDecorative }
         ]}
       />
-      <Text fontSize={12} appearance="warningText" numberOfLines={1}>
+      <Text type="caption" appearance="warningText" numberOfLines={1}>
         {statusText}
       </Text>
     </View>

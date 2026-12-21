@@ -35,7 +35,6 @@ const getStyles = () =>
     pendingWithdrawalDescription: {
       ...spacings.mt,
       maxWidth: 460,
-      lineHeight: 20,
       textAlign: 'center'
     },
     missingDetailsForm: {

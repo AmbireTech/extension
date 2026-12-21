@@ -10,13 +10,12 @@ import flexbox from '@common/styles/utils/flexbox'
 type Props = {
   label: string
   onPress: () => void | Promise<void>
-  textSize: number
   iconSize: number
   Icon: FC<SvgProps>
   testID?: string
 }
 
-const FooterActionLink: FC<Props> = ({ label, onPress, textSize, iconSize, Icon, testID }) => {
+const FooterActionLink: FC<Props> = ({ label, onPress, iconSize, Icon, testID }) => {
   const { theme } = useTheme()
   const [bindHover, hoverStyle, isHovered] = useCustomHover({
     property: 'opacity',
@@ -34,9 +33,8 @@ const FooterActionLink: FC<Props> = ({ label, onPress, textSize, iconSize, Icon,
     >
       <Text
         testID={testID}
-        fontSize={textSize}
+        type="caption"
         color={isHovered ? theme.primaryText : theme.secondaryText}
-        weight="medium"
         style={spacings.mrMi}
         underline
       >

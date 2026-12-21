@@ -238,10 +238,10 @@ const AddressInput: React.FC<Props> = ({
                     >
                       <Text style={{ flexShrink: 1 }} numberOfLines={1}>
                         <Text
+                          type="caption"
                           style={{
                             flex: 1
                           }}
-                          fontSize={12}
                           appearance="secondaryText"
                           numberOfLines={1}
                           ellipsizeMode="head"

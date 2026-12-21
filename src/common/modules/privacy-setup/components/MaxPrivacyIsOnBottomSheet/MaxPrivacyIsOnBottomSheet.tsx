@@ -48,10 +48,10 @@ const MaxPrivacyIsOnBottomSheet: FC<Props> = ({ sheetRef, closeBottomSheet, onCl
             style={{ position: 'absolute', right: 0, bottom: 0 }}
           />
         </PrivacyIconCircle>
-        <Text fontSize={14} appearance="secondaryText" style={text.center}>
+        <Text appearance="secondaryText" style={text.center}>
           {t('Only Ethereum and nothing else is on.')}
         </Text>
-        <Text fontSize={14} appearance="secondaryText" style={text.center}>
+        <Text appearance="secondaryText" style={text.center}>
           {t('Change it any time in Settings › Privacy.')}
         </Text>
       </View>

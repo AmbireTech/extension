@@ -15,7 +15,7 @@ import spacings, { ICON_TEXT_GAP } from '@common/styles/spacings'
 import { BORDER_RADIUS_NOTICE } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
 
-import Text, { TextWeight } from '../Text'
+import Text, { isViewElement, TEXT_TYPES, TextWeight } from '../Text'
 
 type AlertType = 'error' | 'warning' | 'success' | 'info'
 
@@ -53,11 +53,10 @@ const ICON_MAP = {
   info: InfoIcon
 }
 
-/** The inline notice's padding, text and icon sizes, from the design */
-const NOTICE_FONT_SIZE = 14
-const NOTICE_LINE_HEIGHT = 18
+/** The inline notice's line (its text is body text) and icon sizes, from the design */
+const NOTICE_LINE_HEIGHT = TEXT_TYPES.body.lineHeight
 const NOTICE_ICON_SIZE = 20
-// The icon is a bit taller than a line, so it sits centered on the first line
+// Centers the icon on the first line, for when it is taller than a line
 const ICON_ALIGNED_STYLE: ViewStyle = { marginTop: (NOTICE_LINE_HEIGHT - NOTICE_ICON_SIZE) / 2 }
 
 /** The type of the alert a text is in, so `Alert.Text` takes its color without being told */
@@ -71,20 +70,13 @@ interface AlertTextProps extends TextProps {
   underline?: boolean
 }
 
-/** Text in the notice's size and in its type's color, for content an alert's `text` can't hold */
+/** Body text in the notice's type's color, for content an alert's `text` can't hold */
 const AlertText: React.FC<AlertTextProps> = ({ children, type, style, ...rest }) => {
   const { theme } = useTheme()
   const alertType = useContext(AlertTypeContext)
 
   return (
-    <Text
-      selectable
-      fontSize={NOTICE_FONT_SIZE}
-      weight="regular"
-      color={theme[`${type ?? alertType}Text`]}
-      style={[{ lineHeight: NOTICE_LINE_HEIGHT }, style]}
-      {...rest}
-    >
+    <Text selectable color={theme[`${type ?? alertType}Text`]} style={style} {...rest}>
       {children}
     </Text>
   )
@@ -147,7 +139,8 @@ const Alert = ({
     />
   )
 
-  const titleContent = !!title && <AlertText weight="semiBold">{title}</AlertText>
+  const titleContent =
+    !!title && (isViewElement(title) ? title : <AlertText weight="medium">{title}</AlertText>)
   const textContent = !!text && (typeof text === 'string' ? <AlertText>{text}</AlertText> : text)
   const textBelowTitle = !!titleContent && !!textContent && (
     <View style={spacings.mtMi}>{textContent}</View>

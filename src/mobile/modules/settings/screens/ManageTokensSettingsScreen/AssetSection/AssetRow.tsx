@@ -86,8 +86,7 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
         <View style={[flexbox.flex1, spacings.mlTy]}>
           <Text
             testID={isCollection ? 'hidden-nft-name' : 'hidden-token-name'}
-            fontSize={14}
-            weight="medium"
+            type="rowTitle"
             numberOfLines={1}
           >
             {label}
@@ -95,8 +94,8 @@ const AssetRow: FC<Props> = ({ asset, standard }) => {
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
             <NetworkIcon size={16} id={chainId.toString()} style={spacings.mrMi} />
             <Text
+              type="rowSubtitle"
               testID={isCollection ? 'hidden-nft-network' : 'hidden-token-network'}
-              fontSize={12}
               appearance="secondaryText"
               numberOfLines={1}
             >

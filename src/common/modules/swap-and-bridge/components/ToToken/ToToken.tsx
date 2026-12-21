@@ -217,9 +217,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
           label: (
             <>
               <Text
-                fontSize={14}
                 appearance="secondaryText"
-                weight="medium"
                 dataSet={canActivateSafe ? undefined : { tooltipId }}
                 style={flexbox.flex1}
                 numberOfLines={1}
@@ -315,10 +313,10 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
               { borderTopWidth: 1, borderTopColor: theme.separator }
             ]}
           >
-            <Text fontSize={12} weight="medium" appearance="secondaryText" style={spacings.mbMi}>
+            <Text type="caption" weight="medium" appearance="secondaryText" style={spacings.mbMi}>
               {t('Not activated yet')}
             </Text>
-            <Text fontSize={12} appearance="tertiaryText" numberOfLines={2}>
+            <Text type="caption" appearance="tertiaryText" numberOfLines={2}>
               {t(
                 'Your Safe account needs a one-time activation on these networks before it can receive tokens there.'
               )}
@@ -417,7 +415,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
           hasBalanceRow ? spacings.mbMi : spacings.mb
         ]}
       >
-        <Text appearance="secondaryText" fontSize={14} weight="medium" style={spacings.mbSm}>
+        <Text type="label" appearance="secondaryText" style={spacings.mbSm}>
           {t('You receive')}
         </Text>
         <View style={isWeb ? styles.networkColumn : undefined}>
@@ -457,10 +455,9 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
               />
               <Text
                 testID="max-available-amount"
+                type="caption"
                 numberOfLines={1}
-                fontSize={12}
                 style={spacings.mlMi}
-                weight="medium"
                 appearance="tertiaryText"
                 ellipsizeMode="tail"
                 color={simulationFailed ? theme.warningDecorative : theme.tertiaryText}
@@ -475,9 +472,8 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
           )}
           {hasUsdValue && (
             <Text
-              fontSize={12}
+              type="caption"
               color={themeType === THEME_TYPES.DARK ? theme.linkText : theme.primaryAccent}
-              weight="medium"
               testID="switch-currency-sab"
               style={{ marginLeft: 'auto' }}
             >
@@ -505,8 +501,7 @@ const ToToken: FC<Props> = ({ simulationFailed, disabled = false, openProviderSe
         >
           {isReadyToDisplayAmounts ? (
             <Text
-              fontSize={20}
-              weight="medium"
+              type="title"
               numberOfLines={1}
               ellipsizeMode="tail"
               appearance={

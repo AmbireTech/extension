@@ -45,11 +45,11 @@ const PendingRequestsBadge = ({ count }: Props) => {
           }
         ]}
       >
-        <Text fontSize={10} weight="semiBold" color={theme.warningText}>
+        <Text type="badge" color={theme.warningText}>
           {count}
         </Text>
       </View>
-      <Text fontSize={12} weight="medium" color={theme.warningText}>
+      <Text type="badge" color={theme.warningText}>
         {t('Pending')}
       </Text>
     </Badge>

@@ -4,7 +4,7 @@ import { ColorValue, Pressable, TextStyle, View, ViewStyle } from 'react-native'
 import formatDecimals from '@ambire-common/utils/formatDecimals/formatDecimals'
 import LoadingPulse from '@common/components/LoadingPulse'
 import SkeletonLoader from '@common/components/SkeletonLoader'
-import Text from '@common/components/Text'
+import Text, { TEXT_TYPES } from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import { getPillRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -15,8 +15,8 @@ import { privateValue } from '@common/utils/ui'
 const ROBOTO_TEXT_BOX_RATIO = 2400 / 2048
 /** How far above the middle of its text box the middle of a Roboto digit sits */
 const ROBOTO_DIGIT_OFFSET_RATIO = (2400 / 2 - (1900 - 1456 / 2)) / 2048
-const DOLLARS_FONT_SIZE = 38
-const CENTS_FONT_SIZE = 20
+const DOLLARS_FONT_SIZE = TEXT_TYPES.bigNumber.fontSize
+const CENTS_FONT_SIZE = TEXT_TYPES.heading.fontSize
 
 // Shared so both the balance amount and its skeleton have the same height;
 // otherwise showing/hiding the refresh button next to it causes a layout shift.
@@ -82,9 +82,7 @@ const DashboardBalance: React.FC<Props> = ({
   const amount = (
     <Pressable testID={testID} onPress={onPress} style={AMOUNT_STYLE}>
       <Text
-        fontSize={DOLLARS_FONT_SIZE}
-        shouldScale={false}
-        weight="number_bold"
+        type="bigNumber"
         style={DOLLARS_STYLE}
         color={color}
         testID="total-portfolio-amount-integer"
@@ -94,13 +92,7 @@ const DashboardBalance: React.FC<Props> = ({
       {totalAmount < THRESHOLD_AMOUNT_TO_HIDE_BALANCE_DECIMALS &&
         !isPrivacyModeEnabled &&
         typeof decimalPart === 'string' && (
-          <Text
-            fontSize={CENTS_FONT_SIZE}
-            shouldScale={false}
-            weight="number_bold"
-            color={color}
-            style={CENTS_STYLE}
-          >
+          <Text type="heading" weight="number_bold" color={color} style={CENTS_STYLE}>
             {t('.')}
             {decimalPart}
           </Text>

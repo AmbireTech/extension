@@ -68,11 +68,11 @@ const SpeedUpFeeComparison = ({ token, originalAmount, newAmount }: Props) => {
       ]}
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, { flexShrink: 1 }]}>
-        <Text fontSize={12} appearance="secondaryText" numberOfLines={1} style={spacings.mrMi}>
+        <Text type="caption" appearance="secondaryText" numberOfLines={1} style={spacings.mrMi}>
           {t('Original fee')}
         </Text>
         <Text
-          fontSize={12}
+          type="caption"
           appearance="secondaryText"
           numberOfLines={1}
           style={{ textDecorationLine: 'line-through' }}
@@ -93,7 +93,7 @@ const SpeedUpFeeComparison = ({ token, originalAmount, newAmount }: Props) => {
             }
           ]}
         >
-          <Text fontSize={12} weight="medium" appearance="infoText" numberOfLines={1}>
+          <Text type="badge" appearance="infoText" numberOfLines={1}>
             {increaseText}
           </Text>
         </View>

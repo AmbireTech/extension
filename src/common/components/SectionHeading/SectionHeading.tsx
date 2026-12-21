@@ -4,7 +4,7 @@ import { TextStyle } from 'react-native'
 import Text from '@common/components/Text'
 import spacings from '@common/styles/spacings'
 
-const HEADING_STYLE: TextStyle = { ...spacings.ph, lineHeight: 18 }
+const HEADING_STYLE: TextStyle = { ...spacings.ph }
 
 interface Props {
   /** Sentence case, never uppercase */
@@ -15,8 +15,7 @@ interface Props {
 /** The heading over a group of rows or cards, 16 in like the rows' text */
 const SectionHeading = ({ children, style }: Props) => (
   <Text
-    fontSize={14}
-    weight="medium"
+    type="sectionHeading"
     appearance="secondaryText"
     role="heading"
     style={[HEADING_STYLE, style]}

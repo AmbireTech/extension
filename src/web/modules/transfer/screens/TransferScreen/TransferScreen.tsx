@@ -583,7 +583,7 @@ const TransferScreen = ({ isTopUpScreen }: { isTopUpScreen?: boolean }) => {
       >
         {submittedAccountOp?.status === AccountOpStatus.BroadcastedButNotConfirmed && (
           <InProgress title={isTopUp ? t('Confirming your top-up') : t('Confirming your transfer')}>
-            <Text fontSize={16} weight="medium" appearance="secondaryText">
+            <Text type="rowTitle" appearance="secondaryText">
               {t('Almost there!')}
             </Text>
           </InProgress>

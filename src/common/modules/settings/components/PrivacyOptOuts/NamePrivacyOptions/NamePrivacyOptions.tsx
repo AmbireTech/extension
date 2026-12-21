@@ -28,9 +28,7 @@ const NamePrivacyOptions = () => {
       content={
         <View ref={targetRef} style={[flexbox.directionRow, flexbox.alignCenter]}>
           <PrivacyItemIconTile type="at" style={spacings.mrTy} />
-          <Text fontSize={14} weight="medium">
-            {t(SETTINGS_ITEMS.namePrivacy.title)}
-          </Text>
+          <Text type="rowTitle">{t(SETTINGS_ITEMS.namePrivacy.title)}</Text>
           {isHighlighted && <SettingsSearchHighlight onEnd={endHighlight} />}
         </View>
       }

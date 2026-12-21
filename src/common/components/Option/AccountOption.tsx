@@ -28,7 +28,7 @@ const AccountOption = ({ acc, withAvatar = true }: { acc: Account; withAvatar?: 
         />
       )}
       <View style={flexbox.flex1}>
-        <Text fontSize={14} weight="medium" style={{ lineHeight: 20 }} numberOfLines={1}>
+        <Text type="rowTitle" numberOfLines={1}>
           {acc.preferences.label}
         </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter]}>

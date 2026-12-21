@@ -72,7 +72,7 @@ const SettingsSearch: FC<SettingsSearchProps> = ({ children, style }) => {
   const resultRows = useMemo(() => {
     if (!results.length) {
       return (
-        <Text fontSize={14} appearance="secondaryText" style={styles.result}>
+        <Text appearance="secondaryText" style={styles.result}>
           {t('No settings found')}
         </Text>
       )

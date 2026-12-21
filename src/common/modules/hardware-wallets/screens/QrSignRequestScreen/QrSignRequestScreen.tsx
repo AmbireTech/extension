@@ -107,7 +107,7 @@ const QrSignRequestScreen = ({
       <View style={[flexbox.alignCenter, flexbox.flex1, { width: '100%' }]}>
         {qrCode}
         {transactionProgress ? (
-          <Text fontSize={14} weight="medium" style={spacings.mtSm}>
+          <Text style={spacings.mtSm}>
             {transactionProgress.current} / {transactionProgress.total}{' '}
             {transactionProgress.current <= 1 ? t('transaction signed') : t('transactions signed')}
           </Text>

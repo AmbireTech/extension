@@ -15,7 +15,7 @@ type InProgressProps = {
 const InProgress: FC<InProgressProps> = ({ title, children }) => (
   <>
     <View style={[flexbox.alignCenter]}>
-      <Text testID="confirming-your" fontSize={20} weight="medium" style={text.center}>
+      <Text type="title" testID="confirming-your" style={text.center}>
         {title}
       </Text>
       <View style={[{ width: 72, height: 72 }, flexbox.center, spacings.mbSm]}>

@@ -123,7 +123,7 @@ const CustomGasPriceInput = memo(
                 }
               ]}
             >
-              <Text weight="medium">{unitLabel}</Text>
+              <Text type="label">{unitLabel}</Text>
             </View>
           )
         }
@@ -137,7 +137,6 @@ const CustomGasPriceInput = memo(
         ]}
         inputStyle={{ flex: 1, height: 46, ...spacings.ph }}
         nativeInputStyle={{
-          fontSize: 14,
           color: theme.primaryText
         }}
       />
@@ -390,7 +389,7 @@ const CustomGasPrice = ({
         style={unavailableReason ? spacings.mbLg : spacings.mbTy}
       />
       {!unavailableReason && (
-        <Text fontSize={14} appearance="secondaryText" style={[spacings.mbLg, textStyles.center]}>
+        <Text appearance="secondaryText" style={[spacings.mbLg, textStyles.center]}>
           {t('Set gas values manually')}
         </Text>
       )}
@@ -455,7 +454,7 @@ const CustomGasPrice = ({
             disabledReason={t('Custom gas cannot be set for an EOA batch')}
           />
           {!!maxNetworkFeeText && (
-            <Text fontSize={14} appearance="secondaryText" testID="custom-gas-max-network-fee">
+            <Text appearance="secondaryText" testID="custom-gas-max-network-fee">
               {maxNetworkFeeText}
             </Text>
           )}

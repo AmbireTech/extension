@@ -4,17 +4,17 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import { IrCall } from '@ambire-common/libs/humanizer/interfaces'
-import Text from '@common/components/Text'
+import Text, { TextType } from '@common/components/Text'
 import { ICON_TEXT_GAP } from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 
 interface Props {
   call: IrCall
-  textSize: number
+  textType: TextType
   hasPadding?: boolean
 }
 
-const FallbackVisualization: FC<Props> = ({ call, textSize, hasPadding = true }) => {
+const FallbackVisualization: FC<Props> = ({ call, textType, hasPadding = true }) => {
   const { t } = useTranslation()
 
   return (
@@ -33,33 +33,22 @@ const FallbackVisualization: FC<Props> = ({ call, textSize, hasPadding = true })
       {call.to && (
         <>
           <Text
-            fontSize={textSize}
+            type={textType}
             appearance="successText"
             weight="semiBold"
             style={{ maxWidth: '100%' }}
           >
             {t(' Interacting with (to): ')}
           </Text>
-          <Text
-            fontSize={textSize}
-            appearance="secondaryText"
-            weight="regular"
-            style={{ maxWidth: '100%' }}
-            selectable
-          >
+          <Text type={textType} appearance="secondaryText" style={{ maxWidth: '100%' }} selectable>
             {` ${call.to} `}
           </Text>
         </>
       )}
-      <Text
-        fontSize={textSize}
-        appearance="successText"
-        weight="semiBold"
-        style={{ maxWidth: '100%' }}
-      >
+      <Text type={textType} appearance="successText" weight="semiBold" style={{ maxWidth: '100%' }}>
         {t(' Value to be sent (value): ')}
       </Text>
-      <Text selectable fontSize={textSize} appearance="secondaryText" weight="regular">
+      <Text selectable type={textType} appearance="secondaryText">
         {` ${formatUnits(call.value || '0x0', 18)} `}
       </Text>
     </View>

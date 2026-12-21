@@ -55,16 +55,16 @@ const KeystoreSetNewPasswordForm = () => {
         <View style={[flexbox.alignCenter, spacings.mbXl]}>
           <ShieldLockIcon />
         </View>
-        <Text fontSize={16} weight="semiBold" style={spacings.mbTy}>
+        <Text type="heading" style={spacings.mbTy}>
           {t('Your email is confirmed!')}
         </Text>
-        <Text fontSize={14} appearance="secondaryText" style={spacings.mbSm}>
+        <Text appearance="secondaryText" style={spacings.mbSm}>
           {t('To complete the email recovery process, please create a new extension password.')}
         </Text>
         <View style={[styles.currentEmailContainer, spacings.mbLg]}>
-          <Text style={text.center} fontSize={14} appearance="secondaryText">
+          <Text style={text.center} appearance="secondaryText">
             {t('The recovery email for current extension is')}{' '}
-            <Text appearance="primaryAccent" fontSize={14} weight="medium">
+            <Text appearance="primaryAccent" weight="medium">
               {email}
             </Text>
           </Text>

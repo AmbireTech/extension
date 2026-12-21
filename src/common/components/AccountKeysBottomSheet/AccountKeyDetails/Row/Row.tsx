@@ -36,10 +36,8 @@ const Row: FC<Props> = ({ rowKey, value, tooltip, suffix }) => {
   return (
     <View style={[flexbox.directionRow, flexbox.justifySpaceBetween, spacings.mbMi]}>
       {/* Never wraps, so that the value is the part that does */}
-      <Text fontSize={14} style={{ flexShrink: 0 }}>
-        {rowKey}:{' '}
-      </Text>
-      <Text fontSize={12} selectable weight="medium" style={VALUE_STYLE}>
+      <Text style={{ flexShrink: 0 }}>{rowKey}: </Text>
+      <Text type="caption" selectable style={VALUE_STYLE}>
         {value}
         {tooltip && (
           <>
@@ -57,7 +55,7 @@ const Row: FC<Props> = ({ rowKey, value, tooltip, suffix }) => {
           </>
         )}
         {suffix && (
-          <Text selectable fontSize={14} color={theme.infoDecorative} weight="semiBold">
+          <Text type="caption" selectable color={theme.infoDecorative} weight="semiBold">
             {suffix}
           </Text>
         )}

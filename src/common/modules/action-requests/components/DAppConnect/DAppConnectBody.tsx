@@ -149,8 +149,8 @@ const DAppConnectBody: FC<{
         <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifySpaceBetween]}>
           <View style={[flexbox.directionRow, flexbox.alignCenter]}>
             <Text
-              fontSize={14}
-              weight={isScamCheckerDisabled ? 'semiBold' : 'medium'}
+              type="rowTitle"
+              weight={isScamCheckerDisabled ? 'semiBold' : undefined}
               style={spacings.mr}
               appearance="secondaryText"
             >
@@ -195,12 +195,7 @@ const DAppConnectBody: FC<{
               )}
             />
           )}
-          {shouldOfferTrust && (
-            <TrustAppButton
-              onPress={() => onToggleTrust?.()}
-              fontSize={12 * responsiveSizeMultiplier}
-            />
-          )}
+          {shouldOfferTrust && <TrustAppButton onPress={() => onToggleTrust?.()} />}
           {isScamCheckerDisabled && (
             <Button
               type="primary"
@@ -226,8 +221,7 @@ const DAppConnectBody: FC<{
           <View style={spacings.ptTy}>
             {(!isScamCheckerDisabled || isImpersonating) && (
               <Text
-                fontSize={18 * responsiveSizeMultiplier}
-                weight="semiBold"
+                type="heading"
                 color={
                   isBlacklisted
                     ? theme.errorDecorative
@@ -235,34 +229,24 @@ const DAppConnectBody: FC<{
                       ? theme.primaryText
                       : theme.warningDecorative
                 }
-                style={[{ lineHeight: 18 * responsiveSizeMultiplier }, spacings.mbTy]}
+                style={spacings.mbTy}
               >
                 {isBlacklisted ? t('Potential danger!') : t('Warning!')}
               </Text>
             )}
             {isScamCheckerDisabled && (
-              <Text
-                fontSize={14 * responsiveSizeMultiplier}
-                appearance="secondaryText"
-                style={{ lineHeight: 18 * responsiveSizeMultiplier }}
-              >
+              <Text appearance="secondaryText">
                 {t('Activate the scam checker to check for scams.')}
               </Text>
             )}
             {isBlacklisted && (
               <Trans>
-                <Text
-                  fontSize={12 * responsiveSizeMultiplier}
-                  color={theme.errorDecorative}
-                  style={{ lineHeight: 18 * responsiveSizeMultiplier }}
-                >
+                <Text color={theme.errorDecorative}>
                   {
                     "This website didn't pass our safety checks. It might trick you into signing malicious transactions or asking you to reveal sensitive information. If you believe we have blocked it in error, please "
                   }
                   <Text
-                    fontSize={12 * responsiveSizeMultiplier}
                     color={theme.errorDecorative}
-                    style={{ lineHeight: 18 * responsiveSizeMultiplier }}
                     underline
                     onPress={() => openInTab({ url: 'https://help.ambire.com/en' })}
                   >
@@ -273,21 +257,13 @@ const DAppConnectBody: FC<{
             )}
             {isSuspiciousHosting && (
               <>
-                <Text
-                  fontSize={12 * responsiveSizeMultiplier}
-                  color={theme.warningDecorative}
-                  style={{ lineHeight: 18 * responsiveSizeMultiplier }}
-                >
+                <Text color={theme.warningDecorative}>
                   {t(
                     'This app is hosted on a shared platform commonly used for phishing. Be careful - do not connect unless you are certain you trust it.'
                   )}
                 </Text>
                 {!canBeTrustedByUser && (
-                  <Text
-                    fontSize={12 * responsiveSizeMultiplier}
-                    appearance="secondaryText"
-                    style={[spacings.ptTy, { lineHeight: 18 * responsiveSizeMultiplier }]}
-                  >
+                  <Text appearance="secondaryText" style={spacings.ptTy}>
                     {t(
                       'Anyone can publish an app at this address, so we cannot tell this app apart from the rest and you cannot mark it as trusted.'
                     )}
@@ -296,22 +272,16 @@ const DAppConnectBody: FC<{
               </>
             )}
             {hasFailedToGet && (
-              <Text
-                fontSize={14 * responsiveSizeMultiplier}
-                color={theme.warningDecorative}
-                style={{ lineHeight: 18 * responsiveSizeMultiplier }}
-              >
+              <Text color={theme.warningDecorative}>
                 {t("We couldn't check this domain for malicious activity. Proceed with caution.")}
               </Text>
             )}
             {isImpersonating && (
               <Text
-                fontSize={12 * responsiveSizeMultiplier}
                 color={theme.warningDecorative}
-                style={[
-                  (hasFailedToGet || isSuspiciousHosting || isScamCheckerDisabled) && spacings.ptTy,
-                  { lineHeight: 18 * responsiveSizeMultiplier }
-                ]}
+                style={
+                  (hasFailedToGet || isSuspiciousHosting || isScamCheckerDisabled) && spacings.ptTy
+                }
               >
                 {impersonationWarning}
               </Text>
@@ -320,11 +290,7 @@ const DAppConnectBody: FC<{
         )}
       </View>
       {!!websiteContentUpdate && (
-        <DAppWebsiteContentUpdate
-          id={id}
-          websiteContentUpdate={websiteContentUpdate}
-          responsiveSizeMultiplier={responsiveSizeMultiplier}
-        />
+        <DAppWebsiteContentUpdate id={id} websiteContentUpdate={websiteContentUpdate} />
       )}
       <DAppPermissions responsiveSizeMultiplier={responsiveSizeMultiplier} />
       {!(isBlacklisted || hasWarning) && (
@@ -333,8 +299,6 @@ const DAppConnectBody: FC<{
             opacity: 0.64,
             marginHorizontal: 'auto'
           }}
-          fontSize={14 * responsiveSizeMultiplier}
-          weight="medium"
           appearance="tertiaryText"
         >
           {t('Only connect with sites you trust')}

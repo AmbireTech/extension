@@ -68,11 +68,7 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
               >
                 <DappInteractionIcon interaction={interaction} />
                 <View style={{ flexShrink: 1, minWidth: 0 }}>
-                  <Text
-                    fontSize={14}
-                    weight="semiBold"
-                    numberOfLines={isNarrowWebLayout ? 1 : undefined}
-                  >
+                  <Text type="rowTitle" numberOfLines={isNarrowWebLayout ? 1 : undefined}>
                     {interaction.id === 'fallback:cancel'
                       ? t('Cancel')
                       : interaction.id === 'fallback:safeDeploy'
@@ -82,7 +78,7 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
                           : interaction.name}
                   </Text>
                   {interaction.nonce !== undefined && (
-                    <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+                    <Text type="caption" appearance="secondaryText" numberOfLines={1}>
                       {t('transaction with nonce {{nonce}}', {
                         nonce: interaction.nonce.toString()
                       })}
@@ -96,11 +92,7 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
                         isNarrowWebLayout && { minWidth: 0 }
                       ]}
                     >
-                      <Text
-                        fontSize={12}
-                        appearance="secondaryText"
-                        style={isNarrowWebLayout ? { lineHeight: 16 } : undefined}
-                      >
+                      <Text type="caption" appearance="secondaryText">
                         {t('to ')}
                       </Text>
                       {!!interaction.address && (
@@ -108,10 +100,10 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
                       )}
                       {!!interaction.description && (
                         <Text
-                          fontSize={12}
+                          type="caption"
                           appearance="secondaryText"
                           numberOfLines={isNarrowWebLayout ? 1 : undefined}
-                          style={isNarrowWebLayout ? { flexShrink: 1, lineHeight: 16 } : undefined}
+                          style={isNarrowWebLayout ? { flexShrink: 1 } : undefined}
                         >
                           {interaction.description}
                         </Text>
@@ -122,13 +114,13 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
                     !!interaction.token &&
                     interaction.amount !== undefined && (
                       <View style={[flexbox.alignCenter, flexbox.directionRow]}>
-                        <Text fontSize={12} appearance="secondaryText">
+                        <Text type="caption" appearance="secondaryText">
                           {t('with ')}
                         </Text>
                         <TokenOrNft
                           value={interaction.amount}
                           address={interaction.token}
-                          textSize={12}
+                          textType="caption"
                           chainId={submittedAccountOp.chainId}
                           tokenMarginRight={0}
                           tokenIconContainerSize={16}
@@ -162,7 +154,7 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
                 index < visibleBalanceChanges.length - 1 || hiddenBalanceChangesCount
                   ? spacings.mbTy
                   : null,
-                // Custom fontSize clears Text lineHeight; keep row height stable so amounts don't overlap.
+                // Keep the row height stable so amounts don't overlap.
                 isNarrowWebLayout && { minHeight: 18 }
               ]}
             >
@@ -170,22 +162,16 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
                 // NFTs are unique so the amount is always 1. Show only the sign
                 // to keep the direction visible (e.g. in NFT-for-token swaps)
                 <Text
-                  fontSize={12}
-                  weight="medium"
+                  type="caption"
                   appearance={change.balanceChange > 0n ? 'successText' : 'errorText'}
-                  style={isNarrowWebLayout ? { lineHeight: 16 } : undefined}
                 >
                   {change.balanceChange > 0n ? '+' : '-'}
                 </Text>
               ) : (
                 <Text
-                  fontSize={12}
-                  weight="medium"
+                  type="caption"
                   appearance={change.balanceChange > 0n ? 'successText' : 'errorText'}
-                  style={{
-                    cursor: 'pointer',
-                    ...(isNarrowWebLayout ? { lineHeight: 16 } : {})
-                  }}
+                  style={{ cursor: 'pointer' }}
                   dataSet={createGlobalTooltipDataSet({
                     id: getBalanceChangeTooltipId(change, submittedAccountOp),
                     content: getFullBalanceChangeAmount(change)
@@ -199,7 +185,7 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
                   <TokenOrNft
                     value={change.tokenId}
                     address={change.address}
-                    textSize={12}
+                    textType="caption"
                     chainId={change.chainId}
                     tokenMarginRight={0}
                     tokenIconContainerSize={16}
@@ -208,12 +194,7 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
                 </View>
               ) : (
                 <>
-                  <Text
-                    fontSize={12}
-                    weight="medium"
-                    appearance="secondaryText"
-                    style={[spacings.mlTy, isNarrowWebLayout && { lineHeight: 16 }]}
-                  >
+                  <Text type="caption" appearance="secondaryText" style={spacings.mlTy}>
                     {change.symbol}
                   </Text>
                   <BalanceChangeToken change={change} />
@@ -222,7 +203,7 @@ const SummaryPreview = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
             </View>
           ))}
           {!!hiddenBalanceChangesCount && (
-            <Text fontSize={12} appearance="secondaryText">
+            <Text type="caption" appearance="secondaryText">
               {t('+{{count}} more', { count: hiddenBalanceChangesCount })}
             </Text>
           )}

@@ -32,13 +32,7 @@ type Row = {
 const SKELETON_ROW_IDS = ['total', 'approved', 'deposits24h', 'withdrawals24h']
 
 const Label = React.memo(({ text }: { text: string }) => (
-  <Text
-    weight="medium"
-    fontSize={14}
-    appearance="secondaryText"
-    numberOfLines={1}
-    ellipsizeMode="tail"
-  >
+  <Text type="label" appearance="secondaryText" numberOfLines={1} ellipsizeMode="tail">
     {text}
   </Text>
 ))
@@ -97,11 +91,7 @@ const PrivacyPoolsPoolStats = ({
   }, [decimals, price, stats, symbol, t])
 
   if (chainPoolStats?.error)
-    return (
-      <Text fontSize={14} appearance="secondaryText">
-        {t('Could not load the numbers of this pool.')}
-      </Text>
-    )
+    return <Text appearance="secondaryText">{t('Could not load the numbers of this pool.')}</Text>
 
   // Only until the background has read the network, which this screen is reached after
   if (!chainPoolStats)
@@ -137,7 +127,7 @@ const PrivacyPoolsPoolStats = ({
           <View style={[flexbox.alignEnd, spacings.mlSm]}>
             <Label text={value} />
             {!!subValue && (
-              <Text fontSize={12} appearance="tertiaryText" weight="medium" numberOfLines={1}>
+              <Text type="caption" appearance="tertiaryText" numberOfLines={1}>
                 {subValue}
               </Text>
             )}

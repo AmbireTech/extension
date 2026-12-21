@@ -137,7 +137,7 @@ const DeFiPosition: FC<Props> = ({
             { minWidth: 0, flexShrink: 1 }
           ]}
         >
-          <Text fontSize={14} weight="semiBold" style={{ flexShrink: 0 }}>
+          <Text type="label" style={{ flexShrink: 0 }}>
             {name}
           </Text>
           {!!positionIndex && (
@@ -147,7 +147,7 @@ const DeFiPosition: FC<Props> = ({
               style={[{ flex: 1, minWidth: 0, flexShrink: 1 }, spacings.mlMi, spacings.mrTy]}
             >
               <Text
-                fontSize={12}
+                type="caption"
                 appearance="secondaryText"
                 selectable
                 numberOfLines={1}
@@ -166,7 +166,7 @@ const DeFiPosition: FC<Props> = ({
             />
           )}
         </View>
-        <Text fontSize={14} weight="semiBold" style={[spacings.ml, { flexShrink: 0 }]}>
+        <Text type="rowTitle" style={[spacings.ml, { flexShrink: 0 }]}>
           {formattedBalance || '$-'}
         </Text>
       </View>

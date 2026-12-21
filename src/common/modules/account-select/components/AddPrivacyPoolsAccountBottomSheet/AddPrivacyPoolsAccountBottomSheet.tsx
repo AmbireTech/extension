@@ -95,7 +95,7 @@ const AddPrivacyPoolsAccountBottomSheet = ({
         FooterComponent={footer}
       >
         <ModalHeader handleClose={closeBottomSheet} title={t('Add a Privacy Pools account')} />
-        <Text fontSize={14} appearance="secondaryText" style={spacings.mbLg}>
+        <Text appearance="secondaryText" style={spacings.mbLg}>
           {t(
             'A Privacy Pools account keeps your funds private. It is created from one of your recovery phrases, one account per phrase, and that phrase is the only way to recover it.'
           )}
@@ -108,8 +108,7 @@ const AddPrivacyPoolsAccountBottomSheet = ({
             <View key={seed.id} style={[styles.seedRow, hasAccount && styles.seedRowWithAccount]}>
               <View style={[flexbox.flex1, flexbox.alignStart, spacings.mrSm]}>
                 <Text
-                  fontSize={16}
-                  weight="medium"
+                  type="rowTitle"
                   appearance={hasAccount ? 'secondaryText' : 'primaryText'}
                   numberOfLines={1}
                 >
@@ -120,12 +119,7 @@ const AddPrivacyPoolsAccountBottomSheet = ({
                 )}
               </View>
               {hasAccount ? (
-                <Text
-                  fontSize={16}
-                  weight="medium"
-                  appearance="secondaryText"
-                  style={spacings.phSm}
-                >
+                <Text type="rowTitle" appearance="secondaryText" style={spacings.phSm}>
                   {t('Already added')}
                 </Text>
               ) : (
@@ -135,7 +129,6 @@ const AddPrivacyPoolsAccountBottomSheet = ({
                   size="small"
                   type="secondary"
                   style={styles.addButton}
-                  textStyle={styles.addButtonText}
                   hasBottomSpacing={false}
                   onPress={() => handleAdd(seed)}
                 />

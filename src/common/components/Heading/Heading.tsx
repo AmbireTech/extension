@@ -8,7 +8,7 @@ import styles from './styles'
 interface Props extends TextProps {}
 
 const Heading = ({ children, ...rest }: Props) => (
-  <Text style={styles.text} {...rest}>
+  <Text type="title" style={styles.text} {...rest}>
     {children}
   </Text>
 )

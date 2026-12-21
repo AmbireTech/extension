@@ -115,7 +115,7 @@ const TokenAndAmountSelector: FC<Props> = ({
       <View style={[styles.outerContainer, isError && styles.outerContainerError]}>
         <ItemPanel style={{ ...styles.container, ...(isError ? styles.containerError : {}) }}>
           {!!label && !isLabelInline && (
-            <Text appearance="secondaryText" fontSize={14} weight="medium" style={spacings.mbSm}>
+            <Text type="label" appearance="secondaryText" style={spacings.mbSm}>
               {label}
             </Text>
           )}
@@ -123,9 +123,8 @@ const TokenAndAmountSelector: FC<Props> = ({
             <View style={styles.labelAndBalance}>
               {!!label && isLabelInline && (
                 <Text
+                  type="label"
                   appearance="secondaryText"
-                  fontSize={14}
-                  weight="medium"
                   numberOfLines={1}
                   style={spacings.mrSm}
                 >
@@ -153,9 +152,8 @@ const TokenAndAmountSelector: FC<Props> = ({
                 {({ hovered }: PressableStateWithHover) => (
                   <>
                     <Text
-                      fontSize={12}
+                      type="caption"
                       color={theme.secondaryText}
-                      weight="medium"
                       numberOfLines={1}
                       ellipsizeMode="tail"
                       style={styles.switchAmountFieldModeValue}
@@ -204,8 +202,6 @@ const TokenAndAmountSelector: FC<Props> = ({
                   precision={precision}
                   disabled={disabled}
                   inputTestId={testIDs?.amount}
-                  // Matches the received amount ToToken renders right below it on Swap & Bridge
-                  fontSize={20}
                 />
                 {!!amountAccessory && <View style={styles.amountAccessory}>{amountAccessory}</View>}
               </View>
@@ -251,7 +247,7 @@ const TokenAndAmountSelector: FC<Props> = ({
       </View>
       {!!message?.text && (
         <Text
-          fontSize={12}
+          type="caption"
           style={styles.message}
           appearance={isInfo ? 'secondaryText' : isWarning ? 'warningText' : 'errorText'}
         >

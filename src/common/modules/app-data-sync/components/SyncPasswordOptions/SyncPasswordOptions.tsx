@@ -18,11 +18,9 @@ type ToggleRowProps = {
 const ToggleRow = ({ label, description, isOn, onToggle }: ToggleRowProps) => (
   <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtSm]}>
     <View style={[flexbox.flex1, spacings.prSm]}>
-      <Text fontSize={14} weight="medium">
-        {label}
-      </Text>
+      <Text type="rowTitle">{label}</Text>
       {!!description && (
-        <Text fontSize={12} appearance="secondaryText">
+        <Text type="rowSubtitle" appearance="secondaryText">
           {description}
         </Text>
       )}

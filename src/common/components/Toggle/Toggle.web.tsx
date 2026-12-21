@@ -77,7 +77,7 @@ const Toggle: React.FC<ToggleProps> = ({
         </div>
       </div>
       {!!label && (
-        <Text style={styles.label} fontSize={12} weight="medium" {...labelProps}>
+        <Text style={styles.label} {...labelProps}>
           {label}
         </Text>
       )}

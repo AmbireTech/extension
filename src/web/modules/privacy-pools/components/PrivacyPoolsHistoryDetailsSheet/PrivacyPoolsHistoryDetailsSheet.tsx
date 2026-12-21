@@ -151,9 +151,7 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
   const renderRow = (label: string, value: ReactNode, testID: string, labelTooltip?: string) => (
     <View style={[styles.modalStepRow, spacings.mbSm]} testID={testID}>
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mrSm]}>
-        <Text appearance="tertiaryText" weight="medium">
-          {label}
-        </Text>
+        <Text appearance="tertiaryText">{label}</Text>
         {!!labelTooltip && (
           <InfoIcon
             width={16}
@@ -202,12 +200,7 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
         {renderRow(
           t(AMOUNT_LABELS[entry.type]),
           <>
-            <Text
-              fontSize={14}
-              weight="medium"
-              appearance={isIncoming ? 'successText' : 'errorText'}
-              selectable
-            >
+            <Text type="label" appearance={isIncoming ? 'successText' : 'errorText'} selectable>
               {`${isIncoming ? '+' : '-'}${fullAmount} ${symbol}`}
             </Text>
             <View style={spacings.mlTy}>
@@ -233,7 +226,7 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
         {!!reviewStatus &&
           renderRow(
             t('Verification'),
-            <Text fontSize={14} weight="medium" appearance={reviewStatus.appearance}>
+            <Text type="label" appearance={reviewStatus.appearance}>
               {reviewStatus.text}
             </Text>,
             'privacy-pools-history-review'
@@ -253,7 +246,7 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
           <>
             {/* Approximate: worked out from nearby blocks, without asking the network about this
             transaction, so it may be a few minutes off */}
-            <Text fontSize={14} appearance="secondaryText" style={{ flexShrink: 1 }}>
+            <Text appearance="secondaryText" style={{ flexShrink: 1 }}>
               {t('≈ {{date}} on {{network}}', { date: submittedDate, network: network.name })}
             </Text>
             <NetworkIcon id={entry.chainId} size={20} style={spacings.mlMi} />
@@ -264,9 +257,7 @@ const PrivacyPoolsHistoryDetailsSheet: FC<Props> = ({
           renderRow(
             t('Transaction hash'),
             <>
-              <Text fontSize={14} appearance="secondaryText">
-                {getTruncatedTxnHash(entry.txnId)}
-              </Text>
+              <Text appearance="secondaryText">{getTruncatedTxnHash(entry.txnId)}</Text>
               {renderCopyButton(entry.txnId)}
             </>,
             'privacy-pools-history-hash'

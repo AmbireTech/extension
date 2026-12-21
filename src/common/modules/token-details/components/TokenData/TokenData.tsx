@@ -42,13 +42,7 @@ type Row = {
 
 const Label = memo(({ label }: { label: string }) => {
   return (
-    <Text
-      weight="medium"
-      fontSize={14}
-      appearance="secondaryText"
-      numberOfLines={1}
-      ellipsizeMode="tail"
-    >
+    <Text type="label" appearance="secondaryText" numberOfLines={1} ellipsizeMode="tail">
       {label}
     </Text>
   )
@@ -192,7 +186,7 @@ const TokenData: FC<Props> = ({ token, hideContractAddress, children }) => {
             websiteAnimStyle
           ]}
         >
-          <Text fontSize={14} weight="medium" appearance="secondaryText">
+          <Text type="label" appearance="secondaryText">
             {t('Website')}
           </Text>
           <View

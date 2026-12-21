@@ -50,7 +50,7 @@ const SpeedUpHistory = ({ submittedAccountOp }: { submittedAccountOp: SubmittedA
         { borderTopWidth: 1, borderTopColor: theme.separator }
       ]}
     >
-      <Text fontSize={12} appearance="secondaryText">
+      <Text type="caption" appearance="secondaryText">
         {historyText}
       </Text>
     </View>

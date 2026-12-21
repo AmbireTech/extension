@@ -74,7 +74,7 @@ const TutorialLink = React.memo(
         ]}
         {...bindTutorialHover}
       >
-        <Text fontSize={14} weight="medium" appearance="secondaryText" style={spacings.mrTy}>
+        <Text type="label" appearance="secondaryText" style={spacings.mrTy}>
           {t('Tutorial')}
         </Text>
         <OpenIcon color={iconColor} width={18} height={18} />
@@ -206,9 +206,7 @@ const QrConnectScreen = () => {
           { minHeight: QR_WALLET_ROW_HEIGHT }
         ]}
       >
-        <Text fontSize={16} weight="medium">
-          {wallet.label}
-        </Text>
+        <Text type="rowTitle">{wallet.label}</Text>
 
         <TutorialLink
           tutorialUrl={wallet.tutorialUrl}
@@ -236,7 +234,7 @@ const QrConnectScreen = () => {
             contentContainerStyle={{ paddingRight: 0 }}
             showsVerticalScrollIndicator
           >
-            <Text fontSize={14} style={[spacings.mbSm, { textAlign: 'center' }]}>
+            <Text style={[spacings.mbSm, { textAlign: 'center' }]}>
               {t('Scan the QR code exported by your hardware wallet.')}
             </Text>
             <View
@@ -295,12 +293,7 @@ const QrConnectScreen = () => {
                   ]}
                   {...bindAnim}
                 >
-                  <Text
-                    appearance="tertiaryText"
-                    style={spacings.mrMi}
-                    fontSize={14}
-                    weight="medium"
-                  >
+                  <Text appearance="tertiaryText" style={spacings.mrMi} type="label">
                     {t(showMore ? 'Less' : 'More')}
                   </Text>
                   <Animated.View

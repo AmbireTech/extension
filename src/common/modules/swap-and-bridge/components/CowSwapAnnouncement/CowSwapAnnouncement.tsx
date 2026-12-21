@@ -98,11 +98,11 @@ const CowSwapAnnouncement = ({ openProviderSettingsModal, isHeaderOverlay = fals
       />
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbMi]}>
         <CowSwapLogo width={20} height={20} />
-        <Text fontSize={14} weight="semiBold" style={spacings.mlTy}>
+        <Text type="rowTitle" style={spacings.mlTy}>
           {t('New provider: CoW Swap')}
         </Text>
       </View>
-      <Text fontSize={12} appearance="secondaryText">
+      <Text type="caption" appearance="secondaryText">
         {t('Get more quotes and protection from bots.')}
       </Text>
       <View style={[flexbox.directionRow, flexbox.justifyEnd, flexbox.alignCenter, spacings.mtSm]}>

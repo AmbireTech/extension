@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { FeePaymentOption } from '@ambire-common/libs/estimate/interfaces'
 import InfoIcon from '@common/assets/svg/InfoIcon'
@@ -35,31 +35,29 @@ const ServiceFee = ({
   return (
     <>
       <View style={[flexbox.flex1, flexbox.directionRow, flexbox.alignCenter]}>
-        <Text fontSize={12} style={spacings.mvTy}>
-          {serviceFee.label?.title ?? t('Additional bridge fee')}
-        </Text>
+        <Text style={spacings.mvTy}>{serviceFee.label?.title ?? t('Additional bridge fee')}</Text>
         <InfoIcon width={16} height={16} data-tooltip-id="bridge-fee-icon" style={spacings.mlTy} />
         <Tooltip id="bridge-fee-icon" clickable>
           <View>
             {serviceFee.label ? (
-              <Text fontSize={14} appearance="secondaryText" style={spacings.mbMi}>
+              <Text appearance="secondaryText" style={spacings.mbMi}>
                 {serviceFee.label.tooltip}
               </Text>
             ) : (
-              <Text fontSize={14} appearance="secondaryText" style={spacings.mbMi}>
+              <Text appearance="secondaryText" style={spacings.mbMi}>
                 {t(
                   `The selected bridge provider demands an additional service fee, paid out in ${paidByNativeValue.token?.symbol || 'Unknown token'}. `
                 )}
-                <Pressable
+                <Text
+                  weight="medium"
+                  appearance="primaryAccent"
                   onPress={() => {
                     // eslint-disable-next-line @typescript-eslint/no-floating-promises
                     openInTab({ url: 'https://help.ambire.com/en/articles/13752133-bridge-fees' })
                   }}
                 >
-                  <Text fontSize={14} weight="medium" appearance="primaryAccent">
-                    {t('Learn more')}
-                  </Text>
-                </Pressable>
+                  {t('Learn more')}
+                </Text>
               </Text>
             )}
           </View>

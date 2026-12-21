@@ -41,10 +41,7 @@ const StepRow: FC<StepRowProps> = ({ label, value, renderValue, isValueSmall, er
     <View
       style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap, { columnGap: SPACING_TY }]}
     >
-      <Text
-        appearance={error ? 'errorText' : 'secondaryText'}
-        fontSize={IS_MOBILE_UP_BENZIN_BREAKPOINT ? 14 : 12}
-      >
+      <Text appearance={error ? 'errorText' : 'secondaryText'}>
         {label}
         {!IS_MOBILE_UP_BENZIN_BREAKPOINT && ':'}
       </Text>
@@ -54,7 +51,7 @@ const StepRow: FC<StepRowProps> = ({ label, value, renderValue, isValueSmall, er
         appearance={
           error ? 'errorText' : IS_MOBILE_UP_BENZIN_BREAKPOINT ? 'secondaryText' : 'primaryText'
         }
-        fontSize={!isValueSmall || !IS_MOBILE_UP_BENZIN_BREAKPOINT ? 14 : 12}
+        type={isValueSmall ? 'caption' : 'body'}
         selectable
       >
         {value === 'loading' ? <Spinner style={{ width: 18, height: 18 }} /> : value}

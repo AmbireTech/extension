@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import Text from '@common/components/Text'
-import useCompactLayout from '@common/hooks/useCompactLayout'
+
 import useTheme from '@common/hooks/useTheme'
 import getStyles from '@common/modules/dashboard/components/DeFiPositions/DeFiProviderPosition/styles'
 import spacings from '@common/styles/spacings'
@@ -19,8 +19,6 @@ type Props = {
 const DeFiPositionAssetsHeader: FC<Props> = ({ columns }) => {
   const { t } = useTranslation()
   const { theme } = useTheme(getStyles)
-  const { isCompactLayout } = useCompactLayout()
-  const headerFontSize = isCompactLayout ? 10 : 12
 
   return (
     <View
@@ -45,9 +43,9 @@ const DeFiPositionAssetsHeader: FC<Props> = ({ columns }) => {
             minWidth: 0,
             textAlign: index === columns.length - 1 ? 'right' : 'left'
           }}
-          fontSize={headerFontSize}
-          appearance="tertiaryText"
+          type="caption"
           weight="medium"
+          appearance="tertiaryText"
           numberOfLines={1}
           ellipsizeMode="tail"
         >

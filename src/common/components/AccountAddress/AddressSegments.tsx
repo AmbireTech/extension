@@ -1,6 +1,6 @@
 import React, { FC } from 'react'
 
-import Text, { TextAppearance } from '@common/components/Text/Text'
+import Text, { TextAppearance, TextType } from '@common/components/Text/Text'
 
 /** A part of a shown address, which is shown in bold when highlighted */
 type AddressSegment = {
@@ -12,25 +12,21 @@ type AddressSegment = {
 
 type Props = {
   segments: AddressSegment[]
-  fontSize: number
+  textType: TextType
   highlightAppearance: TextAppearance
-  lineHeight?: number
 }
 
 /** Renders address segments as nested mono text, for use inside the address `Text` */
-const AddressSegments: FC<Props> = ({ segments, fontSize, highlightAppearance, lineHeight }) => (
+const AddressSegments: FC<Props> = ({ segments, textType, highlightAppearance }) => (
   <>
     {segments.map(({ start, text, isHighlighted }) => (
       <Text
         key={start}
-        fontSize={fontSize}
+        type={textType}
         appearance={isHighlighted ? highlightAppearance : 'secondaryText'}
         weight="mono_regular"
-        style={[
-          // Mono has only a regular font, so the weight makes the highlight a little bolder
-          isHighlighted && { fontWeight: '600' },
-          !!lineHeight && { lineHeight }
-        ]}
+        // Mono has only a regular font, so the weight makes the highlight a little bolder
+        style={isHighlighted && { fontWeight: '600' }}
       >
         {text}
       </Text>

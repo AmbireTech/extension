@@ -121,7 +121,7 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
       </View>
       <View style={[spacings.mlSm, flexbox.flex1]}>
         <View style={[flexbox.directionRow, flexbox.justifySpaceBetween]}>
-          <Text weight="medium" style={{ flexShrink: 1 }}>
+          <Text type="rowTitle" style={{ flexShrink: 1 }}>
             {title}
           </Text>
           <IconButton
@@ -132,7 +132,7 @@ const MarketingBanner: React.FC<Props> = ({ banner }) => {
             icon={<CloseIcon color={theme.secondaryText} width={10} height={10} />}
           />
         </View>
-        <Text appearance="secondaryText" fontSize={14} style={spacings.mrLg}>
+        <Text appearance="secondaryText" style={spacings.mrLg}>
           {text}
         </Text>
       </View>

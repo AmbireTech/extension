@@ -4,6 +4,10 @@ import ExternalSignerError from '@ambire-common/classes/ExternalSignerError'
 import LatticeController, {
   LatticeSignature
 } from '@common/modules/hardware-wallets/controllers/LatticeController'
+import {
+  LATTICE_ERROR_MESSAGES,
+  RELAY_HINT
+} from '@common/modules/hardware-wallets/controllers/LatticeController/latticePairing'
 
 import LatticeSigner from './LatticeSigner'
 
@@ -42,13 +46,15 @@ const txnRequest = {
 
 /**
  * A connected Lattice1 whose answer to the signing request is `answer`. `unlock` stands in for
- * connecting it, e.g. to hold it.
+ * connecting it, e.g. to hold it. `customRelayUrl` is the user's own relay it's reached through.
  */
 const makeSigner = (
   answer: () => Promise<unknown>,
-  unlock: () => Promise<unknown> = async () => 'ALREADY_UNLOCKED'
+  unlock: () => Promise<unknown> = async () => 'ALREADY_UNLOCKED',
+  customRelayUrl: string | null = null
 ) => {
   const controller = {
+    customRelayUrl,
     unlockForSignature: jest.fn<(signature: LatticeSignature) => Promise<unknown>>(unlock),
     endSignature: jest.fn<(signature: LatticeSignature) => void>(),
     cancelSignature: jest.fn<(signature: LatticeSignature) => void>(),
@@ -109,6 +115,40 @@ describe('LatticeSigner errors when signing a transaction', () => {
       sendCrashReport: true
     })
   })
+})
+
+describe('LatticeSigner errors when the Lattice1 does not answer', () => {
+  const RELAY_URL = 'http://192.168.1.10:3000'
+  const noAnswer = async () => {
+    throw new Error('Failed to make request to device:\nFailed to fetch')
+  }
+  const signWith = {
+    transaction: (signer: LatticeSigner) => signer.signRawTransaction(txnRequest),
+    message: (signer: LatticeSigner) => signer.signMessage('0x01')
+  }
+
+  test.each([['transaction' as const], ['message' as const]])(
+    'says so in plain words when signing a %s through the GridPlus relay',
+    async (kind) => {
+      const { signer } = makeSigner(noAnswer)
+
+      // The exact message, as `toThrow` with a string only checks that the message contains it
+      await expect(signWith[kind](signer)).rejects.toMatchObject({
+        message: LATTICE_ERROR_MESSAGES.noAnswer
+      })
+    }
+  )
+
+  test.each([['transaction' as const], ['message' as const]])(
+    'asks to check the own relay too when signing a %s through it',
+    async (kind) => {
+      const { signer } = makeSigner(noAnswer, undefined, RELAY_URL)
+
+      await expect(signWith[kind](signer)).rejects.toMatchObject({
+        message: `${LATTICE_ERROR_MESSAGES.noAnswer} ${RELAY_HINT}`
+      })
+    }
+  )
 })
 
 describe('LatticeSigner cancelling its signature', () => {

@@ -251,11 +251,11 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
               }
             ]}
           >
-            <Text fontSize={14} appearance="secondaryText">
+            <Text appearance="secondaryText">
               {nonceConflict.kind === 'taken'
                 ? t('A pending transaction already uses this nonce.')
                 : t('Latest free pending nonce is lower.')}{' '}
-              <Text fontSize={14} appearance="linkText" underline>
+              <Text appearance="linkText" underline>
                 {t('You can use nonce {{nextNonce}}', {
                   nextNonce: nonceConflict.nextNonce.toString()
                 })}
@@ -289,7 +289,6 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           inputStyle={[spacings.phTy as ViewStyle, { height: 30 }]}
           nativeInputStyle={{
             color: theme.primaryText,
-            fontSize: hasNetworkLayout ? 16 : 14,
             textAlign: 'center'
           }}
           // A grey field inside the white card
@@ -330,14 +329,12 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
           }
         ]}
       >
-        <Text fontSize={14} appearance="secondaryText">
-          {t('Nonce')}
-        </Text>
+        <Text appearance="secondaryText">{t('Nonce')}</Text>
         <View style={[flexbox.flex1, spacings.mlTy]}>{nonceInput}</View>
       </View>
       {canEdit && !!validationMessage && (
         <Text
-          fontSize={10}
+          type="caption"
           appearance="errorText"
           numberOfLines={1}
           style={{ position: 'absolute', top: 42, right: 0, textAlign: 'right' }}
@@ -370,18 +367,13 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
     >
       {/* 12 on both sides of the line */}
       <View style={[flexbox.flex1, spacings.prSm]}>
-        <Text fontSize={12} appearance="secondaryText">
+        <Text type="caption" appearance="secondaryText">
           {t('Network')}
         </Text>
         {/* Same height as the nonce input so both values are centered with one another */}
         <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtMi, { height: 32 }]}>
           <NetworkIcon id={signAccountOpState.accountOp.chainId.toString()} size={20} scale={1} />
-          <Text
-            fontSize={16}
-            weight="medium"
-            numberOfLines={1}
-            style={[spacings.mlSm, { flexShrink: 1 }]}
-          >
+          <Text numberOfLines={1} style={[spacings.mlSm, { flexShrink: 1 }]}>
             {network?.name || t('Unknown network')}
           </Text>
         </View>
@@ -396,7 +388,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
         }}
       />
       <View style={[flexbox.flex1, spacings.plSm, { position: 'relative' }]}>
-        <Text fontSize={12} appearance="secondaryText">
+        <Text type="caption" appearance="secondaryText">
           {t('Nonce')}
         </Text>
         <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mtMi, { width: '100%' }]}>
@@ -404,7 +396,7 @@ const SafeNonce = ({ withNetwork = false }: Props) => {
         </View>
         {canEdit && !!validationMessage && (
           <Text
-            fontSize={10}
+            type="caption"
             appearance="errorText"
             numberOfLines={1}
             style={{

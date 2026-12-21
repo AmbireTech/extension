@@ -170,7 +170,7 @@ const SafeOwnerChangeProgress = ({ account, previous, target, changes, onClose }
           <PanelTitle title={account.preferences.label} style={text.center} />
         </View>
       </SheetHeaderRow>
-      <Text fontSize={16} weight="semiBold" style={spacings.mtSm}>
+      <Text type="sectionHeading" style={spacings.mtSm}>
         {t('Owner changes')}
       </Text>
 
@@ -190,27 +190,23 @@ const SafeOwnerChangeProgress = ({ account, previous, target, changes, onClose }
               style={[flexbox.directionRow, flexbox.alignCenter, spacings.pvSm]}
               testID="safe-owner-change-progress-approvals"
             >
-              <Text fontSize={14} weight="medium" style={flexbox.flex1}>
+              <Text type="rowTitle" style={flexbox.flex1}>
                 {t('Approvals needed')}
               </Text>
-              <Text fontSize={14} appearance="secondaryText">
-                {getApprovalsNeededText(t, previous)}
-              </Text>
+              <Text appearance="secondaryText">{getApprovalsNeededText(t, previous)}</Text>
               <ChevronRightIcon
                 width={6}
                 height={11}
                 color={theme.secondaryText}
                 style={spacings.mhTy}
               />
-              <Text fontSize={14} weight="semiBold">
-                {getApprovalsNeededText(t, target)}
-              </Text>
+              <Text type="label">{getApprovalsNeededText(t, target)}</Text>
             </View>
           )}
         </View>
       )}
 
-      <Text fontSize={14} style={spacings.mtLg}>
+      <Text style={spacings.mtLg}>
         {t('{{confirmedCount}} of {{count}} done', {
           confirmedCount,
           count: networkProgress.length
@@ -229,7 +225,7 @@ const SafeOwnerChangeProgress = ({ account, previous, target, changes, onClose }
               testID={`safe-owner-change-progress-${chainId}`}
             >
               <NetworkIcon id={chainId.toString()} size={20} withTooltip={false} />
-              <Text fontSize={14} style={[spacings.mlSm, flexbox.flex1]} numberOfLines={1}>
+              <Text style={[spacings.mlSm, flexbox.flex1]} numberOfLines={1}>
                 {getNetworkName(chainId)}
               </Text>
               <Badge type={STATUS_BADGE_TYPES[status]} text={getStatusText(t, status)} />
@@ -238,7 +234,7 @@ const SafeOwnerChangeProgress = ({ account, previous, target, changes, onClose }
         ))}
       </View>
       {!!retriableCount && (
-        <Text fontSize={14} appearance="secondaryText" style={spacings.mtTy}>
+        <Text appearance="secondaryText" style={spacings.mtTy}>
           {t(
             "The networks that were rejected or didn't go through keep their current owners. You can try them again."
           )}

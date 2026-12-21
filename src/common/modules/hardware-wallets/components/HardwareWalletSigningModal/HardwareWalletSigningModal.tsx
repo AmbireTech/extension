@@ -19,7 +19,6 @@ import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
 import Text from '@common/components/Text'
-import { isMobile } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 import useCompactLayout from '@common/hooks/useCompactLayout'
@@ -102,7 +101,7 @@ const HardwareWalletSigningModal = ({
     // centering apply everywhere.
     return (
       <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.justifyCenter]}>
-        <Text fontSize={isMobile ? 18 : 20} weight="medium" style={{ flexShrink: 1 }}>
+        <Text type="title" style={{ flexShrink: 1 }}>
           {text}
         </Text>
         {icon}
@@ -186,9 +185,7 @@ const HardwareWalletSigningModal = ({
           }
         >
           <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbTy]}>
-            <Text weight="regular" fontSize={20}>
-              {statusText ?? t('Sending signing request...')}
-            </Text>
+            <Text type="heading">{statusText ?? t('Sending signing request...')}</Text>
           </View>
           {children}
           {!!signingRequest && (

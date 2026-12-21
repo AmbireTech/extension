@@ -69,7 +69,7 @@ const BiometricsPrompt = ({
           <BiometricsIcon width={56} height={56} color={theme.iconPrimary} />
         </Pressable>
         {!!errorMessage && (
-          <Text fontSize={12} appearance="errorText" style={[text.center, spacings.mbSm]}>
+          <Text type="caption" appearance="errorText" style={[text.center, spacings.mbSm]}>
             {errorMessage}
           </Text>
         )}

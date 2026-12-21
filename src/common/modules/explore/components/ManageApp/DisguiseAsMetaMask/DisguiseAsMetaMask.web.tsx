@@ -42,7 +42,7 @@ const DisguiseAsMetaMask = ({ dapp, onToggled }: DisguiseAsMetaMaskProps) => {
     >
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mrSm]}>
         <MetamaskLogo width={20} height={20} />
-        <Text weight="medium" fontSize={14} style={spacings.mlTy}>
+        <Text type="label" style={spacings.mlTy}>
           {t('Show as MetaMask')}
         </Text>
         <InfoIcon

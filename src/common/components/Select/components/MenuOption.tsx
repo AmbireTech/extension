@@ -52,9 +52,7 @@ const Option = React.memo(
         )}
         {/* The label can be a string or a React component. If it is a string, it will be rendered as a text element. */}
         {typeof item?.label === 'string' ? (
-          <Text fontSize={14} numberOfLines={1}>
-            {item.label}
-          </Text>
+          <Text numberOfLines={1}>{item.label}</Text>
         ) : (
           item?.label
         )}

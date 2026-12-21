@@ -127,8 +127,7 @@ const NetworksSettings = () => {
   const renderSectionHeader = useCallback(
     ({ section: { title } }: { section: (typeof sections)[number] }) => (
       <Text
-        weight="medium"
-        fontSize={16}
+        type="sectionHeading"
         style={[{ backgroundColor: theme.pageBackground }, spacings.mbTy]}
       >
         {title}
@@ -151,12 +150,8 @@ const NetworksSettings = () => {
   const renderEmptyState = useCallback(
     () => (
       <View style={[flexbox.flex1, flexbox.alignCenter, flexbox.justifyCenter]}>
-        <Text weight="regular" fontSize={14} style={[text.center]}>
-          {t('No networks found.')}
-        </Text>
-        <Text weight="regular" fontSize={14} style={[text.center]}>
-          {t('Try searching for a different network.')}
-        </Text>
+        <Text style={[text.center]}>{t('No networks found.')}</Text>
+        <Text style={[text.center]}>{t('Try searching for a different network.')}</Text>
       </View>
     ),
     [t]

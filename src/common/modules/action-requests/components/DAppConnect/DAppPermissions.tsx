@@ -69,15 +69,8 @@ const DAppPermissionText = ({
   style,
   ...rest
 }: { children: React.ReactNode } & TextProps) => {
-  const { responsiveSizeMultiplier } = useContext(dAppPermissionWrapperContext)
-
   return (
-    <Text
-      appearance="secondaryText"
-      fontSize={responsiveSizeMultiplier * 14}
-      style={[isMobile && { flexShrink: 1 }, style]}
-      {...rest}
-    >
+    <Text appearance="secondaryText" style={[isMobile && { flexShrink: 1 }, style]} {...rest}>
       {children}
     </Text>
   )
@@ -96,7 +89,7 @@ const DAppPermissions: FC<{
         flexGrow: 1
       }}
     >
-      <Text fontSize={16} weight="medium" numberOfLines={1} style={spacings.mbSm}>
+      <Text type="rowTitle" numberOfLines={1} style={spacings.mbSm}>
         {t('Connecting with this app will:')}
       </Text>
       <DAppPermissionWrapper responsiveSizeMultiplier={responsiveSizeMultiplier}>

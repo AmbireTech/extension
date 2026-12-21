@@ -4,10 +4,9 @@ import BottomSheet from '@common/components/BottomSheet'
 import ModalHeader from '@common/components/BottomSheet/ModalHeader'
 import Button from '@common/components/Button'
 import Input from '@common/components/Input'
-import Text from '@common/components/Text'
+import Text, { getTextTypeStyle } from '@common/components/Text'
 import { captureException } from '@common/config/analytics/CrashAnalytics'
 import { useTranslation } from '@common/config/localization'
-import { GEIST_MONO_FONT_FAMILIES } from '@common/hooks/useFonts/constants'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
 import { getStringAsync } from '@common/utils/clipboard'
@@ -22,6 +21,16 @@ interface Props {
   closeBottomSheet: () => void
   isJoined: boolean
   onIsJoinedChange: (isJoined: boolean) => void
+}
+
+// Field text in mono, without the line height that misaligns a single-line input on iOS
+const { fontSize: ACCESS_CODE_FONT_SIZE, fontFamily: ACCESS_CODE_FONT_FAMILY } = getTextTypeStyle(
+  'body',
+  'mono_regular'
+)
+const ACCESS_CODE_INPUT_STYLE = {
+  fontSize: ACCESS_CODE_FONT_SIZE,
+  fontFamily: ACCESS_CODE_FONT_FAMILY
 }
 
 /**
@@ -132,7 +141,7 @@ const AmbireNextSheet = ({ sheetRef, closeBottomSheet, isJoined, onIsJoinedChang
       <ModalHeader handleClose={closeBottomSheet} title={t('Ambire Next')} />
       {isJoined ? (
         <>
-          <Text fontSize={16} appearance="secondaryText" style={spacings.mbLg}>
+          <Text appearance="secondaryText" style={spacings.mbLg}>
             {t(
               'You get the preview version of Ambire Wallet, intended for early access and testing new features before the main release.'
             )}
@@ -146,7 +155,7 @@ const AmbireNextSheet = ({ sheetRef, closeBottomSheet, isJoined, onIsJoinedChang
         </>
       ) : (
         <>
-          <Text fontSize={16} appearance="secondaryText" style={spacings.mbLg}>
+          <Text appearance="secondaryText" style={spacings.mbLg}>
             {t(
               'Join the preview version of Ambire, intended for early access and testing new features before the main release.'
             )}
@@ -163,7 +172,7 @@ const AmbireNextSheet = ({ sheetRef, closeBottomSheet, isJoined, onIsJoinedChang
             error={errorMessage}
             maxLength={AMBIRE_NEXT_ACCESS_CODE_LENGTH}
             keyboardType="number-pad"
-            nativeInputStyle={{ fontSize: 14, fontFamily: GEIST_MONO_FONT_FAMILIES.REGULAR }}
+            nativeInputStyle={ACCESS_CODE_INPUT_STYLE}
             containerStyle={spacings.mbLg}
             autoCapitalize="none"
             autoCorrect={false}

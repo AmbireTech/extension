@@ -11,7 +11,7 @@ type Props = {
 const TokenDetailsTitle: FC<Props> = ({ title }) => {
   return (
     <View style={[spacings.pl, flexbox.justifyCenter, { height: 40 }]}>
-      <Text weight="semiBold">{title}</Text>
+      <Text type="heading">{title}</Text>
     </View>
   )
 }

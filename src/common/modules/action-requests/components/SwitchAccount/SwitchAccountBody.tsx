@@ -78,7 +78,7 @@ const SwitchAccountBody: FC<Props> = ({
         {nextAccountData ? (
           <Account {...nextAccountData} style={ACCOUNT_STYLE} />
         ) : (
-          <Text appearance="errorText" fontSize={14} style={text.center}>
+          <Text appearance="errorText" style={text.center}>
             {nextAccount || t('Invalid account data')}
           </Text>
         )}
@@ -92,12 +92,7 @@ const SwitchAccountBody: FC<Props> = ({
           )}
         />
       ) : (
-        <Text
-          fontSize={14 * responsiveSizeMultiplier}
-          weight="medium"
-          appearance="secondaryText"
-          style={text.center}
-        >
+        <Text appearance="secondaryText" style={text.center}>
           {reasonText}
         </Text>
       )}

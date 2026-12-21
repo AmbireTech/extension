@@ -111,11 +111,9 @@ const ProviderRowComponent = ({
         <ProviderIcon providerId={provider.id} />
       </View>
       <View style={flexbox.flex1}>
-        <Text fontSize={16} weight="medium">
-          {provider.name}
-        </Text>
+        <Text type="rowTitle">{provider.name}</Text>
         {provider.id !== COW_SWAP_PROVIDER_ID && (
-          <Text fontSize={12} appearance="tertiaryText">
+          <Text type="rowSubtitle" appearance="tertiaryText">
             {t('No MEV protection')}
           </Text>
         )}
@@ -182,7 +180,7 @@ const SwapProviderSettingsComponent = ({
 
   return (
     <>
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mbTy}>
+      <Text appearance="secondaryText" style={spacings.mbTy}>
         {isGrouped
           ? t('Choose who can suggest routes for your swaps and bridges.')
           : t('Choose your providers for suggesting swap and bridge routes.')}

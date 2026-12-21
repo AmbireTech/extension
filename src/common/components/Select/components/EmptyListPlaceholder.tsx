@@ -17,7 +17,6 @@ const EmptyListPlaceholder: React.FC<Props> = ({ placeholderText }) => {
       style={[spacings.pv, flexbox.flex1, text.center]}
       numberOfLines={2}
       appearance="secondaryText"
-      fontSize={14}
     >
       {placeholderText || t('No items found.')}
     </Text>

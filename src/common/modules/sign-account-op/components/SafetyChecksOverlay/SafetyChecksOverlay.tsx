@@ -57,7 +57,7 @@ const SafetyChecksOverlay: FC<Props> = ({ shouldBeVisible }) => {
 
   return (
     <BlurView intensity={24} tint="light" style={styles.container}>
-      <Text weight="semiBold" fontSize={20} style={spacings.mbLg}>
+      <Text type="title" style={spacings.mbLg}>
         {t('Safety Checks')}
       </Text>
       <View style={flexbox.center}>

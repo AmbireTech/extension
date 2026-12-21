@@ -27,7 +27,7 @@ const PrivacyPoolsRecipient = ({ name, sourceLabel, onClear }: Props) => {
 
   return (
     <ItemPanel style={{ ...spacings.pbTy, ...spacings.mbTy }}>
-      <Text appearance="secondaryText" fontSize={14} weight="medium" style={spacings.mbSm}>
+      <Text type="label" appearance="secondaryText" style={spacings.mbSm}>
         {t('Add recipient')}
       </Text>
       <View
@@ -50,11 +50,11 @@ const PrivacyPoolsRecipient = ({ name, sourceLabel, onClear }: Props) => {
       >
         <PrivacyPoolsAccountAvatar size={36} style={spacings.mrSm} />
         <View style={flexbox.flex1}>
-          <Text fontSize={14} weight="medium" numberOfLines={1}>
+          <Text type="rowTitle" numberOfLines={1}>
             {name}
           </Text>
           {!!sourceLabel && (
-            <Text fontSize={12} appearance="secondaryText" numberOfLines={1}>
+            <Text type="rowSubtitle" appearance="secondaryText" numberOfLines={1}>
               {t('From {{seedLabel}}', { seedLabel: sourceLabel })}
             </Text>
           )}

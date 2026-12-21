@@ -18,7 +18,6 @@ import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
 import { openInTab } from '@common/utils/links'
 import { getVisibleNftName, getVisibleNftTokenId } from '@common/utils/nft'
-import { getUiType } from '@common/utils/uiType'
 
 import HideCollectibleButton from './HideCollectibleButton'
 import Row from './Row'
@@ -28,8 +27,6 @@ import type { AllControllersMappingType } from '@common/constants/controllersMap
 import getExplorerLink from '@common/utils/getExplorerLink'
 
 const selectNetworks = (state: AllControllersMappingType['NetworksController']) => state.networks
-
-const { isTab } = getUiType()
 
 // Short enough for the title to fit in two lines, long enough to show most token ids in full
 const TITLE_COLLECTION_NAME_MAX_LENGTH = 24
@@ -155,7 +152,7 @@ const CollectibleModal = ({
     return (
       <>
         <SheetHeaderRow>
-          <Text fontSize={isTab ? 20 : 18} weight="semiBold" numberOfLines={2} selectable>
+          <Text type="title" numberOfLines={2} selectable>
             {title}
           </Text>
         </SheetHeaderRow>

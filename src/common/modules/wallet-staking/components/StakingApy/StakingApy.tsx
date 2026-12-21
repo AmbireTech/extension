@@ -33,11 +33,10 @@ const StakingApy = () => {
 
   const stakingApyTooltipContent = useMemo(
     () => (
-      <Text fontSize={14} appearance="secondaryText">
+      <Text appearance="secondaryText">
         {t('Currently')}{' '}
         <Text
-          fontSize={14}
-          weight="medium"
+          type="label"
           appearance="primaryAccent"
           onPress={handleOpenStakingApyProposal}
           style={isWeb ? { cursor: 'pointer' } : undefined}
@@ -53,9 +52,7 @@ const StakingApy = () => {
   return (
     <DetailRow label={t('APY')}>
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
-        <Text fontSize={14} appearance="secondaryText">
-          {t('2% (variable rate)')}
-        </Text>
+        <Text appearance="secondaryText">{t('2% (variable rate)')}</Text>
         <InfoIcon
           width={14}
           height={14}

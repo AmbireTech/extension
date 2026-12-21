@@ -47,22 +47,18 @@ const TokenPriceDisplay = ({
           onGasTank={onGasTank}
           chainId={chainId as any}
         />
-        <Text fontSize={14} appearance="secondaryText" weight="number_medium" style={spacings.mlMi}>
+        <Text appearance="secondaryText" weight="number_medium" style={spacings.mlMi}>
           {symbol}
         </Text>
       </View>
 
       {/* Price Info */}
       <View style={[flexbox.directionRow, flexbox.alignCenter, spacings.mbSm]}>
-        <Text fontSize={32} weight="medium" style={{ ...spacings.mrTy, lineHeight: 48 }}>
+        <Text type="bigNumber" style={spacings.mrTy}>
           {priceUSDFormatted}
         </Text>
         {typeof change24h === 'number' && (
-          <Text
-            fontSize={14}
-            weight="number_medium"
-            appearance={change24h >= 0 ? 'successText' : 'errorText'}
-          >
+          <Text weight="number_medium" appearance={change24h >= 0 ? 'successText' : 'errorText'}>
             {change24hFormatted} ({t('24h')})
           </Text>
         )}

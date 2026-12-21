@@ -114,12 +114,7 @@ const PendingCancellationRow: FC<Props> = ({
       ]}
     >
       {signedCount > 0 ? (
-        <Text
-          fontSize={14}
-          weight="medium"
-          appearance="secondaryText"
-          style={[flexbox.flex1, spacings.phSm]}
-        >
+        <Text type="label" appearance="secondaryText" style={[flexbox.flex1, spacings.phSm]}>
           {t('{{signedCount}}/{{threshold}} signatures', { signedCount, threshold })}
         </Text>
       ) : (
@@ -136,7 +131,6 @@ const PendingCancellationRow: FC<Props> = ({
         onHoverIn={handleHoverIn}
         onHoverOut={handleHoverOut}
         hasBottomSpacing={false}
-        textStyle={styles.actionButtonText}
         style={[spacings.ml, styles.actionButton]}
       />
     </View>

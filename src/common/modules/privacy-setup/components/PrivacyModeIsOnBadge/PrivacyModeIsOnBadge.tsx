@@ -36,7 +36,7 @@ const PrivacyModeIsOnBadge: FC<Props> = ({ text }) => {
         color={theme.successDecorative}
         style={spacings.mrMi}
       />
-      <Text fontSize={14} weight="medium" color={theme.successText}>
+      <Text type="label" color={theme.successText}>
         {text}
       </Text>
     </View>

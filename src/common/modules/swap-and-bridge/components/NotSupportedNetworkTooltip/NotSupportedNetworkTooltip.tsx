@@ -13,9 +13,7 @@ const NotSupportedNetworkTooltip: React.FC<Props> = ({ tooltipId, message }) => 
   return (
     <Tooltip id={tooltipId}>
       <View>
-        <Text fontSize={14} appearance="secondaryText">
-          {message}
-        </Text>
+        <Text appearance="secondaryText">{message}</Text>
       </View>
     </Tooltip>
   )

@@ -57,7 +57,7 @@ const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {
 
   if (!row.delegatedContractName) {
     return (
-      <Text fontSize={14} appearance="secondaryText">
+      <Text type="rowSubtitle" appearance="secondaryText">
         {t('Not delegated')}
       </Text>
     )
@@ -66,7 +66,7 @@ const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {
   return (
     // Wraps the logo and name onto a second line together when they don't fit
     <View style={[flexbox.directionRow, flexbox.alignCenter, flexbox.wrap]}>
-      <Text fontSize={14} appearance="secondaryText" style={spacings.mrMi}>
+      <Text type="rowSubtitle" appearance="secondaryText" style={spacings.mrMi}>
         {t('Delegated to')}
       </Text>
       <View style={[flexbox.directionRow, flexbox.alignCenter]}>
@@ -76,7 +76,7 @@ const NetworkStatus = ({ row }: { row: SmartSettingsNetworkRow }) => {
         {row.delegatedContractName === 'METAMASK' && (
           <MetamaskLogo width={14} height={14} style={spacings.mrMi} />
         )}
-        <Text fontSize={14} appearance="successText">
+        <Text type="rowSubtitle" appearance="successText">
           {row.delegatedContractName === 'AMBIRE' && 'Ambire'}
           {row.delegatedContractName === 'METAMASK' && 'MetaMask'}
           {row.delegatedContractName === 'UNKNOWN' && t('an unknown contract')}
@@ -181,17 +181,17 @@ const AccountSmartSettingsScreen = () => {
           >
             <Avatar pfp={account.preferences.pfp} address={account.addr} size={36} />
             <View style={flexbox.flex1}>
-              <Text fontSize={16} weight="medium" numberOfLines={1}>
+              <Text type="rowTitle" numberOfLines={1}>
                 {account.preferences.label}
               </Text>
-              <Text fontSize={14} appearance="secondaryText">
+              <Text type="rowSubtitle" appearance="secondaryText">
                 {shortenAddress(account.addr, 13)}
               </Text>
             </View>
           </View>
         )}
 
-        <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
+        <Text appearance="secondaryText" style={spacings.mb}>
           {t(
             'Smart features let your account do more. Your address, balances and DeFi positions stay exactly the same.'
           )}
@@ -221,11 +221,7 @@ const AccountSmartSettingsScreen = () => {
                 >
                   <Icon width={22} height={22} color={theme.iconPrimary} />
                 </View>
-                <Text
-                  fontSize={14}
-                  appearance="secondaryText"
-                  style={[flexbox.flex1, spacings.mlSm]}
-                >
+                <Text appearance="secondaryText" style={[flexbox.flex1, spacings.mlSm]}>
                   {text}
                 </Text>
               </View>
@@ -241,10 +237,10 @@ const AccountSmartSettingsScreen = () => {
           />
         ) : (
           <>
-            <Text fontSize={16} weight="semiBold" style={spacings.mbTy}>
+            <Text type="sectionHeading" appearance="secondaryText" style={spacings.mbTy}>
               {t('Networks')}
             </Text>
-            <Text fontSize={14} appearance="secondaryText" style={spacings.mb}>
+            <Text appearance="secondaryText" style={spacings.mb}>
               {t(
                 'Only networks that support this upgrade are listed. More will be added as they support it.'
               )}
@@ -350,7 +346,7 @@ const AccountSmartSettingsScreen = () => {
                   >
                     <NetworkIcon id={row.network.chainId.toString()} size={32} />
                     <View style={[flexbox.flex1, spacings.mhSm]}>
-                      <Text fontSize={16} weight="medium" style={spacings.mbMi}>
+                      <Text type="rowTitle" style={spacings.mbMi}>
                         {row.network.name}
                       </Text>
                       <NetworkStatus row={row} />

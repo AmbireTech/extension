@@ -99,7 +99,7 @@ const QrCameraPermissionPage = () => {
           }
         ]}
       >
-        <Text appearance="primaryText" fontSize={24} weight="semiBold" style={[spacings.mb]}>
+        <Text type="hero" appearance="primaryText" style={[spacings.mb]}>
           {title}
         </Text>
 

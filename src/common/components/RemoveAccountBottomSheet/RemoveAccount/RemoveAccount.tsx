@@ -209,10 +209,10 @@ const RemoveAccount: FC<Props> = ({ account, onCancel, onRemoved, onExportPress 
           typeBadgeRingColor={theme.secondaryBackground}
         />
         <View style={flexbox.flex1}>
-          <Text fontSize={14} weight="medium" numberOfLines={1}>
+          <Text type="rowTitle" numberOfLines={1}>
             {account.preferences.label}
           </Text>
-          <Text fontSize={12} appearance="secondaryText">
+          <Text type="rowSubtitle" appearance="secondaryText">
             {shortenAddress(account.addr, 13)}
           </Text>
         </View>
@@ -263,7 +263,7 @@ const RemoveAccount: FC<Props> = ({ account, onCancel, onRemoved, onExportPress 
         />
       ))}
 
-      <Text fontSize={14} appearance="secondaryText" style={[spacings.mtTy, spacings.mbLg]}>
+      <Text appearance="secondaryText" style={[spacings.mtTy, spacings.mbLg]}>
         {t(
           "This doesn't affect your funds. It only removes the account from Ambire on this device."
         )}
