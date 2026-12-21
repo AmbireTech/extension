@@ -185,6 +185,8 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
     await test.step('start importing existing Trezor accounts in our Onboarding flow', async () => {
       await page.getByTestId(selectors.getStarted.importExistingAccBtn).click()
       await page.getByTestId(selectors.importMethodTrezor).click()
+      // The two ways Trezor Suite connects a Trezor are explained first, on every new wallet
+      await page.getByTestId(selectors.trezorSuiteInfoContinueButton).click()
 
       await page.getByTestId(selectors.getStarted.enterPassField).fill(KEYSTORE_PASS)
       await page.getByTestId(selectors.getStarted.repeatPassField).fill(KEYSTORE_PASS)
