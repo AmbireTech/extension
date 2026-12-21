@@ -97,10 +97,10 @@ const useLatticePairing = () => {
   )
 
   const connectWithCredentials = useCallback(
-    (deviceId: string, password: string) =>
+    (deviceId: string, password: string, relayUrl: string) =>
       run({
         type: 'method',
-        params: { method: 'connectWithCredentials', args: [deviceId, password] }
+        params: { method: 'connectWithCredentials', args: [deviceId, password, relayUrl] }
       }),
     [run]
   )
