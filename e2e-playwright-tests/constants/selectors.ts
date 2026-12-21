@@ -266,6 +266,7 @@ const selectors = {
   selectHwOptionTrezor: 'select-hw-option-trezor',
   trezorPermissionConfirmButton: '@permissions/confirm-button',
   trezorExportAddressConfirmButton: '@export-address/confirm-button',
+  trezorSuiteInfoContinueButton: 'trezor-suite-info-continue-button',
   enterCurrentPassField: 'enter-current-pass-field',
   enterNewPassField: 'enter-new-pass-field',
   repeatNewPassField: 'repeat-new-pass-field',
