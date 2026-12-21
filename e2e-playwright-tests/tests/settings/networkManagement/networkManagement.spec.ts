@@ -1,4 +1,5 @@
 import { saParams } from 'constants/env'
+import { AMBIRE_RPC_URLS } from 'constants/networks'
 import selectors from 'constants/selectors'
 
 import { expect } from '@playwright/test'
@@ -9,8 +10,6 @@ import { PageManager } from '../../../pages/utils/page_instances'
 
 const BASE_CHAIN_ID = 8453
 const OPTIMISM_CHAIN_ID = '10'
-const AMBIRE_BASE_RPC_URL = 'https://invictus.ambire.com/base'
-const AMBIRE_ETHEREUM_RPC_URL = 'https://invictus.ambire.com/ethereum'
 // The user's own RPCs, on a domain kept for examples. The test answers them itself
 const OWN_BASE_RPC_URL = 'https://own-rpc.example.com/base'
 const OWN_ETHEREUM_RPC_URL = 'https://own-rpc.example.com/ethereum'
@@ -63,10 +62,10 @@ test.describe('network connection', { tag: '@networkManagement' }, () => {
     await sharedPages.context.route(OWN_BASE_RPC_URL, async (route) => {
       // Not the CORS preflights, which carry no call
       if (route.request().method() === 'POST') ownRpcRequests.push(route.request().postData() ?? '')
-      await route.fulfill({ response: await route.fetch({ url: AMBIRE_BASE_RPC_URL }) })
+      await route.fulfill({ response: await route.fetch({ url: AMBIRE_RPC_URLS.base }) })
     })
     await sharedPages.context.route(OWN_ETHEREUM_RPC_URL, async (route) => {
-      await route.fulfill({ response: await route.fetch({ url: AMBIRE_ETHEREUM_RPC_URL }) })
+      await route.fulfill({ response: await route.fetch({ url: AMBIRE_RPC_URLS.ethereum }) })
     })
 
     await test.step('open the RPC of Base', async () => {
@@ -104,12 +103,15 @@ test.describe('network connection', { tag: '@networkManagement' }, () => {
 
       await sharedPages.restartExtension()
       await sharedPages.dashboard.waitForPortfolioLoaded()
+      await outgoingRequests.stop()
 
       expect(ownRpcRequests.length, 'The wallet loads Base through the saved RPC').toBeGreaterThan(
         0
       )
       expect(
-        outgoingRequests.map(({ url }) => url.href).filter((url) => url === AMBIRE_BASE_RPC_URL),
+        outgoingRequests.requests
+          .map(({ url }) => url.href)
+          .filter((url) => url === AMBIRE_RPC_URLS.base),
         'Requests to the Ambire RPC of Base, which the saved RPC replaced'
       ).toEqual([])
     })

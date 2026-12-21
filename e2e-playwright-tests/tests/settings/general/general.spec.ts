@@ -1,14 +1,19 @@
-import { baParams, saParams } from 'constants/env'
+import { baParams, SA_ADDRESS, SEED, saParams } from 'constants/env'
+import { AMBIRE_RPC_URLS } from 'constants/networks'
 import selectors from 'constants/selectors'
+import tokens from 'constants/tokens'
 import { OutgoingRequest } from 'pages/privacyPage'
 import { PageManager } from 'pages/utils/page_instances'
 
 import { expect } from '@playwright/test'
 
 import { test } from '../../../fixtures/pageObjects'
+import { runSimpleTransferFlow } from '../../../flows/transferFlow'
 
-const ETHEREUM_RPC_URL = 'https://invictus.ambire.com/ethereum'
 const ETHEREUM_CHAIN_ID = 1
+// Paid, with the fee, from the ETH that the Basic Account holds on Ethereum. The broadcast is
+// mocked, so the ETH stays there for the next run
+const MAX_PRIVACY_SEND_AMOUNT = '0.00001'
 const RELAYER_HOST = 'relayer.ambire.com'
 
 // How long the requests of a loading dashboard are watched, to see that none goes to a service.
@@ -70,12 +75,83 @@ const getServicesReached = (requests: OutgoingRequest[]) => ({
   swapProviders: requests.filter(isRequestToSwapProvider).map(({ url }) => url.href)
 })
 
+/** Checks that the wallet loaded something from the RPC of Ethereum and sent nothing anywhere else */
+const expectRequestsOnlyToEthereumRpc = (requests: OutgoingRequest[]) => {
+  const requestUrls = requests.map(({ url }) => url.href)
+  expect(
+    requestUrls.filter((url) => url === AMBIRE_RPC_URLS.ethereum).length,
+    'The wallet loaded the account from the RPC of Ethereum, so the requests were recorded'
+  ).toBeGreaterThan(0)
+  expect(
+    requestUrls.filter((url) => url !== AMBIRE_RPC_URLS.ethereum),
+    'Requests that left the wallet under max privacy, to anything but the RPC of Ethereum'
+  ).toEqual([])
+}
+
+/** Checks on Custom > Network connection that every network but Ethereum is turned off */
+const expectOnlyEthereumOn = async (pages: PageManager) => {
+  await pages.privacy.openNetworkConnection()
+  const networkRows = pages.privacy.page.locator(selectors.privacy.networkConnectionRows)
+  await expect(networkRows.first()).toBeVisible()
+  await expect(
+    networkRows.filter({ hasNotText: 'Disabled' }),
+    'Every network but Ethereum is turned off'
+  ).toHaveCount(1)
+  await expect(
+    pages.privacy.page.getByTestId(selectors.privacy.networkConnectionRow(ETHEREUM_CHAIN_ID))
+  ).not.toContainText('Disabled')
+}
+
 test.describe('general settings', { tag: '@generalSettings' }, () => {
   test.afterEach(async ({ context }) => {
     await context.close()
   })
 
-  test('max privacy leaves only Ethereum on and sends requests only to its RPC', async ({
+  test('max privacy from Get started sends requests only to the Ethereum RPC, from the import to the loaded wallet', async ({
+    pages
+  }) => {
+    await pages.initWithoutStorage()
+
+    await test.step('turn on max privacy on Get started', async () => {
+      await pages.privacy.turnOnMaxPrivacyOnGetStarted()
+    })
+
+    const outgoingRequests = await pages.privacy.recordOutgoingRequests()
+
+    await test.step('import a recovery phrase', async () => {
+      await pages.auth.importExistingAccountByRecoveryPhrase(SEED)
+      // "Open wallet" opens the wallet in a window of its own, so the dashboard opens in this tab
+      await pages.auth.goToDashboard()
+      await pages.dashboard.waitForPortfolioLoaded()
+    })
+
+    await test.step('max privacy is on, with only Ethereum on', async () => {
+      await pages.privacy.openPrivacySettings()
+      await pages.privacy.expectMaxPrivacyIsOn()
+      await expectOnlyEthereumOn(pages)
+      await pages.dashboard.navigateToDashboard()
+    })
+
+    await test.step('restart the wallet', async () => {
+      await pages.restartExtension()
+      await pages.dashboard.waitForPortfolioLoaded()
+      await pages.privacy.page.waitForTimeout(DASHBOARD_REQUESTS_WINDOW_MS)
+      await outgoingRequests.stop()
+    })
+
+    await test.step('only the RPC of Ethereum got requests', async () => {
+      expectRequestsOnlyToEthereumRpc(outgoingRequests.requests)
+    })
+
+    await test.step('max privacy is still on after the restart', async () => {
+      await pages.privacy.openPrivacySettings()
+      await pages.privacy.expectMaxPrivacyIsOn()
+    })
+  })
+
+  // A recovery phrase imported on Get started holds no ETH on Ethereum to pay for a transaction,
+  // so this one starts with the Basic Account, which does
+  test('a transaction under max privacy sends requests only to the Ethereum RPC', async ({
     pages
   }) => {
     await pages.initWithStorage(baParams)
@@ -84,44 +160,36 @@ test.describe('general settings', { tag: '@generalSettings' }, () => {
       await pages.dashboard.waitForPortfolioLoaded()
       await pages.privacy.openPrivacySettings()
       await pages.privacy.turnOnMaxPrivacy()
+      await expectOnlyEthereumOn(pages)
     })
-
-    await test.step('only Ethereum is on', async () => {
-      await pages.privacy.openNetworkConnection()
-      const networkRows = pages.privacy.page.locator(selectors.privacy.networkConnectionRows)
-      await expect(networkRows.first()).toBeVisible()
-      await expect(
-        networkRows.filter({ hasNotText: 'Disabled' }),
-        'Every network but Ethereum is turned off'
-      ).toHaveCount(1)
-      await expect(
-        pages.privacy.page.getByTestId(selectors.privacy.networkConnectionRow(ETHEREUM_CHAIN_ID))
-      ).not.toContainText('Disabled')
-    })
-
-    const outgoingRequests = await pages.privacy.recordOutgoingRequests()
 
     await test.step('restart the wallet', async () => {
-      await pages.restartExtension()
+      // So no request that started before max privacy was on is still on its way. The mock
+      // starts only once it sees a request of the background, which the loaded wallet doesn't
+      // send until the restart loads the account again
+      await Promise.all([
+        pages.basePage.mockBroadcast('The test checks where the requests of a transaction go'),
+        pages.restartExtension()
+      ])
       await pages.dashboard.waitForPortfolioLoaded()
-      await pages.privacy.page.waitForTimeout(DASHBOARD_REQUESTS_WINDOW_MS)
+    })
+
+    // After the mock, as the mock answers some requests itself and only a route added after it
+    // sees them. The test above checks the requests of a restart
+    const outgoingRequests = await pages.privacy.recordOutgoingRequests()
+
+    await runSimpleTransferFlow({
+      pages,
+      sendToken: tokens.eth.ethereum!,
+      sendAmount: MAX_PRIVACY_SEND_AMOUNT,
+      recipientAddress: SA_ADDRESS,
+      payWithGasTank: false,
+      message: 'Transfer done!'
     })
 
     await test.step('only the RPC of Ethereum got requests', async () => {
-      const outgoingRequestUrls = outgoingRequests.map(({ url }) => url.href)
-      expect(
-        outgoingRequestUrls.filter((url) => url === ETHEREUM_RPC_URL).length,
-        'The wallet loaded the account from the RPC of Ethereum, so the requests were recorded'
-      ).toBeGreaterThan(0)
-      expect(
-        outgoingRequestUrls.filter((url) => url !== ETHEREUM_RPC_URL),
-        'Requests that left the wallet under max privacy, to anything but the RPC of Ethereum'
-      ).toEqual([])
-    })
-
-    await test.step('max privacy is still on after the restart', async () => {
-      await pages.privacy.openPrivacySettings()
-      await pages.privacy.expectMaxPrivacyIsOn()
+      await outgoingRequests.stop()
+      expectRequestsOnlyToEthereumRpc(outgoingRequests.requests)
     })
   })
 
@@ -139,12 +207,13 @@ test.describe('general settings', { tag: '@generalSettings' }, () => {
       await expect
         .poll(
           () =>
-            Object.entries(getServicesReached(requestsWithOptionsOn))
+            Object.entries(getServicesReached(requestsWithOptionsOn.requests))
               .filter(([, requestUrls]) => !requestUrls.length)
               .map(([service]) => service),
           { message: 'Services that got no request with every option on' }
         )
         .toEqual([])
+      await requestsWithOptionsOn.stop()
     })
 
     await test.step('turn off the options on the Custom tab', async () => {
@@ -164,12 +233,13 @@ test.describe('general settings', { tag: '@generalSettings' }, () => {
       await pages.restartExtension()
       await pages.dashboard.waitForPortfolioLoaded()
       await pages.privacy.page.waitForTimeout(DASHBOARD_REQUESTS_WINDOW_MS)
+      await requestsWithOptionsOff.stop()
     })
 
     await test.step('no turned off service got a request', async () => {
       expect(
         Object.fromEntries(
-          Object.entries(getServicesReached(requestsWithOptionsOff)).filter(
+          Object.entries(getServicesReached(requestsWithOptionsOff.requests)).filter(
             ([, requestUrls]) => requestUrls.length
           )
         ),

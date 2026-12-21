@@ -10,6 +10,14 @@ export interface OutgoingRequest {
   headers: Record<string, string>
 }
 
+/** The requests that `recordOutgoingRequests` records, and how to stop recording them */
+export interface OutgoingRequestsRecording {
+  /** Fills up as the requests come */
+  requests: OutgoingRequest[]
+  /** Removes the route, so it doesn't stay for the next test of a shared session */
+  stop: () => Promise<void>
+}
+
 /** Settings > Privacy: the privacy modes, the opt-outs and the RPC of each network */
 export class PrivacyPage extends BasePage {
   /** Opens Settings > Privacy. Starts from the dashboard. */
@@ -18,6 +26,16 @@ export class PrivacyPage extends BasePage {
     await this.checkUrl('/settings/general')
     await this.click(selectors.settings.navLink('opt-outs'))
     await this.checkUrl('/settings/opt-outs')
+  }
+
+  /** Turns on max privacy from Get started, before any account is added */
+  async turnOnMaxPrivacyOnGetStarted() {
+    await this.click(selectors.getStarted.setUpPrivacyButton)
+    await this.turnOnMaxPrivacy()
+    await expect(
+      this.page.getByTestId(selectors.getStarted.setUpPrivacyButton),
+      'Get started says that max privacy is on'
+    ).toContainText('Max privacy on')
   }
 
   async turnOnMaxPrivacy() {
@@ -100,22 +118,21 @@ export class PrivacyPage extends BasePage {
 
   /**
    * Records every request that leaves the browser from now on, the service worker's too,
-   * whatever its type: an image or a font can leak as much as a fetch. Returns the list, which
-   * fills up as the requests come.
+   * whatever its type: an image or a font can leak as much as a fetch. Call `stop` once the
+   * requests are read.
    */
-  async recordOutgoingRequests(): Promise<OutgoingRequest[]> {
-    const outgoingRequests: OutgoingRequest[] = []
+  async recordOutgoingRequests(): Promise<OutgoingRequestsRecording> {
+    const requests: OutgoingRequest[] = []
+    const isWebRequest = (url: URL) => url.protocol === 'http:' || url.protocol === 'https:'
+    const recordRequest = async (route: Route) => {
+      const request = route.request()
+      requests.push({ url: new URL(request.url()), headers: request.headers() })
+      // The routes added before this one, like the broadcast mock, still answer it
+      await route.fallback()
+    }
 
-    await this.context.route(
-      (url) => url.protocol === 'http:' || url.protocol === 'https:',
-      async (route: Route) => {
-        const request = route.request()
-        outgoingRequests.push({ url: new URL(request.url()), headers: request.headers() })
-        // The routes added before this one, like the broadcast mock, still answer it
-        await route.fallback()
-      }
-    )
+    await this.context.route(isWebRequest, recordRequest)
 
-    return outgoingRequests
+    return { requests, stop: () => this.context.unroute(isWebRequest, recordRequest) }
   }
 }

@@ -106,12 +106,16 @@ export class PageManager {
   }
 
   async initWithoutStorage(): Promise<void> {
-    const { page, context, extensionURL } = await bootstrap('')
+    const { page, context, serviceWorker, extensionURL } = await bootstrap('')
+    // Kept like `initWithStorage` does, for `restartExtension`
+    this.serviceWorker = serviceWorker
+    this.extensionURL = extensionURL
     this.context = context
 
     const bootstrapContext = {
       page,
       context,
+      serviceWorker,
       extensionURL
     }
 

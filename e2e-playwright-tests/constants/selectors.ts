@@ -4,6 +4,7 @@ import { buildSelector } from '@helpers/buildSelector'
 const selectors = {
   getStarted: {
     createNewAccountButton: 'create-new-account-btn',
+    setUpPrivacyButton: 'set-up-privacy-btn',
     importAccountButton: 'button-import-account',
     personalizeAccountsHeader: 'personalize-accounts-header',
     confirmationMessageAmbireWallet: 'wallet-ready-to-use-text',

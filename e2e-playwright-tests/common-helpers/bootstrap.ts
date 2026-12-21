@@ -202,7 +202,7 @@ export async function bootstrap(namespace: string) {
     ...DISMISSED_ANNOUNCEMENTS_STORAGE,
     ...SWAP_PROVIDERS_STORAGE
   })
-  return { page, context, extensionURL }
+  return { page, context, serviceWorker, extensionURL }
 }
 
 //----------------------------------------------------------------------------------------------
