@@ -31,7 +31,7 @@ const AccountSmartSettingsStep = ({ number, title, description, isCompleted, chi
             { width: 22, height: 22, borderRadius: 11, backgroundColor: theme.primaryBackground }
           ]}
         >
-          <Text fontSize={12} weight="medium">
+          <Text type="caption" weight="medium">
             {number}
           </Text>
         </View>

@@ -81,6 +81,18 @@ export const TEXT_WEIGHTS: Record<TextWeight, string> = {
   mono_regular: GEIST_MONO_FONT_FAMILIES.REGULAR
 }
 
+/** Poppins' ascent plus descent, in ems, which is the line height it gets when none is set */
+const POPPINS_TEXT_BOX_RATIO = 1.4
+
+/**
+ * The size and a matching line height for text that no type fits, like letters inside an icon.
+ * Pass it in `style`, as `Text` takes no size of its own.
+ */
+export const getFontSizeStyle = (fontSize: number): TextStyle => ({
+  fontSize,
+  lineHeight: Math.round(fontSize * POPPINS_TEXT_BOX_RATIO)
+})
+
 /**
  * The size, line height and font family of a text type, for text drawn without `Text`
  * (a `TextInput`, a web element). Pass `weight` only where the design asks for another one.

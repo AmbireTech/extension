@@ -26,8 +26,6 @@ export interface Props extends TextProps {
   /** Overrides the type's weight. Only for what the type can't say, like the picked tab */
   weight?: TextWeight
   appearance?: TextAppearance
-  /** Overrides the type's size. Avoid it: every size comes from a type */
-  fontSize?: number
   color?: ColorValue | false
   dataSet?: { [key: string]: string }
 }
@@ -55,7 +53,6 @@ const Text: React.FC<Props> = ({
   appearance = 'primaryText',
   children,
   underline,
-  fontSize,
   color,
   style = {},
   numberOfLines,
@@ -89,13 +86,6 @@ const Text: React.FC<Props> = ({
           ...(isAndroid ? { includeFontPadding: false } : {})
         },
         !!underline && styles.underline,
-        !!fontSize && {
-          fontSize,
-          // In case there is a custom `fontSize` passed, reset the `lineHeight`,
-          // otherwise, one must also provide a different lineHeight than
-          // the default one when using a custom `fontSize`.
-          lineHeight: undefined
-        },
         !!appearance && { color: appearanceColor },
         !!color && { color },
         style,

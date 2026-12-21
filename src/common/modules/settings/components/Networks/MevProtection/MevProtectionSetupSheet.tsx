@@ -224,7 +224,7 @@ const MevProtectionSetupSheet = ({
           }
         ]}
       >
-        <Text fontSize={14} weight="semiBold" color={theme.primaryAccent}>
+        <Text type="button" color={theme.primaryAccent}>
           {index}
         </Text>
       </View>

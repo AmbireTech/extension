@@ -82,9 +82,7 @@ const InternalLogsScreen = () => {
               { backgroundColor: theme.primaryBackground }
             ]}
           >
-            <Text fontSize={14} weight="medium">
-              {name}
-            </Text>
+            <Text type="label">{name}</Text>
             <Toggle isOn={enabled} onToggle={() => toggle(name, enabled)} disabled={false} />
           </View>
         ))}

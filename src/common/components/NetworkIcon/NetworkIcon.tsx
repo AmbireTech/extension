@@ -7,7 +7,7 @@ import GasTankIcon from '@common/assets/svg/GasTankIcon'
 import RewardsIcon from '@common/assets/svg/RewardsIcon'
 import { createGlobalTooltipDataSet } from '@common/components/GlobalTooltip'
 import ManifestImage from '@common/components/ManifestImage'
-import Text, { TEXT_TYPES } from '@common/components/Text'
+import Text, { getFontSizeStyle, TEXT_TYPES } from '@common/components/Text'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import { SPACING_MI, SPACING_TY } from '@common/styles/spacings'
@@ -85,7 +85,7 @@ const NetworkIcon = ({
             flexbox.justifyCenter
           ]}
         >
-          <Text weight="medium" fontSize={size * 0.4} color={theme.onAccent}>
+          <Text weight="medium" style={getFontSizeStyle(size * 0.4)} color={theme.onAccent}>
             {firstCharOfNetworkName}
           </Text>
         </View>
