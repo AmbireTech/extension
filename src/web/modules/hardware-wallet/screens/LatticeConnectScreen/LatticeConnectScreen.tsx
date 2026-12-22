@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react'
-import { View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 
 import GridPlusIcon from '@common/assets/svg/GridPlusIcon'
 import Button from '@common/components/Button'
@@ -90,19 +90,23 @@ const LatticeConnectScreen = () => {
           onBackButtonPress={goToPrevRoute}
           title={t('Connect Lattice1')}
         >
-          {/* Left out of a narrow window (e.g. the side panel), to leave room for the steps */}
-          {!isNarrowWebLayout && (
-            <View style={[flexbox.alignCenter, spacings.mbXl]}>
-              <GridPlusIcon width={ICON_SIZE} height={ICON_SIZE} />
-            </View>
-          )}
-          <LatticePairingSteps
-            isBusy={isContinuing}
-            // Typing the device ID and password or the code means the user connects this
-            // Lattice1, so its accounts open right away
-            onPaired={continueToAccounts}
-            renderConnected={renderConnected}
-          />
+          {/* The panel has a maximum height and hides what doesn't fit (e.g. an error above the
+              relay address field), so its content scrolls */}
+          <ScrollView>
+            {/* Left out of a narrow window (e.g. the side panel), to leave room for the steps */}
+            {!isNarrowWebLayout && (
+              <View style={[flexbox.alignCenter, spacings.mbXl]}>
+                <GridPlusIcon width={ICON_SIZE} height={ICON_SIZE} />
+              </View>
+            )}
+            <LatticePairingSteps
+              isBusy={isContinuing}
+              // Typing the device ID and password or the code means the user connects this
+              // Lattice1, so its accounts open right away
+              onPaired={continueToAccounts}
+              renderConnected={renderConnected}
+            />
+          </ScrollView>
         </Panel>
       </TabLayoutWrapperMainContent>
     </TabLayoutContainer>

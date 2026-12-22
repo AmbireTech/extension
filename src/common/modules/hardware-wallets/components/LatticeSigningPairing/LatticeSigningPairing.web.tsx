@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { View } from 'react-native'
 
 import Button, { BUTTON_HEIGHT } from '@common/components/Button'
@@ -8,7 +8,9 @@ import { useTranslation } from '@common/config/localization'
 import type { AllControllersMappingType } from '@common/constants/controllersMapping'
 import useCompactLayout from '@common/hooks/useCompactLayout'
 import useController from '@common/hooks/useController'
+import useControllerState from '@common/hooks/useControllerState'
 import CompactFooterButtons from '@common/modules/sign-account-op/components/Footer/CompactFooterButtons'
+import { playHaptic } from '@common/services/haptics'
 import spacings from '@common/styles/spacings'
 import common from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -27,20 +29,53 @@ const WIDE_CANCEL_BUTTON_STYLE = { ...WIDE_BUTTON_STYLE, ...spacings.mrLg }
 const selectSigningStatus = (state: AllControllersMappingType['LatticeController']) =>
   state.signingStatus
 
+const selectCustomRelayUrl = (state: AllControllersMappingType['LatticeController']) =>
+  state.customRelayUrl
+
+const selectSigningUnavailableCount = (state: AllControllersMappingType['LatticeController']) =>
+  state.signingUnavailableCount
+
+/**
+ * The Lattice1 part of the signing window (see `LatticeSigningPairingProps`). When the Lattice1
+ * is unavailable, trying again keeps what to check on the screen and tells when it failed again,
+ * as that can take only a moment (e.g. the user's own relay is down).
+ */
 const LatticeSigningPairing = ({ keyType, children, illustration }: LatticeSigningPairingProps) => {
   const { t } = useTranslation()
   const { state: signingStatus, dispatch } = useController('LatticeController', selectSigningStatus)
   const { isCompactLayout } = useCompactLayout()
+  const { state: customRelayUrl } = useControllerState({
+    id: 'LatticeController',
+    selector: selectCustomRelayUrl
+  })
+  const { state: unavailableCount } = useControllerState({
+    id: 'LatticeController',
+    selector: selectSigningUnavailableCount
+  })
+  // `signingUnavailableCount` when the user tried again, null when they didn't
+  const [unavailableCountAtRetry, setUnavailableCountAtRetry] = useState<number | null>(null)
+  const isWaitingForLattice = signingStatus === 'unavailable' || signingStatus === 'connecting'
+  // Connected, or needs pairing: the retry ended, so a later signature that finds the Lattice1
+  // unavailable starts over. Reset while rendering, so it never shows the earlier retry as failed
+  if (!isWaitingForLattice && unavailableCountAtRetry !== null) setUnavailableCountAtRetry(null)
+
+  const hasRetried = isWaitingForLattice && unavailableCountAtRetry !== null
+  const isRetrying = hasRetried && unavailableCount === unavailableCountAtRetry
+  const hasRetryFailed = hasRetried && unavailableCount > unavailableCountAtRetry
 
   const cancelSigning = useCallback(
     () => dispatch({ type: 'method', params: { method: 'cancelSigningConnection', args: [] } }),
     [dispatch]
   )
 
-  const retryConnecting = useCallback(
-    () => dispatch({ type: 'method', params: { method: 'retrySigningConnection', args: [] } }),
-    [dispatch]
-  )
+  const retryConnecting = useCallback(() => {
+    setUnavailableCountAtRetry(unavailableCount)
+    dispatch({ type: 'method', params: { method: 'retrySigningConnection', args: [] } })
+  }, [dispatch, unavailableCount])
+
+  useEffect(() => {
+    if (hasRetryFailed) playHaptic('error')
+  }, [hasRetryFailed])
 
   if (keyType !== 'lattice' || !signingStatus) {
     return (
@@ -51,8 +86,10 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: LatticeSigni
     )
   }
 
-  // Instead of "Sending signing request...", as connecting can take until the timeout
-  if (signingStatus === 'connecting') {
+  // Instead of "Sending signing request...", as connecting can take until the timeout. Not when
+  // the user tried again, which keeps what to check on the screen, so a quick failure doesn't
+  // flash it away and back
+  if (signingStatus === 'connecting' && !isRetrying) {
     return (
       <>
         {illustration}
@@ -63,7 +100,7 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: LatticeSigni
     )
   }
 
-  if (signingStatus === 'unavailable') {
+  if (signingStatus === 'unavailable' || isRetrying) {
     const cancelButton = (
       <Button
         type="danger"
@@ -77,7 +114,8 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: LatticeSigni
     )
     const tryAgainButton = (
       <Button
-        text={t('Try again')}
+        text={isRetrying ? t('Connecting...') : t('Try again')}
+        disabled={isRetrying}
         onPress={retryConnecting}
         hasBottomSpacing={false}
         size={isCompactLayout ? 'regular' : 'smaller'}
@@ -102,8 +140,25 @@ const LatticeSigningPairing = ({ keyType, children, illustration }: LatticeSigni
           <Text weight="regular" fontSize={14}>
             {t('3. If it shows another screen, go back to its home screen.')}
           </Text>
+          {!!customRelayUrl && (
+            <Text weight="regular" fontSize={14} style={spacings.mtTy}>
+              {t('4. Check that your own relay at {{relayUrl}} is running.', {
+                relayUrl: customRelayUrl
+              })}
+            </Text>
+          )}
         </View>
         {illustration}
+        {hasRetryFailed && (
+          <Text
+            fontSize={14}
+            appearance="errorText"
+            style={[text.center, spacings.mbSm]}
+            testID="lattice-retry-failed"
+          >
+            {t("Still can't connect. Check the steps above, then try again.")}
+          </Text>
+        )}
         {/* Like the buttons under the fee on the sign screen (see `Estimation`) */}
         {isCompactLayout ? (
           <CompactFooterButtons

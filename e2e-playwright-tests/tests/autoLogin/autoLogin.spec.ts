@@ -123,11 +123,17 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action opens SIWE page', async () => {
+    await test.step('sign action opens SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
       await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible({
         timeout: 5000
       })
+    })
+
+    await test.step('the signature is listed in Settings > Signed messages', async () => {
+      await pages.dashboard.navigateToDashboard()
+      // Only the first message was signed. The SIWE window above is left unsigned
+      await pages.settings.expectSigtoolMessagesInSignedMessages(1)
     })
   })
 
@@ -161,7 +167,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action does not open SIWE page, signature returned automatically', async () => {
+    await test.step('sign action does not open SIWE page, signature returned automatically', async () => {
       let siweWindowOpened = false
 
       // listener for new event; resolves true in case event happens
@@ -204,7 +210,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing on SIWE page', async () => {
+    await test.step('sign on SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
       await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible()
 
@@ -232,20 +238,29 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       // wait for new window
       await appConnectWindow.waitForLoadState()
       // confirm connect request
-      await expect(appConnectWindow.getByTestId(selectors.dappConnectButton)).toBeVisible()
-      await clickButtonThatClosesWindow(appConnectWindow.getByTestId(selectors.dappConnectButton))
+      const dappConnectButton = appConnectWindow.getByTestId(selectors.dappConnectButton)
+      await expect(dappConnectButton).toBeVisible()
+      // The connect button stays disabled while the dapp security check is loading
+      await expect(dappConnectButton).not.toHaveAttribute('aria-disabled', 'true')
+      // The app shows the next request in a request window that is still open, so the sign
+      // request below opens a new window only once this one is closed
+      await clickAndWaitForWindowClose(dappConnectButton)
     })
 
     await test.step('enter message', async () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action opens SIWE page', async () => {
-      await pages.basePage.page.waitForTimeout(2000)
+    await test.step('sign action opens SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
       await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible({
         timeout: 5000
       })
+
+      await signMessageWindow.locator(selectors.sigtool.rejectButton).click()
+      await expect(pages.basePage.page.locator(selectors.sigtool.error)).toHaveText(
+        'Sign error: User rejected the request.'
+      )
     })
   })
 
@@ -278,7 +293,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action should trigger error since account is removed', async () => {
+    await test.step('sign action should trigger error since account is removed', async () => {
       await page.locator(selectors.sigtool.signButton).click()
       await expect(page.locator(selectors.sigtool.error)).toHaveText(
         'Sign error: SIWE message address does not match the requested signing address'
@@ -304,7 +319,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action opens SIWE page', async () => {
+    await test.step('sign action opens SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
       await expect(signMessageWindow.locator(selectors.sigtool.signRequestForEVMText)).toBeVisible()
     })
@@ -328,7 +343,7 @@ test.describe('auto-login', { tag: '@autoLogin' }, () => {
       await textBox.fill(message)
     })
 
-    await test.step('sing action should result with error on SIWE page', async () => {
+    await test.step('sign action should result with error on SIWE page', async () => {
       const signMessageWindow = await pages.basePage.handleNewPage(signButton)
       await expect(signMessageWindow.locator(selectors.sigtool.deceptiveAppError)).toHaveText(
         'Deceptive app request'

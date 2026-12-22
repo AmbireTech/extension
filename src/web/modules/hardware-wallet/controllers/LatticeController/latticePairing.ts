@@ -3,8 +3,32 @@ import { withTimeout } from '@ambire-common/utils/with-timeout'
 /** The name Ambire pairs with. Kept for everyone, so existing pairings keep working (6-23 characters) */
 export const LATTICE_APP_NAME = 'Ambire Wallet (browser)'
 
-/** The GridPlus relay that forwards requests to the Lattice1 */
+/** The GridPlus relay that forwards requests to the Lattice1, unless the user sets their own */
 export const LATTICE_BASE_URL = 'https://signing.gridpl.us'
+
+/**
+ * The relay address the user typed (e.g. of their own lattice-connect-v2), as the SDK expects
+ * it: an http or https address without a trailing slash, as the SDK adds `/<device ID>`.
+ * `LATTICE_BASE_URL` when nothing was typed, null when the input isn't such an address.
+ */
+export const normalizeRelayUrl = (input: string): string | null => {
+  const trimmedInput = input.trim()
+  if (!trimmedInput) return LATTICE_BASE_URL
+
+  let url: URL
+  try {
+    url = new URL(trimmedInput)
+  } catch {
+    return null
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+  // Only an address: the SDK appends the device ID, which would end up in a query or fragment
+  if (url.username || url.password || url.search || url.hash) return null
+
+  let relayUrl = `${url.origin}${url.pathname}`
+  while (relayUrl.endsWith('/')) relayUrl = relayUrl.slice(0, -1)
+  return relayUrl
+}
 
 /** How many characters the pairing code shown on the Lattice1 has (letters A-Z and digits) */
 export const PAIRING_CODE_LENGTH = 8
@@ -55,6 +79,9 @@ export const LATTICE_ERROR_MESSAGES = {
   /** gridplus-sdk gave up on a request, e.g. while signing, see `isLatticeRequestFailure` */
   noAnswer:
     "Your Lattice1 didn't answer. Check that it's on, connected to Wi-Fi and showing its home screen, then try again.",
+  /** The relay address can't be used, see `normalizeRelayUrl` */
+  invalidRelayUrl:
+    'Enter a relay address that starts with https:// or http://, or leave it empty to use the GridPlus relay.',
   unknown: 'Could not connect to your Lattice1. Please try again or contact Ambire support.'
 } as const
 
@@ -120,18 +147,40 @@ const MESSAGE_BY_RESPONSE_CODE: Record<number, string> = {
   [LATTICE_RESPONSE_CODE.deviceLocked]: LATTICE_ERROR_MESSAGES.locked
 }
 
+/** The relay address of a session when it's the user's own relay, null for the GridPlus relay */
+export const getCustomRelayUrl = (relayUrl: string | null | undefined): string | null =>
+  relayUrl && relayUrl !== LATTICE_BASE_URL ? relayUrl : null
+
 /**
- * What to tell the user about an error from a request to the Lattice1. `isExpected` is false
- * for errors Ambire doesn't know, which should be reported.
+ * Added to the message for a Lattice1 that didn't answer through the user's own relay. Without
+ * the relay's address, as error messages can reach crash reports and the address can identify
+ * the user (e.g. their home IP). The signing window shows the address (see `customRelayUrl`).
+ */
+export const RELAY_HINT = "You connect through your own relay, so also check that it's running."
+
+/**
+ * A message for a Lattice1 that didn't answer. When the request went through the user's own
+ * relay, it asks to check that relay too, as it may be what's down.
+ */
+export const withRelayHint = (message: string, relayUrl: string | null | undefined): string =>
+  getCustomRelayUrl(relayUrl) ? `${message} ${RELAY_HINT}` : message
+
+/**
+ * What to tell the user about an error from a request to the Lattice1, sent through the relay at
+ * `relayUrl`. `isExpected` is false for errors Ambire doesn't know, which should be reported.
  */
 export const getLatticeErrorMessage = (
-  error: unknown
+  error: unknown,
+  relayUrl?: string | null
 ): { message: string; isExpected: boolean } => {
   if (error instanceof LatticeTimeoutError) {
-    return { message: LATTICE_ERROR_MESSAGES.unreachable, isExpected: true }
+    return {
+      message: withRelayHint(LATTICE_ERROR_MESSAGES.unreachable, relayUrl),
+      isExpected: true
+    }
   }
   if (isLatticeRequestFailure(error)) {
-    return { message: LATTICE_ERROR_MESSAGES.noAnswer, isExpected: true }
+    return { message: withRelayHint(LATTICE_ERROR_MESSAGES.noAnswer, relayUrl), isExpected: true }
   }
 
   const responseCode = getLatticeResponseCode(error)

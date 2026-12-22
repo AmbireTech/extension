@@ -94,7 +94,7 @@ import {
   handleKeepBridgeContentScriptAcrossSessions,
   handleRegisterScripts
 } from '@web/extension-services/background/handlers/handleScripting'
-import { notificationManager } from '@web/extension-services/background/webapi/notification'
+import { getNotificationManager } from '@web/extension-services/background/webapi/notification'
 import {
   getDappTabFocusDispatcher,
   getPanelManager,
@@ -230,6 +230,7 @@ let isInitialized = false
 const bridgeMessenger = initializeMessenger({ connect: 'inpage' })
 let mainCtrl: MainController
 let walletStateCtrl: WalletStateController
+const notificationManager = getNotificationManager(() => walletStateCtrl.areNotificationsEnabled)
 let autoLockCtrl: AutoLockController
 // Hoisted so the `onConnect` listener below (which must be registered synchronously at the
 // top level of the script - see the comment above it) can close over them once `init()` has

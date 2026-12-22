@@ -1,4 +1,4 @@
-type Network = 'FLR' | 'FLOW'
+export type Network = 'FLR' | 'FLOW'
 
 type NetworkCredentials = {
   networkName: string

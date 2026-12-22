@@ -5,20 +5,21 @@ import FatToggle from '@common/components/FatToggle'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
-import { selectMaxPrivacy } from '@common/selectors/featureFlags'
+import { selectNewFeaturesOff } from '@common/selectors/featureFlags'
 import spacings from '@common/styles/spacings'
 
 /**
  * Whether the features added in later versions come on, or start off until the user turns them
- * on. Shows and sets only `maxPrivacy`, so the features there are now stay as they are.
+ * on. Shows and sets only `newFeaturesOff`, so the features there are now stay as they are.
+ * Turning them on leaves max privacy, which keeps them off.
  */
 const NewFeaturesControlOption = () => {
   const { t } = useTranslation()
-  const { state: maxPrivacy, dispatch: featureFlagsDispatch } = useController(
+  const { state: newFeaturesOff, dispatch: featureFlagsDispatch } = useController(
     'FeatureFlagsController',
-    selectMaxPrivacy
+    selectNewFeaturesOff
   )
-  const areNewFeaturesOn = !maxPrivacy
+  const areNewFeaturesOn = !newFeaturesOff
 
   const toggleNewFeatures = useCallback(() => {
     featureFlagsDispatch({

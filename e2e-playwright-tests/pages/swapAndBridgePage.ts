@@ -24,17 +24,10 @@ export class SwapAndBridgePage extends BasePage {
   }
 
   // General function
-  roundAmount(amount, place = 2) {
+  roundAmount(amount: number, place = 2) {
     // ToDo: Check if values should be int-ed or rounded. Values are currently int-ed
     const multipla = 10 ** place
     return Math.trunc(amount * multipla) / multipla
-  }
-
-  // General function
-  async getElement(selector) {
-    const element = await this.page.$(selector)
-    expect(element).not.toBeNull()
-    return element
   }
 
   // General function
@@ -49,10 +42,10 @@ export class SwapAndBridgePage extends BasePage {
     return amountNumber
   }
 
-  async enterNumber(new_amount, is_valid = true) {
+  async enterNumber(new_amount: string, is_valid = true) {
     const message = 'Something went wrong! Please contact support'
     // Enter the amount
-    await typeText(this.page, SELECTORS.fromAmountInputSab, new_amount.toString())
+    await typeText(this.page, SELECTORS.fromAmountInputSab, new_amount)
     // Assert if the message should be displayed
     if (is_valid) {
       await expect(this.page.locator(`span:has-text("${message}")`)).not.toBeVisible()
@@ -91,7 +84,7 @@ export class SwapAndBridgePage extends BasePage {
     fromToken: Token,
     toToken: Token,
     amountFieldMode: AmountFieldMode = 'token'
-  ) {
+  ): Promise<null | void> {
     await this.openSwapAndBridge()
     try {
       await this.selectSendToken(fromToken)
@@ -442,7 +435,7 @@ export class SwapAndBridgePage extends BasePage {
 
       const isFollowUp = await this.page
         .waitForSelector(selectors.confirmFollowUpTxn, { timeout: 6000 })
-        .catch(() => null)
+        .catch((): null => null)
       if (isFollowUp) {
         await this.click(selectors.confirmFollowUpTxn)
       }
@@ -528,6 +521,9 @@ export class SwapAndBridgePage extends BasePage {
         .trim()
         .split(/\s+/)
         .find((t) => knownRoutes.includes(t)) || ''
+    // The swap row reads "Swap" or "Execute", or "Exec from AllowanceHolder" when the route goes
+    // through the 0x AllowanceHolder contract
+    const swapRowLabel = /Swap|Exec/
 
     // check first row
     const firstRow = await page.getByTestId('recipient-address-0').innerText() // grab entire row on transaction page
@@ -571,7 +567,7 @@ export class SwapAndBridgePage extends BasePage {
     // } else if (secondRouteSelector === 'LI.FI') {
     //   await expect(page.getByTestId('recipient-address-3')).toHaveText(/Swap/) // in case of LIFI route transaction name is Swap
     // }
-    await expect(page.getByTestId('recipient-address-3')).toHaveText(/Swap|Execute/)
+    await expect(page.getByTestId('recipient-address-3')).toHaveText(swapRowLabel)
 
     // The Sign button only becomes enabled once the transaction details panel (a
     // react-native-web ScrollView, not the page itself) has been scrolled within 40px of its

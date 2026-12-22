@@ -802,6 +802,7 @@
         "scrollX": true,
         "scrollY": true,
         "setTimeout": true,
+        "trustedTypes.emptyHTML": true,
         "visualViewport": true
       },
       "packages": {

@@ -49,8 +49,8 @@ const LatticePairingSteps = ({
   const isBusy = isPairingBusy || isBusyWithOther
 
   const handleConnectWithCredentials = useCallback(
-    async (deviceId: string, password: string) => {
-      const reply = await connectWithCredentials(deviceId, password)
+    async (deviceId: string, password: string, relayUrl: string) => {
+      const reply = await connectWithCredentials(deviceId, password, relayUrl)
       if (reply?.result === 'paired') await onPaired?.()
     },
     [connectWithCredentials, onPaired]

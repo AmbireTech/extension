@@ -12,6 +12,8 @@ const PORTFOLIO_REFRESH_WINDOW_MS = 5000
 const FIRST_TIME_RECIPIENT_WARNING = 'First time sending to this address.'
 const HOLD_TO_PROCEED_TEXT = 'Hold to proceed'
 const HOLD_TO_PROCEED_DURATION_MS = 5000
+const CONTACT_FORM_OPEN_ATTEMPT_TIMEOUT_MS = 5000
+const CONTACT_FORM_OPEN_TIMEOUT_MS = 30000
 
 export class TransferPage extends BasePage {
   async navigateToTransfer() {
@@ -42,7 +44,6 @@ export class TransferPage extends BasePage {
     // clear input if any
     await this.clearFieldInput(selectors.getStarted.addressEnsField)
     await this.entertext(selectors.getStarted.addressEnsField, address)
-    await this.page.waitForTimeout(1000)
   }
 
   /** Checks that an unknown recipient with no earlier send shows the warning and asks for a hold. */
@@ -62,6 +63,28 @@ export class TransferPage extends BasePage {
     await expect(proceedButton).not.toHaveText(HOLD_TO_PROCEED_TEXT)
   }
 
+  /**
+   * The message the send form shows under the recipient field, such as a warning or an error.
+   * Pass `exact: false` to match a message by its start, when the rest names an address or account.
+   */
+  recipientMessage(text: string, { exact = true }: { exact?: boolean } = {}) {
+    return this.page.getByText(text, { exact })
+  }
+
+  /** The short form of the address that a name typed in the recipient field resolves to, like `(0xd8dA6...A96045)`. */
+  resolvedAddressPreview(address: string) {
+    return this.page.getByText(`(${address.slice(0, 7)}...${address.slice(-6)})`, { exact: true })
+  }
+
+  /** The "Add to address book" button that the send form shows for an unknown recipient. */
+  get addToAddressBookButton() {
+    return this.page.getByTestId(selectors.sendFormAddToAddresBook)
+  }
+
+  get addToBatchButton() {
+    return this.page.getByTestId(selectors.addToBatchButton)
+  }
+
   async fillForm(token: Token, recipientAddress: string) {
     // Choose token
     await this.fillAmount(token)
@@ -70,6 +93,9 @@ export class TransferPage extends BasePage {
   }
 
   async addToBatch() {
+    // The app ignores a press while the form is still on its way to the background, and enables
+    // the button only once the background has the whole form
+    await this.expectButtonEnabled(selectors.addToBatchButton)
     await this.click(selectors.addToBatchButton)
   }
 
@@ -77,14 +103,17 @@ export class TransferPage extends BasePage {
     await this.fillRecipient(recepientAddress)
 
     // open Add new contact form
-    const addNewContactModal = await this.isVisible(selectors.formAddContactNameField)
+    const contactNameField = this.page.getByTestId(selectors.formAddContactNameField)
+    const addToAddressBookButton = this.page.getByTestId(selectors.sendFormAddToAddresBook)
     // work around; sometimes the one click does not open the modal
-    if (!addNewContactModal) {
-      await this.click(selectors.sendFormAddToAddresBook)
-    }
+    await expect(async () => {
+      if (!(await contactNameField.isVisible())) {
+        await addToAddressBookButton.click({ timeout: CONTACT_FORM_OPEN_ATTEMPT_TIMEOUT_MS })
+      }
+      await expect(contactNameField).toBeVisible({ timeout: CONTACT_FORM_OPEN_ATTEMPT_TIMEOUT_MS })
+    }).toPass({ timeout: CONTACT_FORM_OPEN_TIMEOUT_MS })
 
     // add new contact
-    await this.page.waitForTimeout(1000)
     await this.entertext(selectors.formAddContactNameField, contactName)
     await this.click(selectors.formAddToContactsButton)
 
@@ -314,5 +343,7 @@ export class TransferPage extends BasePage {
     await expect(
       newPage.getByTestId(selectors.transaction.explorer.txnConfirmedStep)
     ).toContainText('confirmed')
+
+    await newPage.close()
   }
 }

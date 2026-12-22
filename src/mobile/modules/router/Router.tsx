@@ -73,7 +73,7 @@ const Router = () => {
   // The status bar and the native appearance must not be touched while the
   // splash screen is still on screen, hence the gate on the fade being over
   // instead of on `isReady`.
-  useNativeThemeSync(isSplashHidden)
+  const screenStatusBarStyle = useNativeThemeSync(isSplashHidden)
 
   // A biometric unlock on open runs behind the splash, so it goes straight to the screen
   // the user unlocked into instead of flashing the unlock screen in between. Released by
@@ -159,7 +159,10 @@ const Router = () => {
 
   return (
     <View style={flexbox.flex1}>
-      <NavigationStack onScreenSettled={handleScreenSettled} />
+      <NavigationStack
+        onScreenSettled={handleScreenSettled}
+        statusBarStyle={screenStatusBarStyle}
+      />
 
       <RequestsBottomSheet
         sheetRef={requestModalRef as any}

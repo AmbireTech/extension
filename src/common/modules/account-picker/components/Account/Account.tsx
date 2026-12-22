@@ -7,6 +7,7 @@ import {
   AccountWithNetworkMeta,
   ImportStatus
 } from '@ambire-common/interfaces/account'
+import { ReverseLookupOptions } from '@ambire-common/interfaces/domains'
 import { Key } from '@ambire-common/interfaces/keystore'
 import { isAmbireV1LinkedAccount } from '@ambire-common/libs/account/account'
 import shortenAddress from '@ambire-common/utils/shortenAddress'
@@ -53,6 +54,7 @@ const Account = ({
   shouldBeDisplayedAsNew = false,
   identityDisplayMode = 'responsive',
   selectOnRowPress = true,
+  nameLookupMode = 'whenStale',
   footer
 }: {
   account: AccountWithNetworkMeta
@@ -75,10 +77,16 @@ const Account = ({
   shouldBeDisplayedAsNew?: boolean
   identityDisplayMode?: 'responsive' | 'compact'
   selectOnRowPress?: boolean
+  /**
+   * When to look up the name (ENS, Namoshi) of the account. `never` shows only a name that is
+   * already known, without any request. Defaults to `whenStale`.
+   */
+  nameLookupMode?: ReverseLookupOptions['privacyUpdateMode']
   footer?: React.ReactNode
 }) => {
   const { isLoading: isDomainResolving, name: reverseLookupName } = useReverseLookup({
-    address: account.addr
+    address: account.addr,
+    privacyUpdateMode: nameLookupMode
   })
   const { t } = useTranslation()
   const { styles, theme, themeType } = useTheme(getStyles)
