@@ -16,6 +16,7 @@ const BATCH_TRANSFERS_COUNT = 2
 export async function runSimpleTransferFlow({
   pages,
   sendToken,
+  sendAmount,
   recipientAddress,
   feeToken,
   payWithGasTank,
@@ -30,8 +31,11 @@ export async function runSimpleTransferFlow({
 }: {
   pages: PageManager
   sendToken: Token
+  /** `DEFAULT_SEND_AMOUNT` when left out */
+  sendAmount?: string
   recipientAddress: string
-  feeToken: Token
+  /** The app's default fee option pays when left out */
+  feeToken?: Token
   payWithGasTank: boolean
   feePayerAddress?: string
   message: string
@@ -55,7 +59,7 @@ export async function runSimpleTransferFlow({
   })
 
   await test.step('add transfer amount', async () => {
-    await pages.transfer.fillAmount(sendToken)
+    await pages.transfer.fillAmount(sendToken, sendAmount)
   })
 
   await test.step('add recipient address', async () => {

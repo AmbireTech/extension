@@ -98,6 +98,7 @@ const ManageContact: FC<Props> = ({ address, name, canRename, canDelete }) => {
         onSelect={onSelect}
         // The contact row turns grey on hover, which only the web has
         buttonSurface={isWeb ? 'changing' : 'white'}
+        testID="contact-options-btn"
       />
       {isRenameSheetMounted && (
         <EditNameBottomSheet
@@ -146,6 +147,7 @@ const ManageContact: FC<Props> = ({ address, name, canRename, canDelete }) => {
               text={t('Delete')}
               type="danger"
               onPress={removeContact}
+              testID="confirm-delete-contact-btn"
             />
           </DialogFooter>
         </Dialog>

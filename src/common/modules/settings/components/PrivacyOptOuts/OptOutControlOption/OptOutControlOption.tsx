@@ -149,7 +149,12 @@ const OptOutControlOption = (opts: Opts) => {
             hasBottomSpacing={false}
           />
         ) : (
-          <Toggle isOn={flags[flag]} onToggle={handleToggle} disabled={isRequired}>
+          <Toggle
+            isOn={flags[flag]}
+            onToggle={handleToggle}
+            disabled={isRequired}
+            testID={`opt-out-${flag}-toggle`}
+          >
             {isRequired && <LockIcon width={14} height={14} color={theme.surfaceInverse} />}
           </Toggle>
         )}

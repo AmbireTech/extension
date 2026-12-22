@@ -1,5 +1,11 @@
 export type Network = 'FLR' | 'FLOW'
 
+/** The RPCs that Ambire runs, which the wallet uses for a network unless the user picks another */
+export const AMBIRE_RPC_URLS = {
+  ethereum: 'https://invictus.ambire.com/ethereum',
+  base: 'https://invictus.ambire.com/base'
+} as const
+
 type NetworkCredentials = {
   networkName: string
   ccySymbol: string
