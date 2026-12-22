@@ -8,60 +8,63 @@ import { runSwapBatchFlow, runSwapFlow, runSwapProceedFlow } from 'flows/swapAnd
 // so it does not wait for the bridge to deliver the tokens
 const BRIDGE_TEST_TIMEOUT_MS = 120000
 
+// The batch is checked again when the second swap is added, so the first swap must still pass
+// then. USDC to USDT has the deepest pools on Base, where one trade by anyone is least likely to
+// move the price past the slippage limit
+const BATCH_SWAP_AMOUNT_USD = 0.1
+
 // These tests only fill in the form, which resets when Swap & Bridge opens again, so each worker
 // sets up the wallet once and the tests share it, each in a new tab
 test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
   test.use({ sharedStorage: saParams })
 
-  // These are pure UI/UX checks that don't submit a transaction. Each page-object method below
-  // self-resets the form via openSwapAndBridge() (which reloads when already on the page), so they
-  // can safely share a single extension instance and run as sub-steps of one test instead of
-  // bootstrapping a fresh isolated environment for every assertion.
-  test('Swap & Bridge UI/UX checks with a Smart Account', async ({ sharedPages: pages }) => {
-    test.setTimeout(180000)
+  test('should switch from token amount to USD value and vise-versa', async ({
+    sharedPages: pages
+  }) => {
+    await pages.swapAndBridge.switchUSDValueOnSwapAndBridge(tokens.dai.optimism, 0.2)
+    await pages.swapAndBridge.switchUSDValueOnSwapAndBridge(tokens.usdc.base, 0.2)
+  })
 
-    await test.step('should switch from token amount to USD value and vise-versa', async () => {
-      await pages.swapAndBridge.switchUSDValueOnSwapAndBridge(tokens.dai.optimism, 0.2)
-      await pages.swapAndBridge.switchUSDValueOnSwapAndBridge(tokens.usdc.base, 0.2)
-    })
+  test('should switch tokens', async ({ sharedPages: pages }) => {
+    await pages.swapAndBridge.openSwapAndBridge()
+    await pages.swapAndBridge.prepareSwapAndBridge(null, tokens.usdc.base, tokens.wallet.base)
+    await pages.swapAndBridge.switchTokensOnSwapAndBridge()
+  })
 
-    await test.step('should switch tokens', async () => {
-      await pages.swapAndBridge.openSwapAndBridge()
-      await pages.swapAndBridge.prepareSwapAndBridge(null, tokens.usdc.base, tokens.wallet.base)
-      await pages.swapAndBridge.switchTokensOnSwapAndBridge()
-    })
+  test('should do MAX token "From" amount', async ({ sharedPages: pages }) => {
+    await pages.swapAndBridge.verifySendMaxTokenAmount(tokens.dai.optimism)
+    await pages.swapAndBridge.verifySendMaxTokenAmount(tokens.usdc.base)
+  })
 
-    await test.step('should do MAX token "From" amount', async () => {
-      await pages.swapAndBridge.verifySendMaxTokenAmount(tokens.dai.optimism)
-      await pages.swapAndBridge.verifySendMaxTokenAmount(tokens.usdc.base)
-    })
+  test('should find token that already exists within the "Receive" list', async ({
+    sharedPages: pages
+  }) => {
+    await pages.swapAndBridge.verifyDefaultReceiveToken(tokens.usdc.base, tokens.wallet.base)
+    await pages.swapAndBridge.verifyDefaultReceiveToken(tokens.eth.base, tokens.wallet.base)
+  })
 
-    await test.step('should find token that already exists within the "Receive" list', async () => {
-      await pages.swapAndBridge.verifyDefaultReceiveToken(tokens.usdc.base, tokens.wallet.base)
-      await pages.swapAndBridge.verifyDefaultReceiveToken(tokens.eth.base, tokens.wallet.base)
-    })
+  test('import a token by address that is NOT in the default "Receive" list returns error', async ({
+    sharedPages: pages
+  }) => {
+    await pages.swapAndBridge.verifyNonDefaultReceiveToken(
+      tokens.eth.ethereum,
+      tokens.wcres.ethereum
+    )
+  })
 
-    await test.step('import a token by address that is NOT in the default "Receive" list returns error', async () => {
-      await pages.swapAndBridge.verifyNonDefaultReceiveToken(
-        tokens.eth.ethereum,
-        tokens.wcres.ethereum
-      )
-    })
+  test('should accept amount starting with zeros like "00.01"', async ({ sharedPages: pages }) => {
+    await pages.swapAndBridge.prepareSwapAndBridge(0.1, tokens.dai.optimism, tokens.usdc.optimism)
+    await pages.swapAndBridge.enterNumber('00.01', true)
+  })
 
-    await test.step('should accept amount starting with zeros like "00.01"', async () => {
-      await pages.swapAndBridge.prepareSwapAndBridge(0.1, tokens.dai.optimism, tokens.usdc.optimism)
-      await pages.swapAndBridge.enterNumber('00.01', true)
-    })
+  test('should accept amount starting with point like ".01"', async ({ sharedPages: pages }) => {
+    await pages.swapAndBridge.prepareSwapAndBridge(0.1, tokens.dai.optimism, tokens.usdc.optimism)
+    await pages.swapAndBridge.enterNumber('.01', true)
+  })
 
-    await test.step('should accept amount starting with point like ".01"', async () => {
-      await pages.swapAndBridge.prepareSwapAndBridge(0.1, tokens.dai.optimism, tokens.usdc.optimism)
-      await pages.swapAndBridge.enterNumber('.01', true)
-    })
-
-    await test.step('should not accept chars as amount', async () => {
-      await pages.swapAndBridge.prepareSwapAndBridge(0.1, tokens.dai.optimism, tokens.usdc.optimism) // ~ 0.1$
-      await pages.swapAndBridge.enterNumber('abc', true)
-    })
+  test('should not accept chars as amount', async ({ sharedPages: pages }) => {
+    await pages.swapAndBridge.prepareSwapAndBridge(0.1, tokens.dai.optimism, tokens.usdc.optimism) // ~ 0.1$
+    await pages.swapAndBridge.enterNumber('abc', true)
   })
 
   test('should auto-refresh active route after 60s during Swap & Bridge with a Smart Account', async ({
@@ -151,16 +154,11 @@ test.describe('swapAndBridge Smart Account', { tag: '@swapAndBridge' }, () => {
   test('should batch Swap of ERC20 tokens and Native to ERC20 token with a Smart Account', async ({
     pages
   }) => {
-    const { fromToken, toToken } = await pages.dashboard.orderTokensByUsdValue(
-      tokens.usdc.base,
-      tokens.wallet.base
-    )
-
     await runSwapBatchFlow({
       pages,
-      swapAmountUsd: 0.01,
-      fromToken,
-      toToken,
+      swapAmountUsd: BATCH_SWAP_AMOUNT_USD,
+      fromToken: tokens.usdc.base,
+      toToken: tokens.usdt.base,
       broadcast: 'mocked'
     })
   })
