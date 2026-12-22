@@ -251,10 +251,23 @@ export class DashboardPage extends BasePage {
     )
   }
 
-  /** Opens the dashboard and waits until every network of the portfolio has loaded. */
+  /**
+   * Scrolls the dashboard back to its top. Once scrolled down, the token list covers the balance
+   * and the buttons below it, and Playwright doesn't scroll them back into view for a click.
+   */
+  private async scrollToTop() {
+    await this.page.getByTestId(selectors.dashboard.tokensListFooter).evaluate((footer) => {
+      for (let element = footer.parentElement; element; element = element.parentElement) {
+        element.scrollTop = 0
+      }
+    })
+  }
+
+  /** Opens the dashboard at its top, once every network of the portfolio has loaded. */
   async openLoadedDashboard() {
     await this.navigateToDashboard()
     await this.waitForPortfolioLoaded()
+    await this.scrollToTop()
   }
 
   /** The full balance of a token from its tooltip, as the row itself cuts the decimals. */
