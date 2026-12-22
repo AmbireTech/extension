@@ -10,6 +10,8 @@ import { BasePage } from './basePage'
 
 // A button of the app carries its disabled state on the element around its text
 const DISABLED_ANCESTOR = 'xpath=ancestor::*[@aria-disabled="true"]'
+// Adding a view-only account looks up its accounts on every network first
+const VIEW_ONLY_ACCOUNT_ADD_TIMEOUT_MS = 30000
 
 export class SettingsPage extends BasePage {
   async openSettingsGeneral() {
@@ -31,6 +33,46 @@ export class SettingsPage extends BasePage {
     // go to Add account page and assert url
     await this.page.locator('//div[contains(text(),"Accounts")]').first().click()
     await this.checkUrl('/settings/accounts')
+  }
+
+  /** The addresses of the accounts listed on the page, from top to bottom */
+  async getListedAccountAddresses(): Promise<string[]> {
+    const accountTestIds = await this.page
+      .locator(selectors.accountRows)
+      .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-testid') ?? ''))
+
+    return accountTestIds.map((testId) => testId.replace('account-', ''))
+  }
+
+  /** Renames an account on Settings > Accounts, through the menu of its row */
+  async renameAccount(accountAddr: string, newName: string) {
+    await this.click(selectors.settings.accountOptionsButton(accountAddr))
+    await this.page.getByText('Rename', { exact: true }).filter({ visible: true }).click()
+    await this.page.getByTestId(selectors.settings.accountNameInput).fill(newName)
+    await this.click(selectors.settings.saveAccountNameButton)
+    await this.waitForSheetsClosed()
+    await expect(this.page.getByTestId(selectors.accountRow(accountAddr))).toContainText(newName)
+  }
+
+  /** Drags an account on Settings > Accounts by its handle, and drops it on the row of another */
+  async dragAccountOnto(accountAddr: string, targetAccountAddr: string) {
+    const getDragHandle = (addr: string) =>
+      this.page
+        .getByTestId(selectors.accountRow(addr))
+        .locator(`xpath=ancestor::*[.//*[@data-testid="${selectors.settings.dragHandle}"]][1]`)
+        .getByTestId(selectors.settings.dragHandle)
+    const handleBox = await getDragHandle(accountAddr).boundingBox()
+    const targetBox = await getDragHandle(targetAccountAddr).boundingBox()
+    if (!handleBox || !targetBox) throw new Error('The accounts to reorder are not on the screen')
+
+    const { mouse } = this.page
+    await mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2)
+    await mouse.down()
+    // In steps, as the list moves the rows only while the pointer moves
+    await mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, {
+      steps: 20
+    })
+    await mouse.up()
   }
 
   /** Opens a settings page through its sidebar link. Starts from the dashboard. */
@@ -288,6 +330,25 @@ export class SettingsPage extends BasePage {
     )
   }
 
+  /** Opens the details of a network in Settings > Networks. Starts from the dashboard. */
+  async openNetworkDetails(networkName: string) {
+    await this.openNetworkPage()
+    await this.entertext(selectors.searchInput, networkName)
+    await this.page.getByText(networkName, { exact: true }).first().click()
+    await expect(this.page.getByTestId(selectors.disableNetworkButton)).toBeVisible()
+  }
+
+  /** Turns the network open in Settings > Networks on or off, and waits until it is */
+  async setNetworkEnabled(isEnabled: boolean) {
+    const toggleButton = this.page.getByTestId(selectors.disableNetworkButton)
+    await expect(toggleButton).toHaveText(isEnabled ? 'Enable' : 'Disable')
+    await toggleButton.click()
+    // Only turning a network off asks first
+    if (!isEnabled) await this.click(selectors.disableNetworkConfirmButton)
+
+    await expect(toggleButton).toHaveText(isEnabled ? 'Disable' : 'Enable')
+  }
+
   // method working on networks page with network selected
   async disableNetwork() {
     await this.click(selectors.disableNetworkButton)
@@ -295,6 +356,40 @@ export class SettingsPage extends BasePage {
 
     // assert button name changed
     await this.compareText(selectors.disableNetworkButton, 'Enable')
+  }
+
+  /** Adds a view-only account by its address, from Settings > Accounts */
+  async addViewOnlyAccountByAddress(accountAddr: string) {
+    await this.click(selectors.settings.addAccountButton)
+    await this.click(selectors.settings.watchAnAddressButton)
+    await this.page.locator(locators.viewOnlyInputAddressField).fill(accountAddr)
+    await this.click(selectors.settings.viewOnlyImportButton)
+
+    await this.expectElementVisible(selectors.getStarted.personalizeAccountsHeader)
+    // Proceeding adds the account. Waits until it is added, so the next step doesn't leave the
+    // screen while it is still being added
+    await this.click(selectors.getStarted.saveAndContinueBtn)
+    await expect(this.page.getByTestId(selectors.getStarted.personalizeAccountsHeader)).toBeHidden({
+      timeout: VIEW_ONLY_ACCOUNT_ADD_TIMEOUT_MS
+    })
+  }
+
+  /** Turns "Subtract loans from balance" on or off in Settings > General. Starts from the dashboard. */
+  async setSubtractLoansFromBalance(isOn: boolean) {
+    await this.openSettingsGeneral()
+    const toggle = this.page.getByTestId(selectors.settings.subtractLoansToggle)
+    if ((await toggle.locator(selectors.toggleCheckbox).isChecked()) !== isOn) await toggle.click()
+    await this.expectSubtractLoansFromBalance(isOn)
+  }
+
+  /** Expects "Subtract loans from balance" on or off in Settings > General */
+  async expectSubtractLoansFromBalance(isOn: boolean) {
+    const checkbox = this.page
+      .getByTestId(selectors.settings.subtractLoansToggle)
+      .locator(selectors.toggleCheckbox)
+    const message = `Subtract loans from balance is ${isOn ? 'on' : 'off'}`
+    if (isOn) await expect(checkbox, message).toBeChecked()
+    else await expect(checkbox, message).not.toBeChecked()
   }
 
   async addReadOnlyAccount(account: string) {

@@ -5,6 +5,7 @@ import { BasePage } from 'pages/basePage'
 import { DappRequestPage } from 'pages/dappRequestPage'
 import { DashboardPage } from 'pages/dashboardPage'
 import { GasTankPage } from 'pages/gasTankPage'
+import { PrivacyPage } from 'pages/privacyPage'
 import { RecoveryPhrasesPage } from 'pages/recoveryPhrasesPage'
 import { SettingsPage } from 'pages/settingsPage'
 import { SignMessagePage } from 'pages/signMessagePage'
@@ -13,7 +14,8 @@ import { StubDappPage } from 'pages/stubDappPage'
 import { SwapAndBridgePage } from 'pages/swapAndBridgePage'
 import { TransferPage } from 'pages/transferPage'
 
-import { bootstrap, bootstrapWithStorage } from '@helpers/bootstrap'
+import { bootstrap, bootstrapWithStorage, restartExtensionBackground } from '@helpers/bootstrap'
+import { BrowserContext } from '@playwright/test'
 
 import { ScamList, ScamListRouteHandler } from '../../utils/scamListMock'
 
@@ -33,6 +35,8 @@ export class PageManager {
   gasTank: GasTankPage
 
   dashboard: DashboardPage
+
+  privacy: PrivacyPage
 
   dappRequest: DappRequestPage
 
@@ -56,6 +60,8 @@ export class PageManager {
 
   extensionURL: string
 
+  context: BrowserContext
+
   private initializePages(bootstrapContext: BootstrapContext): void {
     this.basePage = new BasePage(bootstrapContext)
     this.auth = new AuthPage(bootstrapContext)
@@ -63,6 +69,7 @@ export class PageManager {
     this.gasTank = new GasTankPage(bootstrapContext)
     this.signMessage = new SignMessagePage(bootstrapContext)
     this.dashboard = new DashboardPage(bootstrapContext)
+    this.privacy = new PrivacyPage(bootstrapContext)
     this.dappRequest = new DappRequestPage(bootstrapContext)
     this.swapAndBridge = new SwapAndBridgePage(bootstrapContext)
     this.transfer = new TransferPage(bootstrapContext)
@@ -82,6 +89,7 @@ export class PageManager {
 
     this.serviceWorker = serviceWorker
     this.extensionURL = extensionURL
+    this.context = context
 
     const bootstrapContext = { page, context, serviceWorker, extensionURL }
 
@@ -92,6 +100,7 @@ export class PageManager {
   initWithSession(bootstrapContext: BootstrapContext): void {
     this.serviceWorker = bootstrapContext.serviceWorker
     this.extensionURL = bootstrapContext.extensionURL
+    this.context = bootstrapContext.context
 
     this.initializePages(bootstrapContext)
   }
@@ -109,14 +118,39 @@ export class PageManager {
   }
 
   async initWithoutStorage(): Promise<void> {
-    const { page, context, extensionURL } = await bootstrap('')
+    const { page, context, serviceWorker, extensionURL } = await bootstrap('')
+    // Kept like `initWithStorage` does, for `restartExtension`
+    this.serviceWorker = serviceWorker
+    this.extensionURL = extensionURL
+    this.context = context
 
     const bootstrapContext = {
       page,
       context,
+      serviceWorker,
       extensionURL
     }
 
     this.initializePages(bootstrapContext)
+  }
+
+  /**
+   * Restarts the background of the extension and unlocks the wallet again, to check that a
+   * setting was saved. Stays in the same tab.
+   */
+  async restartExtension(): Promise<void> {
+    const { page } = this.basePage
+    this.serviceWorker = await restartExtensionBackground({
+      page,
+      context: this.context,
+      extensionURL: this.extensionURL
+    })
+
+    this.initializePages({
+      page,
+      context: this.context,
+      serviceWorker: this.serviceWorker,
+      extensionURL: this.extensionURL
+    })
   }
 }

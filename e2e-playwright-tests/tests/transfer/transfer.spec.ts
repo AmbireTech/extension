@@ -108,6 +108,7 @@ test.describe('transfer', { tag: '@transfer' }, () => {
 
   test('add contact in address book and see its name on the sign screen', async ({ pages }) => {
     const newContactName = 'First Address'
+    const renamedContactName = 'Renamed Address'
     const newContactAddress = SA_ADDRESS
     const sendToken = tokens.usdc.optimism
 
@@ -138,6 +139,30 @@ test.describe('transfer', { tag: '@transfer' }, () => {
       await expect(pages.transfer.page.getByTestId(selectors.contactNameText)).toHaveCount(1)
     })
 
+    await test.step('the contact is found by its name and by its address', async () => {
+      // The list filters a moment after typing and starts with this one contact, so each search
+      // starts from an empty list: only a working search can bring the contact back
+      const expectContactFoundBy = async (search: string, whatItIs: string) => {
+        await expect(
+          await pages.transfer.searchContacts('No such contact'),
+          'A search that matches no contact lists none'
+        ).toHaveCount(0)
+        await expect(
+          await pages.transfer.searchContacts(search),
+          `The contact is found by its ${whatItIs}`
+        ).toHaveCount(1)
+      }
+      await expectContactFoundBy('First', 'name')
+      await expectContactFoundBy(newContactAddress, 'address')
+      await pages.transfer.searchContacts('')
+    })
+
+    await test.step('a renamed contact keeps its address', async () => {
+      await pages.transfer.renameContact(newContactName, renamedContactName)
+      await pages.transfer.assertAddedContact(renamedContactName, newContactAddress)
+      await expect(pages.transfer.page.getByTestId(selectors.contactNameText)).toHaveCount(1)
+    })
+
     await test.step('go to dashboard', async () => {
       await pages.dashboard.navigateToDashboard()
     })
@@ -157,7 +182,14 @@ test.describe('transfer', { tag: '@transfer' }, () => {
     await test.step('sign screen shows the contact name as the recipient', async () => {
       await pages.transfer.addToBatch()
       const signScreen = await pages.transfer.openBatchSignScreen()
-      await pages.transfer.expectSignScreenRecipientName(signScreen, newContactName)
+      await pages.transfer.expectSignScreenRecipientName(signScreen, renamedContactName)
+    })
+
+    await test.step('delete the contact', async () => {
+      await pages.dashboard.navigateToDashboard()
+      await pages.transfer.openAddressBookPage()
+      await pages.transfer.deleteContact(renamedContactName)
+      await expect(pages.transfer.page.getByTestId(selectors.contactNameText)).toHaveCount(0)
     })
   })
 

@@ -119,7 +119,12 @@ const DeFiPositionHeader: FC<Props> = ({
   const shouldStackHealthRateBadge = isMobile || (isWeb && isCompactLayout)
 
   return (
-    <AnimatedPressable onPress={toggleExpanded} style={[styles.header, animStyle]} {...bindAnim}>
+    <AnimatedPressable
+      onPress={toggleExpanded}
+      testID={`defi-position-${chainId}-${providerName}`}
+      style={[styles.header, animStyle]}
+      {...bindAnim}
+    >
       {/* Shrinks so a long provider name is truncated instead of pushing the value out */}
       <View style={[styles.providerData, flexbox.flex1, { minWidth: 0 }]}>
         <ProtocolIcon iconUrl={iconUrl} providerName={providerName} chainId={chainId} />
@@ -156,7 +161,13 @@ const DeFiPositionHeader: FC<Props> = ({
         )}
       </View>
       <View style={[styles.positionData, spacings.mlSm, { flexShrink: 0 }]}>
-        <Text type="rowTitle" numberOfLines={1} ellipsizeMode="tail" style={spacings.mrSm}>
+        <Text
+          type="rowTitle"
+          numberOfLines={1}
+          ellipsizeMode="tail"
+          style={spacings.mrSm}
+          testID="defi-position-balance"
+        >
           {formattedBalance}
         </Text>
         <Animated.View style={{ transform: [{ rotate: isExpanded ? '180deg' : '0deg' }] }}>

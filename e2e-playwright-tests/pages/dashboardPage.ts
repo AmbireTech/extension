@@ -12,6 +12,26 @@ const SELECT_ACCOUNT_TIMEOUT = 15000
 const PORTFOLIO_READY_TIMEOUT_MS = 60000
 const SHORT_ADDRESS_END_CHARS = 4
 
+/**
+ * Reads a USD amount shown in the app. Throws when it is not a number, so a check never passes on
+ * an amount it could not read.
+ */
+const readShownUsdAmount = (amountText: string, whatItIs: string) => {
+  const amount = parseUsdAmount(amountText)
+  if (!Number.isFinite(amount)) throw new Error(`Could not read ${whatItIs} (got "${amountText}")`)
+
+  return amount
+}
+
+/** Reads the USD amounts shown in the app, by the test ID of the element each is in */
+const readShownUsdAmountsByTestId = (amountTextsByTestId: string[][]): Record<string, number> =>
+  Object.fromEntries(
+    amountTextsByTestId.map(([testId = '', amountText = '']) => [
+      testId,
+      readShownUsdAmount(amountText, testId)
+    ])
+  )
+
 const networkDropdownByTab: Record<Tabs, string> = {
   tokens: selectors.dashboard.tokensNetworksDropdownButton,
   collectibles: selectors.dashboard.nftNetworkDropdownButton,
@@ -52,6 +72,77 @@ export class DashboardPage extends BasePage {
     await expect(this.page.getByTestId(selectors.accountSelectBtn)).toContainText(
       accountAddr.slice(-SHORT_ADDRESS_END_CHARS)
     )
+  }
+
+  /**
+   * Waits until every network of the portfolio has loaded. The token list builds only the rows
+   * near the screen, so a long list gets its footer only once it is scrolled to its end
+   */
+  async waitForPortfolioLoaded() {
+    const tokenRows = this.page.locator(selectors.dashboard.tokenUsdValues)
+    const tokensListFooter = this.page.getByTestId(selectors.dashboard.tokensListFooter)
+    await expect(async () => {
+      const lastBuiltTokenRow = tokenRows.last()
+      if (await lastBuiltTokenRow.count()) await lastBuiltTokenRow.scrollIntoViewIfNeeded()
+      expect(
+        await tokensListFooter.count(),
+        'the token list ends with its footer, shown once every network has loaded'
+      ).toBe(1)
+    }).toPass({ timeout: PORTFOLIO_READY_TIMEOUT_MS })
+  }
+
+  /** Waits until every network of the portfolio has loaded, and returns the total balance in USD */
+  async getTotalBalanceUsd(): Promise<number> {
+    await this.waitForPortfolioLoaded()
+    const totalBalanceText = await this.page.getByTestId(selectors.fullBalance).innerText()
+
+    return readShownUsdAmount(totalBalanceText, 'the total balance')
+  }
+
+  /**
+   * The USD value of each token the dashboard lists on a network, by the token's test ID. Waits
+   * until every network has loaded, so a list without the network's tokens is final.
+   */
+  async getNetworkTokenUsdValues(chainId: string): Promise<Record<string, number>> {
+    await this.waitForPortfolioLoaded()
+    const usdValues = await this.page
+      .locator(selectors.dashboard.networkTokenUsdValues(chainId))
+      .evaluateAll((elements) =>
+        elements.map((element) => [
+          element.getAttribute('data-testid') ?? '',
+          element.textContent ?? ''
+        ])
+      )
+
+    return readShownUsdAmountsByTestId(usdValues)
+  }
+
+  /**
+   * The balance in USD of each DeFi app on the DeFi tab, by its test ID. Opens the tab and waits
+   * for the apps in `expectedPositionTestIds`, as the positions load one by one.
+   */
+  async getDefiPositionBalancesUsd(
+    expectedPositionTestIds: string[]
+  ): Promise<Record<string, number>> {
+    await this.click(selectors.dashboard.defiTabButton)
+    await Promise.all(
+      expectedPositionTestIds.map((testId) =>
+        expect(this.page.getByTestId(testId)).toBeVisible({ timeout: PORTFOLIO_READY_TIMEOUT_MS })
+      )
+    )
+
+    const balances = await this.page
+      .locator(selectors.dashboard.defiPositions)
+      .evaluateAll(
+        (positions, balanceTestId) =>
+          positions.map((position) => [
+            position.getAttribute('data-testid') ?? '',
+            position.querySelector(`[data-testid="${balanceTestId}"]`)?.textContent ?? ''
+          ]),
+        selectors.dashboard.defiPositionBalance
+      )
+
+    return readShownUsdAmountsByTestId(balances)
   }
 
   /** The USD value of a token on the dashboard, or 0 when it has no row there, like with no balance or a collapsed dust amount. Throws when the row shows no price. */
@@ -163,10 +254,7 @@ export class DashboardPage extends BasePage {
   /** Opens the dashboard and waits until every network of the portfolio has loaded. */
   async openLoadedDashboard() {
     await this.navigateToDashboard()
-    await expect(
-      this.page.getByTestId(selectors.dashboard.tokensListFooter),
-      'the portfolio of every network has loaded'
-    ).toBeAttached({ timeout: PORTFOLIO_READY_TIMEOUT_MS })
+    await this.waitForPortfolioLoaded()
   }
 
   /** The full balance of a token from its tooltip, as the row itself cuts the decimals. */

@@ -16,6 +16,7 @@ const USER_DATA_DIR = '' // you can set a temp dir if needed
 const DEFAULT_SLOW_MO = 10
 // How often the extension's service worker is checked again while it starts
 const SERVICE_WORKER_POLL_INTERVAL_MS = 100
+const PAGE_DEFAULT_TIMEOUT_MS = 120000
 
 // Launching a persistent context ignores `use.headless` from the config, so watching a run
 // locally is opted into here instead
@@ -62,6 +63,26 @@ const playwrightArgs = [
   '--use-gl=swiftshader',
   '--ip-address-space-overrides=127.0.0.1:0=public'
 ]
+
+/** Prints the console of the extension's service worker in the test output */
+function attachServiceWorkerLogs(serviceWorker: Worker) {
+  try {
+    serviceWorker.on('console', (msg) => {
+      const text = msg.text()
+      if (text.startsWith(SENTRY_DEBUG_LOG_PREFIX)) return
+
+      console.log(`[service-worker] ${text}`)
+    })
+  } catch (err) {
+    console.warn('Console logging for service worker not available:', err)
+  }
+}
+
+/** Unlocks the wallet on its unlock screen, with the extension password of the test wallets */
+async function unlockKeystore(page: Page) {
+  await page.getByTestId(selectors.passphraseField).fill(KEYSTORE_PASS)
+  await page.getByTestId(selectors.buttonUnlock).click()
+}
 
 /** Waits for the extension's service worker in `context`, which Chrome may also restart. */
 async function waitForServiceWorker(context: BrowserContext): Promise<Worker> {
@@ -130,7 +151,7 @@ async function initBrowser(
   // 3. Take over the extension's own tab instead of opening another one
   // const page = await acquireExtensionPage(context, extensionURL)
   const page = await context.newPage()
-  page.setDefaultTimeout(120000)
+  page.setDefaultTimeout(PAGE_DEFAULT_TIMEOUT_MS)
 
   await Promise.all(
     context
@@ -140,16 +161,7 @@ async function initBrowser(
   )
 
   // 4. Attach console logging from service worker; could make debugging easier
-  try {
-    serviceWorker.on('console', (msg) => {
-      const text = msg.text()
-      if (text.startsWith(SENTRY_DEBUG_LOG_PREFIX)) return
-
-      console.log(`[service-worker] ${text}`)
-    })
-  } catch (err) {
-    console.warn('Console logging for service worker not available:', err)
-  }
+  attachServiceWorkerLogs(serviceWorker)
 
   return { page, extensionURL, serviceWorker, context }
 }
@@ -190,7 +202,7 @@ export async function bootstrap(namespace: string) {
     ...DISMISSED_ANNOUNCEMENTS_STORAGE,
     ...SWAP_PROVIDERS_STORAGE
   })
-  return { page, context, extensionURL }
+  return { page, context, serviceWorker, extensionURL }
 }
 
 //----------------------------------------------------------------------------------------------
@@ -260,8 +272,7 @@ export async function bootstrapWithStorage(
       // Navigate to a specific URL if necessary
       await page.goto(`${extensionURL}/tab.html#/`, { waitUntil: 'load' }) // removed '/keystore-unlock' because of wrong redirection to /keystore-setup
 
-      await page.getByTestId(selectors.passphraseField).fill(KEYSTORE_PASS)
-      await page.getByTestId(selectors.buttonUnlock).click()
+      await unlockKeystore(page)
     } catch (error) {
       throw new Error(`Failed to unlock the keystore after setting the storage: ${error.message}`, {
         cause: error
@@ -270,6 +281,54 @@ export async function bootstrapWithStorage(
   }
 
   return { page, context, serviceWorker, extensionURL }
+}
+
+//----------------------------------------------------------------------------------------------
+/**
+ * Restarts the background of the extension, as Chrome does when it suspends the service worker,
+ * or after a browser restart. The background starts again from what the wallet saved, so a
+ * setting that was never saved is lost, and the wallet is locked. Opens the wallet in the tab of
+ * `page` and unlocks it. Returns the new service worker.
+ *
+ * `chrome.runtime.reload()` can't do this here: Chrome turns off an extension loaded with
+ * `--load-extension` instead of reloading it.
+ */
+export async function restartExtensionBackground({
+  page,
+  context,
+  extensionURL
+}: {
+  page: Page
+  context: BrowserContext
+  extensionURL: string
+}): Promise<Worker> {
+  const cdpSession = await context.newCDPSession(page)
+  const { targetInfos } = await cdpSession.send('Target.getTargets')
+  const serviceWorkerTarget = targetInfos.find(
+    ({ type, url }) => type === 'service_worker' && url.startsWith(extensionURL)
+  )
+  if (!serviceWorkerTarget) throw new Error('The service worker of the extension is not running')
+
+  await cdpSession.send('Target.closeTarget', { targetId: serviceWorkerTarget.targetId })
+  await cdpSession.detach()
+
+  // The tab reloads itself once its background is gone, and says why until the user closes it.
+  // A toast closes when it is pressed
+  const restartToast = page
+    .getByTestId(/^info-/)
+    .filter({ hasText: 'Page was restarted because the browser put Ambire to sleep' })
+  await restartToast.click()
+  await expect(restartToast).toBeHidden()
+  // Only a background that started again is locked, so this also proves the restart
+  await unlockKeystore(page)
+
+  const restartedServiceWorker = context
+    .serviceWorkers()
+    .find((worker) => worker.url().startsWith(extensionURL))
+  if (!restartedServiceWorker) throw new Error('The service worker of the extension did not start')
+  attachServiceWorkerLogs(restartedServiceWorker)
+
+  return restartedServiceWorker
 }
 
 //----------------------------------------------------------------------------------------------
