@@ -98,6 +98,12 @@ jest.mock(
   () => ({ __esModule: true, default: () => ({ ensureOneKeyAccess: jest.fn() }) }),
   { virtual: true }
 )
+// The Trezor Suite info sheet, which the user continues past or closes
+const mockEnsureTrezorSuiteInfoSeen = jest.fn<Promise<boolean>, []>()
+jest.mock(
+  '@common/modules/hardware-wallets/components/TrezorSuiteInfoSheet/trezorSuiteInfoPrompt',
+  () => ({ ensureTrezorSuiteInfoSeen: () => mockEnsureTrezorSuiteInfoSeen() })
+)
 jest.mock('@common/modules/hardware-wallets/hooks/useQrSigningFlow', () => ({
   __esModule: true,
   default: () => ({ signingCleanup: jest.fn(), moveBack: jest.fn() })
@@ -188,6 +194,7 @@ describe('useSignMessage - the message is replaced while signing waits for the u
     root = createRoot(document.createElement('div'))
     mockDispatch.mockClear()
     mockOpenSheet.mockClear()
+    mockEnsureTrezorSuiteInfoSeen.mockReset().mockResolvedValue(true)
   })
 
   afterEach(() => {
@@ -196,7 +203,7 @@ describe('useSignMessage - the message is replaced while signing waits for the u
     mockImportedAccountKeys.current = []
   })
 
-  it('sends the message Sign was pressed for after the key is picked', () => {
+  it('sends the message Sign was pressed for after the key is picked', async () => {
     mockAccount.current = { addr: '0xsafe' }
     mockImportedAccountKeys.current = [TREZOR_KEY, LATTICE_KEY]
     setMessage('request-1', [])
@@ -206,9 +213,21 @@ describe('useSignMessage - the message is replaced while signing waits for the u
 
     setMessage('request-2', [])
     render()
-    act(() => getHookResult().setSigner(TREZOR_KEY.addr, TREZOR_KEY.type))
+    // Async, as signing with a Trezor first waits for the Trezor Suite info sheet
+    await act(async () => getHookResult().setSigner(TREZOR_KEY.addr, TREZOR_KEY.type))
 
     expect(getSignDispatches()).toEqual([[getSignRequest1(TREZOR_KEY)]])
+  })
+
+  it('sends nothing when the Trezor Suite info sheet is closed instead of continued', async () => {
+    mockEnsureTrezorSuiteInfoSeen.mockResolvedValue(false)
+    setMessage('request-1', [])
+    render()
+
+    await act(async () => getHookResult().signWithKey(TREZOR_KEY.addr, TREZOR_KEY.type))
+
+    expect(mockEnsureTrezorSuiteInfoSeen).toHaveBeenCalledTimes(1)
+    expect(getSignDispatches()).toEqual([])
   })
 
   it('sends the message Sign was pressed for after its warning is confirmed', () => {

@@ -14,8 +14,8 @@ import trezorDeeplinkService from '@mobile/services/trezor/trezorDeeplinkService
 // Mobile counterpart of the web TrezorController. The actual device handling is
 // delegated to the Trezor Suite app via deep links, driven by
 // trezorDeeplinkService (@trezor/connect-mobile). Its `walletSDK` is that
-// service, which returns the raw `{ success, payload }` Trezor Connect response
-// the shared TrezorSigner / TrezorKeyIterator expect.
+// service, which returns the `{ success: true, payload }` / `{ success: false, error }`
+// Trezor Connect responses the shared TrezorSigner / TrezorKeyIterator expect.
 
 class TrezorController implements ExternalSignerController, TrezorControllerInterface {
   type = 'trezor'
@@ -81,8 +81,8 @@ class TrezorController implements ExternalSignerController, TrezorControllerInte
     if (!response.success) {
       throw new ExternalSignerError(
         getMessageFromTrezorErrorCode(
-          response.payload.code,
-          getTrezorErrorMessageFromPayload(response.payload)
+          response.error.code,
+          getTrezorErrorMessageFromPayload(response.error)
         )
       )
     }

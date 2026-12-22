@@ -57,23 +57,31 @@ class TrezorDeeplinkService {
   }
 
   /**
-   * A `success: false` result that comes back through the Suite deep link means
-   * the user cancelled in Suite — on mobile, genuine device/connection errors
-   * never redirect back (they leave the promise hanging), so anything that DOES
-   * return unsuccessfully is a cancellation. Suite sends it with an empty
-   * payload (no `code`/`error`), which the shared error mapping would otherwise
-   * render as the misleading "Could not connect to your Trezor device". Stamp a
-   * clear cancel message so the signer surfaces the real reason. (Our own
-   * cancel resolves with `success: undefined`, not `false`, and already carries
-   * its own message, so it's untouched here.)
+   * Normalizes every unsuccessful result to the Connect v10 shape
+   * `{ success: false, error: { message, code } }` that the shared TrezorSigner /
+   * TrezorKeyIterator read. connect-mobile v10 still resolves failures in the
+   * legacy shapes:
+   * - Suite's deep link response: `{ success: false, payload }`
+   * - our own cancel: `{ payload: { success: false, error: reason } }` (no top-level `success`)
+   * - a malformed deep link: `{ success: false, error: string }`
+   *
+   * A failure that comes back through the Suite deep link without a message
+   * means the user cancelled in Suite — on mobile, genuine device/connection
+   * errors never redirect back (they leave the promise hanging), so anything
+   * that DOES return unsuccessfully is a cancellation. Without a message, the
+   * shared error mapping would render the misleading "Could not connect to your
+   * Trezor device", so stamp a clear cancel message to surface the real reason.
    */
   #normalizeDeeplinkFailure = (res: any): any => {
-    if (res?.success !== false) return res
+    if (res?.success) return res
 
-    const payload = res.payload || {}
-    if (payload.code || payload.error || payload.message) return res
+    const failure = res?.error ?? res?.payload ?? {}
+    const { message, error, code } = typeof failure === 'string' ? { message: failure } : failure
 
-    return { ...res, payload: { ...payload, error: TREZOR_SUITE_CANCELLED_MESSAGE } }
+    return {
+      success: false,
+      error: { message: message || error || TREZOR_SUITE_CANCELLED_MESSAGE, code }
+    }
   }
 
   /**

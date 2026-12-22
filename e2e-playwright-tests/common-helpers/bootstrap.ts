@@ -131,6 +131,10 @@ async function initBrowser(
     headless: !isHeaded,
     slowMo,
     ignoreHTTPSErrors: true,
+    // As if the user allowed Chrome's local network prompt. Trezor Connect reaches the Trezor
+    // Suite desktop app on 127.0.0.1 (`startTrezorSuiteDesktopStub` in the Trezor test), and with
+    // the permission denied it fails without trying Trezor Suite Web
+    permissions: ['local-network-access'],
     args: playwrightArgs,
     env: process.env.DISPLAY ? { DISPLAY: process.env.DISPLAY } : undefined,
     viewport: null

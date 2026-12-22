@@ -46,7 +46,7 @@ type TypedDataMember = { typeName: string; value: any }
 
 type SdkResponse<T> =
   | { success: true; payload: T }
-  | { success: false; payload: { error: string; code?: string } }
+  | { success: false; error: { message: string; code?: string } }
 
 type PathParam = string | number[]
 
@@ -88,8 +88,8 @@ const toTrimmedHex = (value?: string | null) => {
 
 const toErrorResponse = (error: any): SdkResponse<never> => ({
   success: false,
-  payload: {
-    error: error?.message || 'The Ambire Ice could not complete the request.',
+  error: {
+    message: error?.message || 'The Ambire Ice could not complete the request.',
     code: error instanceof AmbireIceDeviceError ? error.code : undefined
   }
 })
@@ -241,7 +241,7 @@ const getTypedDataMember = (typedData: TypedData, memberPath: number[]): TypedDa
 /**
  * The subset of the Trezor Connect API that `TrezorSigner` and `TrezorKeyIterator` use
  * (`TrezorWalletSDK`), answered by an Ambire Ice over WebUSB instead of the Trezor Connect
- * popup, with the same `{ success, payload }` responses.
+ * popup, with the same `{ success: true, payload }` / `{ success: false, error }` responses.
  */
 class AmbireIceWalletSDK {
   #client: AmbireIceThpClient

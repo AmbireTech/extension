@@ -155,6 +155,9 @@ async function createBaseConfig(env, argv) {
     // - @kohaku-eth/poseidon-lean-imt's parallel tree build reads `node:os` and starts
     //   `node:worker_threads` only without `Worker`. Privacy Pools asks for it only with
     //   `Worker` or under Node, so the service worker, which has neither, never starts it.
+    // - @protobufjs/inquire (protobufjs 6 dep, via @onekeyfe/hd-transport) is an optional
+    //   `require(moduleName)` wrapped in try/catch: it returns `null` in the browser, which
+    //   protobufjs expects there (it then skips Node's `buffer`/`long` and uses its own fallbacks).
     (warning, compilation) => {
       if (
         typeof warning.message !== 'string' ||
@@ -170,7 +173,8 @@ async function createBaseConfig(env, argv) {
       const nodeOnlyImportPaths = [
         'ox/_esm/tempo/internal/virtualMasterPool',
         '@kohaku-eth/poseidon-lean-imt/dist/parallel',
-        '@kohaku-eth/poseidon-lean-imt/dist/worker'
+        '@kohaku-eth/poseidon-lean-imt/dist/worker',
+        '@protobufjs/inquire'
       ]
       return nodeOnlyImportPaths.some((path) => moduleId.includes(path) || file.includes(path))
     },
@@ -220,7 +224,10 @@ async function createBaseConfig(env, argv) {
   config.resolve.fallback = {
     stream: require.resolve('stream-browserify'),
     crypto: require.resolve('crypto-browserify'),
-    async_hooks: false
+    async_hooks: false,
+    // Unmet peer dependency of `@onekeyfe/hd-core`, used only to derive XRP addresses, which we
+    // don't support. It was previously hoisted by chance from Trezor Connect 9.x (via `xrpl`).
+    'ripple-keypairs': false
   }
 
   config.output = {

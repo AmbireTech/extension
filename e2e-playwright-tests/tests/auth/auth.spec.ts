@@ -13,6 +13,7 @@ import {
   initTrezorConnect,
   setup
 } from '../../utils/trezorEmulator'
+import { startTrezorSuiteDesktopStub } from '../../utils/trezorSuiteDesktopStub'
 
 test.describe('auth', { tag: '@auth' }, () => {
   test.setTimeout(60000)
@@ -149,10 +150,13 @@ test.describe('auth', { tag: '@auth' }, () => {
 test.describe('trezor', { tag: '@trezorTests' }, () => {
   test.describe.configure({ mode: 'serial' })
   const controller = getController()
+  let stopTrezorSuiteDesktopStub: (() => Promise<void>) | undefined
 
   test.beforeEach(async ({ pages }) => {
     await setup(controller, emulatorOptions)
     await initTrezorConnect(controller)
+    // Before the extension starts, as Trezor Connect looks for Trezor Suite on start
+    stopTrezorSuiteDesktopStub = await startTrezorSuiteDesktopStub()
     await pages.initWithoutStorage()
     await pages.basePage.closeDuplicateExtensionTabs()
   })
@@ -171,6 +175,8 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
     } catch (error) {
       console.error('Error during cleanup:', error)
     } finally {
+      await stopTrezorSuiteDesktopStub?.()
+      stopTrezorSuiteDesktopStub = undefined
       disposeTrezorConnect()
       controller.dispose()
     }
@@ -185,41 +191,13 @@ test.describe('trezor', { tag: '@trezorTests' }, () => {
     await test.step('start importing existing Trezor accounts in our Onboarding flow', async () => {
       await page.getByTestId(selectors.getStarted.importExistingAccBtn).click()
       await page.getByTestId(selectors.importMethodTrezor).click()
+      // The two ways Trezor Suite connects a Trezor are explained first, on every new wallet
+      await page.getByTestId(selectors.trezorSuiteInfoContinueButton).click()
 
       await page.getByTestId(selectors.getStarted.enterPassField).fill(KEYSTORE_PASS)
       await page.getByTestId(selectors.getStarted.repeatPassField).fill(KEYSTORE_PASS)
-    })
-
-    await test.step('allow importing accounts from Trezor Connect', async () => {
-      const trezorPage = await pages.auth.handleNewPage(
-        page.getByTestId(selectors.getStarted.createKeystorePassBtn)
-      )
-
-      await trezorPage.content()
-
-      // When the test is run in Chromium (in CI),
-      // the Trezor page shows a "browser not supported" warning, which we need to explicitly confirm.
-      // When running in headed mode (--ui or --debug flags enabled in Playwright),
-      // this dialog doesn't appear, so we conditionally click it.
-      // The click is done whenever the warning shows before one of the steps below, so none of
-      // them has to wait a fixed time for it
-      const browserWarningButton = trezorPage.getByRole('button', {
-        name: /I acknowledge and wish to/i
-      })
-      await trezorPage.addLocatorHandler(
-        browserWarningButton,
-        async () => {
-          await browserWarningButton.click()
-        },
-        { times: 1 }
-      )
-
-      // Confirm Trezor Terms dialog
-      await trezorPage.getByTestId(selectors.trezorConnectConfirmTerms).click()
-
-      await trezorPage.locator('button.list .wrapper .device-name').click()
-      await trezorPage.getByRole('button', { name: 'Allow once for this session' }).click()
-      await trezorPage.getByRole('button', { name: 'Export' }).click()
+      // Trezor Connect reads the accounts through the Trezor Suite desktop stub, without a window
+      await page.getByTestId(selectors.getStarted.createKeystorePassBtn).click()
     })
 
     await test.step('import first 2 accounts', async () => {

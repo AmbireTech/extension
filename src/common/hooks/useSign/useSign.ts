@@ -15,6 +15,7 @@ import useExtremeGasFeeWarning from '@common/hooks/useExtremeGasFeeWarning'
 import usePrevious from '@common/hooks/usePrevious'
 import useSigningAuth from '@common/hooks/useSigningAuth'
 import useLedger from '@common/modules/hardware-wallets/hooks/useLedger'
+import { ensureTrezorSuiteInfoSeen } from '@common/modules/hardware-wallets/components/TrezorSuiteInfoSheet/trezorSuiteInfoPrompt'
 import useOneKey from '@common/modules/hardware-wallets/hooks/useOneKey'
 import useQrSigningFlow from '@common/modules/hardware-wallets/hooks/useQrSigningFlow'
 import { OneClickEstimationProps } from '@common/modules/sign-account-op/components/OneClick/Estimation/Estimation'
@@ -286,6 +287,10 @@ const useSign = ({
     () => getIsKeyTypeInvolved('onekey'),
     [getIsKeyTypeInvolved]
   )
+  const isAtLeastOneOfTheKeysInvolvedTrezor = useMemo(
+    () => getIsKeyTypeInvolved('trezor'),
+    [getIsKeyTypeInvolved]
+  )
 
   const handleDismissLedgerConnectModal = useCallback(() => {
     setShouldDisplayLedgerConnectModal(false)
@@ -445,6 +450,10 @@ const useSign = ({
         'onekey',
         isAtLeastOneOfTheKeysInvolvedOneKey
       )
+      const isTrezorKeyInvolvedInTheJustChosenKeys = getIsKeyTypeInvolvedInTheJustChosenKeys(
+        'trezor',
+        isAtLeastOneOfTheKeysInvolvedTrezor
+      )
 
       const continueSigning = () => {
         if (
@@ -469,16 +478,21 @@ const useSign = ({
         handleBroadcast()
       }
 
-      if (!isOneKeyKeyInvolvedInTheJustChosenKeys) {
+      if (!isOneKeyKeyInvolvedInTheJustChosenKeys && !isTrezorKeyInvolvedInTheJustChosenKeys) {
         continueSigning()
         return
       }
 
-      // When the OneKey is unplugged or the browser no longer lets Ambire use it, this opens
-      // the tab the browser asks for access to a device from, instead of signing
-      void ensureOneKeyAccess().then((hasOneKeyAccess) => {
-        if (hasOneKeyAccess) continueSigning()
-      })
+      // Neither one rejects
+      void (async () => {
+        // When the OneKey is unplugged or the browser no longer lets Ambire use it, this opens
+        // the tab the browser asks for access to a device from, instead of signing
+        if (isOneKeyKeyInvolvedInTheJustChosenKeys && !(await ensureOneKeyAccess())) return
+        // Trezor Suite opens to connect the Trezor, so first the user learns the ways it can
+        if (isTrezorKeyInvolvedInTheJustChosenKeys && !(await ensureTrezorSuiteInfoSeen())) return
+
+        continueSigning()
+      })()
     },
     [
       signAccountOpState?.accountOp.signingKeyAddr,
@@ -492,6 +506,7 @@ const useSign = ({
       isAtLeastOneOfTheKeysInvolvedLedger,
       isLedgerConnected,
       isAtLeastOneOfTheKeysInvolvedOneKey,
+      isAtLeastOneOfTheKeysInvolvedTrezor,
       ensureOneKeyAccess,
       handleBroadcast,
       openWarningModal,
@@ -639,16 +654,24 @@ const useSign = ({
     (_: Key['addr'], newFeePayerKeyType: Key['type']) => {
       handleUpdate({ paidByKeyType: newFeePayerKeyType })
 
-      if (newFeePayerKeyType !== 'onekey') {
-        handleBroadcast()
+      if (newFeePayerKeyType === 'onekey') {
+        // Same as in handleSign: a OneKey that's unplugged or no longer allowed opens the
+        // authorization tab instead of failing in the background
+        void ensureOneKeyAccess().then((hasOneKeyAccess) => {
+          if (hasOneKeyAccess) handleBroadcast()
+        })
         return
       }
 
-      // Same as in handleSign: a OneKey that's unplugged or no longer allowed opens the
-      // authorization tab instead of failing in the background
-      void ensureOneKeyAccess().then((hasOneKeyAccess) => {
-        if (hasOneKeyAccess) handleBroadcast()
-      })
+      if (newFeePayerKeyType === 'trezor') {
+        // Same as in handleSign: Trezor Suite opens to connect the Trezor
+        void ensureTrezorSuiteInfoSeen().then((shouldContinue) => {
+          if (shouldContinue) handleBroadcast()
+        })
+        return
+      }
+
+      handleBroadcast()
     },
     [handleBroadcast, handleUpdate, ensureOneKeyAccess]
   )

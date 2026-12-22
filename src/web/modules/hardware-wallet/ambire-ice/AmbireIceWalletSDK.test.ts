@@ -516,7 +516,7 @@ describe('Ambire Ice signing through AmbireIceSigner', () => {
 
     expect(response).toEqual({
       success: false,
-      payload: { error: 'Cancelled', code: 'Failure_ActionCancelled' }
+      error: { message: 'Cancelled', code: 'Failure_ActionCancelled' }
     })
   })
 })

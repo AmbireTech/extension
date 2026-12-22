@@ -32,6 +32,7 @@ import ExpandableImportMethod, {
   ImportMethod
 } from '@common/modules/auth/components/ExpandableImportMethod'
 import useOnboardingNavigation from '@common/modules/auth/hooks/useOnboardingNavigation'
+import { ensureTrezorSuiteInfoSeen } from '@common/modules/hardware-wallets/components/TrezorSuiteInfoSheet/trezorSuiteInfoPrompt'
 import useAccountPickerHardwareInit from '@common/modules/hardware-wallets/hooks/useAccountPickerHardwareInit'
 import { WEB_ROUTES } from '@common/modules/router/constants/common'
 import spacings from '@common/styles/spacings'
@@ -64,11 +65,15 @@ const ImportExistingAccountSelectorScreen = () => {
   const initAccountPicker = useAccountPickerHardwareInit()
   // Trezor connects from here, as its own window asks for the device
   const connectHardwareWallet = useCallback(
-    (type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR') =>
-      initAccountPicker({ type }).catch((error) => {
+    async (type: 'MAIN_CONTROLLER_ACCOUNT_PICKER_INIT_TREZOR') => {
+      // Trezor Suite opens to connect the Trezor, so first the user learns the ways it can
+      if (!(await ensureTrezorSuiteInfoSeen())) return
+
+      await initAccountPicker({ type }).catch((error) => {
         // The controller reports its own failures
         console.error('Failed to set the account picker up for the hardware wallet', error)
-      }),
+      })
+    },
     [initAccountPicker]
   )
   const [showMore, setShowMore] = useState(false)

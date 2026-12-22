@@ -181,8 +181,8 @@ class TrezorKeyIterator implements KeyIteratorInterface {
         if (!res.success)
           throw new ExternalSignerError(
             getMessageFromTrezorErrorCode(
-              res.payload.code,
-              getTrezorErrorMessageFromPayload(res.payload),
+              res.error.code,
+              getTrezorErrorMessageFromPayload(res.error),
               { deviceName: HARDWARE_WALLET_DEVICE_NAMES[this.type] }
             )
           )
@@ -233,8 +233,8 @@ class TrezorKeyIterator implements KeyIteratorInterface {
           if (!res.success)
             throw new ExternalSignerError(
               getMessageFromTrezorErrorCode(
-                res.payload.code,
-                getTrezorErrorMessageFromPayload(res.payload),
+                res.error.code,
+                getTrezorErrorMessageFromPayload(res.error),
                 { deviceName: HARDWARE_WALLET_DEVICE_NAMES[this.type] }
               )
             )
