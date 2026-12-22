@@ -1,0 +1,3 @@
+import AddMaxPrivacyExceptionBottomSheet from './AddMaxPrivacyExceptionBottomSheet'
+
+export default AddMaxPrivacyExceptionBottomSheet

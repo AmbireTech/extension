@@ -20,7 +20,8 @@ const ICON_GAP_STYLE = { marginLeft: ICON_TEXT_GAP }
 interface Props {
   title: string
   titleAccessory?: React.ReactNode
-  description: string
+  /** Left out for a row whose title says it all */
+  description?: string
   forceDescriptionOnMobile?: boolean
   /**
    * Puts the title accessory and the description on their own rows under the title, in one column
@@ -76,7 +77,7 @@ const ControlOption: FC<Props> = ({
     }).catch(() => addToast(t('Failed to open link')))
   }
 
-  const isDescriptionShown = isWeb || !!forceDescriptionOnMobile
+  const isDescriptionShown = !!description && (isWeb || !!forceDescriptionOnMobile)
   const iconElement = isWeb && !!renderIcon && (
     <View style={{ minWidth: 24, ...flexbox.center }}>{renderIcon}</View>
   )

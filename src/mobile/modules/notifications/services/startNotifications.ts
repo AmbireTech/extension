@@ -13,6 +13,7 @@ import {
   startBridgeLiveActivities,
   startTransactionProgress
 } from './bridgeLiveActivities'
+import { stopAmbireServersOnMaxPrivacy } from './maxPrivacyNotifications'
 import {
   getNotificationPermission,
   getPresentedSafeNotificationIds,
@@ -69,6 +70,7 @@ export const startNotifications = ({
   })
   // Lives as long as the app, like the controllers
   subscribeToPushTokenChanges((token) => notifications.onPushTokenChanged(token))
+  stopAmbireServersOnMaxPrivacy({ featureFlags: mainCtrl.featureFlags, notifications })
   // The user may have allowed or blocked notifications in the phone's settings meanwhile
   AppState.addEventListener('change', (appState) => {
     // Never rejects, as it reports its own errors

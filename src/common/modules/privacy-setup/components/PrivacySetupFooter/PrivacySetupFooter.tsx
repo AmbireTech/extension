@@ -1,15 +1,21 @@
-import React, { FC, useCallback, useEffect, useRef } from 'react'
+import React, { FC, useCallback, useEffect, useMemo, useRef } from 'react'
+import { View } from 'react-native'
 
 import useSheetRef from '@common/components/BottomSheet/useSheetRef'
 import Button from '@common/components/Button'
+import Text from '@common/components/Text'
 import { useTranslation } from '@common/config/localization'
 import usePrevious from '@common/hooks/usePrevious'
 import MaxPrivacyIsOnBottomSheet from '@common/modules/privacy-setup/components/MaxPrivacyIsOnBottomSheet'
 import PrivacyModeIsOnBadge from '@common/modules/privacy-setup/components/PrivacyModeIsOnBadge'
-import usePrivacyMode from '@common/modules/privacy-setup/hooks/usePrivacyMode'
+import usePrivacyMode, {
+  useMaxPrivacyExceptions
+} from '@common/modules/privacy-setup/hooks/usePrivacyMode'
 import useSetMaxPrivacy from '@common/modules/privacy-setup/hooks/useSetMaxPrivacy'
 import type { PrivacyMode } from '@common/modules/privacy-setup/types'
 import { playHaptic } from '@common/services/haptics'
+import spacings from '@common/styles/spacings'
+import text from '@common/styles/utils/text'
 
 type Props = {
   selectedTab: PrivacyMode
@@ -23,13 +29,10 @@ type Props = {
  * Turns on the privacy mode of the selected tab, or says that it is on. The custom tab has
  * nothing to turn on, so it has only the button the screen asks for.
  */
-const PrivacySetupFooter: FC<Props> = ({
-  selectedTab,
-  onConfirmCustom,
-  onMaxPrivacyConfirmed
-}) => {
+const PrivacySetupFooter: FC<Props> = ({ selectedTab, onConfirmCustom, onMaxPrivacyConfirmed }) => {
   const { t } = useTranslation()
   const privacyMode = usePrivacyMode()
+  const { count: exceptionCount } = useMaxPrivacyExceptions()
   const { setMaxPrivacy, isSettingMaxPrivacy } = useSetMaxPrivacy()
   const {
     ref: maxPrivacyIsOnSheetRef,
@@ -65,6 +68,22 @@ const PrivacySetupFooter: FC<Props> = ({
     setMaxPrivacy(true)
   }, [setMaxPrivacy])
 
+  const maxPrivacyIsOnText = useMemo(() => {
+    if (!exceptionCount) return t('Max privacy is on')
+    if (exceptionCount === 1) return t('Max privacy is on, with 1 exception')
+
+    return t('Max privacy is on, with {{count}} exceptions', { count: exceptionCount })
+  }, [exceptionCount, t])
+
+  // Turning on the default turns off the exceptions too, as every feature goes back to its default
+  const turnOnDefaultNote = useMemo(() => {
+    if (privacyMode !== 'max') return undefined
+    if (!exceptionCount) return t('Turns off Max privacy')
+    if (exceptionCount === 1) return t('Turns off Max privacy and its exception')
+
+    return t('Turns off Max privacy and its {{count}} exceptions', { count: exceptionCount })
+  }, [exceptionCount, privacyMode, t])
+
   const renderFooter = () => {
     if (selectedTab === 'custom') {
       if (!onConfirmCustom) return null
@@ -81,23 +100,33 @@ const PrivacySetupFooter: FC<Props> = ({
     }
 
     if (selectedTab === 'default') {
-      if (privacyMode === 'default')
-        return <PrivacyModeIsOnBadge text={t('Default is on')} />
+      if (privacyMode === 'default') return <PrivacyModeIsOnBadge text={t('Default is on')} />
 
       return (
-        <Button
-          type="primary"
-          text={t('Turn on default')}
-          onPress={handleTurnOnDefault}
-          disabled={isSettingMaxPrivacy}
-          hasBottomSpacing={false}
-          testID="privacy-turn-on-default-btn"
-        />
+        <View>
+          <Button
+            type="primary"
+            text={t('Turn on default')}
+            onPress={handleTurnOnDefault}
+            disabled={isSettingMaxPrivacy}
+            hasBottomSpacing={false}
+            testID="privacy-turn-on-default-btn"
+          />
+          {!!turnOnDefaultNote && (
+            <Text
+              type="caption"
+              appearance="secondaryText"
+              style={[spacings.mtTy, text.center]}
+              testID="privacy-turn-on-default-note"
+            >
+              {turnOnDefaultNote}
+            </Text>
+          )}
+        </View>
       )
     }
 
-    if (privacyMode === 'max')
-      return <PrivacyModeIsOnBadge text={t('Max privacy is on')} />
+    if (privacyMode === 'max') return <PrivacyModeIsOnBadge text={maxPrivacyIsOnText} />
 
     return (
       <Button

@@ -19,6 +19,7 @@ import { isWeb } from '@common/config/env'
 import { useTranslation } from '@common/config/localization'
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
+import { useOnOptOutEnable } from '@common/modules/settings/components/PrivacyOptOuts/optOutEnableContext'
 import spacings, { SPACING_SM } from '@common/styles/spacings'
 import { getIconTileRadius } from '@common/styles/utils/common'
 import flexbox from '@common/styles/utils/flexbox'
@@ -168,14 +169,17 @@ const SwapProviderSettingsComponent = ({
     selectDisabledSwapProviderIds
   )
 
+  const onOptOutEnable = useOnOptOutEnable()
+
   const setProviderEnabled = useCallback(
     (providerId: SwapProviderInfo['id'], isEnabled: boolean) => {
+      if (isEnabled) onOptOutEnable?.()
       swapAndBridgeDispatch({
         type: 'method',
         params: { method: 'setSwapProviderEnabled', args: [providerId, isEnabled] }
       })
     },
-    [swapAndBridgeDispatch]
+    [onOptOutEnable, swapAndBridgeDispatch]
   )
 
   return (

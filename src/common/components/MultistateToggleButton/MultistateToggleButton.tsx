@@ -15,6 +15,8 @@ type ToggleState = {
   testID?: string
   /** Shown before the text, e.g. to mark the state that is in use apart from the selected one */
   icon?: ReactNode
+  /** Shown after the text, e.g. a count */
+  accessory?: ReactNode
 }
 
 interface Props extends PressableProps {
@@ -33,7 +35,15 @@ type StateButtonProps = Omit<ToggleState, 'callback'> & {
   onPress: (index: number) => void
 }
 
-const StateButton = ({ text, testID, icon, index, isActive, onPress }: StateButtonProps) => {
+const StateButton = ({
+  text,
+  testID,
+  icon,
+  accessory,
+  index,
+  isActive,
+  onPress
+}: StateButtonProps) => {
   const { styles } = useTheme(getStyles)
   const { t } = useTranslation()
   const [bindAnim, animStyle] = useHover({ preset: 'opacityInverted' })
@@ -56,6 +66,7 @@ const StateButton = ({ text, testID, icon, index, isActive, onPress }: StateButt
       >
         {t(text)}
       </Text>
+      {accessory}
     </AnimatedPressable>
   )
 }
@@ -76,12 +87,13 @@ const MultistateToggleButton = ({ style, states, activeIndex }: Props) => {
   )
   return (
     <View style={[styles.container, style]} accessibilityRole="tablist">
-      {states.map(({ text, testID, icon }, i) => (
+      {states.map(({ text, testID, icon, accessory }, i) => (
         <MemoizedStateButton
           key={text}
           text={text}
           testID={testID}
           icon={icon}
+          accessory={accessory}
           index={i}
           isActive={i === activeState}
           onPress={switchState}

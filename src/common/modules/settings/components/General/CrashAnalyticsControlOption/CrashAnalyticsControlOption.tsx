@@ -15,6 +15,7 @@ import { CRASH_ANALYTICS_UNAVAILABLE_REASON } from '@common/constants/crashAnaly
 import useController from '@common/hooks/useController'
 import useTheme from '@common/hooks/useTheme'
 import PrivacyItemIconTile from '@common/modules/privacy-setup/components/PrivacyItemIconTile'
+import { useOnOptOutEnable } from '@common/modules/settings/components/PrivacyOptOuts/optOutEnableContext'
 import useToast from '@common/hooks/useToast'
 import spacings from '@common/styles/spacings'
 import flexbox from '@common/styles/utils/flexbox'
@@ -36,6 +37,7 @@ const CrashAnalyticsControlOption = () => {
     selectCrashAnalyticsEnabled
   )
   const { state: crashReportId } = useController('WalletStateController', selectCrashReportId)
+  const onOptOutEnable = useOnOptOutEnable()
 
   const handleCopyCrashReportId = useCallback(async () => {
     if (!crashReportId) return
@@ -45,6 +47,7 @@ const CrashAnalyticsControlOption = () => {
   }, [crashReportId, addToast, t])
 
   const handleToggleCrashAnalytics = useCallback(() => {
+    if (!crashAnalyticsEnabled) onOptOutEnable?.()
     walletStateDispatch({
       type: 'method',
       params: {
@@ -71,7 +74,7 @@ const CrashAnalyticsControlOption = () => {
         type: 'info'
       })
     }
-  }, [walletStateDispatch, crashAnalyticsEnabled, addToast, t])
+  }, [walletStateDispatch, crashAnalyticsEnabled, onOptOutEnable, addToast, t])
 
   const crashReportIdAccessory = useMemo(() => {
     if (!crashAnalyticsEnabled || !crashReportId) return null
